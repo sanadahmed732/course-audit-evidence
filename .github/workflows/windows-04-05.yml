@@ -1,0 +1,24 @@
+name: windows-04-05
+
+# Lectures 04 and 05 only. Private repository, standard GitHub-hosted Windows
+# runner paid from the plan's included compute. The account's Actions budget is
+# 0.00 USD with "Usage blocked", so billable spend cannot occur.
+# No artifacts and no cache: everything is printed into the job log.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  capture:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.17'
+
+      - name: Run lectures 04 and 05
+        shell: cmd
+        run: call run-lessons-04-05.bat
