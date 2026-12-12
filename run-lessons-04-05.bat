@@ -10,6 +10,7 @@ chcp 65001 >nul
 set "REPO=%CD%"
 set "NEUTRAL=C:\shipment"
 set "ROOT=%CD%\work0405"
+if not exist "%NEUTRAL%" mkdir "%NEUTRAL%"
 if not exist "%ROOT%" mkdir "%ROOT%"
 if not exist "%ROOT%\04" mkdir "%ROOT%\04"
 if not exist "%ROOT%\05" mkdir "%ROOT%\05"
@@ -189,6 +190,8 @@ echo PYTHON_BASIC_REPL=%PYTHON_BASIC_REPL%
 python -m pip install --disable-pip-version-check pywinpty
 if not exist "%NEUTRAL%" mkdir "%NEUTRAL%"
 echo neutral working directory: %NEUTRAL%
+cd /d "%NEUTRAL%"
+cd
 dir /b "%NEUTRAL%"
 python "%REPO%\conpty-capture.py" --script "%REPO%\lecture05-repl.txt" --workdir "%NEUTRAL%" --out "%ROOT%\05\repl-transcript.txt"
 echo ---- repl transcript, control sequences removed for reading:
