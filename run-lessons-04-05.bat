@@ -7,6 +7,8 @@ rem  No artifacts, no cache, no network writes.
 rem =====================================================================
 setlocal enableextensions enabledelayedexpansion
 chcp 65001 >nul
+set "REPO=%CD%"
+set "NEUTRAL=C:\CourseProof\shipment"
 set "ROOT=%CD%\work0405"
 if not exist "%ROOT%" mkdir "%ROOT%"
 if not exist "%ROOT%\04" mkdir "%ROOT%\04"
@@ -183,7 +185,10 @@ echo =====================================================================
 echo BLOCK 3b - lecture 05 REPL through ConPTY
 echo =====================================================================
 python -m pip install --disable-pip-version-check pywinpty
-python conpty-capture.py --script lecture05-repl.txt --workdir "%ROOT%\05" --out "%ROOT%\05\repl-transcript.txt"
+if not exist "%NEUTRAL%" mkdir "%NEUTRAL%"
+echo neutral working directory: %NEUTRAL%
+dir /b "%NEUTRAL%"
+python "%REPO%\conpty-capture.py" --script "%REPO%\lecture05-repl.txt" --workdir "%NEUTRAL%" --out "%ROOT%\05\repl-transcript.txt"
 echo ---- repl transcript file:
 type "%ROOT%\05\repl-transcript.txt"
 
