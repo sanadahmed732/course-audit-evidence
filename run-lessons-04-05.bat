@@ -43,9 +43,11 @@ echo =====================================================================
 echo BLOCK 2 - lecture 04: venv create, activate in Command Prompt, deactivate
 echo =====================================================================
 cd /d "%ROOT%\04"
+setlocal disabledelayedexpansion
 echo import sys> check_env.py
 echo print(sys.version.split()[0])>> check_env.py
 echo print(sys.prefix != sys.base_prefix)>> check_env.py
+endlocal
 echo ---- check_env.py content:
 type check_env.py
 echo ---- before activation:
@@ -99,7 +101,10 @@ echo print("shipment: SH-2214")>> c020_report.py
 echo print("orders: 12")>> c020_report.py
 echo print("status: delivered")>> c020_report.py
 echo print("DAILY SHIPMENT REPORT")> c024_report.py
-echo print("shipment: SH-2214)>> c024_report.py
+rem The unbalanced quote below breaks redirection parsing if it is written inline,
+rem so it is expanded from a variable instead.
+set "C024LINE=print("shipment: SH-2214)"
+echo !C024LINE!>> c024_report.py
 echo print("orders: 12")>> c024_report.py
 echo print("DAILY SHIPMENT REPORT")> c027_report.py
 echo  print("shipment: SH-2214")>> c027_report.py
