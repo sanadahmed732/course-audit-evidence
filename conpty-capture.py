@@ -16,6 +16,7 @@ This script has NOT been run on Windows yet. Treat the first run as a test.
 """
 import argparse
 import os
+import re as _re
 import queue
 import subprocess
 import sys
@@ -26,6 +27,26 @@ try:
     from winpty import PtyProcess
 except ImportError:
     sys.exit("pywinpty is not installed: pip install pywinpty")
+
+
+
+CSI = _re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
+OSC = _re.compile(r"\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)")
+
+
+def clean(text):
+    """Render the transcript the way a terminal would show it.
+
+    Removes OSC and CSI control sequences and the bracketed-paste toggles a
+    console emits around every prompt. Nothing else is changed: the raw file is
+    written alongside this one, so the original bytes are preserved.
+    """
+    text = OSC.sub("", text)
+    text = CSI.sub("", text)
+    text = text.replace("\x1b[?2004h", "").replace("\x1b[?2004l", "")
+    text = _re.sub(r"\x1b\][^\n]*?\x07", "", text)
+    text = "".join(ch for ch in text if ch in "\n\r\t" or ord(ch) >= 32)
+    return text
 
 
 class Console:
@@ -136,7 +157,12 @@ def main():
     text = "".join(transcript)
     with open(args.out, "w", encoding="utf-8", newline="") as f:
         f.write(text)
+    clean_path = args.out.replace(".txt", "") + ".clean.txt"
+    with open(clean_path, "w", encoding="utf-8", newline="") as f:
+        f.write(clean(text))
     print(text)
+    print(f"[raw written] {args.out}")
+    print(f"[rendered written] {clean_path}")
     print(f"[written] {args.out}")
 
 
