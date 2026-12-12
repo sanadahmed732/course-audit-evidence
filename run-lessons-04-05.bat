@@ -8,7 +8,7 @@ rem =====================================================================
 setlocal enableextensions enabledelayedexpansion
 chcp 65001 >nul
 set "REPO=%CD%"
-set "NEUTRAL=C:\CourseProof\shipment"
+set "NEUTRAL=C:\shipment"
 set "ROOT=%CD%\work0405"
 if not exist "%ROOT%" mkdir "%ROOT%"
 if not exist "%ROOT%\04" mkdir "%ROOT%\04"
@@ -44,7 +44,7 @@ echo.
 echo =====================================================================
 echo BLOCK 2 - lecture 04: venv create, activate in Command Prompt, deactivate
 echo =====================================================================
-cd /d "%ROOT%\04"
+cd /d "%NEUTRAL%"
 setlocal disabledelayedexpansion
 echo import sys> check_env.py
 echo print(sys.version.split()[0])>> check_env.py
@@ -90,7 +90,7 @@ echo.
 echo =====================================================================
 echo BLOCK 3 - lecture 05: report.py stages in cut order
 echo =====================================================================
-cd /d "%ROOT%\05"
+cd /d "%NEUTRAL%"
 echo print("DAILY SHIPMENT REPORT")> c006_report.py
 echo print("DAILY SHIPMENT REPORT")> c010_report.py
 echo print("shipment: SH-2214")>> c010_report.py
@@ -184,18 +184,21 @@ echo.
 echo =====================================================================
 echo BLOCK 3b - lecture 05 REPL through ConPTY
 echo =====================================================================
+set "PYTHON_BASIC_REPL=1"
+echo PYTHON_BASIC_REPL=%PYTHON_BASIC_REPL%
 python -m pip install --disable-pip-version-check pywinpty
 if not exist "%NEUTRAL%" mkdir "%NEUTRAL%"
 echo neutral working directory: %NEUTRAL%
 dir /b "%NEUTRAL%"
 python "%REPO%\conpty-capture.py" --script "%REPO%\lecture05-repl.txt" --workdir "%NEUTRAL%" --out "%ROOT%\05\repl-transcript.txt"
-echo ---- repl transcript file:
-type "%ROOT%\05\repl-transcript.txt"
+echo ---- repl transcript, control sequences removed for reading:
+type "%ROOT%\05\repl-transcript.clean.txt"
+echo ---- raw transcript is in the job workspace at %ROOT%\05\repl-transcript.txt
 
 echo.
 echo =====================================================================
 echo BLOCK 4 - integrity
 echo =====================================================================
-certutil -hashfile "%ROOT%\05\report.py" SHA256
+certutil -hashfile "%NEUTRAL%\report.py" SHA256
 echo done
 exit /b 0
