@@ -119,7 +119,13 @@ def main():
     args = ap.parse_args()
 
     with open(args.script, encoding="utf-8") as f:
-        lines = [l.rstrip("\n") for l in f if l.strip() and not l.lstrip().startswith("#")]
+        lines = []
+    for raw in f:
+        line = raw.rstrip("\n")
+        if line.strip() == "<BLANK>":
+            lines.append("")
+        elif line.strip() and not line.lstrip().startswith("#"):
+            lines.append(line)
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     transcript = []
