@@ -1,6 +1,6 @@
 @echo off
 rem =====================================================================
-rem  Pure-Python lectures 03, 06, 07, 08, 11 - Windows console capture.
+rem  Pure-Python lectures 06, 07, 08, 11 - Windows console capture (03 already captured).
 rem  One continuous cmd session per lecture, in cut order, driven through
 rem  ConPTY so the transcript carries the real prompt, banner and echo.
 rem  Python is pinned to 3.13.17 by the workflow, as in the 04/05 runs.
@@ -39,7 +39,7 @@ echo.
 echo ==== pywinpty ====
 python -m pip install --disable-pip-version-check pywinpty
 
-for %%L in (l03 l06 l07 l08 l11) do (
+for %%L in (l06 l07 l08 l11) do (
   echo.
   echo =====================================================================
   echo LECTURE %%L
