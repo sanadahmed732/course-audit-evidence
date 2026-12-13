@@ -1,0 +1,19 @@
+name: windows-block-zero
+
+# Environment capture for the nine-lecture Windows batch (03, 06, 07, 08, 11,
+# 13, 14, 18, 20). No setup-python and no installs: this is the runner as it
+# comes. Nothing is published, no artifacts, no cache.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  capture:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Block zero
+        shell: cmd
+        run: call block-zero.bat
