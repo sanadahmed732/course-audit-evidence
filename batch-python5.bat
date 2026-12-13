@@ -1,15 +1,15 @@
 @echo off
 rem =====================================================================
-rem  Pure-Python lectures 06, 07, 08, 11 - Windows console capture (03 already captured).
-rem  One continuous cmd session per lecture, in cut order, driven through
-rem  ConPTY so the transcript carries the real prompt, banner and echo.
-rem  Python is pinned to 3.13.17 by the workflow, as in the 04/05 runs.
+rem  Lectures 03 and 11 - Windows console capture, second pass.
+rem  03 runs in C:\course, which is where lessons 04 and 05 tell the learner
+rem  to work; 11 runs in C:\shipment\l11. Python is pinned to 3.13.17.
 rem =====================================================================
 setlocal enableextensions
 chcp 65001 >nul
 set "REPO=%CD%"
 set "BASE=C:\shipment"
 if not exist "%BASE%" mkdir "%BASE%"
+if not exist "C:\course" mkdir "C:\course"
 set "PY_PYTHON=3.13"
 set "PYTHON_BASIC_REPL=1"
 
@@ -28,8 +28,6 @@ echo ---- where py
 where py
 echo ---- py --version
 py --version
-echo ---- set PATH
-set PATH
 
 echo.
 echo ==== fixtures and sheets ====
@@ -39,15 +37,19 @@ echo.
 echo ==== pywinpty ====
 python -m pip install --disable-pip-version-check pywinpty
 
-for %%L in (l06 l07 l08 l11) do (
-  echo.
-  echo =====================================================================
-  echo LECTURE %%L
-  echo =====================================================================
-  python "%REPO%\conpty-capture.py" --script "%BASE%\sheets\%%L-console.txt" --workdir "%BASE%\%%L" --out "%BASE%\%%L-transcript.txt"
-  echo ---- rendered transcript for %%L:
-  type "%BASE%\%%L-transcript.clean.txt"
-)
+call :runlecture l03 "C:\course"
+call :runlecture l11 "%BASE%\l11"
+
 echo.
 echo ==== end of batch ====
+exit /b 0
+
+:runlecture
+echo.
+echo =====================================================================
+echo LECTURE %~1 in %~2
+echo =====================================================================
+python "%REPO%\conpty-capture.py" --script "%BASE%\sheets\%~1-console.txt" --workdir "%~2" --out "%BASE%\%~1-transcript.txt"
+echo ---- rendered transcript for %~1:
+type "%BASE%\%~1-transcript.clean.txt"
 exit /b 0
