@@ -1,0 +1,113 @@
+name: live-psql-console
+
+
+# Lecture 14, live psql frame. The three commands are typed into a real Windows
+# console by this workflow and the console output is captured as it arrives.
+# No fixture sheet is read, and no output text is written by hand anywhere.
+
+on:
+  workflow_dispatch:
+
+
+jobs:
+  live:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.17'
+
+
+      - name: Install psql from the PostgreSQL binaries page
+        shell: powershell
+        run: .\get-pgsql.ps1
+
+
+      - name: The same three commands, plain cmd step
+        shell: cmd
+        run: |
+          where psql
+          psql --version
+          psql --help
+
+
+      - name: Install pywinpty
+        shell: cmd
+        run: python -m pip install --disable-pip-version-check pywinpty
+
+
+      - name: Live console session (typed into ConPTY, output captured)
+        shell: python
+        run: |
+          import queue
+          import re
+          import sys
+          import threading
+          import time
+          from winpty import PtyProcess
+
+          sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+          CSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
+          OSC = re.compile(r"\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)")
+
+          def clean(text):
+              text = OSC.sub("", text)
+              text = CSI.sub("", text)
+              return "".join(ch for ch in text if ch in "\n\r\t" or ord(ch) >= 32)
+
+          proc = PtyProcess.spawn("cmd.exe", dimensions=(40, 120))
+          q = queue.Queue()
+          state = {"alive": True}
+
+          def reader():
+              while True:
+                  try:
+                      chunk = proc.read(4096)
+                  except Exception:
+                      break
+                  if not chunk:
+                      break
+                  q.put(chunk)
+              state["alive"] = False
+
+          threading.Thread(target=reader, daemon=True).start()
+
+          def drain(settle=0.8, limit=25.0):
+              out = []
+              deadline = time.time() + limit
+              last = time.time()
+              while time.time() < deadline:
+                  try:
+                      chunk = q.get(timeout=0.05)
+                  except queue.Empty:
+                      if out and time.time() - last >= settle:
+                          break
+                      if not state["alive"] and q.empty():
+                          break
+                      continue
+                  out.append(chunk)
+                  last = time.time()
+              return "".join(out)
+
+          parts = [drain(2.0)]
+          for line in ["where psql", "psql --version", "psql --help"]:
+              proc.write(line + "\r\n")
+              parts.append(drain())
+          parts.append(drain(1.0))
+          try:
+              proc.write("exit\r\n")
+              time.sleep(0.3)
+          except Exception:
+              pass
+          try:
+              proc.terminate()
+          except Exception:
+              pass
+
+          print("=== live psql console session (cmd.exe under ConPTY, 120 x 40) ===")
+          print(clean("".join(parts)))
+          print("=== end of transcript ===")
