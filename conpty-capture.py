@@ -119,9 +119,10 @@ def main():
     args = ap.parse_args()
 
     with open(args.script, encoding="utf-8") as f:
-        lines = []
-    for raw in f:
-        line = raw.rstrip("\n")
+        raw_lines = f.read().split("\n")
+    lines = []
+    for raw in raw_lines:
+        line = raw.rstrip("\r")
         if line.strip() == "<BLANK>":
             lines.append("")
         elif line.strip() and not line.lstrip().startswith("#"):
