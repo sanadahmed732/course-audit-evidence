@@ -38,7 +38,7 @@ if errorlevel 1 (
   echo SQLITE STEP FAILED - stopping
   exit /b 1
 )
-set "PATH=%SQLITE_BIN%;%PATH%"
+set "PATH=C:\tools\sqlite;%PATH%"
 echo ---- where sqlite3 after install
 where sqlite3
 echo ---- sqlite3 --version after install
