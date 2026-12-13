@@ -28,5 +28,5 @@ $exe = Get-ChildItem -Recurse -Path $dest -Filter 'sqlite3.exe' | Select-Object 
 if (-not $exe) { Write-Host 'SQLITE UNPACK FAILED: sqlite3.exe not found'; exit 1 }
 $bin = $exe.DirectoryName
 Write-Host ("SQLITE BIN " + $bin)
-"$bin" | Out-File -Encoding ascii -NoNewline (Join-Path $env:GITHUB_ENV 'SQLITE_BIN')
+Write-Host ("SQLITE PATH " + $bin)
 Write-Host 'SQLITE OK'
