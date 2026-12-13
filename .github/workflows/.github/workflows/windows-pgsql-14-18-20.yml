@@ -1,0 +1,29 @@
+name: windows-pgsql-14-18-20
+
+
+# Lectures 14, 13, 18, 20 with psql installed from the official PostgreSQL
+# binaries zip. Same constraints as windows-batch-sqlite: private repo,
+# standard GitHub-hosted Windows runner on the plan's included compute, no
+# artifacts, no cache, all output in the log.
+
+
+on:
+  workflow_dispatch:
+
+
+jobs:
+  capture:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.17'
+
+
+      - name: Install psql, then run lectures 14, 13, 18, 20
+        shell: cmd
+        run: call batch-pgsql-14-18-20.bat
