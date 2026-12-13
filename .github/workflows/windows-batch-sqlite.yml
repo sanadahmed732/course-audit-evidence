@@ -1,11 +1,16 @@
 name: windows-batch-sqlite
 
+
 # Lectures 14, 13, 18, 20. Private repository, standard GitHub-hosted Windows
 # runner on the plan's included compute; the account's Actions budget is 0.00
 # USD with usage blocked. No artifacts, no cache: all output goes to the log.
+# psql comes from the official PostgreSQL Windows binaries zip via
+# get-pgsql.ps1, which writes the resolved version/url/bytes/sha256 to the log.
+
 
 on:
   workflow_dispatch:
+
 
 jobs:
   capture:
@@ -14,9 +19,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13.17'
+
+
+      - name: Install psql from the PostgreSQL binaries page
+        shell: powershell
+        run: .\get-pgsql.ps1
+
 
       - name: Run lectures 14, 13, 18, 20
         shell: cmd
