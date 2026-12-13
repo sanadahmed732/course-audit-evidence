@@ -1,0 +1,23 @@
+name: windows-batch-sqlite
+
+# Lectures 14, 13, 18, 20. Private repository, standard GitHub-hosted Windows
+# runner on the plan's included compute; the account's Actions budget is 0.00
+# USD with usage blocked. No artifacts, no cache: all output goes to the log.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  capture:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.17'
+
+      - name: Run lectures 14, 13, 18, 20
+        shell: cmd
+        run: call batch-sqlite.bat
