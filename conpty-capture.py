@@ -105,6 +105,10 @@ class Console:
 
 
 def main():
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
     ap = argparse.ArgumentParser()
     ap.add_argument("--script", required=True, help="one input line per file line; # lines are comments")
     ap.add_argument("--out", required=True)
