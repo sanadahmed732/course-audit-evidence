@@ -1,0 +1,24 @@
+name: windows-batch-python
+
+# Lectures 03, 06, 07, 08, 11. Private repository, standard GitHub-hosted
+# Windows runner on the plan's included compute; the account's Actions budget
+# is 0.00 USD with usage blocked, so billable spend cannot occur.
+# No artifacts and no cache: everything is printed into the job log.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  capture:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.17'
+
+      - name: Run lectures 03, 06, 07, 08, 11
+        shell: cmd
+        run: call batch-python5.bat
