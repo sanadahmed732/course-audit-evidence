@@ -1,0 +1,487 @@
+# Python lab verification - Phase A (runtime test) and Phase B (the lecture block) - run 49669882958.
+# Job: https://github.com/sanadahmed732/course-audit-evidence/actions/runs/49669882958 (job 152990860432, commit 18e5bb2, workflow py-lab-verify).
+# Runner image windows-2025-vs2026, release win25-vs2026/20261213.340, OS 10.0.26100.34034.
+# Shells: install and install314 and a_runtime ran in cmd.exe; b_setup and b_block ran in powershell.exe. No phase fell back to another shell.
+# Phase B state was built by the harness with PowerShell commands, not with the mouse; that is not how the learner makes it.
+# Source: that job raw log, with the per-line ISO timestamp prefix removed and nothing else changed.
+
+=== phase: install ===
+[host] runnervm8z2it
+[session] powershell.exe, 200 x 50, spawned by py_install_capture.py
+[PATH inherited by this step] C:\Program Files\MongoDB\Server\7.0\bin;C:\vcpkg;C:\tools\zstd;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.12\x64\bin;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\WSL\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\Microsoft SQL Server\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\dotnet\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files (x86)\sbt\bin;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps
+[PATH rebuilt from the registry, used for this session] C:\Program Files\MongoDB\Server\7.0\bin;C:\vcpkg;C:\tools\zstd;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.12\x64\bin;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\WSL\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\Microsoft SQL Server\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\dotnet\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files (x86)\sbt\bin;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps;
+=== console transcript ===
+Windows PowerShell 5.1
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+PS D:\a\course-audit-evidence\course-audit-evidence> RRemove-Module PSReadLine -Force -ErrorAction SilentlyRemove-Module PSReadLine -Force -ErrorAction SilentlyCRemove-Module PSReadLine -Force -ErrorAction SilentlyCoRemove-Module PSReadLine -Force -ErrorAction SilentlyConRemove-Module PSReadLine -Force -ErrorAction SilentlyContRemove-Module PSReadLine -Force -ErrorAction SilentlyContiRemove-Module PSReadLine -Force -ErrorAction SilentlyContinRemove-Module PSReadLine -Force -ErrorAction SilentlyContinuRemove-Module PSReadLine -Force -ErrorAction SilentlyContinueRemove-Module PSReadLine -Force -ErrorAction SilentlyContinue
+PS D:\a\course-audit-evidence\course-audit-evidence> $PSVersionTable.PSVersion.ToString()
+5.1.26100.34029
+PS D:\a\course-audit-evidence\course-audit-evidence> $ProgressPreference = "SilentlyContinue"
+PS D:\a\course-audit-evidence\course-audit-evidence> $ErrorActionPreference = "Continue"
+PS D:\a\course-audit-evidence\course-audit-evidence> $idx = (Invoke-WebRequest -UseBasicParsing "https://www.python.org/ftp/python/pymanager/").Content
+PS D:\a\course-audit-evidence\course-audit-evidence> $names = [regex]::Matches($idx, 'href="(python-manager-[0-9.]+\.msix)"') | ForEach-Object { $_.Groups[1].Value }
+PS D:\a\course-audit-evidence\course-audit-evidence> $names
+python-manager-25.0.msix
+python-manager-25.1.msix
+python-manager-25.2.msix
+python-manager-26.0.msix
+python-manager-26.1.msix
+python-manager-26.2.msix
+python-manager-26.3.msix
+python-manager-26.4.msix
+python-manager-26.5.msix
+PS D:\a\course-audit-evidence\course-audit-evidence> $file = $names | Sort-Object { [version]([regex]::Match($_, '[0-9]+(\.[0-9]+)+').Value) } -Descending | Select-Object -First 1
+PS D:\a\course-audit-evidence\course-audit-evidence> $file
+python-manager-26.5.msix
+PS D:\a\course-audit-evidence\course-audit-evidence> $url = 'https://www.python.org/ftp/python/pymanager/' + $file
+PS D:\a\course-audit-evidence\course-audit-evidence> $url
+https://www.python.org/ftp/python/pymanager/python-manager-26.5.msix
+PS D:\a\course-audit-evidence\course-audit-evidence> $out = Join-Path $env:TEMP $file
+PS D:\a\course-audit-evidence\course-audit-evidence> $out
+C:\Users\RUNNER~1\AppData\Local\Temp\python-manager-26.5.msix
+PS D:\a\course-audit-evidence\course-audit-evidence> Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $out
+PS D:\a\course-audit-evidence\course-audit-evidence> (Get-Item $out).Length
+77775874
+PS D:\a\course-audit-evidence\course-audit-evidence> (Get-FileHash -Algorithm SHA256 -Path $out).Hash
+D2C237955A362FE6176680F577D0E8BC11FCA75D55CF7905DA6BEA2393139418
+PS D:\a\course-audit-evidence\course-audit-evidence> Add-AppxPackage -Path $out
+PS D:\a\course-audit-evidence\course-audit-evidence> echo INSTALL_EXITCODE $LASTEXITCODE
+INSTALL_EXITCODE
+PS D:\a\course-audit-evidence\course-audit-evidence> where.exe pymanager
+C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps\pymanager.exe
+PS D:\a\course-audit-evidence\course-audit-evidence> where.exe py
+C:\Windows\py.exe
+C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps\py.exe
+PS D:\a\course-audit-evidence\course-audit-evidence> 
+[driver] Add-AppxPackage did not report INSTALL_EXITCODE 0, so the fallback below installs the same package from the winget source.
+Windows PowerShell 5.1
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+PS D:\a\course-audit-evidence\course-audit-evidence> eecho SESSION install fallback echo SESSION install fallback -echo SESSION install fallback - echo SESSION install fallback - wecho SESSION install fallback - wiecho SESSION install fallback - winecho SESSION install fallback - wingecho SESSION install fallback - wingeecho SESSION install fallback - wingetecho SESSION install fallback - winget
+SESSION
+install
+fallback
+-
+winget
+PS D:\a\course-audit-evidence\course-audit-evidence> >> w
+>> winget install --id Python.PythonInstallManager -e --accept-package-agreements --accept-source-agreements --disable-inter
+>> winget install --id Python.PythonInstallManager -e --accept-package-agreements --accept-source-agreements --disable-intera
+>> winget install --id Python.PythonInstallManager -e --accept-package-agreements --accept-source-agreements --disable-interac
+>> winget install --id Python.PythonInstallManager -e --accept-package-agreements --accept-source-agreements --disable-interact
+>> winget install --id Python.PythonInstallManager -e --accept-package-agreements --accept-source-agreements --disable-interacti
+>> winget install --id Python.PythonInstallManager -e --accept-package-agreements --accept-source-agreements --disable-interactiv
+>> winget install --id Python.PythonInstallManager -e --accept-package-agreements --accept-source-agreements --disable-interactivi
+>> winget install --id Python.PythonInstallManager -e --accept-package-agreements --accept-source-agreements --disable-interactivit
+>> winget install --id Python.PythonInstallManager -e --accept-package-agreements --accept-source-agreements --disable-interactivity
+>> 
+
+   - 
+
+  ███████▍                        1024 KB / 4.06 MB
+  ██████████████▊                 2.00 MB / 4.06 MB
+  ██████████████████████▏         3.00 MB / 4.06 MB
+  █████████████████████████████▌  4.00 MB / 4.06 MB
+  ██████████████████████████████  4.06 MB / 4.06 MB
+
+                                  0%
+                                  0%
+  ▎                               1%
+  ███████████████████████         77%
+  █████████████████████████▌      85%
+  ███████████████████████████▉    93%
+  ███████████████████████████▉    93%
+  ██████████████████████████████  100%
+The `msstore` source requires that you view the following agreements before using.
+Terms of Transaction: https://aka.ms/microsoft-store-terms-of-transaction
+The source requires the current machine's 2-letter geographic region to be sent to the backend service to function properly (ex. "US").
+
+
+   - 
+Found an existing package already installed. Trying to upgrade the installed package...
+No available upgrade found.
+No newer package versions are available from the configured sources.
+PS D:\a\course-audit-evidence\course-audit-evidence> echo EXITCODE %ERR
+>> echo EXITCODE %ERRO
+>> echo EXITCODE %ERROR
+>> echo EXITCODE %ERRORL
+>> echo EXITCODE %ERRORLE
+>> echo EXITCODE %ERRORLEV
+>> echo EXITCODE %ERRORLEVE
+>> echo EXITCODE %ERRORLEVEL
+>> echo EXITCODE %ERRORLEVEL%
+>> 
+EXITCODE
+%ERRORLEVEL%
+PS D:\a\course-audit-evidence\course-audit-evidence> >> w
+>> where.exe p
+>> where.exe py
+>> where.exe pym
+>> where.exe pyma
+>> where.exe pyman
+>> where.exe pymana
+>> where.exe pymanag
+>> where.exe pymanage
+>> where.exe pymanager
+>> 
+C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps\pymanager.exe
+PS D:\a\course-audit-evidence\course-audit-evidence> >> w
+>> wher
+>> where
+>> where.
+>> where.e
+>> where.ex
+>> where.exe
+>> where.exe 
+>> where.exe p
+>> where.exe py
+>> 
+C:\Windows\py.exe
+C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps\py.exe
+PS D:\a\course-audit-evidence\course-audit-evidence> >> 
+
+=== phase: install314 ===
+[host] runnervm8z2it
+[session] cmd.exe, 200 x 50, spawned by py_install_capture.py
+[PATH inherited by this step] C:\Program Files\MongoDB\Server\7.0\bin;C:\vcpkg;C:\tools\zstd;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.12\x64\bin;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\WSL\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\Microsoft SQL Server\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\dotnet\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files (x86)\sbt\bin;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps
+[PATH rebuilt from the registry, used for this session] C:\Program Files\MongoDB\Server\7.0\bin;C:\vcpkg;C:\tools\zstd;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.12\x64\bin;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\WSL\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\Microsoft SQL Server\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\dotnet\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files (x86)\sbt\bin;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps;
+=== console transcript ===
+Microsoft Windows [Version 10.0.26100.34034]
+(c) Microsoft Corporation. All rights reserved.
+
+D:\a\course-audit-evidence\course-audit-evidence>echo SESSION install314
+SESSION install314
+
+D:\a\course-audit-evidence\course-audit-evidence>pymanager list --online 3.14
+Python install manager was successfully updated to 26.5.
+
+Configuration and runtime tags have been hardened, which may cause some unusual
+(and likely incorrect) settings to fail.
+Please see https://github.com/python/pymanager/releases/tag/26.5 for all changes.
+
+Tag                        Name                                 Managed By   Version  Alias                                  
+3.14-32                    Python 3.14.11 (32-bit)              PythonCore   3.14.11  python3-32.exe, python3.14-32.exe      
+3.14[-64]                  Python 3.14.11                       PythonCore   3.14.11  python3[-64].exe, python3.14[-64].exe  
+3.14-arm64                 Python 3.14.11 (ARM64)               PythonCore   3.14.11  python3-arm64.exe, python3.14-arm64.exe
+PythonEmbed\3.14-32        Python 3.14.11 (32-bit, embeddable)  PythonEmbed  3.14.11                                         
+PythonEmbed\3.14[-64]      Python 3.14.11 (embeddable)          PythonEmbed  3.14.11                                         
+PythonEmbed\3.14-arm64     Python 3.14.11 (ARM64, embeddable)   PythonEmbed  3.14.11                                         
+PythonTest\3.14-32         Python 3.14.11 (32-bit, with tests)  PythonTest   3.14.11                                         
+PythonTest\3.14[-64]       Python 3.14.11 (with tests)          PythonTest   3.14.11                                         
+PythonTest\3.14-arm64      Python 3.14.11 (ARM64, with tests)   PythonTest   3.14.11                                         
+
+D:\a\course-audit-evidence\course-audit-evidence>pymanager install 3.14.11
+The signature for https://www.python.org/ftp/python/index-windows.json was successfully verified.
+Installing Python 3.14.11.
+Extracting: ...................................................................✅
+
+Global shortcuts directory is not on PATH. Add it for easy access to global Python aliases.
+Directory to add: C:\Users\runneradmin\AppData\Local\Python\bin
+
+
+D:\a\course-audit-evidence\course-audit-evidence>echo EXITCODE %ERRORLEVEL%
+EXITCODE 0
+
+D:\a\course-audit-evidence\course-audit-evidence>
+
+=== phase: a_runtime ===
+[host] runnervm8z2it
+[session] cmd.exe, 200 x 50, spawned by py_install_capture.py
+[PATH inherited by this step] C:\Program Files\MongoDB\Server\7.0\bin;C:\vcpkg;C:\tools\zstd;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.12\x64\bin;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\WSL\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\Microsoft SQL Server\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\dotnet\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files (x86)\sbt\bin;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps
+[PATH rebuilt from the registry, used for this session] C:\Program Files\MongoDB\Server\7.0\bin;C:\vcpkg;C:\tools\zstd;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.12\x64\bin;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\WSL\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\Microsoft SQL Server\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\dotnet\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files (x86)\sbt\bin;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps;
+=== console transcript ===
+Microsoft Windows [Version 10.0.26100.34034]
+(c) Microsoft Corporation. All rights reserved.
+
+D:\a\course-audit-evidence\course-audit-evidence>echo SESSION a_runtime - does the installed 3.14.11 runtime execute
+SESSION a_runtime - does the installed 3.14.11 runtime execute
+
+D:\a\course-audit-evidence\course-audit-evidence>pymanager list
+Tag           Name                  Managed By  Version  Alias                                
+3.14[-64]  *  Python 3.14.11        PythonCore  3.14.11  python3[-64].exe, python3.14[-64].exe
+
+* These runtimes were found, but cannot be updated or uninstalled. *
+3.15          Python 3.15 (64-bit)  PythonCore  3.15.3                                        
+3.14          Python 3.14 (64-bit)  PythonCore  3.14.11                                       
+3.13          Python 3.13 (64-bit)  PythonCore  3.13.17                                       
+3.12          Python 3.12 (64-bit)  PythonCore  3.12.10                                       
+3.11          Python 3.11 (64-bit)  PythonCore  3.11.9                                        
+
+D:\a\course-audit-evidence\course-audit-evidence>where.exe python3.14
+INFO: Could not find files for the given pattern(s).
+
+D:\a\course-audit-evidence\course-audit-evidence>python3.14 --version
+'python3.14' is not recognized as an internal or external command,
+operable program or batch file.
+
+D:\a\course-audit-evidence\course-audit-evidence>echo EXITCODE %ERRORLEVEL%
+EXITCODE 9009
+
+D:\a\course-audit-evidence\course-audit-evidence>pymanager exec -3.14 --version
+Python 3.14.11
+
+
+D:\a\course-audit-evidence\course-audit-evidence>echo EXITCODE %ERRORLEVEL%
+EXITCODE 0
+
+D:\a\course-audit-evidence\course-audit-evidence>pymanager exec -V:3.14 --version
+Python 3.14.11
+
+
+D:\a\course-audit-evidence\course-audit-evidence>echo EXITCODE %ERRORLEVEL%
+EXITCODE 0
+
+D:\a\course-audit-evidence\course-audit-evidence>py -0p
+ -V:3.15 *        C:\hostedtoolcache\windows\Python\3.15.3\x64\python.exe
+
+ -V:3.14          C:\Users\runneradmin\AppData\Local\Python\pythoncore-3.14-64\python.exe
+
+ -V:3.13          C:\hostedtoolcache\windows\Python\3.13.17\x64\python.exe
+
+ -V:3.12          C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe
+
+ -V:3.11          C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+
+
+D:\a\course-audit-evidence\course-audit-evidence>C:\Users\runneradmin\AppData\Local\Python\pythoncore-3.14-64\python.exe --version
+Python 3.14.11
+
+
+D:\a\course-audit-evidence\course-audit-evidence>echo EXITCODE %ERRORLEVEL%
+EXITCODE 0
+
+D:\a\course-audit-evidence\course-audit-evidence>python --version
+Python 3.12.10
+
+
+D:\a\course-audit-evidence\course-audit-evidence>echo EXITCODE %ERRORLEVEL%
+EXITCODE 0
+
+D:\a\course-audit-evidence\course-audit-evidence>
+
+=== phase: b_setup ===
+[host] runnervm8z2it
+[session] powershell.exe, 200 x 50, spawned by py_install_capture.py
+[PATH inherited by this step] C:\Program Files\MongoDB\Server\7.0\bin;C:\vcpkg;C:\tools\zstd;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.12\x64\bin;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\WSL\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\Microsoft SQL Server\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\dotnet\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files (x86)\sbt\bin;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps
+[PATH rebuilt from the registry, used for this session] C:\Program Files\MongoDB\Server\7.0\bin;C:\vcpkg;C:\tools\zstd;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.12\x64\bin;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\WSL\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\Microsoft SQL Server\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\dotnet\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files (x86)\sbt\bin;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps;
+=== console transcript ===
+Windows PowerShell 5.1
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+PS D:\a\course-audit-evidence\course-audit-evidence> RRemove-Module PSReadLine -Force -ErrorAction SilentlyRemove-Module PSReadLine -Force -ErrorAction SilentlyCRemove-Module PSReadLine -Force -ErrorAction SilentlyCoRemove-Module PSReadLine -Force -ErrorAction SilentlyConRemove-Module PSReadLine -Force -ErrorAction SilentlyContRemove-Module PSReadLine -Force -ErrorAction SilentlyContiRemove-Module PSReadLine -Force -ErrorAction SilentlyContinRemove-Module PSReadLine -Force -ErrorAction SilentlyContinuRemove-Module PSReadLine -Force -ErrorAction SilentlyContinueRemove-Module PSReadLine -Force -ErrorAction SilentlyContinue
+PS D:\a\course-audit-evidence\course-audit-evidence> $root = 'C:\lab'
+PS D:\a\course-audit-evidence\course-audit-evidence> New-Item -ItemType Directory -Force -Path $root | Out-Null
+PS D:\a\course-audit-evidence\course-audit-evidence> $proj = Join-Path $root 'data-engineering-course'
+PS D:\a\course-audit-evidence\course-audit-evidence> New-Item -ItemType Directory -Force -Path $proj | Out-Null
+PS D:\a\course-audit-evidence\course-audit-evidence> '00-notes','01-foundations','02-python','03-sql','04-projects','99-scratch' | ForEach-Object { New-Item -ItemType Directory -Force -Path (Join-Path $proj $_) | Out-Null }
+PS D:\a\course-audit-evidence\course-audit-evidence> Set-Content -Path (Join-Path $proj 'README.md') -Value '# data-engineering-course' -Encoding UTF8
+PS D:\a\course-audit-evidence\course-audit-evidence> $b64 = 'cHJpbnQoItij2YfZhNin2Ysg2KjZitmDINmB2Yog2KfZhNmD2YjYsdiz2IwgSGVsbG8gZnJvbSBoZWxsby5weSIpCg=='
+PS D:\a\course-audit-evidence\course-audit-evidence> $hello = Join-Path $proj '01-foundations\hello.py'
+PS D:\a\course-audit-evidence\course-audit-evidence> [IO.File]::WriteAllBytes($hello, [Convert]::FromBase64String($b64))
+PS D:\a\course-audit-evidence\course-audit-evidence> Get-ChildItem -Recurse $proj | Select-Object -ExpandProperty FullName
+C:\lab\data-engineering-course\00-notes
+C:\lab\data-engineering-course\01-foundations
+C:\lab\data-engineering-course\02-python
+C:\lab\data-engineering-course\03-sql
+C:\lab\data-engineering-course\04-projects
+C:\lab\data-engineering-course\99-scratch
+C:\lab\data-engineering-course\README.md
+C:\lab\data-engineering-course\01-foundations\hello.py
+PS D:\a\course-audit-evidence\course-audit-evidence> [IO.File]::ReadAllBytes($hello).Length
+67
+PS D:\a\course-audit-evidence\course-audit-evidence> (Get-FileHash -Algorithm SHA256 $hello).Hash
+B8D6BC3D2943EB271CA632C97049E73B5F95365E6F9BD0C3148E940B13B3196A
+PS D:\a\course-audit-evidence\course-audit-evidence> [IO.File]::ReadAllText($hello, [Text.Encoding]::UTF8)
+print("أهلاً بيك في الكورس، Hello from hello.py")
+
+PS D:\a\course-audit-evidence\course-audit-evidence> 
+
+=== phase: b_block ===
+[host] runnervm8z2it
+[session] powershell.exe, 200 x 50, spawned by py_install_capture.py
+[PATH inherited by this step] C:\Program Files\MongoDB\Server\7.0\bin;C:\vcpkg;C:\tools\zstd;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.12\x64\bin;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\WSL\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\Microsoft SQL Server\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\dotnet\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files (x86)\sbt\bin;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps
+[PATH rebuilt from the registry, used for this session] C:\Program Files\MongoDB\Server\7.0\bin;C:\vcpkg;C:\tools\zstd;C:\hostedtoolcache\windows\stack\3.11.1\x64;C:\cabal\bin;C:\\ghcup\bin;C:\mingw64\bin;C:\Program Files\dotnet;C:\Program Files\MySQL\MySQL Server 8.4\bin;C:\Program Files\R\R-4.6.2\bin\x64;C:\SeleniumWebDrivers\GeckoDriver;C:\SeleniumWebDrivers\EdgeDriver\;C:\SeleniumWebDrivers\ChromeDriver;C:\Program Files (x86)\sbt\bin;C:\Program Files (x86)\GitHub CLI;C:\Program Files\Git\bin;C:\Program Files (x86)\pipx_bin;C:\npm\prefix;C:\hostedtoolcache\windows\go\1.26.12\x64\bin;C:\hostedtoolcache\windows\Python\3.12.10\x64\Scripts;C:\hostedtoolcache\windows\Python\3.12.10\x64;C:\hostedtoolcache\windows\Ruby\3.3.14\x64\bin;C:\Program Files\OpenSSL\bin;C:\tools\kotlinc\bin;C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64\bin;C:\Program Files\ImageMagick-7.1.2-Q16-HDRI;C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin;C:\ProgramData\kind;C:\ProgramData\Chocolatey\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\WSL\;C:\Program Files\PowerShell\7\;C:\Program Files\Microsoft\Web Platform Installer\;C:\Program Files\Microsoft SQL Server\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\dotnet\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\WiX Toolset v3.14\bin;C:\Program Files\Microsoft SQL Server\130\DTS\Binn\;C:\Program Files\Microsoft SQL Server\140\DTS\Binn\;C:\Program Files\Microsoft SQL Server\150\DTS\Binn\;C:\Program Files\Microsoft SQL Server\160\DTS\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;C:\ProgramData\chocolatey\lib\pulumi\tools\Pulumi\bin;C:\Program Files\CMake\bin;C:\Strawberry\c\bin;C:\Strawberry\perl\site\bin;C:\Strawberry\perl\bin;C:\ProgramData\chocolatey\lib\maven\apache-maven-3.9.16\bin;C:\Program Files\Microsoft Service Fabric\bin\Fabric\Fabric.Code;C:\Program Files\Microsoft SDKs\Service Fabric\Tools\ServiceFabricLocalClusterManager;C:\Program Files\LLVM\bin;C:\Program Files (x86)\LLVM\bin;C:\Program Files\nodejs\;C:\Program Files\Git\cmd;C:\Program Files\Git\ucrt64\bin;C:\Program Files\Git\usr\bin;C:\Program Files\GitHub CLI\;c:\tools\php;C:\Program Files (x86)\sbt\bin;C:\Program Files\Amazon\AWSCLIV2\;C:\Program Files\Amazon\SessionManagerPlugin\bin\;C:\Program Files\Amazon\AWSSAMCLI\bin\;C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;C:\Program Files\mongosh\;C:\Users\runneradmin\.dotnet\tools;C:\Users\runneradmin\.cargo\bin;C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps;
+=== console transcript ===
+Windows PowerShell 5.1
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+PS D:\a\course-audit-evidence\course-audit-evidence> ccd C:\lab\data-engineerincd C:\lab\data-engineeringcd C:\lab\data-engineering-cd C:\lab\data-engineering-ccd C:\lab\data-engineering-cocd C:\lab\data-engineering-coucd C:\lab\data-engineering-courcd C:\lab\data-engineering-courscd C:\lab\data-engineering-coursecd C:\lab\data-engineering-course
+PS C:\lab\data-engineering-course> >> G
+>> Get-
+>> Get-L
+>> Get-Lo
+>> Get-Loc
+>> Get-Loca
+>> Get-Locat
+>> Get-Locati
+>> Get-Locatio
+>> Get-Location
+>> 
+
+Path                          
+----                          
+C:\lab\data-engineering-course
+
+
+PS C:\lab\data-engineering-course> >> p
+>> python -
+>> python --
+>> python --v
+>> python --ve
+>> python --ver
+>> python --vers
+>> python --versi
+>> python --versio
+>> python --version
+>> 
+Python 3.12.10
+
+PS C:\lab\data-engineering-course> >> p
+>> py -
+>> py --
+>> py --v
+>> py --ve
+>> py --ver
+>> py --vers
+>> py --versi
+>> py --versio
+>> py --version
+>> 
+Python 3.15.3
+
+PS C:\lab\data-engineering-course> >> g
+>> git -
+>> git --
+>> git --v
+>> git --ve
+>> git --ver
+>> git --vers
+>> git --versi
+>> git --versio
+>> git --version
+>> 
+git version 2.56.1.windows.2
+PS C:\lab\data-engineering-course> >> c
+>> code -
+>> code --
+>> code --v
+>> code --ve
+>> code --ver
+>> code --vers
+>> code --versi
+>> code --versio
+>> code --version
+>> 
+code : The term 'code' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is 
+correct and try again.
+At line:1 char:1
++ code --version
++ ~~~~
+    + CategoryInfo          : ObjectNotFound: (code:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+PS C:\lab\data-engineering-course> cd 01-fou
+>> cd 01-foun
+>> cd 01-found
+>> cd 01-founda
+>> cd 01-foundat
+>> cd 01-foundati
+>> cd 01-foundatio
+>> cd 01-foundation
+>> cd 01-foundations
+>> 
+PS C:\lab\data-engineering-course\01-foundations> >> G
+>> Get-
+>> Get-L
+>> Get-Lo
+>> Get-Loc
+>> Get-Loca
+>> Get-Locat
+>> Get-Locati
+>> Get-Locatio
+>> Get-Location
+>> 
+
+Path                                         
+----                                         
+C:\lab\data-engineering-course\01-foundations
+
+
+PS C:\lab\data-engineering-course\01-foundations> >> p
+>> python 
+>> python h
+>> python he
+>> python hel
+>> python hell
+>> python hello
+>> python hello.
+>> python hello.p
+>> python hello.py
+>> 
+أهلاً بيك في الكورس، Hello from hello.py
+PS C:\lab\data-engineering-course\01-foundations> >> c
+>> cd
+>> cd 
+>> cd .
+>> cd ..
+>> 
+PS C:\lab\data-engineering-course> >> p
+>> python 
+>> python h
+>> python he
+>> python hel
+>> python hell
+>> python hello
+>> python hello.
+>> python hello.p
+>> python hello.py
+>> 
+C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe: can't open file 'C:\\lab\\data-engineering-course\\hello.py': [Errno 2] No such file or directory
+PS C:\lab\data-engineering-course> 
+>> e
+>> echo === harness probes after the block: code page and python stdout enco
+>> echo === harness probes after the block: code page and python stdout encod
+>> echo === harness probes after the block: code page and python stdout encodi
+>> echo === harness probes after the block: code page and python stdout encodin
+>> echo === harness probes after the block: code page and python stdout encoding
+>> echo === harness probes after the block: code page and python stdout encoding 
+>> echo === harness probes after the block: code page and python stdout encoding =
+>> echo === harness probes after the block: code page and python stdout encoding ==
+>> echo === harness probes after the block: code page and python stdout encoding ===
+>> 
+===
+harness
+probes
+after
+the
+block:
+code
+page
+and
+python
+stdout
+encoding
+===
+PS C:\lab\data-engineering-course> 
+>> c
+>> ch
+>> chc
+>> chcp
+>> 
+Active code page: 437
+PS C:\lab\data-engineering-course> 
+>> p
+>> > python -c "import sys; print(sys.stdout.en
+>> python -c "import sys; print(sys.stdout.enc
+>> python -c "import sys; print(sys.stdout.enco
+>> python -c "import sys; print(sys.stdout.encod
+>> python -c "import sys; print(sys.stdout.encodi
+>> python -c "import sys; print(sys.stdout.encodin
+>> python -c "import sys; print(sys.stdout.encoding
+>> python -c "import sys; print(sys.stdout.encoding)
+>> > python -c "import sys; print(sys.stdout.encoding)"
+>> 
+utf-8
+PS C:\lab\data-engineering-course> 
+>> 
+=== end of transcript ===
