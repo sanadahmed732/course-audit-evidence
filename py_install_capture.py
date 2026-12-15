@@ -123,14 +123,18 @@ BEFORE = [
 ]
 
 INSTALL = [
+    "Remove-Module PSReadLine -Force -ErrorAction SilentlyContinue",
+    "$PSVersionTable.PSVersion.ToString()",
     '$ProgressPreference = "SilentlyContinue"',
     '$ErrorActionPreference = "Continue"',
     '$idx = (Invoke-WebRequest -UseBasicParsing "https://www.python.org/ftp/python/pymanager/").Content',
-    "[regex]::Matches($idx, 'href=\"([^\"]+\\.msixbundle)\"') | ForEach-Object { $_.Groups[1].Value }",
-    "$names = [regex]::Matches($idx, 'href=\"([^\"]+\\.msixbundle)\"') | ForEach-Object { $_.Groups[1].Value }",
-    "$url = 'https://www.python.org/ftp/python/pymanager/' + ($names | Sort-Object { [version]([regex]::Match($_, '\\d+(\\.\\d+)+').Value) } -Descending | Select-Object -First 1)",
+    "$names = [regex]::Matches($idx, 'href=\"(python-manager-[0-9.]+\\.msix)\"') | ForEach-Object { $_.Groups[1].Value }",
+    "$names",
+    "$file = $names | Sort-Object { [version]([regex]::Match($_, '[0-9]+(\\.[0-9]+)+').Value) } -Descending | Select-Object -First 1",
+    "$file",
+    "$url = 'https://www.python.org/ftp/python/pymanager/' + $file",
     "$url",
-    "$out = Join-Path $env:TEMP ($url.Split('/')[-1])",
+    "$out = Join-Path $env:TEMP $file",
     "$out",
     "Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $out",
     "(Get-Item $out).Length",
@@ -139,9 +143,6 @@ INSTALL = [
     "echo INSTALL_EXITCODE $LASTEXITCODE",
     "where.exe pymanager",
     "where.exe py",
-    "winget --version",
-    "winget search pymanager --accept-source-agreements",
-    "winget search --name 'Python install manager' --accept-source-agreements",
 ]
 
 INDEX = [
@@ -180,6 +181,7 @@ AFTER = [
     "where.exe python",
     "where.exe python3",
     "where.exe py",
+    "py -0p",
     "echo PATH=%PATH%",
     'dir /b "%LOCALAPPDATA%\\Microsoft\\WindowsApps\\python*.exe"',
     "pymanager list",
@@ -249,6 +251,24 @@ def main():
     ]
 
     text = run_session(shell, commands, args.settle)
+
+    if args.phase == "install" and "INSTALL_EXITCODE 0" not in text:
+        note = (
+            "[driver] Add-AppxPackage did not report INSTALL_EXITCODE 0, so the fallback below "
+            "installs the same package from the winget source."
+        )
+        fallback = run_session(
+            shell,
+            [
+                "echo SESSION install fallback - winget",
+                "winget install --id Python.PythonInstallManager -e --accept-package-agreements --accept-source-agreements --disable-interactivity",
+                "echo EXITCODE %ERRORLEVEL%",
+                "where.exe pymanager",
+                "where.exe py",
+            ],
+            args.settle,
+        )
+        text += "\n" + note + "\n" + fallback
 
     if args.phase == "install314":
         tail = text.split("pymanager install 3.14.11")[-1]
