@@ -199,6 +199,57 @@ TOOLS = [
     "where.exe code",
 ]
 
+A_RUNTIME = [
+    "echo SESSION a_runtime - does the installed 3.14.11 runtime execute",
+    "pymanager list",
+    "where.exe python3.14",
+    "python3.14 --version",
+    "echo EXITCODE %ERRORLEVEL%",
+    "pymanager exec -3.14 --version",
+    "echo EXITCODE %ERRORLEVEL%",
+    "pymanager exec -V:3.14 --version",
+    "echo EXITCODE %ERRORLEVEL%",
+    "py -0p",
+    "C:\\Users\\runneradmin\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe --version",
+    "echo EXITCODE %ERRORLEVEL%",
+    "python --version",
+    "echo EXITCODE %ERRORLEVEL%",
+]
+
+B_SETUP = [
+    "Remove-Module PSReadLine -Force -ErrorAction SilentlyContinue",
+    "$root = 'C:\\lab'",
+    "New-Item -ItemType Directory -Force -Path $root | Out-Null",
+    "$proj = Join-Path $root 'data-engineering-course'",
+    "New-Item -ItemType Directory -Force -Path $proj | Out-Null",
+    "'00-notes','01-foundations','02-python','03-sql','04-projects','99-scratch' | ForEach-Object { New-Item -ItemType Directory -Force -Path (Join-Path $proj $_) | Out-Null }",
+    "Set-Content -Path (Join-Path $proj 'README.md') -Value '# data-engineering-course' -Encoding UTF8",
+    "$b64 = 'cHJpbnQoItij2YfZhNin2Ysg2KjZitmDINmB2Yog2KfZhNmD2YjYsdiz2IwgSGVsbG8gZnJvbSBoZWxsby5weSIpCg=='",
+    "$hello = Join-Path $proj '01-foundations\\hello.py'",
+    "[IO.File]::WriteAllBytes($hello, [Convert]::FromBase64String($b64))",
+    "Get-ChildItem -Recurse $proj | Select-Object -ExpandProperty FullName",
+    "[IO.File]::ReadAllBytes($hello).Length",
+    "(Get-FileHash -Algorithm SHA256 $hello).Hash",
+    "[IO.File]::ReadAllText($hello, [Text.Encoding]::UTF8)",
+]
+
+B_BLOCK = [
+    "cd C:\\lab\\data-engineering-course",
+    "Get-Location",
+    "python --version",
+    "py --version",
+    "git --version",
+    "code --version",
+    "cd 01-foundations",
+    "Get-Location",
+    "python hello.py",
+    "cd ..",
+    "python hello.py",
+    "echo === harness probes after the block: code page and python stdout encoding ===",
+    "chcp",
+    "python -c \"import sys; print(sys.stdout.encoding)\"",
+]
+
 PHASES = {
     "before": ("cmd.exe", BEFORE),
     "install": ("powershell.exe", INSTALL),
@@ -207,6 +258,9 @@ PHASES = {
     "list": ("cmd.exe", LIST),
     "after": ("cmd.exe", AFTER),
     "tools": ("cmd.exe", TOOLS),
+    "a_runtime": ("cmd.exe", A_RUNTIME),
+    "b_setup": ("powershell.exe", B_SETUP),
+    "b_block": ("powershell.exe", B_BLOCK),
 }
 
 
