@@ -1,0 +1,54 @@
+name: py-lab-verify
+
+
+# Phase A: does the 3.14.11 runtime the install manager installed actually execute.
+# Phase B: the lecture's verification block, run verbatim on a state built by the
+# harness. Every phase is a new console process; commands are typed in and the
+# console output is captured as it arrives.
+
+on:
+  workflow_dispatch:
+
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+
+      - name: Capture driver dependency (pywinpty, for the console sessions only)
+        shell: cmd
+        run: python -m pip install --disable-pip-version-check pywinpty
+
+
+      - name: Install the Python install manager from python.org
+        shell: cmd
+        run: python py_install_capture.py --phase install --out C:\py-evidence\py-lab-verify-transcript.txt
+
+
+      - name: Install Python 3.14.11 with the manager
+        shell: cmd
+        run: python py_install_capture.py --phase install314 --out C:\py-evidence\py-lab-verify-transcript.txt
+
+
+      - name: Phase A - the installed 3.14.11 runtime executes
+        shell: cmd
+        run: python py_install_capture.py --phase a_runtime --out C:\py-evidence\py-lab-verify-transcript.txt
+
+
+      - name: Phase B harness - build the learner's project tree and hello.py
+        shell: cmd
+        run: python py_install_capture.py --phase b_setup --out C:\py-evidence\py-lab-verify-transcript.txt
+
+
+      - name: Phase B - the lecture verification block, verbatim
+        shell: cmd
+        run: python py_install_capture.py --phase b_block --out C:\py-evidence\py-lab-verify-transcript.txt --end-marker
+
+
+      - name: Print the whole transcript
+        if: always()
+        shell: cmd
+        run: type C:\py-evidence\py-lab-verify-transcript.txt
