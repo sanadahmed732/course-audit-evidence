@@ -11,6 +11,9 @@ on:
       - 'lab/lesson-1-lab.sh'
       - '.github/workflows/lesson-1-lab.yml'
 
+permissions:
+  contents: write
+
 jobs:
   lab:
     runs-on: windows-latest
@@ -39,9 +42,13 @@ jobs:
           echo "--- new shell, new process ---"
           bash lab/lesson-1-lab.sh editor-check 2>&1 | tee -a lab-output.txt
 
-      - name: Upload the raw log
+      - name: Store the raw log in the repository
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: lesson-1-lab-log
-          path: lab-output.txt
+        run: |
+          mkdir -p lab/logs
+          cp lab-output.txt lab/logs/lesson-1-lab.txt
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add lab/logs/lesson-1-lab.txt
+          git commit -m "lab log: المحاضرة الأولى run $GITHUB_RUN_ID" || echo "nothing to commit"
+          git push
