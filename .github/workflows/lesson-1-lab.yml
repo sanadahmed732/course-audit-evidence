@@ -1,0 +1,47 @@
+name: lesson-1-lab
+
+# Lab run for المحاضرة الأولى — تهيئة بيئة العمل والملفات
+# Git Bash on windows-latest. The point of the run: after installing VS Code,
+# the same shell does not see it, and a fresh shell does.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'lab/lesson-1-lab.sh'
+      - '.github/workflows/lesson-1-lab.yml'
+
+jobs:
+  lab:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Record environment
+        run: |
+          echo "runner: $RUNNER_OS"
+          echo "image:  $ImageOS"
+          bash --version | head -n 1
+          uname -s -r -m
+          pwd
+
+      - name: Run the lab
+        run: |
+          bash lab/lesson-1-lab.sh 2>&1 | tee lab-output.txt
+          echo "lab exit: ${PIPESTATUS[0]}"
+
+      - name: Editor check from a fresh shell
+        run: |
+          echo "--- new shell, new process ---"
+          bash lab/lesson-1-lab.sh editor-check 2>&1 | tee -a lab-output.txt
+
+      - name: Upload the raw log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lesson-1-lab-log
+          path: lab-output.txt
