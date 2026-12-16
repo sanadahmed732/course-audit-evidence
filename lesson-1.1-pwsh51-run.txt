@@ -1,0 +1,395 @@
+=== phase: env-before (a new PowerShell 5.1 process) ===
+PSVersion=5.1.26100.34029
+OS=Microsoft Windows NT 10.0.26100.0
+Host=runnervm8z2it
+Cwd=D:\a\course-audit-evidence\course-audit-evidence
+where.exe pymanager: INFO: Could not find files for the given pattern(s).
+where.exe py: C:\Windows\py.exe
+where.exe code: INFO: Could not find files for the given pattern(s).
+py --version:
+Python 3.15.3
+exit=0
+git --version:
+git version 2.56.1.windows.2
+exit=0
+=== phase: install-manager (lab step 1, msix via Add-AppxPackage) ===
+package=python-manager-26.5.msix
+bytes=77775874
+where.exe pymanager after install: C:\Users\runneradmin\AppData\Local\Microsoft\WindowsApps\pymanager.exe
+=== phase: lab step 3 (new PowerShell 5.1 process) ===
+command: pymanager list --online 3.14
+pymanager : Python install manager was successfully updated to 26.5.
+At D:\a\_temp\fe47de2b-7c8e-4cbe-88cf-fefb14d4a47b.ps1:7 char:6
++ $o = pymanager list --online 3.14 2>&1 | Out-String
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Python install ...pdated to 26.5.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Configuration and runtime tags have been hardened, which may cause some unusual
+(and likely incorrect) settings to fail.
+Please see https://github.com/python/pymanager/releases/tag/26.5 for all changes.
+
+Tag                        Name                                 Managed By   Version  Alias                                  
+3.14-32                    Python 3.14.11 (32-bit)              PythonCore   3.14.11  python3-32.exe, python3.14-32.exe      
+3.14[-64]                  Python 3.14.11                       PythonCore   3.14.11  python3[-64].exe, python3.14[-64].exe  
+3.14-arm64                 Python 3.14.11 (ARM64)               PythonCore   3.14.11  python3-arm64.exe, python3.14-arm64.exe
+PythonEmbed\3.14-32        Python 3.14.11 (32-bit, embeddable)  PythonEmbed  3.14.11                                         
+PythonEmbed\3.14[-64]      Python 3.14.11 (embeddable)          PythonEmbed  3.14.11                                         
+PythonEmbed\3.14-arm64     Python 3.14.11 (ARM64, embeddable)   PythonEmbed  3.14.11                                         
+PythonTest\3.14-32         Python 3.14.11 (32-bit, with tests)  PythonTest   3.14.11                                         
+PythonTest\3.14[-64]       Python 3.14.11 (with tests)          PythonTest   3.14.11                                         
+PythonTest\3.14-arm64      Python 3.14.11 (ARM64, with tests)   PythonTest   3.14.11
+exit=0
+=== phase: lab step 4 (new PowerShell 5.1 process) ===
+command: pymanager install 3.14.11
+pymanager : The signature for https://www.python.org/ftp/python/index-windows.json was successfully verified.
+At D:\a\_temp\5a8d3fc7-10cd-4986-945c-4b7234e9a44f.ps1:7 char:6
++ $o = pymanager install 3.14.11 2>&1 | Out-String
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (The signature f...fully verified.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Installing Python 3.14.11.
+Extracting: ...................................................................?
+
+Global shortcuts directory is not on PATH. Add it for easy access to global Python aliases.
+Directory to add: C:\Users\runneradmin\AppData\Local\Python\bin
+exit=0
+=== phase: lab step 5 (new PowerShell 5.1 process) ===
+command: pymanager list
+Tag           Name                  Managed By  Version  Alias                                
+3.14[-64]  *  Python 3.14.11        PythonCore  3.14.11  python3[-64].exe, python3.14[-64].exe
+
+* These runtimes were found, but cannot be updated or uninstalled. *
+3.15          Python 3.15 (64-bit)  PythonCore  3.15.3                                        
+3.14          Python 3.14 (64-bit)  PythonCore  3.14.11                                       
+3.13          Python 3.13 (64-bit)  PythonCore  3.13.17                                       
+3.12          Python 3.12 (64-bit)  PythonCore  3.12.10                                       
+3.11          Python 3.11 (64-bit)  PythonCore  3.11.9
+exit=0
+=== phase: install VS Code (lab step 8, winget user installer) ===
+
+   - 
+                                                                                                                        
+
+  ¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦  1024 KB / 4.06 MB
+  ¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦  2.00 MB / 4.06 MB
+  ¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦  3.00 MB / 4.06 MB
+  ¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦  4.00 MB / 4.06 MB
+  ¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦  4.06 MB / 4.06 MB
+                                                                                                                        
+
+  ¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦  0%
+  ¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦  0%
+  ¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦  85%
+  ¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦  93%
+  ¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦  93%
+  ¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦  100%
+                                                                                                                        
+The `msstore` source requires that you view the following agreements before using.
+Terms of Transaction: https://aka.ms/microsoft-store-terms-of-transaction
+The source requires the current machine's 2-letter geographic region to be sent to the backend service to function properly (ex. "US").
+
+
+   - 
+                                                                                                                        
+Found Microsoft Visual Studio Code [Microsoft.VisualStudioCode] Version 1.149.1
+This application is licensed to you by its owner.
+Microsoft is not responsible for, nor does it grant any licenses to, third-party packages.
+Downloading https://vscode.download.prss.microsoft.com/dbazure/download/stable/b26542a094470aaf60ce086474e7ff20588b3d0f/VSCodeUserSetup-x64-1.149.1.exe
+
+   - 
+   \ 
+   | 
+   / 
+                                                                                                                        
+
+  ¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦  80.0 MB /  269 MB
+  ¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦   163 MB /  269 MB
+  ¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦   246 MB /  269 MB
+  ¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦¦   269 MB /  269 MB
+Successfully verified installer hash
+Starting package install...
+
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+   / 
+   - 
+   \ 
+   | 
+                                                                                                                        
+Successfully installed
+exit=0
+=== phase: lab step 11 (new PowerShell 5.1 process) ===
+command: py --version
+Python 3.15.3
+exit=0
+=== phase: lab step 12 (new PowerShell 5.1 process) ===
+note: PATH reloaded from the registry before this phase, the same thing a newly opened PowerShell window does after an installer changes PATH
+where.exe code after reload: C:\Users\runneradmin\AppData\Local\Programs\Microsoft VS Code\bin\code | C:\Users\runneradmin\AppData\Local\Programs\Microsoft VS Code\bin\code.cmd
+command: git --version
+git version 2.56.1.windows.2
+git-exit=0
+command: code --version
+1.149.1
+b26542a094470aaf60ce086474e7ff20588b3d0f
+x64
+code-exit=0
