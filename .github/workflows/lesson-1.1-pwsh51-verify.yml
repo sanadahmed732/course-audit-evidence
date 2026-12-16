@@ -1,0 +1,78 @@
+name: lesson-1.1-powershell51-verify
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - name: env-before
+        shell: powershell
+        run: |
+          "PSVersion=" + $PSVersionTable.PSVersion.ToString()
+          "OS=" + [System.Environment]::OSVersion.VersionString
+          "Host=" + $env:COMPUTERNAME
+          "Cwd=" + (Get-Location).Path
+          "where-pymanager:"
+          where.exe pymanager
+          "where-py:"
+          where.exe py
+          "where-code:"
+          where.exe code
+          "py --version:"
+          py --version
+          "py-exit=" + $LASTEXITCODE
+          "git --version:"
+          git --version
+          "git-exit=" + $LASTEXITCODE
+      - name: install-manager
+        shell: powershell
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          $idx = (Invoke-WebRequest -UseBasicParsing 'https://www.python.org/ftp/python/pymanager/').Content
+          $names = [regex]::Matches($idx, 'href="(python-manager-[0-9.]+\.msix)"') | ForEach-Object { $_.Groups[1].Value }
+          $file = $names | Sort-Object { [version]([regex]::Match($_, '[0-9]+(\.[0-9]+)+').Value) } -Descending | Select-Object -First 1
+          "package=" + $file
+          $out = Join-Path $env:TEMP $file
+          Invoke-WebRequest -UseBasicParsing -Uri ('https://www.python.org/ftp/python/pymanager/' + $file) -OutFile $out
+          "bytes=" + (Get-Item $out).Length
+          Add-AppxPackage -Path $out
+          where.exe pymanager
+          if ($LASTEXITCODE -ne 0) {
+            "fallback-winget"
+            winget install --id Python.PythonInstallManager -e --accept-package-agreements --accept-source-agreements --disable-interactivity
+            where.exe pymanager
+          }
+      - name: step3-pymanager-list-online
+        shell: powershell
+        run: |
+          pymanager list --online 3.14
+          "exit=" + $LASTEXITCODE
+      - name: step4-pymanager-install
+        shell: powershell
+        run: |
+          pymanager install 3.14.11
+          "exit=" + $LASTEXITCODE
+      - name: step5-pymanager-list
+        shell: powershell
+        run: |
+          pymanager list
+          "exit=" + $LASTEXITCODE
+      - name: install-vscode
+        shell: powershell
+        run: |
+          winget install --id Microsoft.VisualStudioCode -e --accept-package-agreements --accept-source-agreements --disable-interactivity
+          "exit=" + $LASTEXITCODE
+      - name: step11-py-version
+        shell: powershell
+        run: |
+          py --version
+          "exit=" + $LASTEXITCODE
+      - name: step12-git-and-code
+        shell: powershell
+        run: |
+          git --version
+          "git-exit=" + $LASTEXITCODE
+          code --version
+          "code-exit=" + $LASTEXITCODE
