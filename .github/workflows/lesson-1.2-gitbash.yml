@@ -1,0 +1,62 @@
+name: lesson-1.2-gitbash-lab
+on:
+  workflow_dispatch:
+
+jobs:
+  lab:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: environment
+        run: |
+          echo "SHELL: $(bash --version | head -1)"
+          echo "UNAME: $(uname -s -r -m)"
+          echo "GIT: $(git --version)"
+          echo "BASH_PATH: $(command -v bash)"
+          echo "PWD0: $(pwd)"
+          echo "WINPATH0: $(cygpath -w "$(pwd)")"
+
+      - name: lab
+        run: |
+          set +e
+          R="$GITHUB_WORKSPACE/data-engineering-course"
+          D="$HOME/Downloads"
+          mkdir -p "$R" "$D"
+          mkdir -p "$R/00-notes" "$R/01-foundations" "$R/02-python" "$R/03-sql" "$R/04-projects" "$R/99-scratch"
+          printf 'course project\n' > "$R/README.md"
+          printf 'synthetic,order_id,amount\n2026-12-15T22:01:11Z,ORD-9911,120.50\n2026-12-15T22:03:44Z,ORD-9912,80.00\n' > "$D/orders_2026-12-15.csv"
+          printf '2026-12-15 22:00:01 INFO  job=nightly_orders start (synthetic log)\n2026-12-15 22:00:04 INFO  read 2 rows\n2026-12-15 22:01:11 ERROR upload failed: timeout after 30s order=ORD-9911\n2026-12-15 22:03:44 WARN  retry 1/3\n2026-12-15 22:04:02 ERROR upload failed: timeout after 30s order=ORD-9912\n2026-12-15 22:04:30 INFO  job=nightly_orders end\n' > "$D/pipeline_2026-12-15.log"
+          run() { echo "### CMD: $*"; "$@"; echo "### EXIT: $?"; }
+          cd "$R" || exit 1
+          echo "=== S1 pwd"; run pwd
+          echo "=== S2 windows form"; run cygpath -w "$(pwd)"
+          echo "=== S3 ls"; run ls
+          echo "=== S4 ls -l"; run ls -l
+          echo "=== S5 ls -a"; run ls -a
+          echo "=== S6 mkdir -p"; run mkdir -p data/2026/12
+          echo "=== S7 ls data/2026"; run ls data/2026
+          echo "=== S8 cp csv"; run cp "$D/orders_2026-12-15.csv" data/2026/12/
+          echo "=== S9 downloads after cp"; run ls "$D"
+          echo "=== S10 mv log"; run mv "$D/pipeline_2026-12-15.log" data/2026/12/
+          echo "=== S11 downloads after mv"; run ls "$D"
+          echo "=== S12 cd data/2026/12"; cd data/2026/12 || exit 1; run pwd
+          echo "=== S13 head"; run head -n 2 pipeline_2026-12-15.log
+          echo "=== S14 tail"; run tail -n 2 pipeline_2026-12-15.log
+          echo "=== S15 grep -n"; run grep -n ERROR pipeline_2026-12-15.log
+          echo "=== S16 grep -c"; run grep -c ERROR pipeline_2026-12-15.log
+          echo "=== S17 grep -in"; run grep -in warn pipeline_2026-12-15.log
+          echo "=== S18 rename"; run mv pipeline_2026-12-15.log pipeline.log
+          echo "=== S19 ls after rename"; run ls -l
+          cd "$R" || exit 1
+          echo "=== S20 find name"; run find . -name "*.log"
+          echo "=== S21 find type d"; run find . -type d
+          echo "=== F1 cat on dir"; run cat data
+          echo "=== F2 wrong case"; run head -n 2 Orders_2026-12-15.csv
+          echo "=== F3 space unquoted"; printf 'x\n' > "orders 2026.csv"; run cat orders 2026.csv
+          echo "=== F4 windows path"; run ls 'C:\Users'
+          echo "=== F5 cp dir no -r"; run cp 00-notes 99-scratch
+          echo "=== S22 cp -r dir"; run cp -r 00-notes 99-scratch
+          echo "=== S23 ls 99-scratch"; run ls 99-scratch
+          echo "=== DONE"
