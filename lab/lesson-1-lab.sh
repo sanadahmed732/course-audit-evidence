@@ -15,16 +15,17 @@ say() { printf '\n=== %s\n' "$*"; }
 run() { printf '\n### CMD: %s\n' "$*"; bash -c "$*" 2>&1; printf '### EXIT: %s\n' "$?"; }
 
 if [ "$mode" = "editor-check" ]; then
+  VSP="$(cygpath -u "$LOCALAPPDATA" 2>/dev/null || printf %s "$LOCALAPPDATA")/Programs/Microsoft VS Code/bin"
   printf '\n\n######## EDITOR, NEW PROCESS — answers: the installer ran, so why is the command still missing?\n'
-  printf '\n### CMD: ls "/c/Users/runneradmin/AppData/Local/Programs/Microsoft VS Code/bin"\n'
-  ls "/c/Users/runneradmin/AppData/Local/Programs/Microsoft VS Code/bin" 2>&1
+  printf '\n### CMD: ls "%s"\n' "$VSP"
+  ls "$VSP" 2>&1
   printf '### EXIT: %s\n' "$?"
   printf '\n### CMD: command -v code\n'; command -v code 2>&1; printf '### EXIT: %s\n' "$?"
   printf '\n### CMD: code --version\n'; code --version 2>&1; printf '### EXIT: %s\n' "$?"
   printf '\n### CMD: echo "$PATH" | tr ":" "\\n" | grep -i "VS Code"\n'
   printf '%s\n' "$PATH" | tr ':' '\n' | grep -i "VS Code" 2>&1; printf '### EXIT: %s\n' "$?"
-  printf '\n### CMD: export PATH="$PATH:/c/Users/runneradmin/AppData/Local/Programs/Microsoft VS Code/bin" && command -v code\n'
-  export PATH="$PATH:/c/Users/runneradmin/AppData/Local/Programs/Microsoft VS Code/bin"
+  printf '\n### CMD: export PATH="$PATH:%s" && command -v code\n' "$VSP"
+  export PATH="$PATH:$VSP"
   command -v code 2>&1; printf '### EXIT: %s\n' "$?"
   printf '\n### CMD: code --version\n'; code --version 2>&1; printf '### EXIT: %s\n' "$?"
   exit 0
