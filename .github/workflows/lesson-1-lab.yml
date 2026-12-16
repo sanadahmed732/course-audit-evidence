@@ -35,6 +35,11 @@ jobs:
           uname -s -r -m
           pwd
 
+      - name: Run the lab from the learner's home
+        run: |
+          mkdir -p /c/Users/Ahmed
+          echo "HOME=/c/Users/Ahmed" >> "$GITHUB_ENV"
+
       - name: Pass A
         run: |
           bash lab/lesson-1-lab.sh pass-a 2>&1 | tee lab-output.txt
