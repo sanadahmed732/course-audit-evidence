@@ -8,6 +8,9 @@
 #   editor-check  New process after the install: does the command appear?
 set -u
 mode="${1:-pass-a}"
+# Run the whole lab in a clean working directory under the home folder, so the
+# paths and the prompt read the way a learner's do. Same lab, tidier room.
+mkdir -p "$HOME/lab" && cd "$HOME/lab"
 say() { printf '\n=== %s\n' "$*"; }
 run() { printf '\n### CMD: %s\n' "$*"; bash -c "$*" 2>&1; printf '### EXIT: %s\n' "$?"; }
 
