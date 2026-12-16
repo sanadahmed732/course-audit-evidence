@@ -1,8 +1,11 @@
 name: lesson-1-lab
 
 # Lab run for المحاضرة الأولى — تهيئة بيئة العمل والملفات
-# Git Bash on windows-latest. The point of the run: after installing VS Code,
-# the same shell does not see it, and a fresh shell does.
+# Git Bash on windows-latest. Three real passes in one job:
+#   A  with PYTHONIOENCODING=utf-8  -> where the file is; wrong folder is the only failure
+#   B  without it                   -> what this console does with the Arabic line
+#   editor-check in a new process   -> the installer ran and the command is still missing,
+#                                      until PATH is pointed at the install folder by hand
 
 on:
   workflow_dispatch:
@@ -32,15 +35,19 @@ jobs:
           uname -s -r -m
           pwd
 
-      - name: Run the lab
+      - name: Pass A
         run: |
-          bash lab/lesson-1-lab.sh 2>&1 | tee lab-output.txt
-          echo "lab exit: ${PIPESTATUS[0]}"
+          bash lab/lesson-1-lab.sh pass-a 2>&1 | tee lab-output.txt
+          echo "pass A exit: ${PIPESTATUS[0]}"
 
-      - name: Editor check from a fresh shell
+      - name: Editor check, new process
         run: |
-          echo "--- new shell, new process ---"
           bash lab/lesson-1-lab.sh editor-check 2>&1 | tee -a lab-output.txt
+
+      - name: Pass B
+        run: |
+          bash lab/lesson-1-lab.sh pass-b 2>&1 | tee -a lab-output.txt
+          echo "pass B exit: ${PIPESTATUS[0]}"
 
       - name: Store the raw log in the repository
         if: always()
