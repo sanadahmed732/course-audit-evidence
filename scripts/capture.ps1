@@ -5,8 +5,10 @@ param(
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 
-New-Item -ItemType Directory -Force out | Out-Null
-Start-Transcript -Path out/capture.log -Force | Out-Null
+$repoDir = $PWD.Path
+$outDir = Join-Path $repoDir 'out'
+New-Item -ItemType Directory -Force $outDir | Out-Null
+Start-Transcript -Path (Join-Path $outDir 'capture.log') -Force | Out-Null
 
 # ---------- display: force 1920x1080 ----------
 $cs = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($env:DISP_CS))
@@ -55,7 +57,7 @@ if (-not $ffmpeg) { $ffmpeg = (Get-Command ffmpeg -ErrorAction SilentlyContinue)
 
 function Record-Clip {
   param([string]$id, [int]$seconds, [scriptblock]$actions)
-  $file = Join-Path $PWD ("out/{0}.mp4" -f $id)
+  $file = Join-Path $outDir ("{0}.mp4" -f $id)
   $job = Start-Job -ScriptBlock {
     param($exe, $out, $secs)
     & $exe -hide_banner -y -f gdigrab -framerate 30 -i desktop -t $secs -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 20 $out 2>&1
@@ -67,7 +69,7 @@ function Record-Clip {
   if (Test-Path $file) {
     $sz = (Get-Item $file).Length
     "CLIP=$id BYTES=$sz"
-    & $ffmpeg -hide_banner -y -i $file -vf "select=eq(n\,45)" -vframes 1 ("out/{0}-frame.png" -f $id) 2>&1 | Select-Object -Last 1
+    & $ffmpeg -hide_banner -y -i $file -vf "select=eq(n\,45)" -vframes 1 (Join-Path $outDir ("{0}-frame.png" -f $id)) 2>&1 | Select-Object -Last 1
   } else {
     "CLIP=$id MISSING"
   }
@@ -87,7 +89,7 @@ if ($Clips -match 'CAP-01') {
 }
 
 # ---------- evidence ----------
-Get-ChildItem out | ForEach-Object { "ARTIFACT=" + $_.Name + " " + $_.Length }
+Get-ChildItem $outDir | ForEach-Object { "ARTIFACT=" + $_.Name + " " + $_.Length }
 
 Stop-Process -Id $hostProc.Id -Force -ErrorAction SilentlyContinue
 Stop-Transcript | Out-Null
