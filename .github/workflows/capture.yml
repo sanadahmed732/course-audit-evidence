@@ -36,4 +36,5 @@ jobs:
           if (Test-Path out/capture.log) { Get-Content out/capture.log | Select-Object -Last 60 }
           git add -f out
           git commit -m "capture artifacts"
-          git push origin HEAD:capture-probe
+          git pull --rebase origin capture-probe || true
+          git push origin HEAD:capture-probe || (git pull --rebase origin capture-probe; git push origin HEAD:capture-probe)
