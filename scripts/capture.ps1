@@ -115,23 +115,35 @@ if (-not $ffmpeg) { $ffmpeg = (Get-Command ffmpeg -ErrorAction SilentlyContinue)
 
 function Start-Rec {
   param([string]$file)
+  $mkv = [System.IO.Path]::ChangeExtension($file, '.mkv')
+  if (Test-Path $mkv) { Remove-Item $mkv -Force }
   $psi = New-Object System.Diagnostics.ProcessStartInfo
   $psi.FileName = $ffmpeg
-  $psi.Arguments = "-hide_banner -y -f gdigrab -framerate 30 -i desktop -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 20 `"$file`""
+  $psi.Arguments = "-hide_banner -y -f gdigrab -framerate 30 -i desktop -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 20 `"$mkv`""
   $psi.UseShellExecute = $false
   $psi.RedirectStandardInput = $true
   $psi.RedirectStandardError = $true
   $psi.RedirectStandardOutput = $true
-  return [System.Diagnostics.Process]::Start($psi)
+  $proc = [System.Diagnostics.Process]::Start($psi)
+  return @{ proc = $proc; mkv = $mkv }
 }
 function Stop-Rec {
-  param($p, [string]$file, [string]$id)
-  try { $p.StandardInput.WriteLine('q') } catch {}
-  if (-not $p.WaitForExit(30000)) { try { $p.Kill() } catch {} }
+  param($rec, [string]$file, [string]$id)
+  $p = $rec.proc
+  for ($i = 0; $i -lt 3; $i++) {
+    try { $p.StandardInput.WriteLine('q'); $p.StandardInput.Flush() } catch {}
+    if ($p.WaitForExit(12000)) { break }
+  }
+  "REC_EXITED=" + $p.HasExited
+  if (-not $p.HasExited) { try { $p.Kill() } catch {}; Start-Sleep -Seconds 2 }
+  "MKV_BYTES=" + (Get-Item $rec.mkv).Length
+  & $ffmpeg -hide_banner -loglevel error -y -i $rec.mkv -c copy -movflags +faststart $file 2>&1 | ForEach-Object { "REMUX=" + $_ }
   if (Test-Path $file) {
     "CLIP=$id BYTES=" + (Get-Item $file).Length
-    foreach ($t in @(2, 12, 25, 40, 55, 70)) {
-      & $ffmpeg -hide_banner -loglevel error -y -ss $t -i $file -frames:v 1 (Join-Path $outDir ("{0}-t{1}.png" -f $id, $t)) 2>&1 | Out-Null
+    foreach ($t in @(3, 15, 30, 45, 60, 75)) {
+      $png = Join-Path $outDir ("{0}-t{1}.png" -f $id, $t)
+      & $ffmpeg -hide_banner -loglevel error -y -ss $t -i $file -frames:v 1 -update 1 $png 2>&1 | ForEach-Object { "FRAME_ERR=" + $_ }
+      if (Test-Path $png) { "FRAME=" + $t + " " + (Get-Item $png).Length }
     }
   } else { "CLIP=$id MISSING" }
 }
@@ -155,7 +167,30 @@ if ($Clips -match 'CAP-03') {
   Start-Sleep -Seconds 2
   Send-Line 'python --version' -d 40
   Start-Sleep -Seconds 6
-  Stop-Rec -p $rec -file $file -id 'CAP-03'
+  Stop-Rec -rec $rec -file $file -id 'CAP-03'
+}
+
+
+# ================= PROBE (pymanager capability, not a clip) =================
+if ($Clips -match 'PROBE') {
+  Add-Type -AssemblyName System.Drawing
+  $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+  $bmp2 = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+  $g2 = [System.Drawing.Graphics]::FromImage($bmp2)
+  $g2.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+  $g2.Dispose()
+  $bmp2.Save((Join-Path $outDir 'PROBE-desktop.png'), [System.Drawing.Imaging.ImageFormat]::Png)
+  $bmp2.Dispose()
+  "PROBE_SCREEN=$($b.Width)x$($b.Height)"
+  $msix = Join-Path $env:TEMP 'pymanager.msix'
+  Invoke-WebRequest 'https://www.python.org/ftp/python/pymanager/python-manager-26.5.msix' -OutFile $msix
+  "PROBE_MSIX=" + (Get-Item $msix).Length
+  try { Add-AppxPackage -Path $msix -ErrorAction Stop; "PROBE_ADDAPPX=OK" } catch { "PROBE_ADDAPPX_FAIL=" + $_.Exception.Message }
+  Get-AppxPackage | Where-Object { $_.Name -like '*ython*' } | ForEach-Object { "PROBE_PKG=" + $_.Name + "|" + $_.Version + "|" + $_.PackageFullName }
+  $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
+  "PROBE_WHERE_PY=" + (((where.exe py) 2>&1) | Out-String).Trim()
+  "PROBE_PY_VERSION=" + (((py --version) 2>&1) | Out-String).Trim()
+  "PROBE_PY_LIST=" + (((py list --online 3.14) 2>&1) | Out-String).Trim()
 }
 
 Get-ChildItem $outDir | ForEach-Object { "ARTIFACT=" + $_.Name + " " + $_.Length }
