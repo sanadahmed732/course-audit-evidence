@@ -122,6 +122,10 @@ if (Want 'CAP-11') {
   $cp = [System.Text.Encoding]::GetEncoding(1256)
   [System.IO.File]::WriteAllBytes((Join-Path $proj 'hello-cp.py'), $cp.GetBytes('print("مرحبا بالعالم")' + "`r`n"))
 }
+if (Want 'CAP-05') {
+  if (-not (Test-Path (Join-Path $proj '.git'))) { & git init $proj 2>&1 | Out-Null }
+  "GIT_DIR=" + (Test-Path (Join-Path $proj '.git'))
+}
 if (Want 'ARPROBE') { Write-Text (Join-Path $proj 'ar.py') ('print("مرحبا بالعالم")' + "`n") $false }
 Get-ChildItem $proj -Recurse -File | ForEach-Object { "FIXTURE=" + $_.FullName + " " + $_.Length }
 
@@ -481,6 +485,44 @@ if (Want 'CAP-11') {
   Send-Line 'python hello-cp.py' -d 45
   Start-Sleep -Seconds 8
   End-Clip $rec 'CAP-11'
+}
+
+# ================= CAP-05 =================
+if (Want 'CAP-05') {
+  Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+  Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class Mouse { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,int e); public static void Click(int x,int y){ SetCursorPos(x,y); System.Threading.Thread.Sleep(300); mouse_event(0x0002,0,0,0,0); System.Threading.Thread.Sleep(120); mouse_event(0x0004,0,0,0,0);} }'
+  function Find-ByName([string]$name, [int]$tries = 20) {
+    $root = [System.Windows.Automation.AutomationElement]::RootElement
+    for ($i = 0; $i -lt $tries; $i++) {
+      $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $name)
+      $el = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+      if ($el) { return $el }
+      Start-Sleep -Milliseconds 700
+    }
+    return $null
+  }
+  function Click-El($el) {
+    $r = $el.Current.BoundingRectangle
+    "CLICK_AT=" + [int]($r.X + $r.Width / 2) + "," + [int]($r.Y + $r.Height / 2)
+    [Mouse]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2))
+  }
+  $rec = Begin-Clip 'CAP-05'
+  Start-Process explorer.exe -ArgumentList $proj
+  Start-Sleep -Seconds 6
+  $ws.AppActivate('data-engineering-course') | Out-Null
+  Start-Sleep -Seconds 3
+  $ws.SendKeys('%v')
+  Start-Sleep -Seconds 3
+  $e1 = Find-ByName 'File name extensions'
+  "FOUND_EXT=" + [bool]$e1
+  if ($e1) { Click-El $e1 }
+  Start-Sleep -Seconds 4
+  $e2 = Find-ByName 'Hidden items'
+  "FOUND_HIDDEN=" + [bool]$e2
+  if ($e2) { Click-El $e2 }
+  Start-Sleep -Seconds 6
+  End-Clip $rec 'CAP-05'
+  Get-Process explorer -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like '*data-engineering*' } | ForEach-Object { try { $_.CloseMainWindow() | Out-Null } catch {} }
 }
 
 Get-ChildItem $outDir | ForEach-Object { "ARTIFACT=" + $_.Name + " " + $_.Length }
