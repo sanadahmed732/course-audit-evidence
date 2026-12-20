@@ -25,41 +25,8 @@ jobs:
           "displaymodules=" + ((Get-Module -ListAvailable | Where-Object { $_.Name -match 'Screen|Display' } | Select-Object -ExpandProperty Name) -join ',')
           Add-Type -AssemblyName System.Windows.Forms
           [System.Windows.Forms.Screen]::AllScreens | ForEach-Object { "screen_before=" + $_.Bounds.Width + "x" + $_.Bounds.Height }
-          $src = @"
-          using System;
-          using System.Runtime.InteropServices;
-          public class Disp {
-            [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
-            public struct DEVMODE {
-              [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmDeviceName;
-              public short dmSpecVersion; public short dmDriverVersion; public short dmSize; public short dmDriverExtra;
-              public int dmFields; public int dmPositionX; public int dmPositionY; public int dmDisplayOrientation;
-              public int dmDisplayFixedOutput; public short dmColor; public short dmDuplex; public short dmYResolution;
-              public short dmTTOption; public short dmCollate;
-              [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmFormName;
-              public short dmLogPixels; public int dmBitsPerPel; public int dmPelsWidth; public int dmPelsHeight;
-              public int dmDisplayFlags; public int dmDisplayFrequency;
-              public int dmICMMethod; public int dmICMIntent; public int dmMediaType; public int dmDitherType;
-              public int dmReserved1; public int dmReserved2; public int dmPanningWidth; public int dmPanningHeight;
-            }
-            [DllImport("user32.dll", CharSet = CharSet.Ansi)] public static extern bool EnumDisplaySettings(string dev, int mode, ref DEVMODE dm);
-            [DllImport("user32.dll", CharSet = CharSet.Ansi)] public static extern int ChangeDisplaySettings(ref DEVMODE dm, int flags);
-            public static string Modes() {
-              System.Text.StringBuilder sb = new System.Text.StringBuilder();
-              DEVMODE dm = new DEVMODE(); dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
-              int i = 0;
-              while (EnumDisplaySettings(null, i, ref dm)) { sb.Append(dm.dmPelsWidth + "x" + dm.dmPelsHeight + " "); i++; if (i > 400) break; }
-              return sb.ToString();
-            }
-            public static int SetMode(int w, int h) {
-              DEVMODE dm = new DEVMODE(); dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
-              if (!EnumDisplaySettings(null, -1, ref dm)) return -1;
-              dm.dmPelsWidth = w; dm.dmPelsHeight = h;
-              dm.dmFields = 0x80000 | 0x100000;
-              return ChangeDisplaySettings(ref dm, 0);
-            }
-          }
-"@
+          $cs = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('dXNpbmcgU3lzdGVtOwp1c2luZyBTeXN0ZW0uUnVudGltZS5JbnRlcm9wU2VydmljZXM7CnB1YmxpYyBjbGFzcyBEaXNwIHsKICBbU3RydWN0TGF5b3V0KExheW91dEtpbmQuU2VxdWVudGlhbCwgQ2hhclNldCA9IENoYXJTZXQuQW5zaSldCiAgcHVibGljIHN0cnVjdCBERVZNT0RFIHsKICAgIFtNYXJzaGFsQXMoVW5tYW5hZ2VkVHlwZS5CeVZhbFRTdHIsIFNpemVDb25zdCA9IDMyKV0gcHVibGljIHN0cmluZyBkbURldmljZU5hbWU7CiAgICBwdWJsaWMgc2hvcnQgZG1TcGVjVmVyc2lvbjsgcHVibGljIHNob3J0IGRtRHJpdmVyVmVyc2lvbjsgcHVibGljIHNob3J0IGRtU2l6ZTsgcHVibGljIHNob3J0IGRtRHJpdmVyRXh0cmE7CiAgICBwdWJsaWMgaW50IGRtRmllbGRzOyBwdWJsaWMgaW50IGRtUG9zaXRpb25YOyBwdWJsaWMgaW50IGRtUG9zaXRpb25ZOyBwdWJsaWMgaW50IGRtRGlzcGxheU9yaWVudGF0aW9uOwogICAgcHVibGljIGludCBkbURpc3BsYXlGaXhlZE91dHB1dDsgcHVibGljIHNob3J0IGRtQ29sb3I7IHB1YmxpYyBzaG9ydCBkbUR1cGxleDsgcHVibGljIHNob3J0IGRtWVJlc29sdXRpb247CiAgICBwdWJsaWMgc2hvcnQgZG1UVE9wdGlvbjsgcHVibGljIHNob3J0IGRtQ29sbGF0ZTsKICAgIFtNYXJzaGFsQXMoVW5tYW5hZ2VkVHlwZS5CeVZhbFRTdHIsIFNpemVDb25zdCA9IDMyKV0gcHVibGljIHN0cmluZyBkbUZvcm1OYW1lOwogICAgcHVibGljIHNob3J0IGRtTG9nUGl4ZWxzOyBwdWJsaWMgaW50IGRtQml0c1BlclBlbDsgcHVibGljIGludCBkbVBlbHNXaWR0aDsgcHVibGljIGludCBkbVBlbHNIZWlnaHQ7CiAgICBwdWJsaWMgaW50IGRtRGlzcGxheUZsYWdzOyBwdWJsaWMgaW50IGRtRGlzcGxheUZyZXF1ZW5jeTsKICAgIHB1YmxpYyBpbnQgZG1JQ01NZXRob2Q7IHB1YmxpYyBpbnQgZG1JQ01JbnRlbnQ7IHB1YmxpYyBpbnQgZG1NZWRpYVR5cGU7IHB1YmxpYyBpbnQgZG1EaXRoZXJUeXBlOwogICAgcHVibGljIGludCBkbVJlc2VydmVkMTsgcHVibGljIGludCBkbVJlc2VydmVkMjsgcHVibGljIGludCBkbVBhbm5pbmdXaWR0aDsgcHVibGljIGludCBkbVBhbm5pbmdIZWlnaHQ7CiAgfQogIFtEbGxJbXBvcnQoInVzZXIzMi5kbGwiLCBDaGFyU2V0ID0gQ2hhclNldC5BbnNpKV0gcHVibGljIHN0YXRpYyBleHRlcm4gYm9vbCBFbnVtRGlzcGxheVNldHRpbmdzKHN0cmluZyBkZXYsIGludCBtb2RlLCByZWYgREVWTU9ERSBkbSk7CiAgW0RsbEltcG9ydCgidXNlcjMyLmRsbCIsIENoYXJTZXQgPSBDaGFyU2V0LkFuc2kpXSBwdWJsaWMgc3RhdGljIGV4dGVybiBpbnQgQ2hhbmdlRGlzcGxheVNldHRpbmdzKHJlZiBERVZNT0RFIGRtLCBpbnQgZmxhZ3MpOwogIHB1YmxpYyBzdGF0aWMgc3RyaW5nIE1vZGVzKCkgewogICAgU3lzdGVtLlRleHQuU3RyaW5nQnVpbGRlciBzYiA9IG5ldyBTeXN0ZW0uVGV4dC5TdHJpbmdCdWlsZGVyKCk7CiAgICBERVZNT0RFIGRtID0gbmV3IERFVk1PREUoKTsgZG0uZG1TaXplID0gKHNob3J0KU1hcnNoYWwuU2l6ZU9mKHR5cGVvZihERVZNT0RFKSk7CiAgICBpbnQgaSA9IDA7CiAgICB3aGlsZSAoRW51bURpc3BsYXlTZXR0aW5ncyhudWxsLCBpLCByZWYgZG0pKSB7IHNiLkFwcGVuZChkbS5kbVBlbHNXaWR0aCArICJ4IiArIGRtLmRtUGVsc0hlaWdodCArICIgIik7IGkrKzsgaWYgKGkgPiA0MDApIGJyZWFrOyB9CiAgICByZXR1cm4gc2IuVG9TdHJpbmcoKTsKICB9CiAgcHVibGljIHN0YXRpYyBpbnQgU2V0TW9kZShpbnQgdywgaW50IGgpIHsKICAgIERFVk1PREUgZG0gPSBuZXcgREVWTU9ERSgpOyBkbS5kbVNpemUgPSAoc2hvcnQpTWFyc2hhbC5TaXplT2YodHlwZW9mKERFVk1PREUpKTsKICAgIGlmICghRW51bURpc3BsYXlTZXR0aW5ncyhudWxsLCAtMSwgcmVmIGRtKSkgcmV0dXJuIC0xOwogICAgZG0uZG1QZWxzV2lkdGggPSB3OyBkbS5kbVBlbHNIZWlnaHQgPSBoOwogICAgZG0uZG1GaWVsZHMgPSAweDgwMDAwIHwgMHgxMDAwMDA7CiAgICByZXR1cm4gQ2hhbmdlRGlzcGxheVNldHRpbmdzKHJlZiBkbSwgMCk7CiAgfQp9Cg=='))
+          Add-Type -TypeDefinition $cs
           Add-Type -TypeDefinition $src
           $modes = [Disp]::Modes()
           "modes_count=" + (($modes -split ' ' | Where-Object { $_ }).Count)
