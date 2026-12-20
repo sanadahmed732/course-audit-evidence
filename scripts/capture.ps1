@@ -1,14 +1,16 @@
-param([string]$Clips = 'CAP-03')
+param([string]$Clips = 'CAP-03', [switch]$NoPSReadLine)
 
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
-
 $repoDir = $PWD.Path
-$outDir  = Join-Path $repoDir 'out'
+$outDir = Join-Path $repoDir 'out'
 New-Item -ItemType Directory -Force $outDir | Out-Null
 Start-Transcript -Path (Join-Path $outDir 'capture.log') -Force | Out-Null
+$clipList = @($Clips.Split(',') | ForEach-Object { $_.Trim().ToUpper() })
+"CLIPS=" + ($clipList -join '|')
+function Want($c) { return ($clipList -contains $c) }
 
-# ---------- display 1920x1080 ----------
+# ---------------- display ----------------
 $cs = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($env:DISP_CS))
 Add-Type -TypeDefinition $cs
 "DISP_SET=" + [Disp]::SetMode(1920, 1080)
@@ -16,7 +18,7 @@ Start-Sleep -Seconds 2
 Add-Type -AssemblyName System.Windows.Forms
 [System.Windows.Forms.Screen]::AllScreens | ForEach-Object { "SCREEN=" + $_.Bounds.Width + "x" + $_.Bounds.Height }
 
-# ---------- identical wallpaper on every machine ----------
+# ---------------- wallpaper ----------------
 Add-Type -AssemblyName System.Drawing
 $wp = Join-Path $env:TEMP 'wallpaper.png'
 $bmp = New-Object System.Drawing.Bitmap 1920, 1080
@@ -31,70 +33,100 @@ Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name TileWallpaper -Value '0'
 Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public class SPI { [DllImport("user32.dll", CharSet=CharSet.Auto)] public static extern int SystemParametersInfo(int a,int b,string c,int d); }'
 [SPI]::SystemParametersInfo(20, 0, $wp, 3) | Out-Null
 
-# ---------- identical console look ----------
-foreach ($k in @('HKCU:\Console', 'HKCU:\Console\powershell.exe')) {
-  New-Item -Path $k -Force | Out-Null
-  Set-ItemProperty $k -Name FaceName -Value 'Consolas'
-  Set-ItemProperty $k -Name FontFamily -Value 54 -Type DWord
-  Set-ItemProperty $k -Name FontSize -Value 0x00180000 -Type DWord
-  Set-ItemProperty $k -Name FontWeight -Value 400 -Type DWord
-  Set-ItemProperty $k -Name ScreenBufferSize -Value ((300 -shl 16) -bor 180) -Type DWord
-  Set-ItemProperty $k -Name ColorTable00 -Value 0x00000000 -Type DWord
-  Set-ItemProperty $k -Name ColorTable07 -Value 0x00C0C0C0 -Type DWord
-  Set-ItemProperty $k -Name ScreenColors -Value 0x00000007 -Type DWord
-  Set-ItemProperty $k -Name PopupColors -Value 0x000000F5 -Type DWord
+# ---------------- console look ----------------
+function Set-ConsoleLook([string]$face) {
+  foreach ($k in @('HKCU:\Console', 'HKCU:\Console\powershell.exe')) {
+    New-Item -Path $k -Force | Out-Null
+    Set-ItemProperty $k -Name FaceName -Value $face
+    Set-ItemProperty $k -Name FontFamily -Value 54 -Type DWord
+    Set-ItemProperty $k -Name FontSize -Value 0x00180000 -Type DWord
+    Set-ItemProperty $k -Name FontWeight -Value 400 -Type DWord
+    Set-ItemProperty $k -Name ScreenBufferSize -Value ((300 -shl 16) -bor 180) -Type DWord
+    Set-ItemProperty $k -Name ColorTable00 -Value 0x00000000 -Type DWord
+    Set-ItemProperty $k -Name ColorTable07 -Value 0x00C0C0C0 -Type DWord
+    Set-ItemProperty $k -Name ScreenColors -Value 0x00000007 -Type DWord
+    Set-ItemProperty $k -Name PopupColors -Value 0x000000F5 -Type DWord
+  }
 }
+Set-ConsoleLook 'Consolas'
 
-# ---------- project folder that the plan names ----------
+# ---------------- project folder ----------------
 $proj = 'C:\Users\Ahmed\data-engineering-course'
+$found = Join-Path $proj '01-foundations'
 New-Item -ItemType Directory -Force $proj | Out-Null
 
-# ---------- real python 3.14.11 in a normal user location ----------
+# ---------------- python (dev clips only) ----------------
 $pyDir = 'C:\Users\Ahmed\AppData\Local\Programs\Python\Python314'
 $pyExe = Join-Path $pyDir 'python.exe'
-if (-not (Test-Path $pyExe)) {
+$needPy = @($clipList | Where-Object { $_ -match '^CAP-(03|04|06|07|08|09|10|11|12)$' }).Count -gt 0
+if ($needPy -and -not (Test-Path $pyExe)) {
   $inst = Join-Path $env:TEMP 'py-setup.exe'
   Invoke-WebRequest 'https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.exe' -OutFile $inst
-  "SETUP_BYTES=" + (Get-Item $inst).Length
   $p = Start-Process $inst -ArgumentList '/quiet','InstallAllUsers=0',"TargetDir=$pyDir",'Include_pip=1','Include_launcher=0','Include_test=0','Include_doc=0','Shortcuts=0','PrependPath=0' -Wait -PassThru
   "PY_INSTALL_EXIT=" + $p.ExitCode
 }
-"PY_PRESENT=" + (Test-Path $pyExe)
 if (Test-Path $pyExe) { "PY_VERSION=" + (& $pyExe --version 2>&1) }
 
-# ---------- clean PATH handed to the filmed window ----------
-$cleanPath = @(
-  'C:\Windows\system32',
-  'C:\Windows',
-  'C:\Windows\System32\Wbem',
-  'C:\Windows\System32\WindowsPowerShell\v1.0',
-  'C:\Program Files\Git\cmd',
-  $pyDir,
-  (Join-Path $pyDir 'Scripts')
+if (Want 'CAP-04' -or Want 'CAP-11') {
+  if (-not (Get-Command code -ErrorAction SilentlyContinue)) { choco install vscode -y --no-progress | Out-Null }
+  "CODE=" + ((Get-Command code -ErrorAction SilentlyContinue).Source)
+}
+
+# ---------------- fixtures ----------------
+$arLine = 'print("مرحبا من ملف بايثون")'
+$enLine = 'print("hello from a python file")'
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+function Write-Text([string]$path, [string]$text, [bool]$crlf) {
+  $t = $text
+  if ($crlf) { $t = $t -replace "`r?`n", "`r`n" }
+  [System.IO.File]::WriteAllText($path, $t, $utf8)
+}
+function Ensure-Found {
+  New-Item -ItemType Directory -Force $found | Out-Null
+  if (Want 'CAP-10') {
+    Write-Text (Join-Path $found 'hello.py.txt') ($arLine + "`n" + $enLine + "`n") $false
+    Remove-Item (Join-Path $found 'hello.py') -ErrorAction SilentlyContinue
+  } elseif ($needPy) {
+    Write-Text (Join-Path $found 'hello.py') ($arLine + "`n" + $enLine + "`n") $false
+  }
+  if (Want 'CAP-12') { Write-Text (Join-Path $found 'hello-crlf.py') ($arLine + "`n" + $enLine + "`n") $true }
+}
+if (-not (Want 'CAP-06')) { Ensure-Found }
+if (Want 'ARPROBE') { Write-Text (Join-Path $proj 'ar.py') ('print("مرحبا بالعالم")' + "`n") $false }
+Get-ChildItem $proj -Recurse -File | ForEach-Object { "FIXTURE=" + $_.FullName + " " + $_.Length }
+
+# ---------------- paths ----------------
+$machinePath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
+$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+$naturalPath = @((@($machinePath, $userPath) -join ';').Split(';') |
+  Where-Object { $_ -and $_ -notmatch 'hostedtoolcache|D:\\a\\|course-audit|_temp|Microsoft\\Temp|runneradmin' } | Select-Object -Unique) -join ';'
+$devPath = @(
+  'C:\Windows\system32', 'C:\Windows', 'C:\Windows\System32\Wbem',
+  'C:\Windows\System32\WindowsPowerShell\v1.0', 'C:\Program Files\Git\cmd',
+  $pyDir, (Join-Path $pyDir 'Scripts')
 ) -join ';'
-"PATH_LEAK_CHECK=" + ($cleanPath -match 'D:\\a|hostedtoolcache|course-audit')
+"PATH_NATURAL_LEAK=" + ($naturalPath -match 'D:\\a|hostedtoolcache|course-audit|runneradmin')
+"PATH_DEV_LEAK=" + ($devPath -match 'D:\\a|hostedtoolcache|course-audit')
 
-# ---------- hello.py used by later clips ----------
-$found = Join-Path $proj '01-foundations'
-New-Item -ItemType Directory -Force $found | Out-Null
-$hello = Join-Path $found 'hello.py'
-$lines = @('print("مرحبا من ملف بايثون")', 'print("hello from a python file")')
-[System.IO.File]::WriteAllText($hello, ($lines -join "`n") + "`n", (New-Object System.Text.UTF8Encoding($false)))
-"HELLO_BYTES=" + (Get-Item $hello).Length
-
-# ---------- film window ----------
-$env:CLEAN_PATH = $cleanPath
-$inner = "`$env:Path=`$env:CLEAN_PATH; Remove-Item Env:CLEAN_PATH -ErrorAction SilentlyContinue; `$Host.UI.RawUI.WindowTitle='PowerShell'; Set-Location '$proj'; Clear-Host"
-$hostProc = Start-Process powershell -ArgumentList "-NoLogo -NoExit -Command `"$inner`"" -PassThru -WindowStyle Maximized
-Start-Sleep -Seconds 8
-"HOST_PID=" + $hostProc.Id
-
+# ---------------- film window ----------------
 $ws = New-Object -ComObject WScript.Shell
-$ws.AppActivate($hostProc.Id) | Out-Null
-Start-Sleep -Milliseconds 900
-
-function Send-Text {
-  param([string]$t, [int]$d = 30)
+function Start-FilmWindow([string]$pathValue) {
+  $env:CLEAN_PATH = $pathValue
+  $extra = ''
+  if ($NoPSReadLine) { $extra = 'Remove-Module PSReadLine -ErrorAction SilentlyContinue; ' }
+  $inner = "`$env:Path=`$env:CLEAN_PATH; Remove-Item Env:CLEAN_PATH -ErrorAction SilentlyContinue; $extra`$Host.UI.RawUI.WindowTitle='PowerShell'; Set-Location '$proj'; Clear-Host"
+  $p = Start-Process powershell -ArgumentList "-NoLogo -NoExit -Command `"$inner`"" -PassThru -WindowStyle Maximized
+  Start-Sleep -Seconds 7
+  $ws.AppActivate($p.Id) | Out-Null
+  Start-Sleep -Milliseconds 900
+  return $p
+}
+function Close-FilmWindow($p) {
+  try { $ws.AppActivate($p.Id) | Out-Null; Start-Sleep -Milliseconds 500; $ws.SendKeys('exit{ENTER}') } catch {}
+  if (-not $p.WaitForExit(15000)) { try { $p.Kill() } catch {} }
+  Start-Sleep -Seconds 3
+}
+function Send-Text([string]$t, [int]$d = 30) {
   foreach ($ch in $t.ToCharArray()) {
     $s = [string]$ch
     if ($s -match '[+^%~(){}]') { $s = '{' + $s + '}' }
@@ -102,19 +134,30 @@ function Send-Text {
     Start-Sleep -Milliseconds $d
   }
 }
-function Send-Line {
-  param([string]$t, [int]$d = 30)
+function Send-Line([string]$t, [int]$d = 30) {
   Send-Text -t $t -d $d
   Start-Sleep -Milliseconds 300
   $ws.SendKeys('{ENTER}')
 }
+$injectPs1 = Join-Path $repoDir 'scripts/inject.ps1'
+function Send-LineU([string]$t, [int]$d = 25) {
+  $f = Join-Path $env:TEMP 'inject.txt'
+  [System.IO.File]::WriteAllText($f, $t, (New-Object System.Text.UTF8Encoding($false)))
+  $r = & powershell -NoProfile -ExecutionPolicy Bypass -File $injectPs1 -TargetPid $script:win.Id -TextFile $f -DelayMs $d -Enter 2>&1
+  "SEND_LINEU=" + ($r -join ' ')
+  Start-Sleep -Milliseconds 500
+}
+function Wait-Until([scriptblock]$cond, [int]$timeoutSec = 180, [int]$intervalMs = 2000) {
+  $deadline = (Get-Date).AddSeconds($timeoutSec)
+  while ((Get-Date) -lt $deadline) { if (& $cond) { return $true }; Start-Sleep -Milliseconds $intervalMs }
+  return $false
+}
 
+# ---------------- recorder ----------------
 $ffmpeg = Get-ChildItem -Path 'C:\ProgramData\chocolatey\lib' -Filter ffmpeg.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
 if (-not $ffmpeg) { $ffmpeg = (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source }
 "FFMPEG=$ffmpeg"
-
-function Start-Rec {
-  param([string]$file)
+function Start-Rec([string]$file) {
   $mkv = [System.IO.Path]::ChangeExtension($file, '.mkv')
   if (Test-Path $mkv) { Remove-Item $mkv -Force }
   $psi = New-Object System.Diagnostics.ProcessStartInfo
@@ -124,37 +167,119 @@ function Start-Rec {
   $psi.RedirectStandardInput = $true
   $psi.RedirectStandardError = $true
   $psi.RedirectStandardOutput = $true
-  $proc = [System.Diagnostics.Process]::Start($psi)
-  return @{ proc = $proc; mkv = $mkv }
+  return @{ proc = [System.Diagnostics.Process]::Start($psi); mkv = $mkv }
 }
-function Stop-Rec {
-  param($rec, [string]$file, [string]$id)
+function Stop-Rec($rec, [string]$file, [string]$id) {
   $p = $rec.proc
   for ($i = 0; $i -lt 3; $i++) {
     try { $p.StandardInput.WriteLine('q'); $p.StandardInput.Flush() } catch {}
     if ($p.WaitForExit(12000)) { break }
   }
-  "REC_EXITED=" + $p.HasExited
   if (-not $p.HasExited) { try { $p.Kill() } catch {}; Start-Sleep -Seconds 2 }
-  "MKV_BYTES=" + (Get-Item $rec.mkv).Length
+  "REC_EXITED=" + $p.HasExited + " MKV=" + (Get-Item $rec.mkv).Length
   & $ffmpeg -hide_banner -loglevel error -y -i $rec.mkv -c copy -movflags +faststart $file 2>&1 | ForEach-Object { "REMUX=" + $_ }
   if (Test-Path $file) {
     "CLIP=$id BYTES=" + (Get-Item $file).Length
-    foreach ($t in @(3, 15, 30, 45, 60, 75)) {
+    foreach ($t in @(3, 15, 30, 45, 60, 75, 90, 110)) {
       $png = Join-Path $outDir ("{0}-t{1}.png" -f $id, $t)
       & $ffmpeg -hide_banner -loglevel error -y -ss $t -i $file -frames:v 1 -update 1 $png 2>&1 | ForEach-Object { "FRAME_ERR=" + $_ }
       if (Test-Path $png) { "FRAME=" + $t + " " + (Get-Item $png).Length }
     }
   } else { "CLIP=$id MISSING" }
 }
+function Begin-Clip([string]$id) {
+  Set-Location $proj
+  $ws.AppActivate($script:win.Id) | Out-Null
+  Start-Sleep -Milliseconds 700
+  $rec = Start-Rec -file (Join-Path $outDir ($id + '.mp4'))
+  Start-Sleep -Seconds 3
+  return $rec
+}
+function End-Clip($rec, [string]$id) {
+  Stop-Rec -rec $rec -file (Join-Path $outDir ($id + '.mp4')) -id $id
+}
+
+# ================= ARPROBE (font check, not a clip) =================
+if (Want 'ARPROBE') {
+  $script:win = Start-FilmWindow $devPath
+  Send-Line 'python ar.py' -d 40
+  Start-Sleep -Seconds 5
+  Add-Type -AssemblyName System.Drawing
+  $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+  $b2 = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+  $g2 = [System.Drawing.Graphics]::FromImage($b2)
+  $g2.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+  $g2.Dispose()
+  $b2.Save((Join-Path $outDir 'ARPROBE-consolas.png'), [System.Drawing.Imaging.ImageFormat]::Png)
+  $b2.Dispose()
+  Close-FilmWindow $script:win
+  Set-ConsoleLook 'Segoe UI'
+  $script:win = Start-FilmWindow $devPath
+  Send-Line 'python ar.py' -d 40
+  Start-Sleep -Seconds 5
+  $b3 = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+  $g3 = [System.Drawing.Graphics]::FromImage($b3)
+  $g3.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+  $g3.Dispose()
+  $b3.Save((Join-Path $outDir 'ARPROBE-segoeui.png'), [System.Drawing.Imaging.ImageFormat]::Png)
+  $b3.Dispose()
+  Close-FilmWindow $script:win
+  Set-ConsoleLook 'Consolas'
+}
+
+# ================= CAP-00 =================
+if (Want 'CAP-00') {
+  $script:win = Start-FilmWindow $naturalPath
+  $rec = Begin-Clip 'CAP-00'
+  Send-Line 'Invoke-WebRequest https://www.python.org/ftp/python/pymanager/python-manager-26.5.msix -OutFile pymanager.msix' -d 25
+  $ok = Wait-Until { (Test-Path (Join-Path $proj 'pymanager.msix')) -and ((Get-Item (Join-Path $proj 'pymanager.msix')).Length -gt 1000000) } -timeoutSec 240
+  "DOWNLOAD_OK=$ok"
+  Start-Sleep -Seconds 2
+  Send-Line 'Add-AppxPackage .\pymanager.msix' -d 40
+  $inst = Wait-Until { [bool](Get-AppxPackage | Where-Object { $_.Name -like '*ython*anager*' }) } -timeoutSec 180
+  "INSTALL_OK=$inst"
+  Start-Sleep -Seconds 4
+  Close-FilmWindow $script:win
+  $script:win = Start-FilmWindow $naturalPath
+  Send-Line 'py --version' -d 50
+  Start-Sleep -Seconds 6
+  End-Clip $rec 'CAP-00'
+  Close-FilmWindow $script:win
+}
+
+# ================= CAP-01 =================
+if (Want 'CAP-01') {
+  $script:win = Start-FilmWindow $naturalPath
+  $rec = Begin-Clip 'CAP-01'
+  Send-Line 'py --version' -d 50
+  Start-Sleep -Seconds 4
+  Send-Line 'py list --online 3.14' -d 40
+  Start-Sleep -Seconds 10
+  End-Clip $rec 'CAP-01'
+}
+
+# ================= CAP-02 =================
+if (Want 'CAP-02') {
+  if (-not $script:win) { $script:win = Start-FilmWindow $naturalPath }
+  $rec = Begin-Clip 'CAP-02'
+  Send-Line 'py install 3.14.11' -d 40
+  $done = Wait-Until { ((& py list 2>&1) -join ' ') -match '3\.14\.11' } -timeoutSec 420 -intervalMs 5000
+  "PY_INSTALL_DONE=$done"
+  Start-Sleep -Seconds 3
+  Close-FilmWindow $script:win
+  $script:win = Start-FilmWindow $naturalPath
+  Send-Line 'py list' -d 40
+  Start-Sleep -Seconds 5
+  Send-Line 'python --version' -d 45
+  Start-Sleep -Seconds 6
+  End-Clip $rec 'CAP-02'
+  Close-FilmWindow $script:win
+}
 
 # ================= CAP-03 =================
-if ($Clips -match 'CAP-03') {
-  $file = Join-Path $outDir 'CAP-03.mp4'
-  $ws.AppActivate($hostProc.Id) | Out-Null
-  Start-Sleep -Milliseconds 800
-  $rec = Start-Rec -file $file
-  Start-Sleep -Seconds 3
+if (Want 'CAP-03') {
+  $script:win = Start-FilmWindow $devPath
+  $rec = Begin-Clip 'CAP-03'
   Send-Line 'Get-Command python | Select-Object -ExpandProperty Source' -d 35
   Start-Sleep -Seconds 5
   $cmd2 = '$env:PATH = $env:PATH -replace [regex]::Escape((Split-Path (Get-Command python).Source)), ' + "''"
@@ -167,32 +292,117 @@ if ($Clips -match 'CAP-03') {
   Start-Sleep -Seconds 2
   Send-Line 'python --version' -d 40
   Start-Sleep -Seconds 6
-  Stop-Rec -rec $rec -file $file -id 'CAP-03'
+  End-Clip $rec 'CAP-03'
 }
 
+# ================= CAP-04 =================
+if (Want 'CAP-04') {
+  if (-not $script:win) { $script:win = Start-FilmWindow $devPath }
+  $rec = Begin-Clip 'CAP-04'
+  Send-Line 'python --version' -d 40
+  Start-Sleep -Seconds 3
+  Send-Line 'git --version' -d 40
+  Start-Sleep -Seconds 3
+  Send-Line 'code --version' -d 40
+  Start-Sleep -Seconds 6
+  Send-Line 'python --version; git --version; code --version > tools-versions.txt' -d 30
+  Start-Sleep -Seconds 5
+  Send-Line 'type tools-versions.txt' -d 40
+  Start-Sleep -Seconds 6
+  End-Clip $rec 'CAP-04'
+}
 
-# ================= PROBE (pymanager capability, not a clip) =================
-if ($Clips -match 'PROBE') {
-  Add-Type -AssemblyName System.Drawing
-  $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-  $bmp2 = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-  $g2 = [System.Drawing.Graphics]::FromImage($bmp2)
-  $g2.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
-  $g2.Dispose()
-  $bmp2.Save((Join-Path $outDir 'PROBE-desktop.png'), [System.Drawing.Imaging.ImageFormat]::Png)
-  $bmp2.Dispose()
-  "PROBE_SCREEN=$($b.Width)x$($b.Height)"
-  $msix = Join-Path $env:TEMP 'pymanager.msix'
-  Invoke-WebRequest 'https://www.python.org/ftp/python/pymanager/python-manager-26.5.msix' -OutFile $msix
-  "PROBE_MSIX=" + (Get-Item $msix).Length
-  try { Add-AppxPackage -Path $msix -ErrorAction Stop; "PROBE_ADDAPPX=OK" } catch { "PROBE_ADDAPPX_FAIL=" + $_.Exception.Message }
-  Get-AppxPackage | Where-Object { $_.Name -like '*ython*' } | ForEach-Object { "PROBE_PKG=" + $_.Name + "|" + $_.Version + "|" + $_.PackageFullName }
-  $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
-  "PROBE_WHERE_PY=" + (((where.exe py) 2>&1) | Out-String).Trim()
-  "PROBE_PY_VERSION=" + (((py --version) 2>&1) | Out-String).Trim()
-  "PROBE_PY_LIST=" + (((py list --online 3.14) 2>&1) | Out-String).Trim()
+# ================= CAP-06 =================
+if (Want 'CAP-06') {
+  if (-not $script:win) { $script:win = Start-FilmWindow $devPath }
+  $rec = Begin-Clip 'CAP-06'
+  Send-Line 'New-Item -ItemType Directory -Name 00-notes,01-foundations,02-python,03-sql,04-projects,99-scratch' -d 25
+  Start-Sleep -Seconds 4
+  Send-Line 'New-Item -ItemType File -Name README.md' -d 35
+  Start-Sleep -Seconds 3
+  Send-Line 'dir' -d 50
+  Start-Sleep -Seconds 5
+  Send-LineU '$t = "ملاحظات الدورة`ncourse notes"; Set-Content README.md -Value $t -Encoding utf8' -d 30
+  Start-Sleep -Seconds 4
+  Send-Line 'Get-Content README.md' -d 40
+  Start-Sleep -Seconds 6
+  End-Clip $rec 'CAP-06'
+  Ensure-Found
+}
+
+# ================= CAP-10 =================
+if (Want 'CAP-10') {
+  if (-not $script:win) { $script:win = Start-FilmWindow $devPath }
+  $rec = Begin-Clip 'CAP-10'
+  Send-Line 'cd 01-foundations' -d 35
+  Start-Sleep -Seconds 3
+  Send-Line 'dir hello*' -d 40
+  Start-Sleep -Seconds 5
+  Send-Line 'python hello.py' -d 45
+  Start-Sleep -Seconds 6
+  Send-Line 'Rename-Item hello.py.txt hello.py' -d 35
+  Start-Sleep -Seconds 3
+  Send-Line 'python hello.py' -d 45
+  Start-Sleep -Seconds 7
+  End-Clip $rec 'CAP-10'
+}
+
+# ================= CAP-07 =================
+if (Want 'CAP-07') {
+  if (-not $script:win) { $script:win = Start-FilmWindow $devPath }
+  $rec = Begin-Clip 'CAP-07'
+  Send-Line 'Get-Location' -d 40
+  Start-Sleep -Seconds 4
+  Send-Line 'cd 01-foundations' -d 35
+  Start-Sleep -Seconds 3
+  Send-Line 'Get-Location' -d 40
+  Start-Sleep -Seconds 6
+  End-Clip $rec 'CAP-07'
+}
+
+# ================= CAP-08 =================
+if (Want 'CAP-08') {
+  if (-not $script:win) { $script:win = Start-FilmWindow $devPath }
+  $rec = Begin-Clip 'CAP-08'
+  Send-Line 'cd 01-foundations' -d 35
+  Start-Sleep -Seconds 2
+  Send-Line 'python hello.py' -d 45
+  Start-Sleep -Seconds 8
+  End-Clip $rec 'CAP-08'
+}
+
+# ================= CAP-09 =================
+if (Want 'CAP-09') {
+  if (-not $script:win) { $script:win = Start-FilmWindow $devPath }
+  $rec = Begin-Clip 'CAP-09'
+  Send-Line 'cd 01-foundations' -d 35
+  Start-Sleep -Seconds 2
+  Send-Line 'cd ..' -d 45
+  Start-Sleep -Seconds 2
+  Send-Line 'Get-Location' -d 40
+  Start-Sleep -Seconds 4
+  Send-Line 'python hello.py' -d 45
+  Start-Sleep -Seconds 8
+  Send-Line 'cd 01-foundations' -d 35
+  Start-Sleep -Seconds 2
+  Send-Line 'python hello.py' -d 45
+  Start-Sleep -Seconds 8
+  End-Clip $rec 'CAP-09'
+}
+
+# ================= CAP-12 =================
+if (Want 'CAP-12') {
+  if (-not $script:win) { $script:win = Start-FilmWindow $devPath }
+  $rec = Begin-Clip 'CAP-12'
+  Send-Line 'cd 01-foundations' -d 35
+  Start-Sleep -Seconds 2
+  Send-Line 'Format-Hex hello.py | Select-Object -First 3' -d 30
+  Start-Sleep -Seconds 8
+  Send-Line 'Format-Hex hello-crlf.py | Select-Object -First 3' -d 30
+  Start-Sleep -Seconds 8
+  End-Clip $rec 'CAP-12'
 }
 
 Get-ChildItem $outDir | ForEach-Object { "ARTIFACT=" + $_.Name + " " + $_.Length }
-Stop-Process -Id $hostProc.Id -Force -ErrorAction SilentlyContinue
+if ($script:win) { Stop-Process -Id $script:win.Id -Force -ErrorAction SilentlyContinue }
 Stop-Transcript | Out-Null
