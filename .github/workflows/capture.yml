@@ -1,8 +1,16 @@
 name: capture
 
 on:
-  push:
   workflow_dispatch:
+    inputs:
+      clips:
+        description: 'clips, comma separated'
+        required: true
+        default: 'CAP-03'
+      runner:
+        description: 'runner label'
+        required: true
+        default: 'windows-2025'
 
 permissions:
   contents: write
@@ -12,8 +20,8 @@ env:
 
 jobs:
   capture:
-    runs-on: windows-2022
-    timeout-minutes: 90
+    runs-on: ${{ github.event.inputs.runner }}
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - name: ensure ffmpeg
@@ -22,7 +30,8 @@ jobs:
           if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { choco install ffmpeg -y --no-progress }
       - name: capture
         shell: pwsh
-        run: ./scripts/capture.ps1 -Clips 'CAP-03'
+        continue-on-error: true
+        run: ./scripts/capture.ps1 -Clips '${{ github.event.inputs.clips }}'
       - name: commit artifacts
         if: always()
         shell: pwsh
@@ -30,57 +39,7 @@ jobs:
           git config user.name "capture-bot"
           git config user.email "capture-bot@users.noreply.github.com"
           git add -f out
-          git commit -m "capture CAP-03" 
-          for ($i=0; $i -lt 5; $i++) {
-            git fetch origin capture-probe
-            git rebase origin/capture-probe
-            git push origin HEAD:capture-probe
-            if ($LASTEXITCODE -eq 0) { break }
-            Start-Sleep -Seconds 5
-          }
-
-  probe-arm:
-    runs-on: windows-11-arm
-    continue-on-error: true
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - name: probe
-        shell: pwsh
-        run: ./scripts/probe.ps1 -Tag arm
-      - name: commit probe
-        if: always()
-        shell: pwsh
-        run: |
-          git config user.name "capture-bot"
-          git config user.email "capture-bot@users.noreply.github.com"
-          git add -f out
-          git commit -m "probe arm"
-          for ($i=0; $i -lt 5; $i++) {
-            git fetch origin capture-probe
-            git rebase origin/capture-probe
-            git push origin HEAD:capture-probe
-            if ($LASTEXITCODE -eq 0) { break }
-            Start-Sleep -Seconds 5
-          }
-
-  probe-2025:
-    runs-on: windows-2025
-    continue-on-error: true
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - name: probe
-        shell: pwsh
-        run: ./scripts/probe.ps1 -Tag 2025
-      - name: commit probe
-        if: always()
-        shell: pwsh
-        run: |
-          git config user.name "capture-bot"
-          git config user.email "capture-bot@users.noreply.github.com"
-          git add -f out
-          git commit -m "probe 2025"
+          git commit -m "capture ${{ github.event.inputs.clips }}"
           for ($i=0; $i -lt 5; $i++) {
             git fetch origin capture-probe
             git rebase origin/capture-probe
