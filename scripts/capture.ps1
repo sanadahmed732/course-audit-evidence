@@ -99,7 +99,7 @@ if ((Want 'CAP-04') -or (Want 'CAP-11')) {
   if (Want 'CAP-11') {
     $ud = Join-Path $env:APPDATA 'Code\User'
     New-Item -ItemType Directory -Force $ud | Out-Null
-    $cfg = '{"workbench.startupEditor":"none","workbench.tips.enabled":false,"workbench.welcomePage.walkthroughs.openOnInstall":false,"telemetry.telemetryLevel":"off","update.showReleaseNotes":false,"extensions.autoCheckUpdates":false,"git.enabled":false,"security.workspace.trust.enabled":false}'
+    $cfg = '{"workbench.startupEditor":"none","workbench.tips.enabled":false,"workbench.welcomePage.walkthroughs.openOnInstall":false,"telemetry.telemetryLevel":"off","update.showReleaseNotes":false,"extensions.autoCheckUpdates":false,"git.enabled":false,"extensions.ignoreRecommendations":true,"notifications.doNotDisturbMode":true,"workbench.statusBar.visible":true,"security.workspace.trust.enabled":false}'
     [System.IO.File]::WriteAllText((Join-Path $ud 'settings.json'), $cfg, (New-Object System.Text.UTF8Encoding($false)))
     & (Join-Path $vsBin 'code.cmd') (Join-Path $proj 'hello-cp.py') | Out-Null
     Start-Sleep -Seconds 25
@@ -496,6 +496,40 @@ if (Want 'CAP-12') {
 # ================= CAP-11 =================
 if (Want 'CAP-11') {
   if (-not $script:win) { $script:win = Start-FilmWindow $devPath }
+  Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+  Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class W32B { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,int e); }'
+  function Find-In([object]$scope, [string]$name, [int]$tries = 15) {
+    for ($i = 0; $i -lt $tries; $i++) {
+      $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $name)
+      $el = $scope.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+      if ($el) { return $el }
+      Start-Sleep -Milliseconds 700
+    }
+    return $null
+  }
+  function Click-U($el) {
+    $r = $el.Current.BoundingRectangle
+    $x = [int]($r.X + $r.Width / 2); $y = [int]($r.Y + $r.Height / 2)
+    "CLICK=" + $x + "," + $y
+    [W32B]::SetCursorPos($x, $y) | Out-Null
+    Start-Sleep -Milliseconds 400
+    [W32B]::mouse_event(0x0002, 0, 0, 0, 0)
+    Start-Sleep -Milliseconds 150
+    [W32B]::mouse_event(0x0004, 0, 0, 0, 0)
+    Start-Sleep -Milliseconds 900
+  }
+  function Get-CodeWindow([int]$tries = 25) {
+    $root = [System.Windows.Automation.AutomationElement]::RootElement
+    for ($i = 0; $i -lt $tries; $i++) {
+      $all = $root.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.Condition]::TrueCondition)
+      foreach ($w in $all) {
+        $n = $w.Current.Name
+        if ($n -and $n -match 'Visual Studio Code') { return $w }
+      }
+      Start-Sleep -Milliseconds 800
+    }
+    return $null
+  }
   $rec = Begin-Clip 'CAP-11'
   Send-Line 'python hello-cp.py' -d 45
   Start-Sleep -Seconds 8
@@ -503,24 +537,47 @@ if (Want 'CAP-11') {
   Start-Sleep -Seconds 4
   Send-Line '$OutputEncoding' -d 45
   Start-Sleep -Seconds 4
-  Send-Line 'code hello-cp.py' -d 45
-  $codeUp = Wait-Until { [bool](Get-Process Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle }) } -timeoutSec 60
-  "CODE_UP=$codeUp"
-  Start-Sleep -Seconds 10
-  if ($codeUp) { $ws.AppActivate((Get-Process Code | Where-Object { $_.MainWindowTitle } | Select-Object -First 1).Id) | Out-Null; Start-Sleep -Seconds 2; $ws.SendKeys('%{F4}'); Start-Sleep -Seconds 5 }
-  $ws.AppActivate($script:win.Id) | Out-Null
-  Start-Sleep -Seconds 2
-  Send-Line '$p = "hello-cp.py"; $s = [IO.File]::ReadAllText($p, [Text.Encoding]::GetEncoding(1256)); [IO.File]::WriteAllText($p, $s, [Text.UTF8Encoding]::new($false))' -d 20
-  Start-Sleep -Seconds 5
-  Send-Line 'Format-Hex hello-cp.py | Select-Object -First 2' -d 30
-  Start-Sleep -Seconds 6
-  Send-Line 'code hello-cp.py' -d 45
-  Start-Sleep -Seconds 14
-  "CODE_UP2=" + [bool](Get-Process Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle })
-  $ws.AppActivate((Get-Process Code | Where-Object { $_.MainWindowTitle } | Select-Object -First 1).Id) | Out-Null
+  Send-Line 'code --force-renderer-accessibility hello-cp.py' -d 25
+  $cw = Get-CodeWindow 30
+  "CODE_WIN=" + [bool]$cw
+  if ($cw) {
+    $h = [IntPtr]$cw.Current.NativeWindowHandle
+    [W32B]::ShowWindow($h, 3) | Out-Null
+    [W32B]::SetForegroundWindow($h) | Out-Null
+  }
+  Start-Sleep -Seconds 12
+  $enc = $null
+  if ($cw) { $enc = Find-In $cw 'UTF-8' 10 }
+  "ENC_ITEM=" + [bool]$enc
+  if ($enc) { Click-U $enc }
   Start-Sleep -Seconds 3
-  $ws.SendKeys('%{F4}')
-  Start-Sleep -Seconds 5
+  $reopen = $null
+  if ($cw) { $reopen = Find-In $cw 'Reopen with Encoding' 10 }
+  "REOPEN_ITEM=" + [bool]$reopen
+  if ($reopen) { Click-U $reopen }
+  Start-Sleep -Seconds 4
+  $enc1256 = $null
+  if ($cw) { $enc1256 = Find-In $cw 'Arabic (Windows 1256)' 10 }
+  "ENC1256_ITEM=" + [bool]$enc1256
+  if (-not $enc1256 -and $cw) { $enc1256 = Find-In $cw 'Windows 1256' 6 }
+  if ($enc1256) { Click-U $enc1256 }
+  Start-Sleep -Seconds 8
+  $enc2 = $null
+  if ($cw) { $enc2 = Find-In $cw 'Arabic (Windows 1256)' 6 }
+  "ENC_AFTER_REOPEN=" + [bool]$enc2
+  if ($enc2) { Click-U $enc2 }
+  Start-Sleep -Seconds 3
+  $save = $null
+  if ($cw) { $save = Find-In $cw 'Save with Encoding' 10 }
+  "SAVE_ITEM=" + [bool]$save
+  if ($save) { Click-U $save }
+  Start-Sleep -Seconds 4
+  $utf8 = $null
+  if ($cw) { $utf8 = Find-In $cw 'UTF-8' 10 }
+  "UTF8_ITEM=" + [bool]$utf8
+  if ($utf8) { Click-U $utf8 }
+  Start-Sleep -Seconds 8
+  if ($cw) { $ws.AppActivate([int]$cw.Current.ProcessId) | Out-Null; Start-Sleep -Seconds 2; $ws.SendKeys('%{F4}'); Start-Sleep -Seconds 6 }
   $ws.AppActivate($script:win.Id) | Out-Null
   Start-Sleep -Seconds 2
   Send-Line 'python hello-cp.py' -d 45
