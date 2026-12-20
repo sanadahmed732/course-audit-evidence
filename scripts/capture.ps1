@@ -1,5 +1,5 @@
 param(
-  [string]$Clips = "CAP-01"
+  [string]$Clips = "CAP-00"
 )
 
 $ErrorActionPreference = 'Continue'
@@ -15,7 +15,6 @@ $cs = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($env:DI
 Add-Type -TypeDefinition $cs
 "DISP_SET=" + [Disp]::SetMode(1920, 1080)
 Start-Sleep -Seconds 2
-
 Add-Type -AssemblyName System.Windows.Forms
 [System.Windows.Forms.Screen]::AllScreens | ForEach-Object { "SCREEN=" + $_.Bounds.Width + "x" + $_.Bounds.Height }
 
@@ -32,19 +31,17 @@ $work = 'C:\course'
 New-Item -ItemType Directory -Force $work | Out-Null
 Set-Location $work
 
-# ---------- host console window ----------
-$hostProc = Start-Process powershell -ArgumentList '-NoLogo','-NoExit','-Command',"`$Host.UI.RawUI.WindowTitle='Course'; Set-Location '$work'; Clear-Host" -PassThru
-Start-Sleep -Seconds 6
+# ---------- host console window (maximized from the start) ----------
+$hostProc = Start-Process powershell -ArgumentList '-NoLogo','-NoExit','-Command',"`$Host.UI.RawUI.WindowTitle='Course'; Set-Location '$work'; Clear-Host" -PassThru -WindowStyle Maximized
+Start-Sleep -Seconds 7
 "HOST_PID=" + $hostProc.Id
 
 $ws = New-Object -ComObject WScript.Shell
 $ws.AppActivate($hostProc.Id) | Out-Null
 Start-Sleep -Milliseconds 900
-$ws.SendKeys('% x')
-Start-Sleep -Seconds 2
 
 function Send-Line {
-  param([string]$text, [int]$pauseMs = 400)
+  param([string]$text, [int]$pauseMs = 500)
   $esc = [regex]::Replace($text, '([+^%~(){}])', '{$1}')
   $ws.SendKeys($esc)
   Start-Sleep -Milliseconds $pauseMs
@@ -67,28 +64,29 @@ function Record-Clip {
   Wait-Job $job -Timeout ($seconds + 30) | Out-Null
   Remove-Job $job -Force -ErrorAction SilentlyContinue
   if (Test-Path $file) {
-    $sz = (Get-Item $file).Length
-    "CLIP=$id BYTES=$sz"
-    & $ffmpeg -hide_banner -y -i $file -vf "select=eq(n\,45)" -vframes 1 (Join-Path $outDir ("{0}-frame.png" -f $id)) 2>&1 | Select-Object -Last 1
+    "CLIP=$id BYTES=" + (Get-Item $file).Length
+    & $ffmpeg -hide_banner -y -i $file -vf "select=eq(n\,60)" -vframes 1 (Join-Path $outDir ("{0}-frame.png" -f $id)) 2>&1 | Select-Object -Last 1
   } else {
     "CLIP=$id MISSING"
   }
 }
 
-# ---------- CAP-01 ----------
-if ($Clips -match 'CAP-01') {
+# ---------- CAP-00: install the Python install manager ----------
+if ($Clips -match 'CAP-00') {
   $ws.AppActivate($hostProc.Id) | Out-Null
   Start-Sleep -Milliseconds 700
-  Record-Clip -id 'CAP-01' -seconds 22 -actions {
+  Record-Clip -id 'CAP-00' -seconds 75 -actions {
+    Send-Line 'Invoke-WebRequest https://www.python.org/ftp/python/pymanager/python-manager-26.5.msix -OutFile pymanager.msix' -pauseMs 900
+    Start-Sleep -Seconds 12
+    Send-Line 'Add-AppxPackage .\pymanager.msix'
+    Start-Sleep -Seconds 14
+    Send-Line '$env:Path = [Environment]::GetEnvironmentVariable(''Path'',''Machine'') + '';'' + [Environment]::GetEnvironmentVariable(''Path'',''User'')' -pauseMs 900
+    Start-Sleep -Seconds 2
     Send-Line 'py --version'
-    Start-Sleep -Seconds 3
-    Send-Line 'py list --online 3.14'
-    Start-Sleep -Seconds 10
-    Start-Sleep -Seconds 4
+    Start-Sleep -Seconds 5
   }
 }
 
-# ---------- evidence ----------
 Get-ChildItem $outDir | ForEach-Object { "ARTIFACT=" + $_.Name + " " + $_.Length }
 
 Stop-Process -Id $hostProc.Id -Force -ErrorAction SilentlyContinue
