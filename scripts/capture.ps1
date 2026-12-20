@@ -87,7 +87,7 @@ if (Test-Path $pyExe) { "PY_VERSION=" + (& $pyExe --version 2>&1) }
 
 $vsDir = 'C:\Users\Ahmed\AppData\Local\Programs\Microsoft VS Code'
 $vsBin = Join-Path $vsDir 'bin'
-if (Want 'CAP-04' -or Want 'CAP-11') {
+if ((Want 'CAP-04') -or (Want 'CAP-11')) {
   if (-not (Test-Path (Join-Path $vsBin 'code.cmd'))) {
     $zip = Join-Path $env:TEMP 'vscode.zip'
     Invoke-WebRequest 'https://update.code.visualstudio.com/latest/win32-x64-archive/stable' -OutFile $zip
@@ -483,7 +483,10 @@ if (Want 'CAP-11') {
   Send-Line '$OutputEncoding' -d 45
   Start-Sleep -Seconds 4
   Send-Line 'code hello-cp.py' -d 45
-  Start-Sleep -Seconds 15
+  $codeUp = Wait-Until { [bool](Get-Process Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle }) } -timeoutSec 60
+  "CODE_UP=$codeUp"
+  Start-Sleep -Seconds 8
+  if ($codeUp) {
   $ws.SendKeys('^+p')
   Start-Sleep -Seconds 3
   Send-Text 'Reopen with Encoding' -d 35
@@ -506,6 +509,7 @@ if (Want 'CAP-11') {
   Start-Sleep -Seconds 7
   $ws.SendKeys('%{F4}')
   Start-Sleep -Seconds 6
+  }
   $ws.AppActivate($script:win.Id) | Out-Null
   Start-Sleep -Seconds 2
   Send-Line 'python hello-cp.py' -d 45
@@ -556,12 +560,15 @@ if (Want 'CAP-05') {
   "FOUND_EXT=" + [bool]$e1
   if ($e1) { Click-El $e1 }
   Start-Sleep -Seconds 6
-  $ws.SendKeys('%v')
-  Start-Sleep -Seconds 4
   $e2 = Find-ByName 'Hidden items' 12
   "FOUND_HIDDEN=" + [bool]$e2
   if ($e2) { Click-El $e2 }
-  Start-Sleep -Seconds 8
+  Start-Sleep -Seconds 6
+  $ws.SendKeys('%v')
+  Start-Sleep -Seconds 4
+  $adv2 = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+  "TOGGLES=" + $adv2.HideFileExt + "/" + $adv2.Hidden
+  Start-Sleep -Seconds 6
   End-Clip $rec 'CAP-05'
   Get-Process explorer -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like '*data-engineering*' } | ForEach-Object { try { $_.CloseMainWindow() | Out-Null } catch {} }
 }
