@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: set resolution and environment info
+      - name: resolution and environment info
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
@@ -50,25 +50,16 @@ jobs:
           Start-Sleep -Seconds 6
           "host_pid=" + $hostProc.Id
 
-          Add-Type -TypeDefinition @'
-using System;
-using System.Runtime.InteropServices;
-public static class Win {
-  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
-  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
-}
-'@
-          $hostProc.Refresh()
-          if ($hostProc.MainWindowHandle -ne [IntPtr]::Zero) {
-            [Win]::ShowWindow($hostProc.MainWindowHandle, 3) | Out-Null
-            [Win]::SetForegroundWindow($hostProc.MainWindowHandle) | Out-Null
-            "window_maximized=true"
-          } else { "window_maximized=false" }
+          $ws = New-Object -ComObject WScript.Shell
+          $ws.AppActivate('CAPTURE HOST') | Out-Null
+          Start-Sleep -Milliseconds 800
+          $ws.SendKeys('% x')
+          Start-Sleep -Seconds 2
+          "window_state=sent-maximize"
 
           $rec = Start-Process ffmpeg -ArgumentList '-hide_banner','-y','-f','gdigrab','-framerate','25','-i','desktop','-t','18','-pix_fmt','yuv420p','out/probe.mp4' -PassThru -NoNewWindow
           Start-Sleep -Seconds 3
 
-          $ws = New-Object -ComObject WScript.Shell
           $ws.AppActivate('CAPTURE HOST') | Out-Null
           Start-Sleep -Milliseconds 800
           $ws.SendKeys('Write-Host "REAL WINDOWS DESKTOP" -ForegroundColor Green')
