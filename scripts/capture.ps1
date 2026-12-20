@@ -146,11 +146,21 @@ if (Want 'CAP-05') {
 if (Want 'ARPROBE') { Write-Text (Join-Path $proj 'ar.py') ('print("مرحبا بالعالم")' + "`n") $false }
 Get-ChildItem $proj -Recurse -File | ForEach-Object { "FIXTURE=" + $_.FullName + " " + $_.Length }
 
+# ---------------- new-machine look: no legacy py launcher, no preinstalled python ----------------
+$needPyManager = ((Want 'CAP-00') -or (Want 'CAP-01') -or (Want 'CAP-02'))
+if ($needPyManager) {
+  foreach ($f in @('C:\Windows\py.exe', 'C:\Windows\pyw.exe')) {
+    if (Test-Path $f) { try { Remove-Item $f -Force -ErrorAction Stop; "REMOVED=$f" } catch { "REMOVE_FAIL=$f " + $_.Exception.Message } }
+  }
+  "PY_LAUNCHER_LEFT=" + (Test-Path 'C:\Windows\py.exe')
+}
+
 # ---------------- paths ----------------
 $machinePath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
 $naturalPath = @((@($machinePath, $userPath) -join ';').Split(';') |
-  Where-Object { $_ -and $_ -notmatch 'hostedtoolcache|D:\\a\\|course-audit|_temp' } | Select-Object -Unique) -join ';'
+  Where-Object { $_ -and $_ -notmatch 'hostedtoolcache|D:\\a\\|course-audit|_temp|Python3|Python\\3' } | Select-Object -Unique) -join ';'
+if ($naturalPath -notmatch 'WindowsApps') { $naturalPath = $naturalPath + ';' + (Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps') }
 $devPath = @(
   'C:\Windows\system32', 'C:\Windows', 'C:\Windows\System32\Wbem',
   'C:\Windows\System32\WindowsPowerShell\v1.0', 'C:\Program Files\Git\cmd',
@@ -296,9 +306,14 @@ if (Want 'CAP-00') {
   "MSIX_BYTES=" + (Get-Item $msix).Length
   try { Add-AppxPackage -Path $msix -ErrorAction Stop; "PRE_INSTALL=OK" } catch { "PRE_INSTALL_FAIL=" + $_.Exception.Message }
   $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
-  "PRE_PY=" + (((py --version) 2>&1) | Out-String).Trim()
+  $script:prePy = (((py --version) 2>&1) | Out-String).Trim()
+  "PRE_PY=" + $script:prePy
   try { Get-AppxPackage | Where-Object { $_.Name -like '*ython*' } | ForEach-Object { Remove-AppxPackage -Package $_.PackageFullName -ErrorAction SilentlyContinue }; "PRE_UNINSTALL=OK" } catch { "PRE_UNINSTALL_FAIL=" }
   Start-Sleep -Seconds 5
+  $managerOk = ($script:prePy -match 'install manager|26\.')
+  "MANAGER_OK=$managerOk PRE_PY_RAW=$script:prePy"
+  if (-not $managerOk) { "SKIP_CAP_00_GROUP=py did not resolve to the install manager"; }
+  else {
   $script:win = Start-FilmWindow $naturalPath
   $rec = Begin-Clip 'CAP-00'
   Send-Line 'Add-AppxPackage "$env:USERPROFILE\Downloads\python-manager-26.5.msix"' -d 30
@@ -311,6 +326,7 @@ if (Want 'CAP-00') {
   Start-Sleep -Seconds 8
   End-Clip $rec 'CAP-00'
   Close-FilmWindow $script:win
+  }
 }
 
 # ================= CAP-01 =================
