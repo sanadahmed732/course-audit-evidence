@@ -95,6 +95,17 @@ if (Want 'CAP-04' -or Want 'CAP-11') {
     Expand-Archive -Path $zip -DestinationPath $vsDir -Force
   }
   "CODE_EXISTS=" + (Test-Path (Join-Path $vsBin 'code.cmd'))
+  if (Want 'CAP-11') {
+    $ud = Join-Path $env:APPDATA 'Code\User'
+    New-Item -ItemType Directory -Force $ud | Out-Null
+    $cfg = '{"workbench.startupEditor":"none","workbench.tips.enabled":false,"workbench.welcomePage.walkthroughs.openOnInstall":false,"telemetry.telemetryLevel":"off","update.showReleaseNotes":false,"extensions.autoCheckUpdates":false,"git.enabled":false,"security.workspace.trust.enabled":false}'
+    [System.IO.File]::WriteAllText((Join-Path $ud 'settings.json'), $cfg, (New-Object System.Text.UTF8Encoding($false)))
+    & (Join-Path $vsBin 'code.cmd') (Join-Path $proj 'hello-cp.py') | Out-Null
+    Start-Sleep -Seconds 25
+    "CODE_WINDOWS=" + ((Get-Process Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | ForEach-Object { $_.MainWindowTitle }) -join ' | ')
+    Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force
+    Start-Sleep -Seconds 4
+  }
   "CODE_VERSION=" + (((& (Join-Path $vsBin 'code.cmd') --version) 2>&1) -join ' | ')
 }
 
@@ -123,8 +134,14 @@ if (Want 'CAP-11') {
   [System.IO.File]::WriteAllBytes((Join-Path $proj 'hello-cp.py'), $cp.GetBytes('print("مرحبا بالعالم")' + "`r`n"))
 }
 if (Want 'CAP-05') {
-  if (-not (Test-Path (Join-Path $proj '.git'))) { & git init $proj 2>&1 | Out-Null }
-  "GIT_DIR=" + (Test-Path (Join-Path $proj '.git'))
+  $exAdv = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+  New-Item -Path $exAdv -Force | Out-Null
+  Set-ItemProperty $exAdv -Name HideFileExt -Value 1 -Type DWord -Force
+  Set-ItemProperty $exAdv -Name Hidden -Value 2 -Type DWord -Force
+  Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
+  Start-Sleep -Seconds 5
+  if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe | Out-Null; Start-Sleep -Seconds 8 }
+  "EXPLORER_RESET=" + [bool](Get-Process explorer -ErrorAction SilentlyContinue)
 }
 if (Want 'ARPROBE') { Write-Text (Join-Path $proj 'ar.py') ('print("مرحبا بالعالم")' + "`n") $false }
 Get-ChildItem $proj -Recurse -File | ForEach-Object { "FIXTURE=" + $_.FullName + " " + $_.Length }
@@ -270,21 +287,28 @@ if (Want 'ARPROBE') {
 
 # ================= CAP-00 =================
 if (Want 'CAP-00') {
+  $dl = Join-Path $env:USERPROFILE 'Downloads'
+  New-Item -ItemType Directory -Force $dl | Out-Null
+  $msix = Join-Path $dl 'python-manager-26.5.msix'
+  if (-not (Test-Path $msix) -or (Get-Item $msix).Length -lt 70000000) {
+    Invoke-WebRequest 'https://www.python.org/ftp/python/pymanager/python-manager-26.5.msix' -OutFile $msix
+  }
+  "MSIX_BYTES=" + (Get-Item $msix).Length
+  try { Add-AppxPackage -Path $msix -ErrorAction Stop; "PRE_INSTALL=OK" } catch { "PRE_INSTALL_FAIL=" + $_.Exception.Message }
+  $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
+  "PRE_PY=" + (((py --version) 2>&1) | Out-String).Trim()
+  try { Get-AppxPackage | Where-Object { $_.Name -like '*ython*' } | ForEach-Object { Remove-AppxPackage -Package $_.PackageFullName -ErrorAction SilentlyContinue }; "PRE_UNINSTALL=OK" } catch { "PRE_UNINSTALL_FAIL=" }
+  Start-Sleep -Seconds 5
   $script:win = Start-FilmWindow $naturalPath
   $rec = Begin-Clip 'CAP-00'
-  Send-Line 'Invoke-WebRequest https://www.python.org/ftp/python/pymanager/python-manager-26.5.msix -OutFile pymanager.msix' -d 25
-  $ok = Wait-Until { (Test-Path (Join-Path $proj 'pymanager.msix')) -and ((Get-Item (Join-Path $proj 'pymanager.msix')).Length -gt 1000000) } -timeoutSec 240
-  "DOWNLOAD_OK=$ok"
-  Start-Sleep -Seconds 2
-  Send-Line 'Add-AppxPackage .\pymanager.msix' -d 40
+  Send-Line 'Add-AppxPackage "$env:USERPROFILE\Downloads\python-manager-26.5.msix"' -d 30
   $inst = Wait-Until { [bool](Get-AppxPackage | Where-Object { $_.Name -like '*ython*anager*' }) } -timeoutSec 180
-  Get-AppxPackage | Where-Object { $_.Name -like '*ython*' } | ForEach-Object { "PKG=" + $_.Name + "|" + $_.Version }
   "INSTALL_OK=$inst"
-  Start-Sleep -Seconds 4
+  Start-Sleep -Seconds 5
   Close-FilmWindow $script:win
   $script:win = Start-FilmWindow $naturalPath
   Send-Line 'py --version' -d 50
-  Start-Sleep -Seconds 6
+  Start-Sleep -Seconds 8
   End-Clip $rec 'CAP-00'
   Close-FilmWindow $script:win
 }
@@ -459,29 +483,29 @@ if (Want 'CAP-11') {
   Send-Line '$OutputEncoding' -d 45
   Start-Sleep -Seconds 4
   Send-Line 'code hello-cp.py' -d 45
-  Start-Sleep -Seconds 12
+  Start-Sleep -Seconds 15
   $ws.SendKeys('^+p')
-  Start-Sleep -Seconds 2
+  Start-Sleep -Seconds 3
   Send-Text 'Reopen with Encoding' -d 35
-  Start-Sleep -Seconds 2
-  $ws.SendKeys('{ENTER}')
   Start-Sleep -Seconds 3
+  $ws.SendKeys('{ENTER}')
+  Start-Sleep -Seconds 4
   Send-Text '1256' -d 45
-  Start-Sleep -Seconds 2
-  $ws.SendKeys('{ENTER}')
-  Start-Sleep -Seconds 6
-  $ws.SendKeys('^+p')
-  Start-Sleep -Seconds 2
-  Send-Text 'Save with Encoding' -d 35
-  Start-Sleep -Seconds 2
-  $ws.SendKeys('{ENTER}')
   Start-Sleep -Seconds 3
-  Send-Text 'UTF-8' -d 45
-  Start-Sleep -Seconds 2
   $ws.SendKeys('{ENTER}')
-  Start-Sleep -Seconds 6
+  Start-Sleep -Seconds 7
+  $ws.SendKeys('^+p')
+  Start-Sleep -Seconds 3
+  Send-Text 'Save with Encoding' -d 35
+  Start-Sleep -Seconds 3
+  $ws.SendKeys('{ENTER}')
+  Start-Sleep -Seconds 4
+  Send-Text 'UTF-8' -d 45
+  Start-Sleep -Seconds 3
+  $ws.SendKeys('{ENTER}')
+  Start-Sleep -Seconds 7
   $ws.SendKeys('%{F4}')
-  Start-Sleep -Seconds 5
+  Start-Sleep -Seconds 6
   $ws.AppActivate($script:win.Id) | Out-Null
   Start-Sleep -Seconds 2
   Send-Line 'python hello-cp.py' -d 45
@@ -492,7 +516,7 @@ if (Want 'CAP-11') {
 # ================= CAP-05 =================
 if (Want 'CAP-05') {
   Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-  Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class Mouse { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,int e); public static void Click(int x,int y){ SetCursorPos(x,y); System.Threading.Thread.Sleep(300); mouse_event(0x0002,0,0,0,0); System.Threading.Thread.Sleep(120); mouse_event(0x0004,0,0,0,0);} }'
+  Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class W32 { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,int e); }'
   function Find-ByName([string]$name, [int]$tries = 20) {
     $root = [System.Windows.Automation.AutomationElement]::RootElement
     for ($i = 0; $i -lt $tries; $i++) {
@@ -505,24 +529,39 @@ if (Want 'CAP-05') {
   }
   function Click-El($el) {
     $r = $el.Current.BoundingRectangle
-    "CLICK_AT=" + [int]($r.X + $r.Width / 2) + "," + [int]($r.Y + $r.Height / 2)
-    [Mouse]::Click([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2))
+    $x = [int]($r.X + $r.Width / 2); $y = [int]($r.Y + $r.Height / 2)
+    "CLICK=" + $x + "," + $y
+    [W32]::SetCursorPos($x, $y) | Out-Null
+    Start-Sleep -Milliseconds 500
+    [W32]::mouse_event(0x0002, 0, 0, 0, 0)
+    Start-Sleep -Milliseconds 150
+    [W32]::mouse_event(0x0004, 0, 0, 0, 0)
   }
   $rec = Begin-Clip 'CAP-05'
   Start-Process explorer.exe -ArgumentList $proj
-  Start-Sleep -Seconds 6
+  Start-Sleep -Seconds 7
+  $win = Find-ByName 'data-engineering-course' 20
+  "WIN_FOUND=" + [bool]$win
+  if ($win) {
+    $h = [IntPtr]$win.Current.NativeWindowHandle
+    [W32]::ShowWindow($h, 3) | Out-Null
+    [W32]::SetForegroundWindow($h) | Out-Null
+    Start-Sleep -Seconds 3
+  }
   $ws.AppActivate('data-engineering-course') | Out-Null
   Start-Sleep -Seconds 3
   $ws.SendKeys('%v')
-  Start-Sleep -Seconds 3
-  $e1 = Find-ByName 'File name extensions'
+  Start-Sleep -Seconds 4
+  $e1 = Find-ByName 'File name extensions' 12
   "FOUND_EXT=" + [bool]$e1
   if ($e1) { Click-El $e1 }
+  Start-Sleep -Seconds 6
+  $ws.SendKeys('%v')
   Start-Sleep -Seconds 4
-  $e2 = Find-ByName 'Hidden items'
+  $e2 = Find-ByName 'Hidden items' 12
   "FOUND_HIDDEN=" + [bool]$e2
   if ($e2) { Click-El $e2 }
-  Start-Sleep -Seconds 6
+  Start-Sleep -Seconds 8
   End-Clip $rec 'CAP-05'
   Get-Process explorer -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like '*data-engineering*' } | ForEach-Object { try { $_.CloseMainWindow() | Out-Null } catch {} }
 }
