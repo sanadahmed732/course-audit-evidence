@@ -159,6 +159,12 @@ Get-ChildItem $proj -Recurse -File | ForEach-Object { "FIXTURE=" + $_.FullName +
 # ---------------- new-machine look: no legacy py launcher, no preinstalled python ----------------
 $needPyManager = ((Want 'CAP-00') -or (Want 'CAP-01') -or (Want 'CAP-02'))
 if ($needPyManager) {
+  $wa = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\py.exe'
+  if (Test-Path $wa) {
+    try { (Get-Item $wa).Target | ForEach-Object { "PY_ALIAS_TARGET=" + ($_ -join ',') } } catch {}
+    try { Remove-Item $wa -Force -ErrorAction Stop; "PY_ALIAS_DELETED" } catch { "PY_ALIAS_DELETE_FAIL=" + $_.Exception.Message }
+  }
+  Get-AppxPackage | Where-Object { $_.Name -match 'Python' } | ForEach-Object { "PY_APPX=" + $_.Name + "|" + $_.Version }
   Get-AppxPackage | Where-Object { $_.Name -match 'Python.*Launcher|Launcher.*Python' } | ForEach-Object {
     "REMOVING_LAUNCHER=" + $_.Name
     try { Remove-AppxPackage -Package $_.PackageFullName -ErrorAction Stop } catch { "LAUNCHER_REMOVE_FAIL=" + $_.Exception.Message }
@@ -324,6 +330,9 @@ if (Want 'CAP-00') {
   $script:prePy = (((py --version) 2>&1) | Out-String).Trim()
   "PRE_PY=" + $script:prePy
   "WHERE_PY_AFTER=" + (((where.exe py) 2>&1) | Out-String).Trim().Replace("`r`n", ' | ')
+  $wa2 = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\py.exe'
+  if (Test-Path $wa2) { try { (Get-Item $wa2).Target | ForEach-Object { "PY_ALIAS_TARGET_AFTER=" + ($_ -join ',') } } catch {} } else { "PY_ALIAS_MISSING_AFTER" }
+  Get-AppxPackage | Where-Object { $_.Name -match 'Python' } | ForEach-Object { "PY_APPX_AFTER=" + $_.Name + "|" + $_.Version }
   "PATH_HAS_WINAPPS=" + ($env:Path -match 'WindowsApps')
   Get-ChildItem -Path 'C:\Windows\py.exe', 'C:\Windows\System32\py.exe' -ErrorAction SilentlyContinue | ForEach-Object { "PYFILE=" + $_.FullName }
   try { Get-AppxPackage | Where-Object { $_.Name -like '*ython*' } | ForEach-Object { Remove-AppxPackage -Package $_.PackageFullName -ErrorAction SilentlyContinue }; "PRE_UNINSTALL=OK" } catch { "PRE_UNINSTALL_FAIL=" }
