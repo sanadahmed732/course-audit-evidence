@@ -102,10 +102,23 @@ if ((Want 'CAP-04') -or (Want 'CAP-11')) {
     $cfg = '{"workbench.startupEditor":"none","workbench.tips.enabled":false,"workbench.welcomePage.walkthroughs.openOnInstall":false,"telemetry.telemetryLevel":"off","update.showReleaseNotes":false,"extensions.autoCheckUpdates":false,"git.enabled":false,"extensions.ignoreRecommendations":true,"notifications.doNotDisturbMode":true,"workbench.statusBar.visible":true,"security.workspace.trust.enabled":false}'
     [System.IO.File]::WriteAllText((Join-Path $ud 'settings.json'), $cfg, (New-Object System.Text.UTF8Encoding($false)))
     & (Join-Path $vsBin 'code.cmd') '--force-renderer-accessibility' (Join-Path $proj 'hello-cp.py') | Out-Null
-    Start-Sleep -Seconds 30
-    "CODE_WINDOWS=" + ((Get-Process Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | ForEach-Object { $_.MainWindowTitle }) -join ' | ')
-    $cw0 = Get-Process Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | Select-Object -First 1
+    $cw0 = $null
+    for ($k = 0; $k -lt 30; $k++) {
+      $cw0 = Get-Process Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | Select-Object -First 1
+      if ($cw0) { break }
+      Start-Sleep -Seconds 4
+    }
+    if (-not $cw0) {
+      & (Join-Path $vsBin 'code.cmd') '--force-renderer-accessibility' (Join-Path $proj 'hello-cp.py') | Out-Null
+      for ($k = 0; $k -lt 20; $k++) {
+        $cw0 = Get-Process Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | Select-Object -First 1
+        if ($cw0) { break }
+        Start-Sleep -Seconds 4
+      }
+    }
+    "CODE_WINDOWS=" + $(if ($cw0) { $cw0.MainWindowTitle } else { '' })
     if ($cw0) { "CODE_PRECONFIG_OK" } else { "CODE_PRECONFIG_FAIL" }
+    Start-Sleep -Seconds 6
   }
   "CODE_VERSION=" + (((& (Join-Path $vsBin 'code.cmd') --version) 2>&1) -join ' | ')
 }
@@ -161,6 +174,7 @@ Get-ChildItem $proj -Recurse -File | ForEach-Object { "FIXTURE=" + $_.FullName +
 $needPyManager = ((Want 'CAP-00') -or (Want 'CAP-01') -or (Want 'CAP-02'))
 if ($needPyManager) {
   $wa = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\py.exe'
+  try { Remove-Item $wa -Force -ErrorAction Stop; "ALIAS_REMOVED_FORCED" } catch { "ALIAS_REMOVE_FAILED=" + $_.Exception.Message }
   if (Test-Path $wa) {
     try { (Get-Item $wa).Target | ForEach-Object { "PY_ALIAS_TARGET=" + ($_ -join ',') } } catch {}
     try { Remove-Item $wa -Force -ErrorAction Stop; "PY_ALIAS_DELETED" } catch { "PY_ALIAS_DELETE_FAIL=" + $_.Exception.Message }
@@ -194,6 +208,7 @@ $devPath = @(
 # ---------------- film window ----------------
 $ws = New-Object -ComObject WScript.Shell
 function Start-FilmWindow([string]$pathValue) {
+  $script:curPath = $pathValue
   $env:CLEAN_PATH = $pathValue
   $extra = ''
   if ($NoPSReadLine) { $extra = 'Remove-Module PSReadLine -ErrorAction SilentlyContinue; ' }
@@ -274,12 +289,10 @@ function Stop-Rec($rec, [string]$file, [string]$id) {
 }
 function Begin-Clip([string]$id) {
   Set-Location $proj
+  if ($script:win) { try { Close-FilmWindow $script:win } catch {} }
+  $script:win = Start-FilmWindow $script:curPath
   $ws.AppActivate($script:win.Id) | Out-Null
-  Start-Sleep -Milliseconds 700
-  Send-Line ("Set-Location '" + $proj + "'") -d 12
-  Start-Sleep -Milliseconds 800
-  Send-Line 'Clear-Host' -d 12
-  Start-Sleep -Milliseconds 1500
+  Start-Sleep -Milliseconds 900
   $rec = Start-Rec -file (Join-Path $outDir ($id + '.mp4'))
   Start-Sleep -Seconds 3
   return $rec
