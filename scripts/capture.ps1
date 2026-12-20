@@ -352,7 +352,7 @@ if (Want 'CAP-04') {
 if (Want 'CAP-06') {
   if (-not $script:win) { $script:win = Start-FilmWindow $devPath }
   $rec = Begin-Clip 'CAP-06'
-  Send-Line 'New-Item -ItemType Directory -Name 00-notes,01-foundations,02-python,03-sql,04-projects,99-scratch' -d 25
+  Send-Line 'New-Item -ItemType Directory -Path 00-notes,01-foundations,02-python,03-sql,04-projects,99-scratch' -d 25
   Start-Sleep -Seconds 4
   Send-Line 'New-Item -ItemType File -Name README.md' -d 35
   Start-Sleep -Seconds 3
@@ -363,6 +363,9 @@ if (Want 'CAP-06') {
   Send-Line 'Get-Content README.md' -d 40
   Start-Sleep -Seconds 6
   End-Clip $rec 'CAP-06'
+  $rp = Join-Path $proj 'README.md'
+  if (Test-Path $rp) { "README_BYTES=" + (Get-Item $rp).Length; "README_TEXT=" + ((Get-Content $rp -Raw) -replace "`n", ' / ') } else { "README_MISSING" }
+  "DIRS=" + ((Get-ChildItem $proj -Directory | ForEach-Object { $_.Name }) -join ',')
   Ensure-Found
 }
 
