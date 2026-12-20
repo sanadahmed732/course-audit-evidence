@@ -289,8 +289,16 @@ function Stop-Rec($rec, [string]$file, [string]$id) {
 }
 function Begin-Clip([string]$id) {
   Set-Location $proj
-  if ($script:win) { try { Close-FilmWindow $script:win } catch {} }
+  if ($script:win) {
+    $oldId = $script:win.Id
+    try { Stop-Process -Id $oldId -Force -ErrorAction Stop } catch {}
+    $n = 0
+    while ((Get-Process -Id $oldId -ErrorAction SilentlyContinue) -and $n -lt 20) { Start-Sleep -Milliseconds 500; $n++ }
+    "OLD_WINDOW_GONE=" + (-not [bool](Get-Process -Id $oldId -ErrorAction SilentlyContinue))
+    Start-Sleep -Seconds 2
+  }
   $script:win = Start-FilmWindow $script:curPath
+  "NEW_WINDOW_PID=" + $script:win.Id
   $ws.AppActivate($script:win.Id) | Out-Null
   Start-Sleep -Milliseconds 900
   $rec = Start-Rec -file (Join-Path $outDir ($id + '.mp4'))
@@ -361,7 +369,9 @@ if (Want 'CAP-00') {
   Get-ChildItem -Path 'C:\Windows\py.exe', 'C:\Windows\System32\py.exe' -ErrorAction SilentlyContinue | ForEach-Object { "PYFILE=" + $_.FullName }
   try { Get-AppxPackage | Where-Object { $_.Name -like '*ython*' } | ForEach-Object { Remove-AppxPackage -Package $_.PackageFullName -ErrorAction SilentlyContinue }; "PRE_UNINSTALL=OK" } catch { "PRE_UNINSTALL_FAIL=" }
   Start-Sleep -Seconds 5
-  $managerOk = ($script:prePy -match 'install manager|26\.')
+  $script:preList = (((py list) 2>&1) | Out-String).Trim()
+  "PRE_LIST=" + $script:preList.Replace("`r`n", ' / ')
+  $managerOk = (($script:preList -notmatch 'legacy py\.exe') -and ($script:preList -match '\d+\.\d+\.\d+'))
   "MANAGER_OK=$managerOk PRE_PY_RAW=$script:prePy"
   if (-not $managerOk) { "SKIP_CAP_00_GROUP=py did not resolve to the install manager"; }
   else {
@@ -592,41 +602,28 @@ if (Want 'CAP-11') {
     [W32B]::SetForegroundWindow($h) | Out-Null
   }
   Start-Sleep -Seconds 12
-  $enc = $null
-  if ($cw) { $enc = Find-In $cw 'UTF-8' 10 }
-  "ENC_ITEM=" + [bool]$enc
-  if ($enc) { Click-U $enc }
+  $ws.AppActivate([int]$cw.Current.ProcessId) | Out-Null
   Start-Sleep -Seconds 3
-  $reopen = $null
-  if ($cw) { $reopen = Find-In $cw 'Reopen with Encoding' 10 }
-  "REOPEN_ITEM=" + [bool]$reopen
-  if ($reopen) { Click-U $reopen }
+  $ws.SendKeys('^+p')
   Start-Sleep -Seconds 4
-  if ($reopen) {
-    Start-Sleep -Seconds 3
-    Send-Text '1256' -d 90
-    Start-Sleep -Seconds 3
-    $ws.SendKeys('{ENTER}')
-    Start-Sleep -Seconds 8
-  }
-  $enc2 = $null
-  if ($cw) { $enc2 = Find-In $cw 'Windows-1256' 6 }
-  if (-not $enc2 -and $cw) { $enc2 = Find-In $cw 'Windows 1256' 4 }
-  if (-not $enc2 -and $cw) { $enc2 = Find-In $cw 'UTF-8' 4 }
-  "ENC_AFTER_REOPEN=" + [bool]$enc2
-  if ($enc2) { Click-U $enc2 }
-  Start-Sleep -Seconds 3
-  $save = $null
-  if ($cw) { $save = Find-In $cw 'Save with Encoding' 10 }
-  "SAVE_ITEM=" + [bool]$save
-  if ($save) {
-    Click-U $save
-    Start-Sleep -Seconds 4
-    Send-Text 'UTF-8' -d 90
-    Start-Sleep -Seconds 3
-    $ws.SendKeys('{ENTER}')
-    Start-Sleep -Seconds 8
-  }
+  Send-Text 'Reopen with Encoding' -d 40
+  Start-Sleep -Seconds 4
+  $ws.SendKeys('{ENTER}')
+  Start-Sleep -Seconds 5
+  Send-Text '1256' -d 80
+  Start-Sleep -Seconds 4
+  $ws.SendKeys('{ENTER}')
+  Start-Sleep -Seconds 9
+  $ws.SendKeys('^+p')
+  Start-Sleep -Seconds 4
+  Send-Text 'Save with Encoding' -d 40
+  Start-Sleep -Seconds 4
+  $ws.SendKeys('{ENTER}')
+  Start-Sleep -Seconds 5
+  Send-Text 'UTF-8' -d 80
+  Start-Sleep -Seconds 4
+  $ws.SendKeys('{ENTER}')
+  Start-Sleep -Seconds 9
   if ($cw) { $ws.AppActivate([int]$cw.Current.ProcessId) | Out-Null; Start-Sleep -Seconds 2; $ws.SendKeys('%{F4}'); Start-Sleep -Seconds 6 }
   $ws.AppActivate($script:win.Id) | Out-Null
   Start-Sleep -Seconds 2
