@@ -5,7 +5,8 @@ $ProgressPreference = 'SilentlyContinue'
 $repoDir = $PWD.Path
 $outDir = Join-Path $repoDir 'out'
 New-Item -ItemType Directory -Force $outDir | Out-Null
-Start-Transcript -Path (Join-Path $outDir 'capture.log') -Force | Out-Null
+if ($env:GITHUB_RUN_ID) { $runTag = $env:GITHUB_RUN_ID } else { $runTag = 'local' }
+Start-Transcript -Path (Join-Path $outDir ("capture-" + $runTag + ".log")) -Force | Out-Null
 & tzutil /s "Egypt Standard Time" 2>&1 | Out-Null
 "TIME=" + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + " TZ=" + ((tzutil /g) -join '')
 $clipList = @($Clips.Split(',') | ForEach-Object { $_.Trim().ToUpper() })
@@ -84,9 +85,17 @@ if ($needPy -and -not (Test-Path $pyExe)) {
 }
 if (Test-Path $pyExe) { "PY_VERSION=" + (& $pyExe --version 2>&1) }
 
+$vsDir = 'C:\Users\Ahmed\AppData\Local\Programs\Microsoft VS Code'
+$vsBin = Join-Path $vsDir 'bin'
 if (Want 'CAP-04' -or Want 'CAP-11') {
-  if (-not (Get-Command code -ErrorAction SilentlyContinue)) { choco install vscode -y --no-progress | Out-Null }
-  "CODE=" + ((Get-Command code -ErrorAction SilentlyContinue).Source)
+  if (-not (Test-Path (Join-Path $vsBin 'code.cmd'))) {
+    $zip = Join-Path $env:TEMP 'vscode.zip'
+    Invoke-WebRequest 'https://update.code.visualstudio.com/latest/win32-x64-archive/stable' -OutFile $zip
+    "VSCODE_ZIP=" + (Get-Item $zip).Length
+    Expand-Archive -Path $zip -DestinationPath $vsDir -Force
+  }
+  "CODE_EXISTS=" + (Test-Path (Join-Path $vsBin 'code.cmd'))
+  "CODE_VERSION=" + (((& (Join-Path $vsBin 'code.cmd') --version) 2>&1) -join ' | ')
 }
 
 # ---------------- fixtures ----------------
@@ -124,7 +133,7 @@ $naturalPath = @((@($machinePath, $userPath) -join ';').Split(';') |
 $devPath = @(
   'C:\Windows\system32', 'C:\Windows', 'C:\Windows\System32\Wbem',
   'C:\Windows\System32\WindowsPowerShell\v1.0', 'C:\Program Files\Git\cmd',
-  'C:\Program Files\Microsoft VS Code\bin',
+  $vsBin,
   $pyDir, (Join-Path $pyDir 'Scripts')
 ) -join ';'
 "PATH_NATURAL_LEAK=" + ($naturalPath -match 'D:\\a|hostedtoolcache|course-audit|runneradmin')
@@ -213,6 +222,10 @@ function Begin-Clip([string]$id) {
   Set-Location $proj
   $ws.AppActivate($script:win.Id) | Out-Null
   Start-Sleep -Milliseconds 700
+  Send-Line ("Set-Location '" + $proj + "'") -d 12
+  Start-Sleep -Milliseconds 800
+  Send-Line 'Clear-Host' -d 12
+  Start-Sleep -Milliseconds 1500
   $rec = Start-Rec -file (Join-Path $outDir ($id + '.mp4'))
   Start-Sleep -Seconds 3
   return $rec
@@ -259,6 +272,7 @@ if (Want 'CAP-00') {
   Start-Sleep -Seconds 2
   Send-Line 'Add-AppxPackage .\pymanager.msix' -d 40
   $inst = Wait-Until { [bool](Get-AppxPackage | Where-Object { $_.Name -like '*ython*anager*' }) } -timeoutSec 180
+  Get-AppxPackage | Where-Object { $_.Name -like '*ython*' } | ForEach-Object { "PKG=" + $_.Name + "|" + $_.Version }
   "INSTALL_OK=$inst"
   Start-Sleep -Seconds 4
   Close-FilmWindow $script:win
