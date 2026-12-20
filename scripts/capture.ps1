@@ -109,6 +109,10 @@ function Ensure-Found {
   if (Want 'CAP-12') { Write-Text (Join-Path $found 'hello-crlf.py') ($arLine + "`n" + $enLine + "`n") $true }
 }
 if (-not (Want 'CAP-06')) { Ensure-Found }
+if (Want 'CAP-11') {
+  $cp = [System.Text.Encoding]::GetEncoding(1256)
+  [System.IO.File]::WriteAllBytes((Join-Path $proj 'hello-cp.py'), $cp.GetBytes('print("مرحبا بالعالم")' + "`r`n"))
+}
 if (Want 'ARPROBE') { Write-Text (Join-Path $proj 'ar.py') ('print("مرحبا بالعالم")' + "`n") $false }
 Get-ChildItem $proj -Recurse -File | ForEach-Object { "FIXTURE=" + $_.FullName + " " + $_.Length }
 
@@ -120,6 +124,7 @@ $naturalPath = @((@($machinePath, $userPath) -join ';').Split(';') |
 $devPath = @(
   'C:\Windows\system32', 'C:\Windows', 'C:\Windows\System32\Wbem',
   'C:\Windows\System32\WindowsPowerShell\v1.0', 'C:\Program Files\Git\cmd',
+  'C:\Program Files\Microsoft VS Code\bin',
   $pyDir, (Join-Path $pyDir 'Scripts')
 ) -join ';'
 "PATH_NATURAL_LEAK=" + ($naturalPath -match 'D:\\a|hostedtoolcache|course-audit|runneradmin')
@@ -418,6 +423,47 @@ if (Want 'CAP-12') {
   Send-Line 'Format-Hex hello-crlf.py | Select-Object -First 3' -d 30
   Start-Sleep -Seconds 8
   End-Clip $rec 'CAP-12'
+}
+
+# ================= CAP-11 =================
+if (Want 'CAP-11') {
+  if (-not $script:win) { $script:win = Start-FilmWindow $devPath }
+  $rec = Begin-Clip 'CAP-11'
+  Send-Line 'python hello-cp.py' -d 45
+  Start-Sleep -Seconds 8
+  Send-Line '[Console]::OutputEncoding' -d 35
+  Start-Sleep -Seconds 4
+  Send-Line '$OutputEncoding' -d 45
+  Start-Sleep -Seconds 4
+  Send-Line 'code hello-cp.py' -d 45
+  Start-Sleep -Seconds 12
+  $ws.SendKeys('^+p')
+  Start-Sleep -Seconds 2
+  Send-Text 'Reopen with Encoding' -d 35
+  Start-Sleep -Seconds 2
+  $ws.SendKeys('{ENTER}')
+  Start-Sleep -Seconds 3
+  Send-Text '1256' -d 45
+  Start-Sleep -Seconds 2
+  $ws.SendKeys('{ENTER}')
+  Start-Sleep -Seconds 6
+  $ws.SendKeys('^+p')
+  Start-Sleep -Seconds 2
+  Send-Text 'Save with Encoding' -d 35
+  Start-Sleep -Seconds 2
+  $ws.SendKeys('{ENTER}')
+  Start-Sleep -Seconds 3
+  Send-Text 'UTF-8' -d 45
+  Start-Sleep -Seconds 2
+  $ws.SendKeys('{ENTER}')
+  Start-Sleep -Seconds 6
+  $ws.SendKeys('%{F4}')
+  Start-Sleep -Seconds 5
+  $ws.AppActivate($script:win.Id) | Out-Null
+  Start-Sleep -Seconds 2
+  Send-Line 'python hello-cp.py' -d 45
+  Start-Sleep -Seconds 8
+  End-Clip $rec 'CAP-11'
 }
 
 Get-ChildItem $outDir | ForEach-Object { "ARTIFACT=" + $_.Name + " " + $_.Length }
