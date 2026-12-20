@@ -130,6 +130,15 @@ function Ensure-Found {
   if (Want 'CAP-12') { Write-Text (Join-Path $found 'hello-crlf.py') ($arLine + "`n" + $enLine + "`n") $true }
 }
 if (-not (Want 'CAP-06')) { Ensure-Found }
+if ((Want 'CAP-05') -and (-not (Want 'CAP-06'))) {
+  foreach ($d in @('00-notes', '01-foundations', '02-python', '03-sql', '04-projects', '99-scratch')) {
+    New-Item -ItemType Directory -Force (Join-Path $proj $d) | Out-Null
+  }
+  if (-not (Test-Path (Join-Path $proj 'README.md'))) {
+    Write-Text (Join-Path $proj 'README.md') ("course notes`n") $false
+  }
+  "CAP05_FIXTURE=" + ((Get-ChildItem $proj -Force | ForEach-Object { $_.Name }) -join ',')
+}
 if (Want 'CAP-11') {
   $cp = [System.Text.Encoding]::GetEncoding(1256)
   [System.IO.File]::WriteAllBytes((Join-Path $proj 'hello-cp.py'), $cp.GetBytes('print("مرحبا بالعالم")' + "`r`n"))
