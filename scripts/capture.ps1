@@ -6,6 +6,8 @@ $repoDir = $PWD.Path
 $outDir = Join-Path $repoDir 'out'
 New-Item -ItemType Directory -Force $outDir | Out-Null
 Start-Transcript -Path (Join-Path $outDir 'capture.log') -Force | Out-Null
+& tzutil /s "Egypt Standard Time" 2>&1 | Out-Null
+"TIME=" + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + " TZ=" + ((tzutil /g) -join '')
 $clipList = @($Clips.Split(',') | ForEach-Object { $_.Trim().ToUpper() })
 "CLIPS=" + ($clipList -join '|')
 function Want($c) { return ($clipList -contains $c) }
@@ -49,6 +51,21 @@ function Set-ConsoleLook([string]$face) {
   }
 }
 Set-ConsoleLook 'Consolas'
+
+# ---------------- taskbar made the same on every image ----------------
+$adv = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+New-Item -Path $adv -Force | Out-Null
+Set-ItemProperty $adv -Name TaskbarAl -Value 0 -Type DWord -Force
+Set-ItemProperty $adv -Name TaskbarSi -Value 0 -Type DWord -Force
+Set-ItemProperty $adv -Name ShowTaskViewButton -Value 0 -Type DWord -Force
+Set-ItemProperty $adv -Name TaskbarDa -Value 0 -Type DWord -Force
+New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Search' -Force | Out-Null
+Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Search' -Name SearchboxTaskbarMode -Value 1 -Type DWord -Force
+Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 6
+if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe | Out-Null; Start-Sleep -Seconds 8 }
+"EXPLORER=" + [bool](Get-Process explorer -ErrorAction SilentlyContinue)
+Start-Sleep -Seconds 6
 
 # ---------------- project folder ----------------
 $proj = 'C:\Users\Ahmed\data-engineering-course'
