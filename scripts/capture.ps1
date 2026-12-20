@@ -101,11 +101,11 @@ if ((Want 'CAP-04') -or (Want 'CAP-11')) {
     New-Item -ItemType Directory -Force $ud | Out-Null
     $cfg = '{"workbench.startupEditor":"none","workbench.tips.enabled":false,"workbench.welcomePage.walkthroughs.openOnInstall":false,"telemetry.telemetryLevel":"off","update.showReleaseNotes":false,"extensions.autoCheckUpdates":false,"git.enabled":false,"extensions.ignoreRecommendations":true,"notifications.doNotDisturbMode":true,"workbench.statusBar.visible":true,"security.workspace.trust.enabled":false}'
     [System.IO.File]::WriteAllText((Join-Path $ud 'settings.json'), $cfg, (New-Object System.Text.UTF8Encoding($false)))
-    & (Join-Path $vsBin 'code.cmd') (Join-Path $proj 'hello-cp.py') | Out-Null
-    Start-Sleep -Seconds 25
+    & (Join-Path $vsBin 'code.cmd') '--force-renderer-accessibility' (Join-Path $proj 'hello-cp.py') | Out-Null
+    Start-Sleep -Seconds 30
     "CODE_WINDOWS=" + ((Get-Process Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | ForEach-Object { $_.MainWindowTitle }) -join ' | ')
-    Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force
-    Start-Sleep -Seconds 4
+    $cw0 = Get-Process Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | Select-Object -First 1
+    if ($cw0) { "CODE_PRECONFIG_OK" } else { "CODE_PRECONFIG_FAIL" }
   }
   "CODE_VERSION=" + (((& (Join-Path $vsBin 'code.cmd') --version) 2>&1) -join ' | ')
 }
@@ -137,6 +137,7 @@ if ((Want 'CAP-05') -and (-not (Want 'CAP-06'))) {
   if (-not (Test-Path (Join-Path $proj 'README.md'))) {
     Write-Text (Join-Path $proj 'README.md') ("course notes`n") $false
   }
+  Write-Text (Join-Path $proj 'hello.py') ($arLine + "`n" + $enLine + "`n") $false
   "CAP05_FIXTURE=" + ((Get-ChildItem $proj -Force | ForEach-Object { $_.Name }) -join ',')
 }
 if (Want 'CAP-11') {
@@ -559,7 +560,7 @@ if (Want 'CAP-11') {
   Start-Sleep -Seconds 4
   Send-Line '$OutputEncoding' -d 45
   Start-Sleep -Seconds 4
-  Send-Line 'code --force-renderer-accessibility hello-cp.py' -d 25
+  Send-Line 'code hello-cp.py' -d 40
   $cw = Get-CodeWindow 30
   "CODE_WIN=" + [bool]$cw
   if ($cw) {
