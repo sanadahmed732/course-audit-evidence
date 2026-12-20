@@ -1,15 +1,14 @@
-param(
-  [string]$Clips = "CAP-00"
-)
+param([string]$Clips = 'CAP-03')
 
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 
 $repoDir = $PWD.Path
-$outDir = Join-Path $repoDir 'out'
+$outDir  = Join-Path $repoDir 'out'
 New-Item -ItemType Directory -Force $outDir | Out-Null
 Start-Transcript -Path (Join-Path $outDir 'capture.log') -Force | Out-Null
 
+# ---------- display 1920x1080 ----------
 $cs = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($env:DISP_CS))
 Add-Type -TypeDefinition $cs
 "DISP_SET=" + [Disp]::SetMode(1920, 1080)
@@ -17,41 +16,97 @@ Start-Sleep -Seconds 2
 Add-Type -AssemblyName System.Windows.Forms
 [System.Windows.Forms.Screen]::AllScreens | ForEach-Object { "SCREEN=" + $_.Bounds.Width + "x" + $_.Bounds.Height }
 
-New-Item -Path 'HKCU:\Console' -Force | Out-Null
-Set-ItemProperty 'HKCU:\Console' -Name FaceName -Value 'Consolas'
-Set-ItemProperty 'HKCU:\Console' -Name FontFamily -Value 54 -Type DWord
-Set-ItemProperty 'HKCU:\Console' -Name FontSize -Value 0x00180000 -Type DWord
-Set-ItemProperty 'HKCU:\Console' -Name ScreenBufferSize -Value ((40 -shl 16) -bor 180) -Type DWord
-Set-ItemProperty 'HKCU:\Console' -Name WindowSize -Value ((40 -shl 16) -bor 180) -Type DWord
+# ---------- identical wallpaper on every machine ----------
+Add-Type -AssemblyName System.Drawing
+$wp = Join-Path $env:TEMP 'wallpaper.png'
+$bmp = New-Object System.Drawing.Bitmap 1920, 1080
+$g = [System.Drawing.Graphics]::FromImage($bmp)
+$g.Clear([System.Drawing.Color]::FromArgb(24, 26, 30))
+$g.Dispose()
+$bmp.Save($wp, [System.Drawing.Imaging.ImageFormat]::Png)
+$bmp.Dispose()
+Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name WallPaper -Value $wp
+Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name WallpaperStyle -Value '2'
+Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name TileWallpaper -Value '0'
+Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public class SPI { [DllImport("user32.dll", CharSet=CharSet.Auto)] public static extern int SystemParametersInfo(int a,int b,string c,int d); }'
+[SPI]::SystemParametersInfo(20, 0, $wp, 3) | Out-Null
 
-$work = 'C:\course'
-New-Item -ItemType Directory -Force $work | Out-Null
-Set-Location $work
+# ---------- identical console look ----------
+foreach ($k in @('HKCU:\Console', 'HKCU:\Console\powershell.exe')) {
+  New-Item -Path $k -Force | Out-Null
+  Set-ItemProperty $k -Name FaceName -Value 'Consolas'
+  Set-ItemProperty $k -Name FontFamily -Value 54 -Type DWord
+  Set-ItemProperty $k -Name FontSize -Value 0x00180000 -Type DWord
+  Set-ItemProperty $k -Name FontWeight -Value 400 -Type DWord
+  Set-ItemProperty $k -Name ScreenBufferSize -Value ((300 -shl 16) -bor 180) -Type DWord
+  Set-ItemProperty $k -Name ColorTable00 -Value 0x00000000 -Type DWord
+  Set-ItemProperty $k -Name ColorTable07 -Value 0x00C0C0C0 -Type DWord
+  Set-ItemProperty $k -Name ScreenColors -Value 0x00000007 -Type DWord
+  Set-ItemProperty $k -Name PopupColors -Value 0x000000F5 -Type DWord
+}
 
-$hostProc = Start-Process powershell -ArgumentList '-NoLogo','-NoExit','-Command',"`$Host.UI.RawUI.WindowTitle='Course'; Set-Location '$work'; Clear-Host" -PassThru -WindowStyle Maximized
-Start-Sleep -Seconds 7
+# ---------- project folder that the plan names ----------
+$proj = 'C:\Users\Ahmed\data-engineering-course'
+New-Item -ItemType Directory -Force $proj | Out-Null
+
+# ---------- real python 3.14.11 in a normal user location ----------
+$pyDir = 'C:\Users\Ahmed\AppData\Local\Programs\Python\Python314'
+$pyExe = Join-Path $pyDir 'python.exe'
+if (-not (Test-Path $pyExe)) {
+  $inst = Join-Path $env:TEMP 'py-setup.exe'
+  Invoke-WebRequest 'https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.exe' -OutFile $inst
+  "SETUP_BYTES=" + (Get-Item $inst).Length
+  $p = Start-Process $inst -ArgumentList '/quiet','InstallAllUsers=0',"TargetDir=$pyDir",'Include_pip=1','Include_launcher=0','Include_test=0','Include_doc=0','Shortcuts=0','PrependPath=0' -Wait -PassThru
+  "PY_INSTALL_EXIT=" + $p.ExitCode
+}
+"PY_PRESENT=" + (Test-Path $pyExe)
+if (Test-Path $pyExe) { "PY_VERSION=" + (& $pyExe --version 2>&1) }
+
+# ---------- clean PATH handed to the filmed window ----------
+$cleanPath = @(
+  'C:\Windows\system32',
+  'C:\Windows',
+  'C:\Windows\System32\Wbem',
+  'C:\Windows\System32\WindowsPowerShell\v1.0',
+  'C:\Program Files\Git\cmd',
+  $pyDir,
+  (Join-Path $pyDir 'Scripts')
+) -join ';'
+"PATH_LEAK_CHECK=" + ($cleanPath -match 'D:\\a|hostedtoolcache|course-audit')
+
+# ---------- hello.py used by later clips ----------
+$found = Join-Path $proj '01-foundations'
+New-Item -ItemType Directory -Force $found | Out-Null
+$hello = Join-Path $found 'hello.py'
+$lines = @('print("مرحبا من ملف بايثون")', 'print("hello from a python file")')
+[System.IO.File]::WriteAllText($hello, ($lines -join "`n") + "`n", (New-Object System.Text.UTF8Encoding($false)))
+"HELLO_BYTES=" + (Get-Item $hello).Length
+
+# ---------- film window ----------
+$env:CLEAN_PATH = $cleanPath
+$inner = "`$env:Path=`$env:CLEAN_PATH; Remove-Item Env:CLEAN_PATH -ErrorAction SilentlyContinue; `$Host.UI.RawUI.WindowTitle='PowerShell'; Set-Location '$proj'; Clear-Host"
+$hostProc = Start-Process powershell -ArgumentList "-NoLogo -NoExit -Command `"$inner`"" -PassThru -WindowStyle Maximized
+Start-Sleep -Seconds 8
 "HOST_PID=" + $hostProc.Id
 
 $ws = New-Object -ComObject WScript.Shell
 $ws.AppActivate($hostProc.Id) | Out-Null
 Start-Sleep -Milliseconds 900
 
-function Send-Line {
-  param([string]$text, [int]$pauseMs = 500)
-  $esc = [regex]::Replace($text, '([+^%~(){}])', '{$1}')
-  $ws.SendKeys($esc)
-  Start-Sleep -Milliseconds $pauseMs
-  $ws.SendKeys('{ENTER}')
-}
-
-function Wait-Until {
-  param([scriptblock]$cond, [int]$timeoutSec = 180, [int]$intervalMs = 1500)
-  $deadline = (Get-Date).AddSeconds($timeoutSec)
-  while ((Get-Date) -lt $deadline) {
-    if (& $cond) { return $true }
-    Start-Sleep -Milliseconds $intervalMs
+function Send-Text {
+  param([string]$t, [int]$d = 30)
+  foreach ($ch in $t.ToCharArray()) {
+    $s = [string]$ch
+    if ($s -match '[+^%~(){}]') { $s = '{' + $s + '}' }
+    $ws.SendKeys($s)
+    Start-Sleep -Milliseconds $d
   }
-  return $false
+}
+function Send-Line {
+  param([string]$t, [int]$d = 30)
+  Send-Text -t $t -d $d
+  Start-Sleep -Milliseconds 300
+  $ws.SendKeys('{ENTER}')
 }
 
 $ffmpeg = Get-ChildItem -Path 'C:\ProgramData\chocolatey\lib' -Filter ffmpeg.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
@@ -67,46 +122,42 @@ function Start-Rec {
   $psi.RedirectStandardInput = $true
   $psi.RedirectStandardError = $true
   $psi.RedirectStandardOutput = $true
-  $p = [System.Diagnostics.Process]::Start($psi)
-  return $p
+  return [System.Diagnostics.Process]::Start($psi)
 }
-
 function Stop-Rec {
   param($p, [string]$file, [string]$id)
   try { $p.StandardInput.WriteLine('q') } catch {}
   if (-not $p.WaitForExit(30000)) { try { $p.Kill() } catch {} }
   if (Test-Path $file) {
     "CLIP=$id BYTES=" + (Get-Item $file).Length
-    & $ffmpeg -hide_banner -y -i $file -vf "select=eq(n\,60)" -vframes 1 (Join-Path $outDir ("{0}-frame.png" -f $id)) 2>&1 | Select-Object -Last 1
-  } else {
-    "CLIP=$id MISSING"
-  }
+    foreach ($t in @(2, 12, 25, 40, 55, 70)) {
+      & $ffmpeg -hide_banner -loglevel error -y -ss $t -i $file -frames:v 1 (Join-Path $outDir ("{0}-t{1}.png" -f $id, $t)) 2>&1 | Out-Null
+    }
+  } else { "CLIP=$id MISSING" }
 }
 
-# ---------------- CAP-00 ----------------
-if ($Clips -match 'CAP-00') {
-  $file = Join-Path $outDir 'CAP-00.mp4'
-  Remove-Item (Join-Path $work 'pymanager.msix') -ErrorAction SilentlyContinue
+# ================= CAP-03 =================
+if ($Clips -match 'CAP-03') {
+  $file = Join-Path $outDir 'CAP-03.mp4'
   $ws.AppActivate($hostProc.Id) | Out-Null
   Start-Sleep -Milliseconds 800
   $rec = Start-Rec -file $file
   Start-Sleep -Seconds 3
-  Send-Line 'Invoke-WebRequest https://www.python.org/ftp/python/pymanager/python-manager-26.5.msix -OutFile pymanager.msix' -pauseMs 900
-  $ok = Wait-Until { (Test-Path (Join-Path $work 'pymanager.msix')) -and ((Get-Item (Join-Path $work 'pymanager.msix')).Length -gt 1000000) } -timeoutSec 240
-  "DOWNLOAD_OK=$ok"
+  Send-Line 'Get-Command python | Select-Object -ExpandProperty Source' -d 35
+  Start-Sleep -Seconds 5
+  $cmd2 = '$env:PATH = $env:PATH -replace [regex]::Escape((Split-Path (Get-Command python).Source)), ' + "''"
+  Send-Line $cmd2 -d 30
+  Start-Sleep -Seconds 3
+  Send-Line 'python --version' -d 40
+  Start-Sleep -Seconds 5
+  $cmd3 = '$env:PATH = $env:Path + '';'' + ''' + $pyDir + ''''
+  Send-Line $cmd3 -d 30
   Start-Sleep -Seconds 2
-  Send-Line 'Add-AppxPackage .\pymanager.msix'
-  $installed = Wait-Until { (Get-AppxPackage -Name '*PythonInstallManager*' -ErrorAction SilentlyContinue) -ne $null } -timeoutSec 180
-  "INSTALL_OK=$installed"
-  Start-Sleep -Seconds 2
-  Send-Line '$env:Path = [Environment]::GetEnvironmentVariable(''Path'',''Machine'') + '';'' + [Environment]::GetEnvironmentVariable(''Path'',''User'')' -pauseMs 900
-  Start-Sleep -Seconds 2
-  Send-Line 'py --version'
+  Send-Line 'python --version' -d 40
   Start-Sleep -Seconds 6
-  Stop-Rec -p $rec -file $file -id 'CAP-00'
+  Stop-Rec -p $rec -file $file -id 'CAP-03'
 }
 
 Get-ChildItem $outDir | ForEach-Object { "ARTIFACT=" + $_.Name + " " + $_.Length }
-
 Stop-Process -Id $hostProc.Id -Force -ErrorAction SilentlyContinue
 Stop-Transcript | Out-Null
