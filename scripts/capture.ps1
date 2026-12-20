@@ -7,6 +7,7 @@ $outDir = Join-Path $repoDir 'out'
 New-Item -ItemType Directory -Force $outDir | Out-Null
 if ($env:GITHUB_RUN_ID) { $runTag = $env:GITHUB_RUN_ID } else { $runTag = 'local' }
 Start-Transcript -Path (Join-Path $outDir ("capture-" + $runTag + ".log")) -Force | Out-Null
+$env:Path = (@($env:Path.Split(';') | Where-Object { $_ -and $_ -notmatch 'hostedtoolcache' }) -join ';')
 & tzutil /s "Egypt Standard Time" 2>&1 | Out-Null
 "TIME=" + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + " TZ=" + ((tzutil /g) -join '')
 $clipList = @($Clips.Split(',') | ForEach-Object { $_.Trim().ToUpper() })
@@ -505,31 +506,21 @@ if (Want 'CAP-11') {
   Send-Line 'code hello-cp.py' -d 45
   $codeUp = Wait-Until { [bool](Get-Process Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle }) } -timeoutSec 60
   "CODE_UP=$codeUp"
-  Start-Sleep -Seconds 8
-  if ($codeUp) {
-  $ws.SendKeys('^+p')
-  Start-Sleep -Seconds 3
-  Send-Text 'Reopen with Encoding' -d 35
-  Start-Sleep -Seconds 3
-  $ws.SendKeys('{ENTER}')
-  Start-Sleep -Seconds 4
-  Send-Text '1256' -d 45
-  Start-Sleep -Seconds 3
-  $ws.SendKeys('{ENTER}')
-  Start-Sleep -Seconds 7
-  $ws.SendKeys('^+p')
-  Start-Sleep -Seconds 3
-  Send-Text 'Save with Encoding' -d 35
-  Start-Sleep -Seconds 3
-  $ws.SendKeys('{ENTER}')
-  Start-Sleep -Seconds 4
-  Send-Text 'UTF-8' -d 45
-  Start-Sleep -Seconds 3
-  $ws.SendKeys('{ENTER}')
-  Start-Sleep -Seconds 7
-  $ws.SendKeys('%{F4}')
+  Start-Sleep -Seconds 10
+  if ($codeUp) { $ws.AppActivate((Get-Process Code | Where-Object { $_.MainWindowTitle } | Select-Object -First 1).Id) | Out-Null; Start-Sleep -Seconds 2; $ws.SendKeys('%{F4}'); Start-Sleep -Seconds 5 }
+  $ws.AppActivate($script:win.Id) | Out-Null
+  Start-Sleep -Seconds 2
+  Send-Line '$p = "hello-cp.py"; $s = [IO.File]::ReadAllText($p, [Text.Encoding]::GetEncoding(1256)); [IO.File]::WriteAllText($p, $s, [Text.UTF8Encoding]::new($false))' -d 20
+  Start-Sleep -Seconds 5
+  Send-Line 'Format-Hex hello-cp.py | Select-Object -First 2' -d 30
   Start-Sleep -Seconds 6
-  }
+  Send-Line 'code hello-cp.py' -d 45
+  Start-Sleep -Seconds 14
+  "CODE_UP2=" + [bool](Get-Process Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle })
+  $ws.AppActivate((Get-Process Code | Where-Object { $_.MainWindowTitle } | Select-Object -First 1).Id) | Out-Null
+  Start-Sleep -Seconds 3
+  $ws.SendKeys('%{F4}')
+  Start-Sleep -Seconds 5
   $ws.AppActivate($script:win.Id) | Out-Null
   Start-Sleep -Seconds 2
   Send-Line 'python hello-cp.py' -d 45
