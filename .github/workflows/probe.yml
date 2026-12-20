@@ -1,0 +1,117 @@
+name: probe
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: set resolution and environment info
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          "session=" + (Get-Process -Id $PID).SessionId
+          "user=" + $env:USERNAME
+          "os=" + (Get-CimInstance Win32_OperatingSystem).Caption
+          "explorer=" + ((Get-Process explorer -ErrorAction SilentlyContinue) -ne $null)
+          try {
+            Import-Module ScreenResolution -ErrorAction Stop
+            Set-DisplayResolution -Width 1920 -Height 1080 -Force
+            "resolution_set=ok"
+          } catch { "resolution_set=failed: " + $_.Exception.Message }
+          Add-Type -AssemblyName System.Windows.Forms
+          [System.Windows.Forms.Screen]::AllScreens | ForEach-Object { "screen=" + $_.Bounds.Width + "x" + $_.Bounds.Height + " primary=" + $_.Primary }
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { choco install ffmpeg -y --no-progress }
+          (ffmpeg -hide_banner -version 2>&1 | Select-Object -First 1)
+
+      - name: record desktop with a real console window
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          New-Item -ItemType Directory -Force out | Out-Null
+          Start-Transcript -Path out/probe.log -Force | Out-Null
+
+          New-Item -Path 'HKCU:\Console' -Force | Out-Null
+          Set-ItemProperty 'HKCU:\Console' -Name FaceName -Value 'Consolas'
+          Set-ItemProperty 'HKCU:\Console' -Name FontFamily -Value 54 -Type DWord
+          Set-ItemProperty 'HKCU:\Console' -Name FontSize -Value 0x00180000 -Type DWord
+          Set-ItemProperty 'HKCU:\Console' -Name ScreenBufferSize -Value ((40 -shl 16) -bor 180) -Type DWord
+          Set-ItemProperty 'HKCU:\Console' -Name WindowSize -Value ((40 -shl 16) -bor 180) -Type DWord
+
+          $hostProc = Start-Process powershell -ArgumentList '-NoLogo','-NoExit','-Command','$Host.UI.RawUI.WindowTitle="CAPTURE HOST"; Clear-Host' -PassThru
+          Start-Sleep -Seconds 6
+          "host_pid=" + $hostProc.Id
+
+          Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class Win {
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+}
+'@
+          $hostProc.Refresh()
+          if ($hostProc.MainWindowHandle -ne [IntPtr]::Zero) {
+            [Win]::ShowWindow($hostProc.MainWindowHandle, 3) | Out-Null
+            [Win]::SetForegroundWindow($hostProc.MainWindowHandle) | Out-Null
+            "window_maximized=true"
+          } else { "window_maximized=false" }
+
+          $rec = Start-Process ffmpeg -ArgumentList '-hide_banner','-y','-f','gdigrab','-framerate','25','-i','desktop','-t','18','-pix_fmt','yuv420p','out/probe.mp4' -PassThru -NoNewWindow
+          Start-Sleep -Seconds 3
+
+          $ws = New-Object -ComObject WScript.Shell
+          $ws.AppActivate('CAPTURE HOST') | Out-Null
+          Start-Sleep -Milliseconds 800
+          $ws.SendKeys('Write-Host "REAL WINDOWS DESKTOP" -ForegroundColor Green')
+          Start-Sleep -Milliseconds 400
+          $ws.SendKeys('{ENTER}')
+          Start-Sleep -Seconds 3
+          $ws.SendKeys('whoami')
+          $ws.SendKeys('{ENTER}')
+          Start-Sleep -Seconds 2
+          $ws.SendKeys('Get-Date')
+          $ws.SendKeys('{ENTER}')
+          Start-Sleep -Seconds 2
+          $ws.SendKeys('dir C:\')
+          $ws.SendKeys('{ENTER}')
+          Start-Sleep -Seconds 3
+
+          $rec.WaitForExit(45000) | Out-Null
+          "ffmpeg_exit=" + $rec.ExitCode
+          if (Test-Path out/probe.mp4) { "mp4_bytes=" + (Get-Item out/probe.mp4).Length } else { "mp4_missing" }
+
+          ffmpeg -hide_banner -y -i out/probe.mp4 -vf "select=eq(n\,90)" -vframes 1 out/frame.png 2>&1 | Select-Object -Last 2
+          if (Test-Path out/frame.png) { "frame_bytes=" + (Get-Item out/frame.png).Length } else { "frame_missing" }
+
+          Add-Type -AssemblyName System.Drawing
+          Add-Type -AssemblyName System.Windows.Forms
+          $vb = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $shot = New-Object System.Drawing.Bitmap($vb.Width, $vb.Height)
+          $g = [System.Drawing.Graphics]::FromImage($shot)
+          $g.CopyFromScreen($vb.Left, $vb.Top, 0, 0, $shot.Size)
+          $shot.Save((Join-Path $PWD 'out/shot.png'), [System.Drawing.Imaging.ImageFormat]::Png)
+          $colors = @{}
+          for ($y = 0; $y -lt $shot.Height; $y += 20) {
+            for ($x = 0; $x -lt $shot.Width; $x += 20) { $colors[$shot.GetPixel($x, $y).ToArgb()] = 1 }
+          }
+          "shot_px=" + $shot.Width + "x" + $shot.Height
+          "shot_unique_colors=" + $colors.Count
+
+          Stop-Process -Id $hostProc.Id -Force -ErrorAction SilentlyContinue
+          Stop-Transcript | Out-Null
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe
+          path: out/
+          retention-days: 3
