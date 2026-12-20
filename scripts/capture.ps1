@@ -345,9 +345,9 @@ if (Want 'CAP-04') {
   Start-Sleep -Seconds 3
   Send-Line 'code --version' -d 40
   Start-Sleep -Seconds 6
-  Send-Line 'python --version; git --version; code --version > tools-versions.txt' -d 30
-  Start-Sleep -Seconds 5
-  Send-Line 'type tools-versions.txt' -d 40
+  Send-Line '& { python --version; git --version; code --version } 2>&1 | Out-File tools-versions.txt' -d 25
+  Start-Sleep -Seconds 6
+  Send-Line 'Get-Content tools-versions.txt' -d 35
   Start-Sleep -Seconds 6
   End-Clip $rec 'CAP-04'
 }
@@ -358,7 +358,7 @@ if (Want 'CAP-06') {
   $rec = Begin-Clip 'CAP-06'
   Send-Line 'New-Item -ItemType Directory -Path 00-notes,01-foundations,02-python,03-sql,04-projects,99-scratch' -d 25
   Start-Sleep -Seconds 4
-  Send-Line 'New-Item -ItemType File -Name README.md' -d 35
+  Send-Line 'New-Item -ItemType File -Path README.md' -d 35
   Start-Sleep -Seconds 3
   Send-Line 'dir' -d 50
   Start-Sleep -Seconds 5
