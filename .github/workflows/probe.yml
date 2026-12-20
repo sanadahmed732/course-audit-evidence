@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   probe:
-    runs-on: windows-2019
+    runs-on: windows-2022
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -22,19 +22,56 @@ jobs:
           "user=" + $env:USERNAME
           "os=" + (Get-CimInstance Win32_OperatingSystem).Caption
           "explorer=" + ((Get-Process explorer -ErrorAction SilentlyContinue) -ne $null)
-          "modules=" + ((Get-Module -ListAvailable | Where-Object { $_.Name -match 'Screen|Display' } | Select-Object -ExpandProperty Name) -join ',')
-          try {
-            Import-Module ScreenResolution -ErrorAction Stop
-            Set-DisplayResolution -Width 1920 -Height 1080 -Force
-            "resolution_set=ok"
-          } catch { "resolution_set=failed: " + $_.Exception.Message }
+          "displaymodules=" + ((Get-Module -ListAvailable | Where-Object { $_.Name -match 'Screen|Display' } | Select-Object -ExpandProperty Name) -join ',')
           Add-Type -AssemblyName System.Windows.Forms
-          [System.Windows.Forms.Screen]::AllScreens | ForEach-Object { "screen=" + $_.Bounds.Width + "x" + $_.Bounds.Height + " primary=" + $_.Primary }
+          [System.Windows.Forms.Screen]::AllScreens | ForEach-Object { "screen_before=" + $_.Bounds.Width + "x" + $_.Bounds.Height }
+          $src = @"
+          using System;
+          using System.Runtime.InteropServices;
+          public class Disp {
+            [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
+            public struct DEVMODE {
+              [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmDeviceName;
+              public short dmSpecVersion; public short dmDriverVersion; public short dmSize; public short dmDriverExtra;
+              public int dmFields; public int dmPositionX; public int dmPositionY; public int dmDisplayOrientation;
+              public int dmDisplayFixedOutput; public short dmColor; public short dmDuplex; public short dmYResolution;
+              public short dmTTOption; public short dmCollate;
+              [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmFormName;
+              public short dmLogPixels; public int dmBitsPerPel; public int dmPelsWidth; public int dmPelsHeight;
+              public int dmDisplayFlags; public int dmDisplayFrequency;
+              public int dmICMMethod; public int dmICMIntent; public int dmMediaType; public int dmDitherType;
+              public int dmReserved1; public int dmReserved2; public int dmPanningWidth; public int dmPanningHeight;
+            }
+            [DllImport("user32.dll", CharSet = CharSet.Ansi)] public static extern bool EnumDisplaySettings(string dev, int mode, ref DEVMODE dm);
+            [DllImport("user32.dll", CharSet = CharSet.Ansi)] public static extern int ChangeDisplaySettings(ref DEVMODE dm, int flags);
+            public static string Modes() {
+              System.Text.StringBuilder sb = new System.Text.StringBuilder();
+              DEVMODE dm = new DEVMODE(); dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
+              int i = 0;
+              while (EnumDisplaySettings(null, i, ref dm)) { sb.Append(dm.dmPelsWidth + "x" + dm.dmPelsHeight + " "); i++; if (i > 400) break; }
+              return sb.ToString();
+            }
+            public static int SetMode(int w, int h) {
+              DEVMODE dm = new DEVMODE(); dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
+              if (!EnumDisplaySettings(null, -1, ref dm)) return -1;
+              dm.dmPelsWidth = w; dm.dmPelsHeight = h;
+              dm.dmFields = 0x80000 | 0x100000;
+              return ChangeDisplaySettings(ref dm, 0);
+            }
+          }
+"@
+          Add-Type -TypeDefinition $src
+          $modes = [Disp]::Modes()
+          "modes_count=" + (($modes -split ' ' | Where-Object { $_ }).Count)
+          "has_1920x1080=" + ($modes -match '1920x1080')
+          "set_result=" + [Disp]::SetMode(1920, 1080)
+          Start-Sleep -Seconds 2
+          Add-Type -AssemblyName System.Windows.Forms
+          [System.Windows.Forms.Screen]::AllScreens | ForEach-Object { "screen_after=" + $_.Bounds.Width + "x" + $_.Bounds.Height }
           if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { choco install ffmpeg -y --no-progress }
           $real = Get-ChildItem -Path 'C:\ProgramData\chocolatey\lib' -Filter ffmpeg.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
           if (-not $real) { $real = (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source }
           "ffmpeg_real=$real"
-          "ffmpeg=" + ((Get-Command ffmpeg -ErrorAction SilentlyContinue).Source)
 
       - name: record desktop with a real console window
         shell: pwsh
@@ -63,7 +100,6 @@ jobs:
           Start-Sleep -Milliseconds 800
           $ws.SendKeys('% x')
           Start-Sleep -Seconds 2
-          "window_state=sent-maximize"
 
           $mp4 = Join-Path $PWD 'out/probe.mp4'
           $job = Start-Job -ScriptBlock {
@@ -87,7 +123,7 @@ jobs:
           $ws.SendKeys('dir C:\')
           $ws.SendKeys('{ENTER}')
 
-          Wait-Job $job -Timeout 40 | Out-Null
+          Wait-Job $job -Timeout 45 | Out-Null
           Receive-Job $job | Select-Object -Last 6
           Remove-Job $job -Force -ErrorAction SilentlyContinue
 
