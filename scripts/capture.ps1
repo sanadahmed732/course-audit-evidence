@@ -149,7 +149,7 @@ function Start-FilmWindow([string]$pathValue) {
   $env:CLEAN_PATH = $pathValue
   $extra = ''
   if ($NoPSReadLine) { $extra = 'Remove-Module PSReadLine -ErrorAction SilentlyContinue; ' }
-  $inner = "`$env:Path=`$env:CLEAN_PATH; Remove-Item Env:CLEAN_PATH -ErrorAction SilentlyContinue; $extra`$Host.UI.RawUI.WindowTitle='PowerShell'; Set-Location '$proj'; Clear-Host"
+  $inner = "`$env:Path=`$env:CLEAN_PATH; `$env:PSModulePath=`$env:USERPROFILE+'\Documents\WindowsPowerShell\Modules;'+`$env:ProgramFiles+'\WindowsPowerShell\Modules;'+`$env:SystemRoot+'\system32\WindowsPowerShell\v1.0\Modules'; Remove-Item Env:CLEAN_PATH -ErrorAction SilentlyContinue; $extra`$Host.UI.RawUI.WindowTitle='PowerShell'; Set-Location '$proj'; Clear-Host"
   $p = Start-Process powershell -ArgumentList "-NoLogo -NoExit -Command `"$inner`"" -PassThru -WindowStyle Maximized
   Start-Sleep -Seconds 7
   $ws.AppActivate($p.Id) | Out-Null
@@ -178,9 +178,11 @@ $injectPs1 = Join-Path $repoDir 'scripts/inject.ps1'
 function Send-LineU([string]$t, [int]$d = 25) {
   $f = Join-Path $env:TEMP 'inject.txt'
   [System.IO.File]::WriteAllText($f, $t, (New-Object System.Text.UTF8Encoding($false)))
-  $r = & powershell -NoProfile -ExecutionPolicy Bypass -File $injectPs1 -TargetPid $script:win.Id -TextFile $f -DelayMs $d -Enter 2>&1
+  $r = & powershell -NoProfile -ExecutionPolicy Bypass -File $injectPs1 -TargetPid $script:win.Id -TextFile $f -DelayMs $d 2>&1
   "SEND_LINEU=" + ($r -join ' ')
-  Start-Sleep -Milliseconds 500
+  Start-Sleep -Milliseconds 600
+  $ws.SendKeys('{ENTER}')
+  Start-Sleep -Milliseconds 400
 }
 function Wait-Until([scriptblock]$cond, [int]$timeoutSec = 180, [int]$intervalMs = 2000) {
   $deadline = (Get-Date).AddSeconds($timeoutSec)
