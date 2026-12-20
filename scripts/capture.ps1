@@ -306,8 +306,12 @@ if (Want 'CAP-00') {
   "MSIX_BYTES=" + (Get-Item $msix).Length
   try { Add-AppxPackage -Path $msix -ErrorAction Stop; "PRE_INSTALL=OK" } catch { "PRE_INSTALL_FAIL=" + $_.Exception.Message }
   $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
+  "WHERE_PY_BEFORE=" + (((where.exe py) 2>&1) | Out-String).Trim().Replace("`r`n", ' | ')
   $script:prePy = (((py --version) 2>&1) | Out-String).Trim()
   "PRE_PY=" + $script:prePy
+  "WHERE_PY_AFTER=" + (((where.exe py) 2>&1) | Out-String).Trim().Replace("`r`n", ' | ')
+  "PATH_HAS_WINAPPS=" + ($env:Path -match 'WindowsApps')
+  Get-ChildItem -Path 'C:\Windows\py.exe', 'C:\Windows\System32\py.exe' -ErrorAction SilentlyContinue | ForEach-Object { "PYFILE=" + $_.FullName }
   try { Get-AppxPackage | Where-Object { $_.Name -like '*ython*' } | ForEach-Object { Remove-AppxPackage -Package $_.PackageFullName -ErrorAction SilentlyContinue }; "PRE_UNINSTALL=OK" } catch { "PRE_UNINSTALL_FAIL=" }
   Start-Sleep -Seconds 5
   $managerOk = ($script:prePy -match 'install manager|26\.')
@@ -330,7 +334,7 @@ if (Want 'CAP-00') {
 }
 
 # ================= CAP-01 =================
-if (Want 'CAP-01') {
+if ((Want 'CAP-01') -and $script:managerOk) {
   $script:win = Start-FilmWindow $naturalPath
   $rec = Begin-Clip 'CAP-01'
   Send-Line 'py --version' -d 50
@@ -341,7 +345,7 @@ if (Want 'CAP-01') {
 }
 
 # ================= CAP-02 =================
-if (Want 'CAP-02') {
+if ((Want 'CAP-02') -and $script:managerOk) {
   if (-not $script:win) { $script:win = Start-FilmWindow $naturalPath }
   $rec = Begin-Clip 'CAP-02'
   Send-Line 'py install 3.14.11' -d 40
@@ -576,10 +580,22 @@ if (Want 'CAP-05') {
   "FOUND_EXT=" + [bool]$e1
   if ($e1) { Click-El $e1 }
   Start-Sleep -Seconds 6
-  $e2 = Find-ByName 'Hidden items' 12
+  $ws.SendKeys('%v')
+  Start-Sleep -Seconds 5
+  $e2 = Find-ByName 'Hidden items' 15
   "FOUND_HIDDEN=" + [bool]$e2
-  if ($e2) { Click-El $e2 }
+  if ($e2) { "HIDDEN_OFFSCREEN=" + $e2.Current.IsOffscreen; "HIDDEN_ENABLED=" + $e2.Current.IsEnabled; Click-El $e2 }
   Start-Sleep -Seconds 6
+  $advMid = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+  "TOGGLES_MID=" + $advMid.HideFileExt + "/" + $advMid.Hidden
+  if ($advMid.Hidden -ne 1) {
+    $ws.SendKeys('%v')
+    Start-Sleep -Seconds 5
+    $e3 = Find-ByName 'Hidden items' 15
+    "RETRY_HIDDEN=" + [bool]$e3
+    if ($e3) { Click-El $e3 }
+    Start-Sleep -Seconds 6
+  }
   $ws.SendKeys('%v')
   Start-Sleep -Seconds 4
   $adv2 = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
