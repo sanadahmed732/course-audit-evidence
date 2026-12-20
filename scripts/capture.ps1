@@ -116,7 +116,7 @@ Get-ChildItem $proj -Recurse -File | ForEach-Object { "FIXTURE=" + $_.FullName +
 $machinePath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
 $naturalPath = @((@($machinePath, $userPath) -join ';').Split(';') |
-  Where-Object { $_ -and $_ -notmatch 'hostedtoolcache|D:\\a\\|course-audit|_temp|Microsoft\\Temp|runneradmin' } | Select-Object -Unique) -join ';'
+  Where-Object { $_ -and $_ -notmatch 'hostedtoolcache|D:\\a\\|course-audit|_temp' } | Select-Object -Unique) -join ';'
 $devPath = @(
   'C:\Windows\system32', 'C:\Windows', 'C:\Windows\System32\Wbem',
   'C:\Windows\System32\WindowsPowerShell\v1.0', 'C:\Program Files\Git\cmd',
