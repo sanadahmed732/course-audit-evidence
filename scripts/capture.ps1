@@ -328,6 +328,16 @@ if (Want 'CAP-00') {
   try { Add-AppxPackage -Path $msix -ErrorAction Stop; "PRE_INSTALL=OK" } catch { "PRE_INSTALL_FAIL=" + $_.Exception.Message }
   $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
   "WHERE_PY_BEFORE=" + (((where.exe py) 2>&1) | Out-String).Trim().Replace("`r`n", ' | ')
+  $mgr = Get-AppxPackage | Where-Object { $_.Name -match 'PythonManager' } | Select-Object -First 1
+  if ($mgr) {
+    "MGR_LOC=" + $mgr.InstallLocation
+    $mgrPy = Get-ChildItem -Path $mgr.InstallLocation -Filter 'py.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+    "MGR_PY=" + $mgrPy
+    if ($mgrPy) {
+      $naturalPath = (Split-Path $mgrPy) + ';' + $naturalPath
+      $env:Path = (Split-Path $mgrPy) + ';' + $env:Path
+    }
+  }
   $script:prePy = (((py --version) 2>&1) | Out-String).Trim()
   "PRE_PY=" + $script:prePy
   "WHERE_PY_AFTER=" + (((where.exe py) 2>&1) | Out-String).Trim().Replace("`r`n", ' | ')
