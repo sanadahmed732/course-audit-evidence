@@ -150,6 +150,10 @@ Get-ChildItem $proj -Recurse -File | ForEach-Object { "FIXTURE=" + $_.FullName +
 # ---------------- new-machine look: no legacy py launcher, no preinstalled python ----------------
 $needPyManager = ((Want 'CAP-00') -or (Want 'CAP-01') -or (Want 'CAP-02'))
 if ($needPyManager) {
+  Get-AppxPackage | Where-Object { $_.Name -match 'Python.*Launcher|Launcher.*Python' } | ForEach-Object {
+    "REMOVING_LAUNCHER=" + $_.Name
+    try { Remove-AppxPackage -Package $_.PackageFullName -ErrorAction Stop } catch { "LAUNCHER_REMOVE_FAIL=" + $_.Exception.Message }
+  }
   foreach ($f in @('C:\Windows\py.exe', 'C:\Windows\pyw.exe')) {
     if (Test-Path $f) { try { Remove-Item $f -Force -ErrorAction Stop; "REMOVED=$f" } catch { "REMOVE_FAIL=$f " + $_.Exception.Message } }
   }
@@ -556,27 +560,31 @@ if (Want 'CAP-11') {
   "REOPEN_ITEM=" + [bool]$reopen
   if ($reopen) { Click-U $reopen }
   Start-Sleep -Seconds 4
-  $enc1256 = $null
-  if ($cw) { $enc1256 = Find-In $cw 'Arabic (Windows 1256)' 10 }
-  "ENC1256_ITEM=" + [bool]$enc1256
-  if (-not $enc1256 -and $cw) { $enc1256 = Find-In $cw 'Windows 1256' 6 }
-  if ($enc1256) { Click-U $enc1256 }
-  Start-Sleep -Seconds 8
+  if ($reopen) {
+    Start-Sleep -Seconds 3
+    Send-Text '1256' -d 90
+    Start-Sleep -Seconds 3
+    $ws.SendKeys('{ENTER}')
+    Start-Sleep -Seconds 8
+  }
   $enc2 = $null
-  if ($cw) { $enc2 = Find-In $cw 'Arabic (Windows 1256)' 6 }
+  if ($cw) { $enc2 = Find-In $cw 'Windows-1256' 6 }
+  if (-not $enc2 -and $cw) { $enc2 = Find-In $cw 'Windows 1256' 4 }
+  if (-not $enc2 -and $cw) { $enc2 = Find-In $cw 'UTF-8' 4 }
   "ENC_AFTER_REOPEN=" + [bool]$enc2
   if ($enc2) { Click-U $enc2 }
   Start-Sleep -Seconds 3
   $save = $null
   if ($cw) { $save = Find-In $cw 'Save with Encoding' 10 }
   "SAVE_ITEM=" + [bool]$save
-  if ($save) { Click-U $save }
-  Start-Sleep -Seconds 4
-  $utf8 = $null
-  if ($cw) { $utf8 = Find-In $cw 'UTF-8' 10 }
-  "UTF8_ITEM=" + [bool]$utf8
-  if ($utf8) { Click-U $utf8 }
-  Start-Sleep -Seconds 8
+  if ($save) {
+    Click-U $save
+    Start-Sleep -Seconds 4
+    Send-Text 'UTF-8' -d 90
+    Start-Sleep -Seconds 3
+    $ws.SendKeys('{ENTER}')
+    Start-Sleep -Seconds 8
+  }
   if ($cw) { $ws.AppActivate([int]$cw.Current.ProcessId) | Out-Null; Start-Sleep -Seconds 2; $ws.SendKeys('%{F4}'); Start-Sleep -Seconds 6 }
   $ws.AppActivate($script:win.Id) | Out-Null
   Start-Sleep -Seconds 2
