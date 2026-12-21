@@ -518,8 +518,7 @@ if (Want 'CAP-00') {
   Start-Sleep -Seconds 6
   Close-FilmWindow $script:win
   $script:win = Start-FilmWindow $naturalPath
-  Send-Line 'py --version' -d 50
-  Start-Sleep -Seconds 8
+  Start-Sleep -Seconds 6
   End-Clip $rec 'CAP-00'
   Close-FilmWindow $script:win
   }
@@ -530,10 +529,9 @@ if ((Want 'CAP-01') -and $script:managerOk) {
   Remove-Item -Recurse -Force (Join-Path $env:LOCALAPPDATA 'python\python-manager-26.5') -ErrorAction SilentlyContinue
   $script:win = Start-FilmWindow $naturalPath
   $rec = Begin-Clip 'CAP-01'
-  Send-Line 'py --version' -d 50
-  Start-Sleep -Seconds 4
+  Start-Sleep -Seconds 3
   Send-Line 'py list --online 3.14' -d 40
-  Start-Sleep -Seconds 10
+  Start-Sleep -Seconds 14
   End-Clip $rec 'CAP-01'
 }
 
