@@ -114,9 +114,13 @@ public class Stage {
   [DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint f);
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  public static string RectOf(IntPtr h) {
+    RECT r; if (!GetWindowRect(h, out r)) return "RECT_FAIL";
+    return r.Left + "," + r.Top + "," + (r.Right - r.Left) + "x" + (r.Bottom - r.Top);
+  }
   public static bool IsFullScreen(IntPtr h) {
     RECT r; if (!GetWindowRect(h, out r)) return false;
-    return r.Left <= 0 && r.Top <= 0 && (r.Right - r.Left) >= 1900 && (r.Bottom - r.Top) >= 1060;
+    return (r.Right - r.Left) >= 1850 && (r.Bottom - r.Top) >= 1000;
   }
   public static void Awake() { SetThreadExecutionState(0x80000000 | 0x00000001 | 0x00000002); }
   public static List<string> Hidden = new List<string>();
@@ -429,9 +433,9 @@ function Ensure-Film([int]$timeoutSec = 90) {
     Start-Sleep -Milliseconds 700
     $fg = [Stage]::GetForegroundWindow()
     $full = [Stage]::IsFullScreen($h)
-    if ($fg -eq $h -and $full) { Write-Host ("FILM_READY=True WAIT=" + [int]((Get-Date) - ($deadline.AddSeconds(-$timeoutSec))).TotalSeconds); return $true }
+    if ($fg -eq $h -and $full) { Write-Host ("FILM_READY=True WAIT=" + [int]((Get-Date) - ($deadline.AddSeconds(-$timeoutSec))).TotalSeconds + " RECT=" + [Stage]::RectOf($h)); return $true }
   }
-  Write-Host ("FILM_READY=False FG=" + [Stage]::GetForegroundWindow() + " FULL=" + [Stage]::IsFullScreen($h))
+  Write-Host ("FILM_READY=False FG=" + [Stage]::GetForegroundWindow() + " FULL=" + [Stage]::IsFullScreen($h) + " RECT=" + [Stage]::RectOf($h))
   return $false
 }
 function Wait-ScreenReady([int]$timeoutSec = 45, [int]$minColors = 100) {
