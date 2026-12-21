@@ -532,7 +532,7 @@ function Start-Clip([string]$id) {
 }
 
 $defs = @{
- 'B-01' = @(@('cd ~',40), @('pwd',40), @('cd /c/course/01',40), @('pwd',40), @('ls',40), @('ls -l',40), @('ls -l build',40))
+ 'B-01' = @(@('cd ~',40), @('pwd',40), @('cd /c/course/01',40), @('pwd',40), @('ls',40), @('ls -l',40), @('ls -l logs',40), @('ls -l build',40), @('pwd',40))
  'B-02' = @(@('ls',40), @('ls -a',40), @('ls -a logs',40), @('ls -la',40))
  'B-03' = @(@('pwd',40), @('cd /c/course',40), @('pwd',40), @('cd 01',40), @('pwd',40), @('cd "C:\course\01"',40), @('pwd',40))
  'B-04' = @(@('cd logs',40), @('pwd',40), @('cd ..',40), @('pwd',40), @('cd ~',40), @('pwd',40), @('cd /',40), @('pwd',40), @('cd /c/course/01',40), @('cd nope',40))
