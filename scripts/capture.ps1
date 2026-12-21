@@ -527,6 +527,7 @@ if (Want 'CAP-00') {
 
 # ================= CAP-01 =================
 if ((Want 'CAP-01') -and $script:managerOk) {
+  Remove-Item -Recurse -Force (Join-Path $env:LOCALAPPDATA 'python\python-manager-26.5') -ErrorAction SilentlyContinue
   $script:win = Start-FilmWindow $naturalPath
   $rec = Begin-Clip 'CAP-01'
   Send-Line 'py --version' -d 50
@@ -538,6 +539,7 @@ if ((Want 'CAP-01') -and $script:managerOk) {
 
 # ================= CAP-02 =================
 if ((Want 'CAP-02') -and $script:managerOk) {
+  Remove-Item -Recurse -Force (Join-Path $env:LOCALAPPDATA 'python\python-manager-26.5') -ErrorAction SilentlyContinue
   if (-not $script:win) { $script:win = Start-FilmWindow $naturalPath }
   $rec = Begin-Clip 'CAP-02'
   Send-Line 'py install 3.14.11' -d 40
