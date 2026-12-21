@@ -447,10 +447,7 @@ function Start-FilmWindow([string]$pathValue) {
   if ($h0 -eq [IntPtr]::Zero) { $p.Refresh(); if ($p.MainWindowHandle -ne [IntPtr]::Zero) { $h0 = $p.MainWindowHandle } }
   $script:filmHwnd = $h0
   Write-Host ("FILM_HWND=" + $h0 + " TITLE=" + $(if ($h0 -ne [IntPtr]::Zero) { [Stage]::TitleOf($h0) } else { '' }) + " TRY=" + $try)
-  if ($h0 -ne [IntPtr]::Zero) {
-    $script:recTarget = 'hwnd=0x' + ([int64]$h0).ToString('X')
-    Write-Host ("REC_TARGET_HWND=" + $script:recTarget)
-  }
+  if ($h0 -ne [IntPtr]::Zero) { Write-Host ("FILM_OK=" + $script:recTarget) }
   if ($h0 -ne [IntPtr]::Zero) { Place-Window $h0 0 0 1920 1080 }
   try {
     if (-not ([System.Management.Automation.PSTypeName]'W32M').Type) {
@@ -507,7 +504,7 @@ function Wait-Until([scriptblock]$cond, [int]$timeoutSec = 180, [int]$intervalMs
 $ffmpeg = Get-ChildItem -Path 'C:\ProgramData\chocolatey\lib' -Filter ffmpeg.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
 if (-not $ffmpeg) { $ffmpeg = (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source }
 "FFMPEG=$ffmpeg"
-$script:recTarget = 'title=FILMONLY7'
+$script:recTarget = 'desktop'
 $script:keepHwnd = [IntPtr]::Zero
 function Start-Guard([IntPtr]$keep) {
   if ($keep -eq [IntPtr]::Zero) { return }
@@ -535,6 +532,7 @@ function Stop-Guard {
   }
 }
 function Start-Rec([string]$file) {
+  if (Test-Path $file) { Remove-Item $file -Force -ErrorAction SilentlyContinue }
   $mkv = [System.IO.Path]::ChangeExtension($file, ('-' + (Get-Random -Minimum 100000 -Maximum 999999) + '.mkv'))
   if (Test-Path $mkv) { Remove-Item $mkv -Force }
   $psi = New-Object System.Diagnostics.ProcessStartInfo
@@ -566,7 +564,10 @@ function Stop-Rec($rec, [string]$file, [string]$id) {
     if ($p.WaitForExit(12000)) { break }
   }
   if (-not $p.HasExited) { try { $p.Kill() } catch {}; Start-Sleep -Seconds 2 }
-  "REC_EXITED=" + $p.HasExited + " MKV=" + (Get-Item $rec.mkv).Length
+  $mkvLen = 0
+  if (Test-Path $rec.mkv) { $mkvLen = (Get-Item $rec.mkv).Length }
+  "REC_EXITED=" + $p.HasExited + " MKV=" + $mkvLen
+  if ($mkvLen -lt 10000) { "REC_FAILED=" + $id; if (Test-Path $file) { Remove-Item $file -Force -ErrorAction SilentlyContinue }; return }
   & $ffmpeg -hide_banner -loglevel error -y -i $rec.mkv -c copy -movflags +faststart $file 2>&1 | ForEach-Object { "REMUX=" + $_ }
   if (Test-Path $file) {
     "CLIP=$id BYTES=" + (Get-Item $file).Length
