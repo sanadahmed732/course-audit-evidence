@@ -24,7 +24,7 @@ public class ConFont {
   $f.cbSize = [uint32]84
   $f.nFont = 0
   $f.dwFontSize.X = 0
-  $f.dwFontSize.Y = 28
+  $f.dwFontSize.Y = 40
   $f.FontFamily = 54
   $f.FontWeight = 400
   $f.FaceName = 'Consolas'
