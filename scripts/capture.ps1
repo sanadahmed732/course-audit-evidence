@@ -333,9 +333,13 @@ function Send-Text([string]$t, [int]$d = 30) {
   }
 }
 function Send-Line([string]$t, [int]$d = 30) {
-  Send-Text -t $t -d $d
-  Start-Sleep -Milliseconds 300
+  $f = Join-Path $env:TEMP 'inject.txt'
+  [System.IO.File]::WriteAllText($f, $t, (New-Object System.Text.UTF8Encoding($false)))
+  $r = & powershell -NoProfile -ExecutionPolicy Bypass -File $injectPs1 -TargetPid $script:win.Id -TextFile $f -DelayMs $d 2>&1
+  Write-Host ("SEND_LINE=" + ($r -join ' '))
+  Start-Sleep -Milliseconds 600
   $ws.SendKeys('{ENTER}')
+  Start-Sleep -Milliseconds 500
 }
 $injectPs1 = Join-Path $repoDir 'scripts/inject.ps1'
 function Send-LineU([string]$t, [int]$d = 25) {
