@@ -7,7 +7,7 @@ function Shot($p){ $b=[System.Windows.Forms.SystemInformation]::VirtualScreen; $
 Write-Host ("session=" + (Get-Process -Id $PID).SessionId)
 Write-Host ("whoami=" + (whoami))
 Write-Host ("host=" + $env:COMPUTERNAME)
-$user='student'; $pass='Student!Pass2026'
+$user='student'; $pass='Student2026!'
 (& net user $user $pass /add) 2>&1 | Write-Host
 (& net localgroup Users $user /add) 2>&1 | Write-Host
 $git='C:\Program Files\Git\usr\bin\mintty.exe'
