@@ -294,11 +294,11 @@ function Begin-Clip([string]$id) {
     try { Stop-Process -Id $oldId -Force -ErrorAction Stop } catch {}
     $n = 0
     while ((Get-Process -Id $oldId -ErrorAction SilentlyContinue) -and $n -lt 20) { Start-Sleep -Milliseconds 500; $n++ }
-    "OLD_WINDOW_GONE=" + (-not [bool](Get-Process -Id $oldId -ErrorAction SilentlyContinue))
+    Write-Host ("OLD_WINDOW_GONE=" + (-not [bool](Get-Process -Id $oldId -ErrorAction SilentlyContinue)))
     Start-Sleep -Seconds 2
   }
   $script:win = Start-FilmWindow $script:curPath
-  "NEW_WINDOW_PID=" + $script:win.Id
+  Write-Host ("NEW_WINDOW_PID=" + $script:win.Id)
   $ws.AppActivate($script:win.Id) | Out-Null
   Start-Sleep -Milliseconds 900
   $rec = Start-Rec -file (Join-Path $outDir ($id + '.mp4'))
@@ -371,8 +371,11 @@ if (Want 'CAP-00') {
   Start-Sleep -Seconds 5
   $script:preList = (((py list) 2>&1) | Out-String).Trim()
   $script:preList = [string]$script:preList
-  "PRE_LIST=" + ($script:preList -replace "\r?\n", ' / ')
-  $managerOk = (($script:preList -notmatch 'legacy py\.exe') -and ($script:preList -match '\d+\.\d+\.\d+'))
+  Write-Host ("PRE_LIST=" + ($script:preList -replace "\r?\n", ' / '))
+  $script:preOnline = [string](((py list --online 3.14) 2>&1) | Out-String).Trim()
+  Write-Host ("PRE_ONLINE=" + ($script:preOnline -replace "\r?\n", ' / '))
+  Write-Host ("PRE_LIST_EXIT=" + $LASTEXITCODE)
+  $managerOk = ($script:preOnline -match '3\.14\.') -and ($script:preOnline -notmatch 'legacy py\.exe')
   "MANAGER_OK=$managerOk PRE_PY_RAW=$script:prePy"
   if (-not $managerOk) { "SKIP_CAP_00_GROUP=py did not resolve to the install manager"; }
   else {
