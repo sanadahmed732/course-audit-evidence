@@ -111,6 +111,8 @@ public class Stage {
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int ht, uint f);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint f);
+  public static void Awake() { SetThreadExecutionState(0x80000000 | 0x00000001 | 0x00000002); }
   public static List<string> Hidden = new List<string>();
   public static int HideAllExcept(IntPtr keep) {
     Hidden.Clear();
@@ -515,6 +517,7 @@ function Start-Guard([IntPtr]$keep) {
     Add-Type -TypeDefinition $cs
     $h = [IntPtr]$keep
     while ($true) {
+      [Stage]::Awake()
       [void][Stage]::HideAllExcept($h)
       [void][Stage]::SetWindowPos($h, [IntPtr](-1), 0, 0, 1920, 1080, 0x0040)
       [void][Stage]::SetForegroundWindow($h)
@@ -550,6 +553,8 @@ function Start-Rec([string]$file) {
   $keep = $script:keepHwnd
   if ($keep -eq [IntPtr]::Zero) { $keep = $script:filmHwnd }
   Start-Guard $keep
+  [Stage]::Awake()
+  if ($keep -ne [IntPtr]::Zero) { [void][Stage]::ShowWindow($keep, 5); [void][Stage]::SetWindowPos($keep, [IntPtr](-1), 0, 0, 1920, 1080, 0x0040) }
   Start-Sleep -Seconds 2
   $sz = 0
   if (Test-Path $mkv) { $sz = (Get-Item $mkv).Length }
