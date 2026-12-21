@@ -793,37 +793,62 @@ if (Want 'CAP-11') {
     Write-Host ("QI_SET_FAIL=" + $text)
     return $false
   }
-  $ws.SendKeys('^+p'); Start-Sleep -Seconds 2
-  "QI1=" + (Wait-QuickInput 12)
+  function Find-ByName([string]$name, [int]$minY = -1) {
+    $root = [System.Windows.Automation.AutomationElement]::RootElement
+    $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $name)
+    $all = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond)
+    foreach ($e in $all) {
+      $r = $e.Current.BoundingRectangle
+      if ($r.Height -gt 0 -and $r.Width -gt 0 -and $r.Y -ge $minY) { return $e }
+    }
+    return $null
+  }
+  function Click-El($el) {
+    $r = $el.Current.BoundingRectangle
+    $x = [int]($r.X + $r.Width / 2); $y = [int]($r.Y + $r.Height / 2)
+    Write-Host ("CLICK_AT=" + $x + "," + $y)
+    [W32B]::SetCursorPos($x, $y) | Out-Null
+    Start-Sleep -Milliseconds 400
+    [W32B]::mouse_event(0x0002, 0, 0, 0, 0)
+    Start-Sleep -Milliseconds 150
+    [W32B]::mouse_event(0x0004, 0, 0, 0, 0)
+    Start-Sleep -Milliseconds 1200
+  }
   Focus-Code
-  Send-Text 'Reopen with Encoding' -d 70
+  Start-Sleep -Seconds 1
+  Shot 'a'
+  $sb = Find-ByName 'UTF-8' 900
+  Write-Host ("FOUND_STATUS=" + [bool]$sb)
+  if ($sb) { Click-El $sb }
+  Start-Sleep -Seconds 2
+  Shot 'b'
+  $r1 = Find-ByName 'Reopen with Encoding' 400
+  Write-Host ("FOUND_REOPEN=" + [bool]$r1)
+  if ($r1) { Click-El $r1 }
   Start-Sleep -Seconds 3
-  Focus-Code
-  $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3
-  Shot '1'
-  "QI2=" + (Wait-QuickInput 12)
-  Focus-Code
-  Send-Text '1256' -d 70
+  Shot 'c'
+  $enc = $null
+  foreach ($nm in @('Western (Windows 1256)', 'Windows 1256', 'Arabic (Windows 1256)', 'Windows-1256')) {
+    $enc = Find-ByName $nm 200
+    if ($enc) { Write-Host ("ENC_FOUND=" + $nm); break }
+  }
+  if ($enc) { Click-El $enc } else { Write-Host 'ENC_NOT_FOUND' }
+  Start-Sleep -Seconds 6
+  Shot 'd'
+  $sb2 = Find-ByName 'UTF-8' 900
+  if ($sb2) { Click-El $sb2 }
+  Start-Sleep -Seconds 2
+  Shot 'e'
+  $r2 = Find-ByName 'Save with Encoding' 400
+  Write-Host ("FOUND_SAVE=" + [bool]$r2)
+  if ($r2) { Click-El $r2 }
   Start-Sleep -Seconds 3
-  Focus-Code
-  $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 8
-  Shot '2'
-  $ws.SendKeys('^+p'); Start-Sleep -Seconds 2
-  "QI3=" + (Wait-QuickInput 12)
-  Focus-Code
-  Send-Text 'Save with Encoding' -d 70
-  Start-Sleep -Seconds 3
-  Focus-Code
-  $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3
-  Shot '3'
-  "QI4=" + (Wait-QuickInput 12)
-  Focus-Code
-  Send-Text 'UTF-8' -d 70
-  Start-Sleep -Seconds 3
-  Focus-Code
-  $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 8
-  Shot '4'
-  "TITLE_AFTER=" + ((Get-Process -Id $cw.Current.ProcessId -ErrorAction SilentlyContinue).MainWindowTitle)
+  Shot 'f'
+  $u8 = Find-ByName 'UTF-8' 200
+  Write-Host ("FOUND_UTF8=" + [bool]$u8)
+  if ($u8) { Click-El $u8 }
+  Start-Sleep -Seconds 6
+  Shot 'g'
   if ($cw) { $ws.AppActivate([int]$cw.Current.ProcessId) | Out-Null; Start-Sleep -Seconds 2; $ws.SendKeys('%{F4}'); Start-Sleep -Seconds 6 }
   $ws.AppActivate($script:win.Id) | Out-Null
   Start-Sleep -Seconds 2
