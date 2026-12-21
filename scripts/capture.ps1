@@ -122,7 +122,7 @@ if ((Want 'CAP-04') -or (Want 'CAP-11')) {
       Start-Sleep -Seconds 3
       try {
         if (-not ([System.Management.Automation.PSTypeName]'W32B').Type) {
-          Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class W32B { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,int e); }'
+          Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class W32B { [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; } [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,int e); }'
         }
         Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes -ErrorAction SilentlyContinue
         $rootEl = [System.Windows.Automation.AutomationElement]::RootElement
@@ -817,38 +817,34 @@ if (Want 'CAP-11') {
   Focus-Code
   Start-Sleep -Seconds 1
   Shot 'a'
-  $sb = Find-ByName 'UTF-8' 900
-  Write-Host ("FOUND_STATUS=" + [bool]$sb)
-  if ($sb) { Click-El $sb }
-  Start-Sleep -Seconds 2
-  Shot 'b'
-  $r1 = Find-ByName 'Reopen with Encoding' 400
-  Write-Host ("FOUND_REOPEN=" + [bool]$r1)
-  if ($r1) { Click-El $r1 }
-  Start-Sleep -Seconds 3
-  Shot 'c'
-  $enc = $null
-  foreach ($nm in @('Western (Windows 1256)', 'Windows 1256', 'Arabic (Windows 1256)', 'Windows-1256')) {
-    $enc = Find-ByName $nm 200
-    if ($enc) { Write-Host ("ENC_FOUND=" + $nm); break }
+  $cp = Get-Process Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero } | Select-Object -First 1
+  if (-not $cp) { Write-Host 'NO_CODE_PROC' } else {
+    $rc = New-Object W32B+RECT
+    [void][W32B]::GetWindowRect($cp.MainWindowHandle, [ref]$rc)
+    Write-Host ("RECT=" + $rc.Left + "," + $rc.Top + "," + $rc.Right + "," + $rc.Bottom)
+    $x1 = $rc.Right - 195; $y1 = $rc.Bottom - 12
+    Write-Host ("CLICK1=" + $x1 + "," + $y1)
+    [W32B]::SetCursorPos($x1, $y1) | Out-Null
+    Start-Sleep -Milliseconds 500
+    [W32B]::mouse_event(0x0002,0,0,0,0); Start-Sleep -Milliseconds 150; [W32B]::mouse_event(0x0004,0,0,0,0)
+    Start-Sleep -Seconds 3
+    Shot 'b'
+    $cx = [int](($rc.Left + $rc.Right) / 2)
+    $y2 = $rc.Top + 50
+    Write-Host ("CLICK2=" + $cx + "," + $y2)
+    [W32B]::SetCursorPos($cx, $y2) | Out-Null
+    Start-Sleep -Milliseconds 500
+    [W32B]::mouse_event(0x0002,0,0,0,0); Start-Sleep -Milliseconds 150; [W32B]::mouse_event(0x0004,0,0,0,0)
+    Start-Sleep -Seconds 3
+    Shot 'c'
+    $y3 = $rc.Top + 65
+    Write-Host ("CLICK3=" + $cx + "," + $y3)
+    [W32B]::SetCursorPos($cx, $y3) | Out-Null
+    Start-Sleep -Milliseconds 500
+    [W32B]::mouse_event(0x0002,0,0,0,0); Start-Sleep -Milliseconds 150; [W32B]::mouse_event(0x0004,0,0,0,0)
+    Start-Sleep -Seconds 4
+    Shot 'd'
   }
-  if ($enc) { Click-El $enc } else { Write-Host 'ENC_NOT_FOUND' }
-  Start-Sleep -Seconds 6
-  Shot 'd'
-  $sb2 = Find-ByName 'UTF-8' 900
-  if ($sb2) { Click-El $sb2 }
-  Start-Sleep -Seconds 2
-  Shot 'e'
-  $r2 = Find-ByName 'Save with Encoding' 400
-  Write-Host ("FOUND_SAVE=" + [bool]$r2)
-  if ($r2) { Click-El $r2 }
-  Start-Sleep -Seconds 3
-  Shot 'f'
-  $u8 = Find-ByName 'UTF-8' 200
-  Write-Host ("FOUND_UTF8=" + [bool]$u8)
-  if ($u8) { Click-El $u8 }
-  Start-Sleep -Seconds 6
-  Shot 'g'
   if ($cw) { $ws.AppActivate([int]$cw.Current.ProcessId) | Out-Null; Start-Sleep -Seconds 2; $ws.SendKeys('%{F4}'); Start-Sleep -Seconds 6 }
   $ws.AppActivate($script:win.Id) | Out-Null
   Start-Sleep -Seconds 2
