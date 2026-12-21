@@ -2,6 +2,7 @@ param([string]$Clips = 'CAP-03', [switch]$NoPSReadLine)
 
 $ErrorActionPreference = 'Continue'
 if ($Clips -match '^B-') { & (Join-Path $PSScriptRoot 'capture2.ps1') -Clips $Clips; exit }
+if ($Clips -eq 'USER-TEST') { New-Item -ItemType Directory -Force (Join-Path $PWD 'out') | Out-Null; & (Join-Path $PSScriptRoot 'test-user.ps1'); exit }
 $ProgressPreference = 'SilentlyContinue'
 $repoDir = $PWD.Path
 $outDir = Join-Path $repoDir 'out'
