@@ -204,6 +204,12 @@ function Hide-Stage([IntPtr]$keep) {
   if ($tb -ne [IntPtr]::Zero) { [void][Stg]::ShowWindow($tb, 0); Write-Host "TBAR_HIDDEN=1" }
 }
 function Place-Window([IntPtr]$h, [int]$x, [int]$y, [int]$w, [int]$ht) {
+  [void][Stg]::ShowWindow($h, 9)
+  Start-Sleep -Milliseconds 500
+  [void][Stg]::SetWindowPos($h, [IntPtr]::Zero, $x, $y, $w, $ht, 0x0040)
+  Write-Host ("PLACED=" + $x + "," + $y + " " + $w + "x" + $ht)
+}
+
 function Get-ScreenColors {
   Add-Type -AssemblyName System.Drawing -ErrorAction SilentlyContinue
   Add-Type -AssemblyName System.Windows.Forms -ErrorAction SilentlyContinue
