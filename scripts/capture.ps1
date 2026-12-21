@@ -1,6 +1,7 @@
 param([string]$Clips = 'CAP-03', [switch]$NoPSReadLine)
 
 $ErrorActionPreference = 'Continue'
+if ($Clips -match '^B-') { & (Join-Path $PSScriptRoot 'capture2.ps1') -Clips $Clips; exit }
 $ProgressPreference = 'SilentlyContinue'
 $repoDir = $PWD.Path
 $outDir = Join-Path $repoDir 'out'
