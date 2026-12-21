@@ -527,6 +527,9 @@ if (Want 'CAP-00') {
 # ================= CAP-01 =================
 if ((Want 'CAP-01') -and $script:managerOk) {
   Remove-Item -Recurse -Force (Join-Path $env:LOCALAPPDATA 'python\python-manager-26.5') -ErrorAction SilentlyContinue
+  $warm = (((& py list --online 3.14) 2>&1) | Out-String)
+  Write-Host ("PREWARM_LEN=" + $warm.Length)
+  Start-Sleep -Seconds 2
   $script:win = Start-FilmWindow $naturalPath
   $rec = Begin-Clip 'CAP-01'
   Start-Sleep -Seconds 3
