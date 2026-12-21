@@ -67,7 +67,7 @@ function Set-ConsoleLook([string]$face) {
     New-Item -Path $k -Force | Out-Null
     Set-ItemProperty $k -Name FaceName -Value $face
     Set-ItemProperty $k -Name FontFamily -Value 54 -Type DWord
-    Set-ItemProperty $k -Name FontSize -Value 0x00280000 -Type DWord
+    Set-ItemProperty $k -Name FontSize -Value 0x00150000 -Type DWord
     Set-ItemProperty $k -Name FontWeight -Value 400 -Type DWord
     Set-ItemProperty $k -Name ScreenBufferSize -Value ((300 -shl 16) -bor 180) -Type DWord
     Set-ItemProperty $k -Name ColorTable00 -Value 0x00000000 -Type DWord
@@ -77,6 +77,23 @@ function Set-ConsoleLook([string]$face) {
   }
 }
 Set-ConsoleLook 'Consolas'
+
+# ---------------- force legacy console host + big terminal font ----------------
+try {
+  New-Item -Path 'HKCU:\Console\%%Startup' -Force | Out-Null
+  Set-ItemProperty 'HKCU:\Console\%%Startup' -Name 'DelegationConsole' -Value '{B23D10C0-E52E-411E-9D5B-C09FDF709C7D}' -Force
+  Set-ItemProperty 'HKCU:\Console\%%Startup' -Name 'DelegationTerminal' -Value '{B23D10C0-E52E-411E-9D5B-C09FDF709C7D}' -Force
+  "DELEG=conhost"
+} catch { "DELEG_FAIL=" + $_.Exception.Message }
+$wtCfg = @'
+{"$schema":"https://aka.ms/terminal-profiles-schema","profiles":{"defaults":{"font":{"face":"Consolas","size":16}}},"showTabsInTitlebar":false,"alwaysShowTabs":false,"showTerminalTitleInTitlebar":false,"launchMode":"focus"}
+'@
+$wtDirs = @(
+  (Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState'),
+  (Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe\LocalState'),
+  (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal')
+)
+foreach ($d in $wtDirs) { if (Test-Path $d) { try { [System.IO.File]::WriteAllText((Join-Path $d 'settings.json'), $wtCfg, (New-Object System.Text.UTF8Encoding($false))); "WT_CFG=" + $d } catch { "WT_CFG_FAIL=" + $d } } }
 
 # ---------------- taskbar made the same on every image ----------------
 $adv = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
