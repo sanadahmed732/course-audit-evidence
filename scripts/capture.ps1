@@ -706,7 +706,7 @@ if (Want 'CAP-11') {
     [W32B]::SetForegroundWindow($h) | Out-Null
   }
   Start-Sleep -Seconds 18
-  $ws.Activate([int]$cw.Current.ProcessId) | Out-Null
+  $ws.AppActivate([int]$cw.Current.ProcessId) | Out-Null
   Start-Sleep -Seconds 4
   $ws.SendKeys('^+p')
   Start-Sleep -Seconds 4
