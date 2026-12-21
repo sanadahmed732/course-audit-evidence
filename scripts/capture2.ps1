@@ -503,7 +503,8 @@ function Start-BashWindow {
   Start-Sleep -Seconds 4
   $h = [IntPtr]::Zero; $try = 0
   while (($h -eq [IntPtr]::Zero) -and ($try -lt 60)) {
-    $h = [Stg]::FindWindow('mintty', $null)
+    try { $p.Refresh(); $h = $p.MainWindowHandle } catch {}
+    if ($h -eq [IntPtr]::Zero) { $h = [Stg]::FindWindow('mintty', $null) }
     if ($h -eq [IntPtr]::Zero) { $h = [Stg]::FindWindow($null, 'FILMONLY7') }
     if ($h -eq [IntPtr]::Zero) { Start-Sleep -Milliseconds 500; $try++ }
   }
