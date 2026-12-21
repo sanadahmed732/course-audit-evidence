@@ -120,7 +120,32 @@ if ((Want 'CAP-04') -or (Want 'CAP-11')) {
     if ($cw0) {
       $ws.AppActivate([int]$cw0.Id) | Out-Null
       Start-Sleep -Seconds 3
-      $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
+      try {
+        if (-not ([System.Management.Automation.PSTypeName]'W32B').Type) {
+          Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class W32B { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,int e); }'
+        }
+        Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes -ErrorAction SilentlyContinue
+        $rootEl = [System.Windows.Automation.AutomationElement]::RootElement
+        $clicked = $false
+        foreach ($label in @('Continue without Signing In', 'Continue without signing in', 'Continue without Sign-in')) {
+          $cond2 = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $label)
+          $btn = $rootEl.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond2)
+          if ($btn) {
+            $r2 = $btn.Current.BoundingRectangle
+            $bx = [int]($r2.X + $r2.Width / 2); $by = [int]($r2.Y + $r2.Height / 2)
+            Write-Host ("WELCOME_BTN=" + $bx + "," + $by)
+            [W32B]::SetCursorPos($bx, $by) | Out-Null
+            Start-Sleep -Milliseconds 400
+            [W32B]::mouse_event(0x0002, 0, 0, 0, 0)
+            Start-Sleep -Milliseconds 150
+            [W32B]::mouse_event(0x0004, 0, 0, 0, 0)
+            Start-Sleep -Seconds 4
+            $clicked = $true
+            break
+          }
+        }
+        Write-Host ("WELCOME_CLICKED=" + $clicked)
+      } catch { Write-Host ("WELCOME_CLICK_FAIL=" + $_.Exception.Message) }
       $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
       $ws.SendKeys('^w'); Start-Sleep -Seconds 3
       & (Join-Path $vsBin 'code.cmd') (Join-Path $proj 'hello-cp.py') | Out-Null
@@ -276,7 +301,24 @@ function Start-Rec([string]$file) {
   $psi.RedirectStandardInput = $true
   $psi.RedirectStandardError = $true
   $psi.RedirectStandardOutput = $true
-  return @{ proc = [System.Diagnostics.Process]::Start($psi); mkv = $mkv }
+  $proc = [System.Diagnostics.Process]::Start($psi)
+  Start-Sleep -Seconds 4
+  $sz = 0
+  if (Test-Path $mkv) { $sz = (Get-Item $mkv).Length }
+  if ($sz -eq 0) {
+    Write-Host "REC_WARMUP_RETRY"
+    try { $proc.Kill() } catch {}
+    Start-Sleep -Seconds 2
+    if (Test-Path $mkv) { Remove-Item $mkv -Force }
+    $proc = [System.Diagnostics.Process]::Start($psi)
+    Start-Sleep -Seconds 3
+    $sz2 = 0
+    if (Test-Path $mkv) { $sz2 = (Get-Item $mkv).Length }
+    Write-Host ("REC_WARMUP_AFTER=" + $sz2)
+  } else {
+    Write-Host ("REC_WARMUP_OK=" + $sz)
+  }
+  return @{ proc = $proc; mkv = $mkv }
 }
 function Stop-Rec($rec, [string]$file, [string]$id) {
   $p = $rec.proc
@@ -384,7 +426,18 @@ if (Want 'CAP-00') {
   $script:preOnline = [string](((py list --online 3.14) 2>&1) | Out-String).Trim()
   Write-Host ("PRE_ONLINE=" + ($script:preOnline -replace "\r?\n", ' / '))
   Write-Host ("PRE_LIST_EXIT=" + $LASTEXITCODE)
-  $managerOk = ($script:preOnline -match '3\.14\.') -and ($script:preOnline -notmatch 'legacy py\.exe')
+  $script:mgrList = ''
+  $mgrNow = Get-AppxPackage | Where-Object { $_.Name -match 'PythonManager' } | Select-Object -First 1
+  if ($mgrNow) {
+    $mgrPyNow = Get-ChildItem -Path $mgrNow.InstallLocation -Filter 'py.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+    Write-Host ("MGR_PY_NOW=" + $mgrPyNow)
+    if ($mgrPyNow) {
+      $script:mgrList = [string]((((& $mgrPyNow list) 2>&1) | Out-String).Trim())
+      Write-Host ("MGR_LIST=" + ($script:mgrList -replace "\r?\n", ' / '))
+      Write-Host ("MGR_VER=" + ((((& $mgrPyNow --version) 2>&1) | Out-String).Trim()))
+    }
+  }
+  $managerOk = (($script:preOnline -match '3\.14\.') -and ($script:preOnline -notmatch 'legacy py\.exe')) -or ($script:mgrList -match '3\.1[0-9]\.')
   "MANAGER_OK=$managerOk PRE_PY_RAW=$script:prePy"
   if (-not $managerOk) { "SKIP_CAP_00_GROUP=py did not resolve to the install manager"; }
   else {
