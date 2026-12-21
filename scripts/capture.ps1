@@ -958,6 +958,10 @@ if (Want 'CAP-05') {
     Start-Sleep -Milliseconds 150
     [W32]::mouse_event(0x0004, 0, 0, 0, 0)
   }
+  foreach ($d in @('00-notes','01-foundations','02-python','03-sql','04-projects','99-scratch')) { New-Item -ItemType Directory -Force (Join-Path $proj $d) | Out-Null }
+  if (-not (Test-Path (Join-Path $found 'hello.py'))) { Set-Content -Path (Join-Path $found 'hello.py') -Value 'print("hello from a python file")' -Encoding utf8 }
+  if (-not (Test-Path (Join-Path $proj 'README.md'))) { Set-Content -Path (Join-Path $proj 'README.md') -Value 'course notes' -Encoding utf8 }
+  "TREE=" + ((Get-ChildItem $proj -Force | ForEach-Object { $_.Name }) -join ',')
   $hidFile = Join-Path $proj 'notes-hidden.txt'
   if (-not (Test-Path $hidFile)) { Set-Content -Path $hidFile -Value 'hidden notes' -Encoding utf8; (Get-Item $hidFile -Force).Attributes = 'Hidden' }
   "HIDDEN_FILE=" + (Test-Path $hidFile) + " ATTR=" + ((Get-Item $hidFile -Force).Attributes)
@@ -967,8 +971,15 @@ if (Want 'CAP-05') {
   $win = Find-ByName 'data-engineering-course' 20
   "WIN_FOUND=" + [bool]$win
   if ($win) {
-    $h = [IntPtr]$win.Current.NativeWindowHandle
+    $walker = [System.Windows.Automation.TreeWalker]::ControlViewWalker
+    $top = $win
+    $guard = 0
+    while ($top -and $top.Current.ControlType.ProgrammaticName -ne 'ControlType.Window' -and $guard -lt 12) { $top = $walker.GetParent($top); $guard++ }
+    "TOP_LEVEL=" + [bool]$top + " NAME=" + $(if ($top) { $top.Current.Name } else { '' })
+    $h = [IntPtr]$top.Current.NativeWindowHandle
+    "TOPHANDLE=" + $h
     Place-Window $h 0 0 1920 1080
+    Hide-Stage -keepPid 0
     [W32]::SetForegroundWindow($h) | Out-Null
     Start-Sleep -Seconds 3
   }
