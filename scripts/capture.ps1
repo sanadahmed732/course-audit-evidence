@@ -12,6 +12,12 @@ $env:Path = (@($env:Path.Split(';') | Where-Object { $_ -and $_ -notmatch 'hoste
 "TIME=" + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + " TZ=" + ((tzutil /g) -join '')
 $clipList = @($Clips.Split(',') | ForEach-Object { $_.Trim().ToUpper() })
 "CLIPS=" + ($clipList -join '|')
+"WINGET_CMD=" + [bool](Get-Command winget -ErrorAction SilentlyContinue)
+if (Get-Command winget -ErrorAction SilentlyContinue) {
+  "WINGET_VER=" + ((winget --version 2>&1) | Out-String).Trim()
+  "WINGET_SRC=" + ((((winget source list 2>&1) | Out-String) -replace "\r?\n", ' / ').Trim())
+  "WINGET_SHOW=" + ((((winget show 9NQ7512CXL7T -e --accept-source-agreements 2>&1) | Out-String) -replace "\r?\n", ' / ').Trim())
+}
 function Want($c) { return ($clipList -contains $c) }
 
 # ---------------- display ----------------
@@ -506,7 +512,7 @@ if (Want 'CAP-00') {
   $script:preList = (((py list) 2>&1) | Out-String).Trim()
   $script:preList = [string]$script:preList
   Write-Host ("PRE_LIST=" + ($script:preList -replace "\r?\n", ' / '))
-  $script:preOnline = [string](((py list --online 3.14) 2>&1) | Out-String).Trim()
+  $script:preOnline = [string](((py list --online) 2>&1) | Out-String).Trim()
   Write-Host ("PRE_ONLINE=" + ($script:preOnline -replace "\r?\n", ' / '))
   Write-Host ("PRE_LIST_EXIT=" + $LASTEXITCODE)
   $script:mgrList = ''
@@ -524,7 +530,7 @@ if (Want 'CAP-00') {
   $firstPy = ($script:wherePy -split "`r?`n")[0]
   $msixPath = Join-Path $env:USERPROFILE 'Downloads\python-manager-26.5.msix'
   Write-Host ("MSIX_PRESENT=" + (Test-Path $msixPath))
-  $managerOk = (Test-Path $msixPath) -or ($firstPy -match 'PythonManager') -or (($script:preOnline -match '3\.14\.') -and ($script:preOnline -notmatch 'legacy py\.exe')) -or ($script:mgrList -match '3\.1[0-9]\.')
+  $managerOk = (Test-Path $msixPath) -or ($firstPy -match 'PythonManager') -or (($script:preOnline -match '3\.1[0-9]\.') -and ($script:preOnline -notmatch 'legacy py\.exe')) -or ($script:mgrList -match '3\.1[0-9]\.')
   Write-Host ("FIRST_PY=" + $firstPy)
   "MANAGER_OK=$managerOk PRE_PY_RAW=$script:prePy"
   if (-not $managerOk) { "SKIP_CAP_00_GROUP=py did not resolve to the install manager"; }
@@ -548,13 +554,13 @@ if (Want 'CAP-00') {
 # ================= CAP-01 =================
 if ((Want 'CAP-01') -and $script:managerOk) {
   Remove-Item -Recurse -Force (Join-Path $env:LOCALAPPDATA 'python\python-manager-26.5') -ErrorAction SilentlyContinue
-  $warm = (((& py list --online 3.14) 2>&1) | Out-String)
+  $warm = (((& py list --online) 2>&1) | Out-String)
   Write-Host ("PREWARM_LEN=" + $warm.Length)
   Start-Sleep -Seconds 2
   $script:win = Start-FilmWindow $naturalPath
   $rec = Begin-Clip 'CAP-01'
   Start-Sleep -Seconds 3
-  Send-Line 'py list --online 3.14' -d 40
+  Send-Line 'py list --online' -d 40
   Start-Sleep -Seconds 14
   End-Clip $rec 'CAP-01'
 }
@@ -562,10 +568,18 @@ if ((Want 'CAP-01') -and $script:managerOk) {
 # ================= CAP-02 =================
 if ((Want 'CAP-02') -and $script:managerOk) {
   Remove-Item -Recurse -Force (Join-Path $env:LOCALAPPDATA 'python\python-manager-26.5') -ErrorAction SilentlyContinue
+  $onlineAll = [string](((py list --online) 2>&1) | Out-String)
+  $tags = @([regex]::Matches($onlineAll, '3\.1[0-9]\.[0-9]+') | ForEach-Object { $_.Value } | Select-Object -Unique)
+  $tag = @($tags | Where-Object { $_ -like '3.15.*' })[0]
+  if (-not $tag) { $tag = @($tags)[0] }
+  if (-not $tag) { $tag = '3.14.11' }
+  "CHOSEN_TAG=" + $tag
+  "TAGS_FIRST8=" + (($tags | Select-Object -First 8) -join ',')
+  "INDEX_LEN=" + $onlineAll.Length
   if (-not $script:win) { $script:win = Start-FilmWindow $naturalPath }
   $rec = Begin-Clip 'CAP-02'
-  Send-Line 'py install 3.14.11' -d 40
-  $done = Wait-Until { ((& py list 2>&1) -join ' ') -match '3\.14\.11' } -timeoutSec 420 -intervalMs 5000
+  Send-Line ("py install " + $tag) -d 40
+  $done = Wait-Until { ((& py list 2>&1) -join ' ') -match ([regex]::Escape($tag)) } -timeoutSec 420 -intervalMs 5000
   "PY_INSTALL_DONE=$done"
   Start-Sleep -Seconds 3
   Close-FilmWindow $script:win
