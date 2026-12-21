@@ -999,12 +999,25 @@ if (Want 'CAP-05') {
     } else { $ws.SendKeys('%v') }
     Start-Sleep -Seconds 3
   }
+  function Open-ShowSubmenu {
+    $root2 = [System.Windows.Automation.AutomationElement]::RootElement
+    $cond2 = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, 'Show')
+    $el = $root2.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond2)
+    "SHOWBTN=" + [bool]$el
+    if ($el) {
+      try { $el.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand(); "SHOWEXPAND=1" }
+      catch { try { $el.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); "SHOWINVOKE=1" } catch { "SHOW_FAIL=" + $_.Exception.Message } }
+    }
+    Start-Sleep -Seconds 3
+  }
   Open-ViewMenu
+  Open-ShowSubmenu
   $e1 = Find-ByName 'File name extensions' 12
   "FOUND_EXT=" + [bool]$e1
   if ($e1) { Click-El $e1 }
   Start-Sleep -Seconds 6
   Open-ViewMenu
+  Open-ShowSubmenu
   $e2 = Find-ByName 'Hidden items' 15
   "FOUND_HIDDEN=" + [bool]$e2
   if ($e2) { "HIDDEN_OFFSCREEN=" + $e2.Current.IsOffscreen; "HIDDEN_ENABLED=" + $e2.Current.IsEnabled; Click-El $e2 }
@@ -1012,8 +1025,8 @@ if (Want 'CAP-05') {
   $advMid = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
   "TOGGLES_MID=" + $advMid.HideFileExt + "/" + $advMid.Hidden
   if ($advMid.Hidden -ne 1) {
-    $ws.SendKeys('%v')
-    Start-Sleep -Seconds 5
+    Open-ViewMenu
+    Open-ShowSubmenu
     $e3 = Find-ByName 'Hidden items' 15
     "RETRY_HIDDEN=" + [bool]$e3
     if ($e3) { Click-El $e3 }
