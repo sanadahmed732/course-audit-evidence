@@ -85,8 +85,6 @@ try {
   Set-ItemProperty 'HKCU:\Console\%%Startup' -Name 'DelegationTerminal' -Value '{B23D10C0-E52E-411E-9D5B-C09FDF709C7D}' -Force
   "DELEG=conhost"
 } catch { "DELEG_FAIL=" + $_.Exception.Message }
-try { Stop-Process -Name WindowsTerminal,WindowsTerminalPreview,wt -Force -ErrorAction SilentlyContinue; "WT_KILLED" } catch { "WT_KILL_FAIL=" + $_.Exception.Message }
-Start-Sleep -Seconds 2
 $wtCfg = @'
 {"$schema":"https://aka.ms/terminal-profiles-schema","profiles":{"defaults":{"font":{"face":"Consolas","size":15.5}}},"showTabsInTitlebar":false,"alwaysShowTabs":false,"showTerminalTitleInTitlebar":false,"launchMode":"focus"}
 '@
@@ -477,7 +475,8 @@ function Start-FilmWindow([string]$pathValue) {
   $inner = "& '$fontPs'; `$env:Path=`$env:CLEAN_PATH; `$env:PSModulePath=`$env:USERPROFILE+'\Documents\WindowsPowerShell\Modules;'+`$env:ProgramFiles+'\WindowsPowerShell\Modules;'+`$env:SystemRoot+'\system32\WindowsPowerShell\v1.0\Modules'; Remove-Item Env:CLEAN_PATH -ErrorAction SilentlyContinue; $extra`$Host.UI.RawUI.WindowTitle='FILMONLY7'; Set-Location '$proj'; Clear-Host"
   $before = @([Stage]::VisibleByTitle('FILMONLY7')) + @([Stage]::VisibleByClass('ConsoleWindowClass'))
   Write-Host ("CONSOLES_BEFORE=" + ($before -join ','))
-  $p = Start-Process powershell -ArgumentList "-NoLogo -NoExit -Command `"$inner`"" -PassThru -WindowStyle Maximized
+  $p = Start-Process conhost -ArgumentList "powershell.exe -NoLogo -NoExit -Command `"$inner`"" -PassThru -WindowStyle Maximized
+  "LAUNCH=conhost"
   Start-Sleep -Seconds 7
   $bfLog = Join-Path $env:TEMP 'bigfont.log'
   if (Test-Path $bfLog) { Write-Host ("FONTLOG=" + ((Get-Content $bfLog -Raw) -replace "`r?`n", " | ")) } else { Write-Host "FONTLOG=missing" }
