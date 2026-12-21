@@ -551,6 +551,11 @@ foreach ($cid in $clipList) {
   # per-clip starting state so the clip's narrative matches what is on screen
   switch ($cid) {
     'B-05' { Remove-Item -Recurse -Force (Join-Path $root 'build') -ErrorAction SilentlyContinue; "SEED=B-05 no-build" }
+    'B-08' {
+      [System.IO.File]::WriteAllText((Join-Path $root 'notes.txt'), "first note`nsecond note`n", (New-Object System.Text.UTF8Encoding($false)))
+      New-Item -ItemType Directory -Force (Join-Path $root 'build') | Out-Null
+      "SEED=B-08 notes.txt"
+    }
     'B-07' {
       [System.IO.File]::WriteAllText((Join-Path $root 'ideas.txt'), "idea one`nidea two`n", (New-Object System.Text.UTF8Encoding($false)))
       New-Item -ItemType Directory -Force (Join-Path $root 'build') | Out-Null
