@@ -679,6 +679,7 @@ if (Want 'CAP-11') {
     return $null
   }
   $rec = Begin-Clip 'CAP-11'
+  Start-Sleep -Seconds 5
   Send-Line 'python hello-cp.py' -d 45
   Start-Sleep -Seconds 8
   Send-Line '[Console]::OutputEncoding' -d 35
