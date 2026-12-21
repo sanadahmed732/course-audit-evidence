@@ -112,6 +112,12 @@ public class Stage {
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint f);
+  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  public static bool IsFullScreen(IntPtr h) {
+    RECT r; if (!GetWindowRect(h, out r)) return false;
+    return r.Left <= 0 && r.Top <= 0 && (r.Right - r.Left) >= 1900 && (r.Bottom - r.Top) >= 1060;
+  }
   public static void Awake() { SetThreadExecutionState(0x80000000 | 0x00000001 | 0x00000002); }
   public static List<string> Hidden = new List<string>();
   public static int HideAllExcept(IntPtr keep) {
@@ -413,6 +419,23 @@ function Focus-Film {
   if ($fg -ne $h) { [void][Stage]::ShowWindow($h, 3); [void][Stage]::SetForegroundWindow($h); Start-Sleep -Milliseconds 250; $fg = [Stage]::GetForegroundWindow() }
   Write-Host ("FOCUS_FILM=" + ($fg -eq $h))
 }
+function Ensure-Film([int]$timeoutSec = 90) {
+  $h = $script:filmHwnd
+  if (-not $h -or $h -eq [IntPtr]::Zero) { Write-Host "FILM_READY=False REASON=NO_HWND"; return $false }
+  $deadline = (Get-Date).AddSeconds($timeoutSec)
+  while ((Get-Date) -lt $deadline) {
+    [Stage]::Awake()
+    [void][Stage]::ShowWindow($h, 5)
+    [void][Stage]::SetWindowPos($h, [IntPtr](-1), 0, 0, 1920, 1080, 0x0040)
+    [void][Stage]::SetForegroundWindow($h)
+    Start-Sleep -Milliseconds 700
+    $fg = [Stage]::GetForegroundWindow()
+    $full = [Stage]::IsFullScreen($h)
+    if ($fg -eq $h -and $full) { Write-Host ("FILM_READY=True WAIT=" + [int]((Get-Date) - ($deadline.AddSeconds(-$timeoutSec))).TotalSeconds); return $true }
+  }
+  Write-Host ("FILM_READY=False FG=" + [Stage]::GetForegroundWindow() + " FULL=" + [Stage]::IsFullScreen($h))
+  return $false
+}
 function Wait-ScreenReady([int]$timeoutSec = 45, [int]$minColors = 100) {
   $deadline = (Get-Date).AddSeconds($timeoutSec)
   $c = 0
@@ -606,7 +629,8 @@ function Begin-Clip([string]$id, [switch]$NoWindow) {
   Hide-Stage -keep $script:filmHwnd
   Start-Sleep -Milliseconds 900
   Focus-Film
-  Wait-ScreenReady -timeoutSec 45 -minColors 100 | Out-Null
+  $ready = Ensure-Film -timeoutSec 90
+  if (-not $ready) { Write-Host ("CLIP_ABORT=" + $id) ; return $null }
   $rec = Start-Rec -file (Join-Path $outDir ($id + '.mp4'))
   Start-Sleep -Seconds 2
   Focus-Film
@@ -614,6 +638,7 @@ function Begin-Clip([string]$id, [switch]$NoWindow) {
   return $rec
 }
 function End-Clip($rec, [string]$id) {
+  if (-not $rec) { Write-Host ("END_SKIP=" + $id); return }
   Wait-ScreenReady -timeoutSec 20 -minColors 100 | Out-Null
   Stop-Rec -rec $rec -file (Join-Path $outDir ($id + '.mp4')) -id $id
 }
