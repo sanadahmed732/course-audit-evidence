@@ -451,14 +451,6 @@ function End-Clip($rec, [string]$id) {
   Stop-Rec -rec $rec -file (Join-Path $outDir ($id + '.mp4')) -id $id
 }
 
-# ================= ARPROBE (font check, not a clip) =================
-if (Want 'ARPROBE') {
-  $script:win = Start-FilmWindow $devPath
-  Send-Line 'python ar.py' -d 40
-  Start-Sleep -Seconds 5
-  Add-Type -AssemblyName System.Drawing
-  $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-
 # ---- typing into mintty (global unicode SendInput) ----
 $typeCs = @'
 using System;
