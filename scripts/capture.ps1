@@ -95,7 +95,7 @@ Start-Sleep -Seconds 6
 
 # ---------------- stage hygiene ----------------
 Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class Stg { [DllImport("user32.dll",CharSet=CharSet.Auto)] public static extern IntPtr FindWindow(string c,string n); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h,IntPtr a,int x,int y,int w,int ht,uint f); }'
-Add-Type -TypeDefinition @'
+$stageCs = @'
 using System;
 using System.Text;
 using System.Collections.Generic;
@@ -165,6 +165,7 @@ public class Stage {
   }
 }
 '@
+Add-Type -TypeDefinition $stageCs
 function Hide-Stage([IntPtr]$keep) {
   $n = [Stage]::HideAllExcept($keep)
   Write-Host ("STAGE_HIDDEN=" + $n)
@@ -503,6 +504,32 @@ $ffmpeg = Get-ChildItem -Path 'C:\ProgramData\chocolatey\lib' -Filter ffmpeg.exe
 if (-not $ffmpeg) { $ffmpeg = (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source }
 "FFMPEG=$ffmpeg"
 $script:recTarget = 'title=PowerShell'
+$script:keepHwnd = [IntPtr]::Zero
+function Start-Guard([IntPtr]$keep) {
+  if ($keep -eq [IntPtr]::Zero) { return }
+  if ($script:guard) { try { Stop-Job $script:guard -ErrorAction SilentlyContinue; Remove-Job $script:guard -Force -ErrorAction SilentlyContinue } catch {} }
+  $cs = $stageCs
+  $script:guard = Start-Job -ScriptBlock {
+    param($cs, $keep)
+    Add-Type -TypeDefinition $cs
+    $h = [IntPtr]$keep
+    while ($true) {
+      [void][Stage]::HideAllExcept($h)
+      [void][Stage]::SetWindowPos($h, [IntPtr](-1), 0, 0, 1920, 1080, 0x0040)
+      [void][Stage]::SetForegroundWindow($h)
+      Start-Sleep -Milliseconds 1200
+    }
+  } -ArgumentList $cs, [int64]$keep
+  Write-Host ("GUARD_STARTED=" + $script:guard.Id + " KEEP=" + $keep)
+}
+function Stop-Guard {
+  if ($script:guard) {
+    try { Stop-Job $script:guard -ErrorAction SilentlyContinue } catch {}
+    try { Remove-Job $script:guard -Force -ErrorAction SilentlyContinue } catch {}
+    Write-Host "GUARD_STOPPED"
+    $script:guard = $null
+  }
+}
 function Start-Rec([string]$file) {
   $mkv = [System.IO.Path]::ChangeExtension($file, ('-' + (Get-Random -Minimum 100000 -Maximum 999999) + '.mkv'))
   if (Test-Path $mkv) { Remove-Item $mkv -Force }
@@ -517,13 +544,18 @@ function Start-Rec([string]$file) {
   $psi.RedirectStandardError = $false
   $psi.RedirectStandardOutput = $false
   $proc = [System.Diagnostics.Process]::Start($psi)
-  Start-Sleep -Seconds 4
+  Start-Sleep -Seconds 2
+  $keep = $script:keepHwnd
+  if ($keep -eq [IntPtr]::Zero) { $keep = $script:filmHwnd }
+  Start-Guard $keep
+  Start-Sleep -Seconds 2
   $sz = 0
   if (Test-Path $mkv) { $sz = (Get-Item $mkv).Length }
   Write-Host ("REC_EARLY=" + $sz)
   return @{ proc = $proc; mkv = $mkv }
 }
 function Stop-Rec($rec, [string]$file, [string]$id) {
+  Stop-Guard
   $p = $rec.proc
   for ($i = 0; $i -lt 3; $i++) {
     try { $p.StandardInput.WriteLine('q'); $p.StandardInput.Flush() } catch {}
@@ -1107,6 +1139,7 @@ if (Want 'CAP-05') {
   $ws.AppActivate('data-engineering-course') | Out-Null
   Start-Sleep -Seconds 3
   $script:recTarget = 'desktop'
+  $script:keepHwnd = $h
   $rec = Begin-Clip 'CAP-05' -NoWindow
   function Open-ViewMenu {
     $cond = New-Object System.Windows.Automation.AndCondition(
