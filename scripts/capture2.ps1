@@ -532,13 +532,13 @@ function Start-Clip([string]$id) {
 }
 
 $defs = @{
- 'B-01' = @(@('cd ~',40,10), @('pwd',40,10), @('cd /c/course/01',40,10), @('pwd',40,10), @('ls',40,10), @('ls -l',40,10), @('ls -l logs',40,10), @('ls -l build',40,10), @('pwd',40,10))
- 'B-02' = @(@('ls',40,7), @('ls -a',40,7), @('ls -a logs',40,7), @('ls -la',40,7))
- 'B-03' = @(@('pwd',40,9), @('cd /c/course',40,9), @('pwd',40,9), @('cd 01',40,9), @('pwd',40,9), @('cd "C:\course\01"',40,9), @('pwd',40,9))
+ 'B-01' = @(@('cd ~',40,500), @('pwd',40,500), @('cd /c/course/01',40,500), @('pwd',40,500), @('ls',40,500), @('ls -l',40,500), @('ls -l logs',40,500), @('ls -l build',40,500), @('ls -l notes.txt',40,500), @('ls -la logs',40,500), @('cd logs',40,500), @('pwd',40,500), @('cd ..',40,500), @('ls',40,500))
+ 'B-02' = @(@('ls',40,500), @('ls -a',40,500), @('ls -a logs',40,500), @('ls -la',40,500))
+ 'B-03' = @(@('pwd',40,500), @('cd /c/course',40,500), @('pwd',40,500), @('cd 01',40,500), @('pwd',40,500), @('cd "C:\course\01"',40,500), @('pwd',40,500))
  'B-04' = @(@('cd logs',40), @('pwd',40), @('cd ..',40), @('pwd',40), @('cd ~',40), @('pwd',40), @('cd /',40), @('pwd',40), @('cd /c/course/01',40), @('cd nope',40))
- 'B-05' = @(@('mkdir build',40,7), @('ls',40,7), @('mkdir -p build/tmp/cache',40,7), @('ls -R build',40,7), @('mkdir build',40,7), @('ls -la build',40,7))
+ 'B-05' = @(@('mkdir build',40,500), @('ls',40,500), @('mkdir -p build/tmp/cache',40,500), @('ls -R build',40,500), @('mkdir build',40,500), @('ls -la build',40,500))
  'B-06' = @(@('cp notes.txt notes-copy.txt',40), @('ls',40), @('mv notes-copy.txt build/',40), @('ls build',40), @('mv notes.txt ideas.txt',40), @('ls',40))
- 'B-07' = @(@('echo "second" > build/notes-copy.txt',40), @('mv ideas.txt build/notes-copy.txt',40), @('cat build/notes-copy.txt',40))
+ 'B-07' = @(@('echo "second" > build/notes-copy.txt',40,500), @('ls build',40,500), @('mv ideas.txt build/notes-copy.txt',40,500), @('cat build/notes-copy.txt',40,500))
  'B-08' = @(@('cat notes.txt',40), @('head logs/app.log',40), @('tail logs/app.log',40), @('tail -n 3 logs/app.log',40))
  'B-09' = @(@('grep ERROR logs/app.log',40), @('grep -n ERROR logs/app.log',40), @('grep -i error logs/app.log',40), @('grep -c ERROR logs/app.log',40), @('grep -v ERROR logs/app.log',40))
  'B-10' = @(@('pwd',40), @('find . -name "*.log"',40), @('find . -name "app.log"',40))
@@ -553,9 +553,9 @@ foreach ($cid in $clipList) {
   Start-Sleep -Seconds 3
   foreach ($cmd in $defs[$cid]) {
     Type-Line $cmd[0] $cmd[1]
-    $dw = 4
+    $dw = 500
     if ($cmd.Count -ge 3) { $dw = [int]$cmd[2] }
-    Start-Sleep -Seconds $dw
+    Start-Sleep -Milliseconds $dw
   }
   Start-Sleep -Seconds 3
   End-Clip $rec $cid
