@@ -402,8 +402,9 @@ function Focus-Film {
   $h = $script:filmHwnd
   if (-not $h -or $h -eq [IntPtr]::Zero) { return }
   [void][Stage]::ShowWindow($h, 5)
-  [void][Stage]::SetWindowPos($h, [IntPtr]::Zero, 0, 0, 1920, 1080, 0x0040)
+  [void][Stage]::SetWindowPos($h, [IntPtr](-1), 0, 0, 1920, 1080, 0x0040)
   [void][Stage]::SetForegroundWindow($h)
+  Write-Host "FILM_TOPMOST=1"
   Start-Sleep -Milliseconds 250
   $fg = [Stage]::GetForegroundWindow()
   if ($fg -ne $h) { [void][Stage]::ShowWindow($h, 3); [void][Stage]::SetForegroundWindow($h); Start-Sleep -Milliseconds 250; $fg = [Stage]::GetForegroundWindow() }
@@ -1097,6 +1098,7 @@ if (Want 'CAP-05') {
     $tbOnly = [Stg]::FindWindow('Shell_TrayWnd', $null)
     if ($tbOnly -ne [IntPtr]::Zero) { [void][Stg]::ShowWindow($tbOnly, 0); "TBAR_HIDDEN=1" }
     [void][Stg]::ShowWindow($h, 5)
+    [void][Stg]::SetWindowPos($h, [IntPtr](-1), 0, 0, 1920, 1080, 0x0040)
     [W32]::SetForegroundWindow($h) | Out-Null
     Hide-Stage -keep $h
     [W32]::SetForegroundWindow($h) | Out-Null
