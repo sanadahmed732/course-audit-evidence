@@ -326,7 +326,7 @@ function Start-FilmWindow([string]$pathValue) {
   $p = Start-Process powershell -ArgumentList "-NoLogo -NoExit -Command `"$inner`"" -PassThru -WindowStyle Maximized
   Start-Sleep -Seconds 7
   $bfLog = Join-Path $env:TEMP 'bigfont.log'
-  if (Test-Path $bfLog) { "FONTLOG=" + ((Get-Content $bfLog -Raw) -replace "`r?`n", " | ") } else { "FONTLOG=missing" }
+  if (Test-Path $bfLog) { Write-Host ("FONTLOG=" + ((Get-Content $bfLog -Raw) -replace "`r?`n", " | ")) } else { Write-Host "FONTLOG=missing" }
   $ws.AppActivate($p.Id) | Out-Null
   Start-Sleep -Milliseconds 900
   try {
