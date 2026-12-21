@@ -736,26 +736,37 @@ if (Want 'CAP-11') {
   Start-Sleep -Seconds 18
   $ws.AppActivate([int]$cw.Current.ProcessId) | Out-Null
   Start-Sleep -Seconds 4
-  $ws.SendKeys('^+p')
-  Start-Sleep -Seconds 4
-  Send-Text 'Reopen with Encoding' -d 40
-  Start-Sleep -Seconds 4
-  $ws.SendKeys('{ENTER}')
-  Start-Sleep -Seconds 5
-  Send-Text '1256' -d 80
-  Start-Sleep -Seconds 4
-  $ws.SendKeys('{ENTER}')
-  Start-Sleep -Seconds 9
-  $ws.SendKeys('^+p')
-  Start-Sleep -Seconds 4
-  Send-Text 'Save with Encoding' -d 40
-  Start-Sleep -Seconds 4
-  $ws.SendKeys('{ENTER}')
-  Start-Sleep -Seconds 5
-  Send-Text 'UTF-8' -d 80
-  Start-Sleep -Seconds 4
-  $ws.SendKeys('{ENTER}')
-  Start-Sleep -Seconds 9
+  $codeEl = Get-CodeWindow 20
+  function Wait-QuickInput([int]$sec = 12) {
+    $root = [System.Windows.Automation.AutomationElement]::RootElement
+    $deadline = (Get-Date).AddSeconds($sec)
+    while ((Get-Date) -lt $deadline) {
+      $c1 = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, 'input')
+      $el = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $c1)
+      if ($el) { return $true }
+      Start-Sleep -Milliseconds 500
+    }
+    return $false
+  }
+  $ws.SendKeys('^+p'); Start-Sleep -Seconds 2
+  "QI1=" + (Wait-QuickInput 12)
+  Send-Text 'Reopen with Encoding' -d 60
+  Start-Sleep -Seconds 3
+  $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3
+  "QI2=" + (Wait-QuickInput 12)
+  Send-Text '1256' -d 90
+  Start-Sleep -Seconds 3
+  $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 8
+  $ws.SendKeys('^+p'); Start-Sleep -Seconds 2
+  "QI3=" + (Wait-QuickInput 12)
+  Send-Text 'Save with Encoding' -d 60
+  Start-Sleep -Seconds 3
+  $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3
+  "QI4=" + (Wait-QuickInput 12)
+  Send-Text 'UTF-8' -d 90
+  Start-Sleep -Seconds 3
+  $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 8
+  "TITLE_AFTER=" + ((Get-Process -Id $cw.Current.ProcessId -ErrorAction SilentlyContinue).MainWindowTitle)
   if ($cw) { $ws.AppActivate([int]$cw.Current.ProcessId) | Out-Null; Start-Sleep -Seconds 2; $ws.SendKeys('%{F4}'); Start-Sleep -Seconds 6 }
   $ws.AppActivate($script:win.Id) | Out-Null
   Start-Sleep -Seconds 2
