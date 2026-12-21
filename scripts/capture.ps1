@@ -274,6 +274,30 @@ $devPath = @(
 
 # ---------------- film window ----------------
 $ws = New-Object -ComObject WScript.Shell
+function Get-ScreenColors {
+  Add-Type -AssemblyName System.Drawing -ErrorAction SilentlyContinue
+  Add-Type -AssemblyName System.Windows.Forms -ErrorAction SilentlyContinue
+  $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+  $bmp = New-Object System.Drawing.Bitmap 320, 180
+  $g = [System.Drawing.Graphics]::FromImage($bmp)
+  $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, (New-Object System.Drawing.Size 320, 180))
+  $g.Dispose()
+  $set = New-Object 'System.Collections.Generic.HashSet[int]'
+  for ($y = 0; $y -lt 180; $y += 2) { for ($x = 0; $x -lt 320; $x += 2) { [void]$set.Add($bmp.GetPixel($x, $y).ToArgb()) } }
+  $bmp.Dispose()
+  return $set.Count
+}
+function Wait-ScreenReady([int]$timeoutSec = 45, [int]$minColors = 100) {
+  $deadline = (Get-Date).AddSeconds($timeoutSec)
+  $c = 0
+  while ((Get-Date) -lt $deadline) {
+    $c = Get-ScreenColors
+    if ($c -ge $minColors) { Write-Host ("SCREEN_READY=" + $c); return $true }
+    Start-Sleep -Seconds 1
+  }
+  Write-Host ("SCREEN_NOT_READY=" + $c)
+  return $false
+}
 function Start-FilmWindow([string]$pathValue) {
   $script:curPath = $pathValue
   $env:CLEAN_PATH = $pathValue
@@ -284,6 +308,15 @@ function Start-FilmWindow([string]$pathValue) {
   Start-Sleep -Seconds 7
   $ws.AppActivate($p.Id) | Out-Null
   Start-Sleep -Milliseconds 900
+  try {
+    if (-not ([System.Management.Automation.PSTypeName]'W32M').Type) {
+      Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class W32M { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); }'
+    }
+    $p.Refresh()
+    $h = $p.MainWindowHandle
+    if ($h -ne [IntPtr]::Zero) { [W32M]::ShowWindow($h, 3) | Out-Null; [W32M]::SetForegroundWindow($h) | Out-Null; Write-Host "WINDOW_MAX=1" }
+  } catch { Write-Host ("WINDOW_MAX_FAIL=" + $_.Exception.Message) }
+  Start-Sleep -Milliseconds 800
   return $p
 }
 function Close-FilmWindow($p) {
@@ -373,11 +406,13 @@ function Begin-Clip([string]$id) {
   Write-Host ("NEW_WINDOW_PID=" + $script:win.Id)
   $ws.AppActivate($script:win.Id) | Out-Null
   Start-Sleep -Milliseconds 900
+  Wait-ScreenReady -timeoutSec 45 -minColors 100 | Out-Null
   $rec = Start-Rec -file (Join-Path $outDir ($id + '.mp4'))
   Start-Sleep -Seconds 3
   return $rec
 }
 function End-Clip($rec, [string]$id) {
+  Wait-ScreenReady -timeoutSec 20 -minColors 100 | Out-Null
   Stop-Rec -rec $rec -file (Join-Path $outDir ($id + '.mp4')) -id $id
 }
 
