@@ -128,6 +128,29 @@ public class Stage {
     }, IntPtr.Zero);
     return Hidden.Count;
   }
+  public static List<IntPtr> VisibleByClass(string want) {
+    List<IntPtr> res = new List<IntPtr>();
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      if (!IsWindowVisible(h)) return true;
+      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
+      if (c.ToString() == want) res.Add(h);
+      return true;
+    }, IntPtr.Zero);
+    return res;
+  }
+  public static List<IntPtr> VisibleByTitle(string want) {
+    List<IntPtr> res = new List<IntPtr>();
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      if (!IsWindowVisible(h)) return true;
+      StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256);
+      if (t.ToString() == want) res.Add(h);
+      return true;
+    }, IntPtr.Zero);
+    return res;
+  }
+  public static string TitleOf(IntPtr h) {
+    StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256); return t.ToString();
+  }
   public static IntPtr FindByPid(int pid) {
     IntPtr found = IntPtr.Zero;
     EnumWindows(delegate(IntPtr h, IntPtr l) {
@@ -404,19 +427,24 @@ function Start-FilmWindow([string]$pathValue) {
   if ($NoPSReadLine) { $extra = 'Remove-Module PSReadLine -ErrorAction SilentlyContinue; ' }
   $fontPs = Join-Path $repoDir 'scripts/bigfont.ps1'
   $inner = "& '$fontPs'; `$env:Path=`$env:CLEAN_PATH; `$env:PSModulePath=`$env:USERPROFILE+'\Documents\WindowsPowerShell\Modules;'+`$env:ProgramFiles+'\WindowsPowerShell\Modules;'+`$env:SystemRoot+'\system32\WindowsPowerShell\v1.0\Modules'; Remove-Item Env:CLEAN_PATH -ErrorAction SilentlyContinue; $extra`$Host.UI.RawUI.WindowTitle='PowerShell'; Set-Location '$proj'; Clear-Host"
+  $before = @([Stage]::VisibleByTitle('PowerShell')) + @([Stage]::VisibleByClass('ConsoleWindowClass'))
+  Write-Host ("CONSOLES_BEFORE=" + ($before -join ','))
   $p = Start-Process powershell -ArgumentList "-NoLogo -NoExit -Command `"$inner`"" -PassThru -WindowStyle Maximized
   Start-Sleep -Seconds 7
   $bfLog = Join-Path $env:TEMP 'bigfont.log'
   if (Test-Path $bfLog) { Write-Host ("FONTLOG=" + ((Get-Content $bfLog -Raw) -replace "`r?`n", " | ")) } else { Write-Host "FONTLOG=missing" }
   $ws.AppActivate($p.Id) | Out-Null
   Start-Sleep -Milliseconds 900
-  $p.Refresh()
-  $h0 = $p.MainWindowHandle
+  $h0 = [IntPtr]::Zero
   $try = 0
-  while (($h0 -eq [IntPtr]::Zero) -and ($try -lt 20)) { Start-Sleep -Milliseconds 500; $p.Refresh(); $h0 = $p.MainWindowHandle; $try++ }
-  if ($h0 -eq [IntPtr]::Zero) { $h0 = [Stage]::FindByPid($p.Id) }
+  while (($h0 -eq [IntPtr]::Zero) -and ($try -lt 30)) {
+    $now = @([Stage]::VisibleByTitle('PowerShell')) + @([Stage]::VisibleByClass('ConsoleWindowClass'))
+    $new = $now | Where-Object { $before -notcontains $_ } | Select-Object -First 1
+    if ($new) { $h0 = [IntPtr]$new } else { Start-Sleep -Milliseconds 500; $try++ }
+  }
+  if ($h0 -eq [IntPtr]::Zero) { $p.Refresh(); if ($p.MainWindowHandle -ne [IntPtr]::Zero) { $h0 = $p.MainWindowHandle } }
   $script:filmHwnd = $h0
-  Write-Host ("FILM_HWND=" + $h0)
+  Write-Host ("FILM_HWND=" + $h0 + " TITLE=" + $(if ($h0 -ne [IntPtr]::Zero) { [Stage]::TitleOf($h0) } else { '' }) + " TRY=" + $try)
   if ($h0 -ne [IntPtr]::Zero) { Place-Window $h0 0 0 1920 1080 }
   try {
     if (-not ([System.Management.Automation.PSTypeName]'W32M').Type) {
