@@ -22,6 +22,24 @@ Start-Sleep -Seconds 2
 Add-Type -AssemblyName System.Windows.Forms
 [System.Windows.Forms.Screen]::AllScreens | ForEach-Object { "SCREEN=" + $_.Bounds.Width + "x" + $_.Bounds.Height }
 
+# ---------------- 150% display scaling ----------------
+try {
+  Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name LogPixels -Value 144 -Type DWord -Force
+  New-Item -Path 'HKCU:\Control Panel\Desktop\WindowMetrics' -Force | Out-Null
+  Set-ItemProperty 'HKCU:\Control Panel\Desktop\WindowMetrics' -Name AppliedDPI -Value 144 -Type DWord -Force
+  "DPI_REG=144"
+} catch { "DPI_REG_FAIL=" + $_.Exception.Message }
+try {
+  Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class DpiOv { [DllImport("user32.dll", SetLastError=true)] public static extern bool SystemParametersInfo(uint a, uint b, IntPtr c, uint d); }'
+  $r1 = [DpiOv]::SystemParametersInfo(0x009A, 2, [IntPtr]::Zero, 0x0001 -bor 0x0002)
+  $r2 = [DpiOv]::SystemParametersInfo(0x009A, 0, [IntPtr]::Zero, 0x0001 -bor 0x0002)
+  "DPI_OVERRIDE=" + $r1 + "/" + $r2
+} catch { "DPI_OVERRIDE_FAIL=" + $_.Exception.Message }
+Add-Type -AssemblyName System.Windows.Forms
+$sb = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+$wa = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+"TBAR=" + ($sb.Height - $wa.Height)
+
 # ---------------- wallpaper ----------------
 Add-Type -AssemblyName System.Drawing
 $wp = Join-Path $env:TEMP 'wallpaper.png'
@@ -99,7 +117,7 @@ if ((Want 'CAP-04') -or (Want 'CAP-11')) {
   if (Want 'CAP-11') {
     $ud = Join-Path $env:APPDATA 'Code\User'
     New-Item -ItemType Directory -Force $ud | Out-Null
-    $cfg = '{"workbench.startupEditor":"none","workbench.tips.enabled":false,"workbench.welcomePage.walkthroughs.openOnInstall":false,"telemetry.telemetryLevel":"off","update.showReleaseNotes":false,"extensions.autoCheckUpdates":false,"git.enabled":false,"extensions.ignoreRecommendations":true,"notifications.doNotDisturbMode":true,"workbench.statusBar.visible":true,"security.workspace.trust.enabled":false,"editor.fontFamily":"Consolas, ''Courier New'', monospace, ''Segoe UI'', Tahoma"}'
+    $cfg = '{"workbench.startupEditor":"none","workbench.tips.enabled":false,"workbench.welcomePage.walkthroughs.openOnInstall":false,"telemetry.telemetryLevel":"off","update.showReleaseNotes":false,"extensions.autoCheckUpdates":false,"git.enabled":false,"extensions.ignoreRecommendations":true,"notifications.doNotDisturbMode":true,"workbench.statusBar.visible":true,"security.workspace.trust.enabled":false,"editor.fontFamily":"Consolas, ''Courier New'', monospace, ''Segoe UI'', Tahoma","window.zoomLevel":1,"editor.fontSize":20,"editor.minimap.enabled":false,"breadcrumbs.enabled":false}'
     [System.IO.File]::WriteAllText((Join-Path $ud 'settings.json'), $cfg, (New-Object System.Text.UTF8Encoding($false)))
     & (Join-Path $vsBin 'code.cmd') '--force-renderer-accessibility' '--disable-gpu' (Join-Path $proj 'hello-cp.py') | Out-Null
     $cw0 = $null
@@ -303,7 +321,8 @@ function Start-FilmWindow([string]$pathValue) {
   $env:CLEAN_PATH = $pathValue
   $extra = ''
   if ($NoPSReadLine) { $extra = 'Remove-Module PSReadLine -ErrorAction SilentlyContinue; ' }
-  $inner = "`$env:Path=`$env:CLEAN_PATH; `$env:PSModulePath=`$env:USERPROFILE+'\Documents\WindowsPowerShell\Modules;'+`$env:ProgramFiles+'\WindowsPowerShell\Modules;'+`$env:SystemRoot+'\system32\WindowsPowerShell\v1.0\Modules'; Remove-Item Env:CLEAN_PATH -ErrorAction SilentlyContinue; $extra`$Host.UI.RawUI.WindowTitle='PowerShell'; Set-Location '$proj'; Clear-Host"
+  $fontPs = Join-Path $repoDir 'scripts/bigfont.ps1'
+  $inner = "& '$fontPs'; `$env:Path=`$env:CLEAN_PATH; `$env:PSModulePath=`$env:USERPROFILE+'\Documents\WindowsPowerShell\Modules;'+`$env:ProgramFiles+'\WindowsPowerShell\Modules;'+`$env:SystemRoot+'\system32\WindowsPowerShell\v1.0\Modules'; Remove-Item Env:CLEAN_PATH -ErrorAction SilentlyContinue; $extra`$Host.UI.RawUI.WindowTitle='PowerShell'; Set-Location '$proj'; Clear-Host"
   $p = Start-Process powershell -ArgumentList "-NoLogo -NoExit -Command `"$inner`"" -PassThru -WindowStyle Maximized
   Start-Sleep -Seconds 7
   $ws.AppActivate($p.Id) | Out-Null
