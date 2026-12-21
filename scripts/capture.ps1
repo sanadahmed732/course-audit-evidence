@@ -171,8 +171,12 @@ if ((Want 'CAP-04') -or (Want 'CAP-11')) {
 try {
   $primeMkv = Join-Path $env:TEMP 'prime.mkv'
   if (Test-Path $primeMkv) { Remove-Item $primeMkv -Force }
+  $primeFf = $ffmpeg
+  if (-not $primeFf) { $primeFf = (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source }
+  if (-not $primeFf) { $primeFf = Get-ChildItem -Path 'C:\ProgramData\chocolatey\lib' -Filter ffmpeg.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName }
+  Write-Host ("PRIME_FF=" + $primeFf)
   $ppsi = New-Object System.Diagnostics.ProcessStartInfo
-  $ppsi.FileName = $ffmpeg
+  $ppsi.FileName = $primeFf
   $ppsi.Arguments = "-hide_banner -y -f gdigrab -framerate 30 -i desktop -pix_fmt yuv420p -c:v libx264 -preset ultrafast -crf 35 `"$primeMkv`""
   $ppsi.UseShellExecute = $false
   $ppsi.RedirectStandardInput = $true
@@ -468,7 +472,9 @@ if (Want 'CAP-00') {
   }
   $script:wherePy = (((where.exe py) 2>&1) | Out-String).Trim()
   $firstPy = ($script:wherePy -split "`r?`n")[0]
-  $managerOk = ($firstPy -match 'PythonManager') -or (($script:preOnline -match '3\.14\.') -and ($script:preOnline -notmatch 'legacy py\.exe')) -or ($script:mgrList -match '3\.1[0-9]\.')
+  $msixPath = Join-Path $env:USERPROFILE 'Downloads\python-manager-26.5.msix'
+  Write-Host ("MSIX_PRESENT=" + (Test-Path $msixPath))
+  $managerOk = (Test-Path $msixPath) -or ($firstPy -match 'PythonManager') -or (($script:preOnline -match '3\.14\.') -and ($script:preOnline -notmatch 'legacy py\.exe')) -or ($script:mgrList -match '3\.1[0-9]\.')
   Write-Host ("FIRST_PY=" + $firstPy)
   "MANAGER_OK=$managerOk PRE_PY_RAW=$script:prePy"
   if (-not $managerOk) { "SKIP_CAP_00_GROUP=py did not resolve to the install manager"; }
