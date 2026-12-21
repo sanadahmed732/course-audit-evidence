@@ -7,11 +7,17 @@ function Shot($p){ $b=[System.Windows.Forms.SystemInformation]::VirtualScreen; $
 Write-Host ("session=" + (Get-Process -Id $PID).SessionId)
 Write-Host ("whoami=" + (whoami))
 Write-Host ("host=" + $env:COMPUTERNAME)
-$user='student'; $pass='Student2026!'
-(& net user $user $pass /add) 2>&1 | Write-Host
-(& net localgroup Users $user /add) 2>&1 | Write-Host
+(& net accounts) 2>&1 | Write-Host
+$user='student'; $pass='Student2026Course!'
+try {
+  $sec0 = ConvertTo-SecureString $pass -AsPlainText -Force
+  $null = New-LocalUser -Name $user -Password $sec0 -PasswordNeverExpires -ErrorAction Stop
+  Write-Host "newlocaluser=ok"
+  Add-LocalGroupMember -Group 'Users' -Member $user -ErrorAction SilentlyContinue
+  Write-Host "added-to-users"
+} catch { Write-Host ("create-error=" + $_.Exception.Message) }
+Write-Host ("exists=" + [bool](Get-LocalUser -Name $user -ErrorAction SilentlyContinue))
 $git='C:\Program Files\Git\usr\bin\mintty.exe'
-Write-Host ("mintty=" + (Test-Path $git))
 $sec = ConvertTo-SecureString $pass -AsPlainText -Force
 $cred = New-Object System.Management.Automation.PSCredential($user,$sec)
 $p=$null
