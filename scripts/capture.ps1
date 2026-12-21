@@ -859,10 +859,24 @@ if (Want 'CAP-11') {
   Start-Sleep -Seconds 6
   Shot 'i'
   if ($cw) { $ws.AppActivate([int]$cw.Current.ProcessId) | Out-Null; Start-Sleep -Seconds 2; $ws.SendKeys('%{F4}'); Start-Sleep -Seconds 6 }
+  $ch = (Get-Process -Id $script:win.Id -ErrorAction SilentlyContinue).MainWindowHandle
+  Write-Host ("CONSOLE_HANDLE=" + $ch)
+  if ($ch -and $ch -ne [IntPtr]::Zero) {
+    [W32B]::ShowWindow($ch, 3) | Out-Null
+    [W32B]::SetForegroundWindow($ch) | Out-Null
+    Start-Sleep -Seconds 2
+    Click-At 600 600
+    Start-Sleep -Seconds 2
+  }
+  Shot 'j'
   $ws.AppActivate($script:win.Id) | Out-Null
   Start-Sleep -Seconds 2
+  Send-Line 'cls' -d 40
+  Start-Sleep -Seconds 2
+  Shot 'k'
   Send-Line 'python hello-cp.py' -d 45
-  Start-Sleep -Seconds 8
+  Start-Sleep -Seconds 9
+  Shot 'l'
   End-Clip $rec 'CAP-11'
 }
 
