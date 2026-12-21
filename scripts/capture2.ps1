@@ -449,6 +449,12 @@ for ($i=1; $i -le 40; $i++) {
 [System.IO.File]::WriteAllLines((Join-Path $root 'logs\old.log'), @("2026-12-20 23:00:00 INFO old run", "2026-12-20 23:01:00 INFO done"), (New-Object System.Text.UTF8Encoding($false)))
 [System.IO.File]::WriteAllText((Join-Path $root 'notes.txt'), "first note`nsecond note`n", (New-Object System.Text.UTF8Encoding($false)))
 [System.IO.File]::WriteAllText((Join-Path $root '.env'), "SOURCE=backup`n", (New-Object System.Text.UTF8Encoding($false)))
+$rc = @"
+PS1='\[\e]0;FILMONLY7\a\]\u@\h:\w\$ '
+cd /c/course/01
+clear
+"@
+[System.IO.File]::WriteAllText('C:\course\01\.rc', $rc, (New-Object System.Text.UTF8Encoding($false)))
 "SETUP=ok"
 
 function End-Clip($rec, [string]$id) {
@@ -492,12 +498,13 @@ function Type-Line([string]$t, [int]$d = 30) {
 }
 
 function Start-BashWindow {
-  $psi = " -t FILMONLY7 -o FontHeight=30 -o Font=Consolas -o Columns=150 -o Rows=44 -e `"$bash`" --login -i"
+  $psi = " -t FILMONLY7 -o FontHeight=30 -o Font=Consolas -o Columns=150 -o Rows=44 -d /c/course/01 -e `"$bash`" --rcfile /c/course/01/.rc -i"
   $p = Start-Process $mintty -ArgumentList $psi -PassThru
   Start-Sleep -Seconds 4
   $h = [IntPtr]::Zero; $try = 0
-  while (($h -eq [IntPtr]::Zero) -and ($try -lt 30)) {
-    $h = [Stg]::FindWindow($null, 'FILMONLY7')
+  while (($h -eq [IntPtr]::Zero) -and ($try -lt 60)) {
+    $h = [Stg]::FindWindow('mintty', $null)
+    if ($h -eq [IntPtr]::Zero) { $h = [Stg]::FindWindow($null, 'FILMONLY7') }
     if ($h -eq [IntPtr]::Zero) { Start-Sleep -Milliseconds 500; $try++ }
   }
   $script:filmHwnd = $h
