@@ -752,22 +752,40 @@ if (Want 'CAP-11') {
     }
     return $false
   }
+  function Set-QuickInput([string]$text) {
+    $root = [System.Windows.Automation.AutomationElement]::RootElement
+    $condEdit = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Edit)
+    for ($i = 0; $i -lt 24; $i++) {
+      $edits = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condEdit)
+      foreach ($e in $edits) {
+        $r = $e.Current.BoundingRectangle
+        if ($r.Width -lt 150 -or $r.Y -gt 260) { continue }
+        $vp = $null
+        if ($e.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern, [ref]$vp)) {
+          try { $vp.SetValue($text); Write-Host ("QI_SET=" + $text); return $true } catch {}
+        }
+      }
+      Start-Sleep -Milliseconds 500
+    }
+    Write-Host ("QI_SET_FAIL=" + $text)
+    return $false
+  }
   $ws.SendKeys('^+p'); Start-Sleep -Seconds 2
   "QI1=" + (Wait-QuickInput 12)
-  Send-Text 'Reopen with Encoding' -d 60
+  Set-QuickInput 'Reopen with Encoding' | Out-Null
   Start-Sleep -Seconds 3
   $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3
   "QI2=" + (Wait-QuickInput 12)
-  Send-Text '1256' -d 90
+  Set-QuickInput '1256' | Out-Null
   Start-Sleep -Seconds 3
   $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 8
   $ws.SendKeys('^+p'); Start-Sleep -Seconds 2
   "QI3=" + (Wait-QuickInput 12)
-  Send-Text 'Save with Encoding' -d 60
+  Set-QuickInput 'Save with Encoding' | Out-Null
   Start-Sleep -Seconds 3
   $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3
   "QI4=" + (Wait-QuickInput 12)
-  Send-Text 'UTF-8' -d 90
+  Set-QuickInput 'UTF-8' | Out-Null
   Start-Sleep -Seconds 3
   $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 8
   "TITLE_AFTER=" + ((Get-Process -Id $cw.Current.ProcessId -ErrorAction SilentlyContinue).MainWindowTitle)
