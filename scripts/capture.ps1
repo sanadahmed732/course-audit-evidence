@@ -146,16 +146,45 @@ if ((Want 'CAP-04') -or (Want 'CAP-11')) {
         }
         Write-Host ("WELCOME_CLICKED=" + $clicked)
       } catch { Write-Host ("WELCOME_CLICK_FAIL=" + $_.Exception.Message) }
-      $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
-      $ws.SendKeys('^w'); Start-Sleep -Seconds 3
+      for ($e = 0; $e -lt 6; $e++) { $ws.SendKeys('{ESC}'); Start-Sleep -Milliseconds 800 }
+      Stop-Process -Name Code -Force -ErrorAction SilentlyContinue
+      Start-Sleep -Seconds 4
+      "CODE_QUIT=" + (-not [bool](Get-Process Code -ErrorAction SilentlyContinue))
       & (Join-Path $vsBin 'code.cmd') (Join-Path $proj 'hello-cp.py') | Out-Null
-      Start-Sleep -Seconds 6
+      $cw1 = $null
+      for ($k = 0; $k -lt 25; $k++) {
+        $cw1 = Get-Process Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | Select-Object -First 1
+        if ($cw1) { break }
+        Start-Sleep -Seconds 3
+      }
+      if ($cw1) { $ws.AppActivate([int]$cw1.Id) | Out-Null }
+      Start-Sleep -Seconds 8
+      for ($e = 0; $e -lt 4; $e++) { $ws.SendKeys('{ESC}'); Start-Sleep -Milliseconds 800 }
       "CODE_PRECONFIG_OK"
     } else { "CODE_PRECONFIG_FAIL" }
     Start-Sleep -Seconds 6
   }
   "CODE_VERSION=" + (((& (Join-Path $vsBin 'code.cmd') --version) 2>&1) -join ' | ')
 }
+
+# ---- prime gdigrab: the first recording of a fresh session comes out empty ----
+try {
+  $primeMkv = Join-Path $env:TEMP 'prime.mkv'
+  if (Test-Path $primeMkv) { Remove-Item $primeMkv -Force }
+  $ppsi = New-Object System.Diagnostics.ProcessStartInfo
+  $ppsi.FileName = $ffmpeg
+  $ppsi.Arguments = "-hide_banner -y -f gdigrab -framerate 30 -i desktop -pix_fmt yuv420p -c:v libx264 -preset ultrafast -crf 35 `"$primeMkv`""
+  $ppsi.UseShellExecute = $false
+  $ppsi.RedirectStandardInput = $true
+  $ppsi.RedirectStandardError = $true
+  $ppsi.RedirectStandardOutput = $true
+  $pprime = [System.Diagnostics.Process]::Start($ppsi)
+  Start-Sleep -Seconds 7
+  try { $pprime.StandardInput.WriteLine('q') } catch {}
+  $pprime.WaitForExit(15000) | Out-Null
+  if (-not $pprime.HasExited) { try { $pprime.Kill() } catch {} }
+  "PRIME_MKV=" + $(if (Test-Path $primeMkv) { (Get-Item $primeMkv).Length } else { -1 })
+} catch { "PRIME_FAIL=" + $_.Exception.Message }
 
 # ---------------- fixtures ----------------
 $arLine = 'print("مرحبا من ملف بايثون")'
@@ -311,7 +340,7 @@ function Start-Rec([string]$file) {
     Start-Sleep -Seconds 2
     if (Test-Path $mkv) { Remove-Item $mkv -Force }
     $proc = [System.Diagnostics.Process]::Start($psi)
-    Start-Sleep -Seconds 3
+    Start-Sleep -Seconds 7
     $sz2 = 0
     if (Test-Path $mkv) { $sz2 = (Get-Item $mkv).Length }
     Write-Host ("REC_WARMUP_AFTER=" + $sz2)
@@ -437,7 +466,10 @@ if (Want 'CAP-00') {
       Write-Host ("MGR_VER=" + ((((& $mgrPyNow --version) 2>&1) | Out-String).Trim()))
     }
   }
-  $managerOk = (($script:preOnline -match '3\.14\.') -and ($script:preOnline -notmatch 'legacy py\.exe')) -or ($script:mgrList -match '3\.1[0-9]\.')
+  $script:wherePy = (((where.exe py) 2>&1) | Out-String).Trim()
+  $firstPy = ($script:wherePy -split "`r?`n")[0]
+  $managerOk = ($firstPy -match 'PythonManager') -or (($script:preOnline -match '3\.14\.') -and ($script:preOnline -notmatch 'legacy py\.exe')) -or ($script:mgrList -match '3\.1[0-9]\.')
+  Write-Host ("FIRST_PY=" + $firstPy)
   "MANAGER_OK=$managerOk PRE_PY_RAW=$script:prePy"
   if (-not $managerOk) { "SKIP_CAP_00_GROUP=py did not resolve to the install manager"; }
   else {
