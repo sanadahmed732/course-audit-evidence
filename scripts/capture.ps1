@@ -358,7 +358,7 @@ $ffmpeg = Get-ChildItem -Path 'C:\ProgramData\chocolatey\lib' -Filter ffmpeg.exe
 if (-not $ffmpeg) { $ffmpeg = (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source }
 "FFMPEG=$ffmpeg"
 function Start-Rec([string]$file) {
-  $mkv = [System.IO.Path]::ChangeExtension($file, '.mkv')
+  $mkv = [System.IO.Path]::ChangeExtension($file, ('-' + (Get-Random -Minimum 100000 -Maximum 999999) + '.mkv'))
   if (Test-Path $mkv) { Remove-Item $mkv -Force }
   $psi = New-Object System.Diagnostics.ProcessStartInfo
   $psi.FileName = $ffmpeg
@@ -509,7 +509,9 @@ if (Want 'CAP-00') {
   Send-Line 'Add-AppxPackage -Path "$env:USERPROFILE\Downloads\python-manager-26.5.msix"' -d 30
   $inst = Wait-Until { [bool](Get-AppxPackage | Where-Object { $_.Name -like '*ython*anager*' }) } -timeoutSec 180
   "INSTALL_OK=$inst"
-  Start-Sleep -Seconds 5
+  Start-Sleep -Seconds 3
+  Send-Line 'Get-AppxPackage *PythonManager* | Select-Object Name,Version' -d 35
+  Start-Sleep -Seconds 6
   Close-FilmWindow $script:win
   $script:win = Start-FilmWindow $naturalPath
   Send-Line 'py --version' -d 50
