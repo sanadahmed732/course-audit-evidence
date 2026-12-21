@@ -85,8 +85,10 @@ try {
   Set-ItemProperty 'HKCU:\Console\%%Startup' -Name 'DelegationTerminal' -Value '{B23D10C0-E52E-411E-9D5B-C09FDF709C7D}' -Force
   "DELEG=conhost"
 } catch { "DELEG_FAIL=" + $_.Exception.Message }
+try { Stop-Process -Name WindowsTerminal,WindowsTerminalPreview,wt -Force -ErrorAction SilentlyContinue; "WT_KILLED" } catch { "WT_KILL_FAIL=" + $_.Exception.Message }
+Start-Sleep -Seconds 2
 $wtCfg = @'
-{"$schema":"https://aka.ms/terminal-profiles-schema","profiles":{"defaults":{"font":{"face":"Consolas","size":16}}},"showTabsInTitlebar":false,"alwaysShowTabs":false,"showTerminalTitleInTitlebar":false,"launchMode":"focus"}
+{"$schema":"https://aka.ms/terminal-profiles-schema","profiles":{"defaults":{"font":{"face":"Consolas","size":15.5}}},"showTabsInTitlebar":false,"alwaysShowTabs":false,"showTerminalTitleInTitlebar":false,"launchMode":"focus"}
 '@
 $wtDirs = @(
   (Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState'),
