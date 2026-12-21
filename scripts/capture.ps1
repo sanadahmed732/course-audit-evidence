@@ -447,6 +447,10 @@ function Start-FilmWindow([string]$pathValue) {
   if ($h0 -eq [IntPtr]::Zero) { $p.Refresh(); if ($p.MainWindowHandle -ne [IntPtr]::Zero) { $h0 = $p.MainWindowHandle } }
   $script:filmHwnd = $h0
   Write-Host ("FILM_HWND=" + $h0 + " TITLE=" + $(if ($h0 -ne [IntPtr]::Zero) { [Stage]::TitleOf($h0) } else { '' }) + " TRY=" + $try)
+  if ($h0 -ne [IntPtr]::Zero) {
+    $script:recTarget = 'hwnd=0x' + ([int64]$h0).ToString('X')
+    Write-Host ("REC_TARGET_HWND=" + $script:recTarget)
+  }
   if ($h0 -ne [IntPtr]::Zero) { Place-Window $h0 0 0 1920 1080 }
   try {
     if (-not ([System.Management.Automation.PSTypeName]'W32M').Type) {
