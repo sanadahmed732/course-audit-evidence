@@ -12,6 +12,12 @@ $env:Path = (@($env:Path.Split(';') | Where-Object { $_ -and $_ -notmatch 'hoste
 "TIME=" + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + " TZ=" + ((tzutil /g) -join '')
 $clipList = @($Clips.Split(',') | ForEach-Object { $_.Trim().ToUpper() })
 "CLIPS=" + ($clipList -join '|')
+"WINGET_CMD=" + [bool](Get-Command winget -ErrorAction SilentlyContinue)
+if (Get-Command winget -ErrorAction SilentlyContinue) {
+  "WINGET_VER=" + ((winget --version 2>&1) | Out-String).Trim()
+  "WINGET_SRC=" + ((((winget source list 2>&1) | Out-String) -replace "\r?\n", ' / ').Trim())
+  "WINGET_SHOW=" + ((((winget show 9NQ7512CXL7T -e --accept-source-agreements 2>&1) | Out-String) -replace "\r?\n", ' / ').Trim())
+}
 function Want($c) { return ($clipList -contains $c) }
 
 # ---------------- display ----------------
@@ -21,6 +27,24 @@ Add-Type -TypeDefinition $cs
 Start-Sleep -Seconds 2
 Add-Type -AssemblyName System.Windows.Forms
 [System.Windows.Forms.Screen]::AllScreens | ForEach-Object { "SCREEN=" + $_.Bounds.Width + "x" + $_.Bounds.Height }
+
+# ---------------- 150% display scaling ----------------
+try {
+  Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name LogPixels -Value 192 -Type DWord -Force
+  New-Item -Path 'HKCU:\Control Panel\Desktop\WindowMetrics' -Force | Out-Null
+  Set-ItemProperty 'HKCU:\Control Panel\Desktop\WindowMetrics' -Name AppliedDPI -Value 192 -Type DWord -Force
+  "DPI_REG=192"
+} catch { "DPI_REG_FAIL=" + $_.Exception.Message }
+try {
+  Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class DpiOv { [DllImport("user32.dll", SetLastError=true)] public static extern bool SystemParametersInfo(uint a, uint b, IntPtr c, uint d); }'
+  $r1 = [DpiOv]::SystemParametersInfo(0x009A, 2, [IntPtr]::Zero, 0x0001 -bor 0x0002)
+  $r2 = [DpiOv]::SystemParametersInfo(0x009A, 0, [IntPtr]::Zero, 0x0001 -bor 0x0002)
+  "DPI_OVERRIDE=" + $r1 + "/" + $r2
+} catch { "DPI_OVERRIDE_FAIL=" + $_.Exception.Message }
+Add-Type -AssemblyName System.Windows.Forms
+$sb = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+$wa = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+"TBAR=" + ($sb.Height - $wa.Height)
 
 # ---------------- wallpaper ----------------
 Add-Type -AssemblyName System.Drawing
@@ -43,7 +67,7 @@ function Set-ConsoleLook([string]$face) {
     New-Item -Path $k -Force | Out-Null
     Set-ItemProperty $k -Name FaceName -Value $face
     Set-ItemProperty $k -Name FontFamily -Value 54 -Type DWord
-    Set-ItemProperty $k -Name FontSize -Value 0x00180000 -Type DWord
+    Set-ItemProperty $k -Name FontSize -Value 0x00280000 -Type DWord
     Set-ItemProperty $k -Name FontWeight -Value 400 -Type DWord
     Set-ItemProperty $k -Name ScreenBufferSize -Value ((300 -shl 16) -bor 180) -Type DWord
     Set-ItemProperty $k -Name ColorTable00 -Value 0x00000000 -Type DWord
@@ -68,6 +92,24 @@ Start-Sleep -Seconds 6
 if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe | Out-Null; Start-Sleep -Seconds 8 }
 "EXPLORER=" + [bool](Get-Process explorer -ErrorAction SilentlyContinue)
 Start-Sleep -Seconds 6
+
+# ---------------- stage hygiene ----------------
+Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class Stg { [DllImport("user32.dll",CharSet=CharSet.Auto)] public static extern IntPtr FindWindow(string c,string n); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h,IntPtr a,int x,int y,int w,int ht,uint f); }'
+function Hide-Stage([int]$keepPid) {
+  $n = 0
+  Get-Process | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero -and $_.Id -ne $keepPid } | ForEach-Object {
+    try { [void][Stg]::ShowWindow($_.MainWindowHandle, 0); $n++ } catch {}
+  }
+  $tb = [Stg]::FindWindow('Shell_TrayWnd', $null)
+  if ($tb -ne [IntPtr]::Zero) { [void][Stg]::ShowWindow($tb, 0) }
+  Write-Host ("STAGE_HIDDEN=" + $n)
+}
+function Place-Window([IntPtr]$h, [int]$x, [int]$y, [int]$w, [int]$ht) {
+  [void][Stg]::ShowWindow($h, 9)
+  Start-Sleep -Milliseconds 500
+  [void][Stg]::SetWindowPos($h, [IntPtr]::Zero, $x, $y, $w, $ht, 0x0040)
+  Write-Host ("PLACED=" + $x + "," + $y + " " + $w + "x" + $ht)
+}
 
 # ---------------- project folder ----------------
 $proj = 'C:\Users\Ahmed\data-engineering-course'
@@ -99,7 +141,7 @@ if ((Want 'CAP-04') -or (Want 'CAP-11')) {
   if (Want 'CAP-11') {
     $ud = Join-Path $env:APPDATA 'Code\User'
     New-Item -ItemType Directory -Force $ud | Out-Null
-    $cfg = '{"workbench.startupEditor":"none","workbench.tips.enabled":false,"workbench.welcomePage.walkthroughs.openOnInstall":false,"telemetry.telemetryLevel":"off","update.showReleaseNotes":false,"extensions.autoCheckUpdates":false,"git.enabled":false,"extensions.ignoreRecommendations":true,"notifications.doNotDisturbMode":true,"workbench.statusBar.visible":true,"security.workspace.trust.enabled":false,"editor.fontFamily":"Consolas, ''Courier New'', monospace, ''Segoe UI'', Tahoma"}'
+    $cfg = '{"workbench.startupEditor":"none","workbench.tips.enabled":false,"workbench.welcomePage.walkthroughs.openOnInstall":false,"telemetry.telemetryLevel":"off","update.showReleaseNotes":false,"extensions.autoCheckUpdates":false,"git.enabled":false,"extensions.ignoreRecommendations":true,"notifications.doNotDisturbMode":true,"workbench.statusBar.visible":true,"security.workspace.trust.enabled":false,"editor.fontFamily":"Consolas, ''Courier New'', monospace, ''Segoe UI'', Tahoma","window.zoomLevel":3,"editor.fontSize":26,"window.customTitleBarVisibility":"never","editor.minimap.enabled":false,"breadcrumbs.enabled":false}'
     [System.IO.File]::WriteAllText((Join-Path $ud 'settings.json'), $cfg, (New-Object System.Text.UTF8Encoding($false)))
     & (Join-Path $vsBin 'code.cmd') '--force-renderer-accessibility' '--disable-gpu' (Join-Path $proj 'hello-cp.py') | Out-Null
     $cw0 = $null
@@ -303,9 +345,12 @@ function Start-FilmWindow([string]$pathValue) {
   $env:CLEAN_PATH = $pathValue
   $extra = ''
   if ($NoPSReadLine) { $extra = 'Remove-Module PSReadLine -ErrorAction SilentlyContinue; ' }
-  $inner = "`$env:Path=`$env:CLEAN_PATH; `$env:PSModulePath=`$env:USERPROFILE+'\Documents\WindowsPowerShell\Modules;'+`$env:ProgramFiles+'\WindowsPowerShell\Modules;'+`$env:SystemRoot+'\system32\WindowsPowerShell\v1.0\Modules'; Remove-Item Env:CLEAN_PATH -ErrorAction SilentlyContinue; $extra`$Host.UI.RawUI.WindowTitle='PowerShell'; Set-Location '$proj'; Clear-Host"
+  $fontPs = Join-Path $repoDir 'scripts/bigfont.ps1'
+  $inner = "& '$fontPs'; `$env:Path=`$env:CLEAN_PATH; `$env:PSModulePath=`$env:USERPROFILE+'\Documents\WindowsPowerShell\Modules;'+`$env:ProgramFiles+'\WindowsPowerShell\Modules;'+`$env:SystemRoot+'\system32\WindowsPowerShell\v1.0\Modules'; Remove-Item Env:CLEAN_PATH -ErrorAction SilentlyContinue; $extra`$Host.UI.RawUI.WindowTitle='PowerShell'; Set-Location '$proj'; Clear-Host"
   $p = Start-Process powershell -ArgumentList "-NoLogo -NoExit -Command `"$inner`"" -PassThru -WindowStyle Maximized
   Start-Sleep -Seconds 7
+  $bfLog = Join-Path $env:TEMP 'bigfont.log'
+  if (Test-Path $bfLog) { Write-Host ("FONTLOG=" + ((Get-Content $bfLog -Raw) -replace "`r?`n", " | ")) } else { Write-Host "FONTLOG=missing" }
   $ws.AppActivate($p.Id) | Out-Null
   Start-Sleep -Milliseconds 900
   try {
@@ -409,6 +454,7 @@ function Begin-Clip([string]$id) {
   $script:win = Start-FilmWindow $script:curPath
   Write-Host ("NEW_WINDOW_PID=" + $script:win.Id)
   $ws.AppActivate($script:win.Id) | Out-Null
+  Hide-Stage -keepPid $script:win.Id
   Start-Sleep -Milliseconds 900
   Wait-ScreenReady -timeoutSec 45 -minColors 100 | Out-Null
   $rec = Start-Rec -file (Join-Path $outDir ($id + '.mp4'))
@@ -485,7 +531,7 @@ if (Want 'CAP-00') {
   $script:preList = (((py list) 2>&1) | Out-String).Trim()
   $script:preList = [string]$script:preList
   Write-Host ("PRE_LIST=" + ($script:preList -replace "\r?\n", ' / '))
-  $script:preOnline = [string](((py list --online 3.14) 2>&1) | Out-String).Trim()
+  $script:preOnline = [string](((py list --online) 2>&1) | Out-String).Trim()
   Write-Host ("PRE_ONLINE=" + ($script:preOnline -replace "\r?\n", ' / '))
   Write-Host ("PRE_LIST_EXIT=" + $LASTEXITCODE)
   $script:mgrList = ''
@@ -503,7 +549,7 @@ if (Want 'CAP-00') {
   $firstPy = ($script:wherePy -split "`r?`n")[0]
   $msixPath = Join-Path $env:USERPROFILE 'Downloads\python-manager-26.5.msix'
   Write-Host ("MSIX_PRESENT=" + (Test-Path $msixPath))
-  $managerOk = (Test-Path $msixPath) -or ($firstPy -match 'PythonManager') -or (($script:preOnline -match '3\.14\.') -and ($script:preOnline -notmatch 'legacy py\.exe')) -or ($script:mgrList -match '3\.1[0-9]\.')
+  $managerOk = (Test-Path $msixPath) -or ($firstPy -match 'PythonManager') -or (($script:preOnline -match '3\.1[0-9]\.') -and ($script:preOnline -notmatch 'legacy py\.exe')) -or ($script:mgrList -match '3\.1[0-9]\.')
   Write-Host ("FIRST_PY=" + $firstPy)
   "MANAGER_OK=$managerOk PRE_PY_RAW=$script:prePy"
   if (-not $managerOk) { "SKIP_CAP_00_GROUP=py did not resolve to the install manager"; }
@@ -527,13 +573,13 @@ if (Want 'CAP-00') {
 # ================= CAP-01 =================
 if ((Want 'CAP-01') -and $script:managerOk) {
   Remove-Item -Recurse -Force (Join-Path $env:LOCALAPPDATA 'python\python-manager-26.5') -ErrorAction SilentlyContinue
-  $warm = (((& py list --online 3.14) 2>&1) | Out-String)
+  $warm = (((& py list --online) 2>&1) | Out-String)
   Write-Host ("PREWARM_LEN=" + $warm.Length)
   Start-Sleep -Seconds 2
   $script:win = Start-FilmWindow $naturalPath
   $rec = Begin-Clip 'CAP-01'
   Start-Sleep -Seconds 3
-  Send-Line 'py list --online 3.14' -d 40
+  Send-Line 'py list --online' -d 40
   Start-Sleep -Seconds 14
   End-Clip $rec 'CAP-01'
 }
@@ -541,10 +587,18 @@ if ((Want 'CAP-01') -and $script:managerOk) {
 # ================= CAP-02 =================
 if ((Want 'CAP-02') -and $script:managerOk) {
   Remove-Item -Recurse -Force (Join-Path $env:LOCALAPPDATA 'python\python-manager-26.5') -ErrorAction SilentlyContinue
+  $onlineAll = [string](((py list --online) 2>&1) | Out-String)
+  $tags = @([regex]::Matches($onlineAll, '3\.1[0-9]\.[0-9]+') | ForEach-Object { $_.Value } | Select-Object -Unique)
+  $tag = @($tags | Where-Object { $_ -like '3.15.*' })[0]
+  if (-not $tag) { $tag = @($tags)[0] }
+  if (-not $tag) { $tag = '3.14.11' }
+  "CHOSEN_TAG=" + $tag
+  "TAGS_FIRST8=" + (($tags | Select-Object -First 8) -join ',')
+  "INDEX_LEN=" + $onlineAll.Length
   if (-not $script:win) { $script:win = Start-FilmWindow $naturalPath }
   $rec = Begin-Clip 'CAP-02'
-  Send-Line 'py install 3.14.11' -d 40
-  $done = Wait-Until { ((& py list 2>&1) -join ' ') -match '3\.14\.11' } -timeoutSec 420 -intervalMs 5000
+  Send-Line ("py install " + $tag) -d 40
+  $done = Wait-Until { ((& py list 2>&1) -join ' ') -match ([regex]::Escape($tag)) } -timeoutSec 420 -intervalMs 5000
   "PY_INSTALL_DONE=$done"
   Start-Sleep -Seconds 3
   Close-FilmWindow $script:win
@@ -904,6 +958,9 @@ if (Want 'CAP-05') {
     Start-Sleep -Milliseconds 150
     [W32]::mouse_event(0x0004, 0, 0, 0, 0)
   }
+  $hidFile = Join-Path $proj 'notes-hidden.txt'
+  if (-not (Test-Path $hidFile)) { Set-Content -Path $hidFile -Value 'hidden notes' -Encoding utf8; (Get-Item $hidFile -Force).Attributes = 'Hidden' }
+  "HIDDEN_FILE=" + (Test-Path $hidFile) + " ATTR=" + ((Get-Item $hidFile -Force).Attributes)
   $rec = Begin-Clip 'CAP-05'
   Start-Process explorer.exe -ArgumentList $proj
   Start-Sleep -Seconds 7
@@ -911,7 +968,7 @@ if (Want 'CAP-05') {
   "WIN_FOUND=" + [bool]$win
   if ($win) {
     $h = [IntPtr]$win.Current.NativeWindowHandle
-    [W32]::ShowWindow($h, 3) | Out-Null
+    Place-Window $h 0 0 1920 1080
     [W32]::SetForegroundWindow($h) | Out-Null
     Start-Sleep -Seconds 3
   }
