@@ -325,6 +325,8 @@ function Start-FilmWindow([string]$pathValue) {
   $inner = "& '$fontPs'; `$env:Path=`$env:CLEAN_PATH; `$env:PSModulePath=`$env:USERPROFILE+'\Documents\WindowsPowerShell\Modules;'+`$env:ProgramFiles+'\WindowsPowerShell\Modules;'+`$env:SystemRoot+'\system32\WindowsPowerShell\v1.0\Modules'; Remove-Item Env:CLEAN_PATH -ErrorAction SilentlyContinue; $extra`$Host.UI.RawUI.WindowTitle='PowerShell'; Set-Location '$proj'; Clear-Host"
   $p = Start-Process powershell -ArgumentList "-NoLogo -NoExit -Command `"$inner`"" -PassThru -WindowStyle Maximized
   Start-Sleep -Seconds 7
+  $bfLog = Join-Path $env:TEMP 'bigfont.log'
+  if (Test-Path $bfLog) { "FONTLOG=" + ((Get-Content $bfLog -Raw) -replace "`r?`n", " | ") } else { "FONTLOG=missing" }
   $ws.AppActivate($p.Id) | Out-Null
   Start-Sleep -Milliseconds 900
   try {
