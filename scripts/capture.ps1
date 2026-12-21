@@ -122,7 +122,7 @@ if ((Want 'CAP-04') -or (Want 'CAP-11')) {
       Start-Sleep -Seconds 3
       try {
         if (-not ([System.Management.Automation.PSTypeName]'W32B').Type) {
-          Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class W32B { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,int e); }'
+          Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class W32B { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,int e); }'
         }
         Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes -ErrorAction SilentlyContinue
         $rootEl = [System.Windows.Automation.AutomationElement]::RootElement
@@ -752,6 +752,15 @@ if (Want 'CAP-11') {
     }
     return $false
   }
+  function Focus-Code() {
+    $p = Get-Process Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero } | Select-Object -First 1
+    if ($p) {
+      [W32B]::ShowWindow($p.MainWindowHandle, 3) | Out-Null
+      [W32B]::SetForegroundWindow($p.MainWindowHandle) | Out-Null
+      Start-Sleep -Milliseconds 800
+      Write-Host ("FG_MATCH=" + ([W32B]::GetForegroundWindow() -eq $p.MainWindowHandle))
+    } else { Write-Host "FG_NO_CODE" }
+  }
   function Shot([string]$n) {
     Add-Type -AssemblyName System.Drawing -ErrorAction SilentlyContinue
     Add-Type -AssemblyName System.Windows.Forms -ErrorAction SilentlyContinue
@@ -785,22 +794,26 @@ if (Want 'CAP-11') {
   "QI1=" + (Wait-QuickInput 12)
   Set-QuickInput 'Reopen with Encoding' | Out-Null
   Start-Sleep -Seconds 3
+  Focus-Code
   $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3
   Shot '1'
   "QI2=" + (Wait-QuickInput 12)
   Set-QuickInput '1256' | Out-Null
   Start-Sleep -Seconds 3
+  Focus-Code
   $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 8
   Shot '2'
   $ws.SendKeys('^+p'); Start-Sleep -Seconds 2
   "QI3=" + (Wait-QuickInput 12)
   Set-QuickInput 'Save with Encoding' | Out-Null
   Start-Sleep -Seconds 3
+  Focus-Code
   $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3
   Shot '3'
   "QI4=" + (Wait-QuickInput 12)
   Set-QuickInput 'UTF-8' | Out-Null
   Start-Sleep -Seconds 3
+  Focus-Code
   $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 8
   Shot '4'
   "TITLE_AFTER=" + ((Get-Process -Id $cw.Current.ProcessId -ErrorAction SilentlyContinue).MainWindowTitle)
