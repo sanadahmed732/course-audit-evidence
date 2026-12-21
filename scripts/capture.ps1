@@ -987,14 +987,24 @@ if (Want 'CAP-05') {
   }
   $ws.AppActivate('data-engineering-course') | Out-Null
   Start-Sleep -Seconds 3
-  $ws.SendKeys('%v')
-  Start-Sleep -Seconds 4
+  function Open-ViewMenu {
+    $cond = New-Object System.Windows.Automation.AndCondition(
+      (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, 'View')),
+      (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)))
+    $root = [System.Windows.Automation.AutomationElement]::RootElement
+    $btn = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+    "VIEWBTN=" + [bool]$btn
+    if ($btn) {
+      try { $btn.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); "VIEWINVOKE=1" } catch { "VIEWINVOKE_FAIL=" + $_.Exception.Message }
+    } else { $ws.SendKeys('%v') }
+    Start-Sleep -Seconds 3
+  }
+  Open-ViewMenu
   $e1 = Find-ByName 'File name extensions' 12
   "FOUND_EXT=" + [bool]$e1
   if ($e1) { Click-El $e1 }
   Start-Sleep -Seconds 6
-  $ws.SendKeys('%v')
-  Start-Sleep -Seconds 5
+  Open-ViewMenu
   $e2 = Find-ByName 'Hidden items' 15
   "FOUND_HIDDEN=" + [bool]$e2
   if ($e2) { "HIDDEN_OFFSCREEN=" + $e2.Current.IsOffscreen; "HIDDEN_ENABLED=" + $e2.Current.IsEnabled; Click-El $e2 }
