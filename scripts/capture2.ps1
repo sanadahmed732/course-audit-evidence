@@ -548,6 +548,16 @@ $defs = @{
 foreach ($cid in $clipList) {
   if (-not $defs.ContainsKey($cid)) { "SKIP=" + $cid; continue }
   "=== CLIP " + $cid
+  # per-clip starting state so the clip's narrative matches what is on screen
+  switch ($cid) {
+    'B-05' { Remove-Item -Recurse -Force (Join-Path $root 'build') -ErrorAction SilentlyContinue; "SEED=B-05 no-build" }
+    'B-07' {
+      [System.IO.File]::WriteAllText((Join-Path $root 'ideas.txt'), "idea one`nidea two`n", (New-Object System.Text.UTF8Encoding($false)))
+      New-Item -ItemType Directory -Force (Join-Path $root 'build') | Out-Null
+      [System.IO.File]::WriteAllText((Join-Path $root 'build\notes-copy.txt'), "first note`nsecond note`n", (New-Object System.Text.UTF8Encoding($false)))
+      "SEED=B-07 ideas+build"
+    }
+  }
   $rec = Start-Clip $cid
   if (-not $rec) { "CLIP_ABORT=" + $cid; continue }
   Start-Sleep -Seconds 3
