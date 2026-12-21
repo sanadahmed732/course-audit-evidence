@@ -488,13 +488,15 @@ public class Typ {
 '@
 Add-Type -TypeDefinition $typeCs
 function Type-Line([string]$t, [int]$d = 30) {
+  $ws.AppActivate($script:win.Id) | Out-Null
+  Start-Sleep -Milliseconds 400
   [void][Typ]::SetForegroundWindow($script:filmHwnd)
-  Start-Sleep -Milliseconds 150
-  foreach ($c in $t.ToCharArray()) { [Typ]::Ch($c); Start-Sleep -Milliseconds $d }
+  Start-Sleep -Milliseconds 200
+  foreach ($c in $t.ToCharArray()) { $ws.SendKeys($c.ToString()); Start-Sleep -Milliseconds $d }
   Start-Sleep -Milliseconds 250
-  [Typ]::Enter()
-  Start-Sleep -Milliseconds 600
-  Write-Host ("TYPED=" + $t)
+  $ws.SendKeys('{ENTER}')
+  Start-Sleep -Milliseconds 700
+  Write-Host ("TYPED=" + $t + " HWND=" + $script:filmHwnd)
 }
 
 function Start-BashWindow {
