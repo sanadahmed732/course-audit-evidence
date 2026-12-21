@@ -410,10 +410,9 @@ function Get-ScreenColors {
 function Focus-Film {
   $h = $script:filmHwnd
   if (-not $h -or $h -eq [IntPtr]::Zero) { return }
-  [void][Stage]::ShowWindow($h, 5)
-  [void][Stage]::SetWindowPos($h, [IntPtr](-1), 0, 0, 1920, 1080, 0x0040)
+  [void][Stage]::ShowWindow($h, 3)
   [void][Stage]::SetForegroundWindow($h)
-  Write-Host "FILM_TOPMOST=1"
+  Write-Host "FILM_MAXIMIZED=1"
   Start-Sleep -Milliseconds 250
   $fg = [Stage]::GetForegroundWindow()
   if ($fg -ne $h) { [void][Stage]::ShowWindow($h, 3); [void][Stage]::SetForegroundWindow($h); Start-Sleep -Milliseconds 250; $fg = [Stage]::GetForegroundWindow() }
@@ -425,8 +424,7 @@ function Ensure-Film([int]$timeoutSec = 90) {
   $deadline = (Get-Date).AddSeconds($timeoutSec)
   while ((Get-Date) -lt $deadline) {
     [Stage]::Awake()
-    [void][Stage]::ShowWindow($h, 5)
-    [void][Stage]::SetWindowPos($h, [IntPtr](-1), 0, 0, 1920, 1080, 0x0040)
+    [void][Stage]::ShowWindow($h, 3)
     [void][Stage]::SetForegroundWindow($h)
     Start-Sleep -Milliseconds 700
     $fg = [Stage]::GetForegroundWindow()
@@ -542,7 +540,7 @@ function Start-Guard([IntPtr]$keep) {
     while ($true) {
       [Stage]::Awake()
       [void][Stage]::HideAllExcept($h)
-      [void][Stage]::SetWindowPos($h, [IntPtr](-1), 0, 0, 1920, 1080, 0x0040)
+      [void][Stage]::ShowWindow($h, 3)
       [void][Stage]::SetForegroundWindow($h)
       Start-Sleep -Milliseconds 1200
     }
@@ -577,7 +575,7 @@ function Start-Rec([string]$file) {
   if ($keep -eq [IntPtr]::Zero) { $keep = $script:filmHwnd }
   Start-Guard $keep
   [Stage]::Awake()
-  if ($keep -ne [IntPtr]::Zero) { [void][Stage]::ShowWindow($keep, 5); [void][Stage]::SetWindowPos($keep, [IntPtr](-1), 0, 0, 1920, 1080, 0x0040) }
+  if ($keep -ne [IntPtr]::Zero) { [void][Stage]::ShowWindow($keep, 3) }
   Start-Sleep -Seconds 2
   $sz = 0
   if (Test-Path $mkv) { $sz = (Get-Item $mkv).Length }
