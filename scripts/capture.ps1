@@ -814,37 +814,44 @@ if (Want 'CAP-11') {
     [W32B]::mouse_event(0x0004, 0, 0, 0, 0)
     Start-Sleep -Milliseconds 1200
   }
+  function Click-At([int]$x, [int]$y) {
+    Write-Host ("CLICK_AT=" + $x + "," + $y)
+    [W32B]::SetCursorPos($x, $y) | Out-Null
+    Start-Sleep -Milliseconds 500
+    [W32B]::mouse_event(0x0002,0,0,0,0); Start-Sleep -Milliseconds 150; [W32B]::mouse_event(0x0004,0,0,0,0)
+    Start-Sleep -Milliseconds 1200
+  }
   Focus-Code
   Start-Sleep -Seconds 1
   Shot 'a'
-  $cp = Get-Process Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero } | Select-Object -First 1
-  if (-not $cp) { Write-Host 'NO_CODE_PROC' } else {
-    $rc = New-Object W32B+RECT
-    [void][W32B]::GetWindowRect($cp.MainWindowHandle, [ref]$rc)
-    Write-Host ("RECT=" + $rc.Left + "," + $rc.Top + "," + $rc.Right + "," + $rc.Bottom)
-    $x1 = $rc.Right - 195; $y1 = $rc.Bottom - 12
-    Write-Host ("CLICK1=" + $x1 + "," + $y1)
-    [W32B]::SetCursorPos($x1, $y1) | Out-Null
-    Start-Sleep -Milliseconds 500
-    [W32B]::mouse_event(0x0002,0,0,0,0); Start-Sleep -Milliseconds 150; [W32B]::mouse_event(0x0004,0,0,0,0)
-    Start-Sleep -Seconds 3
-    Shot 'b'
-    $cx = [int](($rc.Left + $rc.Right) / 2)
-    $y2 = $rc.Top + 50
-    Write-Host ("CLICK2=" + $cx + "," + $y2)
-    [W32B]::SetCursorPos($cx, $y2) | Out-Null
-    Start-Sleep -Milliseconds 500
-    [W32B]::mouse_event(0x0002,0,0,0,0); Start-Sleep -Milliseconds 150; [W32B]::mouse_event(0x0004,0,0,0,0)
-    Start-Sleep -Seconds 3
-    Shot 'c'
-    $y3 = $rc.Top + 65
-    Write-Host ("CLICK3=" + $cx + "," + $y3)
-    [W32B]::SetCursorPos($cx, $y3) | Out-Null
-    Start-Sleep -Milliseconds 500
-    [W32B]::mouse_event(0x0002,0,0,0,0); Start-Sleep -Milliseconds 150; [W32B]::mouse_event(0x0004,0,0,0,0)
-    Start-Sleep -Seconds 4
-    Shot 'd'
-  }
+  Click-At 1697 1019
+  Start-Sleep -Seconds 2
+  Shot 'b'
+  Click-At 960 46
+  Start-Sleep -Seconds 3
+  Shot 'c'
+  Focus-Code
+  Send-Text '1256' -d 90
+  Start-Sleep -Seconds 2
+  Shot 'd'
+  Focus-Code
+  $ws.SendKeys('{ENTER}')
+  Start-Sleep -Seconds 6
+  Shot 'e'
+  Click-At 1697 1019
+  Start-Sleep -Seconds 2
+  Shot 'f'
+  Click-At 960 62
+  Start-Sleep -Seconds 3
+  Shot 'g'
+  Focus-Code
+  Send-Text 'UTF-8' -d 90
+  Start-Sleep -Seconds 2
+  Shot 'h'
+  Focus-Code
+  $ws.SendKeys('{ENTER}')
+  Start-Sleep -Seconds 6
+  Shot 'i'
   if ($cw) { $ws.AppActivate([int]$cw.Current.ProcessId) | Out-Null; Start-Sleep -Seconds 2; $ws.SendKeys('%{F4}'); Start-Sleep -Seconds 6 }
   $ws.AppActivate($script:win.Id) | Out-Null
   Start-Sleep -Seconds 2
