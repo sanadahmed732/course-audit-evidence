@@ -99,7 +99,7 @@ if ((Want 'CAP-04') -or (Want 'CAP-11')) {
   if (Want 'CAP-11') {
     $ud = Join-Path $env:APPDATA 'Code\User'
     New-Item -ItemType Directory -Force $ud | Out-Null
-    $cfg = '{"workbench.startupEditor":"none","workbench.tips.enabled":false,"workbench.welcomePage.walkthroughs.openOnInstall":false,"telemetry.telemetryLevel":"off","update.showReleaseNotes":false,"extensions.autoCheckUpdates":false,"git.enabled":false,"extensions.ignoreRecommendations":true,"notifications.doNotDisturbMode":true,"workbench.statusBar.visible":true,"security.workspace.trust.enabled":false}'
+    $cfg = '{"workbench.startupEditor":"none","workbench.tips.enabled":false,"workbench.welcomePage.walkthroughs.openOnInstall":false,"telemetry.telemetryLevel":"off","update.showReleaseNotes":false,"extensions.autoCheckUpdates":false,"git.enabled":false,"extensions.ignoreRecommendations":true,"notifications.doNotDisturbMode":true,"workbench.statusBar.visible":true,"security.workspace.trust.enabled":false,"editor.fontFamily":"Consolas, ''Courier New'', monospace, ''Segoe UI'', Tahoma"}'
     [System.IO.File]::WriteAllText((Join-Path $ud 'settings.json'), $cfg, (New-Object System.Text.UTF8Encoding($false)))
     & (Join-Path $vsBin 'code.cmd') '--force-renderer-accessibility' '--disable-gpu' (Join-Path $proj 'hello-cp.py') | Out-Null
     $cw0 = $null
