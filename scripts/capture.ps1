@@ -22,6 +22,24 @@ Start-Sleep -Seconds 2
 Add-Type -AssemblyName System.Windows.Forms
 [System.Windows.Forms.Screen]::AllScreens | ForEach-Object { "SCREEN=" + $_.Bounds.Width + "x" + $_.Bounds.Height }
 
+# ---------------- 150% display scaling ----------------
+try {
+  Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name LogPixels -Value 144 -Type DWord -Force
+  New-Item -Path 'HKCU:\Control Panel\Desktop\WindowMetrics' -Force | Out-Null
+  Set-ItemProperty 'HKCU:\Control Panel\Desktop\WindowMetrics' -Name AppliedDPI -Value 144 -Type DWord -Force
+  "DPI_REG=144"
+} catch { "DPI_REG_FAIL=" + $_.Exception.Message }
+try {
+  Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class DpiOv { [DllImport("user32.dll", SetLastError=true)] public static extern bool SystemParametersInfo(uint a, uint b, IntPtr c, uint d); }'
+  $r1 = [DpiOv]::SystemParametersInfo(0x009A, 2, [IntPtr]::Zero, 0x0001 -bor 0x0002)
+  $r2 = [DpiOv]::SystemParametersInfo(0x009A, 0, [IntPtr]::Zero, 0x0001 -bor 0x0002)
+  "DPI_OVERRIDE=" + $r1 + "/" + $r2
+} catch { "DPI_OVERRIDE_FAIL=" + $_.Exception.Message }
+Add-Type -AssemblyName System.Windows.Forms
+$sb = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+$wa = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+"TBAR=" + ($sb.Height - $wa.Height)
+
 # ---------------- wallpaper ----------------
 Add-Type -AssemblyName System.Drawing
 $wp = Join-Path $env:TEMP 'wallpaper.png'
@@ -99,7 +117,7 @@ if ((Want 'CAP-04') -or (Want 'CAP-11')) {
   if (Want 'CAP-11') {
     $ud = Join-Path $env:APPDATA 'Code\User'
     New-Item -ItemType Directory -Force $ud | Out-Null
-    $cfg = '{"workbench.startupEditor":"none","workbench.tips.enabled":false,"workbench.welcomePage.walkthroughs.openOnInstall":false,"telemetry.telemetryLevel":"off","update.showReleaseNotes":false,"extensions.autoCheckUpdates":false,"git.enabled":false,"extensions.ignoreRecommendations":true,"notifications.doNotDisturbMode":true,"workbench.statusBar.visible":true,"security.workspace.trust.enabled":false,"editor.fontFamily":"Consolas, ''Courier New'', monospace, ''Segoe UI'', Tahoma"}'
+    $cfg = '{"workbench.startupEditor":"none","workbench.tips.enabled":false,"workbench.welcomePage.walkthroughs.openOnInstall":false,"telemetry.telemetryLevel":"off","update.showReleaseNotes":false,"extensions.autoCheckUpdates":false,"git.enabled":false,"extensions.ignoreRecommendations":true,"notifications.doNotDisturbMode":true,"workbench.statusBar.visible":true,"security.workspace.trust.enabled":false,"editor.fontFamily":"Consolas, ''Courier New'', monospace, ''Segoe UI'', Tahoma","window.zoomLevel":1,"editor.fontSize":20,"editor.minimap.enabled":false,"breadcrumbs.enabled":false}'
     [System.IO.File]::WriteAllText((Join-Path $ud 'settings.json'), $cfg, (New-Object System.Text.UTF8Encoding($false)))
     & (Join-Path $vsBin 'code.cmd') '--force-renderer-accessibility' '--disable-gpu' (Join-Path $proj 'hello-cp.py') | Out-Null
     $cw0 = $null
@@ -122,7 +140,7 @@ if ((Want 'CAP-04') -or (Want 'CAP-11')) {
       Start-Sleep -Seconds 3
       try {
         if (-not ([System.Management.Automation.PSTypeName]'W32B').Type) {
-          Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class W32B { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,int e); }'
+          Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class W32B { [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; } [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,int e); }'
         }
         Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes -ErrorAction SilentlyContinue
         $rootEl = [System.Windows.Automation.AutomationElement]::RootElement
@@ -303,7 +321,8 @@ function Start-FilmWindow([string]$pathValue) {
   $env:CLEAN_PATH = $pathValue
   $extra = ''
   if ($NoPSReadLine) { $extra = 'Remove-Module PSReadLine -ErrorAction SilentlyContinue; ' }
-  $inner = "`$env:Path=`$env:CLEAN_PATH; `$env:PSModulePath=`$env:USERPROFILE+'\Documents\WindowsPowerShell\Modules;'+`$env:ProgramFiles+'\WindowsPowerShell\Modules;'+`$env:SystemRoot+'\system32\WindowsPowerShell\v1.0\Modules'; Remove-Item Env:CLEAN_PATH -ErrorAction SilentlyContinue; $extra`$Host.UI.RawUI.WindowTitle='PowerShell'; Set-Location '$proj'; Clear-Host"
+  $fontPs = Join-Path $repoDir 'scripts/bigfont.ps1'
+  $inner = "& '$fontPs'; `$env:Path=`$env:CLEAN_PATH; `$env:PSModulePath=`$env:USERPROFILE+'\Documents\WindowsPowerShell\Modules;'+`$env:ProgramFiles+'\WindowsPowerShell\Modules;'+`$env:SystemRoot+'\system32\WindowsPowerShell\v1.0\Modules'; Remove-Item Env:CLEAN_PATH -ErrorAction SilentlyContinue; $extra`$Host.UI.RawUI.WindowTitle='PowerShell'; Set-Location '$proj'; Clear-Host"
   $p = Start-Process powershell -ArgumentList "-NoLogo -NoExit -Command `"$inner`"" -PassThru -WindowStyle Maximized
   Start-Sleep -Seconds 7
   $ws.AppActivate($p.Id) | Out-Null
@@ -527,6 +546,9 @@ if (Want 'CAP-00') {
 # ================= CAP-01 =================
 if ((Want 'CAP-01') -and $script:managerOk) {
   Remove-Item -Recurse -Force (Join-Path $env:LOCALAPPDATA 'python\python-manager-26.5') -ErrorAction SilentlyContinue
+  $warm = (((& py list --online 3.14) 2>&1) | Out-String)
+  Write-Host ("PREWARM_LEN=" + $warm.Length)
+  Start-Sleep -Seconds 2
   $script:win = Start-FilmWindow $naturalPath
   $rec = Begin-Clip 'CAP-01'
   Start-Sleep -Seconds 3
@@ -790,38 +812,90 @@ if (Want 'CAP-11') {
     Write-Host ("QI_SET_FAIL=" + $text)
     return $false
   }
-  $ws.SendKeys('^+p'); Start-Sleep -Seconds 2
-  "QI1=" + (Wait-QuickInput 12)
-  Set-QuickInput 'Reopen with Encoding' | Out-Null
-  Start-Sleep -Seconds 3
+  function Find-ByName([string]$name, [int]$minY = -1) {
+    $root = [System.Windows.Automation.AutomationElement]::RootElement
+    $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $name)
+    $all = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond)
+    foreach ($e in $all) {
+      $r = $e.Current.BoundingRectangle
+      if ($r.Height -gt 0 -and $r.Width -gt 0 -and $r.Y -ge $minY) { return $e }
+    }
+    return $null
+  }
+  function Click-El($el) {
+    $r = $el.Current.BoundingRectangle
+    $x = [int]($r.X + $r.Width / 2); $y = [int]($r.Y + $r.Height / 2)
+    Write-Host ("CLICK_AT=" + $x + "," + $y)
+    [W32B]::SetCursorPos($x, $y) | Out-Null
+    Start-Sleep -Milliseconds 400
+    [W32B]::mouse_event(0x0002, 0, 0, 0, 0)
+    Start-Sleep -Milliseconds 150
+    [W32B]::mouse_event(0x0004, 0, 0, 0, 0)
+    Start-Sleep -Milliseconds 1200
+  }
+  function Click-At([int]$x, [int]$y) {
+    Write-Host ("CLICK_AT=" + $x + "," + $y)
+    [W32B]::SetCursorPos($x, $y) | Out-Null
+    Start-Sleep -Milliseconds 500
+    [W32B]::mouse_event(0x0002,0,0,0,0); Start-Sleep -Milliseconds 150; [W32B]::mouse_event(0x0004,0,0,0,0)
+    Start-Sleep -Milliseconds 1200
+  }
   Focus-Code
-  $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3
-  Shot '1'
-  "QI2=" + (Wait-QuickInput 12)
-  Set-QuickInput '1256' | Out-Null
+  Start-Sleep -Seconds 1
+  Shot 'a'
+  Click-At 1697 1019
+  Start-Sleep -Seconds 2
+  Shot 'b'
+  Click-At 960 46
   Start-Sleep -Seconds 3
+  Shot 'c'
   Focus-Code
-  $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 8
-  Shot '2'
-  $ws.SendKeys('^+p'); Start-Sleep -Seconds 2
-  "QI3=" + (Wait-QuickInput 12)
-  Set-QuickInput 'Save with Encoding' | Out-Null
+  Send-Text '1256' -d 90
+  Start-Sleep -Seconds 2
+  Shot 'd'
+  Focus-Code
+  $ws.SendKeys('{ENTER}')
+  Start-Sleep -Seconds 6
+  Shot 'e'
+  Click-At 1697 1019
+  Start-Sleep -Seconds 2
+  Shot 'f'
+  Focus-Code
+  $ws.SendKeys('{DOWN}')
+  Start-Sleep -Seconds 1
+  Focus-Code
+  $ws.SendKeys('{ENTER}')
   Start-Sleep -Seconds 3
+  Shot 'g'
   Focus-Code
-  $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3
-  Shot '3'
-  "QI4=" + (Wait-QuickInput 12)
-  Set-QuickInput 'UTF-8' | Out-Null
-  Start-Sleep -Seconds 3
+  $ws.SendKeys('^a')
+  Start-Sleep -Milliseconds 400
+  Send-Text 'UTF-8' -d 90
+  Start-Sleep -Seconds 2
+  Shot 'h'
   Focus-Code
-  $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 8
-  Shot '4'
-  "TITLE_AFTER=" + ((Get-Process -Id $cw.Current.ProcessId -ErrorAction SilentlyContinue).MainWindowTitle)
+  $ws.SendKeys('{ENTER}')
+  Start-Sleep -Seconds 6
+  Shot 'i'
   if ($cw) { $ws.AppActivate([int]$cw.Current.ProcessId) | Out-Null; Start-Sleep -Seconds 2; $ws.SendKeys('%{F4}'); Start-Sleep -Seconds 6 }
+  $ch = (Get-Process -Id $script:win.Id -ErrorAction SilentlyContinue).MainWindowHandle
+  Write-Host ("CONSOLE_HANDLE=" + $ch)
+  if ($ch -and $ch -ne [IntPtr]::Zero) {
+    [W32B]::ShowWindow($ch, 3) | Out-Null
+    [W32B]::SetForegroundWindow($ch) | Out-Null
+    Start-Sleep -Seconds 2
+    Click-At 600 600
+    Start-Sleep -Seconds 2
+  }
+  Shot 'j'
   $ws.AppActivate($script:win.Id) | Out-Null
   Start-Sleep -Seconds 2
+  Send-Line 'cls' -d 40
+  Start-Sleep -Seconds 2
+  Shot 'k'
   Send-Line 'python hello-cp.py' -d 45
-  Start-Sleep -Seconds 8
+  Start-Sleep -Seconds 9
+  Shot 'l'
   End-Clip $rec 'CAP-11'
 }
 
