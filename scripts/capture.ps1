@@ -428,8 +428,8 @@ function Start-FilmWindow([string]$pathValue) {
   $extra = ''
   if ($NoPSReadLine) { $extra = 'Remove-Module PSReadLine -ErrorAction SilentlyContinue; ' }
   $fontPs = Join-Path $repoDir 'scripts/bigfont.ps1'
-  $inner = "& '$fontPs'; `$env:Path=`$env:CLEAN_PATH; `$env:PSModulePath=`$env:USERPROFILE+'\Documents\WindowsPowerShell\Modules;'+`$env:ProgramFiles+'\WindowsPowerShell\Modules;'+`$env:SystemRoot+'\system32\WindowsPowerShell\v1.0\Modules'; Remove-Item Env:CLEAN_PATH -ErrorAction SilentlyContinue; $extra`$Host.UI.RawUI.WindowTitle='PowerShell'; Set-Location '$proj'; Clear-Host"
-  $before = @([Stage]::VisibleByTitle('PowerShell')) + @([Stage]::VisibleByClass('ConsoleWindowClass'))
+  $inner = "& '$fontPs'; `$env:Path=`$env:CLEAN_PATH; `$env:PSModulePath=`$env:USERPROFILE+'\Documents\WindowsPowerShell\Modules;'+`$env:ProgramFiles+'\WindowsPowerShell\Modules;'+`$env:SystemRoot+'\system32\WindowsPowerShell\v1.0\Modules'; Remove-Item Env:CLEAN_PATH -ErrorAction SilentlyContinue; $extra`$Host.UI.RawUI.WindowTitle='FILMONLY7'; Set-Location '$proj'; Clear-Host"
+  $before = @([Stage]::VisibleByTitle('FILMONLY7')) + @([Stage]::VisibleByClass('ConsoleWindowClass'))
   Write-Host ("CONSOLES_BEFORE=" + ($before -join ','))
   $p = Start-Process powershell -ArgumentList "-NoLogo -NoExit -Command `"$inner`"" -PassThru -WindowStyle Maximized
   Start-Sleep -Seconds 7
@@ -440,7 +440,7 @@ function Start-FilmWindow([string]$pathValue) {
   $h0 = [IntPtr]::Zero
   $try = 0
   while (($h0 -eq [IntPtr]::Zero) -and ($try -lt 30)) {
-    $now = @([Stage]::VisibleByTitle('PowerShell')) + @([Stage]::VisibleByClass('ConsoleWindowClass'))
+    $now = @([Stage]::VisibleByTitle('FILMONLY7')) + @([Stage]::VisibleByClass('ConsoleWindowClass'))
     $new = $now | Where-Object { $before -notcontains $_ } | Select-Object -First 1
     if ($new) { $h0 = [IntPtr]$new } else { Start-Sleep -Milliseconds 500; $try++ }
   }
@@ -503,7 +503,7 @@ function Wait-Until([scriptblock]$cond, [int]$timeoutSec = 180, [int]$intervalMs
 $ffmpeg = Get-ChildItem -Path 'C:\ProgramData\chocolatey\lib' -Filter ffmpeg.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
 if (-not $ffmpeg) { $ffmpeg = (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source }
 "FFMPEG=$ffmpeg"
-$script:recTarget = 'title=PowerShell'
+$script:recTarget = 'title=FILMONLY7'
 $script:keepHwnd = [IntPtr]::Zero
 function Start-Guard([IntPtr]$keep) {
   if ($keep -eq [IntPtr]::Zero) { return }
