@@ -498,7 +498,7 @@ function Type-Line([string]$t, [int]$d = 30) {
 }
 
 function Start-BashWindow {
-  $psi = " -t FILMONLY7 -o FontHeight=30 -o Font=Consolas -o Columns=150 -o Rows=44 -d 'C:\course\01' -e `"$bash`" --rcfile /c/course/01/.rc -i"
+  $psi = " -t FILMONLY7 -o FontHeight=30 -o Font=Consolas -o Columns=150 -o Rows=44 -e `"$bash`" --rcfile /c/course/01/.rc -i"
   $p = Start-Process $mintty -ArgumentList $psi -PassThru
   Start-Sleep -Seconds 4
   $h = [IntPtr]::Zero; $try = 0
