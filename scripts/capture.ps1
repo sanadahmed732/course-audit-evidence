@@ -95,14 +95,60 @@ Start-Sleep -Seconds 6
 
 # ---------------- stage hygiene ----------------
 Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class Stg { [DllImport("user32.dll",CharSet=CharSet.Auto)] public static extern IntPtr FindWindow(string c,string n); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h,IntPtr a,int x,int y,int w,int ht,uint f); }'
-function Hide-Stage([int]$keepPid) {
-  $n = 0
-  Get-Process | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero -and $_.Id -ne $keepPid } | ForEach-Object {
-    try { [void][Stg]::ShowWindow($_.MainWindowHandle, 0); $n++ } catch {}
+Add-Type -TypeDefinition @'
+using System;
+using System.Text;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+public class Stage {
+  delegate bool EnumProc(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc cb, IntPtr l);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int ht, uint f);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  public static List<string> Hidden = new List<string>();
+  public static int HideAllExcept(IntPtr keep) {
+    Hidden.Clear();
+    if (keep == IntPtr.Zero) { Hidden.Add("KEEP_ZERO_ABORT"); return -1; }
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      if (h == keep) return true;
+      if (!IsWindowVisible(h)) return true;
+      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
+      string cls = c.ToString();
+      if (cls == "Progman" || cls == "WorkerW") return true;
+      StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256);
+      ShowWindow(h, 0);
+      Hidden.Add(cls + "|" + t.ToString());
+      return true;
+    }, IntPtr.Zero);
+    return Hidden.Count;
   }
-  $tb = [Stg]::FindWindow('Shell_TrayWnd', $null)
-  if ($tb -ne [IntPtr]::Zero) { [void][Stg]::ShowWindow($tb, 0) }
+  public static IntPtr FindByPid(int pid) {
+    IntPtr found = IntPtr.Zero;
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      uint p; GetWindowThreadProcessId(h, out p);
+      if ((int)p != pid) return true;
+      if (!IsWindowVisible(h)) return true;
+      StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256);
+      if (t.Length == 0) return true;
+      found = h; return false;
+    }, IntPtr.Zero);
+    return found;
+  }
+}
+'@
+function Hide-Stage([IntPtr]$keep) {
+  $n = [Stage]::HideAllExcept($keep)
   Write-Host ("STAGE_HIDDEN=" + $n)
+  $titles = ($script:hidTitles = @([Stage]::Hidden)) | Where-Object { $_ -notmatch '^(Progman|WorkerW)' } | Select-Object -First 8
+  Write-Host ("HIDDEN_LIST=" + (($titles | ForEach-Object { ($_ -split '\|')[0] }) -join ','))
+  $tb = [Stg]::FindWindow('Shell_TrayWnd', $null)
+  if ($tb -ne [IntPtr]::Zero) { [void][Stg]::ShowWindow($tb, 0); Write-Host "TBAR_HIDDEN=1" }
 }
 function Place-Window([IntPtr]$h, [int]$x, [int]$y, [int]$w, [int]$ht) {
   [void][Stg]::ShowWindow($h, 9)
@@ -329,6 +375,17 @@ function Get-ScreenColors {
   $bmp.Dispose()
   return $set.Count
 }
+function Focus-Film {
+  $h = $script:filmHwnd
+  if (-not $h -or $h -eq [IntPtr]::Zero) { return }
+  [void][Stage]::ShowWindow($h, 5)
+  [void][Stage]::SetWindowPos($h, [IntPtr]::Zero, 0, 0, 1920, 1080, 0x0040)
+  [void][Stage]::SetForegroundWindow($h)
+  Start-Sleep -Milliseconds 250
+  $fg = [Stage]::GetForegroundWindow()
+  if ($fg -ne $h) { [void][Stage]::ShowWindow($h, 3); [void][Stage]::SetForegroundWindow($h); Start-Sleep -Milliseconds 250; $fg = [Stage]::GetForegroundWindow() }
+  Write-Host ("FOCUS_FILM=" + ($fg -eq $h))
+}
 function Wait-ScreenReady([int]$timeoutSec = 45, [int]$minColors = 100) {
   $deadline = (Get-Date).AddSeconds($timeoutSec)
   $c = 0
@@ -353,6 +410,14 @@ function Start-FilmWindow([string]$pathValue) {
   if (Test-Path $bfLog) { Write-Host ("FONTLOG=" + ((Get-Content $bfLog -Raw) -replace "`r?`n", " | ")) } else { Write-Host "FONTLOG=missing" }
   $ws.AppActivate($p.Id) | Out-Null
   Start-Sleep -Milliseconds 900
+  $p.Refresh()
+  $h0 = $p.MainWindowHandle
+  $try = 0
+  while (($h0 -eq [IntPtr]::Zero) -and ($try -lt 20)) { Start-Sleep -Milliseconds 500; $p.Refresh(); $h0 = $p.MainWindowHandle; $try++ }
+  if ($h0 -eq [IntPtr]::Zero) { $h0 = [Stage]::FindByPid($p.Id) }
+  $script:filmHwnd = $h0
+  Write-Host ("FILM_HWND=" + $h0)
+  if ($h0 -ne [IntPtr]::Zero) { Place-Window $h0 0 0 1920 1080 }
   try {
     if (-not ([System.Management.Automation.PSTypeName]'W32M').Type) {
       Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class W32M { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); }'
@@ -378,6 +443,7 @@ function Send-Text([string]$t, [int]$d = 30) {
   }
 }
 function Send-Line([string]$t, [int]$d = 30) {
+  [void][Stage]::SetForegroundWindow($script:filmHwnd)
   $f = Join-Path $env:TEMP 'inject.txt'
   [System.IO.File]::WriteAllText($f, $t, (New-Object System.Text.UTF8Encoding($false)))
   $r = & powershell -NoProfile -ExecutionPolicy Bypass -File $injectPs1 -TargetPid $script:win.Id -TextFile $f -DelayMs $d 2>&1
@@ -388,6 +454,7 @@ function Send-Line([string]$t, [int]$d = 30) {
 }
 $injectPs1 = Join-Path $repoDir 'scripts/inject.ps1'
 function Send-LineU([string]$t, [int]$d = 25) {
+  [void][Stage]::SetForegroundWindow($script:filmHwnd)
   $f = Join-Path $env:TEMP 'inject.txt'
   [System.IO.File]::WriteAllText($f, $t, (New-Object System.Text.UTF8Encoding($false)))
   $r = & powershell -NoProfile -ExecutionPolicy Bypass -File $injectPs1 -TargetPid $script:win.Id -TextFile $f -DelayMs $d 2>&1
@@ -441,8 +508,15 @@ function Stop-Rec($rec, [string]$file, [string]$id) {
     }
   } else { "CLIP=$id MISSING" }
 }
-function Begin-Clip([string]$id) {
+function Begin-Clip([string]$id, [switch]$NoWindow) {
   Set-Location $proj
+  if ($NoWindow) {
+    Start-Sleep -Milliseconds 900
+    Wait-ScreenReady -timeoutSec 45 -minColors 100 | Out-Null
+    $rec = Start-Rec -file (Join-Path $outDir ($id + '.mp4'))
+    Start-Sleep -Seconds 3
+    return $rec
+  }
   if ($script:win) {
     $oldId = $script:win.Id
     try { Stop-Process -Id $oldId -Force -ErrorAction Stop } catch {}
@@ -454,11 +528,14 @@ function Begin-Clip([string]$id) {
   $script:win = Start-FilmWindow $script:curPath
   Write-Host ("NEW_WINDOW_PID=" + $script:win.Id)
   $ws.AppActivate($script:win.Id) | Out-Null
-  Hide-Stage -keepPid $script:win.Id
+  Hide-Stage -keep $script:filmHwnd
   Start-Sleep -Milliseconds 900
+  Focus-Film
   Wait-ScreenReady -timeoutSec 45 -minColors 100 | Out-Null
   $rec = Start-Rec -file (Join-Path $outDir ($id + '.mp4'))
-  Start-Sleep -Seconds 3
+  Start-Sleep -Seconds 2
+  Focus-Film
+  Start-Sleep -Seconds 1
   return $rec
 }
 function End-Clip($rec, [string]$id) {
@@ -961,11 +1038,17 @@ if (Want 'CAP-05') {
   foreach ($d in @('00-notes','01-foundations','02-python','03-sql','04-projects','99-scratch')) { New-Item -ItemType Directory -Force (Join-Path $proj $d) | Out-Null }
   if (-not (Test-Path (Join-Path $found 'hello.py'))) { Set-Content -Path (Join-Path $found 'hello.py') -Value 'print("hello from a python file")' -Encoding utf8 }
   if (-not (Test-Path (Join-Path $proj 'README.md'))) { Set-Content -Path (Join-Path $proj 'README.md') -Value 'course notes' -Encoding utf8 }
+  $txtFile = Join-Path $proj 'notes.txt'
+  if (-not (Test-Path $txtFile)) { Set-Content -Path $txtFile -Value 'notes' -Encoding utf8 }
+  "TXT_FILE=" + (Test-Path $txtFile)
   "TREE=" + ((Get-ChildItem $proj -Force | ForEach-Object { $_.Name }) -join ',')
   $hidFile = Join-Path $proj 'notes-hidden.txt'
   if (-not (Test-Path $hidFile)) { Set-Content -Path $hidFile -Value 'hidden notes' -Encoding utf8; (Get-Item $hidFile -Force).Attributes = 'Hidden' }
   "HIDDEN_FILE=" + (Test-Path $hidFile) + " ATTR=" + ((Get-Item $hidFile -Force).Attributes)
-  $rec = Begin-Clip 'CAP-05'
+  $advKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+  New-ItemProperty -Path $advKey -Name HideFileExt -PropertyType DWord -Value 1 -Force | Out-Null
+  "EXT_BEFORE=" + (Get-ItemProperty $advKey).HideFileExt
+  if ($script:win) { try { Stop-Process -Id $script:win.Id -Force } catch {}; Start-Sleep -Seconds 2; $script:win = $null }
   Start-Process explorer.exe -ArgumentList $proj
   Start-Sleep -Seconds 7
   $win = Find-ByName 'data-engineering-course' 20
@@ -983,10 +1066,13 @@ if (Want 'CAP-05') {
     if ($tbOnly -ne [IntPtr]::Zero) { [void][Stg]::ShowWindow($tbOnly, 0); "TBAR_HIDDEN=1" }
     [void][Stg]::ShowWindow($h, 5)
     [W32]::SetForegroundWindow($h) | Out-Null
+    Hide-Stage -keep $h
+    [W32]::SetForegroundWindow($h) | Out-Null
     Start-Sleep -Seconds 3
   }
   $ws.AppActivate('data-engineering-course') | Out-Null
   Start-Sleep -Seconds 3
+  $rec = Begin-Clip 'CAP-05' -NoWindow
   function Open-ViewMenu {
     $cond = New-Object System.Windows.Automation.AndCondition(
       (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, 'View')),
