@@ -365,8 +365,8 @@ function Start-Rec([string]$file) {
   $psi.Arguments = "-hide_banner -y -f gdigrab -framerate 30 -i desktop -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 20 `"$mkv`""
   $psi.UseShellExecute = $false
   $psi.RedirectStandardInput = $true
-  $psi.RedirectStandardError = $true
-  $psi.RedirectStandardOutput = $true
+  $psi.RedirectStandardError = $false
+  $psi.RedirectStandardOutput = $false
   $proc = [System.Diagnostics.Process]::Start($psi)
   Start-Sleep -Seconds 4
   $sz = 0
