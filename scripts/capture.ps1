@@ -338,19 +338,7 @@ function Start-Rec([string]$file) {
   Start-Sleep -Seconds 4
   $sz = 0
   if (Test-Path $mkv) { $sz = (Get-Item $mkv).Length }
-  if ($sz -eq 0) {
-    Write-Host "REC_WARMUP_RETRY"
-    try { $proc.Kill() } catch {}
-    Start-Sleep -Seconds 2
-    if (Test-Path $mkv) { Remove-Item $mkv -Force }
-    $proc = [System.Diagnostics.Process]::Start($psi)
-    Start-Sleep -Seconds 7
-    $sz2 = 0
-    if (Test-Path $mkv) { $sz2 = (Get-Item $mkv).Length }
-    Write-Host ("REC_WARMUP_AFTER=" + $sz2)
-  } else {
-    Write-Host ("REC_WARMUP_OK=" + $sz)
-  }
+  Write-Host ("REC_EARLY=" + $sz)
   return @{ proc = $proc; mkv = $mkv }
 }
 function Stop-Rec($rec, [string]$file, [string]$id) {
