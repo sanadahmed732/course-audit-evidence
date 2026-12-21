@@ -440,6 +440,8 @@ if (Want 'CAP-00') {
   "PATH_HAS_WINAPPS=" + ($env:Path -match 'WindowsApps')
   Get-ChildItem -Path 'C:\Windows\py.exe', 'C:\Windows\System32\py.exe' -ErrorAction SilentlyContinue | ForEach-Object { "PYFILE=" + $_.FullName }
   try { Get-AppxPackage | Where-Object { $_.Name -like '*ython*' } | ForEach-Object { Remove-AppxPackage -Package $_.PackageFullName -ErrorAction SilentlyContinue }; "PRE_UNINSTALL=OK" } catch { "PRE_UNINSTALL_FAIL=" }
+  Remove-Item -Recurse -Force (Join-Path $env:LOCALAPPDATA 'python') -ErrorAction SilentlyContinue
+  Remove-Item -Recurse -Force (Join-Path $env:APPDATA 'Python') -ErrorAction SilentlyContinue
   Start-Sleep -Seconds 5
   $script:preList = (((py list) 2>&1) | Out-String).Trim()
   $script:preList = [string]$script:preList
@@ -469,7 +471,7 @@ if (Want 'CAP-00') {
   else {
   $script:win = Start-FilmWindow $naturalPath
   $rec = Begin-Clip 'CAP-00'
-  Send-Line 'Add-AppxPackage "$env:USERPROFILE\Downloads\python-manager-26.5.msix"' -d 30
+  Send-Line 'Add-AppxPackage -Path "$env:USERPROFILE\Downloads\python-manager-26.5.msix"' -d 30
   $inst = Wait-Until { [bool](Get-AppxPackage | Where-Object { $_.Name -like '*ython*anager*' }) } -timeoutSec 180
   "INSTALL_OK=$inst"
   Start-Sleep -Seconds 5
