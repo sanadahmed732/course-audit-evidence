@@ -532,11 +532,11 @@ function Start-Clip([string]$id) {
 }
 
 $defs = @{
- 'B-01' = @(@('cd ~',40), @('pwd',40), @('cd /c/course/01',40), @('pwd',40), @('ls',40), @('ls -l',40), @('ls -l logs',40), @('ls -l build',40), @('pwd',40))
- 'B-02' = @(@('ls',40), @('ls -a',40), @('ls -a logs',40), @('ls -la',40))
- 'B-03' = @(@('pwd',40), @('cd /c/course',40), @('pwd',40), @('cd 01',40), @('pwd',40), @('cd "C:\course\01"',40), @('pwd',40))
+ 'B-01' = @(@('cd ~',40,10), @('pwd',40,10), @('cd /c/course/01',40,10), @('pwd',40,10), @('ls',40,10), @('ls -l',40,10), @('ls -l logs',40,10), @('ls -l build',40,10), @('pwd',40,10))
+ 'B-02' = @(@('ls',40,7), @('ls -a',40,7), @('ls -a logs',40,7), @('ls -la',40,7))
+ 'B-03' = @(@('pwd',40,9), @('cd /c/course',40,9), @('pwd',40,9), @('cd 01',40,9), @('pwd',40,9), @('cd "C:\course\01"',40,9), @('pwd',40,9))
  'B-04' = @(@('cd logs',40), @('pwd',40), @('cd ..',40), @('pwd',40), @('cd ~',40), @('pwd',40), @('cd /',40), @('pwd',40), @('cd /c/course/01',40), @('cd nope',40))
- 'B-05' = @(@('mkdir build',40), @('ls',40), @('mkdir -p build/tmp/cache',40), @('ls -R build',40), @('mkdir build',40), @('ls -la build',40))
+ 'B-05' = @(@('mkdir build',40,7), @('ls',40,7), @('mkdir -p build/tmp/cache',40,7), @('ls -R build',40,7), @('mkdir build',40,7), @('ls -la build',40,7))
  'B-06' = @(@('cp notes.txt notes-copy.txt',40), @('ls',40), @('mv notes-copy.txt build/',40), @('ls build',40), @('mv notes.txt ideas.txt',40), @('ls',40))
  'B-07' = @(@('echo "second" > build/notes-copy.txt',40), @('mv ideas.txt build/notes-copy.txt',40), @('cat build/notes-copy.txt',40))
  'B-08' = @(@('cat notes.txt',40), @('head logs/app.log',40), @('tail logs/app.log',40), @('tail -n 3 logs/app.log',40))
@@ -553,7 +553,9 @@ foreach ($cid in $clipList) {
   Start-Sleep -Seconds 3
   foreach ($cmd in $defs[$cid]) {
     Type-Line $cmd[0] $cmd[1]
-    Start-Sleep -Seconds 4
+    $dw = 4
+    if ($cmd.Count -ge 3) { $dw = [int]$cmd[2] }
+    Start-Sleep -Seconds $dw
   }
   Start-Sleep -Seconds 3
   End-Clip $rec $cid
