@@ -752,6 +752,17 @@ if (Want 'CAP-11') {
     }
     return $false
   }
+  function Shot([string]$n) {
+    Add-Type -AssemblyName System.Drawing -ErrorAction SilentlyContinue
+    Add-Type -AssemblyName System.Windows.Forms -ErrorAction SilentlyContinue
+    $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+    $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+    $g.Dispose()
+    $bmp.Save((Join-Path $outDir ("CAP-11-step" + $n + ".png")), [System.Drawing.Imaging.ImageFormat]::Png)
+    $bmp.Dispose()
+  }
   function Set-QuickInput([string]$text) {
     $root = [System.Windows.Automation.AutomationElement]::RootElement
     $condEdit = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Edit)
@@ -775,19 +786,23 @@ if (Want 'CAP-11') {
   Set-QuickInput 'Reopen with Encoding' | Out-Null
   Start-Sleep -Seconds 3
   $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3
+  Shot '1'
   "QI2=" + (Wait-QuickInput 12)
   Set-QuickInput '1256' | Out-Null
   Start-Sleep -Seconds 3
   $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 8
+  Shot '2'
   $ws.SendKeys('^+p'); Start-Sleep -Seconds 2
   "QI3=" + (Wait-QuickInput 12)
   Set-QuickInput 'Save with Encoding' | Out-Null
   Start-Sleep -Seconds 3
   $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3
+  Shot '3'
   "QI4=" + (Wait-QuickInput 12)
   Set-QuickInput 'UTF-8' | Out-Null
   Start-Sleep -Seconds 3
   $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 8
+  Shot '4'
   "TITLE_AFTER=" + ((Get-Process -Id $cw.Current.ProcessId -ErrorAction SilentlyContinue).MainWindowTitle)
   if ($cw) { $ws.AppActivate([int]$cw.Current.ProcessId) | Out-Null; Start-Sleep -Seconds 2; $ws.SendKeys('%{F4}'); Start-Sleep -Seconds 6 }
   $ws.AppActivate($script:win.Id) | Out-Null
