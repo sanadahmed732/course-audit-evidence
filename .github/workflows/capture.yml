@@ -41,9 +41,9 @@ jobs:
           git add -f out
           git commit -m "capture ${{ github.event.inputs.clips }}"
           for ($i=0; $i -lt 5; $i++) {
-            git fetch origin capture-probe
+            git fetch origin ${{ github.ref_name }}
             git rebase origin/capture-probe
-            git push origin HEAD:capture-probe
+            git push origin HEAD:${{ github.ref_name }}
             if ($LASTEXITCODE -eq 0) { break }
             Start-Sleep -Seconds 5
           }
