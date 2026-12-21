@@ -117,7 +117,16 @@ if ((Want 'CAP-04') -or (Want 'CAP-11')) {
       }
     }
     "CODE_WINDOWS=" + $(if ($cw0) { $cw0.MainWindowTitle } else { '' })
-    if ($cw0) { "CODE_PRECONFIG_OK" } else { "CODE_PRECONFIG_FAIL" }
+    if ($cw0) {
+      $ws.AppActivate([int]$cw0.Id) | Out-Null
+      Start-Sleep -Seconds 3
+      $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
+      $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
+      $ws.SendKeys('^w'); Start-Sleep -Seconds 3
+      & (Join-Path $vsBin 'code.cmd') (Join-Path $proj 'hello-cp.py') | Out-Null
+      Start-Sleep -Seconds 6
+      "CODE_PRECONFIG_OK"
+    } else { "CODE_PRECONFIG_FAIL" }
     Start-Sleep -Seconds 6
   }
   "CODE_VERSION=" + (((& (Join-Path $vsBin 'code.cmd') --version) 2>&1) -join ' | ')
