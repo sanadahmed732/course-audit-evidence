@@ -101,7 +101,7 @@ if ((Want 'CAP-04') -or (Want 'CAP-11')) {
     New-Item -ItemType Directory -Force $ud | Out-Null
     $cfg = '{"workbench.startupEditor":"none","workbench.tips.enabled":false,"workbench.welcomePage.walkthroughs.openOnInstall":false,"telemetry.telemetryLevel":"off","update.showReleaseNotes":false,"extensions.autoCheckUpdates":false,"git.enabled":false,"extensions.ignoreRecommendations":true,"notifications.doNotDisturbMode":true,"workbench.statusBar.visible":true,"security.workspace.trust.enabled":false}'
     [System.IO.File]::WriteAllText((Join-Path $ud 'settings.json'), $cfg, (New-Object System.Text.UTF8Encoding($false)))
-    & (Join-Path $vsBin 'code.cmd') '--force-renderer-accessibility' (Join-Path $proj 'hello-cp.py') | Out-Null
+    & (Join-Path $vsBin 'code.cmd') '--force-renderer-accessibility' '--disable-gpu' (Join-Path $proj 'hello-cp.py') | Out-Null
     $cw0 = $null
     for ($k = 0; $k -lt 30; $k++) {
       $cw0 = Get-Process Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | Select-Object -First 1
@@ -109,7 +109,7 @@ if ((Want 'CAP-04') -or (Want 'CAP-11')) {
       Start-Sleep -Seconds 4
     }
     if (-not $cw0) {
-      & (Join-Path $vsBin 'code.cmd') '--force-renderer-accessibility' (Join-Path $proj 'hello-cp.py') | Out-Null
+      & (Join-Path $vsBin 'code.cmd') '--force-renderer-accessibility' '--disable-gpu' (Join-Path $proj 'hello-cp.py') | Out-Null
       for ($k = 0; $k -lt 20; $k++) {
         $cw0 = Get-Process Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | Select-Object -First 1
         if ($cw0) { break }
@@ -150,7 +150,7 @@ if ((Want 'CAP-04') -or (Want 'CAP-11')) {
       Stop-Process -Name Code -Force -ErrorAction SilentlyContinue
       Start-Sleep -Seconds 4
       "CODE_QUIT=" + (-not [bool](Get-Process Code -ErrorAction SilentlyContinue))
-      & (Join-Path $vsBin 'code.cmd') (Join-Path $proj 'hello-cp.py') | Out-Null
+      & (Join-Path $vsBin 'code.cmd') '--disable-gpu' (Join-Path $proj 'hello-cp.py') | Out-Null
       $cw1 = $null
       for ($k = 0; $k -lt 25; $k++) {
         $cw1 = Get-Process Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | Select-Object -First 1
@@ -158,7 +158,7 @@ if ((Want 'CAP-04') -or (Want 'CAP-11')) {
         Start-Sleep -Seconds 3
       }
       if ($cw1) { $ws.AppActivate([int]$cw1.Id) | Out-Null }
-      Start-Sleep -Seconds 8
+      Start-Sleep -Seconds 25
       for ($e = 0; $e -lt 4; $e++) { $ws.SendKeys('{ESC}'); Start-Sleep -Milliseconds 800 }
       "CODE_PRECONFIG_OK"
     } else { "CODE_PRECONFIG_FAIL" }
@@ -697,7 +697,7 @@ if (Want 'CAP-11') {
   Start-Sleep -Seconds 4
   Send-Line '$OutputEncoding' -d 45
   Start-Sleep -Seconds 4
-  Send-Line 'code hello-cp.py' -d 40
+  Send-Line 'code hello-cp.py --disable-gpu' -d 40
   $cw = Get-CodeWindow 30
   "CODE_WIN=" + [bool]$cw
   if ($cw) {
@@ -705,9 +705,9 @@ if (Want 'CAP-11') {
     [W32B]::ShowWindow($h, 3) | Out-Null
     [W32B]::SetForegroundWindow($h) | Out-Null
   }
-  Start-Sleep -Seconds 12
-  $ws.AppActivate([int]$cw.Current.ProcessId) | Out-Null
-  Start-Sleep -Seconds 3
+  Start-Sleep -Seconds 18
+  $ws.Activate([int]$cw.Current.ProcessId) | Out-Null
+  Start-Sleep -Seconds 4
   $ws.SendKeys('^+p')
   Start-Sleep -Seconds 4
   Send-Text 'Reopen with Encoding' -d 40
