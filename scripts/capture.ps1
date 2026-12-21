@@ -370,7 +370,8 @@ if (Want 'CAP-00') {
   try { Get-AppxPackage | Where-Object { $_.Name -like '*ython*' } | ForEach-Object { Remove-AppxPackage -Package $_.PackageFullName -ErrorAction SilentlyContinue }; "PRE_UNINSTALL=OK" } catch { "PRE_UNINSTALL_FAIL=" }
   Start-Sleep -Seconds 5
   $script:preList = (((py list) 2>&1) | Out-String).Trim()
-  "PRE_LIST=" + $script:preList.Replace("`r`n", ' / ')
+  $script:preList = [string]$script:preList
+  "PRE_LIST=" + ($script:preList -replace "\r?\n", ' / ')
   $managerOk = (($script:preList -notmatch 'legacy py\.exe') -and ($script:preList -match '\d+\.\d+\.\d+'))
   "MANAGER_OK=$managerOk PRE_PY_RAW=$script:prePy"
   if (-not $managerOk) { "SKIP_CAP_00_GROUP=py did not resolve to the install manager"; }
