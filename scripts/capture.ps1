@@ -841,10 +841,16 @@ if (Want 'CAP-11') {
   Click-At 1697 1019
   Start-Sleep -Seconds 2
   Shot 'f'
-  Click-At 960 62
+  Focus-Code
+  $ws.SendKeys('{DOWN}')
+  Start-Sleep -Seconds 1
+  Focus-Code
+  $ws.SendKeys('{ENTER}')
   Start-Sleep -Seconds 3
   Shot 'g'
   Focus-Code
+  $ws.SendKeys('^a')
+  Start-Sleep -Milliseconds 400
   Send-Text 'UTF-8' -d 90
   Start-Sleep -Seconds 2
   Shot 'h'
