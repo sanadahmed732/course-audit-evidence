@@ -979,7 +979,9 @@ if (Want 'CAP-05') {
     $h = [IntPtr]$top.Current.NativeWindowHandle
     "TOPHANDLE=" + $h
     Place-Window $h 0 0 1920 1080
-    Hide-Stage -keepPid 0
+    $tbOnly = [Stg]::FindWindow('Shell_TrayWnd', $null)
+    if ($tbOnly -ne [IntPtr]::Zero) { [void][Stg]::ShowWindow($tbOnly, 0); "TBAR_HIDDEN=1" }
+    [void][Stg]::ShowWindow($h, 5)
     [W32]::SetForegroundWindow($h) | Out-Null
     Start-Sleep -Seconds 3
   }
