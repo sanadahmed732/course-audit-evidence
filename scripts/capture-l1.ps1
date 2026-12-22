@@ -386,6 +386,7 @@ function Start-Rec([string]$file) {
   $psi.RedirectStandardInput = $true
   $psi.RedirectStandardError = $false
   $psi.RedirectStandardOutput = $false
+  $startedAt = Get-Date
   $proc = [System.Diagnostics.Process]::Start($psi)
   Start-Sleep -Seconds 2
   $keep = $script:keepHwnd
@@ -397,7 +398,8 @@ function Start-Rec([string]$file) {
   $sz = 0
   if (Test-Path $mkv) { $sz = (Get-Item $mkv).Length }
   Write-Host ("REC_EARLY=" + $sz)
-  return @{ proc = $proc; mkv = $mkv }
+  if ($proc.HasExited) { throw ("RECORDER_EARLY_EXIT: " + $proc.ExitCode) }
+  return @{ proc = $proc; mkv = $mkv; startedAt = $startedAt }
 }
 function Stop-Rec($rec, [string]$file, [string]$id) {
   Stop-Guard
@@ -465,110 +467,45 @@ function End-Clip($rec, [string]$id) {
   Stop-Rec -rec $rec -file (Join-Path $outDir ($id + '.mp4')) -id $id
 }
 
-# ---- typing into mintty (global unicode SendInput) ----
-$typeCs = @'
+# Native INPUT is 40 bytes on x64: the union is sized for MOUSEINPUT,
+# even when a record contains a KEYBDINPUT. Fail if Windows rejects it.
+Add-Type -ErrorAction Stop -TypeDefinition @'
 using System;
-using System.Runtime.InteropServices;
-public class Typ {
-  [StructLayout(LayoutKind.Sequential)] public struct KEYBDINPUT { public ushort wVk; public ushort wScan; public uint dwFlags; public uint time; public IntPtr dwExtraInfo; }
-  [StructLayout(LayoutKind.Explicit)] public struct INPUT { [FieldOffset(0)] public uint type; [FieldOffset(8)] public KEYBDINPUT ki; }
-  [DllImport("user32.dll", SetLastError=true)] public static extern uint SendInput(uint n, INPUT[] p, int cb);
-  [DllImport("user32.dll")] public static extern IntPtr SetForegroundWindow(IntPtr h);
-  public static void Ch(char c) {
-    INPUT[] a = new INPUT[2];
-    a[0].type = 1; a[0].ki.wScan = (ushort)c; a[0].ki.dwFlags = 0x0004;
-    a[1].type = 1; a[1].ki.wScan = (ushort)c; a[1].ki.dwFlags = 0x0004 | 0x0002;
-    SendInput(2, a, Marshal.SizeOf(typeof(INPUT)));
-  }
-  public static void Enter() {
-    INPUT[] a = new INPUT[2];
-    a[0].type = 1; a[0].ki.wVk = 0x0D;
-    a[1].type = 1; a[1].ki.wVk = 0x0D; a[1].ki.dwFlags = 0x0002;
-    SendInput(2, a, Marshal.SizeOf(typeof(INPUT)));
-  }
-}
-'@
-Add-Type -TypeDefinition $typeCs
-Add-Type -TypeDefinition @'
-using System;
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Threading;
-public class Typ2 {
-  [StructLayout(LayoutKind.Sequential)] public struct KEYBDINPUT { public ushort wVk; public ushort wScan; public uint dwFlags; public uint time; public IntPtr dwExtraInfo; }
-  [StructLayout(LayoutKind.Explicit)] public struct INPUT { [FieldOffset(0)] public uint type; [FieldOffset(8)] public KEYBDINPUT ki; }
-  [DllImport("user32.dll")] public static extern uint SendInput(uint n, INPUT[] a, int sz);
-  public static void Uni(string s, int delayMs) {
-    foreach (char c in s) {
-      INPUT[] a = new INPUT[2];
-      a[0].type = 1; a[0].ki.wVk = 0; a[0].ki.wScan = (ushort)c; a[0].ki.dwFlags = 0x0004;
-      a[1].type = 1; a[1].ki.wVk = 0; a[1].ki.wScan = (ushort)c; a[1].ki.dwFlags = 0x0006;
-      SendInput(2, a, Marshal.SizeOf(typeof(INPUT)));
-      Thread.Sleep(delayMs);
-    }
+public class CaptureKeys {
+  [StructLayout(LayoutKind.Sequential)] public struct KEYBDINPUT { public ushort Vk, Scan; public uint Flags, Time; public UIntPtr ExtraInfo; }
+  [StructLayout(LayoutKind.Explicit, Size=40)] public struct INPUT {
+    [FieldOffset(0)] public uint Type;
+    [FieldOffset(8)] public KEYBDINPUT Key;
+  }
+  [DllImport("user32.dll", SetLastError=true)] static extern uint SendInput(uint n, INPUT[] records, int cb);
+  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  static void Press(IntPtr target, ushort vk, ushort scan, uint flags) {
+    if (GetForegroundWindow() != target) throw new InvalidOperationException("Capture console lost focus");
+    INPUT[] a = new INPUT[2];
+    a[0].Type = a[1].Type = 1;
+    a[0].Key.Vk = a[1].Key.Vk = vk;
+    a[0].Key.Scan = a[1].Key.Scan = scan;
+    a[0].Key.Flags = flags;
+    a[1].Key.Flags = flags | 2;
+    if (SendInput(2, a, Marshal.SizeOf(typeof(INPUT))) != 2) throw new Win32Exception(Marshal.GetLastWin32Error(), "SendInput did not queue both events");
+  }
+  public static void Type(IntPtr target, string text, int delay) {
+    if (IntPtr.Size != 8) throw new PlatformNotSupportedException("Capture requires x64");
+    foreach (char c in text) { Press(target, 0, c, 4); Thread.Sleep(delay); }
+    Thread.Sleep(250);
+    Press(target, 13, 0, 0);
   }
 }
-
-public class Typ3 {
-  [StructLayout(LayoutKind.Sequential)] public struct KEY_EVENT_RECORD {
-    public int bKeyDown; public ushort wRepeatCount; public ushort wVirtualKeyCode; public ushort wVirtualScanCode; public char UnicodeChar; public uint dwControlKeyState;
-  }
-  [StructLayout(LayoutKind.Explicit)] public struct INPUT_RECORD {
-    [FieldOffset(0)] public ushort EventType;
-    [FieldOffset(4)] public KEY_EVENT_RECORD KeyEvent;
-  }
-  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool AttachConsole(uint pid);
-  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool FreeConsole();
-  [DllImport("kernel32.dll", SetLastError=true)] public static extern IntPtr GetStdHandle(int n);
-  [DllImport("kernel32.dll", SetLastError=true, EntryPoint="WriteConsoleInputW")] public static extern bool WriteConsoleInputW(IntPtr h, INPUT_RECORD[] b, uint n, out uint w);
-  static void Put(IntPtr h, ushort vk, char c, int delayMs) {
-    uint w;
-    INPUT_RECORD[] a = new INPUT_RECORD[2];
-    a[0].EventType = 1; a[0].KeyEvent.bKeyDown = 1; a[0].KeyEvent.wRepeatCount = 1; a[0].KeyEvent.wVirtualKeyCode = vk; a[0].KeyEvent.wVirtualScanCode = 0; a[0].KeyEvent.UnicodeChar = c; a[0].KeyEvent.dwControlKeyState = 0;
-    a[1].EventType = 1; a[1].KeyEvent.bKeyDown = 0; a[1].KeyEvent.wRepeatCount = 1; a[1].KeyEvent.wVirtualKeyCode = vk; a[1].KeyEvent.wVirtualScanCode = 0; a[1].KeyEvent.UnicodeChar = c; a[1].KeyEvent.dwControlKeyState = 0;
-    WriteConsoleInputW(h, a, 2, out w);
-    Thread.Sleep(delayMs);
-  }
-  public static bool TypeLine(uint pid, string s, int delayMs) {
-    FreeConsole();
-    if (!AttachConsole(pid)) { return false; }
-    IntPtr h = GetStdHandle(-10);
-    if (h == IntPtr.Zero || h == new IntPtr(-1)) { FreeConsole(); return false; }
-    foreach (char c in s) { Put(h, 0, c, delayMs); }
-    Put(h, 13, '\r', delayMs);
-    FreeConsole();
-    return true;
-  }
-}
-
 '@
 function Type-Line([string]$t, [int]$d = 30) {
-  if ((-not $script:filmHwnd) -or ($script:filmHwnd -eq [IntPtr]::Zero)) {
-    throw ("HWND_ZERO_BEFORE_TYPING: " + $t)
-  }
-  $typed = $false
-  $safe = ($t -match '^[A-Za-z0-9 .:_\\/-]+$')
-  if ($safe -and $script:filmPid -gt 0) {
-    try {
-      [void]$ws.AppActivate($script:filmPid)
-      Start-Sleep -Milliseconds 500
-      [void][Typ]::SetForegroundWindow($script:filmHwnd)
-      Start-Sleep -Milliseconds 300
-      $ws.SendKeys($t)
-      Start-Sleep -Milliseconds 250
-      $ws.SendKeys('{ENTER}')
-      $typed = $true
-      Write-Host "TYPEPATH=sendkeys"
-    } catch { $typed = $false; Write-Host ("SENDKEYS_FAIL=" + $_.Exception.Message) }
-  }
-  if (-not $typed) {
-    $ws.AppActivate($script:win.Id) | Out-Null
-    Start-Sleep -Milliseconds 400
-    [void][Typ]::SetForegroundWindow($script:filmHwnd)
-    Start-Sleep -Milliseconds 200
-    [Typ2]::Uni($t, $d)
-    Start-Sleep -Milliseconds 250
-    [Typ]::Enter()
-  }
+  if ($script:filmHwnd -eq [IntPtr]::Zero) { throw 'HWND_ZERO_BEFORE_TYPING' }
+  [void][Stage]::SetForegroundWindow($script:filmHwnd)
+  Start-Sleep -Milliseconds 300
+  if ([Stage]::GetForegroundWindow() -ne $script:filmHwnd) { throw 'CAPTURE_CONSOLE_NOT_FOREGROUND' }
+  try { [CaptureKeys]::Type($script:filmHwnd, $t, $d) } catch { throw ("KEY_INPUT_FAILED: " + $_.Exception.GetBaseException().Message) }
   $script:cmdIx = [int]$script:cmdIx + 1
   if ($script:timingFile) {
     $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
@@ -580,61 +517,42 @@ function Type-Line([string]$t, [int]$d = 30) {
 }
 
 
-function Find-ConsoleHwnd($proc, [int]$seconds) {
-  $h = [IntPtr]::Zero; $try = 0
-  $pids = @($proc.Id)
-  try { $pids += @(Get-CimInstance Win32_Process -Filter ("ParentProcessId=" + $proc.Id) -ErrorAction Stop | Select-Object -ExpandProperty ProcessId) } catch {}
-  $exited = "unknown"; try { $exited = $proc.HasExited } catch {}
-  Write-Host ("LOOKUP_PIDS=" + ($pids -join ',') + " EXITED=" + $exited)
-  while (($h -eq [IntPtr]::Zero) -and ($try -lt ($seconds * 2))) {
-    foreach ($q in $pids) {
-      try { $x = [Stage]::FindByPid([int]$q); if ($x -ne [IntPtr]::Zero) { $h = $x; break } } catch {}
-    }
-    if ($h -eq [IntPtr]::Zero) { try { $proc.Refresh(); $h = $proc.MainWindowHandle } catch {} }
-    if ($h -eq [IntPtr]::Zero) { $h = [Stg]::FindWindow('mintty', $null) }
-    if ($h -eq [IntPtr]::Zero) { $h = [Stg]::FindWindow($null, 'FILMONLY7') }
-    if ($h -eq [IntPtr]::Zero) { $t = @([Stage]::VisibleByTitle('FILMONLY7')) | Select-Object -First 1; if ($t) { $h = [IntPtr]$t } }
-    if ($h -eq [IntPtr]::Zero) { Start-Sleep -Milliseconds 500; $try++ }
-  }
-  return $h
-}
-
 function Start-BashWindow {
-  $inner = "& '$repoDir\scripts\bigfont.ps1'; `$Host.UI.RawUI.WindowTitle='FILMONLY7'; `$Host.UI.RawUI.BackgroundColor='Black'; `$Host.UI.RawUI.ForegroundColor='Gray'; Set-Location '$proj'; Clear-Host"
+  if (-not $script:usePS) { throw 'Expected a PowerShell take' }
+  $stamp = Join-Path $env:TEMP ("capture-hwnd-" + [guid]::NewGuid().ToString('N') + '.txt')
+  $bootstrap = @'
+$ErrorActionPreference = 'Stop'
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class CaptureOwnConsole { [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow(); }'
+$h = [CaptureOwnConsole]::GetConsoleWindow()
+if ($h -eq [IntPtr]::Zero) { throw 'Own console has no window' }
+$Host.UI.RawUI.WindowTitle = 'FILMONLY7'
+$Host.UI.RawUI.BackgroundColor = 'Black'
+$Host.UI.RawUI.ForegroundColor = 'Gray'
+Clear-Host
+[System.IO.File]::WriteAllText('__STAMP__', ([string]$PID + '|' + $h.ToInt64()))
+'@
+  $bootstrap = $bootstrap.Replace('__STAMP__', $stamp.Replace("'", "''"))
+  $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($bootstrap))
+  $shell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+  $p = Start-Process $shell -ArgumentList @('-NoLogo','-NoProfile','-NoExit','-EncodedCommand',$encoded) -WorkingDirectory $repoDir -PassThru -ErrorAction Stop
   $h = [IntPtr]::Zero
-  $p = $null
-  $order = @('mintty', 'console'); if ($script:usePS) { $order = @('console', 'mintty') }
-  foreach ($attempt in $order) {
-    if ($attempt -eq 'mintty') {
-      if ($script:usePS) {
-        $psi = " -t FILMONLY7 -o FontHeight=30 -o Font=Consolas -o Columns=150 -o Rows=44 -e `"$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe`" -NoLogo -NoExit"
-      } else {
-        $psi = " -t FILMONLY7 -o FontHeight=30 -o Font=Consolas -o Columns=150 -o Rows=44 -e `"$bash`" --rcfile /c/course/01/.rc -i"
+  for ($i=0; $i -lt 60; $i++) {
+    if ($p.HasExited) { break }
+    if (Test-Path -LiteralPath $stamp) {
+      $raw = [System.IO.File]::ReadAllText($stamp)
+      if ($raw -match '^(\d+)\|(\d+)$' -and [int]$Matches[1] -eq $p.Id) {
+        $h = [IntPtr][int64]$Matches[2]
+        if ([Stage]::TitleOf($h) -eq 'FILMONLY7') { break }
+        $h = [IntPtr]::Zero
       }
-      $p = Start-Process $mintty -ArgumentList $psi -PassThru
-      Write-Host ("LAUNCH=mintty pid=" + $p.Id)
-      Start-Sleep -Seconds 4
-      $h = Find-ConsoleHwnd $p 30
-    } else {
-      if (-not $script:usePS) { continue }
-      $p = Start-Process "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList @('-NoLogo','-NoExit','-Command',$inner) -PassThru
-      $script:filmPid = $p.Id
-      Write-Host ("LAUNCH=console pid=" + $p.Id)
-      Start-Sleep -Seconds 5
-      $h = Find-ConsoleHwnd $p 30
     }
-    Write-Host ("BASH_HWND=" + $h + " TRY=" + $attempt)
-    if ($h -ne [IntPtr]::Zero) { break }
-    if ($p) { try { if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue } } catch {} }
-    Start-Sleep -Seconds 2
+    Start-Sleep -Milliseconds 250
   }
   $script:filmHwnd = $h
-  if ($h -eq [IntPtr]::Zero) {
-    Write-Host "BASH_HWND_FAIL=1"
-    throw "NO_WINDOW_HANDLE: the console window was not found, so no take can be typed or recorded"
-  }
-  Place-Window $h 0 0 1920 1080; $script:recTarget = 'hwnd=' + $h
-  Start-Sleep -Seconds 2
+  if ($h -eq [IntPtr]::Zero) { throw ("NO_OWN_CONSOLE_HANDLE: pid=" + $p.Id) }
+  Write-Host ("BASH_HWND=" + $h + " OWN_PID=" + $p.Id)
+  Place-Window $h 0 0 1920 1080
+  $script:recTarget = 'hwnd=' + $h
   return $p
 }
 
@@ -643,15 +561,15 @@ function Start-Clip([string]$id) {
   $script:win = Start-BashWindow
   Hide-Stage -keep $script:filmHwnd
   Start-Sleep -Milliseconds 800
-  [void][Typ]::SetForegroundWindow($script:filmHwnd)
+  [void][Stage]::SetForegroundWindow($script:filmHwnd)
   Start-Sleep -Milliseconds 600
   $rec = Start-Rec -file (Join-Path $outDir ($id + '.mp4'))
-  $script:recStart = Get-Date
+  $script:recStart = $rec.startedAt
   $script:cmdIx = 0
   $script:timingFile = Join-Path $outDir ($id + '-timing.jsonl')
   if (Test-Path $script:timingFile) { Remove-Item $script:timingFile -Force -ErrorAction SilentlyContinue }
   Start-Sleep -Seconds 2
-  [void][Typ]::SetForegroundWindow($script:filmHwnd)
+  [void][Stage]::SetForegroundWindow($script:filmHwnd)
   Start-Sleep -Milliseconds 800
   return $rec
 }
@@ -760,6 +678,7 @@ function New-Hello($p) {
   [System.IO.File]::WriteAllText($p, "print('hello from a python file')`r`nprint('مرحبا')`r`n", (New-Object System.Text.UTF8Encoding($false)))
 }
 
+$validatedTakes = @()
 foreach ($cid in $clipList) {
   if (-not $defs.ContainsKey($cid)) { "SKIP=" + $cid; continue }
   "=== CLIP " + $cid
@@ -798,7 +717,7 @@ foreach ($cid in $clipList) {
   }
   Seed-L1 $cid
   $rec = Start-Clip $cid
-  if (-not $rec) { "CLIP_ABORT=" + $cid; continue }
+  if (-not $rec) { throw ("CLIP_ABORT: " + $cid) }
   Start-Sleep -Seconds 3
   foreach ($cmd in $defs[$cid]) {
     Type-Line $cmd[0] $cmd[1]
@@ -817,18 +736,19 @@ foreach ($cid in $clipList) {
   $sceneCount = 0
   try {
     $sceneOut = & $ffmpeg -hide_banner -i $clipPath -vf "select='gt(scene,0.0008)',metadata=print" -an -f null - 2>&1
+    if ($LASTEXITCODE -ne 0) { throw 'FFmpeg frame check failed' }
     $sceneCount = @($sceneOut | Select-String 'pts_time').Count
   } catch { $sceneCount = -1 }
   Write-Host ("CLIP_SCENES=" + $cid + " count=" + $sceneCount)
-  if ($sceneCount -ge 0 -and $sceneCount -lt 3) {
+  if ($sceneCount -lt 0) { throw ("FRAME_CHECK_FAILED: " + $cid) }
+  if ($sceneCount -lt 3) {
     throw ("CLIP_STATIC: " + $cid + " changed_frames=" + $sceneCount + " (nothing moved on screen)")
   }
+  $validatedTakes += $cid
   "ENDED=" + $cid
 }
-$produced = @(Get-ChildItem (Join-Path $outDir 'L1-*.mp4') -ErrorAction SilentlyContinue)
-if ($produced.Count -lt 18) { throw ("INCOMPLETE: clips=" + $produced.Count + " expected=18") }
-foreach ($f in $produced) {
-  if ($f.Length -lt 40000) { throw ("CLIP_TOO_SMALL: " + $f.Name + " bytes=" + $f.Length) }
+if (!$validatedTakes.Count -or (($validatedTakes -join ',') -ne ($clipList -join ','))) {
+  throw ("INCOMPLETE: passed=" + ($validatedTakes -join ',') + " requested=" + ($clipList -join ','))
 }
-"CLIPS_OK=" + $produced.Count
+"CLIPS_OK=" + $validatedTakes.Count
 "ALL_DONE"
