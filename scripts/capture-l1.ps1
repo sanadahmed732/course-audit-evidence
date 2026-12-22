@@ -140,18 +140,42 @@ public class Win {
 
 $env:PATH = "$target;" + $env:PATH
 $env:TERM = 'xterm-256color'
-$p = Start-Process $bash -ArgumentList @('--rcfile','/c/course/.rc','-i') -WorkingDirectory $proj -PassThru -ErrorAction Stop
-Log ("BASH_PID=" + $p.Id)
+$stamp = Join-Path $env:RUNNER_TEMP ("bash-hwnd-" + [guid]::NewGuid().ToString('N') + '.txt')
+$bootstrap = @'
+$ErrorActionPreference = 'Stop'
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class OwnCon { [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow(); }'
+$h = [OwnCon]::GetConsoleWindow()
+if ($h -eq [IntPtr]::Zero) { throw 'BOOTSTRAP_NO_CONSOLE' }
+$Host.UI.RawUI.WindowTitle = 'GITBASH-CAPTURE'
+[System.IO.File]::WriteAllText('__STAMP__', ([string]$PID + '|' + $h.ToInt64()))
+& 'C:\Program Files\Git\bin\bash.exe' --rcfile /c/course/.rc -i
+'@
+$bootstrap = $bootstrap.Replace('__STAMP__', $stamp.Replace("'", "''"))
+$encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($bootstrap))
+$shell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+$p = Start-Process $shell -ArgumentList @('-NoLogo','-NoProfile','-NoExit','-EncodedCommand',$encoded) -WorkingDirectory $proj -PassThru -ErrorAction Stop
+Log ("CONSOLE_PID=" + $p.Id)
 $hwnd = [IntPtr]::Zero
-for ($i = 0; $i -lt 60; $i++) {
-  if ($p.HasExited) { throw ("BASH_EXITED_EARLY: " + $p.ExitCode) }
-  $h = [Win]::FindByPid($p.Id)
-  if ($h -ne [IntPtr]::Zero) { $hwnd = $h; break }
-  Start-Sleep -Milliseconds 300
+$conPid = 0
+for ($i = 0; $i -lt 80; $i++) {
+  if ($p.HasExited) { throw ("CONSOLE_HOST_EXITED: " + $p.ExitCode) }
+  if (Test-Path -LiteralPath $stamp) {
+    $raw = [System.IO.File]::ReadAllText($stamp)
+    if ($raw -match '^(\d+)\|(\d+)$') {
+      $conPid = [int]$Matches[1]
+      $h = [IntPtr][int64]$Matches[2]
+      if ($h -ne [IntPtr]::Zero) { $hwnd = $h; break }
+    }
+  }
+  Start-Sleep -Milliseconds 250
 }
-if ($hwnd -eq [IntPtr]::Zero) { throw 'BASH_WINDOW_NOT_FOUND' }
-Log ("BASH_HWND=" + $hwnd + " TITLE=" + [Win]::TitleOf($hwnd))
-Start-Sleep -Seconds 3
+if ($hwnd -eq [IntPtr]::Zero) {
+  $titles = @([Win]::ConsoleWindows() | ForEach-Object { [Win]::TitleOf($_) })
+  Log ("CONSOLE_WINDOWS=" + (($titles | Where-Object { $_ }) -join ' ; '))
+  throw 'BASH_WINDOW_NOT_FOUND'
+}
+Log ("CONSOLE_HWND=" + $hwnd + " HOST_PID=" + $conPid + " TITLE=" + [Win]::TitleOf($hwnd))
+Start-Sleep -Seconds 4
 
 # ---------------- configure the console: font, grid, no scrollbar ----------------
 $cfgPs = Join-Path $env:RUNNER_TEMP 'configure-console.ps1'
@@ -226,7 +250,7 @@ try {
   [IO.File]::WriteAllText($Out, ($res | ConvertTo-Json -Compress), [Text.UTF8Encoding]::new($false))
 }
 '@ | Set-Content -LiteralPath $cfgPs -Encoding UTF8
-& (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -NoProfile -ExecutionPolicy Bypass -File $cfgPs -TargetPid $p.Id -W $ClientW -H $ClientH -Font $FontPx -Face $Face -Out $cfgOut | Out-Null
+& (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -NoProfile -ExecutionPolicy Bypass -File $cfgPs -TargetPid $conPid -W $ClientW -H $ClientH -Font $FontPx -Face $Face -Out $cfgOut | Out-Null
 if (-not (Test-Path $cfgOut)) { throw 'CONSOLE_CONFIG_NO_RESULT' }
 $m = Get-Content $cfgOut -Raw | ConvertFrom-Json
 Log ("CONSOLE_ATTACHED=" + $m.attached + " FONT_SET=" + $m.fontSet + " FACE=" + $m.face + " CELL=" + $m.cellX + "x" + $m.cellY + " GRID=" + $m.cols + "x" + $m.rows + " ERRORS=" + (($m.errors) -join ';'))
