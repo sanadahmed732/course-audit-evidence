@@ -114,6 +114,14 @@ public class Win {
   [DllImport("user32.dll")] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
   [DllImport("user32.dll")] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern bool PostMessageW(IntPtr h, uint msg, IntPtr w, IntPtr l);
+  public static void PostText(IntPtr h, string text, int delay) {
+    foreach (char c in text) { PostMessageW(h, 0x0102, (IntPtr)c, (IntPtr)1); Thread.Sleep(delay); }
+    Thread.Sleep(200);
+    PostMessageW(h, 0x0100, (IntPtr)13, (IntPtr)0);
+    PostMessageW(h, 0x0102, (IntPtr)13, (IntPtr)1);
+    PostMessageW(h, 0x0101, (IntPtr)13, (IntPtr)0);
+  }
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int ht, uint f);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
@@ -285,6 +293,14 @@ public class Keys {
   [DllImport("user32.dll")] static extern void mouse_event(uint f, uint dx, uint dy, uint d, UIntPtr e);
   public static void Click(int x, int y) { SetCursorPos(x, y); Thread.Sleep(120); mouse_event(0x0002,0,0,0,UIntPtr.Zero); Thread.Sleep(60); mouse_event(0x0004,0,0,0,UIntPtr.Zero); }
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern bool PostMessageW(IntPtr h, uint msg, IntPtr w, IntPtr l);
+  public static void PostText(IntPtr h, string text, int delay) {
+    foreach (char c in text) { PostMessageW(h, 0x0102, (IntPtr)c, (IntPtr)1); Thread.Sleep(delay); }
+    Thread.Sleep(200);
+    PostMessageW(h, 0x0100, (IntPtr)13, (IntPtr)0);
+    PostMessageW(h, 0x0102, (IntPtr)13, (IntPtr)1);
+    PostMessageW(h, 0x0101, (IntPtr)13, (IntPtr)0);
+  }
   static void Press(IntPtr target, ushort vk, ushort scan, uint flags) {
     IntPtr fg = GetForegroundWindow();
     uint a1, a2;
@@ -313,26 +329,10 @@ function Get-Term {
   return $h
 }
 function Type-Line([string]$t, [int]$d = 30) {
-  $got = $false
-  $target = [IntPtr]::Zero
-  for ($k = 0; $k -lt 8; $k++) {
-    $target = Get-Term
-    if ($target -eq [IntPtr]::Zero) { Start-Sleep -Milliseconds 300; continue }
-    $fg = [Win]::GetForegroundWindow()
-    if ($fg -ne [IntPtr]::Zero -and [Win]::PidOf($fg) -eq $p.Id) { $got = $true; break }
-    [void][Win]::ForceForeground($target)
-    Start-Sleep -Milliseconds 350
-    $fg = [Win]::GetForegroundWindow()
-    if ($fg -ne [IntPtr]::Zero -and [Win]::PidOf($fg) -eq $p.Id) { $got = $true; break }
-    [Keys]::Click(400, 300)
-    Start-Sleep -Milliseconds 450
-    $fg = [Win]::GetForegroundWindow()
-    if ($fg -ne [IntPtr]::Zero -and [Win]::PidOf($fg) -eq $p.Id) { $got = $true; break }
-    Log ('FOCUS_RETRY=' + $k + ' FG_PID=' + $(if ($fg -eq [IntPtr]::Zero) { -1 } else { [Win]::PidOf($fg) }))
-  }
-  if (-not $got) { throw ('MINTTY_NOT_FOREGROUND pid=' + $p.Id) }
+  $target = Get-Term
+  if ($target -eq [IntPtr]::Zero) { throw 'MINTTY_WINDOW_GONE' }
   $termHwnd = $target
-  [Keys]::Type($target, $t, $d)
+  [Keys]::PostText($target, $t, $d)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
