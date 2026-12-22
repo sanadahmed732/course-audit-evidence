@@ -236,7 +236,7 @@ Start-Sleep -Seconds 3
 if ($rec.HasExited) { throw ("RECORDER_EARLY_EXIT: " + $rec.ExitCode) }
 Log 'REC=started'
 
-$p = Start-Process $mintty -ArgumentList @('--title','Git Bash','--size','112,18','-e',(Join-Path $env:TEMP 'course-run.cmd')) -PassThru -ErrorAction Stop
+$p = Start-Process $mintty -ArgumentList @('--title=Git Bash','--size','112,18','-e',(Join-Path $env:TEMP 'course-run.cmd')) -PassThru -ErrorAction Stop
 Log ('MINTTY_PID=' + $p.Id)
 Start-Sleep -Seconds 3
 
