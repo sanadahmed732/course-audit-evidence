@@ -39,7 +39,7 @@ jobs:
           $source = $source.Replace('  Seed-L1 $cid', '  Seed-L1 $(if ($cid -eq "L1-REHEARSAL") { "L1-A" } else { $cid })')
           $source = $source.Replace("if (`$cid -eq 'L1-A') {", "if (`$cid -in @('L1-A','L1-REHEARSAL')) {")
           if (-not $source.Contains('$script:recTarget = ''hwnd='' + $h')) { throw 'Recorder target anchor missing' }
-          $source = $source.Replace("WindowTitle='FILMONLY7'", "WindowTitle='Course'; Add-Content -Path (Join-Path `$env:RUNNER_TEMP 'title-check.txt') -Value ('TITLE=' + `$Host.UI.RawUI.WindowTitle)")
+          if (-not $source.Contains("WindowTitle='Course'")) { throw 'Neutral title missing from harness' }
           if (-not $source.Contains("WindowTitle='Course'")) { throw 'Neutral window title anchor missing' }
           $source = $source.Replace('$script:recTarget = ''hwnd='' + $h', '$script:recTarget = ''desktop''')
           $tempScript = Join-Path $env:RUNNER_TEMP 'capture-rehearsal-session.ps1'
@@ -148,7 +148,7 @@ jobs:
           $fails = @()
           if (-not (Test-Path $control)) { $fails += 'control evidence missing' }
           elseif ((Get-Content $control -TotalCount 1) -notmatch 'CONTROL-STATUS: pass') { $fails += ('control: ' + (Get-Content $control -TotalCount 1)) }
-          $title = Join-Path $env:RUNNER_TEMP 'title-check.txt'
+          $title = Join-Path $env:GITHUB_WORKSPACE 'out/title-check.txt'
           if (-not (Test-Path $title)) { $fails += 'window title not recorded' }
           elseif (-not ((Get-Content $title) -contains 'TITLE=Course')) { $fails += ('window title leak: ' + ((Get-Content $title) -join ' | ')) }
           if (-not (Test-Path $res)) { $fails += 'resolution evidence missing' }
