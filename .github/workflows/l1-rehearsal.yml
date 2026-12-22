@@ -39,6 +39,8 @@ jobs:
           $source = $source.Replace('  Seed-L1 $cid', '  Seed-L1 $(if ($cid -eq "L1-REHEARSAL") { "L1-A" } else { $cid })')
           $source = $source.Replace("if (`$cid -eq 'L1-A') {", "if (`$cid -in @('L1-A','L1-REHEARSAL')) {")
           if (-not $source.Contains('$script:recTarget = ''hwnd='' + $h')) { throw 'Recorder target anchor missing' }
+          $source = $source.Replace("WindowTitle='FILMONLY7'", "WindowTitle='Course'; Add-Content -Path (Join-Path `$env:RUNNER_TEMP 'title-check.txt') -Value ('TITLE=' + `$Host.UI.RawUI.WindowTitle)")
+          if (-not $source.Contains("WindowTitle='Course'")) { throw 'Neutral window title anchor missing' }
           $source = $source.Replace('$script:recTarget = ''hwnd='' + $h', '$script:recTarget = ''desktop''')
           $tempScript = Join-Path $env:RUNNER_TEMP 'capture-rehearsal-session.ps1'
           [IO.File]::WriteAllText($tempScript, $source, [Text.UTF8Encoding]::new($true))
@@ -90,6 +92,16 @@ jobs:
               $line = [IO.File]::ReadAllText($out)
               if ($exit -ne 2 -or -not $line.Contains('[Errno 2]')) { throw "Unexpected result from direct relative invocation: $exit" }
               if (-not $line.Contains($project.Replace('\','\\') + '\\hello.py')) { throw 'Expected escaping not present in raw stderr' }
+              $good = Join-Path $project '01-foundations'
+              Push-Location $good
+              try {
+                $okOut = Join-Path $env:RUNNER_TEMP 'direct-python-ok.txt'
+                $okLine = 'python hello.py >"' + $okOut + '" 2>&1'
+                cmd.exe /d /c $okLine
+                $okExit = $LASTEXITCODE
+                $okText = ([IO.File]::ReadAllText($okOut)).Trim()
+                if ($okExit -ne 0 -or $okText -ne 'hello from a python file') { throw "Real run at $good failed: exit $okExit, output '$okText'" }
+              } finally { Pop-Location }
               $status = 'CONTROL-STATUS: pass'
             } finally { Pop-Location }
           } catch {
@@ -97,7 +109,7 @@ jobs:
           }
           $evidence = Join-Path $env:GITHUB_WORKSPACE "out/direct-python-$env:GITHUB_RUN_ID.txt"
           New-Item -ItemType Directory -Force -Path (Split-Path $evidence) | Out-Null
-          $run = "$status`r`nWindows native cmd.exe, no keyboard or video harness`r`nWorking directory: $project`r`nPython 3.14.11`r`nCommand: python hello.py`r`nExit code: $exit`r`nRaw stderr follows:`r`n$line"
+          $run = "$status`r`nWindows native cmd.exe, no keyboard or video harness`r`nWorking directory: $project`r`nPython 3.14.11`r`nNegative check: python hello.py in the root`r`nExit code: $exit`r`nRaw stderr follows:`r`n$line`r`nReal run: python hello.py in 01-foundations`r`nExit code: $okExit`r`nOutput: $okText"
           [IO.File]::WriteAllText($evidence,$run,[Text.UTF8Encoding]::new($false))
           Write-Host $run
           $global:LASTEXITCODE = 0
@@ -129,6 +141,9 @@ jobs:
           $fails = @()
           if (-not (Test-Path $control)) { $fails += 'control evidence missing' }
           elseif ((Get-Content $control -TotalCount 1) -notmatch 'CONTROL-STATUS: pass') { $fails += ('control: ' + (Get-Content $control -TotalCount 1)) }
+          $title = Join-Path $env:RUNNER_TEMP 'title-check.txt'
+          if (-not (Test-Path $title)) { $fails += 'window title not recorded' }
+          elseif (-not ((Get-Content $title) -contains 'TITLE=Course')) { $fails += ('window title leak: ' + ((Get-Content $title) -join ' | ')) }
           if (-not (Test-Path $res)) { $fails += 'resolution evidence missing' }
           elseif ((Get-Content $res -TotalCount 1) -notmatch 'pass') { $fails += ('resolution: ' + (Get-Content $res -TotalCount 1)) }
           if ($fails.Count) { throw ('Rehearsal not cleared: ' + ($fails -join ' | ')) }
