@@ -423,6 +423,7 @@ function Stop-Rec($rec, [string]$file, [string]$id) {
 }
 # ======================= Lecture 2 · Git Bash harness =======================
 $script:usePS = ($Clips -match '^(PS-|L1-)')
+$script:minClipBytes = 300000
 $outDir = Join-Path $PWD 'out'
 New-Item -ItemType Directory -Force $outDir | Out-Null
 $ffmpeg = 'ffmpeg'
@@ -508,6 +509,9 @@ public class Typ2 {
 }
 '@
 function Type-Line([string]$t, [int]$d = 30) {
+  if ((-not $script:filmHwnd) -or ($script:filmHwnd -eq [IntPtr]::Zero)) {
+    throw ("HWND_ZERO_BEFORE_TYPING: " + $t)
+  }
   $ws.AppActivate($script:win.Id) | Out-Null
   Start-Sleep -Milliseconds 400
   [void][Typ]::SetForegroundWindow($script:filmHwnd)
@@ -541,9 +545,17 @@ function Start-BashWindow {
     if ($h -eq [IntPtr]::Zero) { $h = [Stg]::FindWindow($null, 'FILMONLY7') }
     if ($h -eq [IntPtr]::Zero) { Start-Sleep -Milliseconds 500; $try++ }
   }
+  if ($h -eq [IntPtr]::Zero) {
+    $fallback = @([Stage]::VisibleByTitle('FILMONLY7')) | Select-Object -First 1
+    if ($fallback) { $h = [IntPtr]$fallback }
+  }
   $script:filmHwnd = $h
   Write-Host ("BASH_HWND=" + $h + " TRY=" + $try)
-  if ($h -ne [IntPtr]::Zero) { Place-Window $h 0 0 1920 1080; $script:recTarget = 'hwnd=' + $h }
+  if ($h -eq [IntPtr]::Zero) {
+    Write-Host "BASH_HWND_FAIL=1"
+    throw "NO_WINDOW_HANDLE: the console window was not found, so no take can be typed or recorded"
+  }
+  Place-Window $h 0 0 1920 1080; $script:recTarget = 'hwnd=' + $h
   Start-Sleep -Seconds 2
   return $p
 }
@@ -718,6 +730,18 @@ foreach ($cid in $clipList) {
   }
   Start-Sleep -Seconds 3
   End-Clip $rec $cid
+  $clipPath = Join-Path $outDir ($cid + '.mp4')
+  if (-not (Test-Path $clipPath)) { throw ("CLIP_MISSING: " + $cid) }
+  $sz = (Get-Item $clipPath).Length
+  if ($sz -lt $script:minClipBytes) {
+    throw ("CLIP_TOO_SMALL: " + $cid + " bytes=" + $sz + " floor=" + $script:minClipBytes)
+  }
   "ENDED=" + $cid
 }
+$produced = @(Get-ChildItem (Join-Path $outDir 'L1-*.mp4') -ErrorAction SilentlyContinue)
+if ($produced.Count -lt 18) { throw ("INCOMPLETE: clips=" + $produced.Count + " expected=18") }
+foreach ($f in $produced) {
+  if ($f.Length -lt $script:minClipBytes) { throw ("CLIP_TOO_SMALL: " + $f.Name + " bytes=" + $f.Length) }
+}
+"CLIPS_OK=" + $produced.Count
 "ALL_DONE"
