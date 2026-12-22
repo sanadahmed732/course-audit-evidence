@@ -675,7 +675,7 @@ function New-Proj() {
   foreach ($d in '00-notes','01-foundations','02-python','03-sql','04-projects','99-scratch') { New-Item -ItemType Directory -Force (Join-Path $proj $d) | Out-Null }
 }
 function New-Hello($p) {
-  [System.IO.File]::WriteAllText($p, "print('hello from a python file')`r`nprint('مرحبا')`r`n", (New-Object System.Text.UTF8Encoding($false)))
+  [System.IO.File]::WriteAllText($p, "print('hello from a python file')`r`n", (New-Object System.Text.UTF8Encoding($false)))
 }
 
 function Prepare-PinnedPythonForOpening {
