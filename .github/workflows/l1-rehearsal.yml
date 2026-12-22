@@ -119,6 +119,26 @@ jobs:
           Write-Host $run
           $global:LASTEXITCODE = 0
           exit 0
+      - name: record diagnostics (always)
+        if: always()
+        shell: pwsh
+        run: |
+          $out = 'out'
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          $lines = @("RECORD-DIAGNOSTIC for run $env:GITHUB_RUN_ID")
+          $lines += "resolution file present: " + (Test-Path (Join-Path $out "resolution-$env:GITHUB_RUN_ID.txt"))
+          $lines += "out/ listing:"
+          $lines += (Get-ChildItem $out -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name) -join ', '
+          $logs = Get-ChildItem $out -Filter 'capture-*.log' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending
+          if ($logs) {
+            $lines += "harness log: " + $logs[0].Name
+            $lines += "--- last 40 lines ---"
+            $lines += (Get-Content $logs[0].FullName -Tail 40)
+          } else { $lines += "no harness log written" }
+          $tmp = Get-ChildItem $env:RUNNER_TEMP -Filter '*.log' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          if ($tmp) { $lines += ("runner temp log: " + $tmp.Name); $lines += (Get-Content $tmp.FullName -Tail 20) }
+          [IO.File]::WriteAllText((Join-Path $out 'record-diagnostic.txt'), ($lines -join "`r`n"), [Text.UTF8Encoding]::new($false))
+          Write-Host ($lines -join "`n")
       - name: commit rehearsal evidence
         if: always()
         shell: pwsh
