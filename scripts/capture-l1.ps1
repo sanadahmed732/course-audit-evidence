@@ -309,7 +309,7 @@ public class Keys {
 $script:timings = @()
 function Get-Term {
   $h = [Win]::ByClass('mintty')
-  if ($h -eq [IntPtr]::Zero) { $h = [Win]::ByTitleLike('Git Bash') }
+  if ($h -eq [IntPtr]::Zero) { $h = $script:lastTerm }
   if ($h -ne [IntPtr]::Zero) { $script:lastTerm = $h }
   return $h
 }
