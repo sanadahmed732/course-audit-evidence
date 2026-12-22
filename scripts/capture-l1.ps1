@@ -212,139 +212,71 @@ public class Win {
 $env:PATH = "$target;" + $env:PATH
 $env:TERM = 'xterm-256color'
 
-# console font in the registry for the host we are about to start
-foreach ($k in @('HKCU:\Console', 'HKCU:\Console\powershell.exe')) {
-  New-Item -Path $k -Force | Out-Null
-  Set-ItemProperty $k -Name FaceName -Value 'Consolas'
-  Set-ItemProperty $k -Name FontFamily -Value 54 -Type DWord
-  Set-ItemProperty $k -Name FontSize -Value 0x001C0000 -Type DWord
-  Set-ItemProperty $k -Name FontWeight -Value 400 -Type DWord
-  Set-ItemProperty $k -Name QuickEdit -Value 0 -Type DWord
-  Set-ItemProperty $k -Name ColorTable00 -Value 0x00000000 -Type DWord
-  Set-ItemProperty $k -Name ColorTable07 -Value 0x00C0C0C0 -Type DWord
-  Set-ItemProperty $k -Name ScreenColors -Value 0x00000007 -Type DWord
+# ---------------- patch the terminal settings in place: 28 px, tabs hidden ----------------
+$wtDirs = @(
+  (Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState'),
+  (Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe\LocalState'),
+  (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal')
+)
+$patched = $false
+foreach ($d in $wtDirs) {
+  $f = Join-Path $d 'settings.json'
+  if (-not (Test-Path $f)) { continue }
+  try {
+    $j = Get-Content -LiteralPath $f -Raw | ConvertFrom-Json
+    if (-not $j.profiles) { $j | Add-Member -NotePropertyName profiles -NotePropertyValue ([pscustomobject]@{}) -Force }
+    if (-not $j.profiles.defaults) { $j.profiles | Add-Member -NotePropertyName defaults -NotePropertyValue ([pscustomobject]@{}) -Force }
+    $j.profiles.defaults | Add-Member -NotePropertyName font -NotePropertyValue ([pscustomobject]@{ face = 'Consolas'; size = $FontPx }) -Force
+    $j.profiles.defaults | Add-Member -NotePropertyName padding -NotePropertyValue '0' -Force
+    $j.profiles.defaults | Add-Member -NotePropertyName colorScheme -NotePropertyValue 'Campbell' -Force
+    $j | Add-Member -NotePropertyName showTabsInTitlebar -NotePropertyValue $true -Force
+    $j | Add-Member -NotePropertyName alwaysShowTabs -NotePropertyValue $false -Force
+    $j | Add-Member -NotePropertyName tabWidthMode -NotePropertyValue 'hidden' -Force
+    $j | Add-Member -NotePropertyName showTerminalTitleInTitlebar -NotePropertyValue $false -Force
+    $j | Add-Member -NotePropertyName launchMode -NotePropertyValue 'focus' -Force
+    Copy-Item $f ($f + '.capture-backup') -Force
+    ($j | ConvertTo-Json -Depth 40) | Set-Content -LiteralPath $f -Encoding UTF8
+    Log ('WT_SETTINGS_PATCHED=' + $f)
+    $patched = $true
+    break
+  } catch { Log ('WT_PATCH_FAIL=' + $f + ' ' + $_.Exception.Message) }
 }
-Log 'CONSOLE_REG=Consolas 28px'
+if (-not $patched) { throw 'WT_SETTINGS_NOT_FOUND' }
+Start-Sleep -Seconds 3
 
-$stamp = Join-Path $env:RUNNER_TEMP ("bash-hwnd-" + [guid]::NewGuid().ToString('N') + '.txt')
-$bootstrap = @'
-$ErrorActionPreference = 'Stop'
-Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class OwnCon { [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow(); }'
-$h = [OwnCon]::GetConsoleWindow()
-if ($h -eq [IntPtr]::Zero) { throw 'BOOTSTRAP_NO_CONSOLE' }
-$Host.UI.RawUI.WindowTitle = 'GITBASH-CAPTURE'
-[System.IO.File]::WriteAllText('__STAMP__', ([string]$PID + '|' + $h.ToInt64()))
-& 'C:\Program Files\Git\bin\bash.exe' --rcfile /c/course/.rc -i
-'@
-$bootstrap = $bootstrap.Replace('__STAMP__', $stamp.Replace("'", "''"))
-$encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($bootstrap))
-$shell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-$conhost = Join-Path $env:SystemRoot 'System32\conhost.exe'
-# conhost.exe as the launcher forces the legacy console host, whatever the default terminal is
-$p = Start-Process $conhost -ArgumentList @($shell, '-NoLogo', '-NoProfile', '-NoExit', '-EncodedCommand', $encoded) -PassThru -ErrorAction Stop
-Log ('CONHOST_PID=' + $p.Id)
-$hwnd = [IntPtr]::Zero
-$conPid = 0
-for ($i = 0; $i -lt 80; $i++) {
-  if (Test-Path -LiteralPath $stamp) {
-    $raw = [System.IO.File]::ReadAllText($stamp)
-    if ($raw -match '^(\d+)\|(\d+)$') { $conPid = [int]$Matches[1]; $hwnd = [IntPtr][int64]$Matches[2]; if ($hwnd -ne [IntPtr]::Zero) { break } }
-  }
-  Start-Sleep -Milliseconds 250
-}
-if ($hwnd -eq [IntPtr]::Zero) { throw 'CONSOLE_WINDOW_NOT_FOUND' }
-Log ("CONSOLE_HWND=" + $hwnd + " HOST_PID=" + $conPid)
-Start-Sleep -Seconds 4
+# ---------------- launch Git Bash; the default terminal hosts it ----------------
+$bash = 'C:\Program Files\Git\bin\bash.exe'
+$p = Start-Process $bash -ArgumentList @('--rcfile','/c/course/.rc','-i') -WorkingDirectory $proj -PassThru -ErrorAction Stop
+Log ('BASH_PID=' + $p.Id)
+Start-Sleep -Seconds 6
 
-# ---------------- font and grid through the console API ----------------
-$cfgPs = Join-Path $env:RUNNER_TEMP 'console-cfg.ps1'
-$cfgOut = Join-Path $env:RUNNER_TEMP 'console-metrics.json'
-if (Test-Path $cfgOut) { Remove-Item $cfgOut -Force }
-@'
-param([int]$TargetPid,[int]$Font,[string]$Face,[int]$ScreenW,[int]$ScreenH,[string]$Out)
-$ErrorActionPreference = 'Stop'
-Add-Type -TypeDefinition @"
-using System; using System.Runtime.InteropServices;
-public class Con {
-  [StructLayout(LayoutKind.Sequential)] public struct COORD { public short X; public short Y; }
-  [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)] public struct CONSOLE_FONT_INFOEX { public uint cbSize; public uint nFont; public COORD dwFontSize; public uint FontFamily; public uint FontWeight; [MarshalAs(UnmanagedType.ByValTStr, SizeConst=32)] public string FaceName; }
-  [StructLayout(LayoutKind.Sequential)] public struct SMALL_RECT { public short Left; public short Top; public short Right; public short Bottom; }
-  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool FreeConsole();
-  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool AttachConsole(uint pid);
-  [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] public static extern IntPtr CreateFileW(string n, uint a, uint s, IntPtr sec, uint d, uint f, IntPtr t);
-  [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] public static extern bool SetCurrentConsoleFontEx(IntPtr h, bool mx, ref CONSOLE_FONT_INFOEX f);
-  [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] public static extern bool GetCurrentConsoleFontEx(IntPtr h, bool mx, ref CONSOLE_FONT_INFOEX f);
-  [DllImport("kernel32.dll", SetLastError=true)] public static extern COORD GetConsoleFontSize(IntPtr h, uint idx);
-  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool SetConsoleScreenBufferSize(IntPtr h, COORD s);
-  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool SetConsoleWindowInfo(IntPtr h, bool abs, ref SMALL_RECT r);
+# ---------------- find our window by title, maximize it ----------------
+$cw = 1920; $ch = 1080
+$termHwnd = [IntPtr]::Zero
+for ($i = 0; $i -lt 40; $i++) {
+  $termHwnd = [Win]::ByTitleLike('GITBASH-CAPTURE')
+  if ($termHwnd -ne [IntPtr]::Zero) { break }
+  Start-Sleep -Milliseconds 400
 }
-"@
-$res = @{ attached = $false; fontSet = $false; face = ''; cellX = 0; cellY = 0; cols = 0; rows = 0; errors = @() }
-try {
-  [void][Con]::FreeConsole()
-  if (-not [Con]::AttachConsole([uint32]$TargetPid)) { throw ('ATTACH_FAILED ' + [Runtime.InteropServices.Marshal]::GetLastWin32Error()) }
-  $res.attached = $true
-  $h = [Con]::CreateFileW('CONOUT$', [uint32]3221225472, [uint32]3, [IntPtr]::Zero, [uint32]3, [uint32]0, [IntPtr]::Zero)
-  $hv = [int64]$h
-  if ($hv -eq 0 -or $hv -eq -1) { throw 'CONOUT_FAILED' }
-  $h = [IntPtr]$hv
-  $cell = $null
-  foreach ($tryFace in @($Face, 'Consolas')) {
-    $f = New-Object 'Con+CONSOLE_FONT_INFOEX'
-    $f.cbSize = [uint32][Runtime.InteropServices.Marshal]::SizeOf($f)
-    $f.nFont = 0
-    $f.dwFontSize = New-Object 'Con+COORD'
-    $f.dwFontSize.X = 0
-    $f.dwFontSize.Y = [int16]$Font
-    $f.FontFamily = 54
-    $f.FontWeight = 400
-    $f.FaceName = $tryFace
-    $ok = [Con]::SetCurrentConsoleFontEx($h, $false, [ref]$f)
-    Start-Sleep -Milliseconds 500
-    $cur = New-Object 'Con+CONSOLE_FONT_INFOEX'
-    $cur.cbSize = [uint32][Runtime.InteropServices.Marshal]::SizeOf($cur)
-    [void][Con]::GetCurrentConsoleFontEx($h, $false, [ref]$cur)
-    $cell = [Con]::GetConsoleFontSize($h, [uint32]$cur.nFont)
-    if ($cell.X -gt 0 -and $cell.Y -eq $Font) { $res.fontSet = $true; $res.face = $cur.FaceName; break }
-    $res.errors += ('FONT_TRY ' + $tryFace + ' ok=' + $ok + ' cellY=' + $cell.Y + ' current=' + $cur.FaceName)
-  }
-  if (-not $res.fontSet) { throw ('FONT_NOT_APPLIED ' + ($res.errors -join ';')) }
-  $res.cellX = $cell.X
-  $res.cellY = $cell.Y
-  $cols = [math]::Floor($ScreenW / $cell.X)
-  $rows = [math]::Floor($ScreenH / $cell.Y)
-  $win = New-Object 'Con+SMALL_RECT'; $win.Left = 0; $win.Top = 0; $win.Right = 1; $win.Bottom = 1
-  [void][Con]::SetConsoleWindowInfo($h, $true, [ref]$win)
-  $buf = New-Object 'Con+COORD'; $buf.X = [int16]$cols; $buf.Y = [int16]$rows
-  if (-not [Con]::SetConsoleScreenBufferSize($h, $buf)) { $res.errors += 'BUF_FAILED' }
-  $win.Right = [int16]($cols - 1); $win.Bottom = [int16]($rows - 1)
-  if (-not [Con]::SetConsoleWindowInfo($h, $true, [ref]$win)) { $res.errors += 'WININFO_FAILED' }
-  $res.cols = $cols
-  $res.rows = $rows
-} catch { $res.errors += $_.Exception.Message } finally {
-  [IO.File]::WriteAllText($Out, ($res | ConvertTo-Json -Compress), [Text.UTF8Encoding]::new($false))
+if ($termHwnd -eq [IntPtr]::Zero) {
+  $titles = @([Win]::TerminalTitles())
+  Log ('TERM_TITLES=' + (($titles | Where-Object { $_ }) -join ' ; '))
+  throw 'TERM_WINDOW_NOT_FOUND'
 }
-'@ | Set-Content -LiteralPath $cfgPs -Encoding UTF8
-& $shell -NoProfile -ExecutionPolicy Bypass -File $cfgPs -TargetPid $conPid -Font $FontPx -Face $Face -ScreenW 1920 -ScreenH 1080 -Out $cfgOut | Out-Null
-if (-not (Test-Path $cfgOut)) { throw 'CONSOLE_CFG_NO_RESULT' }
-$m = Get-Content $cfgOut -Raw | ConvertFrom-Json
-Log ("FONT_SET=" + $m.fontSet + " FACE=" + $m.face + " CELL=" + $m.cellX + "x" + $m.cellY + " GRID=" + $m.cols + "x" + $m.rows + " ERR=" + (($m.errors) -join ';'))
-if (-not $m.fontSet) { throw ('FONT_NOT_APPLIED: ' + (($m.errors) -join ';')) }
-$wantW = [int]$m.cols * [int]$m.cellX
-$wantH = [int]$m.rows * [int]$m.cellY
-$wr = New-Object 'Win+RECT'; $cr = New-Object 'Win+RECT'
-[void][Win]::GetWindowRect($hwnd, [ref]$wr)
-[void][Win]::GetClientRect($hwnd, [ref]$cr)
-$dx = ($wr.Right - $wr.Left) - ($cr.Right - $cr.Left)
-$dy = ($wr.Bottom - $wr.Top) - ($cr.Bottom - $cr.Top)
-[void][Win]::SetWindowPos($hwnd, [IntPtr]::Zero, 0, 0, $wantW + $dx, $wantH + $dy, 0x0004 -bor 0x0010)
+Log ('TERM_HWND=' + $termHwnd + ' TITLE=' + [Win]::TitleOf($termHwnd))
+[void][Win]::ShowWindow($termHwnd, 3)
 Start-Sleep -Milliseconds 1200
-[void][Win]::GetClientRect($hwnd, [ref]$cr)
-$cw = $cr.Right - $cr.Left; $ch = $cr.Bottom - $cr.Top
-$pt = New-Object 'Win+POINT'; $pt.X = 0; $pt.Y = 0
-[void][Win]::ClientToScreen($hwnd, [ref]$pt)
-Log ("CLIENT=" + $cw + "x" + $ch + " ORIGIN=" + $pt.X + "," + $pt.Y + " WANT=" + $wantW + "x" + $wantH)
-$termHwnd = $hwnd
+[void][Win]::SetWindowPos($termHwnd, [IntPtr]::Zero, 0, 0, 1920, 1080, 0x0004 -bor 0x0010)
+Start-Sleep -Milliseconds 1500
+$cr = New-Object 'Win+RECT'
+if ([Win]::GetClientRect($termHwnd, [ref]$cr)) {
+  $pt = New-Object 'Win+POINT'; $pt.X = 0; $pt.Y = 0
+  [void][Win]::ClientToScreen($termHwnd, [ref]$pt)
+  $cw = $cr.Right - $cr.Left; $ch = $cr.Bottom - $cr.Top
+  Log ("TERM_CLIENT=" + $cw + "x" + $ch + " ORIGIN=" + $pt.X + "," + $pt.Y)
+}
+$conPid = $p.Id
+$hwnd = $termHwnd
 
 # ---------------- console input helper ----------------
 $typePs = Join-Path $env:RUNNER_TEMP 'console-type.ps1'
@@ -409,8 +341,8 @@ function Type-Line([string]$t, [int]$d = 30) {
 }
 
 # ---------------- record ----------------
-Log ('HIDDEN_WINDOWS=' + [Win]::HideAllExcept($hwnd))
-[void][Win]::ShowWindow($hwnd, 9)
+Log ('HIDDEN_WINDOWS=' + [Win]::HideAllExcept($termHwnd))
+[void][Win]::ShowWindow($termHwnd, 3)
 Start-Sleep -Milliseconds 800
 $mkv = Join-Path $OutDir ($Id + '-raw.mkv')
 if (Test-Path $mkv) { Remove-Item $mkv -Force }
