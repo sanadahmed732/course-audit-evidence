@@ -381,7 +381,7 @@ function Start-Rec([string]$file) {
   $src = 'desktop'
   if ($script:recTarget) { $src = $script:recTarget }
   Write-Host ("REC_SRC=" + $src)
-  $psi.Arguments = "-hide_banner -y -f gdigrab -framerate 30 -i `"$src`" -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 20 `"$mkv`""
+  $psi.Arguments = "-hide_banner -y -f gdigrab -framerate 30 -i `"$src`" -vf `"scale=trunc(iw/2)*2:trunc(ih/2)*2`" -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 20 `"$mkv`""
   $psi.UseShellExecute = $false
   $psi.RedirectStandardInput = $true
   $psi.RedirectStandardError = $false
