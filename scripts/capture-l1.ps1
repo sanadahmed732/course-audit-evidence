@@ -223,7 +223,7 @@ Term=xterm-256color
 Log ('MINTTYRC=' + $minttyrc + ' FONT=Consolas HEIGHT=' + $FontPx)
 
 $runnerCmd = Join-Path $env:TEMP 'course-run.cmd'
-$runnerBody = '@"C:\Program Files\Git\bin\bash.exe" --rcfile /c/course/.rc -i' + "`r`n"
+$runnerBody = '"C:\Program Files\Git\bin\bash.exe" --rcfile /c/course/.rc -i' + "`r`n"
 [System.IO.File]::WriteAllText($runnerCmd, $runnerBody, (New-Object System.Text.UTF8Encoding($false)))
 Log ('RUNNER=' + $runnerCmd)
 
