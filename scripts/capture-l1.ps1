@@ -98,7 +98,7 @@ try {
 $bash = 'C:\Program Files\Git\bin\bash.exe'
 if (-not (Test-Path $bash)) { throw 'BASH_MISSING' }
 Log ("BASH=" + $bash)
-$rc = "PS1='\[\e[1;32m\]\w\[\e[0m\] \$ '`ncd /c/course`n"
+$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`ncd /c/course`n"
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
 Log ("RC=" + ($rc -replace "`n", ' | '))
 
@@ -176,65 +176,91 @@ public class Win {
       if (!IsWindowVisible(h)) return true;
       StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
       string cls = c.ToString();
-      if (cls == "Progman" || cls == "WorkerW" || cls == "Shell_TrayWnd" || cls == "Shell_SecondaryTrayWnd") { ShowWindow(h, 0); n++; return true; }
+      if (cls == "Progman" || cls == "WorkerW") return true;
+      ShowWindow(h, 0); n++;
       return true;
     }, IntPtr.Zero);
     return n;
+  }
+  public static IntPtr ByTitleLike(string want) {
+    IntPtr found = IntPtr.Zero;
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      if (!IsWindowVisible(h)) return true;
+      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
+      if (c.ToString() != "CASCADIA_HOSTING_WINDOW_CLASS") return true;
+      StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256);
+      if (t.ToString().IndexOf(want, StringComparison.OrdinalIgnoreCase) >= 0) { found = h; return false; }
+      return true;
+    }, IntPtr.Zero);
+    return found;
+  }
+  public static List<string> TerminalTitles() {
+    List<string> res = new List<string>();
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      if (!IsWindowVisible(h)) return true;
+      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
+      if (c.ToString() != "CASCADIA_HOSTING_WINDOW_CLASS") return true;
+      StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256);
+      res.Add(t.ToString());
+      return true;
+    }, IntPtr.Zero);
+    return res;
   }
 }
 '@
 
 $env:PATH = "$target;" + $env:PATH
 $env:TERM = 'xterm-256color'
-$stamp = Join-Path $env:RUNNER_TEMP ("bash-hwnd-" + [guid]::NewGuid().ToString('N') + '.txt')
-$bootstrap = @'
-$ErrorActionPreference = 'Stop'
-Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class OwnCon { [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow(); }'
-$h = [OwnCon]::GetConsoleWindow()
-if ($h -eq [IntPtr]::Zero) { throw 'BOOTSTRAP_NO_CONSOLE' }
-$Host.UI.RawUI.WindowTitle = 'GITBASH-CAPTURE'
-[System.IO.File]::WriteAllText('__STAMP__', ([string]$PID + '|' + $h.ToInt64()))
-& 'C:\Program Files\Git\bin\bash.exe' --rcfile /c/course/.rc -i
-'@
-$bootstrap = $bootstrap.Replace('__STAMP__', $stamp.Replace("'", "''"))
-$encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($bootstrap))
-$shell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-$p = Start-Process $shell -ArgumentList @('-NoLogo','-NoProfile','-NoExit','-EncodedCommand',$encoded) -WorkingDirectory $proj -PassThru -ErrorAction Stop
-Log ("CONSOLE_PID=" + $p.Id)
-$hwnd = [IntPtr]::Zero
-$conPid = 0
-for ($i = 0; $i -lt 80; $i++) {
-  if ($p.HasExited) { throw ("CONSOLE_HOST_EXITED: " + $p.ExitCode) }
-  if (Test-Path -LiteralPath $stamp) {
-    $raw = [System.IO.File]::ReadAllText($stamp)
-    if ($raw -match '^(\d+)\|(\d+)$') { $conPid = [int]$Matches[1]; $hwnd = [IntPtr][int64]$Matches[2]; if ($hwnd -ne [IntPtr]::Zero) { break } }
-  }
-  Start-Sleep -Milliseconds 250
-}
-if ($hwnd -eq [IntPtr]::Zero) { throw 'BASH_WINDOW_NOT_FOUND' }
-Log ("CONSOLE_HWND=" + $hwnd + " HOST_PID=" + $conPid)
-Start-Sleep -Seconds 5
 
-# ---------------- find the visible terminal window and maximize it ----------------
+# stop any running terminal so the capture profile and its font are read at startup
+Get-Process WindowsTerminal -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 2
+Log 'WT_STOPPED=1'
+
+$fragDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal\Fragments\CourseCapture'
+New-Item -ItemType Directory -Force $fragDir | Out-Null
+$frag = '{"profiles":[{"name":"CourseCapture","commandline":"\"C:\\\\Program Files\\\\Git\\\\bin\\\\bash.exe\" --rcfile /c/course/.rc -i","startingDirectory":"C:\\\\course","font":{"face":"Consolas","size":28},"padding":"0","colorScheme":"Campbell","suppressApplicationTitle":false,"hidden":false}]}'
+[System.IO.File]::WriteAllText((Join-Path $fragDir 'course.json'), $frag, $u)
+Log ('FRAGMENT=' + $fragDir)
+
+$wt = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\wt.exe'
+if (-not (Test-Path $wt)) { throw 'WT_MISSING' }
+$launch = Start-Process $wt -ArgumentList @('-p','CourseCapture') -PassThru -ErrorAction Stop
+Log ('WT_LAUNCH_PID=' + $launch.Id)
+
+$conPid = 0
+for ($i = 0; $i -lt 60; $i++) {
+  $b = Get-Process bash -ErrorAction SilentlyContinue | Sort-Object StartTime -Descending | Select-Object -First 1
+  if ($b) { $conPid = $b.Id; break }
+  Start-Sleep -Milliseconds 400
+}
+if ($conPid -eq 0) { throw 'BASH_PROCESS_NOT_FOUND' }
+Log ('BASH_PID=' + $conPid)
+Start-Sleep -Seconds 4
+
+# ---------------- find our terminal window by title, maximize it, hide everything else ----------------
 $cw = 1920; $ch = 1080
 $termHwnd = [IntPtr]::Zero
 for ($i = 0; $i -lt 40; $i++) {
-  $termHwnd = [Win]::ByClass('CASCADIA_HOSTING_WINDOW_CLASS')
+  $termHwnd = [Win]::ByTitleLike('GITBASH-CAPTURE')
   if ($termHwnd -ne [IntPtr]::Zero) { break }
   Start-Sleep -Milliseconds 400
 }
-if ($termHwnd -eq [IntPtr]::Zero) { Log 'TERM_WINDOW=not found' } else {
-  Log ('TERM_HWND=' + $termHwnd)
-  [void][Win]::ShowWindow($termHwnd, 3)
-  Start-Sleep -Milliseconds 1500
-  [void][Win]::SetWindowPos($termHwnd, [IntPtr]::Zero, 0, 0, 1920, 1080, 0x0004 -bor 0x0010)
-  Start-Sleep -Milliseconds 1500
-  $cr = New-Object 'Win+RECT'
-  if ([Win]::GetClientRect($termHwnd, [ref]$cr)) {
-    $pt = New-Object 'Win+POINT'; $pt.X = 0; $pt.Y = 0
-    [void][Win]::ClientToScreen($termHwnd, [ref]$pt)
-    Log ("TERM_CLIENT=" + ($cr.Right - $cr.Left) + "x" + ($cr.Bottom - $cr.Top) + " ORIGIN=" + $pt.X + "," + $pt.Y)
-  }
+if ($termHwnd -eq [IntPtr]::Zero) {
+  $titles = @([Win]::TerminalTitles())
+  Log ('TERM_TITLES=' + (($titles | Where-Object { $_ }) -join ' ; '))
+  throw 'TERM_WINDOW_NOT_FOUND'
+}
+Log ('TERM_HWND=' + $termHwnd + ' TITLE=' + [Win]::TitleOf($termHwnd))
+[void][Win]::ShowWindow($termHwnd, 3)
+Start-Sleep -Milliseconds 1200
+[void][Win]::SetWindowPos($termHwnd, [IntPtr]::Zero, 0, 0, 1920, 1080, 0x0004 -bor 0x0010)
+Start-Sleep -Milliseconds 1200
+$cr = New-Object 'Win+RECT'
+if ([Win]::GetClientRect($termHwnd, [ref]$cr)) {
+  $pt = New-Object 'Win+POINT'; $pt.X = 0; $pt.Y = 0
+  [void][Win]::ClientToScreen($termHwnd, [ref]$pt)
+  Log ("TERM_CLIENT=" + ($cr.Right - $cr.Left) + "x" + ($cr.Bottom - $cr.Top) + " ORIGIN=" + $pt.X + "," + $pt.Y)
 }
 
 # ---------------- console input helper ----------------
@@ -300,8 +326,8 @@ function Type-Line([string]$t, [int]$d = 30) {
 }
 
 # ---------------- record ----------------
-[void][Win]::HideAllExcept($hwnd)
-if ($termHwnd -ne [IntPtr]::Zero) { [void][Win]::ShowWindow($termHwnd, 3) }
+Log ('HIDDEN_WINDOWS=' + [Win]::HideAllExcept($termHwnd))
+[void][Win]::ShowWindow($termHwnd, 3)
 Start-Sleep -Milliseconds 800
 $mkv = Join-Path $OutDir ($Id + '-raw.mkv')
 if (Test-Path $mkv) { Remove-Item $mkv -Force }
