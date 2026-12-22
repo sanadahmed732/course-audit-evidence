@@ -171,6 +171,55 @@ foreach ($k in @('HKCU:\Console', 'HKCU:\Console\powershell.exe', 'HKCU:\Console
 }
 Log 'CONSOLE_LOOK=Consolas 28px buffer 128x31 (no scrollbar)'
 
+# ---------------- console input child (types without needing window focus) ----------------
+$typePs = Join-Path $env:RUNNER_TEMP 'console-type.ps1'
+@'
+param([int]$TargetPid,[string]$Text,[string]$Out)
+$ErrorActionPreference = 'Stop'
+Add-Type -TypeDefinition @"
+using System; using System.Runtime.InteropServices;
+public class Cin {
+  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool FreeConsole();
+  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool AttachConsole(uint pid);
+  [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] public static extern IntPtr CreateFileW(string n, uint a, uint s, IntPtr sec, uint d, uint f, IntPtr t);
+  [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)] public struct KEY_EVENT_RECORD { public int bKeyDown; public ushort wRepeatCount; public ushort wVirtualKeyCode; public ushort wVirtualScanCode; public char UnicodeChar; public uint dwControlKeyState; }
+  [StructLayout(LayoutKind.Explicit, CharSet=CharSet.Unicode)] public struct INPUT_RECORD { [FieldOffset(0)] public ushort EventType; [FieldOffset(4)] public KEY_EVENT_RECORD KeyEvent; }
+  [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] public static extern bool WriteConsoleInputW(IntPtr h, INPUT_RECORD[] r, uint n, out uint w);
+  public static int Send(IntPtr h, string text, bool enter) {
+    foreach (char c in text) {
+      INPUT_RECORD[] a = new INPUT_RECORD[2];
+      a[0].EventType = 1; a[1].EventType = 1;
+      a[0].KeyEvent.bKeyDown = 1; a[1].KeyEvent.bKeyDown = 0;
+      a[0].KeyEvent.wRepeatCount = 1; a[1].KeyEvent.wRepeatCount = 1;
+      a[0].KeyEvent.UnicodeChar = c; a[1].KeyEvent.UnicodeChar = c;
+      uint w; if (!WriteConsoleInputW(h, a, 2, out w)) return 0;
+      System.Threading.Thread.Sleep(16);
+    }
+    if (enter) {
+      INPUT_RECORD[] a = new INPUT_RECORD[2];
+      a[0].EventType = 1; a[1].EventType = 1;
+      a[0].KeyEvent.bKeyDown = 1; a[1].KeyEvent.bKeyDown = 0;
+      a[0].KeyEvent.wRepeatCount = 1; a[1].KeyEvent.wRepeatCount = 1;
+      a[0].KeyEvent.wVirtualKeyCode = 13; a[1].KeyEvent.wVirtualKeyCode = 13;
+      a[0].KeyEvent.UnicodeChar = '\r'; a[1].KeyEvent.UnicodeChar = '\r';
+      uint w; if (!WriteConsoleInputW(h, a, 2, out w)) return 0;
+    }
+    return 1;
+  }
+}
+"@
+[void][Cin]::FreeConsole()
+if (-not [Cin]::AttachConsole([uint32]$TargetPid)) { [IO.File]::WriteAllText($Out, 'ATTACH_FAILED'); exit 1 }
+$h = [Cin]::CreateFileW('CONIN$', [uint32]3221225472, [uint32]3, [IntPtr]::Zero, [uint32]3, [uint32]0, [IntPtr]::Zero)
+$hv = [int64]$h
+if ($hv -eq 0 -or $hv -eq -1) { [IO.File]::WriteAllText($Out, 'CONIN_FAILED'); exit 1 }
+$h = [IntPtr]$hv
+$ok = [Cin]::Send($h, $Text, $true)
+[IO.File]::WriteAllText($Out, ('SENT=' + $ok))
+'@ | Set-Content -LiteralPath $typePs -Encoding UTF8
+Log ('TYPE_HELPER=' + $typePs)
+
+
 $env:PATH = "$target;" + $env:PATH
 $env:TERM = 'xterm-256color'
 $stamp = Join-Path $env:RUNNER_TEMP ("bash-hwnd-" + [guid]::NewGuid().ToString('N') + '.txt')
@@ -270,23 +319,15 @@ public class Keys {
 $script:recStart = $null
 $script:timings = @()
 function Type-Line([string]$t, [int]$d = 30) {
-  $got = $false
-  for ($k = 0; $k -lt 6; $k++) {
-    [void][Win]::ForceForeground($hwnd)
-    Start-Sleep -Milliseconds 350
-    if ([Win]::GetForegroundWindow() -eq $hwnd) { $got = $true; break }
-    [Keys]::Click([int]($cw / 2), [int]($ch / 2))
-    Start-Sleep -Milliseconds 450
-    if ([Win]::GetForegroundWindow() -eq $hwnd) { $got = $true; break }
-    Log ('FOCUS_RETRY=' + $k)
-  }
-  if (-not $got) { throw 'CAPTURE_CONSOLE_NOT_FOREGROUND' }
-  Log ('FOCUS_OK=1')
-  [Keys]::Type($hwnd, $t, $d)
+  $out = Join-Path $env:RUNNER_TEMP ("type-" + [guid]::NewGuid().ToString('N') + '.txt')
+  & (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -NoProfile -ExecutionPolicy Bypass -File $typePs -TargetPid $conPid -Text $t -Out $out | Out-Null
+  $res = ''
+  if (Test-Path $out) { $res = [IO.File]::ReadAllText($out) }
+  if ($res -ne 'SENT=1') { throw ('CONSOLE_INPUT_FAILED: ' + $res) }
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
-  Start-Sleep -Milliseconds 900
+  Start-Sleep -Milliseconds 1400
 }
 
 # ---------------- record ----------------
