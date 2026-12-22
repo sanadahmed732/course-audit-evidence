@@ -77,7 +77,7 @@ Log 'STAGE=C:\course with 01-foundations\hello.py'
 $bash = 'C:\Program Files\Git\bin\bash.exe'
 if (-not (Test-Path $bash)) { throw 'BASH_MISSING' }
 Log ("BASH=" + $bash)
-$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`ncd /c/course`n"
+$rc = "PS1='\[\e]0;Git Bash\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`ncd /c/course`nclear`n"
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
 Log ("RC=" + ($rc -replace "`n", ' | '))
 
@@ -212,7 +212,7 @@ Term=xterm-256color
 Log ('MINTTYRC=' + $minttyrc + ' FONT=Consolas HEIGHT=' + $FontPx)
 
 $runnerCmd = Join-Path $env:TEMP 'course-run.cmd'
-$runnerBody = '"C:\Program Files\Git\bin\bash.exe" --rcfile /c/course/.rc -i' + "`r`n"
+$runnerBody = "@echo off`r`n`"C:\Program Files\Git\bin\bash.exe`" --rcfile /c/course/.rc -i`r`n"
 [System.IO.File]::WriteAllText($runnerCmd, $runnerBody, (New-Object System.Text.UTF8Encoding($false)))
 Log ('RUNNER=' + $runnerCmd)
 
@@ -236,7 +236,7 @@ Start-Sleep -Seconds 3
 if ($rec.HasExited) { throw ("RECORDER_EARLY_EXIT: " + $rec.ExitCode) }
 Log 'REC=started'
 
-$p = Start-Process $mintty -ArgumentList @('--title','GITBASH-CAPTURE','--size','112,18','-e',(Join-Path $env:TEMP 'course-run.cmd')) -PassThru -ErrorAction Stop
+$p = Start-Process $mintty -ArgumentList @('--title','Git Bash','--size','112,18','-e',(Join-Path $env:TEMP 'course-run.cmd')) -PassThru -ErrorAction Stop
 Log ('MINTTY_PID=' + $p.Id)
 Start-Sleep -Seconds 3
 
@@ -257,19 +257,10 @@ $ch0 = $crr.Bottom - $crr.Top
 $cellW = [math]::Round($cw0 / 112.0, 2)
 $cellH = [math]::Round($ch0 / 18.0, 2)
 Log ("MINTTY_CLIENT=" + $cw0 + "x" + $ch0 + " CELL=" + $cellW + "x" + $cellH)
-$cols = [int][math]::Round(1680.0 / $cellW)
-$rows = [int][math]::Round(640.0 / $cellH)
-$dx = ($wr2.Right - $wr2.Left) - $cw0
-$dy = ($wr2.Bottom - $wr2.Top) - $ch0
-Log ("GRID_TARGET=" + $cols + "x" + $rows + " FRAME_DELTA=" + $dx + "x" + $dy)
-[void][Win]::SetWindowPos($termHwnd, [IntPtr](-1), 0, 0, [int]($cols * $cellW) + $dx, [int]($rows * $cellH) + $dy, 0x0040)
+[void][Win]::ShowWindow($termHwnd, 3)
 Start-Sleep -Milliseconds 900
 [void][Win]::GetClientRect($termHwnd, [ref]$crr)
-$cwF = $crr.Right - $crr.Left
-$chF = $crr.Bottom - $crr.Top
-$ptC = New-Object 'Win+POINT'; $ptC.X = 0; $ptC.Y = 0
-[void][Win]::ClientToScreen($termHwnd, [ref]$ptC)
-Log ("MINTTY_CLIENT_FINAL=" + $cwF + "x" + $chF + " ORIGIN=" + $ptC.X + "," + $ptC.Y)
+Log ("MINTTY_CLIENT_MAX=" + ($crr.Right - $crr.Left) + "x" + ($crr.Bottom - $crr.Top))
 
 # ---------------- typing ----------------
 Add-Type -ErrorAction Stop -TypeDefinition @'
@@ -318,7 +309,7 @@ public class Keys {
 $script:timings = @()
 function Get-Term {
   $h = [Win]::ByClass('mintty')
-  if ($h -eq [IntPtr]::Zero) { $h = [Win]::ByTitleLike('GITBASH-CAPTURE') }
+  if ($h -eq [IntPtr]::Zero) { $h = [Win]::ByTitleLike('Git Bash') }
   if ($h -ne [IntPtr]::Zero) { $script:lastTerm = $h }
   return $h
 }
@@ -337,7 +328,6 @@ function Type-Line([string]$t, [int]$d = 30) {
   Start-Sleep -Milliseconds 1800
 }
 
-Type-Line 'tty' 24
 Type-Line 'cd /c/course' 26
 Type-Line 'ls' 26
 Type-Line 'cd 01-foundations' 24
