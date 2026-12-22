@@ -1,0 +1,72 @@
+name: l1-timed
+
+on:
+  workflow_dispatch:
+    inputs:
+      clips:
+        description: 'clips, comma separated'
+        required: true
+        default: 'L1-A'
+      runner:
+        description: 'runner label'
+        required: true
+        default: 'windows-2025'
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    runs-on: ${{ github.event.inputs.runner }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: ensure ffmpeg
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { choco install ffmpeg -y --no-progress }
+      - name: prep tools (python install manager, VS Code)
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          "USER=" + $env:USERNAME + " HOME=" + $HOME
+          "PY_BEFORE=" + ((py --version 2>&1) -join ' | ')
+          "WHERE_PY=" + ((where.exe py 2>&1) -join ' | ')
+          "PY_LIST_BEFORE=" + ((py list 2>&1) -join ' | ')
+          "CODE_BEFORE=" + ((code --version 2>&1) -join ' | ')
+          try {
+            winget install --id Microsoft.VisualStudioCode --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 |
+              Select-Object -Last 4 | Out-String | Write-Host
+          } catch { "VSC_INSTALL_FAIL=" + $_ }
+          try {
+            winget install --id 9NQ7512CXL7T --source msstore --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 |
+              Select-Object -Last 4 | Out-String | Write-Host
+          } catch { "PYMAN_WINGET_FAIL=" + $_ }
+          $m = [System.Environment]::GetEnvironmentVariable('Path','Machine')
+          $u = [System.Environment]::GetEnvironmentVariable('Path','User')
+          $env:Path = $m + ';' + $u
+          "PY_AFTER=" + ((py --version 2>&1) -join ' | ')
+          "PY_LIST_AFTER=" + ((py list 2>&1) -join ' | ')
+          "CODE_AFTER=" + ((code --version 2>&1) -join ' | ')
+          "GIT_AFTER=" + ((git --version 2>&1) -join ' | ')
+      - name: capture
+        shell: pwsh
+        continue-on-error: true
+        run: ./scripts/capture-l1.ps1 -Clips '${{ github.event.inputs.clips }}'
+      - name: commit artifacts
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "capture-bot"
+          git config user.email "capture-bot@users.noreply.github.com"
+          git add -f out
+          git commit -m "capture l1 ${{ github.event.inputs.clips }}"
+          for ($i=0; $i -lt 8; $i++) {
+            git fetch origin ${{ github.ref_name }}
+            git rebase "origin/${{ github.ref_name }}"
+            if ($LASTEXITCODE -ne 0) { git rebase --abort; git reset --hard "origin/${{ github.ref_name }}"; git checkout FETCH_HEAD -- . 2>$null }
+            git push origin HEAD:${{ github.ref_name }}
+            if ($LASTEXITCODE -eq 0) { Write-Host "PUSH=OK try=$i"; break }
+            Start-Sleep -Seconds 6
+          }
+          git log --oneline -1
