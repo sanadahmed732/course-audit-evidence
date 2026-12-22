@@ -480,6 +480,13 @@ function Start-FilmWindow([string]$pathValue) {
   $p = Start-Process conhost -ArgumentList "powershell.exe -NoLogo -NoExit -Command `"$inner`"" -PassThru -WindowStyle Maximized
   "LAUNCH=conhost"
   Start-Sleep -Seconds 7
+  $script:injectPid = $null
+  for ($i = 0; $i -lt 24 -and -not $script:injectPid; $i++) {
+    $ch = Get-CimInstance Win32_Process -Filter "ParentProcessId=$($p.Id)" -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq 'powershell.exe' } | Select-Object -First 1
+    if ($ch) { $script:injectPid = [int]$ch.ProcessId } else { Start-Sleep -Milliseconds 500 }
+  }
+  if (-not $script:injectPid) { $script:injectPid = $p.Id }
+  Write-Host ("INJECT_PID=" + $script:injectPid + " CONHOST_PID=" + $p.Id)
   $bfLog = Join-Path $env:TEMP 'bigfont.log'
   if (Test-Path $bfLog) { Write-Host ("FONTLOG=" + ((Get-Content $bfLog -Raw) -replace "`r?`n", " | ")) } else { Write-Host "FONTLOG=missing" }
   $ws.AppActivate($p.Id) | Out-Null
@@ -524,8 +531,11 @@ function Send-Line([string]$t, [int]$d = 30) {
   [void][Stage]::SetForegroundWindow($script:filmHwnd)
   $f = Join-Path $env:TEMP 'inject.txt'
   [System.IO.File]::WriteAllText($f, $t, (New-Object System.Text.UTF8Encoding($false)))
-  $r = & powershell -NoProfile -ExecutionPolicy Bypass -File $injectPs1 -TargetPid $script:win.Id -TextFile $f -DelayMs $d 2>&1
-  Write-Host ("SEND_LINE=" + ($r -join ' '))
+  $tp = $(if ($script:injectPid) { $script:injectPid } else { $script:win.Id })
+  $r = & powershell -NoProfile -ExecutionPolicy Bypass -File $injectPs1 -TargetPid $tp -TextFile $f -DelayMs $d 2>&1
+  $rt = ($r -join ' ')
+  if ($rt -match 'ATTACH_FAIL|WRITE_FAIL|NO_CONIN') { Send-Text $t $d; $rt = $rt + ' FALLBACK=SENDKEYS' }
+  Write-Host ("SEND_LINE=" + $rt)
   Start-Sleep -Milliseconds 600
   $ws.SendKeys('{ENTER}')
   Start-Sleep -Milliseconds 500
@@ -535,8 +545,11 @@ function Send-LineU([string]$t, [int]$d = 25) {
   [void][Stage]::SetForegroundWindow($script:filmHwnd)
   $f = Join-Path $env:TEMP 'inject.txt'
   [System.IO.File]::WriteAllText($f, $t, (New-Object System.Text.UTF8Encoding($false)))
-  $r = & powershell -NoProfile -ExecutionPolicy Bypass -File $injectPs1 -TargetPid $script:win.Id -TextFile $f -DelayMs $d 2>&1
-  "SEND_LINEU=" + ($r -join ' ')
+  $tp = $(if ($script:injectPid) { $script:injectPid } else { $script:win.Id })
+  $r = & powershell -NoProfile -ExecutionPolicy Bypass -File $injectPs1 -TargetPid $tp -TextFile $f -DelayMs $d 2>&1
+  $rt = ($r -join ' ')
+  if ($rt -match 'ATTACH_FAIL|WRITE_FAIL|NO_CONIN') { Send-Text $t $d; $rt = $rt + ' FALLBACK=SENDKEYS' }
+  "SEND_LINEU=" + $rt
   Start-Sleep -Milliseconds 600
   $ws.SendKeys('{ENTER}')
   Start-Sleep -Milliseconds 400
