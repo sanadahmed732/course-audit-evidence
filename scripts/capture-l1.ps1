@@ -71,28 +71,7 @@ $u = New-Object System.Text.UTF8Encoding($false)
 [System.IO.File]::WriteAllText((Join-Path $proj '01-foundations\hello.py'), "print('hello from a python file')`n", $u)
 Log 'STAGE=C:\course with 01-foundations\hello.py'
 
-# ---------------- Windows Terminal: 28 px, no tabs, black ----------------
-$wtCfg = '{"$schema":"https://aka.ms/terminal-profiles-schema","profiles":{"defaults":{"font":{"face":"Consolas","size":28},"padding":"0","antialiasingMode":"grayscale","colorScheme":"campbell"}},"showTabsInTitlebar":true,"showTerminalTitleInTitlebar":false,"alwaysShowTabs":false,"tabWidthMode":"hidden","launchMode":"focus","initialCols":112,"initialRows":18}'
-foreach ($d in @(
-  (Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState'),
-  (Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe\LocalState'),
-  (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal')
-)) {
-  if (Test-Path $d) {
-    try {
-      $existing = Join-Path $d 'settings.json'
-      if (Test-Path $existing) { Copy-Item $existing ($existing + '.orig') -Force }
-      [System.IO.File]::WriteAllText($existing, $wtCfg, (New-Object System.Text.UTF8Encoding($false)))
-      Log ('WT_CFG=' + $d)
-    } catch { Log ('WT_CFG_FAIL=' + $d + ' ' + $_.Exception.Message) }
-  }
-}
-try {
-  New-Item -Path 'HKCU:\Console\%%Startup' -Force | Out-Null
-  Set-ItemProperty 'HKCU:\Console\%%Startup' -Name 'DelegationConsole' -Value '{B23D10C0-E52E-411E-9D5B-C09FDF709C7D}' -Force
-  Set-ItemProperty 'HKCU:\Console\%%Startup' -Name 'DelegationTerminal' -Value '{B23D10C0-E52E-411E-9D5B-C09FDF709C7D}' -Force
-  Log 'DELEG=conhost'
-} catch { Log ('DELEG_FAIL=' + $_.Exception.Message) }
+# (Windows Terminal settings patch removed: abandoned route, and its invalid value left a modal dialog on the desktop)
 
 # ---------------- git bash ----------------
 $bash = 'C:\Program Files\Git\bin\bash.exe'
