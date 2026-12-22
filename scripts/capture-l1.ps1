@@ -530,27 +530,53 @@ function Type-Line([string]$t, [int]$d = 30) {
 }
 
 
-function Start-BashWindow {
-  if ($script:usePS) {
-    $psi = " -t FILMONLY7 -o FontHeight=30 -o Font=Consolas -o Columns=150 -o Rows=44 -e `"$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe`" -NoLogo -NoExit"
-  } else {
-    $psi = " -t FILMONLY7 -o FontHeight=30 -o Font=Consolas -o Columns=150 -o Rows=44 -e `"$bash`" --rcfile /c/course/01/.rc -i"
-  }
-  $p = Start-Process $mintty -ArgumentList $psi -PassThru
-  Start-Sleep -Seconds 4
+function Find-ConsoleHwnd($proc, [int]$seconds) {
   $h = [IntPtr]::Zero; $try = 0
-  while (($h -eq [IntPtr]::Zero) -and ($try -lt 60)) {
-    try { $p.Refresh(); $h = $p.MainWindowHandle } catch {}
+  $pids = @($proc.Id)
+  try { $pids += @(Get-CimInstance Win32_Process -Filter ("ParentProcessId=" + $proc.Id) -ErrorAction Stop | Select-Object -ExpandProperty ProcessId) } catch {}
+  $exited = "unknown"; try { $exited = $proc.HasExited } catch {}
+  Write-Host ("LOOKUP_PIDS=" + ($pids -join ',') + " EXITED=" + $exited)
+  while (($h -eq [IntPtr]::Zero) -and ($try -lt ($seconds * 2))) {
+    foreach ($q in $pids) {
+      try { $x = [Stage]::FindByPid([int]$q); if ($x -ne [IntPtr]::Zero) { $h = $x; break } } catch {}
+    }
+    if ($h -eq [IntPtr]::Zero) { try { $proc.Refresh(); $h = $proc.MainWindowHandle } catch {} }
     if ($h -eq [IntPtr]::Zero) { $h = [Stg]::FindWindow('mintty', $null) }
     if ($h -eq [IntPtr]::Zero) { $h = [Stg]::FindWindow($null, 'FILMONLY7') }
+    if ($h -eq [IntPtr]::Zero) { $t = @([Stage]::VisibleByTitle('FILMONLY7')) | Select-Object -First 1; if ($t) { $h = [IntPtr]$t } }
     if ($h -eq [IntPtr]::Zero) { Start-Sleep -Milliseconds 500; $try++ }
   }
-  if ($h -eq [IntPtr]::Zero) {
-    $fallback = @([Stage]::VisibleByTitle('FILMONLY7')) | Select-Object -First 1
-    if ($fallback) { $h = [IntPtr]$fallback }
+  return $h
+}
+
+function Start-BashWindow {
+  $inner = "& '$repoDir\scripts\bigfont.ps1'; `$Host.UI.RawUI.WindowTitle='FILMONLY7'; Set-Location '$proj'; Clear-Host"
+  $h = [IntPtr]::Zero
+  $p = $null
+  foreach ($attempt in @('mintty', 'console')) {
+    if ($attempt -eq 'mintty') {
+      if ($script:usePS) {
+        $psi = " -t FILMONLY7 -o FontHeight=30 -o Font=Consolas -o Columns=150 -o Rows=44 -e `"$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe`" -NoLogo -NoExit"
+      } else {
+        $psi = " -t FILMONLY7 -o FontHeight=30 -o Font=Consolas -o Columns=150 -o Rows=44 -e `"$bash`" --rcfile /c/course/01/.rc -i"
+      }
+      $p = Start-Process $mintty -ArgumentList $psi -PassThru
+      Write-Host ("LAUNCH=mintty pid=" + $p.Id)
+      Start-Sleep -Seconds 4
+      $h = Find-ConsoleHwnd $p 30
+    } else {
+      if (-not $script:usePS) { continue }
+      $p = Start-Process "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList @('-NoLogo','-NoExit','-Command',$inner) -PassThru
+      Write-Host ("LAUNCH=console pid=" + $p.Id)
+      Start-Sleep -Seconds 5
+      $h = Find-ConsoleHwnd $p 30
+    }
+    Write-Host ("BASH_HWND=" + $h + " TRY=" + $attempt)
+    if ($h -ne [IntPtr]::Zero) { break }
+    if ($p) { try { if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue } } catch {} }
+    Start-Sleep -Seconds 2
   }
   $script:filmHwnd = $h
-  Write-Host ("BASH_HWND=" + $h + " TRY=" + $try)
   if ($h -eq [IntPtr]::Zero) {
     Write-Host "BASH_HWND_FAIL=1"
     throw "NO_WINDOW_HANDLE: the console window was not found, so no take can be typed or recorded"
