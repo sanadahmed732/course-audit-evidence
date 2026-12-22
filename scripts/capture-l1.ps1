@@ -209,7 +209,7 @@ try {
   [void][Con]::FreeConsole()
   if (-not [Con]::AttachConsole([uint32]$TargetPid)) { throw ('ATTACH_FAILED ' + [Runtime.InteropServices.Marshal]::GetLastWin32Error()) }
   $res.attached = $true
-  $h = [Con]::CreateFileW('CONOUT$', 0xC0000000, 3, [IntPtr]::Zero, 3, 0, [IntPtr]::Zero)
+  $h = [Con]::CreateFileW('CONOUT$', [uint32]3221225472, [uint32]3, [IntPtr]::Zero, [uint32]3, [uint32]0, [IntPtr]::Zero)
   if ($h -eq [IntPtr]::Zero -or $h.ToInt64() -eq -1) { throw ('CONOUT_FAILED ' + [Runtime.InteropServices.Marshal]::GetLastWin32Error()) }
   $cell = $null
   foreach ($tryFace in @($Face, 'Consolas')) {
