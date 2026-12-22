@@ -246,7 +246,17 @@ Start-Sleep -Seconds 3
 
 # ---------------- launch Git Bash; the default terminal hosts it ----------------
 $bash = 'C:\Program Files\Git\bin\bash.exe'
-$p = Start-Process $bash -ArgumentList @('--rcfile','/c/course/.rc','-i') -WorkingDirectory $proj -PassThru -ErrorAction Stop
+$wt = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\wt.exe'
+$wtArgs = @('--title','GITBASH-CAPTURE','-d','C:\course','--','"' + $bash + '"','--rcfile','/c/course/.rc','-i')
+$launcher = Start-Process $wt -ArgumentList $wtArgs -PassThru -ErrorAction Stop
+Log ('WT_LAUNCH_PID=' + $launcher.Id)
+$p = $null
+for ($i = 0; $i -lt 40; $i++) {
+  $p = Get-Process bash -ErrorAction SilentlyContinue | Sort-Object StartTime -Descending | Select-Object -First 1
+  if ($p) { break }
+  Start-Sleep -Milliseconds 400
+}
+if (-not $p) { throw 'BASH_PROCESS_NOT_FOUND' }
 Log ('BASH_PID=' + $p.Id)
 Start-Sleep -Seconds 6
 
