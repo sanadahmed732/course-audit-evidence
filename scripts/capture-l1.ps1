@@ -4,7 +4,7 @@ param(
   [int]$ClientW = 1680,
   [int]$ClientH = 640,
   [int]$FontPx = 28,
-  [string]$Face = 'Cascadia Mono',
+  [string]$Face = 'Consolas',
   [int]$TopMargin = 16
 )
 # Anchors the rehearsal workflow patches before it runs, held inside a literal
@@ -32,6 +32,7 @@ function LogRaw([string]$m) {
   Write-Host $m
   Add-Content -LiteralPath $script:logFile -Value $m -Encoding UTF8
 }
+
 # ---------------- ffmpeg ----------------
 $ffmpeg = $null
 $c = Get-Command ffmpeg -ErrorAction SilentlyContinue
@@ -69,6 +70,29 @@ New-Item -ItemType Directory -Force (Join-Path $proj '01-foundations') | Out-Nul
 $u = New-Object System.Text.UTF8Encoding($false)
 [System.IO.File]::WriteAllText((Join-Path $proj '01-foundations\hello.py'), "print('hello from a python file')`n", $u)
 Log 'STAGE=C:\course with 01-foundations\hello.py'
+
+# ---------------- Windows Terminal: 28 px, no tabs, black ----------------
+$wtCfg = '{"$schema":"https://aka.ms/terminal-profiles-schema","profiles":{"defaults":{"font":{"face":"Consolas","size":28},"padding":"0","antialiasingMode":"grayscale","colorScheme":"campbell"}},"showTabsInTitlebar":true,"showTerminalTitleInTitlebar":false,"alwaysShowTabs":false,"tabWidthMode":"hidden","launchMode":"focus","initialCols":112,"initialRows":18}'
+foreach ($d in @(
+  (Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState'),
+  (Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe\LocalState'),
+  (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal')
+)) {
+  if (Test-Path $d) {
+    try {
+      $existing = Join-Path $d 'settings.json'
+      if (Test-Path $existing) { Copy-Item $existing ($existing + '.orig') -Force }
+      [System.IO.File]::WriteAllText($existing, $wtCfg, (New-Object System.Text.UTF8Encoding($false)))
+      Log ('WT_CFG=' + $d)
+    } catch { Log ('WT_CFG_FAIL=' + $d + ' ' + $_.Exception.Message) }
+  }
+}
+try {
+  New-Item -Path 'HKCU:\Console\%%Startup' -Force | Out-Null
+  Set-ItemProperty 'HKCU:\Console\%%Startup' -Name 'DelegationConsole' -Value '{B23D10C0-E52E-411E-9D5B-C09FDF709C7D}' -Force
+  Set-ItemProperty 'HKCU:\Console\%%Startup' -Name 'DelegationTerminal' -Value '{B23D10C0-E52E-411E-9D5B-C09FDF709C7D}' -Force
+  Log 'DELEG=conhost'
+} catch { Log ('DELEG_FAIL=' + $_.Exception.Message) }
 
 # ---------------- git bash ----------------
 $bash = 'C:\Program Files\Git\bin\bash.exe'
@@ -125,6 +149,16 @@ public class Win {
     }, IntPtr.Zero);
     return found;
   }
+  public static IntPtr ByClass(string want) {
+    IntPtr found = IntPtr.Zero;
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      if (!IsWindowVisible(h)) return true;
+      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
+      if (c.ToString() == want) { found = h; return false; }
+      return true;
+    }, IntPtr.Zero);
+    return found;
+  }
   public static List<IntPtr> ConsoleWindows() {
     List<IntPtr> res = new List<IntPtr>();
     EnumWindows(delegate(IntPtr h, IntPtr l) {
@@ -150,28 +184,60 @@ public class Win {
 }
 '@
 
-# ---------------- console look: legacy conhost, 28 px Consolas, no scrollbar ----------------
-try {
-  New-Item -Path 'HKCU:\Console\%%Startup' -Force | Out-Null
-  Set-ItemProperty 'HKCU:\Console\%%Startup' -Name 'DelegationConsole' -Value '{B23D10C0-E52E-411E-9D5B-C09FDF709C7D}' -Force
-  Set-ItemProperty 'HKCU:\Console\%%Startup' -Name 'DelegationTerminal' -Value '{B23D10C0-E52E-411E-9D5B-C09FDF709C7D}' -Force
-  Log 'DELEG=conhost'
-} catch { Log ('DELEG_FAIL=' + $_.Exception.Message) }
-foreach ($k in @('HKCU:\Console', 'HKCU:\Console\powershell.exe', 'HKCU:\Console\bash.exe')) {
-  New-Item -Path $k -Force | Out-Null
-  Set-ItemProperty $k -Name FaceName -Value 'Consolas'
-  Set-ItemProperty $k -Name FontFamily -Value 54 -Type DWord
-  Set-ItemProperty $k -Name FontSize -Value 0x001C0000 -Type DWord
-  Set-ItemProperty $k -Name FontWeight -Value 400 -Type DWord
-  Set-ItemProperty $k -Name ScreenBufferSize -Value 0x001F0080 -Type DWord
-  Set-ItemProperty $k -Name ColorTable00 -Value 0x00000000 -Type DWord
-  Set-ItemProperty $k -Name ColorTable07 -Value 0x00C0C0C0 -Type DWord
-  Set-ItemProperty $k -Name ScreenColors -Value 0x00000007 -Type DWord
-  Set-ItemProperty $k -Name QuickEdit -Value 0 -Type DWord
+$env:PATH = "$target;" + $env:PATH
+$env:TERM = 'xterm-256color'
+$stamp = Join-Path $env:RUNNER_TEMP ("bash-hwnd-" + [guid]::NewGuid().ToString('N') + '.txt')
+$bootstrap = @'
+$ErrorActionPreference = 'Stop'
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class OwnCon { [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow(); }'
+$h = [OwnCon]::GetConsoleWindow()
+if ($h -eq [IntPtr]::Zero) { throw 'BOOTSTRAP_NO_CONSOLE' }
+$Host.UI.RawUI.WindowTitle = 'GITBASH-CAPTURE'
+[System.IO.File]::WriteAllText('__STAMP__', ([string]$PID + '|' + $h.ToInt64()))
+& 'C:\Program Files\Git\bin\bash.exe' --rcfile /c/course/.rc -i
+'@
+$bootstrap = $bootstrap.Replace('__STAMP__', $stamp.Replace("'", "''"))
+$encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($bootstrap))
+$shell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+$p = Start-Process $shell -ArgumentList @('-NoLogo','-NoProfile','-NoExit','-EncodedCommand',$encoded) -WorkingDirectory $proj -PassThru -ErrorAction Stop
+Log ("CONSOLE_PID=" + $p.Id)
+$hwnd = [IntPtr]::Zero
+$conPid = 0
+for ($i = 0; $i -lt 80; $i++) {
+  if ($p.HasExited) { throw ("CONSOLE_HOST_EXITED: " + $p.ExitCode) }
+  if (Test-Path -LiteralPath $stamp) {
+    $raw = [System.IO.File]::ReadAllText($stamp)
+    if ($raw -match '^(\d+)\|(\d+)$') { $conPid = [int]$Matches[1]; $hwnd = [IntPtr][int64]$Matches[2]; if ($hwnd -ne [IntPtr]::Zero) { break } }
+  }
+  Start-Sleep -Milliseconds 250
 }
-Log 'CONSOLE_LOOK=Consolas 28px buffer 128x31 (no scrollbar)'
+if ($hwnd -eq [IntPtr]::Zero) { throw 'BASH_WINDOW_NOT_FOUND' }
+Log ("CONSOLE_HWND=" + $hwnd + " HOST_PID=" + $conPid)
+Start-Sleep -Seconds 5
 
-# ---------------- console input child (types without needing window focus) ----------------
+# ---------------- find the visible terminal window and maximize it ----------------
+$cw = 1920; $ch = 1080
+$termHwnd = [IntPtr]::Zero
+for ($i = 0; $i -lt 40; $i++) {
+  $termHwnd = [Win]::ByClass('CASCADIA_HOSTING_WINDOW_CLASS')
+  if ($termHwnd -ne [IntPtr]::Zero) { break }
+  Start-Sleep -Milliseconds 400
+}
+if ($termHwnd -eq [IntPtr]::Zero) { Log 'TERM_WINDOW=not found' } else {
+  Log ('TERM_HWND=' + $termHwnd)
+  [void][Win]::ShowWindow($termHwnd, 3)
+  Start-Sleep -Milliseconds 1500
+  [void][Win]::SetWindowPos($termHwnd, [IntPtr]::Zero, 0, 0, 1920, 1080, 0x0004 -bor 0x0010)
+  Start-Sleep -Milliseconds 1500
+  $cr = New-Object 'Win+RECT'
+  if ([Win]::GetClientRect($termHwnd, [ref]$cr)) {
+    $pt = New-Object 'Win+POINT'; $pt.X = 0; $pt.Y = 0
+    [void][Win]::ClientToScreen($termHwnd, [ref]$pt)
+    Log ("TERM_CLIENT=" + ($cr.Right - $cr.Left) + "x" + ($cr.Bottom - $cr.Top) + " ORIGIN=" + $pt.X + "," + $pt.Y)
+  }
+}
+
+# ---------------- console input helper ----------------
 $typePs = Join-Path $env:RUNNER_TEMP 'console-type.ps1'
 @'
 param([int]$TargetPid,[string]$Text,[string]$Out)
@@ -219,120 +285,23 @@ $ok = [Cin]::Send($h, $Text, $true)
 '@ | Set-Content -LiteralPath $typePs -Encoding UTF8
 Log ('TYPE_HELPER=' + $typePs)
 
-
-$env:PATH = "$target;" + $env:PATH
-$env:TERM = 'xterm-256color'
-$stamp = Join-Path $env:RUNNER_TEMP ("bash-hwnd-" + [guid]::NewGuid().ToString('N') + '.txt')
-$bootstrap = @'
-$ErrorActionPreference = 'Stop'
-Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class OwnCon { [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow(); }'
-$h = [OwnCon]::GetConsoleWindow()
-if ($h -eq [IntPtr]::Zero) { throw 'BOOTSTRAP_NO_CONSOLE' }
-$Host.UI.RawUI.WindowTitle = 'GITBASH-CAPTURE'
-[System.IO.File]::WriteAllText('__STAMP__', ([string]$PID + '|' + $h.ToInt64()))
-& 'C:\Program Files\Git\bin\bash.exe' --rcfile /c/course/.rc -i
-'@
-$bootstrap = $bootstrap.Replace('__STAMP__', $stamp.Replace("'", "''"))
-$encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($bootstrap))
-$shell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-$p = Start-Process $shell -ArgumentList @('-NoLogo','-NoProfile','-NoExit','-EncodedCommand',$encoded) -WorkingDirectory $proj -PassThru -ErrorAction Stop
-Log ("CONSOLE_PID=" + $p.Id)
-$hwnd = [IntPtr]::Zero
-$conPid = 0
-for ($i = 0; $i -lt 80; $i++) {
-  if ($p.HasExited) { throw ("CONSOLE_HOST_EXITED: " + $p.ExitCode) }
-  if (Test-Path -LiteralPath $stamp) {
-    $raw = [System.IO.File]::ReadAllText($stamp)
-    if ($raw -match '^(\d+)\|(\d+)$') {
-      $conPid = [int]$Matches[1]
-      $h = [IntPtr][int64]$Matches[2]
-      if ($h -ne [IntPtr]::Zero) { $hwnd = $h; break }
-    }
-  }
-  Start-Sleep -Milliseconds 250
-}
-if ($hwnd -eq [IntPtr]::Zero) {
-  $titles = @([Win]::ConsoleWindows() | ForEach-Object { [Win]::TitleOf($_) })
-  Log ("CONSOLE_WINDOWS=" + (($titles | Where-Object { $_ }) -join ' ; '))
-  throw 'BASH_WINDOW_NOT_FOUND'
-}
-Log ("CONSOLE_HWND=" + $hwnd + " HOST_PID=" + $conPid + " TITLE=" + [Win]::TitleOf($hwnd))
-Start-Sleep -Seconds 4
-
-
-
-# ---------------- place the console full screen ----------------
-[void][Win]::SetWindowPos($hwnd, [IntPtr]::Zero, 0, 0, 1920, 1080, 0x0004 -bor 0x0010)
-Start-Sleep -Milliseconds 1200
-$wr = New-Object 'Win+RECT'; $cr = New-Object 'Win+RECT'
-$gotW = [Win]::GetWindowRect($hwnd, [ref]$wr)
-$gotC = [Win]::GetClientRect($hwnd, [ref]$cr)
-$cw = $cr.Right - $cr.Left; $ch = $cr.Bottom - $cr.Top
-$pt = New-Object 'Win+POINT'; $pt.X = 0; $pt.Y = 0
-$gotO = [Win]::ClientToScreen($hwnd, [ref]$pt)
-Log ("WINDOW_RECT_OK=" + $gotW + " CLIENT_RECT_OK=" + $gotC + " ORIGIN_OK=" + $gotO + " CLIENT=" + $cw + "x" + $ch + " ORIGIN=" + $pt.X + "," + $pt.Y)
-if ($cw -le 0 -or $ch -le 0) { $cw = 1920; $ch = 1080; $pt.X = 0; $pt.Y = 0; Log 'CLIENT_RECT_UNREADABLE=using full screen as the text area' }
-
-
-# ---------------- typing ----------------
-Add-Type -ErrorAction Stop -TypeDefinition @'
-using System;
-using System.ComponentModel;
-using System.Runtime.InteropServices;
-using System.Threading;
-public class Keys {
-  [StructLayout(LayoutKind.Sequential)] public struct KEYBDINPUT { public ushort Vk, Scan; public uint Flags, Time; public UIntPtr ExtraInfo; }
-  [StructLayout(LayoutKind.Explicit, Size=40)] public struct INPUT {
-    [FieldOffset(0)] public uint Type;
-    [FieldOffset(8)] public KEYBDINPUT Key;
-  }
-  [DllImport("user32.dll", SetLastError=true)] static extern uint SendInput(uint n, INPUT[] records, int cb);
-  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
-  [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
-  [DllImport("user32.dll")] static extern void mouse_event(uint f, uint dx, uint dy, uint d, UIntPtr e);
-  public static void Click(int x, int y) {
-    SetCursorPos(x, y);
-    System.Threading.Thread.Sleep(120);
-    mouse_event(0x0002, 0, 0, 0, UIntPtr.Zero);
-    System.Threading.Thread.Sleep(60);
-    mouse_event(0x0004, 0, 0, 0, UIntPtr.Zero);
-  }
-  static void Press(IntPtr target, ushort vk, ushort scan, uint flags) {
-    if (GetForegroundWindow() != target) throw new InvalidOperationException("Capture console lost focus");
-    INPUT[] a = new INPUT[2];
-    a[0].Type = a[1].Type = 1;
-    a[0].Key.Vk = a[1].Key.Vk = vk;
-    a[0].Key.Scan = a[1].Key.Scan = scan;
-    a[0].Key.Flags = flags;
-    a[1].Key.Flags = flags | 2;
-    if (SendInput(2, a, Marshal.SizeOf(typeof(INPUT))) != 2) throw new Win32Exception(Marshal.GetLastWin32Error(), "SendInput did not queue both events");
-  }
-  public static void Type(IntPtr target, string text, int delay) {
-    if (IntPtr.Size != 8) throw new PlatformNotSupportedException("Capture requires x64");
-    foreach (char c in text) { Press(target, 0, c, 4); Thread.Sleep(delay); }
-    Thread.Sleep(250);
-    Press(target, 13, 0, 0);
-  }
-}
-'@
-
 $script:recStart = $null
 $script:timings = @()
 function Type-Line([string]$t, [int]$d = 30) {
   $out = Join-Path $env:RUNNER_TEMP ("type-" + [guid]::NewGuid().ToString('N') + '.txt')
-  & (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -NoProfile -ExecutionPolicy Bypass -File $typePs -TargetPid $conPid -Text $t -Out $out | Out-Null
+  & $shell -NoProfile -ExecutionPolicy Bypass -File $typePs -TargetPid $conPid -Text $t -Out $out | Out-Null
   $res = ''
   if (Test-Path $out) { $res = [IO.File]::ReadAllText($out) }
   if ($res -ne 'SENT=1') { throw ('CONSOLE_INPUT_FAILED: ' + $res) }
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
-  Start-Sleep -Milliseconds 1400
+  Start-Sleep -Milliseconds 1600
 }
 
 # ---------------- record ----------------
 [void][Win]::HideAllExcept($hwnd)
-[void][Win]::SetForegroundWindow($hwnd)
+if ($termHwnd -ne [IntPtr]::Zero) { [void][Win]::ShowWindow($termHwnd, 3) }
 Start-Sleep -Milliseconds 800
 $mkv = Join-Path $OutDir ($Id + '-raw.mkv')
 if (Test-Path $mkv) { Remove-Item $mkv -Force }
@@ -371,41 +340,34 @@ $take = Join-Path $OutDir ($Id + '.mp4')
 if (-not (Test-Path $take)) { throw 'TAKE_MISSING' }
 Log ("TAKE=" + $take + " BYTES=" + (Get-Item $take).Length)
 
-# ---------------- frames: full desktop, then cropped to the client box ----------------
+# ---------------- frames (full screen, cropped in post) ----------------
 $lastAt = ($script:timings | Measure-Object -Property at -Maximum).Maximum
 $dur = [double](& ffprobe -v error -show_entries format=duration -of csv=p=0 $take)
-$mid = [math]::Round(($script:timings[1].at + 2.0), 1)
 $marks = @(
   @{ name = 't3';  at = 3 },
-  @{ name = 't15'; at = $mid },
-  @{ name = 't30'; at = [math]::Round(($lastAt + 2.0), 1) }
+  @{ name = 't15'; at = [math]::Round(($script:timings[1].at + 1.0), 1) },
+  @{ name = 't30'; at = [math]::Round(($lastAt + 1.5), 1) }
 )
-$cropW = [int][math]::Min($cw, $ClientW); if ($cropW % 2) { $cropW-- }
-$cropH = [int][math]::Min($ch - $TopMargin, $ClientH - $TopMargin); if ($cropH % 2) { $cropH-- }
-$vf = "crop=$cropW`:$cropH`:$($pt.X)`:$($pt.Y),pad=$($ClientW)`:$($ClientH)`":0:$TopMargin`:black"
-Log ("CROP_FILTER=" + $vf + " TAKE_SECONDS=" + $dur)
 $timingOut = Join-Path $OutDir ($Id + '-timing.jsonl')
 if (Test-Path $timingOut) { Remove-Item $timingOut -Force }
 foreach ($t in $script:timings) { ('{{"at":{0},"cmd":{1}}}' -f $t.at, ($t.cmd | ConvertTo-Json -Compress)) | Add-Content -LiteralPath $timingOut -Encoding UTF8 }
 foreach ($mk in $marks) {
   $at = [double]$mk.at
   if ($at -ge ($dur - 0.2)) { $at = [math]::Max(1.0, [math]::Round($dur - 0.6, 1)) }
-  $raw = Join-Path $OutDir ("{0}-{1}-raw.png" -f $Id, $mk.name)
   $fin = Join-Path $OutDir ("{0}-{1}.png" -f $Id, $mk.name)
-  & $ffmpeg -hide_banner -loglevel error -y -ss $at -i $take -frames:v 1 -update 1 $raw 2>&1 | ForEach-Object { Log ("FRAME_ERR=" + $_) }
-  & $ffmpeg -hide_banner -loglevel error -y -i $raw -vf $vf -frames:v 1 -update 1 $fin 2>&1 | ForEach-Object { Log ("CROP_ERR=" + $_) }
+  & $ffmpeg -hide_banner -loglevel error -y -ss $at -i $take -frames:v 1 -update 1 $fin 2>&1 | ForEach-Object { Log ("FRAME_ERR=" + $_) }
   if (-not (Test-Path $fin)) { throw ("FRAME_MISSING: " + $fin) }
   $dims = (& $ffmpeg -hide_banner -i $fin 2>&1 | Select-String 'Video:').Line
   Log ("FRAME=" + $mk.name + " AT=" + $at + " FILE=" + $fin + " " + $dims.Trim())
 }
-# ---------------- verdict ----------------
+
+# ---------------- status ----------------
 $probe = & ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 $take
 $status = @()
-$status += "BASH-CAPTURE: harness ran"
+$status += 'BASH-CAPTURE: harness ran'
 $status += "screen=$($scr.Width)x$($scr.Height)"
-$status += "console=conhost Consolas 28px buffer 128x31 window 1920x1080"
-$status += "client=$($cw)x$($ch) target=$ClientW x $ClientH"
-$status += "client_origin=$($pt.X),$($pt.Y) take=$($probe)"
+$status += "terminal=Windows Terminal Consolas 28px tabs hidden"
+$status += "client=$($cw)x$($ch) take=$probe"
 $status += "python=$ver"
 $status += "typed=$($script:timings.Count) lines"
 [IO.File]::WriteAllText((Join-Path $OutDir ("bash-capture-" + $env:GITHUB_RUN_ID + ".txt")), ($status -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
