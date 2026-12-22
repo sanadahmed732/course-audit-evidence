@@ -94,6 +94,18 @@ public class Win {
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int ht, uint f);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
+  [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint a, uint b, bool attach);
+  public static bool ForceForeground(IntPtr h) {
+    uint pid; uint fg = GetWindowThreadProcessId(GetForegroundWindow(), out pid);
+    uint me = GetCurrentThreadId();
+    bool ok = false;
+    if (fg != me) { AttachThreadInput(me, fg, true); }
+    ShowWindow(h, 9);
+    ok = SetForegroundWindow(h);
+    if (fg != me) { AttachThreadInput(me, fg, false); }
+    return ok;
+  }
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
@@ -138,6 +150,27 @@ public class Win {
 }
 '@
 
+# ---------------- console look: legacy conhost, 28 px Consolas, no scrollbar ----------------
+try {
+  New-Item -Path 'HKCU:\Console\%%Startup' -Force | Out-Null
+  Set-ItemProperty 'HKCU:\Console\%%Startup' -Name 'DelegationConsole' -Value '{B23D10C0-E52E-411E-9D5B-C09FDF709C7D}' -Force
+  Set-ItemProperty 'HKCU:\Console\%%Startup' -Name 'DelegationTerminal' -Value '{B23D10C0-E52E-411E-9D5B-C09FDF709C7D}' -Force
+  Log 'DELEG=conhost'
+} catch { Log ('DELEG_FAIL=' + $_.Exception.Message) }
+foreach ($k in @('HKCU:\Console', 'HKCU:\Console\powershell.exe', 'HKCU:\Console\bash.exe')) {
+  New-Item -Path $k -Force | Out-Null
+  Set-ItemProperty $k -Name FaceName -Value 'Consolas'
+  Set-ItemProperty $k -Name FontFamily -Value 54 -Type DWord
+  Set-ItemProperty $k -Name FontSize -Value 0x001C0000 -Type DWord
+  Set-ItemProperty $k -Name FontWeight -Value 400 -Type DWord
+  Set-ItemProperty $k -Name ScreenBufferSize -Value 0x001F0080 -Type DWord
+  Set-ItemProperty $k -Name ColorTable00 -Value 0x00000000 -Type DWord
+  Set-ItemProperty $k -Name ColorTable07 -Value 0x00C0C0C0 -Type DWord
+  Set-ItemProperty $k -Name ScreenColors -Value 0x00000007 -Type DWord
+  Set-ItemProperty $k -Name QuickEdit -Value 0 -Type DWord
+}
+Log 'CONSOLE_LOOK=Consolas 28px buffer 128x31 (no scrollbar)'
+
 $env:PATH = "$target;" + $env:PATH
 $env:TERM = 'xterm-256color'
 $stamp = Join-Path $env:RUNNER_TEMP ("bash-hwnd-" + [guid]::NewGuid().ToString('N') + '.txt')
@@ -177,26 +210,7 @@ if ($hwnd -eq [IntPtr]::Zero) {
 Log ("CONSOLE_HWND=" + $hwnd + " HOST_PID=" + $conPid + " TITLE=" + [Win]::TitleOf($hwnd))
 Start-Sleep -Seconds 4
 
-# ---------------- console look: legacy conhost, 28 px Consolas, no scrollbar ----------------
-try {
-  New-Item -Path 'HKCU:\Console\%%Startup' -Force | Out-Null
-  Set-ItemProperty 'HKCU:\Console\%%Startup' -Name 'DelegationConsole' -Value '{B23D10C0-E52E-411E-9D5B-C09FDF709C7D}' -Force
-  Set-ItemProperty 'HKCU:\Console\%%Startup' -Name 'DelegationTerminal' -Value '{B23D10C0-E52E-411E-9D5B-C09FDF709C7D}' -Force
-  Log 'DELEG=conhost'
-} catch { Log ('DELEG_FAIL=' + $_.Exception.Message) }
-foreach ($k in @('HKCU:\Console', 'HKCU:\Console\powershell.exe', 'HKCU:\Console\bash.exe')) {
-  New-Item -Path $k -Force | Out-Null
-  Set-ItemProperty $k -Name FaceName -Value 'Consolas'
-  Set-ItemProperty $k -Name FontFamily -Value 54 -Type DWord
-  Set-ItemProperty $k -Name FontSize -Value 0x001C0000 -Type DWord
-  Set-ItemProperty $k -Name FontWeight -Value 400 -Type DWord
-  Set-ItemProperty $k -Name ScreenBufferSize -Value 0x001F0080 -Type DWord
-  Set-ItemProperty $k -Name ColorTable00 -Value 0x00000000 -Type DWord
-  Set-ItemProperty $k -Name ColorTable07 -Value 0x00C0C0C0 -Type DWord
-  Set-ItemProperty $k -Name ScreenColors -Value 0x00000007 -Type DWord
-  Set-ItemProperty $k -Name QuickEdit -Value 0 -Type DWord
-}
-Log 'CONSOLE_LOOK=Consolas 28px buffer 128x31 (no scrollbar)'
+
 
 # ---------------- place the console full screen ----------------
 [void][Win]::SetWindowPos($hwnd, [IntPtr]::Zero, 0, 0, 1920, 1080, 0x0004 -bor 0x0010)
@@ -225,6 +239,15 @@ public class Keys {
   }
   [DllImport("user32.dll", SetLastError=true)] static extern uint SendInput(uint n, INPUT[] records, int cb);
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] static extern void mouse_event(uint f, uint dx, uint dy, uint d, UIntPtr e);
+  public static void Click(int x, int y) {
+    SetCursorPos(x, y);
+    System.Threading.Thread.Sleep(120);
+    mouse_event(0x0002, 0, 0, 0, UIntPtr.Zero);
+    System.Threading.Thread.Sleep(60);
+    mouse_event(0x0004, 0, 0, 0, UIntPtr.Zero);
+  }
   static void Press(IntPtr target, ushort vk, ushort scan, uint flags) {
     if (GetForegroundWindow() != target) throw new InvalidOperationException("Capture console lost focus");
     INPUT[] a = new INPUT[2];
@@ -248,13 +271,17 @@ $script:recStart = $null
 $script:timings = @()
 function Type-Line([string]$t, [int]$d = 30) {
   $got = $false
-  for ($k = 0; $k -lt 8; $k++) {
-    [void][Win]::SetForegroundWindow($hwnd)
-    [void][Win]::ShowWindow($hwnd, 9)
-    Start-Sleep -Milliseconds 400
+  for ($k = 0; $k -lt 6; $k++) {
+    [void][Win]::ForceForeground($hwnd)
+    Start-Sleep -Milliseconds 350
     if ([Win]::GetForegroundWindow() -eq $hwnd) { $got = $true; break }
+    [Keys]::Click([int]($cw / 2), [int]($ch / 2))
+    Start-Sleep -Milliseconds 450
+    if ([Win]::GetForegroundWindow() -eq $hwnd) { $got = $true; break }
+    Log ('FOCUS_RETRY=' + $k)
   }
   if (-not $got) { throw 'CAPTURE_CONSOLE_NOT_FOREGROUND' }
+  Log ('FOCUS_OK=1')
   [Keys]::Type($hwnd, $t, $d)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
