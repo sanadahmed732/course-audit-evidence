@@ -477,6 +477,16 @@ function Start-FilmWindow([string]$pathValue) {
   $inner = "& '$fontPs'; `$env:Path=`$env:CLEAN_PATH; `$env:PSModulePath=`$env:USERPROFILE+'\Documents\WindowsPowerShell\Modules;'+`$env:ProgramFiles+'\WindowsPowerShell\Modules;'+`$env:SystemRoot+'\system32\WindowsPowerShell\v1.0\Modules'; Remove-Item Env:CLEAN_PATH -ErrorAction SilentlyContinue; $extra`$Host.UI.RawUI.WindowTitle='FILMONLY7'; Set-Location '$proj'; Clear-Host"
   $before = @([Stage]::VisibleByTitle('FILMONLY7')) + @([Stage]::VisibleByClass('ConsoleWindowClass'))
   Write-Host ("CONSOLES_BEFORE=" + ($before -join ','))
+  foreach ($ck in @('HKCU:\Console\FILMONLY7', 'HKCU:\Console\%SystemRoot%_System32_WindowsPowerShell_v1.0_powershell.exe')) {
+    try {
+      New-Item -Path $ck -Force | Out-Null
+      Set-ItemProperty $ck -Name 'FaceName' -Value 'Consolas' -Force
+      Set-ItemProperty $ck -Name 'FontFamily' -Value 54 -Type DWord -Force
+      Set-ItemProperty $ck -Name 'FontSize' -Value 0x001C0000 -Type DWord -Force
+      Set-ItemProperty $ck -Name 'FontWeight' -Value 500 -Type DWord -Force
+    } catch {}
+  }
+  "CONSOLE_FONT=28"
   $p = Start-Process conhost -ArgumentList "powershell.exe -NoLogo -NoExit -Command `"$inner`"" -PassThru -WindowStyle Maximized
   "LAUNCH=conhost"
   Start-Sleep -Seconds 7
@@ -873,6 +883,28 @@ if (Want 'CAP-06') {
   Start-Sleep -Seconds 4
   Send-Line 'Get-Content README.md' -d 40
   Start-Sleep -Seconds 6
+  Send-Line 'Get-ChildItem -Directory | Select-Object Name' -d 30
+  Start-Sleep -Seconds 6
+  Send-Line 'Get-ChildItem | Format-Table Mode,LastWriteTime,Length,Name -AutoSize' -d 28
+  Start-Sleep -Seconds 7
+  Send-Line 'New-Item -ItemType Directory -Path 99-scratch\scratch-01' -d 28
+  Start-Sleep -Seconds 5
+  Send-Line 'Set-Location 99-scratch' -d 30
+  Start-Sleep -Seconds 3
+  Send-Line 'Get-Location' -d 35
+  Start-Sleep -Seconds 5
+  Send-Line 'Set-Location ..' -d 35
+  Start-Sleep -Seconds 3
+  Send-Line 'Get-ChildItem -Force | Format-Table Name,Mode' -d 28
+  Start-Sleep -Seconds 6
+  Send-Line 'tree /F' -d 40
+  Start-Sleep -Seconds 8
+  Send-Line 'Get-ChildItem -Recurse -File | Measure-Object' -d 28
+  Start-Sleep -Seconds 6
+  Send-Line 'New-Item -ItemType File -Path 00-notes\.gitkeep' -d 28
+  Start-Sleep -Seconds 4
+  Send-Line 'Get-ChildItem 00-notes -Force' -d 30
+  Start-Sleep -Seconds 6
   End-Clip $rec 'CAP-06'
   $rp = Join-Path $proj 'README.md'
   if (Test-Path $rp) { "README_BYTES=" + (Get-Item $rp).Length; "README_TEXT=" + ((Get-Content $rp -Raw) -replace "`n", ' / ') } else { "README_MISSING" }
@@ -937,6 +969,18 @@ if (Want 'CAP-09') {
   Start-Sleep -Seconds 2
   Send-Line 'python hello.py' -d 45
   Start-Sleep -Seconds 8
+  Send-Line 'Get-ChildItem hello*' -d 30
+  Start-Sleep -Seconds 5
+  Send-Line 'python .\01-foundations\hello.py' -d 30
+  Start-Sleep -Seconds 7
+  Send-Line 'Get-Command python | Select-Object -ExpandProperty Source' -d 25
+  Start-Sleep -Seconds 6
+  Send-Line 'Set-Location 02-python' -d 30
+  Start-Sleep -Seconds 3
+  Send-Line 'Get-Location' -d 35
+  Start-Sleep -Seconds 4
+  Send-Line 'Set-Location ..' -d 35
+  Start-Sleep -Seconds 4
   End-Clip $rec 'CAP-09'
 }
 

@@ -24,9 +24,9 @@ public class ConFont {
   $f.cbSize = [uint32]84
   $f.nFont = 0
   $f.dwFontSize.X = 0
-  $f.dwFontSize.Y = 21
+  $f.dwFontSize.Y = 28
   $f.FontFamily = 54
-  $f.FontWeight = 400
+  $f.FontWeight = 500
   $f.FaceName = 'Consolas'
   $ok = [ConFont]::SetCurrentConsoleFontEx($h, $false, [ref]$f)
   ("BIGFONT=" + $ok + " WINERR=" + [System.Runtime.InteropServices.Marshal]::GetLastWin32Error()) | Set-Content -Path $log -Encoding ASCII
