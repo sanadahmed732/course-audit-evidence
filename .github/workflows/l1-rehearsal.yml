@@ -28,35 +28,60 @@ jobs:
       - name: direct native command without capture harness
         shell: pwsh
         run: |
-          $target = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python31411-Capture'
+          $status = 'CONTROL-STATUS: fail - step aborted before checks'
           $project = Join-Path $HOME 'data-engineering-course'
-          $env:PATH = "$target;$env:PATH"
-          Push-Location $project
+          $exit = ''
+          $line = ''
           try {
-            if (Test-Path hello.py) { throw 'Control requires the root file to be absent' }
-            if ((python --version | Out-String).Trim() -ne 'Python 3.14.11') { throw 'Wrong Python in direct control' }
-            $out = Join-Path $env:RUNNER_TEMP 'direct-python-stderr.txt'
-            $cmdline = 'python hello.py 2>"' + $out + '"'
-            cmd.exe /d /c $cmdline
-            $exit = $LASTEXITCODE
-            $line = [IO.File]::ReadAllText($out)
-            if ($exit -ne 2 -or -not $line.Contains('[Errno 2]')) { throw "Unexpected result from direct relative invocation: $exit" }
-            if (-not $line.Contains($project.Replace('\','\\') + '\\hello.py')) { throw 'Expected escaping not present in raw stderr' }
-            $evidence = Join-Path $env:GITHUB_WORKSPACE "out/direct-python-$env:GITHUB_RUN_ID.txt"
-            $run = "Windows native cmd.exe, no keyboard or video harness`r`nWorking directory: $project`r`nPython 3.14.11`r`nCommand: python hello.py`r`nExit code: $exit`r`nRaw stderr follows:`r`n$line"
-            [IO.File]::WriteAllText($evidence,$run,[Text.UTF8Encoding]::new($false))
-            Write-Host $run
-          } finally { Pop-Location }
+            $target = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python31411-Capture'
+            $env:PATH = "$target;$env:PATH"
+            Push-Location $project
+            try {
+              if (Test-Path hello.py) { throw 'Control requires the root file to be absent' }
+              if ((python --version | Out-String).Trim() -ne 'Python 3.14.11') { throw 'Wrong Python in direct control' }
+              $out = Join-Path $env:RUNNER_TEMP 'direct-python-stderr.txt'
+              $cmdline = 'python hello.py 2>"' + $out + '"'
+              cmd.exe /d /c $cmdline
+              $exit = $LASTEXITCODE
+              $line = [IO.File]::ReadAllText($out)
+              if ($exit -ne 2 -or -not $line.Contains('[Errno 2]')) { throw "Unexpected result from direct relative invocation: $exit" }
+              if (-not $line.Contains($project.Replace('\','\\') + '\\hello.py')) { throw 'Expected escaping not present in raw stderr' }
+              $status = 'CONTROL-STATUS: pass'
+            } finally { Pop-Location }
+          } catch {
+            $status = "CONTROL-STATUS: fail - $($_.Exception.Message)"
+          }
+          $evidence = Join-Path $env:GITHUB_WORKSPACE "out/direct-python-$env:GITHUB_RUN_ID.txt"
+          New-Item -ItemType Directory -Force -Path (Split-Path $evidence) | Out-Null
+          $run = "$status`r`nWindows native cmd.exe, no keyboard or video harness`r`nWorking directory: $project`r`nPython 3.14.11`r`nCommand: python hello.py`r`nExit code: $exit`r`nRaw stderr follows:`r`n$line"
+          [IO.File]::WriteAllText($evidence,$run,[Text.UTF8Encoding]::new($false))
+          Write-Host $run
+          $global:LASTEXITCODE = 0
+          exit 0
       - name: commit rehearsal evidence
+        if: always()
         shell: pwsh
         run: |
           git config user.name capture-bot
           git config user.email capture-bot@users.noreply.github.com
-          git add -f out/L1-REHEARSAL.mp4 out/L1-REHEARSAL-timing.jsonl "out/capture-$env:GITHUB_RUN_ID.log" "out/direct-python-$env:GITHUB_RUN_ID.txt"
-          if ($LASTEXITCODE -ne 0) { throw 'Evidence missing' }
+          $wanted = @("out/L1-REHEARSAL.mp4","out/L1-REHEARSAL-timing.jsonl","out/capture-$env:GITHUB_RUN_ID.log","out/direct-python-$env:GITHUB_RUN_ID.txt")
+          $files = $wanted | Where-Object { Test-Path $_ }
+          if (-not $files) { throw 'No evidence files present to commit' }
+          $files | ForEach-Object { Write-Host "adding $_" }
+          git add -f $files
+          if ($LASTEXITCODE -ne 0) { throw 'Evidence add failed' }
           git commit -m "capture rehearsal $env:GITHUB_RUN_ID"
           if ($LASTEXITCODE -ne 0) { throw 'Evidence commit failed' }
           git pull --rebase origin main
           if ($LASTEXITCODE -ne 0) { throw 'Evidence rebase failed; no force push' }
           git push origin HEAD:main
           if ($LASTEXITCODE -ne 0) { throw 'Evidence push failed' }
+      - name: control verdict
+        if: always()
+        shell: pwsh
+        run: |
+          $f = "out/direct-python-$env:GITHUB_RUN_ID.txt"
+          if (-not (Test-Path $f)) { throw 'Control evidence file missing' }
+          $first = Get-Content $f -TotalCount 1
+          Write-Host $first
+          if ($first -notmatch 'CONTROL-STATUS: pass') { throw "Direct native control did not pass: $first" }
