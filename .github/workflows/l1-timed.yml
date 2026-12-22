@@ -47,8 +47,11 @@ jobs:
           $env:Path = $m + ';' + $u
           "PY_AFTER=" + ((py --version 2>&1) -join ' | ')
           "PY_LIST_AFTER=" + ((py list 2>&1) -join ' | ')
+          "PY_0P=" + ((py -0p 2>&1) -join ' | ')
+          "WHERE_PYTHON=" + ((where.exe python 2>&1) -join ' | ')
           "CODE_AFTER=" + ((code --version 2>&1) -join ' | ')
           "GIT_AFTER=" + ((git --version 2>&1) -join ' | ')
+          "PIN=3.14.11 pinned by course decision; takes install it on camera, no fallback to any other version"
       - name: capture
         shell: pwsh
         continue-on-error: true
