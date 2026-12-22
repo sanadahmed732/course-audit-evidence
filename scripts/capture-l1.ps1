@@ -114,14 +114,6 @@ public class Win {
   [DllImport("user32.dll")] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
   [DllImport("user32.dll")] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
-  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern bool PostMessageW(IntPtr h, uint msg, IntPtr w, IntPtr l);
-  public static void PostText(IntPtr h, string text, int delay) {
-    foreach (char c in text) { PostMessageW(h, 0x0102, (IntPtr)c, (IntPtr)1); Thread.Sleep(delay); }
-    Thread.Sleep(200);
-    PostMessageW(h, 0x0100, (IntPtr)13, (IntPtr)0);
-    PostMessageW(h, 0x0102, (IntPtr)13, (IntPtr)1);
-    PostMessageW(h, 0x0101, (IntPtr)13, (IntPtr)0);
-  }
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int ht, uint f);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
