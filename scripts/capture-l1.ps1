@@ -211,6 +211,12 @@ Term=xterm-256color
 [System.IO.File]::WriteAllText($minttyrc, $rcText, (New-Object System.Text.UTF8Encoding($false)))
 Log ('MINTTYRC=' + $minttyrc + ' FONT=Consolas HEIGHT=' + $FontPx)
 
+$runnerCmd = Join-Path $proj 'run.cmd'
+$runnerBody = '"C:\Program Files\Git\bin\bash.exe" --rcfile /c/course/.rc -i' + "`r`n"
+[System.IO.File]::WriteAllText($runnerCmd, $runnerBody, (New-Object System.Text.UTF8Encoding($false)))
+Log ('RUNNER=' + $runnerCmd)
+
+
 $session = $null
 
 # ---------------- record ----------------
@@ -230,7 +236,7 @@ Start-Sleep -Seconds 3
 if ($rec.HasExited) { throw ("RECORDER_EARLY_EXIT: " + $rec.ExitCode) }
 Log 'REC=started'
 
-$p = Start-Process $mintty -ArgumentList @('--title','GITBASH-CAPTURE','-e','C:\Program Files\Git\bin\bash.exe','--rcfile','/c/course/.rc','-i') -PassThru -ErrorAction Stop
+$p = Start-Process $mintty -ArgumentList @('--title','GITBASH-CAPTURE','--size','112,18','-e',(Join-Path $proj 'run.cmd')) -PassThru -ErrorAction Stop
 Log ('MINTTY_PID=' + $p.Id)
 Start-Sleep -Seconds 3
 
@@ -248,19 +254,13 @@ $wr2 = New-Object 'Win+RECT'
 [void][Win]::GetWindowRect($termHwnd, [ref]$wr2)
 $cw0 = $crr.Right - $crr.Left
 $ch0 = $crr.Bottom - $crr.Top
-$dx = ($wr2.Right - $wr2.Left) - $cw0
-$dy = ($wr2.Bottom - $wr2.Top) - $ch0
 $cellW = [math]::Round($cw0 / 112.0, 2)
-$cellH = [math]::Round($ch0 / 16.0, 2)
-Log ("MINTTY_CLIENT=" + $cw0 + "x" + $ch0 + " CELL=" + $cellW + "x" + $cellH + " FRAME_DELTA=" + $dx + "x" + $dy)
-$cols = [int][math]::Round(1680.0 / $cellW)
-$rows = [int][math]::Round(640.0 / $cellH)
-Log ("GRID_TARGET=" + $cols + "x" + $rows)
-[void][Win]::SetWindowPos($termHwnd, [IntPtr](-1), 0, 0, [int]($cols * $cellW) + $dx, [int]($rows * $cellH) + $dy, 0x0040)
-Start-Sleep -Milliseconds 900
+$cellH = [math]::Round($ch0 / 18.0, 2)
+Log ("MINTTY_CLIENT=" + $cw0 + "x" + $ch0 + " CELL=" + $cellW + "x" + $cellH)
+[void][Win]::SetWindowPos($termHwnd, [IntPtr](-1), 0, 0, 0, 0, 0x0001 -bor 0x0040)
+Start-Sleep -Milliseconds 800
 [void][Win]::GetClientRect($termHwnd, [ref]$crr)
-Log ("MINTTY_CLIENT_FINAL=" + ($crr.Right - $crr.Left) + "x" + ($crr.Bottom - $crr.Top))
-Log 'NO_WINDOWS_HIDDEN=mintty is topmost'
+Log ("MINTTY_CLIENT_AT_0_0=" + ($crr.Right - $crr.Left) + "x" + ($crr.Bottom - $crr.Top))
 
 # ---------------- typing ----------------
 Add-Type -ErrorAction Stop -TypeDefinition @'
