@@ -40,10 +40,12 @@ jobs:
           git config user.email "capture-bot@users.noreply.github.com"
           git add -f out
           git commit -m "capture ${{ github.event.inputs.clips }}"
-          for ($i=0; $i -lt 5; $i++) {
+          for ($i=0; $i -lt 8; $i++) {
             git fetch origin ${{ github.ref_name }}
-            git rebase origin/capture-probe
+            git rebase "origin/${{ github.ref_name }}"
+            if ($LASTEXITCODE -ne 0) { git rebase --abort; git reset --hard "origin/${{ github.ref_name }}"; git checkout FETCH_HEAD -- . 2>$null }
             git push origin HEAD:${{ github.ref_name }}
-            if ($LASTEXITCODE -eq 0) { break }
-            Start-Sleep -Seconds 5
+            if ($LASTEXITCODE -eq 0) { Write-Host "PUSH=OK try=$i"; break }
+            Start-Sleep -Seconds 6
           }
+          git log --oneline -1
