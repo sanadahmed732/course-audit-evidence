@@ -174,6 +174,17 @@ public class Win {
     }, IntPtr.Zero);
     return found;
   }
+  public static List<string> AllTitles() {
+    List<string> res = new List<string>();
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      if (!IsWindowVisible(h)) return true;
+      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
+      StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256);
+      res.Add(c.ToString() + ':' + t.ToString());
+      return true;
+    }, IntPtr.Zero);
+    return res;
+  }
   public static List<string> TerminalTitles() {
     List<string> res = new List<string>();
     EnumWindows(delegate(IntPtr h, IntPtr l) {
@@ -212,7 +223,7 @@ Term=xterm-256color
 Log ('MINTTYRC=' + $minttyrc + ' FONT=Consolas HEIGHT=' + $FontPx)
 
 $runnerCmd = Join-Path $env:TEMP 'course-run.cmd'
-$runnerBody = "@echo off`r`n`"C:\Program Files\Git\bin\bash.exe`" --rcfile /c/course/.rc -i`r`n"
+$runnerBody = '@"C:\Program Files\Git\bin\bash.exe" --rcfile /c/course/.rc -i' + "`r`n"
 [System.IO.File]::WriteAllText($runnerCmd, $runnerBody, (New-Object System.Text.UTF8Encoding($false)))
 Log ('RUNNER=' + $runnerCmd)
 
