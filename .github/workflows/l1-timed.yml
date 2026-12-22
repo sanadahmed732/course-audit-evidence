@@ -54,7 +54,6 @@ jobs:
           "PIN=3.14.11 pinned by course decision; takes install it on camera, no fallback to any other version"
       - name: capture
         shell: pwsh
-        continue-on-error: true
         run: ./scripts/capture-l1.ps1 -Clips '${{ github.event.inputs.clips }}'
       - name: commit artifacts
         if: always()
