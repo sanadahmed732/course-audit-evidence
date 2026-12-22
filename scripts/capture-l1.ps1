@@ -251,7 +251,7 @@ Start-Sleep -Seconds 3
 if ($rec.HasExited) { throw ("RECORDER_EARLY_EXIT: " + $rec.ExitCode) }
 Log 'REC=started'
 
-$p = Start-Process $mintty -ArgumentList @('--title','GITBASH-CAPTURE','--size','112,16','--hold=always','-e','C:\Program Files\Git\bin\bash.exe','--rcfile','/c/course/.rc','-i') -PassThru -ErrorAction Stop
+$p = Start-Process $mintty -ArgumentList @('--title','GITBASH-CAPTURE','-e','C:\Program Files\Git\bin\bash.exe','--rcfile','/c/course/.rc','-i') -PassThru -ErrorAction Stop
 Log ('MINTTY_PID=' + $p.Id)
 Start-Sleep -Seconds 3
 
@@ -344,6 +344,7 @@ function Type-Line([string]$t, [int]$d = 30) {
   Start-Sleep -Milliseconds 1500
 }
 
+Type-Line 'tty' 24
 Type-Line 'cd /c/course' 26
 Type-Line 'ls' 26
 Type-Line 'cd 01-foundations' 24
