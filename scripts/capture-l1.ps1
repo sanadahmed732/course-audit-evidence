@@ -507,18 +507,58 @@ public class Typ2 {
     }
   }
 }
+
+public class Typ3 {
+  [StructLayout(LayoutKind.Sequential)] public struct KEY_EVENT_RECORD {
+    public int bKeyDown; public ushort wRepeatCount; public ushort wVirtualKeyCode; public ushort wVirtualScanCode; public char UnicodeChar; public uint dwControlKeyState;
+  }
+  [StructLayout(LayoutKind.Explicit)] public struct INPUT_RECORD {
+    [FieldOffset(0)] public ushort EventType;
+    [FieldOffset(4)] public KEY_EVENT_RECORD KeyEvent;
+  }
+  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool AttachConsole(uint pid);
+  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool FreeConsole();
+  [DllImport("kernel32.dll", SetLastError=true)] public static extern IntPtr GetStdHandle(int n);
+  [DllImport("kernel32.dll", SetLastError=true, EntryPoint="WriteConsoleInputW")] public static extern bool WriteConsoleInputW(IntPtr h, INPUT_RECORD[] b, uint n, out uint w);
+  static void Put(IntPtr h, ushort vk, char c, int delayMs) {
+    uint w;
+    INPUT_RECORD[] a = new INPUT_RECORD[2];
+    a[0].EventType = 1; a[0].KeyEvent.bKeyDown = 1; a[0].KeyEvent.wRepeatCount = 1; a[0].KeyEvent.wVirtualKeyCode = vk; a[0].KeyEvent.wVirtualScanCode = 0; a[0].KeyEvent.UnicodeChar = c; a[0].KeyEvent.dwControlKeyState = 0;
+    a[1].EventType = 1; a[1].KeyEvent.bKeyDown = 0; a[1].KeyEvent.wRepeatCount = 1; a[1].KeyEvent.wVirtualKeyCode = vk; a[1].KeyEvent.wVirtualScanCode = 0; a[1].KeyEvent.UnicodeChar = c; a[1].KeyEvent.dwControlKeyState = 0;
+    WriteConsoleInputW(h, a, 2, out w);
+    Thread.Sleep(delayMs);
+  }
+  public static bool TypeLine(uint pid, string s, int delayMs) {
+    FreeConsole();
+    if (!AttachConsole(pid)) { return false; }
+    IntPtr h = GetStdHandle(-10);
+    if (h == IntPtr.Zero || h == new IntPtr(-1)) { FreeConsole(); return false; }
+    foreach (char c in s) { Put(h, 0, c, delayMs); }
+    Put(h, 13, '\r', delayMs);
+    FreeConsole();
+    return true;
+  }
+}
+
 '@
 function Type-Line([string]$t, [int]$d = 30) {
   if ((-not $script:filmHwnd) -or ($script:filmHwnd -eq [IntPtr]::Zero)) {
     throw ("HWND_ZERO_BEFORE_TYPING: " + $t)
   }
-  $ws.AppActivate($script:win.Id) | Out-Null
-  Start-Sleep -Milliseconds 400
-  [void][Typ]::SetForegroundWindow($script:filmHwnd)
-  Start-Sleep -Milliseconds 200
-  [Typ2]::Uni($t, $d)
-  Start-Sleep -Milliseconds 250
-  [Typ]::Enter()
+  $typed = $false
+  if ($script:filmPid -gt 0) {
+    try { $typed = [Typ3]::TypeLine([uint32]$script:filmPid, $t, $d) } catch { $typed = $false }
+    Write-Host ("TYPEPATH=" + $(if ($typed) { 'console-input' } else { 'sendinput' }))
+  }
+  if (-not $typed) {
+    $ws.AppActivate($script:win.Id) | Out-Null
+    Start-Sleep -Milliseconds 400
+    [void][Typ]::SetForegroundWindow($script:filmHwnd)
+    Start-Sleep -Milliseconds 200
+    [Typ2]::Uni($t, $d)
+    Start-Sleep -Milliseconds 250
+    [Typ]::Enter()
+  }
   $script:cmdIx = [int]$script:cmdIx + 1
   if ($script:timingFile) {
     $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
@@ -568,6 +608,7 @@ function Start-BashWindow {
     } else {
       if (-not $script:usePS) { continue }
       $p = Start-Process "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList @('-NoLogo','-NoExit','-Command',$inner) -PassThru
+      $script:filmPid = $p.Id
       Write-Host ("LAUNCH=console pid=" + $p.Id)
       Start-Sleep -Seconds 5
       $h = Find-ConsoleHwnd $p 30
