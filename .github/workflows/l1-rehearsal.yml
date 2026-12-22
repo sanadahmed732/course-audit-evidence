@@ -102,6 +102,13 @@ jobs:
                 $okText = ([IO.File]::ReadAllText($okOut)).Trim()
                 if ($okExit -ne 0 -or $okText -ne 'hello from a python file') { throw "Real run at $good failed: exit $okExit, output '$okText'" }
               } finally { Pop-Location }
+              # non-blocking: document what a non-ASCII print does on this console
+              $doc = Join-Path $env:RUNNER_TEMP 'nonascii-doc.txt'
+              $docPy = Join-Path $env:RUNNER_TEMP 'nonascii.py'
+              [IO.File]::WriteAllText($docPy, "print('hello')" + [char]13 + [char]10 + "print('" + [char]0x0645 + [char]0x0631 + [char]0x062D + [char]0x0628 + [char]0x0627 + "')" + [char]13 + [char]10, [Text.UTF8Encoding]::new($false))
+              cmd.exe /d /c ("python `"$docPy`" >`"$doc`" 2>&1")
+              $docExit = $LASTEXITCODE
+              $docText = (([IO.File]::ReadAllText($doc)) -replace "`r`n",' | ').Trim()
               $status = 'CONTROL-STATUS: pass'
             } finally { Pop-Location }
           } catch {
@@ -109,7 +116,7 @@ jobs:
           }
           $evidence = Join-Path $env:GITHUB_WORKSPACE "out/direct-python-$env:GITHUB_RUN_ID.txt"
           New-Item -ItemType Directory -Force -Path (Split-Path $evidence) | Out-Null
-          $run = "$status`r`nWindows native cmd.exe, no keyboard or video harness`r`nWorking directory: $project`r`nPython 3.14.11`r`nNegative check: python hello.py in the root`r`nExit code: $exit`r`nRaw stderr follows:`r`n$line`r`nReal run: python hello.py in 01-foundations`r`nExit code: $okExit`r`nOutput: $okText"
+          $run = "$status`r`nWindows native cmd.exe, no keyboard or video harness`r`nWorking directory: $project`r`nPython 3.14.11`r`nNegative check: python hello.py in the root`r`nExit code: $exit`r`nRaw stderr follows:`r`n$line`r`nReal run: python hello.py in 01-foundations`r`nExit code: $okExit`r`nOutput: $okText`r`nNon-ASCII print, documentation only (not a pass/fail gate): exit $docExit, $docText"
           [IO.File]::WriteAllText($evidence,$run,[Text.UTF8Encoding]::new($false))
           Write-Host $run
           $global:LASTEXITCODE = 0
