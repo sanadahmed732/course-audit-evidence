@@ -2,34 +2,75 @@ name: l1-rehearsal
 on: workflow_dispatch
 permissions:
   contents: write
+env:
+  DISP_CS: 'dXNpbmcgU3lzdGVtOwp1c2luZyBTeXN0ZW0uUnVudGltZS5JbnRlcm9wU2VydmljZXM7CnB1YmxpYyBjbGFzcyBEaXNwIHsKICBbU3RydWN0TGF5b3V0KExheW91dEtpbmQuU2VxdWVudGlhbCwgQ2hhclNldCA9IENoYXJTZXQuQW5zaSldCiAgcHVibGljIHN0cnVjdCBERVZNT0RFIHsKICAgIFtNYXJzaGFsQXMoVW5tYW5hZ2VkVHlwZS5CeVZhbFRTdHIsIFNpemVDb25zdCA9IDMyKV0gcHVibGljIHN0cmluZyBkbURldmljZU5hbWU7CiAgICBwdWJsaWMgc2hvcnQgZG1TcGVjVmVyc2lvbjsgcHVibGljIHNob3J0IGRtRHJpdmVyVmVyc2lvbjsgcHVibGljIHNob3J0IGRtU2l6ZTsgcHVibGljIHNob3J0IGRtRHJpdmVyRXh0cmE7CiAgICBwdWJsaWMgaW50IGRtRmllbGRzOyBwdWJsaWMgaW50IGRtUG9zaXRpb25YOyBwdWJsaWMgaW50IGRtUG9zaXRpb25ZOyBwdWJsaWMgaW50IGRtRGlzcGxheU9yaWVudGF0aW9uOwogICAgcHVibGljIGludCBkbURpc3BsYXlGaXhlZE91dHB1dDsgcHVibGljIHNob3J0IGRtQ29sb3I7IHB1YmxpYyBzaG9ydCBkbUR1cGxleDsgcHVibGljIHNob3J0IGRtWVJlc29sdXRpb247CiAgICBwdWJsaWMgc2hvcnQgZG1UVE9wdGlvbjsgcHVibGljIHNob3J0IGRtQ29sbGF0ZTsKICAgIFtNYXJzaGFsQXMoVW5tYW5hZ2VkVHlwZS5CeVZhbFRTdHIsIFNpemVDb25zdCA9IDMyKV0gcHVibGljIHN0cmluZyBkbUZvcm1OYW1lOwogICAgcHVibGljIHNob3J0IGRtTG9nUGl4ZWxzOyBwdWJsaWMgaW50IGRtQml0c1BlclBlbDsgcHVibGljIGludCBkbVBlbHNXaWR0aDsgcHVibGljIGludCBkbVBlbHNIZWlnaHQ7CiAgICBwdWJsaWMgaW50IGRtRGlzcGxheUZsYWdzOyBwdWJsaWMgaW50IGRtRGlzcGxheUZyZXF1ZW5jeTsKICAgIHB1YmxpYyBpbnQgZG1JQ01NZXRob2Q7IHB1YmxpYyBpbnQgZG1JQ01JbnRlbnQ7IHB1YmxpYyBpbnQgZG1NZWRpYVR5cGU7IHB1YmxpYyBpbnQgZG1EaXRoZXJUeXBlOwogICAgcHVibGljIGludCBkbVJlc2VydmVkMTsgcHVibGljIGludCBkbVJlc2VydmVkMjsgcHVibGljIGludCBkbVBhbm5pbmdXaWR0aDsgcHVibGljIGludCBkbVBhbm5pbmdIZWlnaHQ7CiAgfQogIFtEbGxJbXBvcnQoInVzZXIzMi5kbGwiLCBDaGFyU2V0ID0gQ2hhclNldC5BbnNpKV0gcHVibGljIHN0YXRpYyBleHRlcm4gYm9vbCBFbnVtRGlzcGxheVNldHRpbmdzKHN0cmluZyBkZXYsIGludCBtb2RlLCByZWYgREVWTU9ERSBkbSk7CiAgW0RsbEltcG9ydCgidXNlcjMyLmRsbCIsIENoYXJTZXQgPSBDaGFyU2V0LkFuc2kpXSBwdWJsaWMgc3RhdGljIGV4dGVybiBpbnQgQ2hhbmdlRGlzcGxheVNldHRpbmdzKHJlZiBERVZNT0RFIGRtLCBpbnQgZmxhZ3MpOwogIHB1YmxpYyBzdGF0aWMgc3RyaW5nIE1vZGVzKCkgewogICAgU3lzdGVtLlRleHQuU3RyaW5nQnVpbGRlciBzYiA9IG5ldyBTeXN0ZW0uVGV4dC5TdHJpbmdCdWlsZGVyKCk7CiAgICBERVZNT0RFIGRtID0gbmV3IERFVk1PREUoKTsgZG0uZG1TaXplID0gKHNob3J0KU1hcnNoYWwuU2l6ZU9mKHR5cGVvZihERVZNT0RFKSk7CiAgICBpbnQgaSA9IDA7CiAgICB3aGlsZSAoRW51bURpc3BsYXlTZXR0aW5ncyhudWxsLCBpLCByZWYgZG0pKSB7IHNiLkFwcGVuZChkbS5kbVBlbHNXaWR0aCArICJ4IiArIGRtLmRtUGVsc0hlaWdodCArICIgIik7IGkrKzsgaWYgKGkgPiA0MDApIGJyZWFrOyB9CiAgICByZXR1cm4gc2IuVG9TdHJpbmcoKTsKICB9CiAgcHVibGljIHN0YXRpYyBpbnQgU2V0TW9kZShpbnQgdywgaW50IGgpIHsKICAgIERFVk1PREUgZG0gPSBuZXcgREVWTU9ERSgpOyBkbS5kbVNpemUgPSAoc2hvcnQpTWFyc2hhbC5TaXplT2YodHlwZW9mKERFVk1PREUpKTsKICAgIGlmICghRW51bURpc3BsYXlTZXR0aW5ncyhudWxsLCAtMSwgcmVmIGRtKSkgcmV0dXJuIC0xOwogICAgZG0uZG1QZWxzV2lkdGggPSB3OyBkbS5kbVBlbHNIZWlnaHQgPSBoOwogICAgZG0uZG1GaWVsZHMgPSAweDgwMDAwIHwgMHgxMDAwMDA7CiAgICByZXR1cm4gQ2hhbmdlRGlzcGxheVNldHRpbmdzKHJlZiBkbSwgMCk7CiAgfQp9Cg=='
 jobs:
   rehearse:
     runs-on: windows-2025
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: ensure ffmpeg
         shell: pwsh
         run: |
           if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { choco install ffmpeg -y --no-progress }
+      - name: assert display mode 1920x1080 before anything else
+        shell: pwsh
+        run: |
+          $cs = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($env:DISP_CS))
+          if ([string]::IsNullOrWhiteSpace($cs)) { throw 'DISP_CS decoded to an empty string' }
+          $csFile = Join-Path $env:RUNNER_TEMP 'disp.cs'
+          [IO.File]::WriteAllText($csFile, $cs, [Text.UTF8Encoding]::new($false))
+          Add-Type -Path $csFile
+          if (-not ('Disp' -as [type])) { throw 'Disp type does not exist after Add-Type -Path' }
+          $rc = [Disp]::SetMode(1920,1080)
+          Add-Type -AssemblyName System.Windows.Forms
+          $s = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          Write-Host ("DISP_RC=" + $rc + " SCREEN=" + $s.Width + "x" + $s.Height)
+          if ($s.Width -ne 1920 -or $s.Height -ne 1080) { throw ("Screen is " + $s.Width + "x" + $s.Height + ", not 1920x1080") }
       - name: record one uninterrupted successful take
         shell: pwsh
         run: |
           $source = [IO.File]::ReadAllText((Join-Path $PWD 'scripts/capture-l1.ps1'))
           if (-not $source.Contains('  Seed-L1 $cid') -or -not $source.Contains('$takeCommands = $prefix + $takeCommands')) { throw 'Known harness anchors missing' }
-          $source = $source.Replace('-WorkingDirectory $repoDir -PassThru', '-WorkingDirectory $HOME -PassThru')
-          $source = $source.Replace("`$defs['L1-A'] =", "`$defs['L1-REHEARSAL'] = @(@('cd `$HOME\data-engineering-course',24,1100), @('dir -Name',30,1700), @('cd 01-foundations',29,950), @('python hello.py',30,2700), @('`$LASTEXITCODE',29,2100))`r`n`$defs['L1-A'] =")
+          $source = $source.Replace('-WorkingDirectory $repoDir -PassThru', "-WorkingDirectory 'C:\course' -PassThru")
+          $source = $source.Replace("Join-Path `$HOME 'data-engineering-course'", "'C:\course'")
+          $source = $source.Replace("`$defs['L1-A'] =", "`$defs['L1-REHEARSAL'] = @(@('cd C:\course',24,1100), @('dir -Name',30,1700), @('cd 01-foundations',29,950), @('python hello.py',30,2700), @('`$LASTEXITCODE',29,2100))`r`n`$defs['L1-A'] =")
           $source = $source.Replace('  Seed-L1 $cid', '  Seed-L1 $(if ($cid -eq "L1-REHEARSAL") { "L1-A" } else { $cid })')
           $source = $source.Replace("if (`$cid -eq 'L1-A') {", "if (`$cid -in @('L1-A','L1-REHEARSAL')) {")
           $tempScript = Join-Path $env:RUNNER_TEMP 'capture-rehearsal-session.ps1'
           [IO.File]::WriteAllText($tempScript, $source, [Text.UTF8Encoding]::new($true))
           & $tempScript -Clips 'L1-REHEARSAL'
           if ($LASTEXITCODE -ne 0) { throw "Capture failed with native status $LASTEXITCODE" }
+      - name: assert the take is 1080p
+        shell: pwsh
+        run: |
+          $status = 'RESOLUTION-STATUS: fail - no video produced'
+          $clip = 'out/L1-REHEARSAL.mp4'
+          $log = "out/capture-$env:GITHUB_RUN_ID.log"
+          try {
+            $screenLine = (Select-String -Path $log -Pattern '^SCREEN=' -ErrorAction Stop | Select-Object -First 1).Line
+          } catch { $screenLine = 'SCREEN=missing' }
+          $dims = ''
+          if (Test-Path $clip) {
+            $probe = & ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 $clip
+            $dims = ($probe | Out-String).Trim()
+            $w = [int]($dims -split ',')[0]; $h = [int]($dims -split ',')[1]
+            if ($screenLine -ne 'SCREEN=1920x1080') { $status = "RESOLUTION-STATUS: fail - harness screen line is $screenLine" }
+            elseif ($w -lt 1900 -or $h -lt 980) { $status = "RESOLUTION-STATUS: fail - video is ${w}x${h}" }
+            else { $status = "RESOLUTION-STATUS: pass - $screenLine video=${w}x${h}" }
+          }
+          New-Item -ItemType Directory -Force -Path 'out' | Out-Null
+          $file = "out/resolution-$env:GITHUB_RUN_ID.txt"
+          [IO.File]::WriteAllText($file, "$status`r`n$screenLine`r`nvideo=$dims`r`n", [Text.UTF8Encoding]::new($false))
+          Write-Host $status
+          $global:LASTEXITCODE = 0
+          if ($status -notmatch 'pass') { throw $status }
       - name: direct native command without capture harness
         shell: pwsh
         run: |
           $status = 'CONTROL-STATUS: fail - step aborted before checks'
-          $project = Join-Path $HOME 'data-engineering-course'
+          $project = 'C:\course'
           $exit = ''
           $line = ''
           try {
@@ -64,7 +105,7 @@ jobs:
         run: |
           git config user.name capture-bot
           git config user.email capture-bot@users.noreply.github.com
-          $wanted = @("out/L1-REHEARSAL.mp4","out/L1-REHEARSAL-timing.jsonl","out/capture-$env:GITHUB_RUN_ID.log","out/direct-python-$env:GITHUB_RUN_ID.txt")
+          $wanted = @("out/L1-REHEARSAL.mp4","out/L1-REHEARSAL-timing.jsonl","out/capture-$env:GITHUB_RUN_ID.log","out/direct-python-$env:GITHUB_RUN_ID.txt","out/resolution-$env:GITHUB_RUN_ID.txt")
           $files = $wanted | Where-Object { Test-Path $_ }
           if (-not $files) { throw 'No evidence files present to commit' }
           $files | ForEach-Object { Write-Host "adding $_" }
@@ -76,12 +117,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Evidence rebase failed; no force push' }
           git push origin HEAD:main
           if ($LASTEXITCODE -ne 0) { throw 'Evidence push failed' }
-      - name: control verdict
+      - name: verdict
         if: always()
         shell: pwsh
         run: |
-          $f = "out/direct-python-$env:GITHUB_RUN_ID.txt"
-          if (-not (Test-Path $f)) { throw 'Control evidence file missing' }
-          $first = Get-Content $f -TotalCount 1
-          Write-Host $first
-          if ($first -notmatch 'CONTROL-STATUS: pass') { throw "Direct native control did not pass: $first" }
+          $control = "out/direct-python-$env:GITHUB_RUN_ID.txt"
+          $res = "out/resolution-$env:GITHUB_RUN_ID.txt"
+          $fails = @()
+          if (-not (Test-Path $control)) { $fails += 'control evidence missing' }
+          elseif ((Get-Content $control -TotalCount 1) -notmatch 'CONTROL-STATUS: pass') { $fails += ('control: ' + (Get-Content $control -TotalCount 1)) }
+          if (-not (Test-Path $res)) { $fails += 'resolution evidence missing' }
+          elseif ((Get-Content $res -TotalCount 1) -notmatch 'pass') { $fails += ('resolution: ' + (Get-Content $res -TotalCount 1)) }
+          if ($fails.Count) { throw ('Rehearsal not cleared: ' + ($fails -join ' | ')) }
+          Write-Host 'REHEARSAL-CLEARED: control pass, 1080p take'
