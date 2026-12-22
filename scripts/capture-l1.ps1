@@ -331,17 +331,22 @@ $script:timings = @()
 function Get-Term {
   $h = [Win]::ByClass('mintty')
   if ($h -eq [IntPtr]::Zero) { $h = [Win]::ByTitleLike('GITBASH-CAPTURE') }
+  if ($h -ne [IntPtr]::Zero) { $script:lastTerm = $h }
   return $h
 }
+$script:lastTerm = [IntPtr]::Zero
 function Type-Line([string]$t, [int]$d = 30) {
   $target = Get-Term
-  if ($target -eq [IntPtr]::Zero) { throw 'MINTTY_WINDOW_GONE' }
-  $termHwnd = $target
+  if ($target -eq [IntPtr]::Zero) {
+    $target = $script:lastTerm
+    Log ('HANDLE_STALE=using last known handle ' + $target)
+  }
+  if ($target -eq [IntPtr]::Zero) { Log ('NO_HANDLE_AT_ALL=' + $t); return }
   [Keys]::PostText($target, $t, $d)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
-  Start-Sleep -Milliseconds 1500
+  Start-Sleep -Milliseconds 1800
 }
 
 Type-Line 'tty' 24
