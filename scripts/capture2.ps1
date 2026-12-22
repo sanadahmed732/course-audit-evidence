@@ -495,8 +495,14 @@ function Type-Line([string]$t, [int]$d = 30) {
   foreach ($c in $t.ToCharArray()) { $ws.SendKeys($c.ToString()); Start-Sleep -Milliseconds $d }
   Start-Sleep -Milliseconds 250
   $ws.SendKeys('{ENTER}')
+  $script:cmdIx = [int]$script:cmdIx + 1
+  if ($script:timingFile) {
+    $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
+    ('{{"ix":{0},"at":{1},"cmd":{2}}}' -f $script:cmdIx, $el, ($t | ConvertTo-Json -Compress)) |
+      Add-Content -Path $script:timingFile -Encoding UTF8
+  }
   Start-Sleep -Milliseconds 700
-  Write-Host ("TYPED=" + $t + " HWND=" + $script:filmHwnd)
+  Write-Host ("TYPED=" + $t + " HWND=" + $script:filmHwnd + " T=" + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds,2))
 }
 
 function Start-BashWindow {
@@ -525,6 +531,10 @@ function Start-Clip([string]$id) {
   [void][Typ]::SetForegroundWindow($script:filmHwnd)
   Start-Sleep -Milliseconds 600
   $rec = Start-Rec -file (Join-Path $outDir ($id + '.mp4'))
+  $script:recStart = Get-Date
+  $script:cmdIx = 0
+  $script:timingFile = Join-Path $outDir ($id + '-timing.jsonl')
+  if (Test-Path $script:timingFile) { Remove-Item $script:timingFile -Force -ErrorAction SilentlyContinue }
   Start-Sleep -Seconds 2
   [void][Typ]::SetForegroundWindow($script:filmHwnd)
   Start-Sleep -Milliseconds 800
