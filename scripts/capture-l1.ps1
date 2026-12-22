@@ -550,10 +550,11 @@ function Find-ConsoleHwnd($proc, [int]$seconds) {
 }
 
 function Start-BashWindow {
-  $inner = "& '$repoDir\scripts\bigfont.ps1'; `$Host.UI.RawUI.WindowTitle='FILMONLY7'; Set-Location '$proj'; Clear-Host"
+  $inner = "& '$repoDir\scripts\bigfont.ps1'; `$Host.UI.RawUI.WindowTitle='FILMONLY7'; `$Host.UI.RawUI.BackgroundColor='Black'; `$Host.UI.RawUI.ForegroundColor='Gray'; Set-Location '$proj'; Clear-Host"
   $h = [IntPtr]::Zero
   $p = $null
-  foreach ($attempt in @('mintty', 'console')) {
+  $order = @('mintty', 'console'); if ($script:usePS) { $order = @('console', 'mintty') }
+  foreach ($attempt in $order) {
     if ($attempt -eq 'mintty') {
       if ($script:usePS) {
         $psi = " -t FILMONLY7 -o FontHeight=30 -o Font=Consolas -o Columns=150 -o Rows=44 -e `"$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe`" -NoLogo -NoExit"
@@ -759,15 +760,24 @@ foreach ($cid in $clipList) {
   $clipPath = Join-Path $outDir ($cid + '.mp4')
   if (-not (Test-Path $clipPath)) { throw ("CLIP_MISSING: " + $cid) }
   $sz = (Get-Item $clipPath).Length
-  if ($sz -lt $script:minClipBytes) {
-    throw ("CLIP_TOO_SMALL: " + $cid + " bytes=" + $sz + " floor=" + $script:minClipBytes)
+  if ($sz -lt 40000) {
+    throw ("CLIP_TOO_SMALL: " + $cid + " bytes=" + $sz + " floor=40000")
+  }
+  $sceneCount = 0
+  try {
+    $sceneOut = & $ffmpeg -hide_banner -i $clipPath -vf "select='gt(scene,0.0008)',metadata=print" -an -f null - 2>&1
+    $sceneCount = @($sceneOut | Select-String 'pts_time').Count
+  } catch { $sceneCount = -1 }
+  Write-Host ("CLIP_SCENES=" + $cid + " count=" + $sceneCount)
+  if ($sceneCount -ge 0 -and $sceneCount -lt 3) {
+    throw ("CLIP_STATIC: " + $cid + " changed_frames=" + $sceneCount + " (nothing moved on screen)")
   }
   "ENDED=" + $cid
 }
 $produced = @(Get-ChildItem (Join-Path $outDir 'L1-*.mp4') -ErrorAction SilentlyContinue)
 if ($produced.Count -lt 18) { throw ("INCOMPLETE: clips=" + $produced.Count + " expected=18") }
 foreach ($f in $produced) {
-  if ($f.Length -lt $script:minClipBytes) { throw ("CLIP_TOO_SMALL: " + $f.Name + " bytes=" + $f.Length) }
+  if ($f.Length -lt 40000) { throw ("CLIP_TOO_SMALL: " + $f.Name + " bytes=" + $f.Length) }
 }
 "CLIPS_OK=" + $produced.Count
 "ALL_DONE"
