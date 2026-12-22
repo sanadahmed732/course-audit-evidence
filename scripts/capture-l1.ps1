@@ -231,25 +231,7 @@ Term=xterm-256color
 [System.IO.File]::WriteAllText($minttyrc, $rcText, (New-Object System.Text.UTF8Encoding($false)))
 Log ('MINTTYRC=' + $minttyrc + ' FONT=Consolas HEIGHT=' + $FontPx)
 
-$session = @"
-cd /c/course
-sleep 1.2
-ls
-sleep 1.6
-cd 01-foundations
-sleep 1.2
-python --version
-sleep 1.6
-python hello.py
-sleep 2.5
-"@
-[System.IO.File]::WriteAllText((Join-Path $proj 'session.sh'), $session, (New-Object System.Text.UTF8Encoding($false)))
-$runner = @"
-@echo off
-"C:\Program Files\Git\bin\bash.exe" --rcfile /c/course/.rc -i -v < C:\course\session.sh
-"@
-[System.IO.File]::WriteAllText((Join-Path $proj 'run.cmd'), $runner, (New-Object System.Text.UTF8Encoding($false)))
-Log 'SESSION_WRITTEN'
+$session = $null
 
 # ---------------- record ----------------
 Start-Sleep -Seconds 1
@@ -268,9 +250,9 @@ Start-Sleep -Seconds 3
 if ($rec.HasExited) { throw ("RECORDER_EARLY_EXIT: " + $rec.ExitCode) }
 Log 'REC=started'
 
-$p = Start-Process $mintty -ArgumentList @('--title','GITBASH-CAPTURE','--size','112,18','-e','C:\course\run.cmd') -PassThru -ErrorAction Stop
+$p = Start-Process $mintty -ArgumentList @('--title','GITBASH-CAPTURE','--size','112,18','-e','C:\Program Files\Git\bin\bash.exe','--rcfile','/c/course/.rc','-i') -PassThru -ErrorAction Stop
 Log ('MINTTY_PID=' + $p.Id)
-Start-Sleep -Seconds 2
+Start-Sleep -Seconds 3
 
 $termHwnd = [IntPtr]::Zero
 for ($i = 0; $i -lt 40; $i++) {
@@ -283,7 +265,65 @@ Log ('TERM_HWND=' + $termHwnd + ' TITLE=' + [Win]::TitleOf($termHwnd))
 [void][Win]::SetWindowPos($termHwnd, [IntPtr]::Zero, 0, 0, 1300, 760, 0x0004 -bor 0x0010)
 Start-Sleep -Milliseconds 600
 Log ('HIDDEN_WINDOWS=' + [Win]::HideAllExcept($termHwnd))
-Start-Sleep -Seconds 12
+Start-Sleep -Milliseconds 800
+
+# ---------------- typing ----------------
+Add-Type -ErrorAction Stop -TypeDefinition @'
+using System;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using System.Threading;
+public class Keys {
+  [StructLayout(LayoutKind.Sequential)] public struct KEYBDINPUT { public ushort Vk, Scan; public uint Flags, Time; public UIntPtr ExtraInfo; }
+  [StructLayout(LayoutKind.Explicit, Size=40)] public struct INPUT { [FieldOffset(0)] public uint Type; [FieldOffset(8)] public KEYBDINPUT Key; }
+  [DllImport("user32.dll", SetLastError=true)] static extern uint SendInput(uint n, INPUT[] r, int cb);
+  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] static extern void mouse_event(uint f, uint dx, uint dy, uint d, UIntPtr e);
+  public static void Click(int x, int y) { SetCursorPos(x, y); Thread.Sleep(120); mouse_event(0x0002,0,0,0,UIntPtr.Zero); Thread.Sleep(60); mouse_event(0x0004,0,0,0,UIntPtr.Zero); }
+  static void Press(IntPtr target, ushort vk, ushort scan, uint flags) {
+    if (GetForegroundWindow() != target) throw new InvalidOperationException("window lost focus");
+    INPUT[] a = new INPUT[2];
+    a[0].Type = a[1].Type = 1;
+    a[0].Key.Vk = a[1].Key.Vk = vk;
+    a[0].Key.Scan = a[1].Key.Scan = scan;
+    a[0].Key.Flags = flags;
+    a[1].Key.Flags = flags | 2;
+    if (SendInput(2, a, Marshal.SizeOf(typeof(INPUT))) != 2) throw new Win32Exception(Marshal.GetLastWin32Error(), "SendInput rejected");
+  }
+  public static void Type(IntPtr target, string text, int delay) {
+    foreach (char c in text) { Press(target, 0, c, 4); Thread.Sleep(delay); }
+    Thread.Sleep(200);
+    Press(target, 13, 0, 0);
+  }
+}
+'@
+$script:timings = @()
+function Type-Line([string]$t, [int]$d = 30) {
+  $got = $false
+  for ($k = 0; $k -lt 6; $k++) {
+    [void][Win]::ForceForeground($termHwnd)
+    Start-Sleep -Milliseconds 300
+    if ([Win]::GetForegroundWindow() -eq $termHwnd) { $got = $true; break }
+    [Keys]::Click(400, 300)
+    Start-Sleep -Milliseconds 400
+    if ([Win]::GetForegroundWindow() -eq $termHwnd) { $got = $true; break }
+    Log ('FOCUS_RETRY=' + $k)
+  }
+  if (-not $got) { throw 'MINTTY_NOT_FOREGROUND' }
+  [Keys]::Type($termHwnd, $t, $d)
+  $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
+  $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
+  Log ("TYPED=" + $t + " T=" + $el)
+  Start-Sleep -Milliseconds 1500
+}
+
+Type-Line 'cd /c/course' 26
+Type-Line 'ls' 26
+Type-Line 'cd 01-foundations' 24
+Type-Line 'python --version' 26
+Type-Line 'python hello.py' 26
+Start-Sleep -Seconds 3
 
 for ($i = 0; $i -lt 3; $i++) {
   try { $rec.StandardInput.WriteLine('q'); $rec.StandardInput.Flush() } catch {}
