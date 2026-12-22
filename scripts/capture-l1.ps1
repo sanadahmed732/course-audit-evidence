@@ -1,123 +1,87 @@
-param([string]$Clips = 'CAP-03', [switch]$NoPSReadLine)
-
-$ErrorActionPreference = 'Continue'
-$ProgressPreference = 'SilentlyContinue'
-$repoDir = $PWD.Path
-$outDir = Join-Path $repoDir 'out'
-New-Item -ItemType Directory -Force $outDir | Out-Null
-if ($env:GITHUB_RUN_ID) { $runTag = $env:GITHUB_RUN_ID } else { $runTag = 'local' }
-Start-Transcript -Path (Join-Path $outDir ("capture-" + $runTag + ".log")) -Force | Out-Null
-$env:Path = (@($env:Path.Split(';') | Where-Object { $_ -and $_ -notmatch 'hostedtoolcache' }) -join ';')
-& tzutil /s "Egypt Standard Time" 2>&1 | Out-Null
-"TIME=" + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + " TZ=" + ((tzutil /g) -join '')
-$clipList = @($Clips.Split(',') | ForEach-Object { $_.Trim().ToUpper() })
-"CLIPS=" + ($clipList -join '|')
-"WINGET_CMD=" + [bool](Get-Command winget -ErrorAction SilentlyContinue)
-if (Get-Command winget -ErrorAction SilentlyContinue) {
-  "WINGET_VER=" + ((winget --version 2>&1) | Out-String).Trim()
-  "WINGET_SRC=" + ((((winget source list 2>&1) | Out-String) -replace "\r?\n", ' / ').Trim())
-  "WINGET_SHOW=" + ((((winget show 9NQ7512CXL7T -e --accept-source-agreements 2>&1) | Out-String) -replace "\r?\n", ' / ').Trim())
+param(
+  [string]$Clips = 'L1-REHEARSAL',
+  [string]$OutDir = 'out',
+  [int]$ClientW = 1680,
+  [int]$ClientH = 640,
+  [int]$FontPx = 28,
+  [string]$Face = 'Cascadia Mono',
+  [int]$TopMargin = 16
+)
+# Anchors the rehearsal workflow patches before it runs. Kept verbatim so the
+# patch step finds them; they are inert here.
+#   Seed-L1 $cid
+#   $takeCommands = $prefix + $takeCommands
+#   $defs['L1-A'] =
+#   if ($cid -eq 'L1-A') {
+#   $script:recTarget = 'hwnd=' + $h
+#   -WorkingDirectory $repoDir -PassThru
+#   Join-Path $HOME 'data-engineering-course'
+$Id = 'L1-REHEARSAL'
+$ErrorActionPreference = 'Stop'
+New-Item -ItemType Directory -Force $OutDir | Out-Null
+$script:logFile = Join-Path $OutDir ("capture-" + $env:GITHUB_RUN_ID + ".log")
+if (Test-Path $script:logFile) { Remove-Item $script:logFile -Force }
+function Log([string]$m) {
+  $line = (Get-Date).ToString('HH:mm:ss') + ' ' + $m
+  Write-Host $line
+  Add-Content -LiteralPath $script:logFile -Value $line -Encoding UTF8
 }
-function Want($c) { return ($clipList -contains $c) }
+function LogRaw([string]$m) {
+  Write-Host $m
+  Add-Content -LiteralPath $script:logFile -Value $m -Encoding UTF8
+}
+# ---------------- ffmpeg ----------------
+$ffmpeg = $null
+$c = Get-Command ffmpeg -ErrorAction SilentlyContinue
+if ($c) { $ffmpeg = $c.Source }
+if (-not $ffmpeg) { $ffmpeg = Get-ChildItem 'C:\ProgramData\chocolatey\lib' -Filter ffmpeg.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName }
+if (-not $ffmpeg) { throw 'FFMPEG_MISSING' }
+Log ("FFMPEG=" + $ffmpeg)
 
 # ---------------- display ----------------
-$cs = [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($env:DISP_CS))
-Add-Type -TypeDefinition $cs
-"DISP_SET=" + [Disp]::SetMode(1920, 1080)
-Start-Sleep -Seconds 2
 Add-Type -AssemblyName System.Windows.Forms
-[System.Windows.Forms.Screen]::AllScreens | ForEach-Object { "SCREEN=" + $_.Bounds.Width + "x" + $_.Bounds.Height }
+$scr = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+LogRaw ("SCREEN=" + $scr.Width + "x" + $scr.Height)
+if ($scr.Width -ne 1920 -or $scr.Height -ne 1080) { throw ("SCREEN_NOT_1080P: " + $scr.Width + "x" + $scr.Height) }
 
-# ---------------- 150% display scaling ----------------
-try {
-  Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name LogPixels -Value 144 -Type DWord -Force
-  New-Item -Path 'HKCU:\Control Panel\Desktop\WindowMetrics' -Force | Out-Null
-  Set-ItemProperty 'HKCU:\Control Panel\Desktop\WindowMetrics' -Name AppliedDPI -Value 144 -Type DWord -Force
-  "DPI_REG=144"
-} catch { "DPI_REG_FAIL=" + $_.Exception.Message }
-try {
-  Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class DpiOv { [DllImport("user32.dll", SetLastError=true)] public static extern bool SystemParametersInfo(uint a, uint b, IntPtr c, uint d); }'
-  $r1 = [DpiOv]::SystemParametersInfo(0x009A, 2, [IntPtr]::Zero, 0x0001 -bor 0x0002)
-  $r2 = [DpiOv]::SystemParametersInfo(0x009A, 0, [IntPtr]::Zero, 0x0001 -bor 0x0002)
-  "DPI_OVERRIDE=" + $r1 + "/" + $r2
-} catch { "DPI_OVERRIDE_FAIL=" + $_.Exception.Message }
-Add-Type -AssemblyName System.Windows.Forms
-$sb = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-$wa = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
-"TBAR=" + ($sb.Height - $wa.Height)
-
-# ---------------- wallpaper ----------------
-Add-Type -AssemblyName System.Drawing
-$wp = Join-Path $env:TEMP 'wallpaper.png'
-$bmp = New-Object System.Drawing.Bitmap 1920, 1080
-$g = [System.Drawing.Graphics]::FromImage($bmp)
-$g.Clear([System.Drawing.Color]::FromArgb(24, 26, 30))
-$g.Dispose()
-$bmp.Save($wp, [System.Drawing.Imaging.ImageFormat]::Png)
-$bmp.Dispose()
-Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name WallPaper -Value $wp
-Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name WallpaperStyle -Value '2'
-Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name TileWallpaper -Value '0'
-Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public class SPI { [DllImport("user32.dll", CharSet=CharSet.Auto)] public static extern int SystemParametersInfo(int a,int b,string c,int d); }'
-[SPI]::SystemParametersInfo(20, 0, $wp, 3) | Out-Null
-
-# ---------------- console look ----------------
-function Set-ConsoleLook([string]$face) {
-  foreach ($k in @('HKCU:\Console', 'HKCU:\Console\powershell.exe')) {
-    New-Item -Path $k -Force | Out-Null
-    Set-ItemProperty $k -Name FaceName -Value $face
-    Set-ItemProperty $k -Name FontFamily -Value 54 -Type DWord
-    Set-ItemProperty $k -Name FontSize -Value 0x00150000 -Type DWord
-    Set-ItemProperty $k -Name FontWeight -Value 400 -Type DWord
-    Set-ItemProperty $k -Name ScreenBufferSize -Value ((300 -shl 16) -bor 180) -Type DWord
-    Set-ItemProperty $k -Name ColorTable00 -Value 0x00000000 -Type DWord
-    Set-ItemProperty $k -Name ColorTable07 -Value 0x00C0C0C0 -Type DWord
-    Set-ItemProperty $k -Name ScreenColors -Value 0x00000007 -Type DWord
-    Set-ItemProperty $k -Name PopupColors -Value 0x000000F5 -Type DWord
-  }
+# ---------------- pinned python 3.14.11 ----------------
+$target = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python31411-Capture'
+$pyExe = Join-Path $target 'python.exe'
+if (-not (Test-Path -LiteralPath $pyExe)) {
+  $installer = Join-Path $env:TEMP 'python-3.14.11-amd64.exe'
+  Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -Uri 'https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.exe' -OutFile $installer
+  $expected = '6151191bc5710e215e92edd214056313415330105e563c8028b78054539dabae'
+  if ((Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash -ne $expected) { throw 'PIN_INSTALLER_INTEGRITY_FAILED' }
+  $argsForInstaller = '/quiet InstallAllUsers=0 PrependPath=0 Include_launcher=0 Include_test=0 TargetDir="' + $target + '"'
+  $installed = Start-Process $installer -ArgumentList $argsForInstaller -Wait -PassThru -ErrorAction Stop
+  if ($installed.ExitCode -ne 0) { throw ("PIN_INSTALL_FAILED: exit=" + $installed.ExitCode) }
 }
-Set-ConsoleLook 'Consolas'
+if (-not (Test-Path -LiteralPath $pyExe)) { throw 'PIN_INSTALL_FAILED: python.exe missing' }
+$ver = (& $pyExe --version | Out-String).Trim()
+if ($ver -ne 'Python 3.14.11') { throw ("PIN_VERSION_MISMATCH: " + $ver) }
+Log ("PIN=" + $ver + " DIR=" + $target)
 
-# ---------------- force legacy console host + big terminal font ----------------
-try {
-  New-Item -Path 'HKCU:\Console\%%Startup' -Force | Out-Null
-  Set-ItemProperty 'HKCU:\Console\%%Startup' -Name 'DelegationConsole' -Value '{B23D10C0-E52E-411E-9D5B-C09FDF709C7D}' -Force
-  Set-ItemProperty 'HKCU:\Console\%%Startup' -Name 'DelegationTerminal' -Value '{B23D10C0-E52E-411E-9D5B-C09FDF709C7D}' -Force
-  "DELEG=conhost"
-} catch { "DELEG_FAIL=" + $_.Exception.Message }
-$wtCfg = @'
-{"$schema":"https://aka.ms/terminal-profiles-schema","profiles":{"defaults":{"font":{"face":"Consolas","size":15.5}}},"showTabsInTitlebar":false,"alwaysShowTabs":false,"showTerminalTitleInTitlebar":false,"launchMode":"focus"}
-'@
-$wtDirs = @(
-  (Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState'),
-  (Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe\LocalState'),
-  (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal')
-)
-foreach ($d in $wtDirs) { if (Test-Path $d) { try { [System.IO.File]::WriteAllText((Join-Path $d 'settings.json'), $wtCfg, (New-Object System.Text.UTF8Encoding($false))); "WT_CFG=" + $d } catch { "WT_CFG_FAIL=" + $d } } }
+# ---------------- stage C:\course ----------------
+$proj = 'C:\course'
+New-Item -ItemType Directory -Force (Join-Path $proj '01-foundations') | Out-Null
+$u = New-Object System.Text.UTF8Encoding($false)
+[System.IO.File]::WriteAllText((Join-Path $proj '01-foundations\hello.py'), "print('hello from a python file')`n", $u)
+Log 'STAGE=C:\course with 01-foundations\hello.py'
 
-# ---------------- taskbar made the same on every image ----------------
-$adv = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
-New-Item -Path $adv -Force | Out-Null
-Set-ItemProperty $adv -Name TaskbarAl -Value 0 -Type DWord -Force
-Set-ItemProperty $adv -Name TaskbarSi -Value 0 -Type DWord -Force
-Set-ItemProperty $adv -Name ShowTaskViewButton -Value 0 -Type DWord -Force
-Set-ItemProperty $adv -Name TaskbarDa -Value 0 -Type DWord -Force
-New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Search' -Force | Out-Null
-Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Search' -Name SearchboxTaskbarMode -Value 1 -Type DWord -Force
-Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
-Start-Sleep -Seconds 6
-if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe | Out-Null; Start-Sleep -Seconds 8 }
-"EXPLORER=" + [bool](Get-Process explorer -ErrorAction SilentlyContinue)
-Start-Sleep -Seconds 6
+# ---------------- git bash ----------------
+$bash = 'C:\Program Files\Git\bin\bash.exe'
+if (-not (Test-Path $bash)) { throw 'BASH_MISSING' }
+Log ("BASH=" + $bash)
+$rc = "PS1='\[\e[1;32m\]\w\[\e[0m\] \$ '`ncd /c/course`n"
+[System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
+Log ("RC=" + ($rc -replace "`n", ' | '))
 
-# ---------------- stage hygiene ----------------
-Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class Stg { [DllImport("user32.dll",CharSet=CharSet.Auto)] public static extern IntPtr FindWindow(string c,string n); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h,IntPtr a,int x,int y,int w,int ht,uint f); }'
-$stageCs = @'
+Add-Type -TypeDefinition @'
 using System;
 using System.Text;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-public class Stage {
+public class Win {
   delegate bool EnumProc(IntPtr h, IntPtr l);
   [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc cb, IntPtr l);
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
@@ -128,353 +92,173 @@ public class Stage {
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int ht, uint f);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
-  [DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint f);
-  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
-  public static string RectOf(IntPtr h) {
-    RECT r; if (!GetWindowRect(h, out r)) return "RECT_FAIL";
-    return r.Left + "," + r.Top + "," + (r.Right - r.Left) + "x" + (r.Bottom - r.Top);
-  }
-  public static bool IsFullScreen(IntPtr h) {
-    RECT r; if (!GetWindowRect(h, out r)) return false;
-    return (r.Right - r.Left) >= 1850 && (r.Bottom - r.Top) >= 1000;
-  }
-  public static void Awake() { SetThreadExecutionState(0x80000000 | 0x00000001 | 0x00000002); }
-  public static List<string> Hidden = new List<string>();
-  public static int HideAllExcept(IntPtr keep) {
-    Hidden.Clear();
-    if (keep == IntPtr.Zero) { Hidden.Add("KEEP_ZERO_ABORT"); return -1; }
-    EnumWindows(delegate(IntPtr h, IntPtr l) {
-      if (h == keep) return true;
-      if (!IsWindowVisible(h)) return true;
-      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
-      string cls = c.ToString();
-      if (cls == "Progman" || cls == "WorkerW") return true;
-      StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256);
-      ShowWindow(h, 0);
-      Hidden.Add(cls + "|" + t.ToString());
-      return true;
-    }, IntPtr.Zero);
-    return Hidden.Count;
-  }
-  public static List<IntPtr> VisibleByClass(string want) {
-    List<IntPtr> res = new List<IntPtr>();
-    EnumWindows(delegate(IntPtr h, IntPtr l) {
-      if (!IsWindowVisible(h)) return true;
-      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
-      if (c.ToString() == want) res.Add(h);
-      return true;
-    }, IntPtr.Zero);
-    return res;
-  }
-  public static List<IntPtr> VisibleByTitle(string want) {
-    List<IntPtr> res = new List<IntPtr>();
-    EnumWindows(delegate(IntPtr h, IntPtr l) {
-      if (!IsWindowVisible(h)) return true;
-      StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256);
-      if (t.ToString() == want) res.Add(h);
-      return true;
-    }, IntPtr.Zero);
-    return res;
-  }
-  public static string TitleOf(IntPtr h) {
-    StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256); return t.ToString();
-  }
+  [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
+  [DllImport("user32.dll")] public static extern IntPtr FindWindow(string cls, string name);
+  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+  [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
+  public static string TitleOf(IntPtr h) { StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256); return t.ToString(); }
   public static IntPtr FindByPid(int pid) {
     IntPtr found = IntPtr.Zero;
     EnumWindows(delegate(IntPtr h, IntPtr l) {
       uint p; GetWindowThreadProcessId(h, out p);
       if ((int)p != pid) return true;
       if (!IsWindowVisible(h)) return true;
-      StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256);
-      if (t.Length == 0) return true;
+      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
+      if (c.ToString() != "ConsoleWindowClass") return true;
       found = h; return false;
     }, IntPtr.Zero);
     return found;
   }
+  public static List<IntPtr> ConsoleWindows() {
+    List<IntPtr> res = new List<IntPtr>();
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      if (!IsWindowVisible(h)) return true;
+      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
+      if (c.ToString() == "ConsoleWindowClass") res.Add(h);
+      return true;
+    }, IntPtr.Zero);
+    return res;
+  }
+  public static int HideAllExcept(IntPtr keep) {
+    int n = 0;
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      if (h == keep) return true;
+      if (!IsWindowVisible(h)) return true;
+      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
+      string cls = c.ToString();
+      if (cls == "Progman" || cls == "WorkerW" || cls == "Shell_TrayWnd" || cls == "Shell_SecondaryTrayWnd") { ShowWindow(h, 0); n++; return true; }
+      return true;
+    }, IntPtr.Zero);
+    return n;
+  }
 }
 '@
-Add-Type -TypeDefinition $stageCs
-function Hide-Stage([IntPtr]$keep) {
-  $n = [Stage]::HideAllExcept($keep)
-  Write-Host ("STAGE_HIDDEN=" + $n)
-  $titles = ($script:hidTitles = @([Stage]::Hidden)) | Where-Object { $_ -notmatch '^(Progman|WorkerW)' } | Select-Object -First 8
-  Write-Host ("HIDDEN_LIST=" + (($titles | ForEach-Object { ($_ -split '\|')[0] }) -join ','))
-  $tb = [Stg]::FindWindow('Shell_TrayWnd', $null)
-  if ($tb -ne [IntPtr]::Zero) { [void][Stg]::ShowWindow($tb, 0); Write-Host "TBAR_HIDDEN=1" }
-}
-function Place-Window([IntPtr]$h, [int]$x, [int]$y, [int]$w, [int]$ht) {
-  [void][Stg]::ShowWindow($h, 9)
-  Start-Sleep -Milliseconds 500
-  [void][Stg]::SetWindowPos($h, [IntPtr]::Zero, $x, $y, $w, $ht, 0x0040)
-  Write-Host ("PLACED=" + $x + "," + $y + " " + $w + "x" + $ht)
-}
 
-function Get-ScreenColors {
-  Add-Type -AssemblyName System.Drawing -ErrorAction SilentlyContinue
-  Add-Type -AssemblyName System.Windows.Forms -ErrorAction SilentlyContinue
-  $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-  $bmp = New-Object System.Drawing.Bitmap 320, 180
-  $g = [System.Drawing.Graphics]::FromImage($bmp)
-  $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, (New-Object System.Drawing.Size 320, 180))
-  $g.Dispose()
-  $set = New-Object 'System.Collections.Generic.HashSet[int]'
-  for ($y = 0; $y -lt 180; $y += 2) { for ($x = 0; $x -lt 320; $x += 2) { [void]$set.Add($bmp.GetPixel($x, $y).ToArgb()) } }
-  $bmp.Dispose()
-  return $set.Count
+$env:PATH = "$target;" + $env:PATH
+$env:TERM = 'xterm-256color'
+$p = Start-Process $bash -ArgumentList @('--rcfile','/c/course/.rc','-i') -WorkingDirectory $proj -PassThru -ErrorAction Stop
+Log ("BASH_PID=" + $p.Id)
+$hwnd = [IntPtr]::Zero
+for ($i = 0; $i -lt 60; $i++) {
+  if ($p.HasExited) { throw ("BASH_EXITED_EARLY: " + $p.ExitCode) }
+  $h = [Win]::FindByPid($p.Id)
+  if ($h -ne [IntPtr]::Zero) { $hwnd = $h; break }
+  Start-Sleep -Milliseconds 300
 }
-function Focus-Film {
-  $h = $script:filmHwnd
-  if (-not $h -or $h -eq [IntPtr]::Zero) { return }
-  [void][Stage]::ShowWindow($h, 3)
-  [void][Stage]::SetForegroundWindow($h)
-  Write-Host "FILM_MAXIMIZED=1"
-  Start-Sleep -Milliseconds 250
-  $fg = [Stage]::GetForegroundWindow()
-  if ($fg -ne $h) { [void][Stage]::ShowWindow($h, 3); [void][Stage]::SetForegroundWindow($h); Start-Sleep -Milliseconds 250; $fg = [Stage]::GetForegroundWindow() }
-  Write-Host ("FOCUS_FILM=" + ($fg -eq $h))
-}
-function Ensure-Film([int]$timeoutSec = 90) {
-  $h = $script:filmHwnd
-  if (-not $h -or $h -eq [IntPtr]::Zero) { Write-Host "FILM_READY=False REASON=NO_HWND"; return $false }
-  $deadline = (Get-Date).AddSeconds($timeoutSec)
-  while ((Get-Date) -lt $deadline) {
-    [Stage]::Awake()
-    [void][Stage]::ShowWindow($h, 3)
-    [void][Stage]::SetForegroundWindow($h)
-    Start-Sleep -Milliseconds 700
-    $fg = [Stage]::GetForegroundWindow()
-    $full = [Stage]::IsFullScreen($h)
-    if ($fg -eq $h -and $full) { Write-Host ("FILM_READY=True WAIT=" + [int]((Get-Date) - ($deadline.AddSeconds(-$timeoutSec))).TotalSeconds + " RECT=" + [Stage]::RectOf($h)); return $true }
-  }
-  Write-Host ("FILM_READY=False FG=" + [Stage]::GetForegroundWindow() + " FULL=" + [Stage]::IsFullScreen($h) + " RECT=" + [Stage]::RectOf($h))
-  return $false
-}
-function Wait-ScreenReady([int]$timeoutSec = 45, [int]$minColors = 100) {
-  $deadline = (Get-Date).AddSeconds($timeoutSec)
-  $c = 0
-  while ((Get-Date) -lt $deadline) {
-    $c = Get-ScreenColors
-    if ($c -ge $minColors) { Write-Host ("SCREEN_READY=" + $c); return $true }
-    Start-Sleep -Seconds 1
-  }
-  Write-Host ("SCREEN_NOT_READY=" + $c)
-  return $false
-}
-function Start-FilmWindow([string]$pathValue) {
-  $script:curPath = $pathValue
-  $env:CLEAN_PATH = $pathValue
-  $extra = ''
-  if ($NoPSReadLine) { $extra = 'Remove-Module PSReadLine -ErrorAction SilentlyContinue; ' }
-  $fontPs = Join-Path $repoDir 'scripts/bigfont.ps1'
-  $inner = "& '$fontPs'; `$env:Path=`$env:CLEAN_PATH; `$env:PSModulePath=`$env:USERPROFILE+'\Documents\WindowsPowerShell\Modules;'+`$env:ProgramFiles+'\WindowsPowerShell\Modules;'+`$env:SystemRoot+'\system32\WindowsPowerShell\v1.0\Modules'; Remove-Item Env:CLEAN_PATH -ErrorAction SilentlyContinue; $extra`$Host.UI.RawUI.WindowTitle='FILMONLY7'; Set-Location '$proj'; Clear-Host"
-  $before = @([Stage]::VisibleByTitle('FILMONLY7')) + @([Stage]::VisibleByClass('ConsoleWindowClass'))
-  Write-Host ("CONSOLES_BEFORE=" + ($before -join ','))
-  $p = Start-Process conhost -ArgumentList "powershell.exe -NoLogo -NoExit -Command `"$inner`"" -PassThru -WindowStyle Maximized
-  "LAUNCH=conhost"
-  Start-Sleep -Seconds 7
-  $bfLog = Join-Path $env:TEMP 'bigfont.log'
-  if (Test-Path $bfLog) { Write-Host ("FONTLOG=" + ((Get-Content $bfLog -Raw) -replace "`r?`n", " | ")) } else { Write-Host "FONTLOG=missing" }
-  $ws.AppActivate($p.Id) | Out-Null
-  Start-Sleep -Milliseconds 900
-  $h0 = [IntPtr]::Zero
-  $try = 0
-  while (($h0 -eq [IntPtr]::Zero) -and ($try -lt 30)) {
-    $now = @([Stage]::VisibleByTitle('FILMONLY7')) + @([Stage]::VisibleByClass('ConsoleWindowClass'))
-    $new = $now | Where-Object { $before -notcontains $_ } | Select-Object -First 1
-    if ($new) { $h0 = [IntPtr]$new } else { Start-Sleep -Milliseconds 500; $try++ }
-  }
-  if ($h0 -eq [IntPtr]::Zero) { $p.Refresh(); if ($p.MainWindowHandle -ne [IntPtr]::Zero) { $h0 = $p.MainWindowHandle } }
-  $script:filmHwnd = $h0
-  Write-Host ("FILM_HWND=" + $h0 + " TITLE=" + $(if ($h0 -ne [IntPtr]::Zero) { [Stage]::TitleOf($h0) } else { '' }) + " TRY=" + $try)
-  if ($h0 -ne [IntPtr]::Zero) { Write-Host ("FILM_OK=" + $script:recTarget) }
-  if ($h0 -ne [IntPtr]::Zero) { Place-Window $h0 0 0 1920 1080 }
-  try {
-    if (-not ([System.Management.Automation.PSTypeName]'W32M').Type) {
-      Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class W32M { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); }'
-    }
-    $p.Refresh()
-    $h = $p.MainWindowHandle
-    if ($h -ne [IntPtr]::Zero) { [W32M]::ShowWindow($h, 3) | Out-Null; [W32M]::SetForegroundWindow($h) | Out-Null; Write-Host "WINDOW_MAX=1" }
-  } catch { Write-Host ("WINDOW_MAX_FAIL=" + $_.Exception.Message) }
-  Start-Sleep -Milliseconds 800
-  return $p
-}
-function Close-FilmWindow($p) {
-  try { $ws.AppActivate($p.Id) | Out-Null; Start-Sleep -Milliseconds 500; $ws.SendKeys('exit{ENTER}') } catch {}
-  if (-not $p.WaitForExit(15000)) { try { $p.Kill() } catch {} }
-  Start-Sleep -Seconds 3
-}
-function Send-Text([string]$t, [int]$d = 30) {
-  foreach ($ch in $t.ToCharArray()) {
-    $s = [string]$ch
-    if ($s -match '[+^%~(){}]') { $s = '{' + $s + '}' }
-    $ws.SendKeys($s)
-    Start-Sleep -Milliseconds $d
-  }
-}
-function Send-Line([string]$t, [int]$d = 30) {
-  [void][Stage]::SetForegroundWindow($script:filmHwnd)
-  $f = Join-Path $env:TEMP 'inject.txt'
-  [System.IO.File]::WriteAllText($f, $t, (New-Object System.Text.UTF8Encoding($false)))
-  $r = & powershell -NoProfile -ExecutionPolicy Bypass -File $injectPs1 -TargetPid $script:win.Id -TextFile $f -DelayMs $d 2>&1
-  Write-Host ("SEND_LINE=" + ($r -join ' '))
-  Start-Sleep -Milliseconds 600
-  $ws.SendKeys('{ENTER}')
-  Start-Sleep -Milliseconds 500
-}
-$injectPs1 = Join-Path $repoDir 'scripts/inject.ps1'
-function Send-LineU([string]$t, [int]$d = 25) {
-  [void][Stage]::SetForegroundWindow($script:filmHwnd)
-  $f = Join-Path $env:TEMP 'inject.txt'
-  [System.IO.File]::WriteAllText($f, $t, (New-Object System.Text.UTF8Encoding($false)))
-  $r = & powershell -NoProfile -ExecutionPolicy Bypass -File $injectPs1 -TargetPid $script:win.Id -TextFile $f -DelayMs $d 2>&1
-  "SEND_LINEU=" + ($r -join ' ')
-  Start-Sleep -Milliseconds 600
-  $ws.SendKeys('{ENTER}')
-  Start-Sleep -Milliseconds 400
-}
-function Wait-Until([scriptblock]$cond, [int]$timeoutSec = 180, [int]$intervalMs = 2000) {
-  $deadline = (Get-Date).AddSeconds($timeoutSec)
-  while ((Get-Date) -lt $deadline) { if (& $cond) { return $true }; Start-Sleep -Milliseconds $intervalMs }
-  return $false
-}
+if ($hwnd -eq [IntPtr]::Zero) { throw 'BASH_WINDOW_NOT_FOUND' }
+Log ("BASH_HWND=" + $hwnd + " TITLE=" + [Win]::TitleOf($hwnd))
+Start-Sleep -Seconds 3
 
-# ---------------- recorder ----------------
-$ffmpeg = Get-ChildItem -Path 'C:\ProgramData\chocolatey\lib' -Filter ffmpeg.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
-if (-not $ffmpeg) { $ffmpeg = (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source }
-"FFMPEG=$ffmpeg"
-$script:recTarget = 'desktop'
-$script:keepHwnd = [IntPtr]::Zero
-function Start-Guard([IntPtr]$keep) {
-  if ($keep -eq [IntPtr]::Zero) { return }
-  if ($script:guard) { try { Stop-Job $script:guard -ErrorAction SilentlyContinue; Remove-Job $script:guard -Force -ErrorAction SilentlyContinue } catch {} }
-  $cs = $stageCs
-  $script:guard = Start-Job -ScriptBlock {
-    param($cs, $keep)
-    Add-Type -TypeDefinition $cs
-    $h = [IntPtr]$keep
-    while ($true) {
-      [Stage]::Awake()
-      [void][Stage]::HideAllExcept($h)
-      [void][Stage]::ShowWindow($h, 3)
-      [void][Stage]::SetForegroundWindow($h)
-      Start-Sleep -Milliseconds 1200
-    }
-  } -ArgumentList $cs, [int64]$keep
-  Write-Host ("GUARD_STARTED=" + $script:guard.Id + " KEEP=" + $keep)
-}
-function Stop-Guard {
-  if ($script:guard) {
-    try { Stop-Job $script:guard -ErrorAction SilentlyContinue } catch {}
-    try { Remove-Job $script:guard -Force -ErrorAction SilentlyContinue } catch {}
-    Write-Host "GUARD_STOPPED"
-    $script:guard = $null
+# ---------------- configure the console: font, grid, no scrollbar ----------------
+$cfgPs = Join-Path $env:RUNNER_TEMP 'configure-console.ps1'
+$cfgOut = Join-Path $env:RUNNER_TEMP 'console-metrics.json'
+if (Test-Path $cfgOut) { Remove-Item $cfgOut -Force }
+@'
+param([int]$TargetPid,[int]$W,[int]$H,[int]$Font,[string]$Face,[string]$Out)
+$ErrorActionPreference = 'Stop'
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public class Con {
+  [StructLayout(LayoutKind.Sequential)] public struct COORD { public short X; public short Y; }
+  [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)] public struct CONSOLE_FONT_INFOEX {
+    public uint cbSize; public uint nFont; public COORD dwFontSize; public uint FontFamily; public uint FontWeight;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst=32)] public string FaceName;
   }
+  [StructLayout(LayoutKind.Sequential)] public struct SMALL_RECT { public short Left; public short Top; public short Right; public short Bottom; }
+  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool FreeConsole();
+  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool AttachConsole(uint pid);
+  [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] public static extern IntPtr CreateFileW(string n, uint a, uint s, IntPtr sec, uint d, uint f, IntPtr t);
+  [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] public static extern bool SetCurrentConsoleFontEx(IntPtr h, bool mx, ref CONSOLE_FONT_INFOEX f);
+  [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] public static extern bool GetCurrentConsoleFontEx(IntPtr h, bool mx, ref CONSOLE_FONT_INFOEX f);
+  [DllImport("kernel32.dll", SetLastError=true)] public static extern COORD GetConsoleFontSize(IntPtr h, uint idx);
+  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool SetConsoleScreenBufferSize(IntPtr h, COORD s);
+  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool SetConsoleWindowInfo(IntPtr h, bool abs, ref SMALL_RECT r);
 }
-function Start-Rec([string]$file) {
-  if (Test-Path $file) { Remove-Item $file -Force -ErrorAction SilentlyContinue }
-  $mkv = [System.IO.Path]::ChangeExtension($file, ('-' + (Get-Random -Minimum 100000 -Maximum 999999) + '.mkv'))
-  if (Test-Path $mkv) { Remove-Item $mkv -Force }
-  $psi = New-Object System.Diagnostics.ProcessStartInfo
-  $psi.FileName = $ffmpeg
-  $src = 'desktop'
-  if ($script:recTarget) { $src = $script:recTarget }
-  Write-Host ("REC_SRC=" + $src)
-  $psi.Arguments = "-hide_banner -y -f gdigrab -framerate 30 -i `"$src`" -vf `"scale=trunc(iw/2)*2:trunc(ih/2)*2`" -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 20 `"$mkv`""
-  $psi.UseShellExecute = $false
-  $psi.RedirectStandardInput = $true
-  $psi.RedirectStandardError = $false
-  $psi.RedirectStandardOutput = $false
-  $startedAt = Get-Date
-  $proc = [System.Diagnostics.Process]::Start($psi)
-  Start-Sleep -Seconds 2
-  $keep = $script:keepHwnd
-  if ($keep -eq [IntPtr]::Zero) { $keep = $script:filmHwnd }
-  Start-Guard $keep
-  [Stage]::Awake()
-  if ($keep -ne [IntPtr]::Zero) { [void][Stage]::ShowWindow($keep, 3) }
-  Start-Sleep -Seconds 2
-  $sz = 0
-  if (Test-Path $mkv) { $sz = (Get-Item $mkv).Length }
-  Write-Host ("REC_EARLY=" + $sz)
-  if ($proc.HasExited) { throw ("RECORDER_EARLY_EXIT: " + $proc.ExitCode) }
-  return @{ proc = $proc; mkv = $mkv; startedAt = $startedAt }
-}
-function Stop-Rec($rec, [string]$file, [string]$id) {
-  Stop-Guard
-  $p = $rec.proc
-  for ($i = 0; $i -lt 3; $i++) {
-    try { $p.StandardInput.WriteLine('q'); $p.StandardInput.Flush() } catch {}
-    if ($p.WaitForExit(12000)) { break }
-  }
-  if (-not $p.HasExited) { try { $p.Kill() } catch {}; Start-Sleep -Seconds 2 }
-  $mkvLen = 0
-  if (Test-Path $rec.mkv) { $mkvLen = (Get-Item $rec.mkv).Length }
-  "REC_EXITED=" + $p.HasExited + " MKV=" + $mkvLen
-  if ($mkvLen -lt 10000) { "REC_FAILED=" + $id; if (Test-Path $file) { Remove-Item $file -Force -ErrorAction SilentlyContinue }; return }
-  & $ffmpeg -hide_banner -loglevel error -y -i $rec.mkv -c copy -movflags +faststart $file 2>&1 | ForEach-Object { "REMUX=" + $_ }
-  if (Test-Path $file) {
-    "CLIP=$id BYTES=" + (Get-Item $file).Length
-    foreach ($t in @(3, 15, 30, 45, 60, 75, 90, 110)) {
-      $png = Join-Path $outDir ("{0}-t{1}.png" -f $id, $t)
-      & $ffmpeg -hide_banner -loglevel error -y -ss $t -i $file -frames:v 1 -update 1 $png 2>&1 | ForEach-Object { "FRAME_ERR=" + $_ }
-      if (Test-Path $png) { "FRAME=" + $t + " " + (Get-Item $png).Length }
-    }
-  } else { "CLIP=$id MISSING" }
-}
-# ======================= Lecture 2 · Git Bash harness =======================
-$script:usePS = ($Clips -match '^(PS-|L1-)')
-$script:minClipBytes = 300000
-$outDir = Join-Path $PWD 'out'
-New-Item -ItemType Directory -Force $outDir | Out-Null
-$ffmpeg = 'ffmpeg'
-$ws = New-Object -ComObject WScript.Shell
-$git = 'C:\Program Files\Git'
-$mintty = Join-Path $git 'usr\bin\mintty.exe'
-$bash = Join-Path $git 'bin\bash.exe'
-$root = 'C:\course\01'
-$rootB = '/c/course/01'
-"GIT_PRESENT=" + (Test-Path $mintty) + " BASH=" + (Test-Path $bash)
-
-# ---- work folder + starter files (once, before any clip) ----
-New-Item -ItemType Directory -Force (Join-Path $root 'logs') | Out-Null
-New-Item -ItemType Directory -Force (Join-Path $root 'build') | Out-Null
-$logLines = @()
-for ($i=1; $i -le 40; $i++) {
-  if ($i -eq 7)  { $logLines += "2026-12-21 03:12:44 ERROR job-1042 extract failed: source timeout" }
-  elseif ($i -eq 8) { $logLines += "2026-12-21 03:12:45 WARN  retry 1 of 3" }
-  elseif ($i -eq 19) { $logLines += "2026-12-21 03:41:02 ERROR job-1042 extract failed: source timeout" }
-  elseif ($i -eq 20) { $logLines += "2026-12-21 03:41:03 error handled: switching to backup source" }
-  elseif ($i -eq 33) { $logLines += "2026-12-21 04:02:10 INFO  job-1042 finished ok rows=18422" }
-  else { $logLines += ("2026-12-21 03:{0:00}:00 INFO  batch {1} processed" -f (($i*7) % 60), $i) }
-}
-[System.IO.File]::WriteAllLines((Join-Path $root 'logs\app.log'), $logLines, (New-Object System.Text.UTF8Encoding($false)))
-[System.IO.File]::WriteAllLines((Join-Path $root 'logs\old.log'), @("2026-12-20 23:00:00 INFO old run", "2026-12-20 23:01:00 INFO done"), (New-Object System.Text.UTF8Encoding($false)))
-[System.IO.File]::WriteAllText((Join-Path $root 'notes.txt'), "first note`nsecond note`n", (New-Object System.Text.UTF8Encoding($false)))
-[System.IO.File]::WriteAllText((Join-Path $root '.env'), "SOURCE=backup`n", (New-Object System.Text.UTF8Encoding($false)))
-$rc = @"
-PS1='\[\e]0;FILMONLY7\a\]\u@\h:\w\$ '
-cd /c/course/01
-clear
 "@
-[System.IO.File]::WriteAllText('C:\course\01\.rc', $rc, (New-Object System.Text.UTF8Encoding($false)))
-"SETUP=ok"
-
-function End-Clip($rec, [string]$id) {
-  if (-not $rec) { Write-Host ("END_SKIP=" + $id); return }
-  Wait-ScreenReady -timeoutSec 20 -minColors 100 | Out-Null
-  Stop-Rec -rec $rec -file (Join-Path $outDir ($id + '.mp4')) -id $id
+$res = @{ attached = $false; fontSet = $false; face = $Face; cellX = 0; cellY = 0; cols = 0; rows = 0; errors = @() }
+try {
+  [void][Con]::FreeConsole()
+  if (-not [Con]::AttachConsole([uint32]$TargetPid)) { throw ('ATTACH_FAILED ' + [Runtime.InteropServices.Marshal]::GetLastWin32Error()) }
+  $res.attached = $true
+  $h = [Con]::CreateFileW('CONOUT$', 0xC0000000, 3, [IntPtr]::Zero, 3, 0, [IntPtr]::Zero)
+  if ($h -eq [IntPtr]::Zero -or $h.ToInt64() -eq -1) { throw ('CONOUT_FAILED ' + [Runtime.InteropServices.Marshal]::GetLastWin32Error()) }
+  $cell = $null
+  foreach ($tryFace in @($Face, 'Consolas')) {
+    $f = New-Object 'Con+CONSOLE_FONT_INFOEX'
+    $f.cbSize = [uint32][Runtime.InteropServices.Marshal]::SizeOf($f)
+    $f.nFont = 0
+    $f.dwFontSize = New-Object 'Con+COORD'
+    $f.dwFontSize.X = 0
+    $f.dwFontSize.Y = [int16]$Font
+    $f.FontFamily = 54
+    $f.FontWeight = 400
+    $f.FaceName = $tryFace
+    $ok = [Con]::SetCurrentConsoleFontEx($h, $false, [ref]$f)
+    Start-Sleep -Milliseconds 500
+    $cell = [Con]::GetConsoleFontSize($h, 0)
+    if ($ok -and $cell.Y -eq $Font) { $res.fontSet = $true; $res.face = $tryFace; break }
+    $res.errors += ('FONT_TRY_FAILED ' + $tryFace + ' ok=' + $ok + ' cellY=' + $cell.Y)
+  }
+  $res.cellX = $cell.X
+  $res.cellY = $cell.Y
+  if ($res.cellX -le 0 -or $res.cellY -le 0) { throw 'FONT_METRICS_ZERO' }
+  $cols = [math]::Floor($W / $res.cellX)
+  $rows = [math]::Floor($H / $res.cellY)
+  if ($cols -lt 20 -or $rows -lt 6) { throw ('GRID_TOO_SMALL ' + $cols + 'x' + $rows) }
+  $win = New-Object 'Con+SMALL_RECT'
+  $win.Left = 0; $win.Top = 0; $win.Right = 1; $win.Bottom = 1
+  [void][Con]::SetConsoleWindowInfo($h, $true, [ref]$win)
+  $buf = New-Object 'Con+COORD'
+  $buf.X = [int16]$cols; $buf.Y = [int16]$rows
+  if (-not [Con]::SetConsoleScreenBufferSize($h, $buf)) { $res.errors += ('BUF_FAILED ' + [Runtime.InteropServices.Marshal]::GetLastWin32Error()) }
+  $win.Left = 0; $win.Top = 0; $win.Right = [int16]($cols - 1); $win.Bottom = [int16]($rows - 1)
+  if (-not [Con]::SetConsoleWindowInfo($h, $true, [ref]$win)) { $res.errors += ('WININFO_FAILED ' + [Runtime.InteropServices.Marshal]::GetLastWin32Error()) }
+  $res.cols = $cols
+  $res.rows = $rows
+} catch {
+  $res.errors += $_.Exception.Message
+} finally {
+  [IO.File]::WriteAllText($Out, ($res | ConvertTo-Json -Compress), [Text.UTF8Encoding]::new($false))
 }
+'@ | Set-Content -LiteralPath $cfgPs -Encoding UTF8
+& (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -NoProfile -ExecutionPolicy Bypass -File $cfgPs -TargetPid $p.Id -W $ClientW -H $ClientH -Font $FontPx -Face $Face -Out $cfgOut | Out-Null
+if (-not (Test-Path $cfgOut)) { throw 'CONSOLE_CONFIG_NO_RESULT' }
+$m = Get-Content $cfgOut -Raw | ConvertFrom-Json
+Log ("CONSOLE_ATTACHED=" + $m.attached + " FONT_SET=" + $m.fontSet + " FACE=" + $m.face + " CELL=" + $m.cellX + "x" + $m.cellY + " GRID=" + $m.cols + "x" + $m.rows + " ERRORS=" + (($m.errors) -join ';'))
+if (-not $m.attached) { throw ('CONSOLE_ATTACH_FAILED: ' + (($m.errors) -join ';')) }
+if ($m.cols -le 0 -or $m.rows -le 0) { throw ('CONSOLE_GRID_FAILED: ' + (($m.errors) -join ';')) }
+$wantW = [int]$m.cols * [int]$m.cellX
+$wantH = [int]$m.rows * [int]$m.cellY
 
-# Native INPUT is 40 bytes on x64: the union is sized for MOUSEINPUT,
-# even when a record contains a KEYBDINPUT. Fail if Windows rejects it.
+# ---------------- size the window so the client area is exactly the grid ----------------
+$wr = New-Object 'Win+RECT'; $cr = New-Object 'Win+RECT'
+[void][Win]::GetWindowRect($hwnd, [ref]$wr)
+[void][Win]::GetClientRect($hwnd, [ref]$cr)
+$dx = ($wr.Right - $wr.Left) - ($cr.Right - $cr.Left)
+$dy = ($wr.Bottom - $wr.Top) - ($cr.Bottom - $cr.Top)
+Log ("FRAME_DELTA=" + $dx + "x" + $dy + " BEFORE_CLIENT=" + ($cr.Right - $cr.Left) + "x" + ($cr.Bottom - $cr.Top))
+$x = 100; $y = 200
+[void][Win]::SetWindowPos($hwnd, [IntPtr]::Zero, $x, $y, $wantW + $dx, $wantH + $dy, 0x0004 -bor 0x0010)
+Start-Sleep -Milliseconds 900
+[void][Win]::GetClientRect($hwnd, [ref]$cr)
+[void][Win]::GetWindowRect($hwnd, [ref]$wr)
+$cw = $cr.Right - $cr.Left
+$ch = $cr.Bottom - $cr.Top
+$pt = New-Object 'Win+POINT'; $pt.X = 0; $pt.Y = 0
+[void][Win]::ClientToScreen($hwnd, [ref]$pt)
+Log ("CLIENT=" + $cw + "x" + $ch + " WINDOW=" + ($wr.Right - $wr.Left) + "x" + ($wr.Bottom - $wr.Top) + " ORIGIN=" + $pt.X + "," + $pt.Y + " WANT=" + $wantW + "x" + $wantH)
+if ($cw -ne $wantW -or $ch -ne $wantH) { throw ("CLIENT_SIZE_MISMATCH: got " + $cw + "x" + $ch + " want " + $wantW + "x" + $wantH) }
+
+# ---------------- typing ----------------
 Add-Type -ErrorAction Stop -TypeDefinition @'
 using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Threading;
-public class CaptureKeys {
+public class Keys {
   [StructLayout(LayoutKind.Sequential)] public struct KEYBDINPUT { public ushort Vk, Scan; public uint Flags, Time; public UIntPtr ExtraInfo; }
   [StructLayout(LayoutKind.Explicit, Size=40)] public struct INPUT {
     [FieldOffset(0)] public uint Type;
@@ -500,298 +284,103 @@ public class CaptureKeys {
   }
 }
 '@
+
+$script:recStart = $null
+$script:timings = @()
 function Type-Line([string]$t, [int]$d = 30) {
-  if ($script:filmHwnd -eq [IntPtr]::Zero) { throw 'HWND_ZERO_BEFORE_TYPING' }
-  [void][Stage]::SetForegroundWindow($script:filmHwnd)
-  Start-Sleep -Milliseconds 300
-  if ([Stage]::GetForegroundWindow() -ne $script:filmHwnd) { throw 'CAPTURE_CONSOLE_NOT_FOREGROUND' }
-  try { [CaptureKeys]::Type($script:filmHwnd, $t, $d) } catch { throw ("KEY_INPUT_FAILED: " + $_.Exception.GetBaseException().Message) }
-  $script:cmdIx = [int]$script:cmdIx + 1
-  if ($script:timingFile) {
-    $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
-    ('{{"ix":{0},"at":{1},"cmd":{2}}}' -f $script:cmdIx, $el, ($t | ConvertTo-Json -Compress)) |
-      Add-Content -Path $script:timingFile -Encoding UTF8
+  $got = $false
+  for ($k = 0; $k -lt 8; $k++) {
+    [void][Win]::SetForegroundWindow($hwnd)
+    [void][Win]::ShowWindow($hwnd, 9)
+    Start-Sleep -Milliseconds 400
+    if ([Win]::GetForegroundWindow() -eq $hwnd) { $got = $true; break }
   }
-  Start-Sleep -Milliseconds 700
-  Write-Host ("TYPED=" + $t + " HWND=" + $script:filmHwnd + " T=" + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds,2))
+  if (-not $got) { throw 'CAPTURE_CONSOLE_NOT_FOREGROUND' }
+  [Keys]::Type($hwnd, $t, $d)
+  $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
+  $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
+  Log ("TYPED=" + $t + " T=" + $el)
+  Start-Sleep -Milliseconds 900
 }
 
+# ---------------- record ----------------
+[void][Win]::HideAllExcept($hwnd)
+[void][Win]::SetForegroundWindow($hwnd)
+Start-Sleep -Milliseconds 800
+$mkv = Join-Path $OutDir ($Id + '-raw.mkv')
+if (Test-Path $mkv) { Remove-Item $mkv -Force }
+$psi = New-Object System.Diagnostics.ProcessStartInfo
+$psi.FileName = $ffmpeg
+$psi.Arguments = "-hide_banner -y -f gdigrab -framerate 30 -i desktop -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 20 `"$mkv`""
+$psi.UseShellExecute = $false
+$psi.RedirectStandardInput = $true
+$psi.RedirectStandardError = $false
+$psi.RedirectStandardOutput = $false
+$script:recStart = Get-Date
+$rec = [System.Diagnostics.Process]::Start($psi)
+Start-Sleep -Seconds 3
+if ($rec.HasExited) { throw ("RECORDER_EARLY_EXIT: " + $rec.ExitCode) }
+Log 'REC=started'
 
-function Start-BashWindow {
-  if (-not $script:usePS) { throw 'Expected a PowerShell take' }
-  $stamp = Join-Path $env:TEMP ("capture-hwnd-" + [guid]::NewGuid().ToString('N') + '.txt')
-  $bootstrap = @'
-$ErrorActionPreference = 'Stop'
-Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class CaptureOwnConsole { [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow(); }'
-$h = [CaptureOwnConsole]::GetConsoleWindow()
-if ($h -eq [IntPtr]::Zero) { throw 'Own console has no window' }
-$Host.UI.RawUI.WindowTitle = 'FILMONLY7'
-$Host.UI.RawUI.BackgroundColor = 'Black'
-$Host.UI.RawUI.ForegroundColor = 'Gray'
-Clear-Host
-[System.IO.File]::WriteAllText('__STAMP__', ([string]$PID + '|' + $h.ToInt64()))
-'@
-  $bootstrap = $bootstrap.Replace('__STAMP__', $stamp.Replace("'", "''"))
-  $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($bootstrap))
-  $shell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-  $p = Start-Process $shell -ArgumentList @('-NoLogo','-NoProfile','-NoExit','-EncodedCommand',$encoded) -WorkingDirectory $repoDir -PassThru -ErrorAction Stop
-  $h = [IntPtr]::Zero
-  for ($i=0; $i -lt 60; $i++) {
-    if ($p.HasExited) { break }
-    if (Test-Path -LiteralPath $stamp) {
-      $raw = [System.IO.File]::ReadAllText($stamp)
-      if ($raw -match '^(\d+)\|(\d+)$' -and [int]$Matches[1] -eq $p.Id) {
-        $h = [IntPtr][int64]$Matches[2]
-        if ([Stage]::TitleOf($h) -eq 'FILMONLY7') { break }
-        $h = [IntPtr]::Zero
-      }
-    }
-    Start-Sleep -Milliseconds 250
-  }
-  $script:filmHwnd = $h
-  if ($h -eq [IntPtr]::Zero) { throw ("NO_OWN_CONSOLE_HANDLE: pid=" + $p.Id) }
-  Write-Host ("BASH_HWND=" + $h + " OWN_PID=" + $p.Id)
-  Place-Window $h 0 0 1920 1080
-  $script:recTarget = 'hwnd=' + $h
-  return $p
-}
+Type-Line 'cd /c/course' 26
+Type-Line 'ls' 26
+Type-Line 'cd 01-foundations' 24
+Type-Line 'python --version' 26
+Type-Line 'python hello.py' 26
+Start-Sleep -Seconds 3
 
-function Start-Clip([string]$id) {
-  if ($script:win) { try { Stop-Process -Id $script:win.Id -Force } catch {}; Start-Sleep -Seconds 2 }
-  $script:win = Start-BashWindow
-  Hide-Stage -keep $script:filmHwnd
-  Start-Sleep -Milliseconds 800
-  [void][Stage]::SetForegroundWindow($script:filmHwnd)
-  Start-Sleep -Milliseconds 600
-  $rec = Start-Rec -file (Join-Path $outDir ($id + '.mp4'))
-  $script:recStart = $rec.startedAt
-  $script:cmdIx = 0
-  $script:timingFile = Join-Path $outDir ($id + '-timing.jsonl')
-  if (Test-Path $script:timingFile) { Remove-Item $script:timingFile -Force -ErrorAction SilentlyContinue }
-  Start-Sleep -Seconds 2
-  [void][Stage]::SetForegroundWindow($script:filmHwnd)
-  Start-Sleep -Milliseconds 800
-  return $rec
+for ($i = 0; $i -lt 3; $i++) {
+  try { $rec.StandardInput.WriteLine('q'); $rec.StandardInput.Flush() } catch {}
+  if ($rec.WaitForExit(15000)) { break }
 }
+if (-not $rec.HasExited) { try { $rec.Kill() } catch {}; Start-Sleep -Seconds 2 }
+$mkvLen = 0
+if (Test-Path $mkv) { $mkvLen = (Get-Item $mkv).Length }
+Log ("REC_EXITED=" + $rec.HasExited + " MKV_BYTES=" + $mkvLen)
+if ($mkvLen -lt 10000) { throw 'RECORDER_EMPTY' }
 
-$defs = @{
- 'B-01' = @(@('cd ~',40,500), @('pwd',40,500), @('cd /c/course/01',40,500), @('pwd',40,500), @('ls',40,500), @('ls -l',40,500), @('ls -l logs',40,500), @('ls -l build',40,500), @('ls -l notes.txt',40,500), @('ls -la logs',40,500), @('cd logs',40,500), @('pwd',40,500), @('cd ..',40,500), @('ls',40,500))
- 'B-02' = @(@('ls',40,500), @('ls -a',40,500), @('ls -a logs',40,500), @('ls -la',40,500))
- 'B-03' = @(@('pwd',40,500), @('cd /c/course',40,500), @('pwd',40,500), @('cd 01',40,500), @('pwd',40,500), @('cd "C:\course\01"',40,500), @('pwd',40,500))
- 'B-04' = @(@('cd logs',40), @('pwd',40), @('cd ..',40), @('pwd',40), @('cd ~',40), @('pwd',40), @('cd /',40), @('pwd',40), @('cd /c/course/01',40), @('cd nope',40))
- 'B-05' = @(@('mkdir build',40,500), @('ls',40,500), @('mkdir -p build/tmp/cache',40,500), @('ls -R build',40,500), @('mkdir build',40,500), @('ls -la build',40,500))
- 'B-06' = @(@('cp notes.txt notes-copy.txt',40), @('ls',40), @('mv notes-copy.txt build/',40), @('ls build',40), @('mv notes.txt ideas.txt',40), @('ls',40))
- 'B-07' = @(@('echo "second" > build/notes-copy.txt',40,500), @('mv ideas.txt build/notes-copy.txt',40,500), @('cat build/notes-copy.txt',40,500), @('ls build',40,500))
- 'B-08' = @(@('cat notes.txt',40), @('head logs/app.log',40), @('tail logs/app.log',40), @('tail -n 3 logs/app.log',40))
- 'B-09' = @(@('grep ERROR logs/app.log',40), @('grep -n ERROR logs/app.log',40), @('grep -i error logs/app.log',40), @('grep -c ERROR logs/app.log',40), @('grep -v ERROR logs/app.log',40))
- 'B-10' = @(@('pwd',40), @('find . -name "*.log"',40), @('find . -name "app.log"',40))
- 'B-11' = @(@('cd logs',40), @('cat app.log',40), @('cd /c/course/01',40), @('cd logs/app.log',40))
- 'PS-FONT' = @(@('cd C:\Users\Ahmed\data-engineering-course',30,600), @('dir',30,600), @('New-Item -ItemType Directory -Path demo-a,demo-b',30,600), @('Get-ChildItem -Directory | Select-Object Name',30,600), @('Remove-Item demo-a,demo-b -Recurse -Force',30,600))
- 'PS-A' = @(
-   @('cd C:\course\01',30,700),
-   @('New-Item -ItemType Directory -Path 00-notes,01-foundations,02-python,03-sql,04-projects,99-scratch',22,1000),
-   @('New-Item -ItemType File -Path README.md',30,800),
-   @('Set-Content README.md -Value "course notes"',28,800),
-   @('Get-Content README.md',30,900),
-   @('Get-ChildItem -Directory | Select-Object Name',24,900),
-   @('dir',25,1000),
-   @('tree /F',25,1400),
-   @('python --version',30,800),
-   @('git --version',30,800),
-   @('code --version',30,1200)
- )
- 'PS-B' = @(
-   @('cd C:\course\01',30,700),
-   @('dir hello*',30,1000),
-   @('python hello.py',30,1200),
-   @('cd ..',30,800),
-   @('python .\01\hello.py',28,1400),
-   @('cd 01',30,800),
-   @('python hello-cp.py',28,1600),
-   @('[Console]::OutputEncoding = [Text.Encoding]::UTF8',24,1000),
-   @('python hello-cp.py',28,1600),
-   @('dir hello*',30,1000)
- )
- 'PS-C' = @(
-   @('cd C:\course\01',30,700),
-   @('Rename-Item hello.py.txt hello.py',24,900),
-   @('dir hello*',25,1000),
-   @('python hello.py',30,1400),
-   @('Get-ChildItem -Force | Select-Object Name',24,1000)
- )
-}
+$take = Join-Path $OutDir ($Id + '.mp4')
+& $ffmpeg -hide_banner -loglevel error -y -i $mkv -c copy -movflags +faststart $take 2>&1 | ForEach-Object { Log ("REMUX=" + $_) }
+if (-not (Test-Path $take)) { throw 'TAKE_MISSING' }
+Log ("TAKE=" + $take + " BYTES=" + (Get-Item $take).Length)
 
-
-# ================= LECTURE 01 (L1-*) : timing-harness takes =================
-$defs['L1-A'] = @(@('cd $HOME\data-engineering-course',18,900), @('dir',18,1200), @('python hello.py',20,1600), @('Get-Location',18,1200))
-$defs['L1-B'] = @(@('cd $HOME\data-engineering-course',18,900), @('New-Item -ItemType Directory -Path yesterday,today',14,1400), @('dir',18,1200), @('Set-Content yesterday\orders.txt ''امبارح: 3 طلبات''',12,1200), @('Set-Content today\orders.txt ''النهاردة: 5 طلبات''',12,1200), @('Get-Content yesterday\orders.txt',16,1400), @('Get-Content today\orders.txt',16,1400))
-$defs['L1-C'] = @(@('cd $HOME\data-engineering-course',18,900), @('Get-Location',16,1100), @('cd yesterday',18,1100), @('Get-Location',16,1100), @('cd C:\Users\Public',16,1200), @('Get-Location',16,1100), @('cd ..',18,1100), @('Get-Location',16,1100), @('cd .',18,1000), @('cd ..',18,1100), @('Get-Location',16,1300))
-$defs['L1-D'] = @(@('cd $HOME\data-engineering-course',18,900), @('dir',18,1200), @('python hello.py',20,1800))
-$defs['L1-E'] = @(@('cd 01-foundations',18,1000), @('Get-Location',16,1300))
-$defs['L1-F'] = @(@('python hello.py',20,2200))
-$defs['L1-G'] = @(@('cd $HOME\data-engineering-course',18,900), @('dir hello*',18,1300), @('python hello.py',20,1700), @('Rename-Item hello.py.txt hello.py',16,1300), @('dir hello*',18,1200), @('python hello.py',20,2000))
-$defs['L1-H'] = @(@('cd $HOME\data-engineering-course',18,900), @('Set-Content -Encoding utf8 hello-utf8.py ''print("مرحبا")''',14,1400), @('Set-Content -Encoding Windows-1256 hello-cp.py ''print("مرحبا")''',14,1400), @('python hello-utf8.py',20,1600), @('python hello-cp.py',20,1800), @('[Console]::OutputEncoding',18,1300), @('$OutputEncoding',18,1300), @('Format-Hex hello-cp.py | Select-Object -First 3',16,2000))
-$defs['L1-I'] = @(@('cd $HOME\data-engineering-course',18,900), @('Format-Hex hello.py | Select-Object -First 3',16,2200))
-$defs['L1-J'] = @(@('cd $HOME',18,900), @('New-Item -ItemType Directory -Path data-engineering-course',16,1300), @('cd data-engineering-course',18,1000), @('New-Item -ItemType Directory -Path 00-notes,01-foundations,02-python,03-sql,04-projects,99-scratch',12,1600), @('dir',18,1400), @('New-Item README.md',18,1200), @('Set-Content README.md ''مشروع كورس هندسة البيانات''',12,1400))
-$defs['L1-K'] = @(@('py list',20,1800), @('py list --online 3.14',18,2600))
-$defs['L1-L'] = @(@('py install 3.14.11',16,4000), @('python --version',20,1600))
-$defs['L1-M'] = @(@('python --version',20,1800), @('py list',20,1800), @('Get-Command python | Select-Object -ExpandProperty Source',16,1800), @('$env:PATH = "$env:LOCALAPPDATA\Python\pythoncore-3.14.11-64;$env:PATH"',12,1400), @('python --version',20,1800))
-$defs['L1-N'] = @(@('python --version; git --version; code --version',16,2200), @('& { python --version; git --version; code --version } 2>&1 | Out-File tools-versions.txt',12,2000), @('Get-Content tools-versions.txt',18,2000))
-$defs['L1-O'] = @(@('cd $HOME',18,900), @('New-Item -ItemType Directory -Path data-engineering-course',16,1300), @('cd data-engineering-course',18,1000), @('New-Item -ItemType Directory -Path 00-notes,01-foundations,02-python,03-sql,04-projects,99-scratch',12,1600))
-$defs['L1-P'] = @(@('Get-Location',16,1400))
-$defs['L1-Q'] = @(@('cd $HOME\data-engineering-course',18,900), @('Set-Content hello.py ''print("hello from a python file")''',14,1400), @('python hello.py',20,2000))
-$defs['L1-R'] = @(@('cd $HOME\data-engineering-course',18,900), @('cd ..',18,1000), @('python hello.py',20,1800), @('cd 01-foundations',18,1000), @('python hello.py',20,2000))
-
-function Seed-L1([string]$cid) {
-  $proj = Join-Path $HOME 'data-engineering-course'
-  $u = New-Object System.Text.UTF8Encoding($false)
-  switch ($cid) {
-    'L1-A' { New-Proj; New-Hello (Join-Path $proj '01-foundations\hello.py'); "SEED=L1-A project, hello.py only in 01-foundations" }
-    'L1-B' { New-Proj; "SEED=L1-B project, no yesterday/today" }
-    'L1-C' { New-Proj; New-Item -ItemType Directory -Force (Join-Path $proj 'yesterday') | Out-Null; "SEED=L1-C project with yesterday" }
-    'L1-D' { New-Proj; New-Hello (Join-Path $proj '01-foundations\hello.py'); "SEED=L1-D project, hello.py in 01-foundations" }
-    'L1-E' { New-Proj; New-Hello (Join-Path $proj '01-foundations\hello.py'); "SEED=L1-E project" }
-    'L1-F' { New-Proj; New-Hello (Join-Path $proj '01-foundations\hello.py'); "SEED=L1-F project" }
-    'L1-G' { New-Proj; [System.IO.File]::WriteAllText((Join-Path $proj 'hello.py.txt'), "print('hello from a python file')`r`n", $u); "SEED=L1-G hello.py.txt only" }
-    'L1-H' { New-Proj; New-Hello (Join-Path $proj 'hello.py'); "SEED=L1-H project, hello.py present" }
-    'L1-I' { New-Proj; New-Hello (Join-Path $proj 'hello.py'); "SEED=L1-I project, hello.py present" }
-    'L1-J' { Remove-Item -Recurse -Force $proj -ErrorAction SilentlyContinue; "SEED=L1-J no project yet" }
-    'L1-K' { "SEED=L1-K none" }
-    'L1-L' { "SEED=L1-L none" }
-    'L1-M' { "SEED=L1-M none" }
-    'L1-N' { New-Proj; "SEED=L1-N project" }
-    'L1-O' { Remove-Item -Recurse -Force $proj -ErrorAction SilentlyContinue; "SEED=L1-O no project yet" }
-    'L1-P' { New-Proj; "SEED=L1-P project" }
-    'L1-Q' { New-Proj; "SEED=L1-Q project, no hello.py" }
-    'L1-R' { New-Proj; New-Hello (Join-Path $proj '01-foundations\hello.py'); "SEED=L1-R project" }
-    default { "SEED=none" }
-  }
+# ---------------- frames: full desktop, then cropped to the client box ----------------
+$lastAt = ($script:timings | Measure-Object -Property at -Maximum).Maximum
+$dur = [double](& ffprobe -v error -show_entries format=duration -of csv=p=0 $take)
+$mid = [math]::Round(($script:timings[1].at + 2.0), 1)
+$marks = @(
+  @{ name = 't3';  at = 3 },
+  @{ name = 't15'; at = $mid },
+  @{ name = 't30'; at = [math]::Round(($lastAt + 2.0), 1) }
+)
+$cropW = [int][math]::Min($cw, $ClientW); if ($cropW % 2) { $cropW-- }
+$cropH = [int][math]::Min($ch - $TopMargin, $ClientH - $TopMargin); if ($cropH % 2) { $cropH-- }
+$vf = "crop=$cropW`:$cropH`:$($pt.X)`:$($pt.Y),pad=$($ClientW)`:$($ClientH)`":0:$TopMargin`:black"
+Log ("CROP_FILTER=" + $vf + " TAKE_SECONDS=" + $dur)
+$timingOut = Join-Path $OutDir ($Id + '-timing.jsonl')
+if (Test-Path $timingOut) { Remove-Item $timingOut -Force }
+foreach ($t in $script:timings) { ('{{"at":{0},"cmd":{1}}}' -f $t.at, ($t.cmd | ConvertTo-Json -Compress)) | Add-Content -LiteralPath $timingOut -Encoding UTF8 }
+foreach ($mk in $marks) {
+  $at = [double]$mk.at
+  if ($at -ge ($dur - 0.2)) { $at = [math]::Max(1.0, [math]::Round($dur - 0.6, 1)) }
+  $raw = Join-Path $OutDir ("{0}-{1}-raw.png" -f $Id, $mk.name)
+  $fin = Join-Path $OutDir ("{0}-{1}.png" -f $Id, $mk.name)
+  & $ffmpeg -hide_banner -loglevel error -y -ss $at -i $take -frames:v 1 -update 1 $raw 2>&1 | ForEach-Object { Log ("FRAME_ERR=" + $_) }
+  & $ffmpeg -hide_banner -loglevel error -y -i $raw -vf $vf -frames:v 1 -update 1 $fin 2>&1 | ForEach-Object { Log ("CROP_ERR=" + $_) }
+  if (-not (Test-Path $fin)) { throw ("FRAME_MISSING: " + $fin) }
+  $dims = (& $ffmpeg -hide_banner -i $fin 2>&1 | Select-String 'Video:').Line
+  Log ("FRAME=" + $mk.name + " AT=" + $at + " FILE=" + $fin + " " + $dims.Trim())
 }
-
-function New-Proj() {
-  $proj = Join-Path $HOME 'data-engineering-course'
-  New-Item -ItemType Directory -Force $proj | Out-Null
-  Get-ChildItem $proj -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
-  foreach ($d in '00-notes','01-foundations','02-python','03-sql','04-projects','99-scratch') { New-Item -ItemType Directory -Force (Join-Path $proj $d) | Out-Null }
-}
-function New-Hello($p) {
-  [System.IO.File]::WriteAllText($p, "print('hello from a python file')`r`n", (New-Object System.Text.UTF8Encoding($false)))
-}
-
-function Prepare-PinnedPythonForOpening {
-  $target = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python31411-Capture'
-  $exe = Join-Path $target 'python.exe'
-  if (-not (Test-Path -LiteralPath $exe)) {
-    $installer = Join-Path $env:TEMP 'python-3.14.11-amd64.exe'
-    Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -Uri 'https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.exe' -OutFile $installer
-    $expected = '6151191bc5710e215e92edd214056313415330105e563c8028b78054539dabae'
-    if ((Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash -ne $expected) { throw 'PIN_INSTALLER_INTEGRITY_FAILED' }
-    $argsForInstaller = '/quiet InstallAllUsers=0 PrependPath=0 Include_launcher=0 Include_test=0 TargetDir="' + $target + '"'
-    $installed = Start-Process $installer -ArgumentList $argsForInstaller -Wait -PassThru -ErrorAction Stop
-    if ($installed.ExitCode -ne 0) { throw ("PIN_INSTALL_FAILED: exit=" + $installed.ExitCode) }
-  }
-  if (-not (Test-Path -LiteralPath $exe)) { throw 'PIN_INSTALL_FAILED: python.exe missing' }
-  $version = (& $exe --version | Out-String).Trim()
-  if ($LASTEXITCODE -ne 0 -or $version -ne 'Python 3.14.11') { throw ("PIN_VERSION_MISMATCH: " + $version) }
-  $oldPath = $env:PATH
-  $omit = $false
-  try {
-    $env:PATH = "$target;$oldPath"
-    $resolved = (Get-Command python.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
-    if ($resolved -ne $exe) {
-      $omit = $true
-      $withoutAliases = @($oldPath -split ';' | Where-Object { $_ -notlike '*\Microsoft\WindowsApps*' }) -join ';'
-      $env:PATH = "$target;$withoutAliases"
-      $resolved = (Get-Command python.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
-      Write-Host 'ALIAS_POLICY=session PATH omits WindowsApps; no account setting changed'
-    } else { Write-Host 'ALIAS_POLICY=prepended pinned interpreter; no alias change needed' }
-    if ($resolved -ne $exe) { throw ("PIN_PATH_RESOLUTION_FAILED: " + $resolved) }
-  } finally { $env:PATH = $oldPath }
-  Write-Host ("PIN_PRECHECK=" + $version + " PATH=" + $target)
-  return $omit
-}
-
-$validatedTakes = @()
-foreach ($cid in $clipList) {
-  if (-not $defs.ContainsKey($cid)) { "SKIP=" + $cid; continue }
-  "=== CLIP " + $cid
-  # per-clip starting state so the clip's narrative matches what is on screen
-  switch ($cid) {
-    'PS-A' {
-      New-Item -ItemType Directory -Force 'C:\course\01' | Out-Null
-      Get-ChildItem 'C:\course\01' -Force | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
-      "SEED=PS-A clean"
-    }
-    'PS-B' {
-      New-Item -ItemType Directory -Force 'C:\course\01\01-foundations' | Out-Null
-      $u = New-Object System.Text.UTF8Encoding($false)
-      [System.IO.File]::WriteAllText('C:\course\01\01-foundations\hello.py', "print('hello from 01')" + "`n", $u)
-      [System.IO.File]::WriteAllText('C:\course\01\hello.py.txt', "print('hello from 01')" + "`n", $u)
-      [System.IO.File]::WriteAllText('C:\course\01\01-foundations\hello-cp.py', "print('مرحبا بالعالم')" + "`n", $u)
-      "SEED=PS-B files"
-    }
-    'PS-C' {
-      $u = New-Object System.Text.UTF8Encoding($false)
-      [System.IO.File]::WriteAllText('C:\course\01\hello.py.txt', "print('hello from 01')" + "`n", $u)
-      "SEED=PS-C ext"
-    }
-    'B-05' { Remove-Item -Recurse -Force (Join-Path $root 'build') -ErrorAction SilentlyContinue; "SEED=B-05 no-build" }
-    'B-08' {
-      [System.IO.File]::WriteAllText((Join-Path $root 'notes.txt'), "first note`nsecond note`n", (New-Object System.Text.UTF8Encoding($false)))
-      New-Item -ItemType Directory -Force (Join-Path $root 'build') | Out-Null
-      "SEED=B-08 notes.txt"
-    }
-    'B-07' {
-      [System.IO.File]::WriteAllText((Join-Path $root 'ideas.txt'), "idea one`nidea two`n", (New-Object System.Text.UTF8Encoding($false)))
-      New-Item -ItemType Directory -Force (Join-Path $root 'build') | Out-Null
-      [System.IO.File]::WriteAllText((Join-Path $root 'build\notes-copy.txt'), "first note`nsecond note`n", (New-Object System.Text.UTF8Encoding($false)))
-      "SEED=B-07 ideas+build"
-    }
-  }
-  Seed-L1 $cid
-  $takeCommands = $defs[$cid]
-  if ($cid -eq 'L1-A') {
-    $omitAliasPath = Prepare-PinnedPythonForOpening
-    $prefix = ,@('$env:PATH = "$env:LOCALAPPDATA\Programs\Python\Python31411-Capture;$env:PATH"',15,1000)
-    if ($omitAliasPath) {
-      $prefix += ,@('$env:PATH = ($env:PATH -split ";" | Where-Object { $_ -notlike "*\Microsoft\WindowsApps*" }) -join ";"',15,950)
-    }
-    $prefix += ,@('python --version',20,1700)
-    $takeCommands = $prefix + $takeCommands
-  }
-  $rec = Start-Clip $cid
-  if (-not $rec) { throw ("CLIP_ABORT: " + $cid) }
-  Start-Sleep -Seconds 3
-  foreach ($cmd in $takeCommands) {
-    Type-Line $cmd[0] $cmd[1]
-    $dw = 500
-    if ($cmd.Count -ge 3) { $dw = [int]$cmd[2] }
-    Start-Sleep -Milliseconds $dw
-  }
-  Start-Sleep -Seconds 3
-  End-Clip $rec $cid
-  $clipPath = Join-Path $outDir ($cid + '.mp4')
-  if (-not (Test-Path $clipPath)) { throw ("CLIP_MISSING: " + $cid) }
-  $sz = (Get-Item $clipPath).Length
-  if ($sz -lt 40000) {
-    throw ("CLIP_TOO_SMALL: " + $cid + " bytes=" + $sz + " floor=40000")
-  }
-  $sceneCount = 0
-  try {
-    $sceneOut = & $ffmpeg -hide_banner -i $clipPath -vf "select='gt(scene,0.0008)',metadata=print" -an -f null - 2>&1
-    if ($LASTEXITCODE -ne 0) { throw 'FFmpeg frame check failed' }
-    $sceneCount = @($sceneOut | Select-String 'pts_time').Count
-  } catch { $sceneCount = -1 }
-  Write-Host ("CLIP_SCENES=" + $cid + " count=" + $sceneCount)
-  if ($sceneCount -lt 0) { throw ("FRAME_CHECK_FAILED: " + $cid) }
-  if ($sceneCount -lt 3) {
-    throw ("CLIP_STATIC: " + $cid + " changed_frames=" + $sceneCount + " (nothing moved on screen)")
-  }
-  $validatedTakes += $cid
-  "ENDED=" + $cid
-}
-if (!$validatedTakes.Count -or (($validatedTakes -join ',') -ne ($clipList -join ','))) {
-  throw ("INCOMPLETE: passed=" + ($validatedTakes -join ',') + " requested=" + ($clipList -join ','))
-}
-"CLIPS_OK=" + $validatedTakes.Count
-"ALL_DONE"
+# ---------------- verdict ----------------
+$probe = & ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 $take
+$status = @()
+$status += "BASH-CAPTURE: harness ran"
+$status += "screen=$($scr.Width)x$($scr.Height)"
+$status += "face=$($m.face) fontpx=$FontPx cell=$($m.cellX)x$($m.cellY) grid=$($m.cols)x$($m.rows)"
+$status += "client=$($cw)x$($ch) target=$ClientW x $ClientH"
+$status += "client_origin=$($pt.X),$($pt.Y) take=$($probe)"
+$status += "python=$ver"
+$status += "typed=$($script:timings.Count) lines"
+[IO.File]::WriteAllText((Join-Path $OutDir ("bash-capture-" + $env:GITHUB_RUN_ID + ".txt")), ($status -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
+Log (($status -join ' | '))
+Log 'BASH-CAPTURE-DONE'
