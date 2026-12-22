@@ -422,6 +422,7 @@ function Stop-Rec($rec, [string]$file, [string]$id) {
   } else { "CLIP=$id MISSING" }
 }
 # ======================= Lecture 2 · Git Bash harness =======================
+$script:usePS = ($Clips -match '^PS-')
 $outDir = Join-Path $PWD 'out'
 New-Item -ItemType Directory -Force $outDir | Out-Null
 $ffmpeg = 'ffmpeg'
@@ -506,7 +507,11 @@ function Type-Line([string]$t, [int]$d = 30) {
 }
 
 function Start-BashWindow {
-  $psi = " -t FILMONLY7 -o FontHeight=30 -o Font=Consolas -o Columns=150 -o Rows=44 -e `"$bash`" --rcfile /c/course/01/.rc -i"
+  if ($script:usePS) {
+    $psi = " -t FILMONLY7 -o FontHeight=30 -o Font=Consolas -o Columns=150 -o Rows=44 -e `"$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe`" -NoLogo -NoExit"
+  } else {
+    $psi = " -t FILMONLY7 -o FontHeight=30 -o Font=Consolas -o Columns=150 -o Rows=44 -e `"$bash`" --rcfile /c/course/01/.rc -i"
+  }
   $p = Start-Process $mintty -ArgumentList $psi -PassThru
   Start-Sleep -Seconds 4
   $h = [IntPtr]::Zero; $try = 0
@@ -553,6 +558,7 @@ $defs = @{
  'B-09' = @(@('grep ERROR logs/app.log',40), @('grep -n ERROR logs/app.log',40), @('grep -i error logs/app.log',40), @('grep -c ERROR logs/app.log',40), @('grep -v ERROR logs/app.log',40))
  'B-10' = @(@('pwd',40), @('find . -name "*.log"',40), @('find . -name "app.log"',40))
  'B-11' = @(@('cd logs',40), @('cat app.log',40), @('cd /c/course/01',40), @('cd logs/app.log',40))
+ 'PS-FONT' = @(@('cd C:\Users\Ahmed\data-engineering-course',30,600), @('dir',30,600), @('New-Item -ItemType Directory -Path demo-a,demo-b',30,600), @('Get-ChildItem -Directory | Select-Object Name',30,600), @('Remove-Item demo-a,demo-b -Recurse -Force',30,600))
 }
 
 foreach ($cid in $clipList) {
