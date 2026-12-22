@@ -210,7 +210,10 @@ try {
   if (-not [Con]::AttachConsole([uint32]$TargetPid)) { throw ('ATTACH_FAILED ' + [Runtime.InteropServices.Marshal]::GetLastWin32Error()) }
   $res.attached = $true
   $h = [Con]::CreateFileW('CONOUT$', [uint32]3221225472, [uint32]3, [IntPtr]::Zero, [uint32]3, [uint32]0, [IntPtr]::Zero)
-  if ($h -eq [IntPtr]::Zero -or $h.ToInt64() -eq -1) { throw ('CONOUT_FAILED ' + [Runtime.InteropServices.Marshal]::GetLastWin32Error()) }
+  $res.handleType = if ($null -eq $h) { 'null' } else { $h.GetType().FullName }
+  $hv = [int64]$h
+  if ($hv -eq 0 -or $hv -eq -1) { throw ('CONOUT_FAILED ' + [Runtime.InteropServices.Marshal]::GetLastWin32Error()) }
+  $h = [IntPtr]$hv
   $cell = $null
   foreach ($tryFace in @($Face, 'Consolas')) {
     $f = New-Object 'Con+CONSOLE_FONT_INFOEX'
@@ -224,9 +227,13 @@ try {
     $f.FaceName = $tryFace
     $ok = [Con]::SetCurrentConsoleFontEx($h, $false, [ref]$f)
     Start-Sleep -Milliseconds 500
-    $cell = [Con]::GetConsoleFontSize($h, 0)
-    if ($ok -and $cell.Y -eq $Font) { $res.fontSet = $true; $res.face = $tryFace; break }
-    $res.errors += ('FONT_TRY_FAILED ' + $tryFace + ' ok=' + $ok + ' cellY=' + $cell.Y)
+    $cur = New-Object 'Con+CONSOLE_FONT_INFOEX'
+    $cur.cbSize = [uint32][Runtime.InteropServices.Marshal]::SizeOf($cur)
+    $got = [Con]::GetCurrentConsoleFontEx($h, $false, [ref]$cur)
+    $cell = [Con]::GetConsoleFontSize($h, [uint32]$cur.nFont)
+    if ($cell.X -le 0 -or $cell.Y -le 0) { $cell.Y = $cur.dwFontSize.Y; $cell.X = [int][math]::Round($cur.dwFontSize.Y * 0.55) }
+    if ($ok -and $cell.Y -eq $Font) { $res.fontSet = $true; $res.face = $cur.FaceName; break }
+    $res.errors += ('FONT_TRY_FAILED ' + $tryFace + ' ok=' + $ok + ' got=' + $got + ' current=' + $cur.FaceName + ' cellY=' + $cell.Y)
   }
   $res.cellX = $cell.X
   $res.cellY = $cell.Y
