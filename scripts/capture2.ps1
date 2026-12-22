@@ -559,6 +559,38 @@ $defs = @{
  'B-10' = @(@('pwd',40), @('find . -name "*.log"',40), @('find . -name "app.log"',40))
  'B-11' = @(@('cd logs',40), @('cat app.log',40), @('cd /c/course/01',40), @('cd logs/app.log',40))
  'PS-FONT' = @(@('cd C:\Users\Ahmed\data-engineering-course',30,600), @('dir',30,600), @('New-Item -ItemType Directory -Path demo-a,demo-b',30,600), @('Get-ChildItem -Directory | Select-Object Name',30,600), @('Remove-Item demo-a,demo-b -Recurse -Force',30,600))
+ 'PS-A' = @(
+   @('cd C:\course\01',30,700),
+   @('New-Item -ItemType Directory -Path 00-notes,01-foundations,02-python,03-sql,04-projects,99-scratch',22,1000),
+   @('New-Item -ItemType File -Path README.md',30,800),
+   @('Set-Content README.md -Value "course notes"',28,800),
+   @('Get-Content README.md',30,900),
+   @('Get-ChildItem -Directory | Select-Object Name',24,900),
+   @('dir',25,1000),
+   @('tree /F',25,1400),
+   @('python --version',30,800),
+   @('git --version',30,800),
+   @('code --version',30,1200)
+ )
+ 'PS-B' = @(
+   @('cd C:\course\01',30,700),
+   @('dir hello*',30,1000),
+   @('python hello.py',30,1200),
+   @('cd ..',30,800),
+   @('python .\01\hello.py',28,1400),
+   @('cd 01',30,800),
+   @('python hello-cp.py',28,1600),
+   @('[Console]::OutputEncoding = [Text.Encoding]::UTF8',24,1000),
+   @('python hello-cp.py',28,1600),
+   @('dir hello*',30,1000)
+ )
+ 'PS-C' = @(
+   @('cd C:\course\01',30,700),
+   @('Rename-Item hello.py.txt hello.py',24,900),
+   @('dir hello*',25,1000),
+   @('python hello.py',30,1400),
+   @('Get-ChildItem -Force | Select-Object Name',24,1000)
+ )
 }
 
 foreach ($cid in $clipList) {
@@ -566,6 +598,24 @@ foreach ($cid in $clipList) {
   "=== CLIP " + $cid
   # per-clip starting state so the clip's narrative matches what is on screen
   switch ($cid) {
+    'PS-A' {
+      New-Item -ItemType Directory -Force 'C:\course\01' | Out-Null
+      Get-ChildItem 'C:\course\01' -Force | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+      "SEED=PS-A clean"
+    }
+    'PS-B' {
+      New-Item -ItemType Directory -Force 'C:\course\01\01-foundations' | Out-Null
+      $u = New-Object System.Text.UTF8Encoding($false)
+      [System.IO.File]::WriteAllText('C:\course\01\01-foundations\hello.py', "print('hello from 01')" + "`n", $u)
+      [System.IO.File]::WriteAllText('C:\course\01\hello.py.txt', "print('hello from 01')" + "`n", $u)
+      [System.IO.File]::WriteAllText('C:\course\01\01-foundations\hello-cp.py', "print('مرحبا بالعالم')" + "`n", $u)
+      "SEED=PS-B files"
+    }
+    'PS-C' {
+      $u = New-Object System.Text.UTF8Encoding($false)
+      [System.IO.File]::WriteAllText('C:\course\01\hello.py.txt', "print('hello from 01')" + "`n", $u)
+      "SEED=PS-C ext"
+    }
     'B-05' { Remove-Item -Recurse -Force (Join-Path $root 'build') -ErrorAction SilentlyContinue; "SEED=B-05 no-build" }
     'B-08' {
       [System.IO.File]::WriteAllText((Join-Path $root 'notes.txt'), "first note`nsecond note`n", (New-Object System.Text.UTF8Encoding($false)))
