@@ -212,148 +212,47 @@ public class Win {
 $env:PATH = "$target;" + $env:PATH
 $env:TERM = 'xterm-256color'
 
-# ---------------- patch the terminal settings in place: 28 px, tabs hidden ----------------
-$wtDirs = @(
-  (Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState'),
-  (Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe\LocalState'),
-  (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal')
-)
-$patched = $false
-foreach ($d in $wtDirs) {
-  $f = Join-Path $d 'settings.json'
-  if (-not (Test-Path $f)) { continue }
-  try {
-    $j = Get-Content -LiteralPath $f -Raw | ConvertFrom-Json
-    if (-not $j.profiles) { $j | Add-Member -NotePropertyName profiles -NotePropertyValue ([pscustomobject]@{}) -Force }
-    if (-not $j.profiles.defaults) { $j.profiles | Add-Member -NotePropertyName defaults -NotePropertyValue ([pscustomobject]@{}) -Force }
-    $j.profiles.defaults | Add-Member -NotePropertyName font -NotePropertyValue ([pscustomobject]@{ face = 'Consolas'; size = $FontPx }) -Force
-    $j.profiles.defaults | Add-Member -NotePropertyName padding -NotePropertyValue '0' -Force
-    $j.profiles.defaults | Add-Member -NotePropertyName colorScheme -NotePropertyValue 'Campbell' -Force
-    $j | Add-Member -NotePropertyName showTabsInTitlebar -NotePropertyValue $true -Force
-    $j | Add-Member -NotePropertyName alwaysShowTabs -NotePropertyValue $false -Force
-    $j | Add-Member -NotePropertyName tabWidthMode -NotePropertyValue 'hidden' -Force
-    $j | Add-Member -NotePropertyName showTerminalTitleInTitlebar -NotePropertyValue $false -Force
-    $j | Add-Member -NotePropertyName launchMode -NotePropertyValue 'focus' -Force
-    Copy-Item $f ($f + '.capture-backup') -Force
-    ($j | ConvertTo-Json -Depth 40) | Set-Content -LiteralPath $f -Encoding UTF8
-    Log ('WT_SETTINGS_PATCHED=' + $f)
-    $patched = $true
-    break
-  } catch { Log ('WT_PATCH_FAIL=' + $f + ' ' + $_.Exception.Message) }
-}
-if (-not $patched) { throw 'WT_SETTINGS_NOT_FOUND' }
-Start-Sleep -Seconds 3
-
-# ---------------- launch Git Bash; the default terminal hosts it ----------------
-$bash = 'C:\Program Files\Git\bin\bash.exe'
-$wt = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\wt.exe'
-$wtArgs = @('--title','GITBASH-CAPTURE','-d','C:\course','--','"' + $bash + '"','--rcfile','/c/course/.rc','-i')
-$launcher = Start-Process $wt -ArgumentList $wtArgs -PassThru -ErrorAction Stop
-Log ('WT_LAUNCH_PID=' + $launcher.Id)
-$p = $null
-for ($i = 0; $i -lt 40; $i++) {
-  $p = Get-Process bash -ErrorAction SilentlyContinue | Sort-Object StartTime -Descending | Select-Object -First 1
-  if ($p) { break }
-  Start-Sleep -Milliseconds 400
-}
-if (-not $p) { throw 'BASH_PROCESS_NOT_FOUND' }
-Log ('BASH_PID=' + $p.Id)
-Start-Sleep -Seconds 6
-
-# ---------------- find our window by title, maximize it ----------------
-$cw = 1920; $ch = 1080
-$termHwnd = [IntPtr]::Zero
-for ($i = 0; $i -lt 40; $i++) {
-  $termHwnd = [Win]::ByTitleLike('GITBASH-CAPTURE')
-  if ($termHwnd -ne [IntPtr]::Zero) { break }
-  Start-Sleep -Milliseconds 400
-}
-if ($termHwnd -eq [IntPtr]::Zero) {
-  $titles = @([Win]::TerminalTitles())
-  Log ('TERM_TITLES=' + (($titles | Where-Object { $_ }) -join ' ; '))
-  throw 'TERM_WINDOW_NOT_FOUND'
-}
-Log ('TERM_HWND=' + $termHwnd + ' TITLE=' + [Win]::TitleOf($termHwnd))
-[void][Win]::ShowWindow($termHwnd, 3)
-Start-Sleep -Milliseconds 1200
-[void][Win]::SetWindowPos($termHwnd, [IntPtr]::Zero, 0, 0, 1920, 1080, 0x0004 -bor 0x0010)
-Start-Sleep -Milliseconds 1500
-$cr = New-Object 'Win+RECT'
-if ([Win]::GetClientRect($termHwnd, [ref]$cr)) {
-  $pt = New-Object 'Win+POINT'; $pt.X = 0; $pt.Y = 0
-  [void][Win]::ClientToScreen($termHwnd, [ref]$pt)
-  $cw = $cr.Right - $cr.Left; $ch = $cr.Bottom - $cr.Top
-  Log ("TERM_CLIENT=" + $cw + "x" + $ch + " ORIGIN=" + $pt.X + "," + $pt.Y)
-}
-$conPid = $p.Id
-$hwnd = $termHwnd
-
-# ---------------- console input helper ----------------
-$typePs = Join-Path $env:RUNNER_TEMP 'console-type.ps1'
-@'
-param([int]$TargetPid,[string]$Text,[string]$Out)
-$ErrorActionPreference = 'Stop'
-Add-Type -TypeDefinition @"
-using System; using System.Runtime.InteropServices;
-public class Cin {
-  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool FreeConsole();
-  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool AttachConsole(uint pid);
-  [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] public static extern IntPtr CreateFileW(string n, uint a, uint s, IntPtr sec, uint d, uint f, IntPtr t);
-  [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)] public struct KEY_EVENT_RECORD { public int bKeyDown; public ushort wRepeatCount; public ushort wVirtualKeyCode; public ushort wVirtualScanCode; public char UnicodeChar; public uint dwControlKeyState; }
-  [StructLayout(LayoutKind.Explicit, CharSet=CharSet.Unicode)] public struct INPUT_RECORD { [FieldOffset(0)] public ushort EventType; [FieldOffset(4)] public KEY_EVENT_RECORD KeyEvent; }
-  [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] public static extern bool WriteConsoleInputW(IntPtr h, INPUT_RECORD[] r, uint n, out uint w);
-  public static int Send(IntPtr h, string text, bool enter) {
-    foreach (char c in text) {
-      INPUT_RECORD[] a = new INPUT_RECORD[2];
-      a[0].EventType = 1; a[1].EventType = 1;
-      a[0].KeyEvent.bKeyDown = 1; a[1].KeyEvent.bKeyDown = 0;
-      a[0].KeyEvent.wRepeatCount = 1; a[1].KeyEvent.wRepeatCount = 1;
-      a[0].KeyEvent.UnicodeChar = c; a[1].KeyEvent.UnicodeChar = c;
-      uint w; if (!WriteConsoleInputW(h, a, 2, out w)) return 0;
-      System.Threading.Thread.Sleep(16);
-    }
-    if (enter) {
-      INPUT_RECORD[] a = new INPUT_RECORD[2];
-      a[0].EventType = 1; a[1].EventType = 1;
-      a[0].KeyEvent.bKeyDown = 1; a[1].KeyEvent.bKeyDown = 0;
-      a[0].KeyEvent.wRepeatCount = 1; a[1].KeyEvent.wRepeatCount = 1;
-      a[0].KeyEvent.wVirtualKeyCode = 13; a[1].KeyEvent.wVirtualKeyCode = 13;
-      a[0].KeyEvent.UnicodeChar = '\r'; a[1].KeyEvent.UnicodeChar = '\r';
-      uint w; if (!WriteConsoleInputW(h, a, 2, out w)) return 0;
-    }
-    return 1;
-  }
-}
+# ---------------- mintty: its own config, 28 px, no tabs ----------------
+$mintty = 'C:\Program Files\Git\usr\bin\mintty.exe'
+if (-not (Test-Path $mintty)) { throw 'MINTTY_MISSING' }
+$minttyrc = Join-Path $HOME '.minttyrc'
+$rcText = @"
+Font=Consolas
+FontHeight=$FontPx
+FontSmoothing=default
+Columns=112
+Rows=18
+Scrollbar=none
+CursorType=block
+BoldAsFont=no
+Locale=C
+Term=xterm-256color
 "@
-[void][Cin]::FreeConsole()
-if (-not [Cin]::AttachConsole([uint32]$TargetPid)) { [IO.File]::WriteAllText($Out, 'ATTACH_FAILED'); exit 1 }
-$h = [Cin]::CreateFileW('CONIN$', [uint32]3221225472, [uint32]3, [IntPtr]::Zero, [uint32]3, [uint32]0, [IntPtr]::Zero)
-$hv = [int64]$h
-if ($hv -eq 0 -or $hv -eq -1) { [IO.File]::WriteAllText($Out, 'CONIN_FAILED'); exit 1 }
-$h = [IntPtr]$hv
-$ok = [Cin]::Send($h, $Text, $true)
-[IO.File]::WriteAllText($Out, ('SENT=' + $ok))
-'@ | Set-Content -LiteralPath $typePs -Encoding UTF8
-Log ('TYPE_HELPER=' + $typePs)
+[System.IO.File]::WriteAllText($minttyrc, $rcText, (New-Object System.Text.UTF8Encoding($false)))
+Log ('MINTTYRC=' + $minttyrc + ' FONT=Consolas HEIGHT=' + $FontPx)
 
-$script:recStart = $null
-$script:timings = @()
-function Type-Line([string]$t, [int]$d = 30) {
-  $out = Join-Path $env:RUNNER_TEMP ("type-" + [guid]::NewGuid().ToString('N') + '.txt')
-  & $shell -NoProfile -ExecutionPolicy Bypass -File $typePs -TargetPid $conPid -Text $t -Out $out | Out-Null
-  $res = ''
-  if (Test-Path $out) { $res = [IO.File]::ReadAllText($out) }
-  if ($res -ne 'SENT=1') { throw ('CONSOLE_INPUT_FAILED: ' + $res) }
-  $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
-  $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
-  Log ("TYPED=" + $t + " T=" + $el)
-  Start-Sleep -Milliseconds 1600
-}
+$session = @"
+cd /c/course
+sleep 1.2
+ls
+sleep 1.6
+cd 01-foundations
+sleep 1.2
+python --version
+sleep 1.6
+python hello.py
+sleep 2.5
+"@
+[System.IO.File]::WriteAllText((Join-Path $proj 'session.sh'), $session, (New-Object System.Text.UTF8Encoding($false)))
+$runner = @"
+@echo off
+"C:\Program Files\Git\bin\bash.exe" --rcfile /c/course/.rc -i -v < C:\course\session.sh
+"@
+[System.IO.File]::WriteAllText((Join-Path $proj 'run.cmd'), $runner, (New-Object System.Text.UTF8Encoding($false)))
+Log 'SESSION_WRITTEN'
 
 # ---------------- record ----------------
-Log ('HIDDEN_WINDOWS=' + [Win]::HideAllExcept($termHwnd))
-[void][Win]::ShowWindow($termHwnd, 3)
-Start-Sleep -Milliseconds 800
+Start-Sleep -Seconds 1
 $mkv = Join-Path $OutDir ($Id + '-raw.mkv')
 if (Test-Path $mkv) { Remove-Item $mkv -Force }
 $psi = New-Object System.Diagnostics.ProcessStartInfo
@@ -369,12 +268,22 @@ Start-Sleep -Seconds 3
 if ($rec.HasExited) { throw ("RECORDER_EARLY_EXIT: " + $rec.ExitCode) }
 Log 'REC=started'
 
-Type-Line 'cd /c/course' 26
-Type-Line 'ls' 26
-Type-Line 'cd 01-foundations' 24
-Type-Line 'python --version' 26
-Type-Line 'python hello.py' 26
-Start-Sleep -Seconds 3
+$p = Start-Process $mintty -ArgumentList @('--title','GITBASH-CAPTURE','--size','112,18','-e','C:\course\run.cmd') -PassThru -ErrorAction Stop
+Log ('MINTTY_PID=' + $p.Id)
+Start-Sleep -Seconds 2
+
+$termHwnd = [IntPtr]::Zero
+for ($i = 0; $i -lt 40; $i++) {
+  $termHwnd = [Win]::ByClass('mintty')
+  if ($termHwnd -ne [IntPtr]::Zero) { break }
+  Start-Sleep -Milliseconds 300
+}
+if ($termHwnd -eq [IntPtr]::Zero) { throw 'MINTTY_WINDOW_NOT_FOUND' }
+Log ('TERM_HWND=' + $termHwnd + ' TITLE=' + [Win]::TitleOf($termHwnd))
+[void][Win]::SetWindowPos($termHwnd, [IntPtr]::Zero, 0, 0, 1300, 760, 0x0004 -bor 0x0010)
+Start-Sleep -Milliseconds 600
+Log ('HIDDEN_WINDOWS=' + [Win]::HideAllExcept($termHwnd))
+Start-Sleep -Seconds 12
 
 for ($i = 0; $i -lt 3; $i++) {
   try { $rec.StandardInput.WriteLine('q'); $rec.StandardInput.Flush() } catch {}
@@ -391,36 +300,24 @@ $take = Join-Path $OutDir ($Id + '.mp4')
 if (-not (Test-Path $take)) { throw 'TAKE_MISSING' }
 Log ("TAKE=" + $take + " BYTES=" + (Get-Item $take).Length)
 
-# ---------------- frames (full screen, cropped in post) ----------------
-$lastAt = ($script:timings | Measure-Object -Property at -Maximum).Maximum
 $dur = [double](& ffprobe -v error -show_entries format=duration -of csv=p=0 $take)
-$marks = @(
-  @{ name = 't3';  at = 3 },
-  @{ name = 't15'; at = [math]::Round(($script:timings[1].at + 1.0), 1) },
-  @{ name = 't30'; at = [math]::Round(($lastAt + 1.5), 1) }
-)
-$timingOut = Join-Path $OutDir ($Id + '-timing.jsonl')
-if (Test-Path $timingOut) { Remove-Item $timingOut -Force }
-foreach ($t in $script:timings) { ('{{"at":{0},"cmd":{1}}}' -f $t.at, ($t.cmd | ConvertTo-Json -Compress)) | Add-Content -LiteralPath $timingOut -Encoding UTF8 }
+$marks = @(@{ name = 't3'; at = 3 }, @{ name = 't15'; at = 8 }, @{ name = 't30'; at = [math]::Round($dur - 1.5, 1) })
 foreach ($mk in $marks) {
   $at = [double]$mk.at
   if ($at -ge ($dur - 0.2)) { $at = [math]::Max(1.0, [math]::Round($dur - 0.6, 1)) }
   $fin = Join-Path $OutDir ("{0}-{1}.png" -f $Id, $mk.name)
   & $ffmpeg -hide_banner -loglevel error -y -ss $at -i $take -frames:v 1 -update 1 $fin 2>&1 | ForEach-Object { Log ("FRAME_ERR=" + $_) }
   if (-not (Test-Path $fin)) { throw ("FRAME_MISSING: " + $fin) }
-  $dims = (& $ffmpeg -hide_banner -i $fin 2>&1 | Select-String 'Video:').Line
-  Log ("FRAME=" + $mk.name + " AT=" + $at + " FILE=" + $fin + " " + $dims.Trim())
+  Log ("FRAME=" + $mk.name + " AT=" + $at + " FILE=" + $fin)
 }
 
-# ---------------- status ----------------
 $probe = & ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 $take
 $status = @()
 $status += 'BASH-CAPTURE: harness ran'
 $status += "screen=$($scr.Width)x$($scr.Height)"
-$status += "terminal=Windows Terminal Consolas 28px tabs hidden"
-$status += "client=$($cw)x$($ch) take=$probe"
+$status += "terminal=mintty Consolas ${FontPx}px from .minttyrc"
+$status += "take=$probe duration=$dur"
 $status += "python=$ver"
-$status += "typed=$($script:timings.Count) lines"
 [IO.File]::WriteAllText((Join-Path $OutDir ("bash-capture-" + $env:GITHUB_RUN_ID + ".txt")), ($status -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
 Log (($status -join ' | '))
 Log 'BASH-CAPTURE-DONE'
