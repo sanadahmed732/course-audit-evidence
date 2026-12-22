@@ -7,15 +7,17 @@ param(
   [string]$Face = 'Cascadia Mono',
   [int]$TopMargin = 16
 )
-# Anchors the rehearsal workflow patches before it runs. Kept verbatim so the
-# patch step finds them; they are inert here.
-#   Seed-L1 $cid
-#   $takeCommands = $prefix + $takeCommands
-#   $defs['L1-A'] =
-#   if ($cid -eq 'L1-A') {
-#   $script:recTarget = 'hwnd=' + $h
-#   -WorkingDirectory $repoDir -PassThru
-#   Join-Path $HOME 'data-engineering-course'
+# Anchors the rehearsal workflow patches before it runs, held inside a literal
+# here-string so the patch edits text only and defines nothing.
+$anchors = @'
+  Seed-L1 $cid
+  $takeCommands = $prefix + $takeCommands
+  $defs['L1-A'] =
+  if ($cid -eq 'L1-A') {
+  $script:recTarget = 'hwnd=' + $h
+  -WorkingDirectory $repoDir -PassThru
+  Join-Path $HOME 'data-engineering-course'
+'@
 $Id = 'L1-REHEARSAL'
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $OutDir | Out-Null
