@@ -267,7 +267,7 @@ function Start-FilmWindow([string]$pathValue) {
   $extra = ''
   if ($NoPSReadLine) { $extra = 'Remove-Module PSReadLine -ErrorAction SilentlyContinue; ' }
   $fontPs = Join-Path $repoDir 'scripts/bigfont.ps1'
-  $inner = "& '$fontPs'; `$env:Path=`$env:CLEAN_PATH; `$env:PSModulePath=`$env:USERPROFILE+'\Documents\WindowsPowerShell\Modules;'+`$env:ProgramFiles+'\WindowsPowerShell\Modules;'+`$env:SystemRoot+'\system32\WindowsPowerShell\v1.0\Modules'; Remove-Item Env:CLEAN_PATH -ErrorAction SilentlyContinue; $extra`$Host.UI.RawUI.WindowTitle='Course'; Add-Content -Path (Join-Path $env:GITHUB_WORKSPACE 'out/title-check.txt') -Value ('TITLE=' + $Host.UI.RawUI.WindowTitle); Set-Location '$proj'; Clear-Host"
+  $inner = "& '$fontPs'; `$env:Path=`$env:CLEAN_PATH; `$env:PSModulePath=`$env:USERPROFILE+'\Documents\WindowsPowerShell\Modules;'+`$env:ProgramFiles+'\WindowsPowerShell\Modules;'+`$env:SystemRoot+'\system32\WindowsPowerShell\v1.0\Modules'; Remove-Item Env:CLEAN_PATH -ErrorAction SilentlyContinue; $extra`$Host.UI.RawUI.WindowTitle='Course'; Add-Content -Path (Join-Path `$env:GITHUB_WORKSPACE 'out/title-check.txt') -Value ('TITLE=' + `$Host.UI.RawUI.WindowTitle); Set-Location '$proj'; Clear-Host"
   $before = @([Stage]::VisibleByTitle('FILMONLY7')) + @([Stage]::VisibleByClass('ConsoleWindowClass'))
   Write-Host ("CONSOLES_BEFORE=" + ($before -join ','))
   $p = Start-Process conhost -ArgumentList "powershell.exe -NoLogo -NoExit -Command `"$inner`"" -PassThru -WindowStyle Maximized
