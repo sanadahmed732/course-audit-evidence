@@ -251,7 +251,7 @@ Start-Sleep -Seconds 3
 if ($rec.HasExited) { throw ("RECORDER_EARLY_EXIT: " + $rec.ExitCode) }
 Log 'REC=started'
 
-$p = Start-Process $mintty -ArgumentList @('--title','GITBASH-CAPTURE','--size','112,16','-e','C:\Program Files\Git\bin\bash.exe','--rcfile','/c/course/.rc','-i') -PassThru -ErrorAction Stop
+$p = Start-Process $mintty -ArgumentList @('--title','GITBASH-CAPTURE','--size','112,16','--hold=always','-e','C:\Program Files\Git\bin\bash.exe','--rcfile','/c/course/.rc','-i') -PassThru -ErrorAction Stop
 Log ('MINTTY_PID=' + $p.Id)
 Start-Sleep -Seconds 3
 
@@ -263,12 +263,25 @@ for ($i = 0; $i -lt 40; $i++) {
 }
 if ($termHwnd -eq [IntPtr]::Zero) { throw 'MINTTY_WINDOW_NOT_FOUND' }
 Log ('TERM_HWND=' + $termHwnd + ' TITLE=' + [Win]::TitleOf($termHwnd))
-[void][Win]::SetWindowPos($termHwnd, [IntPtr]::Zero, 0, 0, 1300, 760, 0x0004 -bor 0x0010)
-Start-Sleep -Milliseconds 800
 $crr = New-Object 'Win+RECT'
-if ([Win]::GetClientRect($termHwnd, [ref]$crr)) { Log ("MINTTY_CLIENT=" + ($crr.Right - $crr.Left) + "x" + ($crr.Bottom - $crr.Top)) }
-Log ('HIDDEN_WINDOWS=' + [Win]::HideAllExcept($termHwnd))
-Start-Sleep -Milliseconds 800
+$wr2 = New-Object 'Win+RECT'
+[void][Win]::GetClientRect($termHwnd, [ref]$crr)
+[void][Win]::GetWindowRect($termHwnd, [ref]$wr2)
+$cw0 = $crr.Right - $crr.Left
+$ch0 = $crr.Bottom - $crr.Top
+$dx = ($wr2.Right - $wr2.Left) - $cw0
+$dy = ($wr2.Bottom - $wr2.Top) - $ch0
+$cellW = [math]::Round($cw0 / 112.0, 2)
+$cellH = [math]::Round($ch0 / 16.0, 2)
+Log ("MINTTY_CLIENT=" + $cw0 + "x" + $ch0 + " CELL=" + $cellW + "x" + $cellH + " FRAME_DELTA=" + $dx + "x" + $dy)
+$cols = [int][math]::Round(1680.0 / $cellW)
+$rows = [int][math]::Round(640.0 / $cellH)
+Log ("GRID_TARGET=" + $cols + "x" + $rows)
+[void][Win]::SetWindowPos($termHwnd, [IntPtr](-1), 0, 0, [int]($cols * $cellW) + $dx, [int]($rows * $cellH) + $dy, 0x0040)
+Start-Sleep -Milliseconds 900
+[void][Win]::GetClientRect($termHwnd, [ref]$crr)
+Log ("MINTTY_CLIENT_FINAL=" + ($crr.Right - $crr.Left) + "x" + ($crr.Bottom - $crr.Top))
+Log 'NO_WINDOWS_HIDDEN=mintty is topmost'
 
 # ---------------- typing ----------------
 Add-Type -ErrorAction Stop -TypeDefinition @'
