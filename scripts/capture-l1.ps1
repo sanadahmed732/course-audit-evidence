@@ -77,7 +77,7 @@ Log 'STAGE=C:\course with 01-foundations\hello.py'
 $bash = 'C:\Program Files\Git\bin\bash.exe'
 if (-not (Test-Path $bash)) { throw 'BASH_MISSING' }
 Log ("BASH=" + $bash)
-$rc = "PS1='\[\e]0;Git Bash\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`ncd /c/course`nclear`n"
+$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`ncd /c/course`n"
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
 Log ("RC=" + ($rc -replace "`n", ' | '))
 
@@ -247,7 +247,7 @@ Start-Sleep -Seconds 3
 if ($rec.HasExited) { throw ("RECORDER_EARLY_EXIT: " + $rec.ExitCode) }
 Log 'REC=started'
 
-$p = Start-Process $mintty -ArgumentList @('--title=Git Bash','--size','112,18','-e',(Join-Path $env:TEMP 'course-run.cmd')) -PassThru -ErrorAction Stop
+$p = Start-Process $mintty -ArgumentList @('--title','GITBASH-CAPTURE','--size','112,18','-e',(Join-Path $env:TEMP 'course-run.cmd')) -PassThru -ErrorAction Stop
 Log ('MINTTY_PID=' + $p.Id)
 Start-Sleep -Seconds 3
 
