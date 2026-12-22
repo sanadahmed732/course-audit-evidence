@@ -16,6 +16,7 @@ public class ConFont {
   }
   [DllImport("kernel32.dll", SetLastError=true)] public static extern IntPtr GetStdHandle(int n);
   [DllImport("kernel32.dll", SetLastError=true)] public static extern bool SetCurrentConsoleFontEx(IntPtr h, bool max, ref FONTEX f);
+  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool GetCurrentConsoleFontEx(IntPtr h, bool max, ref FONTEX f);
 }
 '@
   }
@@ -29,7 +30,10 @@ public class ConFont {
   $f.FontWeight = 500
   $f.FaceName = 'Consolas'
   $ok = [ConFont]::SetCurrentConsoleFontEx($h, $false, [ref]$f)
-  ("BIGFONT=" + $ok + " WINERR=" + [System.Runtime.InteropServices.Marshal]::GetLastWin32Error()) | Set-Content -Path $log -Encoding ASCII
+  $g = New-Object ConFont+FONTEX
+  $g.cbSize = [uint32]84
+  $rok = [ConFont]::GetCurrentConsoleFontEx($h, $false, [ref]$g)
+  ("BIGFONT=" + $ok + " WINERR=" + [System.Runtime.InteropServices.Marshal]::GetLastWin32Error() + " READ=" + $rok + " H=" + $g.dwFontSize.Y + " W=" + $g.dwFontSize.X + " FACE=" + $g.FaceName + " HANDLE=" + $h) | Set-Content -Path $log -Encoding ASCII
 } catch {
   ("BIGFONT_FAIL=" + $_.Exception.Message) | Set-Content -Path $log -Encoding ASCII
   if ($_.Exception.InnerException -and $_.Exception.InnerException.Errors) {

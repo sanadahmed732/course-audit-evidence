@@ -477,25 +477,39 @@ function Start-FilmWindow([string]$pathValue) {
   $inner = "& '$fontPs'; `$env:Path=`$env:CLEAN_PATH; `$env:PSModulePath=`$env:USERPROFILE+'\Documents\WindowsPowerShell\Modules;'+`$env:ProgramFiles+'\WindowsPowerShell\Modules;'+`$env:SystemRoot+'\system32\WindowsPowerShell\v1.0\Modules'; Remove-Item Env:CLEAN_PATH -ErrorAction SilentlyContinue; $extra`$Host.UI.RawUI.WindowTitle='FILMONLY7'; Set-Location '$proj'; Clear-Host"
   $before = @([Stage]::VisibleByTitle('FILMONLY7')) + @([Stage]::VisibleByClass('ConsoleWindowClass'))
   Write-Host ("CONSOLES_BEFORE=" + ($before -join ','))
-  foreach ($ck in @('HKCU:\Console\FILMONLY7', 'HKCU:\Console\%SystemRoot%_System32_WindowsPowerShell_v1.0_powershell.exe')) {
+  # The console host reads HKCU:\Console\<title-at-creation> BEFORE the window exists.
+  # Launching through conhost.exe makes the title the whole command line, so no key matches
+  # and the console falls back to the 8x12 raster font. Launch powershell directly instead:
+  # conhost is then created implicitly with the title = full path of powershell.exe, which is
+  # the '%SystemRoot%_System32_WindowsPowerShell_v1.0_powershell.exe' key.
+  $fontKeys = @(
+    'HKCU:\Console\FILMONLY7',
+    'HKCU:\Console\powershell.exe',
+    'HKCU:\Console\%SystemRoot%_System32_WindowsPowerShell_v1.0_powershell.exe',
+    'HKCU:\Console\C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+  )
+  foreach ($ck in $fontKeys) {
     try {
       New-Item -Path $ck -Force | Out-Null
       Set-ItemProperty $ck -Name 'FaceName' -Value 'Consolas' -Force
       Set-ItemProperty $ck -Name 'FontFamily' -Value 54 -Type DWord -Force
-      Set-ItemProperty $ck -Name 'FontSize' -Value 0x001C0000 -Type DWord -Force
-      Set-ItemProperty $ck -Name 'FontWeight' -Value 500 -Type DWord -Force
+      Set-ItemProperty $ck -Name 'FontSize' -Value 0x00160000 -Type DWord -Force
+      Set-ItemProperty $ck -Name 'FontWeight' -Value 400 -Type DWord -Force
+      Set-ItemProperty $ck -Name 'ScreenBufferSize' -Value ((96 -shl 16) -bor 155) -Type DWord -Force
+      Set-ItemProperty $ck -Name 'WindowSize' -Value ((38 -shl 16) -bor 155) -Type DWord -Force
+      Set-ItemProperty $ck -Name 'QuickEdit' -Value 0 -Type DWord -Force
+      Set-ItemProperty $ck -Name 'InsertMode' -Value 1 -Type DWord -Force
     } catch {}
   }
-  "CONSOLE_FONT=28"
-  $p = Start-Process conhost -ArgumentList "powershell.exe -NoLogo -NoExit -Command `"$inner`"" -PassThru -WindowStyle Maximized
-  "LAUNCH=conhost"
-  Start-Sleep -Seconds 7
-  $script:injectPid = $null
-  for ($i = 0; $i -lt 24 -and -not $script:injectPid; $i++) {
-    $ch = Get-CimInstance Win32_Process -Filter "ParentProcessId=$($p.Id)" -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq 'powershell.exe' } | Select-Object -First 1
-    if ($ch) { $script:injectPid = [int]$ch.ProcessId } else { Start-Sleep -Milliseconds 500 }
+  foreach ($ck in $fontKeys) {
+    $v = (Get-ItemProperty -Path $ck -Name 'FontSize' -ErrorAction SilentlyContinue).FontSize
+    if ($v -ne $null) { Write-Host ("FONTKEY=" + $ck + " SIZE=" + $v) }
   }
-  if (-not $script:injectPid) { $script:injectPid = $p.Id }
+  "CONSOLE_FONT=22"
+  $p = Start-Process powershell -ArgumentList "-NoLogo -NoExit -Command `"$inner`"" -PassThru -WindowStyle Maximized
+  "LAUNCH=powershell"
+  Start-Sleep -Seconds 7
+  $script:injectPid = [int]$p.Id
   Write-Host ("INJECT_PID=" + $script:injectPid + " CONHOST_PID=" + $p.Id)
   $bfLog = Join-Path $env:TEMP 'bigfont.log'
   if (Test-Path $bfLog) { Write-Host ("FONTLOG=" + ((Get-Content $bfLog -Raw) -replace "`r?`n", " | ")) } else { Write-Host "FONTLOG=missing" }
