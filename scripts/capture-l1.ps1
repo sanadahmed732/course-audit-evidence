@@ -678,6 +678,39 @@ function New-Hello($p) {
   [System.IO.File]::WriteAllText($p, "print('hello from a python file')`r`nprint('مرحبا')`r`n", (New-Object System.Text.UTF8Encoding($false)))
 }
 
+function Prepare-PinnedPythonForOpening {
+  $target = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python31411-Capture'
+  $exe = Join-Path $target 'python.exe'
+  if (-not (Test-Path -LiteralPath $exe)) {
+    $installer = Join-Path $env:TEMP 'python-3.14.11-amd64.exe'
+    Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -Uri 'https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.exe' -OutFile $installer
+    $expected = '6151191bc5710e215e92edd214056313415330105e563c8028b78054539dabae'
+    if ((Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash -ne $expected) { throw 'PIN_INSTALLER_INTEGRITY_FAILED' }
+    $argsForInstaller = '/quiet InstallAllUsers=0 PrependPath=0 Include_launcher=0 Include_test=0 TargetDir="' + $target + '"'
+    $installed = Start-Process $installer -ArgumentList $argsForInstaller -Wait -PassThru -ErrorAction Stop
+    if ($installed.ExitCode -ne 0) { throw ("PIN_INSTALL_FAILED: exit=" + $installed.ExitCode) }
+  }
+  if (-not (Test-Path -LiteralPath $exe)) { throw 'PIN_INSTALL_FAILED: python.exe missing' }
+  $version = (& $exe --version | Out-String).Trim()
+  if ($LASTEXITCODE -ne 0 -or $version -ne 'Python 3.14.11') { throw ("PIN_VERSION_MISMATCH: " + $version) }
+  $oldPath = $env:PATH
+  $omit = $false
+  try {
+    $env:PATH = "$target;$oldPath"
+    $resolved = (Get-Command python.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+    if ($resolved -ne $exe) {
+      $omit = $true
+      $withoutAliases = @($oldPath -split ';' | Where-Object { $_ -notlike '*\Microsoft\WindowsApps*' }) -join ';'
+      $env:PATH = "$target;$withoutAliases"
+      $resolved = (Get-Command python.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+      Write-Host 'ALIAS_POLICY=session PATH omits WindowsApps; no account setting changed'
+    } else { Write-Host 'ALIAS_POLICY=prepended pinned interpreter; no alias change needed' }
+    if ($resolved -ne $exe) { throw ("PIN_PATH_RESOLUTION_FAILED: " + $resolved) }
+  } finally { $env:PATH = $oldPath }
+  Write-Host ("PIN_PRECHECK=" + $version + " PATH=" + $target)
+  return $omit
+}
+
 $validatedTakes = @()
 foreach ($cid in $clipList) {
   if (-not $defs.ContainsKey($cid)) { "SKIP=" + $cid; continue }
@@ -716,10 +749,20 @@ foreach ($cid in $clipList) {
     }
   }
   Seed-L1 $cid
+  $takeCommands = $defs[$cid]
+  if ($cid -eq 'L1-A') {
+    $omitAliasPath = Prepare-PinnedPythonForOpening
+    $prefix = ,@('$env:PATH = "$env:LOCALAPPDATA\Programs\Python\Python31411-Capture;$env:PATH"',15,1000)
+    if ($omitAliasPath) {
+      $prefix += ,@('$env:PATH = ($env:PATH -split ";" | Where-Object { $_ -notlike "*\Microsoft\WindowsApps*" }) -join ";"',15,950)
+    }
+    $prefix += ,@('python --version',20,1700)
+    $takeCommands = $prefix + $takeCommands
+  }
   $rec = Start-Clip $cid
   if (-not $rec) { throw ("CLIP_ABORT: " + $cid) }
   Start-Sleep -Seconds 3
-  foreach ($cmd in $defs[$cid]) {
+  foreach ($cmd in $takeCommands) {
     Type-Line $cmd[0] $cmd[1]
     $dw = 500
     if ($cmd.Count -ge 3) { $dw = [int]$cmd[2] }
