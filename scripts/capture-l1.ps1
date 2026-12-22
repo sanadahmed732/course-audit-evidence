@@ -546,9 +546,19 @@ function Type-Line([string]$t, [int]$d = 30) {
     throw ("HWND_ZERO_BEFORE_TYPING: " + $t)
   }
   $typed = $false
-  if ($script:filmPid -gt 0) {
-    try { $typed = [Typ3]::TypeLine([uint32]$script:filmPid, $t, $d) } catch { $typed = $false }
-    Write-Host ("TYPEPATH=" + $(if ($typed) { 'console-input' } else { 'sendinput' }))
+  $safe = ($t -match '^[A-Za-z0-9 .:_\\/-]+$')
+  if ($safe -and $script:filmPid -gt 0) {
+    try {
+      [void]$ws.AppActivate($script:filmPid)
+      Start-Sleep -Milliseconds 500
+      [void][Typ]::SetForegroundWindow($script:filmHwnd)
+      Start-Sleep -Milliseconds 300
+      $ws.SendKeys($t)
+      Start-Sleep -Milliseconds 250
+      $ws.SendKeys('{ENTER}')
+      $typed = $true
+      Write-Host "TYPEPATH=sendkeys"
+    } catch { $typed = $false; Write-Host ("SENDKEYS_FAIL=" + $_.Exception.Message) }
   }
   if (-not $typed) {
     $ws.AppActivate($script:win.Id) | Out-Null
