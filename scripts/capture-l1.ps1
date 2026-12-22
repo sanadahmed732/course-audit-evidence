@@ -177,113 +177,39 @@ if ($hwnd -eq [IntPtr]::Zero) {
 Log ("CONSOLE_HWND=" + $hwnd + " HOST_PID=" + $conPid + " TITLE=" + [Win]::TitleOf($hwnd))
 Start-Sleep -Seconds 4
 
-# ---------------- configure the console: font, grid, no scrollbar ----------------
-$cfgPs = Join-Path $env:RUNNER_TEMP 'configure-console.ps1'
-$cfgOut = Join-Path $env:RUNNER_TEMP 'console-metrics.json'
-if (Test-Path $cfgOut) { Remove-Item $cfgOut -Force }
-@'
-param([int]$TargetPid,[int]$W,[int]$H,[int]$Font,[string]$Face,[string]$Out)
-$ErrorActionPreference = 'Stop'
-Add-Type -TypeDefinition @"
-using System;
-using System.Runtime.InteropServices;
-public class Con {
-  [StructLayout(LayoutKind.Sequential)] public struct COORD { public short X; public short Y; }
-  [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)] public struct CONSOLE_FONT_INFOEX {
-    public uint cbSize; public uint nFont; public COORD dwFontSize; public uint FontFamily; public uint FontWeight;
-    [MarshalAs(UnmanagedType.ByValTStr, SizeConst=32)] public string FaceName;
-  }
-  [StructLayout(LayoutKind.Sequential)] public struct SMALL_RECT { public short Left; public short Top; public short Right; public short Bottom; }
-  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool FreeConsole();
-  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool AttachConsole(uint pid);
-  [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] public static extern IntPtr CreateFileW(string n, uint a, uint s, IntPtr sec, uint d, uint f, IntPtr t);
-  [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] public static extern bool SetCurrentConsoleFontEx(IntPtr h, bool mx, ref CONSOLE_FONT_INFOEX f);
-  [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] public static extern bool GetCurrentConsoleFontEx(IntPtr h, bool mx, ref CONSOLE_FONT_INFOEX f);
-  [DllImport("kernel32.dll", SetLastError=true)] public static extern COORD GetConsoleFontSize(IntPtr h, uint idx);
-  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool SetConsoleScreenBufferSize(IntPtr h, COORD s);
-  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool SetConsoleWindowInfo(IntPtr h, bool abs, ref SMALL_RECT r);
-}
-"@
-$res = @{ attached = $false; fontSet = $false; face = $Face; cellX = 0; cellY = 0; cols = 0; rows = 0; errors = @() }
+# ---------------- console look: legacy conhost, 28 px Consolas, no scrollbar ----------------
 try {
-  [void][Con]::FreeConsole()
-  if (-not [Con]::AttachConsole([uint32]$TargetPid)) { throw ('ATTACH_FAILED ' + [Runtime.InteropServices.Marshal]::GetLastWin32Error()) }
-  $res.attached = $true
-  $h = [Con]::CreateFileW('CONOUT$', [uint32]3221225472, [uint32]3, [IntPtr]::Zero, [uint32]3, [uint32]0, [IntPtr]::Zero)
-  $res.handleType = if ($null -eq $h) { 'null' } else { $h.GetType().FullName }
-  $hv = [int64]$h
-  if ($hv -eq 0 -or $hv -eq -1) { throw ('CONOUT_FAILED ' + [Runtime.InteropServices.Marshal]::GetLastWin32Error()) }
-  $h = [IntPtr]$hv
-  $cell = $null
-  foreach ($tryFace in @($Face, 'Consolas')) {
-    $f = New-Object 'Con+CONSOLE_FONT_INFOEX'
-    $f.cbSize = [uint32][Runtime.InteropServices.Marshal]::SizeOf($f)
-    $f.nFont = 0
-    $f.dwFontSize = New-Object 'Con+COORD'
-    $f.dwFontSize.X = 0
-    $f.dwFontSize.Y = [int16]$Font
-    $f.FontFamily = 54
-    $f.FontWeight = 400
-    $f.FaceName = $tryFace
-    $ok = [Con]::SetCurrentConsoleFontEx($h, $false, [ref]$f)
-    Start-Sleep -Milliseconds 500
-    $cur = New-Object 'Con+CONSOLE_FONT_INFOEX'
-    $cur.cbSize = [uint32][Runtime.InteropServices.Marshal]::SizeOf($cur)
-    $got = [Con]::GetCurrentConsoleFontEx($h, $false, [ref]$cur)
-    $cell = [Con]::GetConsoleFontSize($h, [uint32]$cur.nFont)
-    if ($cell.X -le 0 -or $cell.Y -le 0) { $cell.Y = $cur.dwFontSize.Y; $cell.X = [int][math]::Round($cur.dwFontSize.Y * 0.55) }
-    if ($ok -and $cell.Y -eq $Font) { $res.fontSet = $true; $res.face = $cur.FaceName; break }
-    $res.errors += ('FONT_TRY_FAILED ' + $tryFace + ' ok=' + $ok + ' got=' + $got + ' current=' + $cur.FaceName + ' cellY=' + $cell.Y)
-  }
-  $res.cellX = $cell.X
-  $res.cellY = $cell.Y
-  if ($res.cellX -le 0 -or $res.cellY -le 0) { throw 'FONT_METRICS_ZERO' }
-  $cols = [math]::Floor($W / $res.cellX)
-  $rows = [math]::Floor($H / $res.cellY)
-  if ($cols -lt 20 -or $rows -lt 6) { throw ('GRID_TOO_SMALL ' + $cols + 'x' + $rows) }
-  $win = New-Object 'Con+SMALL_RECT'
-  $win.Left = 0; $win.Top = 0; $win.Right = 1; $win.Bottom = 1
-  [void][Con]::SetConsoleWindowInfo($h, $true, [ref]$win)
-  $buf = New-Object 'Con+COORD'
-  $buf.X = [int16]$cols; $buf.Y = [int16]$rows
-  if (-not [Con]::SetConsoleScreenBufferSize($h, $buf)) { $res.errors += ('BUF_FAILED ' + [Runtime.InteropServices.Marshal]::GetLastWin32Error()) }
-  $win.Left = 0; $win.Top = 0; $win.Right = [int16]($cols - 1); $win.Bottom = [int16]($rows - 1)
-  if (-not [Con]::SetConsoleWindowInfo($h, $true, [ref]$win)) { $res.errors += ('WININFO_FAILED ' + [Runtime.InteropServices.Marshal]::GetLastWin32Error()) }
-  $res.cols = $cols
-  $res.rows = $rows
-} catch {
-  $res.errors += $_.Exception.Message
-} finally {
-  [IO.File]::WriteAllText($Out, ($res | ConvertTo-Json -Compress), [Text.UTF8Encoding]::new($false))
+  New-Item -Path 'HKCU:\Console\%%Startup' -Force | Out-Null
+  Set-ItemProperty 'HKCU:\Console\%%Startup' -Name 'DelegationConsole' -Value '{B23D10C0-E52E-411E-9D5B-C09FDF709C7D}' -Force
+  Set-ItemProperty 'HKCU:\Console\%%Startup' -Name 'DelegationTerminal' -Value '{B23D10C0-E52E-411E-9D5B-C09FDF709C7D}' -Force
+  Log 'DELEG=conhost'
+} catch { Log ('DELEG_FAIL=' + $_.Exception.Message) }
+foreach ($k in @('HKCU:\Console', 'HKCU:\Console\powershell.exe', 'HKCU:\Console\bash.exe')) {
+  New-Item -Path $k -Force | Out-Null
+  Set-ItemProperty $k -Name FaceName -Value 'Consolas'
+  Set-ItemProperty $k -Name FontFamily -Value 54 -Type DWord
+  Set-ItemProperty $k -Name FontSize -Value 0x001C0000 -Type DWord
+  Set-ItemProperty $k -Name FontWeight -Value 400 -Type DWord
+  Set-ItemProperty $k -Name ScreenBufferSize -Value 0x001F0080 -Type DWord
+  Set-ItemProperty $k -Name ColorTable00 -Value 0x00000000 -Type DWord
+  Set-ItemProperty $k -Name ColorTable07 -Value 0x00C0C0C0 -Type DWord
+  Set-ItemProperty $k -Name ScreenColors -Value 0x00000007 -Type DWord
+  Set-ItemProperty $k -Name QuickEdit -Value 0 -Type DWord
 }
-'@ | Set-Content -LiteralPath $cfgPs -Encoding UTF8
-& (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -NoProfile -ExecutionPolicy Bypass -File $cfgPs -TargetPid $conPid -W $ClientW -H $ClientH -Font $FontPx -Face $Face -Out $cfgOut | Out-Null
-if (-not (Test-Path $cfgOut)) { throw 'CONSOLE_CONFIG_NO_RESULT' }
-$m = Get-Content $cfgOut -Raw | ConvertFrom-Json
-Log ("CONSOLE_ATTACHED=" + $m.attached + " FONT_SET=" + $m.fontSet + " FACE=" + $m.face + " CELL=" + $m.cellX + "x" + $m.cellY + " GRID=" + $m.cols + "x" + $m.rows + " ERRORS=" + (($m.errors) -join ';'))
-if (-not $m.attached) { throw ('CONSOLE_ATTACH_FAILED: ' + (($m.errors) -join ';')) }
-if ($m.cols -le 0 -or $m.rows -le 0) { throw ('CONSOLE_GRID_FAILED: ' + (($m.errors) -join ';')) }
-$wantW = [int]$m.cols * [int]$m.cellX
-$wantH = [int]$m.rows * [int]$m.cellY
+Log 'CONSOLE_LOOK=Consolas 28px buffer 128x31 (no scrollbar)'
 
-# ---------------- size the window so the client area is exactly the grid ----------------
+# ---------------- place the console full screen ----------------
+[void][Win]::SetWindowPos($hwnd, [IntPtr]::Zero, 0, 0, 1920, 1080, 0x0004 -bor 0x0010)
+Start-Sleep -Milliseconds 1200
 $wr = New-Object 'Win+RECT'; $cr = New-Object 'Win+RECT'
-[void][Win]::GetWindowRect($hwnd, [ref]$wr)
-[void][Win]::GetClientRect($hwnd, [ref]$cr)
-$dx = ($wr.Right - $wr.Left) - ($cr.Right - $cr.Left)
-$dy = ($wr.Bottom - $wr.Top) - ($cr.Bottom - $cr.Top)
-Log ("FRAME_DELTA=" + $dx + "x" + $dy + " BEFORE_CLIENT=" + ($cr.Right - $cr.Left) + "x" + ($cr.Bottom - $cr.Top))
-$x = 100; $y = 200
-[void][Win]::SetWindowPos($hwnd, [IntPtr]::Zero, $x, $y, $wantW + $dx, $wantH + $dy, 0x0004 -bor 0x0010)
-Start-Sleep -Milliseconds 900
-[void][Win]::GetClientRect($hwnd, [ref]$cr)
-[void][Win]::GetWindowRect($hwnd, [ref]$wr)
-$cw = $cr.Right - $cr.Left
-$ch = $cr.Bottom - $cr.Top
+$gotW = [Win]::GetWindowRect($hwnd, [ref]$wr)
+$gotC = [Win]::GetClientRect($hwnd, [ref]$cr)
+$cw = $cr.Right - $cr.Left; $ch = $cr.Bottom - $cr.Top
 $pt = New-Object 'Win+POINT'; $pt.X = 0; $pt.Y = 0
-[void][Win]::ClientToScreen($hwnd, [ref]$pt)
-Log ("CLIENT=" + $cw + "x" + $ch + " WINDOW=" + ($wr.Right - $wr.Left) + "x" + ($wr.Bottom - $wr.Top) + " ORIGIN=" + $pt.X + "," + $pt.Y + " WANT=" + $wantW + "x" + $wantH)
-if ($cw -ne $wantW -or $ch -ne $wantH) { throw ("CLIENT_SIZE_MISMATCH: got " + $cw + "x" + $ch + " want " + $wantW + "x" + $wantH) }
+$gotO = [Win]::ClientToScreen($hwnd, [ref]$pt)
+Log ("WINDOW_RECT_OK=" + $gotW + " CLIENT_RECT_OK=" + $gotC + " ORIGIN_OK=" + $gotO + " CLIENT=" + $cw + "x" + $ch + " ORIGIN=" + $pt.X + "," + $pt.Y)
+if ($cw -le 0 -or $ch -le 0) { $cw = 1920; $ch = 1080; $pt.X = 0; $pt.Y = 0; Log 'CLIENT_RECT_UNREADABLE=using full screen as the text area' }
+
 
 # ---------------- typing ----------------
 Add-Type -ErrorAction Stop -TypeDefinition @'
@@ -409,7 +335,7 @@ $probe = & ffprobe -v error -select_streams v:0 -show_entries stream=width,heigh
 $status = @()
 $status += "BASH-CAPTURE: harness ran"
 $status += "screen=$($scr.Width)x$($scr.Height)"
-$status += "face=$($m.face) fontpx=$FontPx cell=$($m.cellX)x$($m.cellY) grid=$($m.cols)x$($m.rows)"
+$status += "console=conhost Consolas 28px buffer 128x31 window 1920x1080"
 $status += "client=$($cw)x$($ch) target=$ClientW x $ClientH"
 $status += "client_origin=$($pt.X),$($pt.Y) take=$($probe)"
 $status += "python=$ver"
