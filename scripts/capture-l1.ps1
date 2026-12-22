@@ -136,6 +136,7 @@ public class Win {
   [DllImport("user32.dll")] public static extern IntPtr FindWindow(string cls, string name);
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
   [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
+  public static int PidOf(IntPtr h) { uint p; GetWindowThreadProcessId(h, out p); return (int)p; }
   public static string TitleOf(IntPtr h) { StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256); return t.ToString(); }
   public static IntPtr FindByPid(int pid) {
     IntPtr found = IntPtr.Zero;
@@ -250,7 +251,7 @@ Start-Sleep -Seconds 3
 if ($rec.HasExited) { throw ("RECORDER_EARLY_EXIT: " + $rec.ExitCode) }
 Log 'REC=started'
 
-$p = Start-Process $mintty -ArgumentList @('--title','GITBASH-CAPTURE','--size','112,18','-e','C:\Program Files\Git\bin\bash.exe','--rcfile','/c/course/.rc','-i') -PassThru -ErrorAction Stop
+$p = Start-Process $mintty -ArgumentList @('--title','GITBASH-CAPTURE','--size','112,16','-e','C:\Program Files\Git\bin\bash.exe','--rcfile','/c/course/.rc','-i') -PassThru -ErrorAction Stop
 Log ('MINTTY_PID=' + $p.Id)
 Start-Sleep -Seconds 3
 
@@ -263,7 +264,9 @@ for ($i = 0; $i -lt 40; $i++) {
 if ($termHwnd -eq [IntPtr]::Zero) { throw 'MINTTY_WINDOW_NOT_FOUND' }
 Log ('TERM_HWND=' + $termHwnd + ' TITLE=' + [Win]::TitleOf($termHwnd))
 [void][Win]::SetWindowPos($termHwnd, [IntPtr]::Zero, 0, 0, 1300, 760, 0x0004 -bor 0x0010)
-Start-Sleep -Milliseconds 600
+Start-Sleep -Milliseconds 800
+$crr = New-Object 'Win+RECT'
+if ([Win]::GetClientRect($termHwnd, [ref]$crr)) { Log ("MINTTY_CLIENT=" + ($crr.Right - $crr.Left) + "x" + ($crr.Bottom - $crr.Top)) }
 Log ('HIDDEN_WINDOWS=' + [Win]::HideAllExcept($termHwnd))
 Start-Sleep -Milliseconds 800
 
@@ -281,8 +284,13 @@ public class Keys {
   [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] static extern void mouse_event(uint f, uint dx, uint dy, uint d, UIntPtr e);
   public static void Click(int x, int y) { SetCursorPos(x, y); Thread.Sleep(120); mouse_event(0x0002,0,0,0,UIntPtr.Zero); Thread.Sleep(60); mouse_event(0x0004,0,0,0,UIntPtr.Zero); }
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   static void Press(IntPtr target, ushort vk, ushort scan, uint flags) {
-    if (GetForegroundWindow() != target) throw new InvalidOperationException("window lost focus");
+    IntPtr fg = GetForegroundWindow();
+    uint a1, a2;
+    GetWindowThreadProcessId(target, out a1);
+    GetWindowThreadProcessId(fg, out a2);
+    if (fg != target && a1 != a2) throw new InvalidOperationException("window lost focus");
     INPUT[] a = new INPUT[2];
     a[0].Type = a[1].Type = 1;
     a[0].Key.Vk = a[1].Key.Vk = vk;
@@ -299,19 +307,32 @@ public class Keys {
 }
 '@
 $script:timings = @()
+function Get-Term {
+  $h = [Win]::ByClass('mintty')
+  if ($h -eq [IntPtr]::Zero) { $h = [Win]::ByTitleLike('GITBASH-CAPTURE') }
+  return $h
+}
 function Type-Line([string]$t, [int]$d = 30) {
   $got = $false
-  for ($k = 0; $k -lt 6; $k++) {
-    [void][Win]::ForceForeground($termHwnd)
-    Start-Sleep -Milliseconds 300
-    if ([Win]::GetForegroundWindow() -eq $termHwnd) { $got = $true; break }
+  $target = [IntPtr]::Zero
+  for ($k = 0; $k -lt 8; $k++) {
+    $target = Get-Term
+    if ($target -eq [IntPtr]::Zero) { Start-Sleep -Milliseconds 300; continue }
+    $fg = [Win]::GetForegroundWindow()
+    if ($fg -ne [IntPtr]::Zero -and [Win]::PidOf($fg) -eq $p.Id) { $got = $true; break }
+    [void][Win]::ForceForeground($target)
+    Start-Sleep -Milliseconds 350
+    $fg = [Win]::GetForegroundWindow()
+    if ($fg -ne [IntPtr]::Zero -and [Win]::PidOf($fg) -eq $p.Id) { $got = $true; break }
     [Keys]::Click(400, 300)
-    Start-Sleep -Milliseconds 400
-    if ([Win]::GetForegroundWindow() -eq $termHwnd) { $got = $true; break }
-    Log ('FOCUS_RETRY=' + $k)
+    Start-Sleep -Milliseconds 450
+    $fg = [Win]::GetForegroundWindow()
+    if ($fg -ne [IntPtr]::Zero -and [Win]::PidOf($fg) -eq $p.Id) { $got = $true; break }
+    Log ('FOCUS_RETRY=' + $k + ' FG_PID=' + $(if ($fg -eq [IntPtr]::Zero) { -1 } else { [Win]::PidOf($fg) }))
   }
-  if (-not $got) { throw 'MINTTY_NOT_FOREGROUND' }
-  [Keys]::Type($termHwnd, $t, $d)
+  if (-not $got) { throw ('MINTTY_NOT_FOREGROUND pid=' + $p.Id) }
+  $termHwnd = $target
+  [Keys]::Type($target, $t, $d)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
