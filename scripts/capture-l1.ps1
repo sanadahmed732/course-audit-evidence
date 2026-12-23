@@ -679,6 +679,7 @@ if ($want -eq 'GUI') {
         if ($st -match '^open:(.+)$') {
           $op = $matches[1]
           if ($script:codeProc -and -not $script:codeProc.HasExited) { try { $script:codeProc.Kill() } catch { }; Start-Sleep -Seconds 2 }
+          try { Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 } catch { }
           $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,'--new-window',$op) -PassThru -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 12
           FocusCode
@@ -834,6 +835,12 @@ if ($want -eq 'GUI') {
         } else { Type-Line $ln 26 }
         if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
       }
+    }
+    if ($b.gui -and $b.gui.Count -gt 0) {
+      try { Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 1500 } catch { }
+      $script:codeProc = $null
+      $script:codeHwnd = [IntPtr]::Zero
+      Log ('GUI=closed after ' + $b.id)
     }
     if ($b.verify) {
       $vp = $b.verify
