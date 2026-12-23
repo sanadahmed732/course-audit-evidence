@@ -17,3 +17,4 @@ C11 | cue C11 | run 51236806789 | command appears at 4.381s | 2026-12-23 03:24:5
 C11 | cue C11 | run 51237793442 | command appears at 4.329s | 2026-12-23 03:31:04 | pwd ; cd /c/course |
 C11 | cue C11 | run 51239475379 | command appears at 4.342s | 2026-12-23 03:41:59 | pwd ; cd /c/course |
 C11 | cue C11 | run 51240355072 | command appears at 4.364s | 2026-12-23 03:48:38 | pwd ; cd /c/course |
+GUI | cue GUI | run 51241392137 | command appears at 52.449s | 2026-12-23 03:55:06 |  |
