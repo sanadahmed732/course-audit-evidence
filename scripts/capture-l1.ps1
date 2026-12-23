@@ -79,6 +79,18 @@ if (Test-Path $assets) {
   Copy-Item (Join-Path $assets 'check_environment.py') (Join-Path $proj '01\scripts\check_environment.py') -Force
   Copy-Item (Join-Path $assets 'orders.csv')          (Join-Path $proj '01\data\orders.csv') -Force
   Log 'STAGE=files from assets/l1'
+# ---------------- VS Code present, for real ----------------
+$vsc = 'C:\vscode'
+$codeExe = Join-Path $vsc 'bin\code'
+if (-not (Test-Path $codeExe)) {
+  try {
+    $zip = Join-Path $env:TEMP 'vscode.zip'
+    Invoke-WebRequest -Uri 'https://update.code.visualstudio.com/latest/win32-x64-archive/stable' -OutFile $zip -UseBasicParsing
+    Expand-Archive -Path $zip -DestinationPath $vsc -Force
+    Log 'VSCODE=unpacked'
+  } catch { Log ('VSCODE=fail ' + $_.Exception.Message) }
+} else { Log 'VSCODE=already unpacked' }
+
 }
 
 # (Windows Terminal settings patch removed: abandoned route, and its invalid value left a modal dialog on the desktop)
@@ -87,7 +99,7 @@ if (Test-Path $assets) {
 $bash = 'C:\Program Files\Git\bin\bash.exe'
 if (-not (Test-Path $bash)) { throw 'BASH_MISSING' }
 Log ("BASH=" + $bash)
-$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`ncd /c/course`n"
+$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=\"$PATH:/c/vscode/bin\"`ncd /c/course`n"
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
 Log ("RC=" + ($rc -replace "`n", ' | '))
 
