@@ -1,58 +1,38 @@
 {
  "lecture": "2",
- "session": "L2-P",
+ "session": "L2-S",
  "cwd": "/c/course/02",
  "stage02": true,
  "prep": [
   "python scripts/make_orders.py",
   "mv inbox/*.csv data/",
-  "printf '#!/usr/bin/env bash\\ngrep Cancelled data/orders_2014-11-28.csv | wc -l\\n' > scripts/count_cancelled.sh",
+  "printf '#!/usr/bin/env bash\\nif [ ! -f \"$1\" ]; then\\n  echo \"File not found: $1\"\\n  exit 2\\nfi\\ngrep Cancelled \"$1\" | wc -l\\n' > scripts/count_cancelled.sh",
+  "cp scripts/count_cancelled.sh scripts/count_paid.sh",
   "grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt"
  ],
  "beats": [
   {
-   "id": "L2-2P07",
-   "page": "2-P07_any_file",
+   "id": "L2-2P15",
+   "page": "2-P15_script_answer",
    "gui": [
-    "open:C:/course/02/scripts/count_cancelled.sh",
+    "open:C:/course/02/scripts/count_paid.sh",
     "wait:1500",
     "key:^g",
-    "type:2",
+    "type:6",
     "key:{ENTER}",
     "key:{HOME}",
-    "key:+{END}",
-    "type:grep Cancelled \"$1\" | wc -l",
+    "key:^{RIGHT}",
+    "key:^+{RIGHT}",
+    "type:Paid",
     "key:^s",
     "wait:1500"
    ],
    "lines": [
-    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv",
-    "bash scripts/count_cancelled.sh data/orders_2014-09-07.csv"
+    "bash scripts/count_paid.sh data/orders_2014-12-03.csv",
+    "bash scripts/count_paid.sh data/wrong.csv",
+    "echo $?"
    ],
-   "verify": "C:/course/02/scripts/count_cancelled.sh"
-  },
-  {
-   "id": "L2-2P09",
-   "page": "2-P09_stop_loudly",
-   "gui": [
-    "key:^g",
-    "type:1",
-    "key:{ENTER}",
-    "key:{END}",
-    "key:{ENTER}",
-    "type:if [ ! -f \"$1\" ]; then\n",
-    "type:  echo \"File not found: $1\"\n",
-    "type:  exit 2\n",
-    "type:fi",
-    "key:^s",
-    "wait:1500"
-   ],
-   "lines": [
-    "bash scripts/count_cancelled.sh data/orders_2014-13-01.csv",
-    "echo $?",
-    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv"
-   ],
-   "verify": "C:/course/02/scripts/count_cancelled.sh"
+   "verify": "C:/course/02/scripts/count_paid.sh"
   }
  ]
 }
