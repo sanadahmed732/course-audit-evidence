@@ -1,0 +1,410 @@
+param(
+  [string]$Mode = 'SESSION',
+  [string]$OutDir = 'out',
+  [int]$FontPx = 22,
+  [string]$Face = 'Consolas'
+)
+# Lecture 3 capture: two Git Bash windows side by side (A = the system, B = the client),
+# one uninterrupted take, beats driven from out/BEATSET.json.
+$ErrorActionPreference = 'Stop'
+New-Item -ItemType Directory -Force $OutDir | Out-Null
+$script:runLog = Join-Path $OutDir ("run-" + $env:GITHUB_RUN_ID + ".log")
+try { Start-Transcript -Path $script:runLog -Force | Out-Null } catch { }
+$script:logFile = Join-Path $OutDir ("capture-" + $env:GITHUB_RUN_ID + ".log")
+if (Test-Path $script:logFile) { Remove-Item $script:logFile -Force }
+function Log([string]$m) {
+  $line = (Get-Date).ToString('HH:mm:ss') + ' ' + $m
+  Write-Host $line
+  Add-Content -LiteralPath $script:logFile -Value $line -Encoding UTF8
+}
+
+# ---------------- ffmpeg ----------------
+$ffmpeg = $null
+$c = Get-Command ffmpeg -ErrorAction SilentlyContinue
+if ($c) { $ffmpeg = $c.Source }
+if (-not $ffmpeg) { $ffmpeg = Get-ChildItem 'C:\ProgramData\chocolatey\lib' -Filter ffmpeg.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName }
+if (-not $ffmpeg) { throw 'FFMPEG_MISSING' }
+Log ("FFMPEG=" + $ffmpeg)
+
+# ---------------- display ----------------
+Add-Type -AssemblyName System.Windows.Forms
+$scr = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+Log ("SCREEN=" + $scr.Width + "x" + $scr.Height)
+if ($scr.Width -ne 1920 -or $scr.Height -ne 1080) { throw ("SCREEN_NOT_1080P: " + $scr.Width + "x" + $scr.Height) }
+
+# ---------------- pinned python 3.14.11 ----------------
+$target = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python31411-Capture'
+$pyExe = Join-Path $target 'python.exe'
+if (-not (Test-Path -LiteralPath $pyExe)) {
+  $installer = Join-Path $env:TEMP 'python-3.14.11-amd64.exe'
+  Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -Uri 'https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.exe' -OutFile $installer
+  $expected = '6151191bc5710e215e92edd214056313415330105e563c8028b78054539dabae'
+  if ((Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash -ne $expected) { throw 'PIN_INSTALLER_INTEGRITY_FAILED' }
+  $argsForInstaller = '/quiet InstallAllUsers=0 PrependPath=0 Include_launcher=0 Include_test=0 TargetDir="' + $target + '"'
+  $installed = Start-Process $installer -ArgumentList $argsForInstaller -Wait -PassThru -ErrorAction Stop
+  if ($installed.ExitCode -ne 0) { throw ("PIN_INSTALL_FAILED: exit=" + $installed.ExitCode) }
+}
+$ver = (& $pyExe --version | Out-String).Trim()
+if ($ver -ne 'Python 3.14.11') { throw ("PIN_VERSION_MISMATCH: " + $ver) }
+Log ("PIN=" + $ver)
+
+# ---------------- beatset ----------------
+if (-not (Test-Path 'out/BEATSET.json')) { throw 'BEATSET_MISSING' }
+$bs = Get-Content 'out/BEATSET.json' -Raw | ConvertFrom-Json
+$startDir = '/c/course'
+if ($bs.cwd) { $startDir = [string]$bs.cwd }
+$beats = @()
+foreach ($b in $bs.beats) { $beats += $b }
+Log ('BEATSET=' + $bs.session + ' BEATS=' + $beats.Count)
+
+# ---------------- stage C:\course ----------------
+$proj = 'C:\course'
+$u = New-Object System.Text.UTF8Encoding($false)
+foreach ($d in @('01\data','01\scripts','01\logs')) { New-Item -ItemType Directory -Force (Join-Path $proj $d) | Out-Null }
+Log 'STAGE=C:\course\01 with data, scripts, logs'
+$boot = Join-Path $proj 'l3boot'
+New-Item -ItemType Directory -Force $boot | Out-Null
+Copy-Item (Join-Path (Get-Location) 'assets/l3/orders_api.py') (Join-Path $boot 'orders_api.py') -Force
+$dl = Join-Path $HOME 'Downloads'
+New-Item -ItemType Directory -Force $dl | Out-Null
+Copy-Item (Join-Path (Get-Location) 'assets/l3/orders_api.py')  (Join-Path $dl 'orders_api.py') -Force
+Copy-Item (Join-Path (Get-Location) 'assets/l3/check_api.py')   (Join-Path $dl 'check_api.py') -Force
+Log ('STAGE=assets/l3 into l3boot and ' + $dl)
+
+# the system for page 01: started off camera, killed again at page 04
+$bootLog = Join-Path $boot 'api-boot.log'
+$pBoot = Start-Process -FilePath $pyExe -ArgumentList (Join-Path $boot 'orders_api.py') -WorkingDirectory $boot -WindowStyle Hidden -RedirectStandardOutput $bootLog -PassThru
+Start-Sleep -Seconds 2
+try {
+  $r = Invoke-WebRequest -UseBasicParsing -Uri 'http://localhost:8000/orders/1001' -TimeoutSec 5
+  Log ('BOOTAPI=ok status=' + $r.StatusCode + ' pid=' + $pBoot.Id)
+} catch { Log ('BOOTAPI=fail ' + $_.Exception.Message) }
+
+# ---------------- mintty ----------------
+$mintty = 'C:\Program Files\Git\usr\bin\mintty.exe'
+if (-not (Test-Path $mintty)) { throw 'MINTTY_MISSING' }
+$minttyrc = Join-Path $HOME '.minttyrc'
+$rcText = @"
+Font=$Face
+FontHeight=$FontPx
+FontSmoothing=default
+Scrollbar=none
+CursorType=block
+BoldAsFont=no
+Locale=C
+Term=xterm-256color
+"@
+[System.IO.File]::WriteAllText($minttyrc, $rcText, $u)
+$runnerCmd = Join-Path $env:TEMP 'course-run.cmd'
+[System.IO.File]::WriteAllText($runnerCmd, '"C:\Program Files\Git\bin\bash.exe" --rcfile /c/course/.rc -i' + "`r`n", $u)
+$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`ncd $startDir`n"
+[System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
+
+Add-Type -TypeDefinition @'
+using System;
+using System.Text;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+public class Win {
+  delegate bool EnumProc(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc cb, IntPtr l);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int ht, uint f);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
+  [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint a, uint b, bool attach);
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
+  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+  public static bool ForceForeground(IntPtr h) {
+    uint pid; uint fg = GetWindowThreadProcessId(GetForegroundWindow(), out pid);
+    uint me = GetCurrentThreadId();
+    bool ok = false;
+    if (fg != me) { AttachThreadInput(me, fg, true); }
+    ShowWindow(h, 9);
+    ok = SetForegroundWindow(h);
+    if (fg != me) { AttachThreadInput(me, fg, false); }
+    return ok;
+  }
+  public static string TitleOf(IntPtr h) { StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256); return t.ToString(); }
+  public static IntPtr ByClassAndTitle(string cls, string title) {
+    IntPtr found = IntPtr.Zero;
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      if (!IsWindowVisible(h)) return true;
+      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
+      if (c.ToString() != cls) return true;
+      StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256);
+      if (t.ToString().IndexOf(title, StringComparison.OrdinalIgnoreCase) < 0) return true;
+      found = h; return false;
+    }, IntPtr.Zero);
+    return found;
+  }
+  public static List<string> AllTitles() {
+    List<string> res = new List<string>();
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      if (!IsWindowVisible(h)) return true;
+      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
+      StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256);
+      res.Add(c.ToString() + ':' + t.ToString());
+      return true;
+    }, IntPtr.Zero);
+    return res;
+  }
+}
+'@
+
+Add-Type -TypeDefinition @'
+using System;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using System.Threading;
+public class Keys {
+  [StructLayout(LayoutKind.Sequential)] public struct KEYBDINPUT { public ushort Vk, Scan; public uint Flags, Time; public UIntPtr ExtraInfo; }
+  [StructLayout(LayoutKind.Explicit, Size=40)] public struct INPUT { [FieldOffset(0)] public uint Type; [FieldOffset(8)] public KEYBDINPUT Key; }
+  [DllImport("user32.dll", SetLastError=true)] static extern uint SendInput(uint n, INPUT[] r, int cb);
+  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern bool PostMessageW(IntPtr h, uint msg, IntPtr w, IntPtr l);
+  public static void PostChar(IntPtr h, char c) { PostMessageW(h, 0x0102, (IntPtr)c, (IntPtr)1); }
+  public static void PostText(IntPtr h, string text, int delay) {
+    foreach (char c in text) { PostMessageW(h, 0x0102, (IntPtr)c, (IntPtr)1); Thread.Sleep(delay); }
+    Thread.Sleep(150);
+    PostMessageW(h, 0x0100, (IntPtr)13, (IntPtr)0);
+    PostMessageW(h, 0x0102, (IntPtr)13, (IntPtr)1);
+    PostMessageW(h, 0x0101, (IntPtr)13, (IntPtr)0);
+  }
+  public static void PostKey(IntPtr h, int vk, int scan, bool extended) {
+    long lp = 1 | ((long)scan << 16) | (extended ? (1L << 24) : 0L);
+    PostMessageW(h, 0x0100, (IntPtr)vk, (IntPtr)lp);
+    Thread.Sleep(60);
+    PostMessageW(h, 0x0101, (IntPtr)vk, (IntPtr)(lp | (1L << 30) | (1L << 31)));
+  }
+  static void Press(IntPtr target, ushort vk, ushort scan, uint flags) {
+    IntPtr fg = GetForegroundWindow();
+    uint a1, a2;
+    GetWindowThreadProcessId(target, out a1);
+    GetWindowThreadProcessId(fg, out a2);
+    if (fg != target && a1 != a2) throw new InvalidOperationException("window lost focus");
+    INPUT[] a = new INPUT[2];
+    a[0].Type = a[1].Type = 1;
+    a[0].Key.Vk = a[1].Key.Vk = vk;
+    a[0].Key.Scan = a[1].Key.Scan = scan;
+    a[0].Key.Flags = flags;
+    a[1].Key.Flags = flags | 2;
+    if (SendInput(2, a, Marshal.SizeOf(typeof(INPUT))) != 2) throw new Win32Exception(Marshal.GetLastWin32Error(), "SendInput rejected");
+  }
+  public static void CtrlC(IntPtr target) {
+    IntPtr fg = GetForegroundWindow();
+    uint a1, a2;
+    GetWindowThreadProcessId(target, out a1);
+    GetWindowThreadProcessId(fg, out a2);
+    if (fg != target && a1 != a2) throw new InvalidOperationException("window lost focus for CtrlC");
+    INPUT[] a = new INPUT[4];
+    for (int i = 0; i < 4; i++) { a[i].Type = 1; }
+    a[0].Key.Vk = 0x11; a[0].Key.Scan = 0x1D;
+    a[1].Key.Vk = 0x43; a[1].Key.Scan = 0x2E;
+    a[2].Key.Vk = 0x43; a[2].Key.Scan = 0x2E; a[2].Key.Flags = 2;
+    a[3].Key.Vk = 0x11; a[3].Key.Scan = 0x1D; a[3].Key.Flags = 2;
+    if (SendInput(4, a, Marshal.SizeOf(typeof(INPUT))) != 4) throw new Win32Exception(Marshal.GetLastWin32Error(), "CtrlC rejected");
+  }
+}
+'@
+
+$env:PATH = "$target;" + $env:PATH
+$env:TERM = 'xterm-256color'
+
+# ---------------- window A: the system (full width for pages 01-03) ----------------
+$pA = Start-Process $mintty -ArgumentList @('--title','L3-A','--size','142,29','-e',$runnerCmd) -PassThru -ErrorAction Stop
+Log ('MINTTY_A_PID=' + $pA.Id)
+$hA = [IntPtr]::Zero
+for ($i = 0; $i -lt 40; $i++) { $hA = [Win]::ByClassAndTitle('mintty','L3-A'); if ($hA -ne [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 300 }
+if ($hA -eq [IntPtr]::Zero) { throw 'WINDOW_A_NOT_FOUND' }
+[void][Win]::ShowWindow($hA, 3)
+Start-Sleep -Milliseconds 800
+[void][Win]::SetWindowPos($hA, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40)
+Start-Sleep -Milliseconds 600
+$cr = New-Object 'Win+RECT'
+[void][Win]::GetClientRect($hA, [ref]$cr)
+$cwA = $cr.Right - $cr.Left; $chA = $cr.Bottom - $cr.Top
+$cellW = [math]::Round($cwA / 142.0, 2); $cellH = [math]::Round($chA / 29.0, 2)
+Log ("A_CLIENT=" + $cwA + "x" + $chA + " CELL=" + $cellW + "x" + $cellH)
+[Keys]::PostText($hA, 'clear', 30)
+Start-Sleep -Milliseconds 600
+
+# ---------------- record ----------------
+$mkv = Join-Path $OutDir 'L3-raw.mkv'
+if (Test-Path $mkv) { Remove-Item $mkv -Force }
+$psi = New-Object System.Diagnostics.ProcessStartInfo
+$psi.FileName = $ffmpeg
+$psi.Arguments = "-hide_banner -y -f gdigrab -framerate 15 -i desktop -fps_mode cfr -r 30 -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 20 `"$mkv`""
+$psi.UseShellExecute = $false
+$psi.RedirectStandardInput = $true
+$script:recStart = Get-Date
+$rec = [System.Diagnostics.Process]::Start($psi)
+Start-Sleep -Seconds 3
+if ($rec.HasExited) { throw ("RECORDER_EARLY_EXIT: " + $rec.ExitCode) }
+Log 'REC=started'
+Start-Sleep -Milliseconds 800
+
+function Now { return [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3) }
+function H([string]$n) { if ($n -eq 'A') { return [Win]::ByClassAndTitle('mintty','L3-A') } else { return [Win]::ByClassAndTitle('mintty','L3-B') } }
+function Raise([string]$n) { $h = H $n; if ($h -ne [IntPtr]::Zero) { [void][Win]::ForceForeground($h); Start-Sleep -Milliseconds 400 }; return $h }
+function Kill8000 {
+  try {
+    $conn = Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($conn) { Stop-Process -Id $conn.OwningProcess -Force -ErrorAction SilentlyContinue; Log ('KILL8000=pid ' + $conn.OwningProcess) } else { Log 'KILL8000=none' }
+  } catch { Log ('KILL8000=fail ' + $_.Exception.Message) }
+}
+$script:beatRows = @()
+$script:stepRows = @()
+
+$loopBeats = $beats
+if ($Mode -eq 'PROBE') {
+  $loopBeats = @()
+  Add-Type -AssemblyName System.Drawing
+  function Shot([string]$name) {
+    $bmp = New-Object System.Drawing.Bitmap 1920,1080
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.CopyFromScreen(0, 0, 0, 0, $bmp.Size)
+    $bmp.Save($name, [System.Drawing.Imaging.ImageFormat]::Png)
+    $g.Dispose(); $bmp.Dispose()
+    Log ('SHOT=' + $name)
+  }
+  $hA = Raise 'A'; [Keys]::PostText($hA, 'echo A-ok', 30); Start-Sleep -Milliseconds 1500
+  $pB = Start-Process $mintty -ArgumentList @('--title','L3-B','--size','90,29','-e',$runnerCmd) -PassThru -ErrorAction Stop
+  $hB = [IntPtr]::Zero
+  for ($i = 0; $i -lt 40; $i++) { $hB = [Win]::ByClassAndTitle('mintty','L3-B'); if ($hB -ne [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 250 }
+  if ($hB -eq [IntPtr]::Zero) { throw 'WINDOW_B_NOT_FOUND' }
+  Start-Sleep -Milliseconds 900
+  [void][Win]::SetWindowPos($hB, [IntPtr]::Zero, 700, 0, 1220, 1040, 0x40)
+  Start-Sleep -Milliseconds 700
+  Log ('PROBE_B_READY T=' + (Now))
+  [void][Win]::ForceForeground($hB); Start-Sleep -Milliseconds 400
+  [Keys]::PostText($hB, 'echo B-ok', 30); Start-Sleep -Milliseconds 1500
+  [Keys]::PostText($hB, 'python -c "import time; time.sleep(30)"', 30); Start-Sleep -Milliseconds 3000
+  Log ('PROBE_CTRLC_AT=' + (Now))
+  [void][Win]::ForceForeground($hB); Start-Sleep -Milliseconds 300
+  try { [Keys]::CtrlC($hB); Log 'PROBE_CTRLC=sent' } catch { Log ('PROBE_CTRLC=fail ' + $_.Exception.Message) }
+  Start-Sleep -Milliseconds 1500
+  [Keys]::PostText($hB, 'echo one', 30); Start-Sleep -Milliseconds 1200
+  [Keys]::PostKey($hB, 0x26, 0x48, $true); Start-Sleep -Milliseconds 600
+  [Keys]::PostKey($hB, 13, 0x1C, $false); Start-Sleep -Milliseconds 1800
+  Log ('PROBE_UP_DONE T=' + (Now))
+  [void][Win]::ForceForeground($hA); Start-Sleep -Milliseconds 400
+  Shot (Join-Path $OutDir 'L3-PROBE-A.png')
+  [void][Win]::ForceForeground($hB); Start-Sleep -Milliseconds 400
+  Shot (Join-Path $OutDir 'L3-PROBE-B.png')
+  Start-Sleep -Seconds 1
+}
+
+foreach ($b in $loopBeats) {
+  $startAt = Now
+  Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+  foreach ($st in $b.steps) {
+    $verb = [string]$st[0]
+    $t0 = Now
+    if ($verb -eq 'clear') {
+      $h = Raise ([string]$st[1]); [Keys]::PostText($h, 'clear', 30); Start-Sleep -Milliseconds 700
+    } elseif ($verb -eq 'type') {
+      $h = Raise ([string]$st[1]); $text = [string]$st[2]; $d = 45
+      if ($st.Count -gt 3) { $d = [int]$st[3] }
+      [Keys]::PostText($h, $text, $d); Start-Sleep -Milliseconds 400
+      Log ('TYPED=' + $text + ' T=' + (Now))
+    } elseif ($verb -eq 'key') {
+      $h = Raise ([string]$st[1]); $k = [string]$st[2]
+      if ($k -eq 'up') { [Keys]::PostKey($h, 0x26, 0x48, $true) }
+      elseif ($k -eq 'enter') { [Keys]::PostKey($h, 13, 0x1C, $false) }
+      elseif ($k -eq 'ctrlc') { [Keys]::CtrlC($h) }
+      else { Log ('KEY_UNKNOWN=' + $k) }
+      Start-Sleep -Milliseconds 400
+      Log ('KEY=' + $k + ' T=' + (Now))
+    } elseif ($verb -eq 'focus') {
+      Raise ([string]$st[1])
+    } elseif ($verb -eq 'resize') {
+      $h = H ([string]$st[1]); $x = [int]$st[2]; $w = [int]$st[3]
+      [void][Win]::SetWindowPos($h, [IntPtr]::Zero, $x, 0, $w, 1040, 0x40)
+      Start-Sleep -Milliseconds 600
+      Log ('RESIZE=' + $st[1] + ' x=' + $x + ' w=' + $w + ' T=' + (Now))
+    } elseif ($verb -eq 'launchB') {
+      $pB = Start-Process $mintty -ArgumentList @('--title','L3-B','--size','90,29','-e',$runnerCmd) -PassThru -ErrorAction Stop
+      $hB = [IntPtr]::Zero
+      for ($i = 0; $i -lt 40; $i++) { $hB = [Win]::ByClassAndTitle('mintty','L3-B'); if ($hB -ne [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 250 }
+      if ($hB -eq [IntPtr]::Zero) { throw 'WINDOW_B_NOT_FOUND' }
+      Start-Sleep -Milliseconds 900
+      [void][Win]::SetWindowPos($hB, [IntPtr]::Zero, 700, 0, 1220, 1040, 0x40)
+      Start-Sleep -Milliseconds 700
+      $crb = New-Object 'Win+RECT'
+      [void][Win]::GetClientRect($hB, [ref]$crb)
+      Log ('B_CLIENT=' + ($crb.Right - $crb.Left) + 'x' + ($crb.Bottom - $crb.Top) + ' PID=' + $pB.Id + ' T=' + (Now))
+    } elseif ($verb -eq 'kill8000') {
+      Kill8000
+    } elseif ($verb -eq 'hold') {
+      Start-Sleep -Milliseconds ([int]$st[1])
+    } else { Log ('STEP_UNKNOWN=' + $verb) }
+    $script:stepRows += ("| {0} | {1} | {2} | {3} |" -f $b.id, $verb, $t0, ((($st | Select-Object -Skip 1) -join ' ')))
+  }
+  if ($b.verify) {
+    $vp = [string]$b.verify
+    try {
+      $bytes = [System.IO.File]::ReadAllBytes($vp)
+      $crn = ($bytes | Where-Object { $_ -eq 13 }).Count
+      $txt = [System.Text.Encoding]::UTF8.GetString($bytes)
+      Log ('VERIFY=' + $vp + ' BYTES=' + $bytes.Length + ' CR=' + $crn + ' CONTENT=' + ($txt -replace "`r?`n", ' / '))
+    } catch { Log ('VERIFY=fail ' + $vp + ' ' + $_.Exception.Message) }
+  }
+  $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, (($b.steps | ForEach-Object { $_ -join ' ' }) -join ' ; '))
+  Log ('BEAT_END=' + $b.id + ' AT=' + (Now))
+}
+Start-Sleep -Seconds 1
+
+for ($i = 0; $i -lt 3; $i++) { try { $rec.StandardInput.WriteLine('q'); $rec.StandardInput.Flush() } catch {}; if ($rec.WaitForExit(15000)) { break } }
+if (-not $rec.HasExited) { try { $rec.Kill() } catch {}; Start-Sleep -Seconds 2 }
+$mkvLen = 0
+if (Test-Path $mkv) { $mkvLen = (Get-Item $mkv).Length }
+Log ("REC_EXITED=" + $rec.HasExited + " MKV_BYTES=" + $mkvLen)
+if ($mkvLen -lt 10000) { throw 'RECORDER_EMPTY' }
+
+$take = Join-Path $OutDir ($Mode + '.mp4')
+& $ffmpeg -hide_banner -loglevel error -y -i $mkv -c copy -movflags +faststart $take 2>&1 | ForEach-Object { Log ("REMUX=" + $_) }
+if (-not (Test-Path $take)) { throw 'TAKE_MISSING' }
+$dur = [double](& ffprobe -v error -show_entries format=duration -of csv=p=0 $take)
+$probe = (& ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 $take | Out-String).Trim()
+Log ("TAKE=" + $take + " BYTES=" + (Get-Item $take).Length + " DURATION=" + $dur + " DIMS=" + $probe)
+
+$bf = Join-Path $OutDir 'BEATS.md'
+$head = "| beat | starts at (s) | steps |`r`n|---|---|---|"
+[IO.File]::WriteAllText($bf, $head + "`r`n" + (($script:beatRows) -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
+$sf = Join-Path $OutDir 'STEPS.md'
+[IO.File]::WriteAllText($sf, "| beat | verb | at (s) | args |`r`n|---|---|---|---|`r`n" + (($script:stepRows) -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
+Log 'BEATS_WRITTEN'
+
+foreach ($mk in @(@{ n='t3'; at=3 }, @{ n='t15'; at=15 }, @{ n='last'; at=[math]::Round($dur - 1.5, 1) })) {
+  $at = [double]$mk.at
+  if ($at -ge ($dur - 0.2)) { $at = [math]::Max(1.0, [math]::Round($dur - 0.6, 1)) }
+  & $ffmpeg -hide_banner -loglevel error -y -ss $at -i $take -frames:v 1 -update 1 (Join-Path $OutDir ('L3-' + $mk.n + '.png')) 2>&1 | ForEach-Object { Log ("FRAME_ERR=" + $_) }
+  Log ('FRAME=' + $mk.n + ' AT=' + $at)
+}
+
+try { Stop-Transcript | Out-Null } catch { }
+git config user.name capture-bot
+git config user.email capture-bot@users.noreply.github.com
+$addList = @($take, $bf, $sf, $script:runLog, $script:logFile) + @(Get-ChildItem $OutDir -Filter 'L3-*.png' | Select-Object -ExpandProperty FullName)
+git add -f @addList
+if ($LASTEXITCODE -eq 0) {
+  git commit -m ("l3 capture " + $Mode + " run " + $env:GITHUB_RUN_ID) | Out-Null
+  $pushed = $false
+  $takeBr = "take-" + $env:GITHUB_RUN_ID
+  for ($i = 1; $i -le 6; $i++) {
+    git push origin ("HEAD:refs/heads/" + $takeBr) 2>&1 | Out-Null
+    if ($LASTEXITCODE -eq 0) { $pushed = $true; break }
+    Start-Sleep -Seconds (Get-Random -Minimum 3 -Maximum 10)
+  }
+  if (-not $pushed) { throw "push to $takeBr never landed" }
+  Log ('GIT_PUSH=take-' + $env:GITHUB_RUN_ID)
+}
+Log 'L3-CAPTURE-DONE'
