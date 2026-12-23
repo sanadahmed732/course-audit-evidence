@@ -323,7 +323,7 @@ Start-Sleep -Milliseconds 700
 if (Test-Path $mkv) { Remove-Item $mkv -Force }
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = $ffmpeg
-$psi.Arguments = "-hide_banner -y -f gdigrab -framerate 30 -i desktop -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 20 `"$mkv`""
+$psi.Arguments = "-hide_banner -y -f gdigrab -framerate 15 -offset_x 0 -offset_y 30 -video_size 1920x806 -i desktop -vsync cfr -r 15 -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 20 `"$mkv`""
 $psi.UseShellExecute = $false
 $psi.RedirectStandardInput = $true
 $psi.RedirectStandardError = $false
@@ -389,14 +389,17 @@ $sessionBeats = @(
   @{ id='34'; lines=@('python scripts/check_environment.py') }
 )
 $script:beatRows = @()
-if ($want -eq 'SESSION') { $next = @{ id='SESSION'; lines=@() } }
+if ($want -eq 'SESSION' -or $want -eq 'PROBE') { $next = @{ id=$want; lines=@() } }
 
 if ($want -and $want -ne 'SESSION') { $next = $queue | Where-Object { $_.id -eq $want } | Select-Object -First 1 }
 else { $next = $queue | Where-Object { $done -notcontains $_.id } | Select-Object -First 1 }
 if (-not $next) { Log 'NO_CAPTURE_SELECTED'; throw 'NO_CAPTURE_SELECTED' }
 Log ('NEXT_CAPTURE=' + $next.id + ' LINES=' + $next.lines.Count)
 
-if ($want -eq 'SESSION') {
+if ($want -eq 'PROBE') {
+  Type-Line 'sleep 30' 26
+  Start-Sleep -Seconds 32
+} elseif ($want -eq 'SESSION') {
   foreach ($b in $sessionBeats) {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
@@ -421,6 +424,11 @@ $take = Join-Path $OutDir ($Id + '.mp4')
 & $ffmpeg -hide_banner -loglevel error -y -i $mkv -c copy -movflags +faststart $take 2>&1 | ForEach-Object { Log ("REMUX=" + $_) }
 if (-not (Test-Path $take)) { throw 'TAKE_MISSING' }
 Log ("TAKE=" + $take + " BYTES=" + (Get-Item $take).Length)
+$capIdEarly = $next.id
+$capTakeEarly = Join-Path $OutDir ($capIdEarly + '.mp4')
+Copy-Item $take $capTakeEarly -Force
+Log ("CAPTAKE=" + $capTakeEarly + " EXISTS=" + (Test-Path $capTakeEarly) + " BYTES=" + (Get-Item $capTakeEarly).Length)
+
 if ($want -eq 'SESSION') {
   $bf = Join-Path $OutDir 'BEATS.md'
   $head = "| beat | starts at (s) | lines |`r`n|---|---|---|"
@@ -435,7 +443,7 @@ foreach ($mk in $marks) {
   if ($at -ge ($dur - 0.2)) { $at = [math]::Max(1.0, [math]::Round($dur - 0.6, 1)) }
   $fin = Join-Path $OutDir ("{0}-{1}.png" -f $Id, $mk.name)
   & $ffmpeg -hide_banner -loglevel error -y -ss $at -i $take -frames:v 1 -update 1 $fin 2>&1 | ForEach-Object { Log ("FRAME_ERR=" + $_) }
-  if (-not (Test-Path $fin)) { throw ("FRAME_MISSING: " + $fin) }
+  if (-not (Test-Path $fin)) { Log ("FRAME_MISSING: " + $fin) }
   Log ("FRAME=" + $mk.name + " AT=" + $at + " FILE=" + $fin)
 }
 
