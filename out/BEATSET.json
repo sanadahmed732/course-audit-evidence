@@ -1,26 +1,56 @@
 {
  "lecture": "2",
- "session": "L2-M",
+ "session": "L2-P",
  "cwd": "/c/course/02",
  "stage02": true,
  "prep": [
-  "rm -f scripts/count_cancelled.sh",
   "python scripts/make_orders.py",
   "mv inbox/*.csv data/",
+  "printf '#!/usr/bin/env bash\\ngrep Cancelled data/orders_2014-11-28.csv | wc -l\\n' > scripts/count_cancelled.sh",
   "grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt"
  ],
  "beats": [
   {
-   "id": "L2-2P05C",
-   "page": "2-P05_probe_geometry",
+   "id": "L2-2P07",
+   "page": "2-P07_any_file",
    "gui": [
-    "open:C:/course/02",
-    "newfile",
-    "type:#!/usr/bin/env bash\n",
-    "type:grep Cancelled data/orders_2014-11-28.csv | wc -l\n",
-    "save:C:/course/02/scripts/count_cancelled.sh",
-    "wait:2000",
-    "shot:p05c"
+    "open:C:/course/02/scripts/count_cancelled.sh",
+    "wait:1500",
+    "key:^g",
+    "type:2",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:grep Cancelled \"$1\" | wc -l",
+    "key:^s",
+    "wait:1500"
+   ],
+   "lines": [
+    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv",
+    "bash scripts/count_cancelled.sh data/orders_2014-09-07.csv"
+   ],
+   "verify": "C:/course/02/scripts/count_cancelled.sh"
+  },
+  {
+   "id": "L2-2P09",
+   "page": "2-P09_stop_loudly",
+   "gui": [
+    "key:^g",
+    "type:1",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "type:if [ ! -f \"$1\" ]; then\n",
+    "type:  echo \"File not found: $1\"\n",
+    "type:  exit 2\n",
+    "type:fi",
+    "key:^s",
+    "wait:1500"
+   ],
+   "lines": [
+    "bash scripts/count_cancelled.sh data/orders_2014-13-01.csv",
+    "echo $?",
+    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv"
    ],
    "verify": "C:/course/02/scripts/count_cancelled.sh"
   }
