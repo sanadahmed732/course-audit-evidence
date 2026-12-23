@@ -551,12 +551,17 @@ if ($want -eq 'GUI') {
             try { if ($script:codeProc -and $script:codeProc.MainWindowHandle -ne [IntPtr]::Zero) { [void][Win]::ShowWindow($script:codeProc.MainWindowHandle, 3) } } catch { }
             Start-Sleep -Milliseconds 900
           }
+          FocusCode
+          [System.Windows.Forms.SendKeys]::SendWait('%{SPACE}')
+          Start-Sleep -Milliseconds 700
+          [System.Windows.Forms.SendKeys]::SendWait('x')
+          Start-Sleep -Milliseconds 1800
+          FocusCode
           try {
             $rr = New-Object 'Win+RECT'
             [void][Win]::GetWindowRect($script:codeProc.MainWindowHandle, [ref]$rr)
             Log ('GUIWINDOW=' + $rr.Left + ',' + $rr.Top + ',' + $rr.Right + ',' + $rr.Bottom)
           } catch { }
-          FocusCode
           Start-Sleep -Seconds 2
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
           Start-Sleep -Milliseconds 800
@@ -576,13 +581,21 @@ if ($want -eq 'GUI') {
         } elseif ($st -match '^save:(.+)$') {
           FocusCode
           $sp = $matches[1]
-          [System.Windows.Forms.SendKeys]::SendWait('^s')
-          Start-Sleep -Milliseconds 2500
-          TypeText $sp
-          Start-Sleep -Milliseconds 800
-          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-          Start-Sleep -Milliseconds 2500
-          Log ('GUI=save ' + $sp)
+          $lp = $sp -replace '/', '\'
+          for ($attempt = 1; $attempt -le 2; $attempt++) {
+            [System.Windows.Forms.SendKeys]::SendWait('^s')
+            Start-Sleep -Milliseconds 4000
+            TypeText $sp
+            Start-Sleep -Milliseconds 1200
+            [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+            Start-Sleep -Milliseconds 3000
+            if (Test-Path -LiteralPath $lp) { Log ('GUI=save ' + $sp + ' attempt=' + $attempt + ' EXISTS=True'); break }
+            Log ('GUI=save ' + $sp + ' attempt=' + $attempt + ' EXISTS=False')
+            FocusCode
+            Start-Sleep -Milliseconds 800
+            [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+            Start-Sleep -Milliseconds 800
+          }
         } elseif ($st -match '^palette:(.+)$') {
           FocusCode
           [System.Windows.Forms.SendKeys]::SendWait('^+p')
