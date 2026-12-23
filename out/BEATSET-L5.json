@@ -24,31 +24,100 @@
    ]
   },
   {
-   "id": "L5-RT3",
+   "id": "L5-STAGE",
    "page": "_stage",
    "lines": [
-    "printf 'price = 50\\nprint(price)\\n' > scripts/values.py @600",
-    "touch scripts/calc.py @600"
-   ],
+    "rm -f scripts/values.py scripts/receipt.py @400",
+    "printf 'print(11 + 4, 11 - 4, 11 * 4)\\nprint(11 / 4)\\nprint(11 // 4, 11 %% 4)\\nprint(5 ** 2)\\nprint(2 + 3 * 4, (2 + 3) * 4)\\n' > scripts/calc.py @600",
+    "printf 'pieces = int(input(\\\"Pieces: \\\"))\\nsize = int(input(\\\"Box size: \\\"))\\nprint(f\\\"Boxes : {pieces / size}\\\")\\nprint(f\\\"Left : {pieces %% size}\\\")\\n' > scripts/boxes.py @600"
+   ]
+  },
+  {
+   "id": "L5-05",
+   "page": "05_first_value",
    "gui": [
     "open:C:/course/05/shop-tools/scripts/values.py",
     "wait:1500",
     "click:760:400",
     "wait:600",
-    "probe",
-    "wait:600"
+    "type:price = 45.5\n",
+    "type:print(price)\n",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [
+    "python scripts/values.py @1500"
+   ],
+   "expect": "C:/course/05/shop-tools/scripts/values.py",
+   "expectLines": [
+    "price = 50",
+    "print(price)"
+   ]
+  },
+  {
+   "id": "L5-05b",
+   "page": "05_first_value",
+   "gui": [
+    "key:^g",
+    "type:1",
+    "key:{ENTER}",
+    "wait:200",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:price = 50\n",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [
+    "python scripts/values.py @2000"
+   ]
+  },
+  {
+   "id": "L5-08",
+   "page": "08_wrong_name",
+   "gui": [
+    "key:^g",
+    "type:2",
+    "key:{ENTER}",
+    "wait:200",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:print(Price)\n",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [
+    "python scripts/values.py @4000"
+   ],
+   "expect": "C:/course/05/shop-tools/scripts/values.py",
+   "expectLines": [
+    "price = 50",
+    "print(price)"
+   ]
+  },
+  {
+   "id": "L5-08b",
+   "page": "08_wrong_name",
+   "gui": [
+    "key:^g",
+    "type:2",
+    "key:{ENTER}",
+    "wait:200",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:print(price)\n",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [
+    "python scripts/values.py @2000"
    ]
   },
   {
    "id": "L5-09",
    "page": "09_four_types",
    "gui": [
-    "open:C:/course/05/shop-tools/scripts/values.py",
-    "wait:1200",
-    "click:760:400",
-    "wait:500",
-    "wait:1200",
-    "click:760:400",
+    "key:^{END}",
     "wait:300",
     "type:product = \"Tea 250 g\"\n",
     "type:quantity = 3\n",
@@ -56,6 +125,7 @@
     "type:print(type(product), type(quantity))\n",
     "type:print(type(price), type(paid))\n",
     "key:^s",
+    "wait:1200",
     "key:^g",
     "type:1",
     "key:{ENTER}",
@@ -63,12 +133,12 @@
     "key:{HOME}",
     "key:+{END}",
     "type:price = 45.5\n",
-    "key:^s"
+    "key:^s",
+    "wait:1200"
    ],
    "lines": [
     "python scripts/values.py @4000"
    ],
-   "verify": "C:/course/05/shop-tools/scripts/values.py",
    "expect": "C:/course/05/shop-tools/scripts/values.py",
    "expectLines": [
     "price = 45.5",
@@ -78,6 +148,165 @@
     "paid = True",
     "print(type(product), type(quantity))",
     "print(type(price), type(paid))"
+   ]
+  },
+  {
+   "id": "L5-13",
+   "page": "13_ask_the_user",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "wait:1500",
+    "click:760:400",
+    "wait:600",
+    "type:price = input(\"Price: \")\n",
+    "type:quantity = input(\"Quantity: \")\n",
+    "type:print(price * quantity)\n",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [
+    "python scripts/receipt.py @1500",
+    "45.5 @1500",
+    "3 @4000"
+   ],
+   "expect": "C:/course/05/shop-tools/scripts/receipt.py",
+   "expectLines": [
+    "price = input(\"Price: \")",
+    "quantity = input(\"Quantity: \")",
+    "print(price * quantity)"
+   ]
+  },
+  {
+   "id": "L5-14",
+   "page": "14_glued_text",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/calc.py",
+    "wait:1500",
+    "click:760:400",
+    "wait:600",
+    "key:^g",
+    "type:5",
+    "key:{ENTER}",
+    "wait:200",
+    "key:{END}",
+    "key:{ENTER}",
+    "type:print(\"3\" + \"4\")\n",
+    "type:print(3 + 4)\n",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [
+    "python scripts/calc.py @4000"
+   ],
+   "expect": "C:/course/05/shop-tools/scripts/calc.py",
+   "expectLines": [
+    "print(11 + 4, 11 - 4, 11 * 4)",
+    "print(11 / 4)",
+    "print(11 // 4, 11 % 4)",
+    "print(5 ** 2)",
+    "print(2 + 3 * 4, (2 + 3) * 4)",
+    "print(\"3\" + \"4\")",
+    "print(3 + 4)"
+   ]
+  },
+  {
+   "id": "L5-15a",
+   "page": "15_cast_it_a",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "wait:1500",
+    "click:760:400",
+    "wait:600",
+    "key:^g",
+    "type:1",
+    "key:{ENTER}",
+    "wait:200",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:price = float(input(\"Price: \"))\n",
+    "key:^g",
+    "type:2",
+    "key:{ENTER}",
+    "wait:200",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:quantity = int(input(\"Quantity: \"))\n",
+    "key:^s",
+    "wait:1200"
+   ],
+   "expect": "C:/course/05/shop-tools/scripts/receipt.py",
+   "expectLines": [
+    "price = float(input(\"Price: \"))",
+    "quantity = int(input(\"Quantity: \"))",
+    "print(price * quantity)"
+   ]
+  },
+  {
+   "id": "L5-16b",
+   "page": "16_cast_it_b",
+   "gui": [
+    "key:^g",
+    "type:3",
+    "key:{ENTER}",
+    "wait:200",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:total = price * quantity\n",
+    "key:^g",
+    "type:3",
+    "key:{ENTER}",
+    "wait:200",
+    "key:{END}",
+    "key:{ENTER}",
+    "type:print(total)\n",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [
+    "python scripts/receipt.py @1500",
+    "45.5 @1500",
+    "3 @2000"
+   ],
+   "expect": "C:/course/05/shop-tools/scripts/receipt.py",
+   "expectLines": [
+    "price = float(input(\"Price: \"))",
+    "quantity = int(input(\"Quantity: \"))",
+    "total = price * quantity",
+    "print(total)"
+   ]
+  },
+  {
+   "id": "L5-23",
+   "page": "23_check_boxes",
+   "lines": [
+    "cat scripts/boxes.py @4000",
+    "python ../check_part_one.py @4000"
+   ],
+   "expect": "C:/course/05/shop-tools/scripts/boxes.py",
+   "expectLines": [
+    "pieces = int(input(\"Pieces: \"))",
+    "size = int(input(\"Box size: \"))",
+    "print(f\"Boxes : {pieces // size}\")",
+    "print(f\"Left : {pieces % size}\")"
+   ]
+  },
+  {
+   "id": "L5-23b",
+   "page": "23_check_boxes",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/boxes.py",
+    "wait:1800",
+    "key:^g",
+    "type:3",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:print(f\"Boxes : {pieces // size}\")\n",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [
+    "python ../check_part_one.py @3000"
    ]
   }
  ]
