@@ -1,6 +1,6 @@
 {
  "lecture": 5,
- "session": "L5-RT17",
+ "session": "L5-RT18",
  "cwd": "/c/course",
  "stage05": true,
  "prep05": "mkdir -p 05/shop-tools/data 05/shop-tools/scripts && : > 05/shop-tools/data/quantities.txt",
@@ -46,81 +46,6 @@
    ]
   },
   {
-   "id": "L5-09",
-   "page": "09_four_types",
-   "gui": [
-    "open:C:/course/05/shop-tools/scripts/values.py",
-    "wait:1200",
-    "click:760:400",
-    "wait:500",
-    "wait:1200",
-    "click:760:400",
-    "wait:300",
-    "type:product = \"Tea 250 g\"\n",
-    "type:quantity = 3\n",
-    "type:paid = True\n",
-    "type:print(type(product), type(quantity))\n",
-    "type:print(type(price), type(paid))\n",
-    "key:^s",
-    "key:^g",
-    "type:1",
-    "key:{ENTER}",
-    "wait:400",
-    "key:{HOME}",
-    "key:{HOME}",
-    "type:price = 45.5\n",
-    "key:^s"
-   ],
-   "lines": [
-    "python scripts/values.py @4000"
-   ],
-   "verify": "C:/course/05/shop-tools/scripts/values.py",
-   "expect": "C:/course/05/shop-tools/scripts/values.py",
-   "expectLines": [
-    "price = 45.5",
-    "product = \"Tea 250 g\"",
-    "quantity = 3",
-    "paid = True",
-    "print(type(product), type(quantity))",
-    "print(type(price), type(paid))"
-   ]
-  },
-  {
-   "id": "L5-P11",
-   "page": "_stage",
-   "gui": [
-    "open:C:/course/05/shop-tools/scripts/calc.py",
-    "wait:1500",
-    "click:760:400",
-    "wait:600"
-   ],
-   "lines": []
-  },
-  {
-   "id": "L5-11",
-   "page": "11_calculate",
-   "gui": [
-    "type:print(11 + 4, 11 - 4, 11 * 4)\n",
-    "type:print(11 / 4)\n",
-    "type:print(11 // 4, 11 % 4)\n",
-    "type:print(5 ** 2)\n",
-    "type:print(2 + 3 * 4, (2 + 3) * 4)\n",
-    "key:^s"
-   ],
-   "lines": [
-    "python scripts/calc.py @4000"
-   ],
-   "verify": "C:/course/05/shop-tools/scripts/calc.py",
-   "expect": "C:/course/05/shop-tools/scripts/calc.py",
-   "expectLines": [
-    "print(11 + 4, 11 - 4, 11 * 4)",
-    "print(11 / 4)",
-    "print(11 // 4, 11 % 4)",
-    "print(5 ** 2)",
-    "print(2 + 3 * 4, (2 + 3) * 4)"
-   ]
-  },
-  {
    "id": "L5-P15",
    "page": "_stage",
    "gui": [
@@ -132,85 +57,66 @@
    "lines": []
   },
   {
-   "id": "L5-15",
+   "id": "L5-15a",
    "page": "15_cast_it",
    "gui": [
     "key:^g",
     "type:1",
     "key:{ENTER}",
+    "wait:200",
     "key:{HOME}",
     "key:+{END}",
     "type:price = float(input(\"Price: \"))",
     "key:^g",
     "type:2",
     "key:{ENTER}",
+    "wait:200",
     "key:{HOME}",
     "key:+{END}",
     "type:quantity = int(input(\"Quantity: \"))",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/course/05/shop-tools/scripts/receipt.py",
+   "expectLines": [
+    "price = float(input(\"Price: \"))",
+    "quantity = int(input(\"Quantity: \"))",
+    "print(price * quantity)"
+   ]
+  },
+  {
+   "id": "L5-15b",
+   "page": "15b_total",
+   "gui": [
     "key:^g",
     "type:3",
     "key:{ENTER}",
+    "wait:200",
     "key:{HOME}",
     "key:+{END}",
     "type:total = price * quantity",
     "key:^g",
     "type:3",
     "key:{ENTER}",
+    "wait:200",
     "key:{END}",
     "key:{ENTER}",
     "type:print(total)\n",
-    "key:^s"
+    "key:^s",
+    "wait:1200"
    ],
    "lines": [
     "python scripts/receipt.py @1500",
     "45.5 @1500",
     "3 @2000"
    ],
-   "verify": "C:/course/05/shop-tools/scripts/receipt.py",
    "expect": "C:/course/05/shop-tools/scripts/receipt.py",
    "expectLines": [
     "price = float(input(\"Price: \"))",
     "quantity = int(input(\"Quantity: \"))",
     "total = price * quantity",
     "print(total)"
-   ]
-  },
-  {
-   "id": "L5-18a",
-   "page": "18_round_it",
-   "lines": [
-    "python scripts/receipt.py @1500",
-    "0.1 @1500",
-    "3 @3000"
-   ]
-  },
-  {
-   "id": "L5-18b",
-   "page": "18_round_it",
-   "gui": [
-    "open:C:/course/05/shop-tools/scripts/receipt.py",
-    "wait:1800",
-    "key:^g",
-    "type:4",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:+{END}",
-    "type:print(f\"Total : {total:.2f}\")",
-    "key:^s",
-    "wait:1200"
-   ],
-   "lines": [
-    "python scripts/receipt.py @1500",
-    "0.1 @1500",
-    "3 @3000"
-   ],
-   "verify": "C:/course/05/shop-tools/scripts/receipt.py",
-   "expect": "C:/course/05/shop-tools/scripts/receipt.py",
-   "expectLines": [
-    "price = float(input(\"Price: \"))",
-    "quantity = int(input(\"Quantity: \"))",
-    "total = price * quantity",
-    "print(f\"Total : {total:.2f}\")"
    ]
   }
  ]
