@@ -569,11 +569,17 @@ function Send-Key([IntPtr]$h, [string]$name) {
   # instead of the take typing it again. Up once is the last command in history, Up twice the
   # one before it, and that is exact as long as nothing else enters history: the screen clear
   # is Ctrl+L now, not a typed command, so it does not.
-  $map = @{ 'UP'=0x26; 'DOWN'=0x28; 'ENTER'=0x0D; 'TAB'=0x09; 'HOME'=0x24; 'END'=0x23; 'LEFT'=0x25; 'RIGHT'=0x27; 'BACKSPACE'=0x08; 'ESC'=0x1B }
+  # PostMessage without a scancode is ignored by mintty (proved on a smoke: the log said KEY=UP
+  # and the screen stayed empty). Send the key the way the editor keys already go: focus the
+  # window, then SendKeys, which carries a real scan code.
+  $map = @{ 'UP'='{UP}'; 'DOWN'='{DOWN}'; 'ENTER'='{ENTER}'; 'TAB'='{TAB}'; 'HOME'='{HOME}'; 'END'='{END}'; 'LEFT'='{LEFT}'; 'RIGHT'='{RIGHT}'; 'BACKSPACE'='{BACKSPACE}'; 'ESC'='{ESC}' }
   $k = $name.ToUpper()
   if (-not $map.ContainsKey($k)) { Log ('KEY-UNKNOWN=' + $name); return }
-  [Keys]::PostKey($h, [int]$map[$k])
-  Log ('KEY=' + $k)
+  [void][Win]::ForceForeground($h)
+  Start-Sleep -Milliseconds 250
+  [System.Windows.Forms.SendKeys]::SendWait($map[$k])
+  Start-Sleep -Milliseconds 250
+  Log ('KEY=' + $k + ' via=sendkeys')
 }
 function Get-Term {
   $h = [Win]::ByClass('mintty')
