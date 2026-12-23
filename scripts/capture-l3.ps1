@@ -380,7 +380,9 @@ foreach ($b in $loopBeats) {
       Raise ([string]$st[1])
     } elseif ($verb -eq 'resize') {
       $h = WinOf ([string]$st[1]); $x = [int]$st[2]; $w = [int]$st[3]
-      [void][Win]::SetWindowPos($h, [IntPtr]::Zero, $x, 0, $w, 1040, 0x40)
+      $ht = 1040
+      if ($st.Count -gt 4) { $ht = [int]$st[4] }
+      [void][Win]::SetWindowPos($h, [IntPtr]::Zero, $x, 0, $w, $ht, 0x40)
       Start-Sleep -Milliseconds 600
       Log ('RESIZE=' + $st[1] + ' x=' + $x + ' w=' + $w + ' T=' + (Now))
     } elseif ($verb -eq 'launchB') {
