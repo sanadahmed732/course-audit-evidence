@@ -70,3 +70,4 @@ GUI | cue GUI | run 51406121080 | command appears at 11.207s | 2026-12-23 18:34:
 GUI | cue GUI | run 51408901316 | command appears at 11.311s | 2026-12-23 18:48:16 |  |
 GUI | cue GUI | run 51411236192 | command appears at 11.263s | 2026-12-23 18:59:06 |  |
 GUI | cue GUI | run 51414844438 | command appears at 11.181s | 2026-12-23 19:13:16 |  |
+GUI | cue GUI | run 51420187890 | command appears at 11.242s | 2026-12-23 19:46:47 |  |
