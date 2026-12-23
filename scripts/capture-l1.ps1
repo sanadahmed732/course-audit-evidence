@@ -397,6 +397,12 @@ public class Keys {
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern bool PostMessageW(IntPtr h, uint msg, IntPtr w, IntPtr l);
   public static void PostChar(IntPtr h, char c) { PostMessageW(h, 0x0102, (IntPtr)c, (IntPtr)1); }
+  public static void PostKey(IntPtr h, int vk) {
+    PostMessageW(h, 0x0100, (IntPtr)vk, (IntPtr)0);
+    Thread.Sleep(60);
+    PostMessageW(h, 0x0101, (IntPtr)vk, (IntPtr)0);
+    Thread.Sleep(180);
+  }
   public static void PostText(IntPtr h, string text, int delay) {
     foreach (char c in text) { PostMessageW(h, 0x0102, (IntPtr)c, (IntPtr)1); Thread.Sleep(delay); }
     Thread.Sleep(200);
@@ -556,6 +562,18 @@ function Fit-Term([IntPtr]$h) {
   }
   try { Log ('TERMFIT rect=' + $r.Left + ',' + $r.Top + ',' + $r.Right + ',' + $r.Bottom + ' ok=False') } catch { }
   return $false
+}
+
+function Send-Key([IntPtr]$h, [string]$name) {
+  # [key:UP] in a beat's lines: a key press, so the shell can recall the previous command
+  # instead of the take typing it again. Up once is the last command in history, Up twice the
+  # one before it, and that is exact as long as nothing else enters history: the screen clear
+  # is Ctrl+L now, not a typed command, so it does not.
+  $map = @{ 'UP'=0x26; 'DOWN'=0x28; 'ENTER'=0x0D; 'TAB'=0x09; 'HOME'=0x24; 'END'=0x23; 'LEFT'=0x25; 'RIGHT'=0x27; 'BACKSPACE'=0x08; 'ESC'=0x1B }
+  $k = $name.ToUpper()
+  if (-not $map.ContainsKey($k)) { Log ('KEY-UNKNOWN=' + $name); return }
+  [Keys]::PostKey($h, [int]$map[$k])
+  Log ('KEY=' + $k)
 }
 function Get-Term {
   $h = [Win]::ByClass('mintty')
@@ -717,7 +735,10 @@ if ($want -eq 'PROBE') {
     foreach ($ln in $b.lines) {
       $dw = 0
       if ($ln -match '^(?s)(.*?)\s*@(\d+)\s*$') { $ln = $matches[1]; $dw = [int]$matches[2] }
-      if ($ln -match '^\[(.+)\]$') {
+      if ($ln -match '^\[key:(\w+)\]$') {
+        Send-Key (Get-Term) $matches[1]
+        Start-Sleep -Milliseconds 400
+      } elseif ($ln -match '^\[(.+)\]$') {
         $ch = $matches[1]
         if ($ch -eq 'space') { $ch = ' ' }
         [Keys]::PostChar(([Win]::ByClass('mintty')), [char]$ch)
@@ -1391,7 +1412,10 @@ if ($want -eq 'GUI') {
       foreach ($ln in $b.lines) {
         $dw = 0
         if ($ln -match '^(?s)(.*?)\s*@(\d+)\s*$') { $ln = $matches[1]; $dw = [int]$matches[2] }
-        if ($ln -match '^\[(.+)\]$') {
+        if ($ln -match '^\[key:(\w+)\]$') {
+          Send-Key $th $matches[1]
+          Start-Sleep -Milliseconds 400
+        } elseif ($ln -match '^\[(.+)\]$') {
           $ch = $matches[1]
           if ($ch -eq 'space') { $ch = ' ' }
           [Keys]::PostChar($th, [char]$ch)
