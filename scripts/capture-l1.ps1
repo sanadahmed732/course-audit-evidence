@@ -428,7 +428,7 @@ $script:codeHwnd = [IntPtr]::Zero
 $script:codeWarm = $false
 $script:pendingSavePath = $null
 try { Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 } catch { }
-$warmOpen = 'C:/course/05/shop-tools'
+$warmOpen = 'C:/course'
 $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$warmOpen) -PassThru -ErrorAction SilentlyContinue
 for ($wi = 0; $wi -lt 40; $wi++) {
   if ([Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code') -ne [IntPtr]::Zero) { break }
@@ -766,7 +766,7 @@ if ($want -eq 'GUI') {
           $winPath = $op -replace '/', '\'
           $script:openPath = $winPath
           $exists = Test-Path -LiteralPath $winPath
-          $rel = $op -replace '^C:/course/05/shop-tools/', ''
+          $rel = $op -replace '^C:/course/', ''
           Log ('GUIOPEN target=' + $op + ' exists=' + $exists + ' rel=' + $rel)
           if (-not $script:codeHwnd -or $script:codeHwnd -eq [IntPtr]::Zero) {
             $script:codeHwnd = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code')
