@@ -340,24 +340,28 @@ function Type-Line([string]$t, [int]$d = 30) {
 }
 
 $queue = @(
-  @{ id='CAP-01'; cue='10'; lines=@('py --version','py list --online 3.14') },
-  @{ id='CAP-02'; cue='22'; lines=@('py install 3.14.11','python --version') },
-  @{ id='CAP-04'; cue='23'; lines=@('python --version','git --version','code --version') },
-  @{ id='CAP-06'; cue='25'; lines=@('cd /c/course','mkdir -p 00-notes 01-foundations 02-python 03-sql 04-projects 99-scratch','ls') },
-  @{ id='CAP-07'; cue='15'; lines=@('cd /c/course','pwd','cd 01-foundations','pwd') },
-  @{ id='CAP-08'; cue='24'; lines=@('cd /c/course/01-foundations','python hello.py') },
-  @{ id='CAP-09'; cue='16'; lines=@('cd /c/course/01-foundations','cd ..','pwd','python hello.py','cd 01-foundations','python hello.py') },
-  @{ id='CAP-10'; cue='27'; lines=@('cd /c/course','ls hello*','python hello.py','mv hello.py.txt hello.py','python hello.py') },
-  @{ id='CAP-03'; cue='14'; lines=@('which python','python --version','echo $PATH') },
-  @{ id='CAP-12'; cue='28'; lines=@('cd /c/course/01-foundations','od -c hello.py | head -3') },
-  @{ id='CAP-05'; cue='19'; lines=@('cd /c/course','ls -la') }
+  @{ id='C11'; lines=@('pwd','cd /c/course') },
+  @{ id='C12'; lines=@('cd /c/course','pwd') },
+  @{ id='C15'; lines=@('cd /c/course','pwd','cd data','pwd') },
+  @{ id='C16'; lines=@('cd /c/course','ls','ls -la') },
+  @{ id='C21'; lines=@('python --version') },
+  @{ id='C24'; lines=@('cd /c/course/scripts','ls') },
+  @{ id='C25'; lines=@('cd /c/course/scripts','python hello.py') },
+  @{ id='C27'; lines=@('cd /c/course/scripts','python check_orders.py') },
+  @{ id='C29'; lines=@('cd /c/course/scripts','python hello.py') },
+  @{ id='C30'; lines=@('cd /c/course','python scripts/hello.py') },
+  @{ id='C31'; lines=@('cd /c/course/scripts','python check_orders.py') },
+  @{ id='C34'; lines=@('cd /c/course','python scripts/check_environment.py') }
 )
 $capsFile = Join-Path $OutDir 'CAPTURES.md'
 $done = @()
-if (Test-Path $capsFile) { $done = @(Get-Content $capsFile | Where-Object { $_ -match '^\| CAP-' } | ForEach-Object { ($_ -split '\|')[1].Trim() }) }
-$next = $queue | Where-Object { $done -notcontains $_.id } | Select-Object -First 1
-if (-not $next) { Log 'ALL_CAPTURES_DONE'; throw 'ALL_CAPTURES_DONE' }
-Log ('NEXT_CAPTURE=' + $next.id + ' CUE=' + $next.cue + ' LINES=' + $next.lines.Count)
+if (Test-Path $capsFile) { $done = @(Get-Content $capsFile | Where-Object { $_ -match '^\| C\d' } | ForEach-Object { ($_ -split '\|')[1].Trim() }) }
+$want = ''
+if (Test-Path 'out/CUE.txt') { $want = (Get-Content 'out/CUE.txt' -Raw).Trim() }
+if ($want) { $next = $queue | Where-Object { $_.id -eq $want } | Select-Object -First 1 }
+else { $next = $queue | Where-Object { $done -notcontains $_.id } | Select-Object -First 1 }
+if (-not $next) { Log 'NO_CAPTURE_SELECTED'; throw 'NO_CAPTURE_SELECTED' }
+Log ('NEXT_CAPTURE=' + $next.id + ' LINES=' + $next.lines.Count)
 
 foreach ($ln in $next.lines) { Type-Line $ln 26 }
 Start-Sleep -Seconds 3
@@ -402,7 +406,7 @@ $capTake = Join-Path $OutDir ($capId + '.mp4')
 Copy-Item $take $capTake -Force
 $stamp = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
 $firstAt = if ($script:timings.Count) { $script:timings[0].at } else { 0 }
-$line = "| $capId | cue $($next.cue) | run $env:GITHUB_RUN_ID | command appears at ${firstAt}s | $stamp | " + (($next.lines) -join ' ; ') + " |"
+$line = "| $capId | cue $capId | run $env:GITHUB_RUN_ID | command appears at ${firstAt}s | $stamp | " + (($next.lines) -join ' ; ') + " |"
 if (-not (Test-Path $capsFile)) {
   [IO.File]::WriteAllText($capsFile, "| capture | cue | run | timing | finished | lines |`r`n|---|---|---|---|---|---|`r`n", [Text.UTF8Encoding]::new($false))
 }
