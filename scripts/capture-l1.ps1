@@ -710,11 +710,18 @@ if ($want -eq 'GUI') {
     # FocusOnly, never SW_RESTORE: restoring a full-screen VS Code drops it back to a window
     [void][Win]::FocusOnly($fh)
     Start-Sleep -Milliseconds 500
+    # focus must be proven, not assumed: foreground handle, or nothing typed after it counts
+    $fgo = ([Win]::GetForegroundWindow() -eq $fh)
+    if (-not $fgo) { [void][Win]::FocusOnly($fh); Start-Sleep -Milliseconds 500; $fgo = ([Win]::GetForegroundWindow() -eq $fh) }
     for ($fit = 0; $fit -lt 3; $fit++) {
       $r = New-Object 'Win+RECT'
       [void][Win]::GetWindowRect($fh, [ref]$r)
       if (($r.Left -le 2) -and ($r.Top -le 2) -and (($r.Right - $r.Left) -ge 1910) -and (($r.Bottom - $r.Top) -ge 1070)) {
-        if ($fit -gt 0) { Log ('FOCUSFIT refit=' + $fit + ' rect ' + $r.Left + ',' + $r.Top + ',' + $r.Right + ',' + $r.Bottom) }
+        Log ('FOCUSFIT fg=' + $fgo + ' refit=' + $fit + ' rect ' + $r.Left + ',' + $r.Top + ',' + $r.Right + ',' + $r.Bottom)
+        if (-not $fgo) {
+          Log 'FOCUSFIT FAILED foreground handle is not the editor - refusing to type'
+          throw 'editor is not the foreground window'
+        }
         return
       }
       try { [void][Win]::ShowWindow($fh, 3) } catch { }
