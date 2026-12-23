@@ -4,7 +4,7 @@ from pathlib import Path
 
 # Change these lines to change the report.
 ONLY_PAID = True
-SHOW_UNITS = False
+SHOW_UNITS = True
 SHOW_BIGGEST = False
 
 PROJECT = Path(__file__).resolve().parent.parent
