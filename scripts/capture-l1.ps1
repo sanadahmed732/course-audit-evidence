@@ -408,6 +408,33 @@ function Shot([string]$name) {
   Log ('SHOT=' + $name + ' T=' + (Now))
 }
 
+# ---------------- file line check, ported from main's harness ----------------
+# Byte counts are not evidence: a file that should be five lines and came out as one
+# still has a plausible size. Compare the lines themselves, count and text.
+$script:fileCheck = 0
+$script:fileFail = 0
+function Check-Lines([string]$path, $want) {
+  if (-not $path -or -not $want) { return }
+  $script:fileCheck++
+  if (-not (Test-Path -LiteralPath $path)) { $script:fileFail++; Log ('LINEMISMATCH=' + $path + ' missing'); return }
+  $got = ([System.IO.File]::ReadAllText($path)) -replace "`r`n","`n"
+  $gl = $got.TrimEnd("`n") -split "`n"
+  $wl = @($want)
+  if ($gl.Count -ne $wl.Count) {
+    $script:fileFail++
+    Log ('LINEMISMATCH=' + $path + ' lines want=' + $wl.Count + ' got=' + $gl.Count)
+    return
+  }
+  for ($i = 0; $i -lt $wl.Count; $i++) {
+    if ($gl[$i] -ne $wl[$i]) {
+      $script:fileFail++
+      Log ('LINEMISMATCH=' + $path + ' line' + ($i + 1) + ' want[' + $wl[$i] + '] got[' + $gl[$i] + ']')
+      return
+    }
+  }
+  Log ('LINEOK=' + $path + ' lines=' + $wl.Count)
+}
+
 $script:beatRows = @()
 $script:stepRows = @()
 
@@ -483,6 +510,32 @@ foreach ($b in $beats) {
         }
       }
       elseif ($op -eq 'key') { FocusCode; [System.Windows.Forms.SendKeys]::SendWait([string]$st[2]); Start-Sleep -Milliseconds 900; Log ('GUI=key ' + [string]$st[2]) }
+      elseif ($op -eq 'probe') {
+        for ($k = 0; $k -lt 3; $k++) {
+          FocusCode
+          [System.Windows.Forms.SendKeys]::SendWait('x')
+          Start-Sleep -Milliseconds 450
+          [System.Windows.Forms.SendKeys]::SendWait('^a')
+          Start-Sleep -Milliseconds 250
+          [System.Windows.Forms.SendKeys]::SendWait('^c')
+          Start-Sleep -Milliseconds 350
+          $pt = ''
+          try { $pt = [string](Get-Clipboard -Raw) } catch { }
+          Log ('PROBE attempt=' + ($k + 1) + ' len=' + $pt.Length + ' has_x=' + $pt.Contains('x'))
+          if ($pt.Contains('x')) {
+            [System.Windows.Forms.SendKeys]::SendWait('^z')
+            Start-Sleep -Milliseconds 400
+            [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+            Start-Sleep -Milliseconds 300
+            Log 'PROBE=ok keyboard reaches the editor'
+            break
+          }
+          FocusCode
+          [Win]::Click(760, 400)
+          Start-Sleep -Milliseconds 900
+          Log ('PROBE retry ' + ($k + 2))
+        }
+      }
       elseif ($op -eq 'goto') { FocusCode; [System.Windows.Forms.SendKeys]::SendWait('^g'); Start-Sleep -Milliseconds 900; TypeInCode ([string]$st[2]); Start-Sleep -Milliseconds 600; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 900; Log ('GUI=goto ' + [string]$st[2]) }
       elseif ($op -eq 'quickopen') { FocusCode; [System.Windows.Forms.SendKeys]::SendWait('^p'); Start-Sleep -Milliseconds 1000; TypeInCode ([string]$st[2]); Start-Sleep -Milliseconds 900; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 1800; Log ('GUI=quickopen ' + [string]$st[2]) }
       elseif ($op -eq 'click') { FocusCode; [Win]::Click([int]$st[2], [int]$st[3]); Start-Sleep -Milliseconds 1000; Log ('GUI=click ' + $st[2] + ',' + $st[3]) }
@@ -503,6 +556,7 @@ foreach ($b in $beats) {
       Log ('VERIFY=' + $vp + ' BYTES=' + $bytes.Length + ' CR=' + $crn + ' CONTENT=' + ($txt -replace "`r?`n", ' / '))
     } catch { Log ('VERIFY=fail ' + $vp + ' ' + $_.Exception.Message) }
   }
+  if ($b.expectPath -and $b.expectLines) { Check-Lines ([string]$b.expectPath) @($b.expectLines) }
   $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, (($b.steps | ForEach-Object { $_ -join ' ' }) -join ' ; '))
   Log ('BEAT_END=' + $b.id + ' AT=' + (Now))
 }
@@ -523,6 +577,7 @@ GitState 'ENV_HISTORY' 'git log --all --oneline -- .env | wc -l'
 GitState 'IGNORED' 'git check-ignore .env'
 GitState 'STATUS' 'git status --porcelain | wc -l'
 GitState 'REPORT' 'python scripts/report.py'
+Log ('FILECHECK=' + $script:fileCheck + ' FAILS=' + $script:fileFail)
 foreach ($pth in @('C:\course\04\orders-report\.git\HEAD','C:\course\04\orders-report\scripts\report.py','C:\course\04\leak-test\.env')) {
   if (Test-Path -LiteralPath $pth) { Log ('EXISTS=' + $pth + ' BYTES=' + (Get-Item -LiteralPath $pth).Length) } else { Log ('MISSING=' + $pth) }
 }
