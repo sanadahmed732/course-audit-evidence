@@ -259,19 +259,19 @@ $env:PATH = "$target;" + $env:PATH
 $env:TERM = 'xterm-256color'
 
 # ---------------- window A: the system (full width for pages 01-03) ----------------
-$pA = Start-Process $mintty -ArgumentList @('--title','L3-A','--size','142,29','-e',$runnerCmd) -PassThru -ErrorAction Stop
+$pA = Start-Process $mintty -ArgumentList @('--title','L3-A','--size','142,21','-e',$runnerCmd) -PassThru -ErrorAction Stop
 Log ('MINTTY_A_PID=' + $pA.Id)
 $hA = [IntPtr]::Zero
 for ($i = 0; $i -lt 40; $i++) { $hA = [Win]::ByClassAndTitle('mintty','L3-A'); if ($hA -ne [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 300 }
 if ($hA -eq [IntPtr]::Zero) { throw 'WINDOW_A_NOT_FOUND' }
 [void][Win]::ShowWindow($hA, 3)
 Start-Sleep -Milliseconds 800
-[void][Win]::SetWindowPos($hA, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40)
+[void][Win]::SetWindowPos($hA, [IntPtr]::Zero, 0, 0, 1920, 761, 0x40)
 Start-Sleep -Milliseconds 600
 $cr = New-Object 'Win+RECT'
 [void][Win]::GetClientRect($hA, [ref]$cr)
 $cwA = $cr.Right - $cr.Left; $chA = $cr.Bottom - $cr.Top
-$cellW = [math]::Round($cwA / 142.0, 2); $cellH = [math]::Round($chA / 29.0, 2)
+$cellW = [math]::Round($cwA / 142.0, 2); $cellH = [math]::Round($chA / 21.0, 2)
 $script:hA = $hA
 Log ("A_CLIENT=" + $cwA + "x" + $chA + " CELL=" + $cellW + "x" + $cellH + " TITLE=" + [Win]::TitleOf($hA))
 [Keys]::PostText($hA, 'clear', 30)
