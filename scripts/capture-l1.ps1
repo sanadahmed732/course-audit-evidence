@@ -511,10 +511,15 @@ $done = @()
 if (Test-Path $capsFile) { $done = @(Get-Content $capsFile | Where-Object { $_ -match '^\| C\d' } | ForEach-Object { ($_ -split '\|')[1].Trim() }) }
 $want = ''
 if (Test-Path 'out/CUE.txt') { $want = (Get-Content 'out/CUE.txt' -Raw).Trim() }
+$lec = '5'
+if ($env:LECTURE) { $lec = [string]$env:LECTURE }
+elseif ($env:GITHUB_REF_NAME -match '^capture/l(\d+)$') { $lec = $matches[1]; Log ('LECTURE-FROM-BRANCH=' + $env:GITHUB_REF_NAME) }
 $l5Cue = $false
-if ($want -eq 'GUI-L5') { $want = 'GUI'; $l5Cue = $true }
-if ($want -eq 'SESSION-L5') { $want = 'SESSION'; $l5Cue = $true }
-Log ('CUE=' + $want + ' L5=' + $l5Cue)
+if ($want -match '^GUI-L(\d+)$') { $want = 'GUI'; $l5Cue = $true; $cueLec = $matches[1] }
+elseif ($want -match '^SESSION-L(\d+)$') { $want = 'SESSION'; $l5Cue = $true; $cueLec = $matches[1] }
+else { $cueLec = '' }
+if ($l5Cue -and $cueLec -ne $lec) { throw ('REFUSING TO RUN: cue names lecture ' + $cueLec + ' but LECTURE=' + $lec) }
+Log ('CUE=' + $want + ' LECTURE=' + $lec + ' beatsetCue=' + $l5Cue)
 
 $sessionBeats = @(
   @{ id='15'; lines=@('cd 01','pwd') },
@@ -532,8 +537,8 @@ $script:verifyExpected = 0
 $script:verifySeen = 0
 $bsFile = 'out/BEATSET.json'
 if ($l5Cue) {
-  if (-not (Test-Path 'out/BEATSET-L5.json')) { throw 'L5 cue set but out/BEATSET-L5.json is missing' }
-  $bsFile = 'out/BEATSET-L5.json'
+  $bsFile = 'out/BEATSET-L' + $lec + '.json'
+  if (-not (Test-Path $bsFile)) { throw ('cue set but ' + $bsFile + ' is missing') }
 }
 if (Test-Path $bsFile) {
   $bs = Get-Content $bsFile -Raw | ConvertFrom-Json
@@ -542,8 +547,8 @@ if (Test-Path $bsFile) {
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   if ($l5Cue) {
-    if ($bsFile -ne 'out/BEATSET-L5.json') { throw ('REFUSING TO RUN: cue GUI-L5/SESSION-L5 named out/BEATSET-L5.json but the harness would read ' + $bsFile) }
-    if (([string]$bs.lecture) -ne '5') { throw ('REFUSING TO RUN: out/BEATSET-L5.json declares lecture ' + $bs.lecture + ', not 5') }
+    if ($bsFile -ne ('out/BEATSET-L' + $lec + '.json')) { throw ('REFUSING TO RUN: cue named out/BEATSET-L' + $lec + '.json but the harness would read ' + $bsFile) }
+    if (([string]$bs.lecture) -ne $lec) { throw ('REFUSING TO RUN: ' + $bsFile + ' declares lecture ' + $bs.lecture + ', not ' + $lec) }
     if ($startDir -ne [string]$bs.cwd) { throw ('REFUSING TO RUN: terminal would start in ' + $startDir + ' but the beatset declares ' + $bs.cwd) }
     Log ('GUARD=pass file=' + $bsFile + ' lecture=' + $bs.lecture + ' cwd=' + $startDir)
 
@@ -705,14 +710,42 @@ if ($want -eq 'GUI') {
     }
     return $sb.ToString()
   }
+  # paced typing: a learner has to be able to follow the code as it appears.
+  # ~5 characters a second, a short pause before ENTER and a beat after it.
+  $script:TypeCharMs = 190
   function TypeText([string]$t, [int]$d = 10) {
     $lines = $t -split "`n"
     for ($i = 0; $i -lt $lines.Count; $i++) {
-      if ($i -gt 0) { [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 300 }
-      $seg = Esc $lines[$i]
-      if ($seg.Length -gt 0) { [System.Windows.Forms.SendKeys]::SendWait($seg) }
-      Start-Sleep -Milliseconds 300
+      $seg = $lines[$i]
+      $ci = 0
+      $tFirst = $null
+      $tLast = $null
+      foreach ($ch in $seg.ToCharArray()) {
+        [System.Windows.Forms.SendKeys]::SendWait((Esc ([string]$ch)))
+        if ($ci -eq 0) { $tFirst = Get-Date }
+        $tLast = Get-Date
+        $ci++
+        Start-Sleep -Milliseconds $script:TypeCharMs
+      }
+      # steady-state rate: from the second character to the last, so focus cost is not counted
+      if ($ci -ge 2) {
+        $script:steadyChars = $ci - 1
+        $script:steadyMs = [int]((($tLast) - ($tFirst)).TotalMilliseconds)
+      }
+      if ($i -lt ($lines.Count - 1) -or $t.EndsWith("`n")) {
+        Start-Sleep -Milliseconds 400
+        [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+        Start-Sleep -Milliseconds 400
+      }
     }
+  }
+  # the clipboard hands text back with CRLF; the file on disk may hold LF. compare with
+  # line endings and trailing space normalised, or a correct open reads as a failed one.
+  function NormTxt([string]$s) {
+    if ($null -eq $s) { return '' }
+    $t = ($s -replace "`r", '')
+    $t = ($t -replace "[ `t]+`n", "`n")
+    return $t.TrimEnd("`n", ' ', "`t")
   }
   function FocusCode() {
     $fh = $script:codeHwnd
@@ -766,7 +799,9 @@ if ($want -eq 'GUI') {
           $winPath = $op -replace '/', '\'
           $script:openPath = $winPath
           $exists = Test-Path -LiteralPath $winPath
-          $rel = $op -replace '^C:/course/', ''
+          # quick open searches the warm window's root, so give it the file's own name, not a path
+          # relative to a root that may be the project folder rather than C:/course
+          $rel = [System.IO.Path]::GetFileName($winPath)
           Log ('GUIOPEN target=' + $op + ' exists=' + $exists + ' rel=' + $rel)
           if (-not $script:codeHwnd -or $script:codeHwnd -eq [IntPtr]::Zero) {
             $script:codeHwnd = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code')
@@ -798,30 +833,80 @@ if ($want -eq 'GUI') {
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
           Start-Sleep -Milliseconds 400
           if ($exists) {
+            # take V's sequence, unchanged - it opened the file - plus a bounded retry on the ENTER
             FocusCode
             [System.Windows.Forms.SendKeys]::SendWait('^p')
-            Start-Sleep -Milliseconds 900
+            Start-Sleep -Milliseconds 1100
             TypeText $rel
-            Start-Sleep -Milliseconds 900
+            Start-Sleep -Milliseconds 1000
             [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-            # poll on an observable condition instead of sleeping a fixed time:
-            # the buffer is this file when the clipboard (^a ^c) equals the file's bytes on disk
+            Start-Sleep -Milliseconds 1900
             $want = ''
             try { $want = (Get-Content -LiteralPath $winPath -Raw -ErrorAction Stop) } catch { $want = '' }
             $opened = $false
-            for ($pl = 0; $pl -lt 24; $pl++) {
-              Start-Sleep -Milliseconds 250
+            for ($pl = 0; $pl -lt 3; $pl++) {
               try {
                 [System.Windows.Forms.SendKeys]::SendWait('^a')
-                Start-Sleep -Milliseconds 120
+                Start-Sleep -Milliseconds 150
                 [System.Windows.Forms.SendKeys]::SendWait('^c')
-                Start-Sleep -Milliseconds 180
+                Start-Sleep -Milliseconds 200
                 $ct2 = [string](Get-Clipboard -Raw)
                 if ($ct2 -eq $null) { $ct2 = '' }
-                if ($ct2.TrimEnd("`r", "`n") -eq ([string]$want).TrimEnd("`r", "`n")) { $opened = $true; break }
+                if ((NormTxt $ct2) -eq (NormTxt ([string]$want))) { $opened = $true; break }
+                Log ('GUI=probe clip_len=' + $ct2.Length + ' want_len=' + ([string]$want).Length + ' title=' + [Win]::TitleOf($script:codeHwnd))
               } catch { }
+              # the palette is still up: confirm it again
+              FocusCode
+              [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+              Start-Sleep -Milliseconds 1500
             }
-            Log ('GUI=quickopen ' + $rel + ' opened=' + $opened + ' polls=' + $pl)
+            Log ('GUI=quickopen ' + $rel + ' opened=' + $opened + ' tries=' + $pl)
+            if (-not $opened) {
+              # the warm may have opened a folder that did not exist yet, so the index is empty.
+              # relaunch the editor on the project folder itself and try the open once more.
+              $proj2 = $winPath
+              if ($proj2 -match '^(.*?)\\scripts\\') { $proj2 = $matches[1] }
+              Log ('GUI=rewarm project=' + $proj2)
+              try { Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue } catch { }
+              Start-Sleep -Seconds 3
+              $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$proj2) -PassThru -ErrorAction SilentlyContinue
+              for ($rw = 0; $rw -lt 40; $rw++) {
+                Start-Sleep -Milliseconds 500
+                $script:codeHwnd = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code')
+                if ($script:codeHwnd -ne [IntPtr]::Zero) { break }
+              }
+              Start-Sleep -Seconds 4
+              try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
+              for ($rz2 = 0; $rz2 -lt 3; $rz2++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
+              [void][Win]::FocusOnly($script:codeHwnd)
+              Start-Sleep -Milliseconds 600
+              [System.Windows.Forms.SendKeys]::SendWait('{F11}')
+              Start-Sleep -Milliseconds 2000
+              FocusCode
+              [System.Windows.Forms.SendKeys]::SendWait('^p')
+              Start-Sleep -Milliseconds 1100
+              TypeText $rel
+              Start-Sleep -Milliseconds 1000
+              [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+              Start-Sleep -Milliseconds 2000
+              $opened = $false
+              for ($pl2 = 0; $pl2 -lt 3; $pl2++) {
+                try {
+                  [System.Windows.Forms.SendKeys]::SendWait('^a')
+                  Start-Sleep -Milliseconds 150
+                  [System.Windows.Forms.SendKeys]::SendWait('^c')
+                  Start-Sleep -Milliseconds 200
+                  $ct3 = [string](Get-Clipboard -Raw)
+                  if ($ct3 -eq $null) { $ct3 = '' }
+                  if ((NormTxt $ct3) -eq (NormTxt ([string]$want))) { $opened = $true; break }
+                  Log ('GUI=probe2 clip_len=' + $ct3.Length + ' want_len=' + ([string]$want).Length + ' title=' + [Win]::TitleOf($script:codeHwnd))
+                } catch { }
+                FocusCode
+                [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+                Start-Sleep -Milliseconds 1500
+              }
+              Log ('GUI=rewarm-open ' + $rel + ' opened=' + $opened)
+            }
             $script:pendingSavePath = $null
           } else {
             FocusCode
@@ -986,7 +1071,12 @@ if ($want -eq 'GUI') {
           Log 'GUI=newfile'
         } elseif ($st -match '^type:(?s)(.*)$') {
           FocusCode
+          $t0 = Get-Date
           TypeText $matches[1]
+          $ms = [int]((Get-Date) - $t0).TotalMilliseconds
+          $rate = ''
+          if ($script:steadyMs -gt 0) { $rate = [math]::Round(($script:steadyChars * 1000.0) / $script:steadyMs, 2) }
+          Log ('GUI=type-pace chars=' + $matches[1].Length + ' ms=' + $ms + ' steady_chars=' + $script:steadyChars + ' steady_ms=' + $script:steadyMs + ' chars_per_s=' + $rate)
           Start-Sleep -Milliseconds 500
           Log ('GUI=type ' + ($matches[1] -replace "`n", ' / '))
         } elseif ($st -match '^save:(.+)$') {
