@@ -376,7 +376,6 @@ public class Keys {
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
   public static void TypeOne(byte vk) { keybd_event(vk, 0, 0, UIntPtr.Zero); Thread.Sleep(40); keybd_event(vk, 0, 2, UIntPtr.Zero); }
-  public static string ClassOf(IntPtr h) { StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256); return c.ToString(); }
   [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] static extern void mouse_event(uint f, uint dx, uint dy, uint d, UIntPtr e);
   public static void Click(int x, int y) { SetCursorPos(x, y); Thread.Sleep(120); mouse_event(0x0002,0,0,0,UIntPtr.Zero); Thread.Sleep(60); mouse_event(0x0004,0,0,0,UIntPtr.Zero); }
@@ -911,7 +910,7 @@ if ($want -eq 'GUI') {
       Log ('DIAG clipboard bytes=' + $b3 + ' path=' + $dp)
       Shot 'diag3'
       $fg = [Win]::GetForegroundWindow()
-      Log ('DIAG foreground=' + $fg + ' editor=' + $script:codeHwnd + ' class=' + [Win]::ClassOf($fg) + ' title=' + [Win]::TitleOf($fg))
+      Log ('DIAG foreground=' + $fg + ' editor=' + $script:codeHwnd + ' title=' + [Win]::TitleOf($fg))
     } elseif ($st -eq 'newfile') {
           FocusCode
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
