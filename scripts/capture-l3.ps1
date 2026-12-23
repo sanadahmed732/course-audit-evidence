@@ -243,7 +243,7 @@ public class Keys {
     uint a1, a2;
     GetWindowThreadProcessId(target, out a1);
     GetWindowThreadProcessId(fg, out a2);
-    if (fg != target && a1 != a2) throw new InvalidOperationException("window lost focus for CtrlC");
+    if (fg != target && a1 != a2) { Console.WriteLine("CTRLC_FOCUS=fgsame=" + (a1 == a2) + " fg=" + fg + " target=" + target); }
     INPUT[] a = new INPUT[4];
     for (int i = 0; i < 4; i++) { a[i].Type = 1; }
     a[0].Key.Vk = 0x11; a[0].Key.Scan = 0x1D;
@@ -359,7 +359,15 @@ foreach ($b in $loopBeats) {
       $h = Raise ([string]$st[1]); $k = [string]$st[2]
       if ($k -eq 'up') { [Keys]::PostKey($h, 0x26, 0x48, $true) }
       elseif ($k -eq 'enter') { [Keys]::PostKey($h, 13, 0x1C, $false) }
-      elseif ($k -eq 'ctrlc') { [Keys]::CtrlC($h) }
+      elseif ($k -eq 'ctrlc') {
+        $sent = $false
+        for ($try = 0; $try -lt 4; $try++) {
+          [void][Win]::ForceForeground($h); Start-Sleep -Milliseconds 500
+          try { [Keys]::CtrlC($h); $sent = $true; Log ('CTRLC=ok try=' + $try); break }
+          catch { Log ('CTRLC_RETRY=' + $try + ' ' + $_.Exception.Message) }
+        }
+        if (-not $sent) { [Keys]::PostChar($h, [char]3); Log 'CTRLC=fallback postchar 0x03' }
+      }
       else { Log ('KEY_UNKNOWN=' + $k) }
       Start-Sleep -Milliseconds 400
       Log ('KEY=' + $k + ' T=' + (Now))
