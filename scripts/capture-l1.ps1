@@ -492,7 +492,40 @@ if (Test-Path $bsFile) {
   foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; lines = @($b.lines); gui = @($b.gui); verify = [string]$b.verify; pad = [double]$b.pad } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
-  if ($l5Cue -and ([string]$bs.lecture) -ne '5') { throw ('WRONG_BEATSET: cue asked for lecture five but ' + $bsFile + ' is lecture ' + $bs.lecture) }
+  if ($l5Cue) {
+    if ($bsFile -ne 'out/BEATSET-L5.json') { throw ('REFUSING TO RUN: cue GUI-L5/SESSION-L5 named out/BEATSET-L5.json but the harness would read ' + $bsFile) }
+    if (([string]$bs.lecture) -ne '5') { throw ('REFUSING TO RUN: out/BEATSET-L5.json declares lecture ' + $bs.lecture + ', not 5') }
+    if ($startDir -ne [string]$bs.cwd) { throw ('REFUSING TO RUN: terminal would start in ' + $startDir + ' but the beatset declares ' + $bs.cwd) }
+    Log ('GUARD=pass file=' + $bsFile + ' lecture=' + $bs.lecture + ' cwd=' + $startDir)
+
+    # ---- dry run: resolve every path a beat names, in the beatset's cwd, before recording ----
+    $dryCwd = $startDir -replace '^/c/', 'C:/'
+    $dryFails = @()
+    $checked = 0
+    foreach ($b in $sessionBeats) {
+      foreach ($ln in $b.lines) {
+        $c = [string]$ln
+        $c = ($c -replace '\s*@\d+\s*$','').Trim()
+        if ($c -eq '' -or $c -match '^\[.*\]$') { continue }
+        $tok = ($c -split '\s+')[0]
+        if ($tok -notin @('python','bash','cat','ls','cd','cp','mv','touch','printf','grep','wc','head','mkdir','rm','echo','git','code')) { continue }
+        if ($tok -in @('cd','ls','cat','touch','mkdir','rm','mv','cp','printf','echo','grep','wc','head','git','code')) {
+          foreach ($part in ($c -split '\s+')) {
+            if ($part -match '^[\w./-]+\.(py|sh|csv|txt|json)$' -or ($tok -eq 'cd' -and $part -notin @('cd','..','.'))) {
+              $p2 = $part
+              if ($p2 -notmatch '^/' -and $p2 -notmatch '^[A-Za-z]:') { $p2 = "$dryCwd/$p2" }
+              $p2 = $p2 -replace '^/c/','C:/'
+              $checked++
+              if (-not (Test-Path -LiteralPath $p2)) { $dryFails += ("beat " + $b.id + ": missing " + $p2 + "  (from: " + $c + ")") }
+            }
+          }
+        }
+      }
+    }
+    Log ('DRYRUN file=' + $bsFile + ' cwd=' + $startDir + ' paths_checked=' + $checked + ' failures=' + $dryFails.Count)
+    foreach ($f in $dryFails) { Log ('DRYRUN-FAIL ' + $f) }
+    if ($dryFails.Count -gt 0) { throw ('REFUSING TO RECORD: dry run failed on ' + $dryFails.Count + ' path(s); first: ' + $dryFails[0]) }
+  }
   Log ('BEATSET=' + $bs.session + ' BEATS=' + $sessionBeats.Count)
 }
 if ($want -eq 'SESSION' -or $want -eq 'PROBE' -or $want -eq 'GUIPROBE' -or $want -eq 'GUI') { $next = @{ id=$want; lines=@() } }
@@ -658,6 +691,46 @@ if ($want -eq 'GUI') {
           [System.Windows.Forms.SendKeys]::SendWait('{F11}')
           Start-Sleep -Milliseconds 1800
           Log ('GUI=open ' + $op + ' refullscreen=1')
+
+          if (-not $script:visualChecked) {
+            $script:visualChecked = $true
+            Start-Sleep -Milliseconds 1200
+            Shot 'preflight'
+            $pf = Join-Path $OutDir 'gui-preflight.png'
+            $bmp2 = [System.Drawing.Bitmap]::FromFile($pf)
+            $top = 84; $bot = 761
+            $failList = @()
+            $rowLight = @{}
+            for ($y = 0; $y -lt $bmp2.Height; $y++) {
+              $cnt = 0; $tot = 0
+              for ($x = 0; $x -lt $bmp2.Width; $x += 8) {
+                $c = $bmp2.GetPixel($x, $y)
+                $lum = 0.299 * $c.R + 0.587 * $c.G + 0.114 * $c.B
+                if ($lum -gt 90) { $cnt++ }
+                $tot++
+              }
+              $rowLight[$y] = if ($tot -gt 0) { $cnt / $tot } else { 0 }
+            }
+            $inPanel = $false; $startRow = 0
+            for ($y = 0; $y -le $bmp2.Height; $y++) {
+              $v = if ($y -lt $bmp2.Height) { $rowLight[$y] } else { 0 }
+              if ($v -ge 0.45 -and -not $inPanel) { $inPanel = $true; $startRow = $y }
+              elseif ($v -lt 0.45 -and $inPanel) {
+                $inPanel = $false
+                if (-not ($y - 1 -lt $top -or $startRow -ge $bot)) { $failList += ('panel rows ' + $startRow + '..' + ($y - 1) + ' inside the crop ' + $top + '..' + $bot) }
+              }
+            }
+            $bandLight = 0
+            for ($y = $top; $y -lt ($top + 14); $y++) { $bandLight += $rowLight[$y] }
+            $bandLight = $bandLight / 14
+            if ($bandLight -gt 0.35) { $failList += ('light band on the first rows inside the crop (' + [math]::Round($bandLight,2) + ')') }
+            $bmp2.Dispose()
+            $verdict = 'PASS'
+            if ($failList.Count -gt 0) { $verdict = 'FAIL' }
+            Log ('PREFLIGHT-VISUAL ' + $verdict)
+            foreach ($f in $failList) { Log ('PREFLIGHT-FAIL ' + $f) }
+            if ($failList.Count -gt 0) { throw ('REFUSING TO RECORD: the screen before the first beat failed the visual pre-flight') }
+          }
         } elseif ($st -eq 'newfile') {
           FocusCode
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
