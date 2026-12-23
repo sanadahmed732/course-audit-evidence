@@ -419,8 +419,15 @@ $addList = @($capTake, $capsFile) + @(@('t3','t15','t30') | ForEach-Object { Joi
 git add -f @addList
 if ($LASTEXITCODE -eq 0) {
   git commit -m "capture $capId run $env:GITHUB_RUN_ID" | Out-Null
-  git pull --rebase origin main | Out-Null
-  git push origin HEAD:main | Out-Null
+  $pushed = $false
+  for ($i = 1; $i -le 12; $i++) {
+    git pull --rebase origin main 2>&1 | Out-Null
+    git push origin HEAD:main 2>&1 | Out-Null
+    if ($LASTEXITCODE -eq 0) { $pushed = $true; break }
+    Start-Sleep -Seconds (Get-Random -Minimum 2 -Maximum 9)
+  }
+  if (-not $pushed) { throw "push never landed after 12 attempts" }
+  $global:LASTEXITCODE = 0
   Log ('GIT_PUSH=' + $LASTEXITCODE)
 }
 Log 'BASH-CAPTURE-DONE'
