@@ -315,6 +315,13 @@ $cellH = [math]::Round($ch0 / 18.0, 2)
 Log ("MINTTY_CLIENT=" + $cw0 + "x" + $ch0 + " CELL=" + $cellW + "x" + $cellH)
 [void][Win]::ShowWindow($termHwnd, 3)
 Start-Sleep -Milliseconds 900
+for ($tz = 0; $tz -lt 3; $tz++) {
+  [void][Win]::SetWindowPos($termHwnd, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40)
+  Start-Sleep -Milliseconds 500
+}
+$twr = New-Object 'Win+RECT'
+[void][Win]::GetWindowRect($termHwnd, [ref]$twr)
+Log ('TERM_RECT=' + $twr.Left + ',' + $twr.Top + ',' + $twr.Right + ',' + $twr.Bottom)
 [void][Win]::GetClientRect($termHwnd, [ref]$crr)
 Log ("MINTTY_CLIENT_MAX=" + ($crr.Right - $crr.Left) + "x" + ($crr.Bottom - $crr.Top))
 
@@ -572,6 +579,9 @@ if ($want -eq 'GUI') {
             try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40) } catch { }
             Start-Sleep -Milliseconds 900
           }
+          FocusCode
+          [System.Windows.Forms.SendKeys]::SendWait('{F11}')
+          Start-Sleep -Milliseconds 2500
           FocusCode
           try {
             $rr = New-Object 'Win+RECT'
