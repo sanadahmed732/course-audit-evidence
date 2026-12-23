@@ -1,18 +1,61 @@
 {
  "lecture": "2",
- "session": "L2-F",
- "cwd": "/c/course",
- "stage02": false,
+ "session": "L2-G",
+ "cwd": "/c/course/02",
+ "stage02": true,
+ "prep": [
+  "python scripts/make_orders.py",
+  "mv inbox/*.csv data/",
+  "grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt"
+ ],
  "beats": [
   {
-   "id": "L2-06",
-   "page": "06_make_folders",
+   "id": "L2-2P01",
+   "page": "2-P01_open_short",
    "lines": [
-    "cd /c/course",
-    "mkdir 02",
-    "cd 02",
-    "mkdir inbox data scripts logs",
-    "ls"
+    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv"
+   ],
+   "declare": "count_cancelled.sh is written before we record."
+  },
+  {
+   "id": "L2-2P02",
+   "page": "2-P02_find_less",
+   "lines": [
+    "find . -name \"*.txt\"",
+    "less data/orders_2014-11-28.csv"
+   ],
+   "declare": null
+  },
+  {
+   "id": "L2-2P03",
+   "page": "2-P03_hidden_number",
+   "lines": [
+    "grep Cancelled data/orders_2014-09-07.csv",
+    "echo $?",
+    "grep Refunded data/orders_2014-09-07.csv",
+    "echo $?",
+    "grep Cancelled data/no_file.csv",
+    "echo $?"
+   ],
+   "declare": null
+  },
+  {
+   "id": "L2-2P08",
+   "page": "2-P08_false_success",
+   "lines": [
+    "bash scripts/count_cancelled.sh data/orders_2014-13-01.csv",
+    "echo $?"
+   ],
+   "declare": null
+  },
+  {
+   "id": "L2-2P10",
+   "page": "2-P10_locked_file",
+   "lines": [
+    "ls -go logs/answers.txt",
+    "chmod u-w logs/answers.txt",
+    "echo test >> logs/answers.txt",
+    "chmod u+w logs/answers.txt"
    ],
    "declare": null
   }
