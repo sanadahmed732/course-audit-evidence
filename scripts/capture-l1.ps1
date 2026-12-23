@@ -427,6 +427,11 @@ $script:codeProc = $null
 $script:codeHwnd = [IntPtr]::Zero
 $script:codeWarm = $false
 $script:pendingSavePath = $null
+$script:beats = 0
+$script:openOk = 0
+$script:openFail = 0
+$script:verifyFail = 0
+$script:pendingSavePath = $null
 try { Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 } catch { }
 $warmOpen = 'C:/course/05/shop-tools'
 $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$warmOpen) -PassThru -ErrorAction SilentlyContinue
@@ -624,6 +629,7 @@ if ($want -eq 'PROBE') {
 } elseif ($want -eq 'SESSION') {
   foreach ($b in $sessionBeats) {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
+    $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
     [Keys]::PostText(([Win]::ByClass('mintty')), 'clear', 40)
     Start-Sleep -Milliseconds 600
@@ -787,6 +793,7 @@ if ($want -eq 'GUI') {
 
   foreach ($b in $sessionBeats) {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
+    $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
     if ($b.gui -and $b.gui.Count -gt 0) {
       foreach ($st in $b.gui) {
@@ -959,6 +966,7 @@ if ($want -eq 'GUI') {
               }
             }
             }
+            if ($opened) { $script:openOk++ } else { $script:openFail++ }
             $script:pendingSavePath = $null
           } else {
             FocusCode
@@ -1288,6 +1296,7 @@ if ($want -eq 'GUI') {
     Start-Sleep -Milliseconds 1200
   }
   Log ('VERIFY-COUNT expected=' + $script:verifyExpected + ' got=' + $script:verifySeen)
+  if ($script:verifySeen -ne $script:verifyExpected) { $script:verifyFail++ }
   if ($script:verifySeen -ne $script:verifyExpected) { Log 'VERIFY-MISMATCH: a beat declared a verify and no VERIFY line was produced'; throw 'VERIFY_MISMATCH' }
   if ($script:codeProc -and -not $script:codeProc.HasExited) { try { $script:codeProc.Kill() } catch { } }
 }
@@ -1390,4 +1399,12 @@ if ($LASTEXITCODE -eq 0) {
   $global:LASTEXITCODE = 0
   Log ('GIT_PUSH=' + $LASTEXITCODE)
 }
+$pageCount = @($sessionBeats | ForEach-Object { $_.page } | Select-Object -Unique).Count
+$takeBytes = 0
+if (Test-Path $capTake) { $takeBytes = (Get-Item $capTake).Length }
+$health = 'fail'
+if ($script:openFail -eq 0 -and $script:verifyFail -eq 0 -and $takeBytes -gt 0 -and $script:beats -eq $sessionBeats.Count) { $health = 'pass' }
+$hl = 'TAKE-HEALTH=' + $health + ' beats=' + $script:beats + '/' + $sessionBeats.Count + ' pages=' + $pageCount + ' opened_ok=' + $script:openOk + ' opened_fail=' + $script:openFail + ' verify_fail=' + $script:verifyFail + ' clip=' + $capTake + ' bytes=' + $takeBytes + ' inputs=main@' + $env:GITHUB_SHA + ' run=' + $env:GITHUB_RUN_ID
+Log $hl
+Write-Host $hl
 Log 'BASH-CAPTURE-DONE'
