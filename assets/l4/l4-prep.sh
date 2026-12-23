@@ -2,6 +2,9 @@
 # Off-camera: build the state lecture four has reached after cue 21, for the
 # second take (cues 25 to 40). Every command here was filmed in the first take.
 set -e
+git config --global user.name "Course Student"
+git config --global user.email "course-student@users.noreply.github.com"
+git config --global credential.helper ""
 cd /c/course/04
 python start_project.py
 cd orders-report
