@@ -462,19 +462,18 @@ Log ('CAPTURE_COMMITTED=' + $line)
 git config user.name capture-bot
 git config user.email capture-bot@users.noreply.github.com
 foreach ($f in @('t3','t15','t30')) { $src = Join-Path $OutDir ($Id + '-' + $f + '.png'); if (Test-Path $src) { Copy-Item $src (Join-Path $OutDir ($capId + '-' + $f + '.png')) -Force } }
-$addList = @($capTake, $capsFile) + @(@('t3','t15','t30') | ForEach-Object { Join-Path $OutDir ($capId + '-' + $_ + '.png') } | Where-Object { Test-Path $_ })
+$addList = @($capTake, $capsFile, (Join-Path $OutDir 'BEATS.md')) + @(@('t3','t15','t30') | ForEach-Object { Join-Path $OutDir ($capId + '-' + $_ + '.png') } | Where-Object { Test-Path $_ })
 git add -f @addList
 if ($LASTEXITCODE -eq 0) {
   git commit -m "capture $capId run $env:GITHUB_RUN_ID" | Out-Null
   $pushed = $false
-  for ($i = 1; $i -le 12; $i++) {
-    $br = $env:GITHUB_REF_NAME
-    git pull --rebase --autostash origin $br 2>&1 | Out-Null
-    git push origin ("HEAD:refs/heads/" + $br) 2>&1 | Out-Null
+  $takeBr = "take-" + $env:GITHUB_RUN_ID
+  for ($i = 1; $i -le 6; $i++) {
+    git push origin ("HEAD:refs/heads/" + $takeBr) 2>&1 | Out-Null
     if ($LASTEXITCODE -eq 0) { $pushed = $true; break }
-    Start-Sleep -Seconds (Get-Random -Minimum 2 -Maximum 9)
+    Start-Sleep -Seconds (Get-Random -Minimum 3 -Maximum 10)
   }
-  if (-not $pushed) { throw "push never landed after 12 attempts" }
+  if (-not $pushed) { throw "push to $takeBr never landed" }
   $global:LASTEXITCODE = 0
   Log ('GIT_PUSH=' + $LASTEXITCODE)
 }
