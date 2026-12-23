@@ -899,6 +899,14 @@ if ($want -eq 'GUI') {
     if (-not $fh -or $fh -eq [IntPtr]::Zero) { $fh = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code') }
     if (-not $fh -or $fh -eq [IntPtr]::Zero) { return }
     $script:codeHwnd = $fh
+    # already foreground and already full screen? then there is nothing to do: the half second
+    # below used to be paid before every single keystroke, which cost a second per key on screen.
+    $rq = New-Object 'Win+RECT'
+    try { [void][Win]::GetWindowRect($fh, [ref]$rq) } catch { }
+    if (([Win]::GetForegroundWindow() -eq $fh) -and ($rq.Left -le 2) -and ($rq.Top -le 2) -and (($rq.Right - $rq.Left) -ge 1910) -and (($rq.Bottom - $rq.Top) -ge 1070)) {
+      Log ('FOCUSFIT fast=1 rect ' + $rq.Left + ',' + $rq.Top + ',' + $rq.Right + ',' + $rq.Bottom)
+      return
+    }
     # FocusOnly, never SW_RESTORE: restoring a full-screen VS Code drops it back to a window
     [void][Win]::FocusOnly($fh)
     Start-Sleep -Milliseconds 500
