@@ -408,7 +408,17 @@ $sessionBeats = @(
   @{ id='34'; lines=@('python scripts/check_environment.py') }
 )
 $script:beatRows = @()
-if ($want -eq 'SESSION' -or $want -eq 'PROBE') { $next = @{ id=$want; lines=@() } }
+$bsFile = 'out/BEATSET.json'
+if (Test-Path $bsFile) {
+  $bs = Get-Content $bsFile -Raw | ConvertFrom-Json
+  $sessionBeats = @()
+  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; lines = @($b.lines) } }
+  foreach ($d in @('02\inbox','02\data','02\scripts','02\logs')) { New-Item -ItemType Directory -Force (Join-Path $proj $d) | Out-Null }
+  $a2 = Join-Path (Get-Location) 'assets/l2'
+  if (Test-Path $a2) { Get-ChildItem $a2 -File | ForEach-Object { Copy-Item $_.FullName (Join-Path $proj ('02\scripts\' + $_.Name)) -Force }; Log 'STAGE=assets/l2 into 02\scripts' }
+  Log ('BEATSET=' + $bs.session + ' BEATS=' + $sessionBeats.Count)
+}
+if ($want -eq 'SESSION' -or $want -eq 'PROBE' -or $want -eq 'GUIPROBE') { $next = @{ id=$want; lines=@() } }
 
 if ($want -and $want -ne 'SESSION') { $next = $queue | Where-Object { $_.id -eq $want } | Select-Object -First 1 }
 else { $next = $queue | Where-Object { $done -notcontains $_.id } | Select-Object -First 1 }
@@ -430,6 +440,30 @@ if ($want -eq 'PROBE') {
   }
 } else { foreach ($ln in $next.lines) { Type-Line $ln 26 } }
 Start-Sleep -Seconds 3
+
+if ($want -eq 'GUIPROBE') {
+  $gt = 'C:\course\02\scripts\gui_test.sh'
+  Set-Content -LiteralPath $gt -Value '# probe' -Encoding ASCII
+  Add-Type -AssemblyName System.Windows.Forms
+  $pcode = Start-Process 'C:\vscode\Code.exe' -ArgumentList @($gt) -PassThru -ErrorAction SilentlyContinue
+  Start-Sleep -Seconds 12
+  $typed = 'echo gui-ok'
+  [System.Windows.Forms.SendKeys]::SendWait($typed)
+  Start-Sleep -Milliseconds 800
+  [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+  [System.Windows.Forms.SendKeys]::SendWait('echo gui-line-two{ENTER}')
+  Start-Sleep -Milliseconds 500
+  [System.Windows.Forms.SendKeys]::SendWait('^s')
+  Start-Sleep -Seconds 3
+  try { if ($pcode -and -not $pcode.HasExited) { $pcode.Kill() } } catch { }
+  Start-Sleep -Seconds 2
+  $content = ''
+  try { $content = (Get-Content -LiteralPath $gt -Raw) } catch { }
+  $ok = $content -match 'gui-ok'
+  $okTxt = 'fail'
+  if ($ok) { $okTxt = 'ok' }
+  Log ('GUIPROBE=' + $okTxt + ' CONTENT=' + (($content -replace "`r?`n", ' / ')))
+}
 
 for ($i = 0; $i -lt 3; $i++) {
   try { $rec.StandardInput.WriteLine('q'); $rec.StandardInput.Flush() } catch {}
