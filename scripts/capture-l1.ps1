@@ -79,6 +79,12 @@ if ((Test-Path 'out/BEATSET.json') -and $bsStage02) {
   $a2e = Join-Path (Get-Location) 'assets/l2'
   if (Test-Path $a2e) { Get-ChildItem $a2e -File | ForEach-Object { Copy-Item $_.FullName (Join-Path $proj ('02\scripts\' + $_.Name)) -Force }; Log 'STAGE=assets/l2 into 02\scripts (early)' }
   Log 'STAGE=C:\course\02 with inbox, data, scripts, logs'
+  if ($pk.prep) {
+    $prepLines = @($pk.prep) -join ' ; '
+    $prepCmd = "cd /c/course/02 && " + $prepLines
+    & 'C:\Program Files\Git\bin\bash.exe' -lc $prepCmd 2>&1 | Out-Null
+    Log ('PREP=' + $prepLines)
+  }
 }
 $assets = Join-Path (Get-Location) 'assets/l1'
 if (Test-Path $assets) {
@@ -316,6 +322,7 @@ public class Keys {
   public static void Click(int x, int y) { SetCursorPos(x, y); Thread.Sleep(120); mouse_event(0x0002,0,0,0,UIntPtr.Zero); Thread.Sleep(60); mouse_event(0x0004,0,0,0,UIntPtr.Zero); }
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern bool PostMessageW(IntPtr h, uint msg, IntPtr w, IntPtr l);
+  public static void PostChar(IntPtr h, char c) { PostMessageW(h, 0x0102, (IntPtr)c, (IntPtr)1); }
   public static void PostText(IntPtr h, string text, int delay) {
     foreach (char c in text) { PostMessageW(h, 0x0102, (IntPtr)c, (IntPtr)1); Thread.Sleep(delay); }
     Thread.Sleep(200);
@@ -444,7 +451,15 @@ if ($want -eq 'PROBE') {
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
     [Keys]::PostText(([Win]::ByClass('mintty')), 'clear', 40)
     Start-Sleep -Milliseconds 600
-    foreach ($ln in $b.lines) { Type-Line $ln 26 }
+    foreach ($ln in $b.lines) {
+      if ($ln -match '^\[(.+)\]$') {
+        $ch = $matches[1]
+        if ($ch -eq 'space') { $ch = ' ' }
+        [Keys]::PostChar(([Win]::ByClass('mintty')), [char]$ch)
+        Start-Sleep -Milliseconds 900
+        Log ("KEY=" + $ch)
+      } else { Type-Line $ln 26 }
+    }
     $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, (($b.lines) -join ' ; '))
     Start-Sleep -Milliseconds 900
   }
