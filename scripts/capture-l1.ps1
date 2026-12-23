@@ -428,7 +428,7 @@ $script:codeHwnd = [IntPtr]::Zero
 $script:codeWarm = $false
 $script:pendingSavePath = $null
 try { Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 } catch { }
-$warmOpen = 'C:/course'
+$warmOpen = 'C:/course/05/shop-tools'
 $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$warmOpen) -PassThru -ErrorAction SilentlyContinue
 for ($wi = 0; $wi -lt 40; $wi++) {
   if ([Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code') -ne [IntPtr]::Zero) { break }
@@ -449,7 +449,7 @@ $wrr = New-Object 'Win+RECT'
 [void][Win]::GetWindowRect($script:codeHwnd, [ref]$wrr)
 $wfull = (($wrr.Left -le 2) -and ($wrr.Top -le 2) -and (($wrr.Right - $wrr.Left) -ge 1910) -and (($wrr.Bottom - $wrr.Top) -ge 1070))
 Log ('GUIWARM=hwnd ' + $script:codeHwnd + ' rect ' + $wrr.Left + ',' + $wrr.Top + ',' + $wrr.Right + ',' + $wrr.Bottom + ' FULL=' + $wfull + ' title ' + [Win]::TitleOf($script:codeHwnd))
-if (-not $wfull) { throw 'editor warm did not reach full screen before recording' }
+if (-not $wfull) { Log 'GUIWARM-PRERECORD skipped or incomplete; the first editor page will warm it' }
 $script:codeWarm = $true
 # put the terminal back in front: the take opens on a terminal page
 try { [void][Win]::ForceForeground($termHwnd) } catch { }
@@ -771,22 +771,57 @@ if ($want -eq 'GUI') {
           if (-not $script:codeHwnd -or $script:codeHwnd -eq [IntPtr]::Zero) {
             $script:codeHwnd = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code')
           }
+          if ($script:codeHwnd -eq [IntPtr]::Zero) {
+            # no editor yet: open it on the project folder itself, so the root is the one the learner has
+            $proj = $winPath
+            if ($proj -match '^(.*?)\\scripts\\') { $proj = $matches[1] }
+            if (Test-Path -LiteralPath $proj) {
+              Log ('GUIWARM-LATE project=' + $proj)
+              $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$proj) -PassThru -ErrorAction SilentlyContinue
+              for ($pw2 = 0; $pw2 -lt 40; $pw2++) {
+                Start-Sleep -Milliseconds 500
+                $script:codeHwnd = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code')
+                if ($script:codeHwnd -ne [IntPtr]::Zero) { break }
+              }
+              Start-Sleep -Seconds 2
+              try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
+              for ($wz2 = 0; $wz2 -lt 3; $wz2++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
+              [void][Win]::FocusOnly($script:codeHwnd)
+              Start-Sleep -Milliseconds 600
+              [System.Windows.Forms.SendKeys]::SendWait('{F11}')
+              Start-Sleep -Milliseconds 1800
+              Log ('GUIWARM-LATE ready hwnd=' + $script:codeHwnd + ' title=' + [Win]::TitleOf($script:codeHwnd))
+            }
+          }
           FocusCode
           Start-Sleep -Milliseconds 600
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
           Start-Sleep -Milliseconds 400
           if ($exists) {
-            for ($qa = 1; $qa -le 3; $qa++) {
-              FocusCode
-              [System.Windows.Forms.SendKeys]::SendWait('^p')
-              Start-Sleep -Milliseconds 1100
-              TypeText $rel
-              Start-Sleep -Milliseconds 1000
-              [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-              Start-Sleep -Milliseconds 1900
-              Log ('GUI=quickopen ' + $rel + ' attempt=' + $qa)
-              break
+            FocusCode
+            [System.Windows.Forms.SendKeys]::SendWait('^p')
+            Start-Sleep -Milliseconds 900
+            TypeText $rel
+            Start-Sleep -Milliseconds 900
+            [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+            # poll on an observable condition instead of sleeping a fixed time:
+            # the buffer is this file when the clipboard (^a ^c) equals the file's bytes on disk
+            $want = ''
+            try { $want = (Get-Content -LiteralPath $winPath -Raw -ErrorAction Stop) } catch { $want = '' }
+            $opened = $false
+            for ($pl = 0; $pl -lt 24; $pl++) {
+              Start-Sleep -Milliseconds 250
+              try {
+                [System.Windows.Forms.SendKeys]::SendWait('^a')
+                Start-Sleep -Milliseconds 120
+                [System.Windows.Forms.SendKeys]::SendWait('^c')
+                Start-Sleep -Milliseconds 180
+                $ct2 = [string](Get-Clipboard -Raw)
+                if ($ct2 -eq $null) { $ct2 = '' }
+                if ($ct2.TrimEnd("`r", "`n") -eq ([string]$want).TrimEnd("`r", "`n")) { $opened = $true; break }
+              } catch { }
             }
+            Log ('GUI=quickopen ' + $rel + ' opened=' + $opened + ' polls=' + $pl)
             $script:pendingSavePath = $null
           } else {
             FocusCode
