@@ -72,7 +72,9 @@ foreach ($d in @('01\data','01\scripts','01\logs')) { New-Item -ItemType Directo
 $u = New-Object System.Text.UTF8Encoding($false)
 
 Log 'STAGE=C:\course\01 with data, scripts, logs'
-if (Test-Path 'out/BEATSET.json') {
+$bsStage02 = $true
+if (Test-Path 'out/BEATSET.json') { try { $pk = Get-Content 'out/BEATSET.json' -Raw | ConvertFrom-Json; if ($null -ne $pk.stage02) { $bsStage02 = [bool]$pk.stage02 } } catch { } }
+if ((Test-Path 'out/BEATSET.json') -and $bsStage02) {
   foreach ($d in @('02\inbox','02\data','02\scripts','02\logs')) { New-Item -ItemType Directory -Force (Join-Path $proj $d) | Out-Null }
   $a2e = Join-Path (Get-Location) 'assets/l2'
   if (Test-Path $a2e) { Get-ChildItem $a2e -File | ForEach-Object { Copy-Item $_.FullName (Join-Path $proj ('02\scripts\' + $_.Name)) -Force }; Log 'STAGE=assets/l2 into 02\scripts (early)' }
