@@ -146,7 +146,10 @@ if (-not (Test-Path $bash)) { throw 'BASH_MISSING' }
 Log ("BASH=" + $bash)
 $startDir = '/c/course'
 if (Test-Path 'out/BEATSET.json') {
-  try { $bsPeek = Get-Content 'out/BEATSET.json' -Raw | ConvertFrom-Json; if ($bsPeek.cwd) { $startDir = [string]$bsPeek.cwd } } catch { }
+  $peekSrc = 'out/BEATSET.json'
+  if ((Test-Path 'out/CUE.txt') -and ((Get-Content 'out/CUE.txt' -Raw).Trim() -eq 'GUI-L5') -and (Test-Path 'out/BEATSET-L5.json')) { $peekSrc = 'out/BEATSET-L5.json' }
+  try { $bsPeek = Get-Content $peekSrc -Raw | ConvertFrom-Json; if ($bsPeek.cwd) { $startDir = [string]$bsPeek.cwd } } catch { }
+  Log ('STARTDIR=' + $startDir + ' FROM=' + $peekSrc)
 }
 $rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=/c/vscode/bin:`$PATH`ncd $startDir`n"
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
@@ -651,7 +654,10 @@ if ($want -eq 'GUI') {
           Start-Sleep -Milliseconds 800
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
           Start-Sleep -Milliseconds 800
-          Log ('GUI=open ' + $op)
+          FocusCode
+          [System.Windows.Forms.SendKeys]::SendWait('{F11}')
+          Start-Sleep -Milliseconds 1800
+          Log ('GUI=open ' + $op + ' refullscreen=1')
         } elseif ($st -eq 'newfile') {
           FocusCode
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
