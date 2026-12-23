@@ -1070,6 +1070,28 @@ if ($want -eq 'GUI') {
           [System.Windows.Forms.SendKeys]::SendWait($matches[1])
           Start-Sleep -Milliseconds 800
           Log ('GUI=key ' + $matches[1])
+          # a replacement only works if the line is actually selected: measure the selection
+          if ($matches[1] -eq '+{END}') {
+            $sel = ''
+            $selOk = $false
+            for ($sk = 1; $sk -le 3; $sk++) {
+              try {
+                [System.Windows.Forms.SendKeys]::SendWait('^c')
+                Start-Sleep -Milliseconds 300
+                $sel = [string](Get-Clipboard -Raw)
+              } catch { $sel = '' }
+              Log ('GUI=selection len=' + $sel.Length + ' text=' + ($sel -replace "`r?`n", ' | '))
+              if ($sel.Length -gt 0) { $selOk = $true; break }
+              [System.Windows.Forms.SendKeys]::SendWait('{HOME}')
+              Start-Sleep -Milliseconds 250
+              [System.Windows.Forms.SendKeys]::SendWait('+{END}')
+              Start-Sleep -Milliseconds 400
+            }
+            if (-not $selOk) {
+              Log 'SELECTION-FAIL nothing selected - refusing to type over an unknown caret'
+              throw 'selection is empty before a replacement'
+            }
+          }
         } elseif ($st -match '^click:(\d+):(\d+)$') {
           $cx = [int]$matches[1]; $cy = [int]$matches[2]
           FocusCode
