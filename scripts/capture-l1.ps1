@@ -315,7 +315,7 @@ Start-Sleep -Milliseconds 700
 if (Test-Path $mkv) { Remove-Item $mkv -Force }
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = $ffmpeg
-$psi.Arguments = "-hide_banner -y -f gdigrab -framerate 30 -i desktop -vf crop=1920:806:0:30 -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 20 `"$mkv`""
+$psi.Arguments = "-hide_banner -y -f gdigrab -framerate 30 -i desktop -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 20 `"$mkv`""
 $psi.UseShellExecute = $false
 $psi.RedirectStandardInput = $true
 $psi.RedirectStandardError = $false
