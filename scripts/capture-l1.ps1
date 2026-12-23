@@ -1,24 +1,14 @@
 param(
-  [string]$Clips = 'L1-REHEARSAL',
+  [string]$Clips = 'L4-S1',
   [string]$OutDir = 'out',
-  [int]$ClientW = 1680,
-  [int]$ClientH = 640,
-  [int]$FontPx = 28,
-  [string]$Face = 'Consolas',
-  [int]$TopMargin = 16
+  [int]$FontPx = 26,
+  [string]$Face = 'Consolas'
 )
-# Anchors the rehearsal workflow patches before it runs, held inside a literal
-# here-string so the patch edits text only and defines nothing.
-$anchors = @'
-  Seed-L1 $cid
-  $takeCommands = $prefix + $takeCommands
-  $defs['L1-A'] =
-  if ($cid -eq 'L1-A') {
-  $script:recTarget = 'hwnd=' + $h
-  -WorkingDirectory $repoDir -PassThru
-  Join-Path $HOME 'data-engineering-course'
-'@
-$Id = 'L1-REHEARSAL'
+# Lecture 4 capture. One Git Bash window (A) full width, VS Code on demand, one
+# uninterrupted take, beats driven from out/BEATSET.json. Each beat carries the
+# cue's real duration in `seconds`; a `pad` step sleeps until beat start +
+# seconds + 2.0, so a page's footage cannot come out short because a command
+# ran faster than estimated.
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $script:runLog = Join-Path $OutDir ("run-" + $env:GITHUB_RUN_ID + ".log")
@@ -30,10 +20,6 @@ function Log([string]$m) {
   Write-Host $line
   Add-Content -LiteralPath $script:logFile -Value $line -Encoding UTF8
 }
-function LogRaw([string]$m) {
-  Write-Host $m
-  Add-Content -LiteralPath $script:logFile -Value $m -Encoding UTF8
-}
 
 # ---------------- ffmpeg ----------------
 $ffmpeg = $null
@@ -43,10 +29,43 @@ if (-not $ffmpeg) { $ffmpeg = Get-ChildItem 'C:\ProgramData\chocolatey\lib' -Fil
 if (-not $ffmpeg) { throw 'FFMPEG_MISSING' }
 Log ("FFMPEG=" + $ffmpeg)
 
-# ---------------- display ----------------
+# ---------------- display: force 1920x1080, then assert it ----------------
+$dispSrc = @'
+using System;
+using System.Runtime.InteropServices;
+public class Disp {
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
+  public struct DEVMODE {
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmDeviceName;
+    public short dmSpecVersion; public short dmDriverVersion; public short dmSize; public short dmDriverExtra;
+    public int dmFields; public int dmPositionX; public int dmPositionY; public int dmDisplayOrientation;
+    public int dmDisplayFixedOutput; public short dmColor; public short dmDuplex; public short dmYResolution;
+    public short dmTTOption; public short dmCollate;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmFormName;
+    public short dmLogPixels; public int dmBitsPerPel; public int dmPelsWidth; public int dmPelsHeight;
+    public int dmDisplayFlags; public int dmDisplayFrequency;
+    public int dmICMMethod; public int dmICMIntent; public int dmMediaType; public int dmDitherType;
+    public int dmReserved1; public int dmReserved2; public int dmPanningWidth; public int dmPanningHeight;
+  }
+  [DllImport("user32.dll", CharSet = CharSet.Ansi)] public static extern bool EnumDisplaySettings(string dev, int mode, ref DEVMODE dm);
+  [DllImport("user32.dll", CharSet = CharSet.Ansi)] public static extern int ChangeDisplaySettings(ref DEVMODE dm, int flags);
+  public static int SetMode(int w, int h) {
+    DEVMODE dm = new DEVMODE(); dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
+    if (!EnumDisplaySettings(null, -1, ref dm)) return -1;
+    dm.dmPelsWidth = w; dm.dmPelsHeight = h;
+    dm.dmFields = 0x80000 | 0x100000;
+    return ChangeDisplaySettings(ref dm, 0);
+  }
+}
+'@
+$dispFile = Join-Path $env:RUNNER_TEMP 'disp.cs'
+[System.IO.File]::WriteAllText($dispFile, $dispSrc, (New-Object System.Text.UTF8Encoding($false)))
+Add-Type -Path $dispFile
+$rcDisp = [Disp]::SetMode(1920, 1080)
 Add-Type -AssemblyName System.Windows.Forms
+Start-Sleep -Milliseconds 800
 $scr = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-LogRaw ("SCREEN=" + $scr.Width + "x" + $scr.Height)
+Log ("DISP_RC=" + $rcDisp + " SCREEN=" + $scr.Width + "x" + $scr.Height)
 if ($scr.Width -ne 1920 -or $scr.Height -ne 1080) { throw ("SCREEN_NOT_1080P: " + $scr.Width + "x" + $scr.Height) }
 
 # ---------------- pinned python 3.14.11 ----------------
@@ -64,44 +83,37 @@ if (-not (Test-Path -LiteralPath $pyExe)) {
 if (-not (Test-Path -LiteralPath $pyExe)) { throw 'PIN_INSTALL_FAILED: python.exe missing' }
 $ver = (& $pyExe --version | Out-String).Trim()
 if ($ver -ne 'Python 3.14.11') { throw ("PIN_VERSION_MISMATCH: " + $ver) }
-Log ("PIN=" + $ver + " DIR=" + $target)
+Log ("PIN=" + $ver)
 
-# ---------------- stage C:\course ----------------
+# ---------------- beatset ----------------
+if (-not (Test-Path 'out/BEATSET.json')) { throw 'BEATSET_MISSING' }
+$bs = Get-Content 'out/BEATSET.json' -Raw | ConvertFrom-Json
+$startDir = '/c/course'
+if ($bs.cwd) { $startDir = [string]$bs.cwd }
+$beats = @()
+foreach ($b in $bs.beats) { $beats += $b }
+$prep = @()
+if ($bs.prep) { foreach ($p in $bs.prep) { $prep += [string]$p } }
+Log ('BEATSET=' + $bs.session + ' BEATS=' + $beats.Count + ' PREP=' + $prep.Count)
+
+# ---------------- stage C:\course\04 ----------------
 $proj = 'C:\course'
-foreach ($d in @('01\data','01\scripts','01\logs')) { New-Item -ItemType Directory -Force (Join-Path $proj $d) | Out-Null }
 $u = New-Object System.Text.UTF8Encoding($false)
-
-Log 'STAGE=C:\course\01 with data, scripts, logs'
-$bsStage02 = $true
-if (Test-Path 'out/BEATSET.json') { try { $pk = Get-Content 'out/BEATSET.json' -Raw | ConvertFrom-Json; if ($null -ne $pk.stage02) { $bsStage02 = [bool]$pk.stage02 } } catch { } }
-if ((Test-Path 'out/BEATSET.json') -and $bsStage02) {
-  foreach ($d in @('02\inbox','02\data','02\scripts','02\logs')) { New-Item -ItemType Directory -Force (Join-Path $proj $d) | Out-Null }
-  $a2e = Join-Path (Get-Location) 'assets/l2'
-  if (Test-Path $a2e) { Get-ChildItem $a2e -File | ForEach-Object { Copy-Item $_.FullName (Join-Path $proj ('02\scripts\' + $_.Name)) -Force }; Log 'STAGE=assets/l2 into 02\scripts (early)' }
-  Log 'STAGE=C:\course\02 with inbox, data, scripts, logs'
-  if ($pk.prep) {
-    $prepLines = @($pk.prep) -join ' ; '
-    $prepCmd = "cd /c/course/02 && " + $prepLines
-    & 'C:\Program Files\Git\bin\bash.exe' -lc $prepCmd 2>&1 | Out-Null
-    Log ('PREP=' + $prepLines)
-  }
+foreach ($d in @('04','01\data','01\scripts','01\logs')) { New-Item -ItemType Directory -Force (Join-Path $proj $d) | Out-Null }
+foreach ($f in @('start_project.py','check_repo.py')) {
+  $src = Join-Path (Get-Location) ('assets/l4/' + $f)
+  if (-not (Test-Path $src)) { throw ('ASSET_MISSING: ' + $src) }
+  Copy-Item $src (Join-Path $proj ('04\' + $f)) -Force
+  $dl = Join-Path $HOME 'Downloads'
+  New-Item -ItemType Directory -Force $dl | Out-Null
+  Copy-Item $src (Join-Path $dl $f) -Force
 }
-$assets = Join-Path (Get-Location) 'assets/l1'
-if (Test-Path $assets) {
-  Copy-Item (Join-Path $assets 'first_file.py')       (Join-Path $proj '01\scripts\first_file.py') -Force
-  Copy-Item (Join-Path $assets 'check_orders.py')     (Join-Path $proj '01\scripts\check_orders.py') -Force
-  Copy-Item (Join-Path $assets 'check_environment.py') (Join-Path $proj '01\scripts\check_environment.py') -Force
-  Copy-Item (Join-Path $assets 'orders.csv')          (Join-Path $proj '01\data\orders.csv') -Force
-  Log 'STAGE=files from assets/l1'
-# ---------------- python install manager, for real ----------------
-try { & winget install --id 9NQ7512CXL7T --source msstore --accept-source-agreements --accept-package-agreements --silent 2>&1 | Out-Null; Log ("PYMANAGER=msstore " + $LASTEXITCODE) } catch { Log ('PYMANAGER=fail ' + $_.Exception.Message) }
-try { & winget uninstall --id Python.Launcher --silent 2>&1 | Out-Null; Log ("LEGACYLAUNCHER=" + $LASTEXITCODE) } catch { Log 'LEGACYLAUNCHER=absent' }
+Log 'STAGE=C:\course\04 with start_project.py and check_repo.py (and in ~/Downloads)'
 
-# ---------------- VS Code present, for real ----------------
+# ---------------- VS Code ----------------
 $vsc = 'C:\vscode'
-$codeExe = Join-Path $vsc 'bin\code'
+$codeExe = Join-Path $vsc 'Code.exe'
 if (-not (Test-Path $codeExe)) {
-  try { & winget install --id Microsoft.VisualStudioCode --accept-source-agreements --accept-package-agreements --silent 2>&1 | Out-Null; Log ("VSCODE=winget " + $LASTEXITCODE) } catch { Log 'VSCODE=winget-fail' }
   try {
     $zip = Join-Path $env:TEMP 'vscode.zip'
     Invoke-WebRequest -Uri 'https://update.code.visualstudio.com/latest/win32-x64-archive/stable' -OutFile $zip -UseBasicParsing
@@ -109,22 +121,49 @@ if (-not (Test-Path $codeExe)) {
     Log 'VSCODE=unpacked'
   } catch { Log ('VSCODE=fail ' + $_.Exception.Message) }
 } else { Log 'VSCODE=already unpacked' }
+if (-not (Test-Path $codeExe)) { throw 'VSCODE_MISSING' }
+$udd = 'C:\course\vscode-profile'
+New-Item -ItemType Directory -Force (Join-Path $udd 'User') | Out-Null
+$settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.tabSize":2,"editor.insertSpaces":true,"editor.fontSize":26,"editor.fontFamily":"Consolas","editor.lineHeight":38,"workbench.startupEditor":"none","window.zoomLevel":0,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true,"window.titleBarStyle":"custom","workbench.editor.enablePreview":false}'
+[System.IO.File]::WriteAllText((Join-Path $udd 'User\settings.json'), $settings, $u)
+Log ('GUIPROFILE=' + $udd)
 
-}
+# a `code` shim, so the page can type `code .` and still get our isolated profile
+$shimDir = Join-Path $proj 'bin'
+New-Item -ItemType Directory -Force $shimDir | Out-Null
+$shim = "#!/bin/sh`nexec /c/vscode/bin/code --disable-extensions --disable-workspace-trust --user-data-dir `"C:/course/vscode-profile`" `"`$@`"`n"
+[System.IO.File]::WriteAllText((Join-Path $shimDir 'code'), $shim, $u)
+$gbx = 'C:\Program Files\Git\bin\bash.exe'
+& $gbx -lc 'chmod +x /c/course/bin/code'
+$shimVer = (& $gbx -lc 'code --version 2>&1 | head -1') 2>&1
+Log ('CODESHIM=' + (Join-Path $shimDir 'code') + ' VERSION=' + ($shimVer | Out-String).Trim())
 
-# (Windows Terminal settings patch removed: abandoned route, and its invalid value left a modal dialog on the desktop)
+# the default VS Code profile too, so any launch that misses the shim still behaves
+$defProfile = Join-Path $env:APPDATA 'Code\User'
+New-Item -ItemType Directory -Force $defProfile | Out-Null
+[System.IO.File]::WriteAllText((Join-Path $defProfile 'settings.json'), $settings, $u)
+Log ('DEFPROFILE=' + $defProfile)
 
-# ---------------- git bash ----------------
-$bash = 'C:\Program Files\Git\bin\bash.exe'
-if (-not (Test-Path $bash)) { throw 'BASH_MISSING' }
-Log ("BASH=" + $bash)
-$startDir = '/c/course'
-if (Test-Path 'out/BEATSET.json') {
-  try { $bsPeek = Get-Content 'out/BEATSET.json' -Raw | ConvertFrom-Json; if ($bsPeek.cwd) { $startDir = [string]$bsPeek.cwd } } catch { }
-}
-$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=/c/vscode/bin:`$PATH`ncd $startDir`n"
+# ---------------- mintty ----------------
+$mintty = 'C:\Program Files\Git\usr\bin\mintty.exe'
+if (-not (Test-Path $mintty)) { throw 'MINTTY_MISSING' }
+$minttyrc = Join-Path $HOME '.minttyrc'
+$rcText = @"
+Font=$Face
+FontHeight=$FontPx
+FontSmoothing=default
+Scrollbar=none
+CursorType=block
+BoldAsFont=no
+Locale=C
+Term=xterm-256color
+"@
+[System.IO.File]::WriteAllText($minttyrc, $rcText, $u)
+$runnerCmd = Join-Path $env:TEMP 'course-run.cmd'
+[System.IO.File]::WriteAllText($runnerCmd, '"C:\Program Files\Git\bin\bash.exe" --rcfile /c/course/.rc -i' + "`r`n", $u)
+$rc = "PS1='\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=/c/course/bin:/c/vscode/bin:`$PATH`ncd $startDir`n"
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
-Log ("RC=" + ($rc -replace "`n", ' | '))
+Log ('RC=' + ($rc -replace "`n", ' | '))
 
 Add-Type -TypeDefinition @'
 using System;
@@ -144,6 +183,11 @@ public class Win {
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
   [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint a, uint b, bool attach);
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
+  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+  [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
   public static bool ForceForeground(IntPtr h) {
     uint pid; uint fg = GetWindowThreadProcessId(GetForegroundWindow(), out pid);
     uint me = GetCurrentThreadId();
@@ -154,71 +198,7 @@ public class Win {
     if (fg != me) { AttachThreadInput(me, fg, false); }
     return ok;
   }
-  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
-  [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
-  [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
-  [DllImport("user32.dll")] public static extern IntPtr FindWindow(string cls, string name);
-  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
-  [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
-  public static int PidOf(IntPtr h) { uint p; GetWindowThreadProcessId(h, out p); return (int)p; }
   public static string TitleOf(IntPtr h) { StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256); return t.ToString(); }
-  public static IntPtr FindByPid(int pid) {
-    IntPtr found = IntPtr.Zero;
-    EnumWindows(delegate(IntPtr h, IntPtr l) {
-      uint p; GetWindowThreadProcessId(h, out p);
-      if ((int)p != pid) return true;
-      if (!IsWindowVisible(h)) return true;
-      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
-      if (c.ToString() != "ConsoleWindowClass") return true;
-      found = h; return false;
-    }, IntPtr.Zero);
-    return found;
-  }
-  public static IntPtr ByClass(string want) {
-    IntPtr found = IntPtr.Zero;
-    EnumWindows(delegate(IntPtr h, IntPtr l) {
-      if (!IsWindowVisible(h)) return true;
-      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
-      if (c.ToString() == want) { found = h; return false; }
-      return true;
-    }, IntPtr.Zero);
-    return found;
-  }
-  public static List<IntPtr> ConsoleWindows() {
-    List<IntPtr> res = new List<IntPtr>();
-    EnumWindows(delegate(IntPtr h, IntPtr l) {
-      if (!IsWindowVisible(h)) return true;
-      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
-      if (c.ToString() == "ConsoleWindowClass") res.Add(h);
-      return true;
-    }, IntPtr.Zero);
-    return res;
-  }
-  public static int HideAllExcept(IntPtr keep) {
-    int n = 0;
-    EnumWindows(delegate(IntPtr h, IntPtr l) {
-      if (h == keep) return true;
-      if (!IsWindowVisible(h)) return true;
-      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
-      string cls = c.ToString();
-      if (cls == "Progman" || cls == "WorkerW") return true;
-      ShowWindow(h, 0); n++;
-      return true;
-    }, IntPtr.Zero);
-    return n;
-  }
-  public static IntPtr ByTitleLike(string want) {
-    IntPtr found = IntPtr.Zero;
-    EnumWindows(delegate(IntPtr h, IntPtr l) {
-      if (!IsWindowVisible(h)) return true;
-      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
-      if (c.ToString() != "CASCADIA_HOSTING_WINDOW_CLASS") return true;
-      StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256);
-      if (t.ToString().IndexOf(want, StringComparison.OrdinalIgnoreCase) >= 0) { found = h; return false; }
-      return true;
-    }, IntPtr.Zero);
-    return found;
-  }
   public static IntPtr ByClassAndTitle(string cls, string title) {
     IntPtr found = IntPtr.Zero;
     EnumWindows(delegate(IntPtr h, IntPtr l) {
@@ -231,102 +211,17 @@ public class Win {
     }, IntPtr.Zero);
     return found;
   }
-  public static List<string> AllTitles() {
-    List<string> res = new List<string>();
-    EnumWindows(delegate(IntPtr h, IntPtr l) {
-      if (!IsWindowVisible(h)) return true;
-      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
-      StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256);
-      res.Add(c.ToString() + ':' + t.ToString());
-      return true;
-    }, IntPtr.Zero);
-    return res;
+  public static void Click(int x, int y) {
+    SetCursorPos(x, y);
+    mouse_event(0x0002, 0, 0, 0, UIntPtr.Zero);
+    mouse_event(0x0004, 0, 0, 0, UIntPtr.Zero);
   }
-  public static List<string> TerminalTitles() {
-    List<string> res = new List<string>();
-    EnumWindows(delegate(IntPtr h, IntPtr l) {
-      if (!IsWindowVisible(h)) return true;
-      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
-      if (c.ToString() != "CASCADIA_HOSTING_WINDOW_CLASS") return true;
-      StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256);
-      res.Add(t.ToString());
-      return true;
-    }, IntPtr.Zero);
-    return res;
-  }
+  [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] static extern void mouse_event(uint f, uint dx, uint dy, uint d, UIntPtr e);
 }
 '@
 
-$env:PATH = "$target;" + $env:PATH
-$env:TERM = 'xterm-256color'
-
-# ---------------- mintty: its own config, 28 px, no tabs ----------------
-$mintty = 'C:\Program Files\Git\usr\bin\mintty.exe'
-if (-not (Test-Path $mintty)) { throw 'MINTTY_MISSING' }
-$minttyrc = Join-Path $HOME '.minttyrc'
-$rcText = @"
-Font=Consolas
-FontHeight=$FontPx
-FontSmoothing=default
-Columns=112
-Rows=18
-Scrollbar=none
-CursorType=block
-BoldAsFont=no
-Locale=C
-Term=xterm-256color
-"@
-[System.IO.File]::WriteAllText($minttyrc, $rcText, (New-Object System.Text.UTF8Encoding($false)))
-Log ('MINTTYRC=' + $minttyrc + ' FONT=Consolas HEIGHT=' + $FontPx)
-
-$runnerCmd = Join-Path $env:TEMP 'course-run.cmd'
-$runnerBody = '"C:\Program Files\Git\bin\bash.exe" --rcfile /c/course/.rc -i' + "`r`n"
-[System.IO.File]::WriteAllText($runnerCmd, $runnerBody, (New-Object System.Text.UTF8Encoding($false)))
-Log ('RUNNER=' + $runnerCmd)
-
-
-$session = $null
-
-# ---------------- record ----------------
-Start-Sleep -Seconds 1
-$mkv = Join-Path $OutDir ($Id + '-raw.mkv')
-# (recorder start moved below: after the shell is up and cleared)
-
-$p = Start-Process $mintty -ArgumentList @('--title','GITBASH-CAPTURE','--size','112,18','-e',(Join-Path $env:TEMP 'course-run.cmd')) -PassThru -ErrorAction Stop
-Log ('MINTTY_PID=' + $p.Id)
-Start-Sleep -Seconds 3
-
-$termHwnd = [IntPtr]::Zero
-for ($i = 0; $i -lt 40; $i++) {
-  $termHwnd = [Win]::ByClass('mintty')
-  if ($termHwnd -ne [IntPtr]::Zero) { break }
-  Start-Sleep -Milliseconds 300
-}
-if ($termHwnd -eq [IntPtr]::Zero) { throw 'MINTTY_WINDOW_NOT_FOUND' }
-Log ('TERM_HWND=' + $termHwnd + ' TITLE=' + [Win]::TitleOf($termHwnd))
-$crr = New-Object 'Win+RECT'
-$wr2 = New-Object 'Win+RECT'
-[void][Win]::GetClientRect($termHwnd, [ref]$crr)
-[void][Win]::GetWindowRect($termHwnd, [ref]$wr2)
-$cw0 = $crr.Right - $crr.Left
-$ch0 = $crr.Bottom - $crr.Top
-$cellW = [math]::Round($cw0 / 112.0, 2)
-$cellH = [math]::Round($ch0 / 18.0, 2)
-Log ("MINTTY_CLIENT=" + $cw0 + "x" + $ch0 + " CELL=" + $cellW + "x" + $cellH)
-[void][Win]::ShowWindow($termHwnd, 3)
-Start-Sleep -Milliseconds 900
-for ($tz = 0; $tz -lt 3; $tz++) {
-  [void][Win]::SetWindowPos($termHwnd, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40)
-  Start-Sleep -Milliseconds 500
-}
-$twr = New-Object 'Win+RECT'
-[void][Win]::GetWindowRect($termHwnd, [ref]$twr)
-Log ('TERM_RECT=' + $twr.Left + ',' + $twr.Top + ',' + $twr.Right + ',' + $twr.Bottom)
-[void][Win]::GetClientRect($termHwnd, [ref]$crr)
-Log ("MINTTY_CLIENT_MAX=" + ($crr.Right - $crr.Left) + "x" + ($crr.Bottom - $crr.Top))
-
-# ---------------- typing ----------------
-Add-Type -ErrorAction Stop -TypeDefinition @'
+Add-Type -TypeDefinition @'
 using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
@@ -336,480 +231,273 @@ public class Keys {
   [StructLayout(LayoutKind.Explicit, Size=40)] public struct INPUT { [FieldOffset(0)] public uint Type; [FieldOffset(8)] public KEYBDINPUT Key; }
   [DllImport("user32.dll", SetLastError=true)] static extern uint SendInput(uint n, INPUT[] r, int cb);
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
-  [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
-  [DllImport("user32.dll")] static extern void mouse_event(uint f, uint dx, uint dy, uint d, UIntPtr e);
-  public static void Click(int x, int y) { SetCursorPos(x, y); Thread.Sleep(120); mouse_event(0x0002,0,0,0,UIntPtr.Zero); Thread.Sleep(60); mouse_event(0x0004,0,0,0,UIntPtr.Zero); }
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern bool PostMessageW(IntPtr h, uint msg, IntPtr w, IntPtr l);
   public static void PostChar(IntPtr h, char c) { PostMessageW(h, 0x0102, (IntPtr)c, (IntPtr)1); }
   public static void PostText(IntPtr h, string text, int delay) {
     foreach (char c in text) { PostMessageW(h, 0x0102, (IntPtr)c, (IntPtr)1); Thread.Sleep(delay); }
-    Thread.Sleep(200);
+    Thread.Sleep(150);
     PostMessageW(h, 0x0100, (IntPtr)13, (IntPtr)0);
     PostMessageW(h, 0x0102, (IntPtr)13, (IntPtr)1);
     PostMessageW(h, 0x0101, (IntPtr)13, (IntPtr)0);
   }
-  static void Press(IntPtr target, ushort vk, ushort scan, uint flags) {
-    IntPtr fg = GetForegroundWindow();
-    uint a1, a2;
-    GetWindowThreadProcessId(target, out a1);
-    GetWindowThreadProcessId(fg, out a2);
-    if (fg != target && a1 != a2) throw new InvalidOperationException("window lost focus");
-    INPUT[] a = new INPUT[2];
-    a[0].Type = a[1].Type = 1;
-    a[0].Key.Vk = a[1].Key.Vk = vk;
-    a[0].Key.Scan = a[1].Key.Scan = scan;
-    a[0].Key.Flags = flags;
-    a[1].Key.Flags = flags | 2;
-    if (SendInput(2, a, Marshal.SizeOf(typeof(INPUT))) != 2) throw new Win32Exception(Marshal.GetLastWin32Error(), "SendInput rejected");
-  }
-  public static void Type(IntPtr target, string text, int delay) {
-    foreach (char c in text) { Press(target, 0, c, 4); Thread.Sleep(delay); }
-    Thread.Sleep(200);
-    Press(target, 13, 0, 0);
+  public static void PostKey(IntPtr h, int vk, int scan, bool extended) {
+    long lp = 1 | ((long)scan << 16) | (extended ? (1L << 24) : 0L);
+    PostMessageW(h, 0x0100, (IntPtr)vk, (IntPtr)lp);
+    Thread.Sleep(60);
+    PostMessageW(h, 0x0101, (IntPtr)vk, (IntPtr)(lp | (1L << 30) | (1L << 31)));
   }
 }
 '@
 
-# ---------------- clear the launcher, then start recording ----------------
-$tc = [Win]::ByClass('mintty')
-if ($tc -eq [IntPtr]::Zero) { throw 'NO_HANDLE_FOR_CLEAR' }
-[Keys]::PostText($tc, 'clear', 40)
-Log 'CLEARED_LAUNCHER'
-Start-Sleep -Milliseconds 700
+$env:PATH = "$target;" + $env:PATH
+$env:TERM = 'xterm-256color'
+
+# ---------------- prep, off camera ----------------
+if ($prep.Count -gt 0) {
+  $prepCmd = "cd $startDir ; " + ($prep -join ' ; ')
+  $prepOut = & 'C:\Program Files\Git\bin\bash.exe' -lc $prepCmd 2>&1
+  foreach ($pl in $prepOut) { Log ('PREP_OUT=' + $pl) }
+  Log ('PREP=' + $prepCmd)
+}
+
+# ---------------- window A ----------------
+$pA = Start-Process $mintty -ArgumentList @('--title','L4-A','--size','142,29','-e',$runnerCmd) -PassThru -ErrorAction Stop
+Log ('MINTTY_A_PID=' + $pA.Id)
+$hA = [IntPtr]::Zero
+for ($i = 0; $i -lt 40; $i++) { $hA = [Win]::ByClassAndTitle('mintty','L4-A'); if ($hA -ne [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 300 }
+if ($hA -eq [IntPtr]::Zero) { throw 'WINDOW_A_NOT_FOUND' }
+[void][Win]::ShowWindow($hA, 3)
+Start-Sleep -Milliseconds 800
+[void][Win]::SetWindowPos($hA, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40)
+Start-Sleep -Milliseconds 600
+$cr = New-Object 'Win+RECT'
+[void][Win]::GetClientRect($hA, [ref]$cr)
+$cwA = $cr.Right - $cr.Left; $chA = $cr.Bottom - $cr.Top
+$pt = New-Object 'Win+POINT'
+[void][Win]::ClientToScreen($hA, [ref]$pt)
+$script:hA = $hA
+Log ("A_CLIENT=" + $cwA + "x" + $chA + " ORIGIN=" + $pt.X + "," + $pt.Y + " CELL=" + [math]::Round($cwA/142.0,2) + "x" + [math]::Round($chA/29.0,2) + " TITLE=" + [Win]::TitleOf($hA))
+[Keys]::PostText($hA, 'clear', 30)
+Start-Sleep -Milliseconds 600
+
+# ---------------- warm VS Code off camera (page 08 opens it with `code .`) ----------------
+$warm = Start-Process -FilePath $codeExe -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,'C:\course\04') -PassThru -ErrorAction SilentlyContinue
+for ($i = 0; $i -lt 40; $i++) { if ([Win]::ByClassAndTitle('Chrome_WidgetWin_1','Visual Studio Code') -ne [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 500 }
+Log ('WARM_CODE=hwnd ' + [Win]::ByClassAndTitle('Chrome_WidgetWin_1','Visual Studio Code'))
+
+# ---------------- record ----------------
+$mkv = Join-Path $OutDir 'L4-raw.mkv'
 if (Test-Path $mkv) { Remove-Item $mkv -Force }
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = $ffmpeg
-$psi.Arguments = "-hide_banner -y -f gdigrab -framerate 15 -i desktop -fps_mode cfr -r 30 -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 20 `"$mkv`""
+$psi.Arguments = "-hide_banner -y -f gdigrab -framerate 15 -i desktop -fps_mode cfr -r 30 -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 22 `"$mkv`""
 $psi.UseShellExecute = $false
 $psi.RedirectStandardInput = $true
-$psi.RedirectStandardError = $false
-$psi.RedirectStandardOutput = $false
 $script:recStart = Get-Date
 $rec = [System.Diagnostics.Process]::Start($psi)
 Start-Sleep -Seconds 3
 if ($rec.HasExited) { throw ("RECORDER_EARLY_EXIT: " + $rec.ExitCode) }
 Log 'REC=started'
-Start-Sleep -Seconds 1
+Start-Sleep -Milliseconds 800
 
-$script:timings = @()
-function Get-Term {
-  $h = [Win]::ByClass('mintty')
-  if ($h -eq [IntPtr]::Zero) { $h = $script:lastTerm }
-  if ($h -ne [IntPtr]::Zero) { $script:lastTerm = $h }
-  return $h
+function Now { return [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3) }
+function Raise([string]$n) {
+  if ($n -eq 'CODE') { if ($script:codeHwnd -and $script:codeHwnd -ne [IntPtr]::Zero) { if ([Win]::GetForegroundWindow() -ne $script:codeHwnd) { [void][Win]::ForceForeground($script:codeHwnd); Start-Sleep -Milliseconds 400 }; return $script:codeHwnd }; return [IntPtr]::Zero }
+  if ($script:hA -and $script:hA -ne [IntPtr]::Zero) { if ([Win]::GetForegroundWindow() -ne $script:hA) { [void][Win]::ForceForeground($script:hA); Start-Sleep -Milliseconds 400 } }
+  return $script:hA
 }
-$script:lastTerm = [IntPtr]::Zero
-function Type-Line([string]$t, [int]$d = 30) {
-  $target = Get-Term
-  if ($target -eq [IntPtr]::Zero) {
-    $target = $script:lastTerm
-    Log ('HANDLE_STALE=using last known handle ' + $target)
+$script:codeHwnd = [IntPtr]::Zero
+function Esc([string]$t) {
+  $sb = New-Object System.Text.StringBuilder
+  foreach ($ch in $t.ToCharArray()) {
+    $s = [string]$ch
+    if ('+^%~(){}'.Contains($s)) { [void]$sb.Append('{' + $s + '}') } else { [void]$sb.Append($s) }
   }
-  if ($target -eq [IntPtr]::Zero) { Log ('NO_HANDLE_AT_ALL=' + $t); return }
-  [Keys]::PostText($target, $t, $d)
-  $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
-  $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
-  Log ("TYPED=" + $t + " T=" + $el)
-  Start-Sleep -Milliseconds 1800
+  return $sb.ToString()
 }
-
-$queue = @(
-  @{ id='C11'; lines=@('pwd','cd /c/course') },
-  @{ id='C12'; lines=@('cd /c/course','pwd') },
-  @{ id='C15'; lines=@('cd 01','pwd') },
-  @{ id='C16'; lines=@('cd /c/course','ls','ls -la') },
-  @{ id='C21'; lines=@('python --version') },
-  @{ id='C24'; lines=@('cd /c/course/scripts','ls') },
-  @{ id='C25'; lines=@('cd /c/course/scripts','python hello.py') },
-  @{ id='C27'; lines=@('cd /c/course/scripts','python check_orders.py') },
-  @{ id='C29'; lines=@('cd /c/course/scripts','python hello.py') },
-  @{ id='C30'; lines=@('cd /c/course','python scripts/hello.py') },
-  @{ id='C31'; lines=@('cd /c/course/scripts','python check_orders.py') },
-  @{ id='C34'; lines=@('cd /c/course','python scripts/check_environment.py') }
-)
-$capsFile = Join-Path $OutDir 'CAPTURES.md'
-$done = @()
-if (Test-Path $capsFile) { $done = @(Get-Content $capsFile | Where-Object { $_ -match '^\| C\d' } | ForEach-Object { ($_ -split '\|')[1].Trim() }) }
-$want = ''
-if (Test-Path 'out/CUE.txt') { $want = (Get-Content 'out/CUE.txt' -Raw).Trim() }
-
-$sessionBeats = @(
-  @{ id='15'; lines=@('cd 01','pwd') },
-  @{ id='16'; lines=@('ls') },
-  @{ id='22'; lines=@('py install 3.14.11','python --version') },
-  @{ id='23'; lines=@('python --version','git --version','code --version') },
-  @{ id='25'; lines=@('python scripts/first_file.py') },
-  @{ id='27'; lines=@('python scripts/check_orders.py') },
-  @{ id='28'; lines=@('ls logs','cat logs/check_orders.txt') },
-  @{ id='31'; lines=@('cd ..','python scripts/first_file.py','cd 01','python scripts/first_file.py') },
-  @{ id='34'; lines=@('python scripts/check_environment.py') }
-)
-$script:beatRows = @()
-$script:verifyExpected = 0
-$script:verifySeen = 0
-$bsFile = 'out/BEATSET.json'
-if (Test-Path $bsFile) {
-  $bs = Get-Content $bsFile -Raw | ConvertFrom-Json
-  $sessionBeats = @()
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; lines = @($b.lines); gui = @($b.gui); verify = [string]$b.verify; pad = [double]$b.pad } }
-  # (02 tree staged earlier, before the shell opens)
-  Log ('BEATSET=' + $bs.session + ' BEATS=' + $sessionBeats.Count)
-}
-if ($want -eq 'SESSION' -or $want -eq 'PROBE' -or $want -eq 'GUIPROBE' -or $want -eq 'GUI') { $next = @{ id=$want; lines=@() } }
-
-if ($want -and $want -notin @('SESSION','PROBE','GUIPROBE','GUI')) { $next = $queue | Where-Object { $_.id -eq $want } | Select-Object -First 1 }
-elseif (-not $want) { $next = $queue | Where-Object { $done -notcontains $_.id } | Select-Object -First 1 }
-if (-not $next) { Log 'NO_CAPTURE_SELECTED'; throw 'NO_CAPTURE_SELECTED' }
-Log ('NEXT_CAPTURE=' + $next.id + ' LINES=' + $next.lines.Count)
-
-if ($want -eq 'PROBE') {
-  Type-Line 'sleep 30' 26
-  Start-Sleep -Seconds 32
-} elseif ($want -eq 'SESSION') {
-  foreach ($b in $sessionBeats) {
-    $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
-    Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
-    [Keys]::PostText(([Win]::ByClass('mintty')), 'clear', 40)
-    Start-Sleep -Milliseconds 600
-    foreach ($ln in $b.lines) {
-      $dw = 0
-      if ($ln -match '^(?s)(.*?)\s*@(\d+)\s*$') { $ln = $matches[1]; $dw = [int]$matches[2] }
-      if ($ln -match '^\[(.+)\]$') {
-        $ch = $matches[1]
-        if ($ch -eq 'space') { $ch = ' ' }
-        [Keys]::PostChar(([Win]::ByClass('mintty')), [char]$ch)
-        Start-Sleep -Milliseconds 900
-        Log ("KEY=" + $ch)
-      } else { Type-Line $ln 26 }
-      if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
-    }
-    if ($b.verify) {
-      $script:verifyExpected++
-      $vp = $b.verify
-      try {
-        $bytes = [System.IO.File]::ReadAllBytes($vp)
-        $cr = ($bytes | Where-Object { $_ -eq 13 }).Count
-        $txt = [System.Text.Encoding]::UTF8.GetString($bytes)
-        $script:verifySeen++
-        Log ('VERIFY=' + $vp + ' BYTES=' + $bytes.Length + ' CR=' + $cr + ' CONTENT=' + ($txt -replace "`r?`n", ' / '))
-      } catch { $script:verifySeen++; Log ('VERIFY=fail ' + $vp + ' ' + $_.Exception.Message) }
-    }
-    if ($b.pad -and $b.pad -gt 0) {
-      $now = ((Get-Date) - $script:recStart).TotalSeconds
-      $need = ($startAt + $b.pad) - $now
-      if ($need -gt 0) { Start-Sleep -Milliseconds ([int]($need * 1000)); Log ('PAD=' + $b.pad + ' slept=' + [math]::Round($need,2) + ' AFTER=' + $b.id) }
-      else { Log ('PAD=overrun by ' + [math]::Round(-$need,2) + ' AFTER=' + $b.id) }
-    }
-    $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, (($b.lines) -join ' ; '))
-    Start-Sleep -Milliseconds 900
+function TypeInCode([string]$t) {
+  $lines = $t -split "`n"
+  for ($i = 0; $i -lt $lines.Count; $i++) {
+    if ($i -gt 0) { [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 250 }
+    $seg = Esc $lines[$i]
+    if ($seg.Length -gt 0) { [System.Windows.Forms.SendKeys]::SendWait($seg) }
+    Start-Sleep -Milliseconds 250
   }
-} else { foreach ($ln in $next.lines) { Type-Line $ln 26 } }
-Start-Sleep -Seconds 3
-
-if ($want -eq 'GUIPROBE') {
-  $gt = 'C:\course\gui_test.sh'
-  Set-Content -LiteralPath $gt -Value '# probe' -Encoding ASCII
-  Add-Type -AssemblyName System.Windows.Forms
-  $pcode = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions', $gt) -PassThru -ErrorAction SilentlyContinue
-  Start-Sleep -Seconds 14
-  [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-  Start-Sleep -Milliseconds 700
-  [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-  Start-Sleep -Milliseconds 700
-  $typed = 'echo gui-ok'
-  [System.Windows.Forms.SendKeys]::SendWait($typed)
-  Start-Sleep -Milliseconds 800
-  [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-  [System.Windows.Forms.SendKeys]::SendWait('echo gui-line-two{ENTER}')
+}
+function FocusCode {
+  if (-not $script:codeHwnd -or $script:codeHwnd -eq [IntPtr]::Zero) {
+    $script:codeHwnd = [Win]::ByClassAndTitle('Chrome_WidgetWin_1','Visual Studio Code')
+  }
+  if ($script:codeHwnd -eq [IntPtr]::Zero) { Log 'CODE_HWND_MISSING'; return }
+  [void][Win]::ForceForeground($script:codeHwnd)
   Start-Sleep -Milliseconds 500
-  [System.Windows.Forms.SendKeys]::SendWait('^s')
-  Start-Sleep -Seconds 3
-  try { if ($pcode -and -not $pcode.HasExited) { $pcode.Kill() } } catch { }
-  Start-Sleep -Seconds 2
-  $content = ''
-  try { $content = (Get-Content -LiteralPath $gt -Raw) } catch { }
-  $ok = $content -match 'gui-ok'
-  $okTxt = 'fail'
-  if ($ok) { $okTxt = 'ok' }
-  Log ('GUIPROBE=' + $okTxt + ' CONTENT=' + (($content -replace "`r?`n", ' / ')))
 }
-
-
-if ($want -eq 'GUI') {
+function WaitCodeWindow {
+  for ($i = 0; $i -lt 60; $i++) {
+    $script:codeHwnd = [Win]::ByClassAndTitle('Chrome_WidgetWin_1','Visual Studio Code')
+    if ($script:codeHwnd -ne [IntPtr]::Zero) { break }
+    Start-Sleep -Milliseconds 500
+  }
+  if ($script:codeHwnd -eq [IntPtr]::Zero) { Log 'CODE_WINDOW_NOT_FOUND'; return }
+  [void][Win]::ShowWindow($script:codeHwnd, 3)
+  Start-Sleep -Milliseconds 500
+  for ($sz = 0; $sz -lt 3; $sz++) {
+    [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40)
+    Start-Sleep -Milliseconds 700
+  }
+  FocusCode
+  [System.Windows.Forms.SendKeys]::SendWait('{F11}')
+  Start-Sleep -Milliseconds 2000
+  FocusCode
+  $rr = New-Object 'Win+RECT'
+  [void][Win]::GetWindowRect($script:codeHwnd, [ref]$rr)
+  Log ('CODEWINDOW=' + $rr.Left + ',' + $rr.Top + ',' + $rr.Right + ',' + $rr.Bottom + ' HWND=' + $script:codeHwnd + ' TITLE=' + [Win]::TitleOf($script:codeHwnd))
+  [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+  Start-Sleep -Milliseconds 600
+  [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+  Start-Sleep -Milliseconds 600
+}
+function Shot([string]$name) {
   Add-Type -AssemblyName System.Drawing
-  function Shot([string]$name) {
-    $bmp = New-Object System.Drawing.Bitmap 1920,1080
-    $g = [System.Drawing.Graphics]::FromImage($bmp)
-    $g.CopyFromScreen(0, 0, 0, 0, $bmp.Size)
-    $pth = Join-Path $OutDir ('gui-' + $name + '.png')
-    $bmp.Save($pth, [System.Drawing.Imaging.ImageFormat]::Png)
-    $g.Dispose(); $bmp.Dispose()
-    Log ('SHOT=' + $pth)
-  }
-  function Esc([string]$t) {
-    $sb = New-Object System.Text.StringBuilder
-    foreach ($ch in $t.ToCharArray()) {
-      $c = [string]$ch
-      if ('+^%~(){}'.Contains($c)) { [void]$sb.Append('{' + $c + '}') } else { [void]$sb.Append($c) }
-    }
-    return $sb.ToString()
-  }
-  function TypeText([string]$t, [int]$d = 10) {
-    $lines = $t -split "`n"
-    for ($i = 0; $i -lt $lines.Count; $i++) {
-      if ($i -gt 0) { [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 300 }
-      $seg = Esc $lines[$i]
-      if ($seg.Length -gt 0) { [System.Windows.Forms.SendKeys]::SendWait($seg) }
-      Start-Sleep -Milliseconds 300
-    }
-  }
-  function FocusCode() {
-    if ($script:codeProc) {
-      for ($i = 0; $i -lt 40; $i++) { $script:codeProc.Refresh(); if ($script:codeProc.MainWindowHandle -ne [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 300 }
-      $fh = $script:codeHwnd
-      if (-not $fh -or $fh -eq [IntPtr]::Zero) { $fh = $script:codeProc.MainWindowHandle }
-      [void][Win]::ForceForeground($fh)
-      Start-Sleep -Milliseconds 600
-    }
-  }
-  $udd = Join-Path $env:TEMP 'vscode-editor-profile'
-  New-Item -ItemType Directory -Force (Join-Path $udd 'User') | Out-Null
-  $settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.tabSize":2,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
-  [System.IO.File]::WriteAllText((Join-Path $udd 'User\settings.json'), $settings, $u)
-  Log ('GUIPROFILE=' + $udd)
-  $script:codeProc = $null
-  $script:codeHwnd = [IntPtr]::Zero
-  foreach ($b in $sessionBeats) {
-    $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
-    Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
-    if ($b.gui -and $b.gui.Count -gt 0) {
-      foreach ($st in $b.gui) {
-        if ($st -match '^open:(.+)$') {
-          $op = $matches[1]
-          if ($script:codeProc -and -not $script:codeProc.HasExited) { try { $script:codeProc.Kill() } catch { }; Start-Sleep -Seconds 2 }
-          $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,'--new-window',$op) -PassThru -ErrorAction SilentlyContinue
-          Start-Sleep -Seconds 12
-          FocusCode
-          for ($mi = 0; $mi -lt 6; $mi++) {
-            try { if ($script:codeProc -and $script:codeProc.MainWindowHandle -ne [IntPtr]::Zero) { [void][Win]::ShowWindow($script:codeProc.MainWindowHandle, 3) } } catch { }
-            Start-Sleep -Milliseconds 900
-          }
-          $script:codeHwnd = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code')
-          if ($script:codeHwnd -eq [IntPtr]::Zero) { $script:codeHwnd = $script:codeProc.MainWindowHandle }
-          for ($sz = 0; $sz -lt 4; $sz++) {
-            try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40) } catch { }
-            Start-Sleep -Milliseconds 900
-          }
-          FocusCode
-          [System.Windows.Forms.SendKeys]::SendWait('{F11}')
-          Start-Sleep -Milliseconds 2500
-          FocusCode
-          try {
-            $rr = New-Object 'Win+RECT'
-            [void][Win]::GetWindowRect($script:codeHwnd, [ref]$rr)
-            Log ('GUIWINDOW=' + $rr.Left + ',' + $rr.Top + ',' + $rr.Right + ',' + $rr.Bottom + ' HWND=' + $script:codeHwnd)
-          } catch { }
-          Start-Sleep -Seconds 2
-          [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-          Start-Sleep -Milliseconds 800
-          [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-          Start-Sleep -Milliseconds 800
-          Log ('GUI=open ' + $op)
-        } elseif ($st -eq 'newfile') {
-          FocusCode
-          [System.Windows.Forms.SendKeys]::SendWait('^n')
-          Start-Sleep -Milliseconds 900
-          Log 'GUI=newfile'
-        } elseif ($st -match '^type:(?s)(.*)$') {
-          FocusCode
-          TypeText $matches[1]
-          Start-Sleep -Milliseconds 500
-          Log ('GUI=type ' + ($matches[1] -replace "`n", ' / '))
-        } elseif ($st -match '^save:(.+)$') {
-          FocusCode
-          $sp = $matches[1]
-          $lp = $sp -replace '/', '\'
-          for ($attempt = 1; $attempt -le 2; $attempt++) {
-            [System.Windows.Forms.SendKeys]::SendWait('^s')
-            Start-Sleep -Milliseconds 4000
-            TypeText $sp
-            Start-Sleep -Milliseconds 1200
-            [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-            Start-Sleep -Milliseconds 3000
-            if (Test-Path -LiteralPath $lp) { Log ('GUI=save ' + $sp + ' attempt=' + $attempt + ' EXISTS=True'); break }
-            Log ('GUI=save ' + $sp + ' attempt=' + $attempt + ' EXISTS=False')
-            FocusCode
-            Start-Sleep -Milliseconds 800
-            [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-            Start-Sleep -Milliseconds 800
-          }
-        } elseif ($st -match '^palette:(.+)$') {
-          FocusCode
-          [System.Windows.Forms.SendKeys]::SendWait('^+p')
-          Start-Sleep -Milliseconds 1200
-          TypeText $matches[1]
-          Start-Sleep -Milliseconds 1200
-          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-          Start-Sleep -Milliseconds 1500
-          Log ('GUI=palette ' + $matches[1])
-        } elseif ($st -match '^pick:(.+)$') {
-          FocusCode
-          TypeText $matches[1]
-          Start-Sleep -Milliseconds 900
-          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-          Start-Sleep -Milliseconds 1500
-          Log ('GUI=pick ' + $matches[1])
-        } elseif ($st -match '^key:(.+)$') {
-          FocusCode
-          [System.Windows.Forms.SendKeys]::SendWait($matches[1])
-          Start-Sleep -Milliseconds 800
-          Log ('GUI=key ' + $matches[1])
-        } elseif ($st -match '^click:(\d+):(\d+)$') {
-          $cx = [int]$matches[1]; $cy = [int]$matches[2]
-          FocusCode
-          [Keys]::Click($cx, $cy)
-          Start-Sleep -Milliseconds 1200
-          Log ('GUI=click ' + $cx + ',' + $cy)
-        } elseif ($st -match '^wait:(\d+)$') {
-          Start-Sleep -Milliseconds ([int]$matches[1])
-          Log ('GUI=wait ' + $matches[1])
-        } elseif ($st -match '^shot:(.+)$') {
-          Shot $matches[1]
-        } else { Log ('GUI=unknown ' + $st) }
-      }
-    }
-    if ($b.lines -and $b.lines.Count -gt 0) {
-      $th = Get-Term
-      if ($th -ne [IntPtr]::Zero) { [void][Win]::ForceForeground($th); Start-Sleep -Milliseconds 900 }
-      [Keys]::PostText($th, 'clear', 40)
-      Start-Sleep -Milliseconds 700
-      foreach ($ln in $b.lines) {
-        $dw = 0
-        if ($ln -match '^(?s)(.*?)\s*@(\d+)\s*$') { $ln = $matches[1]; $dw = [int]$matches[2] }
-        if ($ln -match '^\[(.+)\]$') {
-          $ch = $matches[1]
-          if ($ch -eq 'space') { $ch = ' ' }
-          [Keys]::PostChar($th, [char]$ch)
-          Start-Sleep -Milliseconds 900
-          Log ("KEY=" + $ch)
-        } else { Type-Line $ln 26 }
-        if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
-      }
-    }
-    if ($b.verify) {
-      $vp = $b.verify
-      try {
-        $bytes = [System.IO.File]::ReadAllBytes($vp)
-        $cr = ($bytes | Where-Object { $_ -eq 13 }).Count
-        $txt = [System.Text.Encoding]::UTF8.GetString($bytes)
-        Log ('VERIFY=' + $vp + ' BYTES=' + $bytes.Length + ' CR=' + $cr + ' CONTENT=' + ($txt -replace "`r?`n", ' / '))
-      } catch { Log ('VERIFY=fail ' + $vp + ' ' + $_.Exception.Message) }
-    }
-    $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, ((($b.gui + $b.lines) | Where-Object { $_ }) -join ' ; '))
-    Start-Sleep -Milliseconds 1200
-  }
-  Log ('VERIFY-COUNT expected=' + $script:verifyExpected + ' got=' + $script:verifySeen)
-  if ($script:verifySeen -ne $script:verifyExpected) { Log 'VERIFY-MISMATCH: a beat declared a verify and no VERIFY line was produced'; throw 'VERIFY_MISMATCH' }
-  if ($script:codeProc -and -not $script:codeProc.HasExited) { try { $script:codeProc.Kill() } catch { } }
+  $bmp = New-Object System.Drawing.Bitmap 1920,1080
+  $g = [System.Drawing.Graphics]::FromImage($bmp)
+  $g.CopyFromScreen(0, 0, 0, 0, $bmp.Size)
+  $bmp.Save((Join-Path $OutDir $name), [System.Drawing.Imaging.ImageFormat]::Png)
+  $g.Dispose(); $bmp.Dispose()
+  Log ('SHOT=' + $name + ' T=' + (Now))
 }
 
-for ($i = 0; $i -lt 3; $i++) {
-  try { $rec.StandardInput.WriteLine('q'); $rec.StandardInput.Flush() } catch {}
-  if ($rec.WaitForExit(15000)) { break }
+$script:beatRows = @()
+$script:stepRows = @()
+
+foreach ($b in $beats) {
+  $startAt = Now
+  Log ("BEAT_START=" + $b.id + " AT=" + $startAt + " CUE=" + $b.cue + " SECONDS=" + $b.seconds)
+  foreach ($st in $b.steps) {
+    $verb = [string]$st[0]
+    $t0 = Now
+    if ($verb -eq 'clear') {
+      $h = Raise ([string]$st[1]); [Keys]::PostText($h, 'clear', 30); Start-Sleep -Milliseconds 700
+    } elseif ($verb -eq 'type') {
+      $h = Raise ([string]$st[1]); $text = [string]$st[2]; $d = 45
+      if ($st.Count -gt 3) { $d = [int]$st[3] }
+      [Keys]::PostText($h, $text, $d); Start-Sleep -Milliseconds 350
+      Log ('TYPED=' + $text + ' H=' + $h + ' TITLE=' + [Win]::TitleOf($h) + ' T=' + (Now))
+    } elseif ($verb -eq 'key') {
+      $h = Raise ([string]$st[1]); $k = [string]$st[2]
+      if ($k -eq 'up') { [Keys]::PostKey($h, 0x26, 0x48, $true) }
+      elseif ($k -eq 'enter') { [Keys]::PostKey($h, 13, 0x1C, $false) }
+      else { Log ('KEY_UNKNOWN=' + $k) }
+      Start-Sleep -Milliseconds 400
+      Log ('KEY=' + $k + ' T=' + (Now))
+    } elseif ($verb -eq 'focus') {
+      [void](Raise ([string]$st[1]))
+    } elseif ($verb -eq 'hold') {
+      Start-Sleep -Milliseconds ([int]$st[1])
+    } elseif ($verb -eq 'pad') {
+      $target = [double]$b.seconds + 2.0
+      $now = (Now) - $startAt
+      $wait = [math]::Round(($target - $now) * 1000)
+      Log ('PAD_TARGET=' + $target + ' NOW_IN_BEAT=' + [math]::Round($now,3) + ' WAIT_MS=' + $wait)
+      if ($wait -gt 0) { Start-Sleep -Milliseconds ([int]$wait) }
+    } elseif ($verb -eq 'code') {
+      $op = [string]$st[1]
+      if ($op -eq 'wait') { WaitCodeWindow }
+      elseif ($op -eq 'focus') { FocusCode }
+      elseif ($op -eq 'fullscreen') {
+        FocusCode
+        [System.Windows.Forms.SendKeys]::SendWait('{F11}')
+        Start-Sleep -Milliseconds 2200
+        FocusCode
+        [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+        Start-Sleep -Milliseconds 500
+        [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+        Start-Sleep -Milliseconds 500
+        $rr = New-Object 'Win+RECT'
+        [void][Win]::GetWindowRect($script:codeHwnd, [ref]$rr)
+        Log ('CODEWINDOW=' + $rr.Left + ',' + $rr.Top + ',' + $rr.Right + ',' + $rr.Bottom)
+      }
+      elseif ($op -eq 'newfile') { FocusCode; [System.Windows.Forms.SendKeys]::SendWait('^n'); Start-Sleep -Milliseconds 1200; Log 'GUI=newfile' }
+      elseif ($op -eq 'type') { FocusCode; TypeInCode ([string]$st[2]); Start-Sleep -Milliseconds 400; Log ('GUI=type ' + ([string]$st[2] -replace "`n",' / ')) }
+      elseif ($op -eq 'save') {
+        $sp = [string]$st[2]; $lp = $sp -replace '/', '\'
+        FocusCode
+        for ($attempt = 1; $attempt -le 2; $attempt++) {
+          [System.Windows.Forms.SendKeys]::SendWait('^s'); Start-Sleep -Milliseconds 3500
+          TypeInCode $sp; Start-Sleep -Milliseconds 1000
+          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 2500
+          if (Test-Path -LiteralPath $lp) { Log ('GUI=save ' + $sp + ' attempt=' + $attempt + ' EXISTS=True'); break }
+          Log ('GUI=save ' + $sp + ' attempt=' + $attempt + ' EXISTS=False')
+          FocusCode; Start-Sleep -Milliseconds 800
+          [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Milliseconds 800
+        }
+      }
+      elseif ($op -eq 'key') { FocusCode; [System.Windows.Forms.SendKeys]::SendWait([string]$st[2]); Start-Sleep -Milliseconds 900; Log ('GUI=key ' + [string]$st[2]) }
+      elseif ($op -eq 'goto') { FocusCode; [System.Windows.Forms.SendKeys]::SendWait('^g'); Start-Sleep -Milliseconds 900; TypeInCode ([string]$st[2]); Start-Sleep -Milliseconds 600; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 900; Log ('GUI=goto ' + [string]$st[2]) }
+      elseif ($op -eq 'quickopen') { FocusCode; [System.Windows.Forms.SendKeys]::SendWait('^p'); Start-Sleep -Milliseconds 1000; TypeInCode ([string]$st[2]); Start-Sleep -Milliseconds 900; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 1800; Log ('GUI=quickopen ' + [string]$st[2]) }
+      elseif ($op -eq 'click') { FocusCode; [Win]::Click([int]$st[2], [int]$st[3]); Start-Sleep -Milliseconds 1000; Log ('GUI=click ' + $st[2] + ',' + $st[3]) }
+      elseif ($op -eq 'waitms') { Start-Sleep -Milliseconds ([int]$st[2]); Log ('GUI=waitms ' + $st[2]) }
+      elseif ($op -eq 'shot') { Shot ([string]$st[2]) }
+      else { Log ('CODE_UNKNOWN=' + $op) }
+    } elseif ($verb -eq 'shot') {
+      Shot ([string]$st[1])
+    } else { Log ('STEP_UNKNOWN=' + $verb) }
+    $script:stepRows += ("| {0} | {1} | {2} | {3} |" -f $b.id, $verb, $t0, ((($st | Select-Object -Skip 1) -join ' ')))
+  }
+  if ($b.verify) {
+    $vp = [string]$b.verify
+    try {
+      $bytes = [System.IO.File]::ReadAllBytes($vp)
+      $crn = ($bytes | Where-Object { $_ -eq 13 }).Count
+      $txt = [System.Text.Encoding]::UTF8.GetString($bytes)
+      Log ('VERIFY=' + $vp + ' BYTES=' + $bytes.Length + ' CR=' + $crn + ' CONTENT=' + ($txt -replace "`r?`n", ' / '))
+    } catch { Log ('VERIFY=fail ' + $vp + ' ' + $_.Exception.Message) }
+  }
+  $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, (($b.steps | ForEach-Object { $_ -join ' ' }) -join ' ; '))
+  Log ('BEAT_END=' + $b.id + ' AT=' + (Now))
 }
+Start-Sleep -Milliseconds 800
+
+# ---------------- state: the repository itself ----------------
+$repo = 'C:\course\04\orders-report'
+$gb = 'C:\Program Files\Git\bin\bash.exe'
+function GitState([string]$what, [string]$cmd) {
+  $o = & $gb -lc ("cd /c/course/04/orders-report && " + $cmd) 2>&1
+  Log ('STATE=' + $what + ' :: ' + (($o | Out-String).Trim() -replace "`r?`n", ' / '))
+}
+GitState 'HEAD' 'git rev-parse --abbrev-ref HEAD'
+GitState 'COMMITS' 'git rev-list --count HEAD'
+GitState 'TRACKED' 'git ls-files'
+GitState 'ENV_TRACKED' 'git ls-files --error-unmatch .env 2>&1 || echo NOT_TRACKED'
+GitState 'ENV_HISTORY' 'git log --all --oneline -- .env | wc -l'
+GitState 'IGNORED' 'git check-ignore .env'
+GitState 'STATUS' 'git status --porcelain | wc -l'
+GitState 'REPORT' 'python scripts/report.py'
+foreach ($pth in @('C:\course\04\orders-report\.git\HEAD','C:\course\04\orders-report\scripts\report.py','C:\course\04\leak-test\.env')) {
+  if (Test-Path -LiteralPath $pth) { Log ('EXISTS=' + $pth + ' BYTES=' + (Get-Item -LiteralPath $pth).Length) } else { Log ('MISSING=' + $pth) }
+}
+
+for ($i = 0; $i -lt 3; $i++) { try { $rec.StandardInput.WriteLine('q'); $rec.StandardInput.Flush() } catch {}; if ($rec.WaitForExit(15000)) { break } }
 if (-not $rec.HasExited) { try { $rec.Kill() } catch {}; Start-Sleep -Seconds 2 }
 $mkvLen = 0
 if (Test-Path $mkv) { $mkvLen = (Get-Item $mkv).Length }
 Log ("REC_EXITED=" + $rec.HasExited + " MKV_BYTES=" + $mkvLen)
 if ($mkvLen -lt 10000) { throw 'RECORDER_EMPTY' }
 
-$take = Join-Path $OutDir ($Id + '.mp4')
+$take = Join-Path $OutDir ($Clips + '.mp4')
 & $ffmpeg -hide_banner -loglevel error -y -i $mkv -c copy -movflags +faststart $take 2>&1 | ForEach-Object { Log ("REMUX=" + $_) }
 if (-not (Test-Path $take)) { throw 'TAKE_MISSING' }
-Log ("TAKE=" + $take + " BYTES=" + (Get-Item $take).Length)
-$capIdEarly = $next.id
-$capTakeEarly = Join-Path $OutDir ($capIdEarly + '.mp4')
-Copy-Item $take $capTakeEarly -Force
-Log ("CAPTAKE=" + $capTakeEarly + " EXISTS=" + (Test-Path $capTakeEarly) + " BYTES=" + (Get-Item $capTakeEarly).Length)
-
-if ($want -eq 'SESSION' -or $want -eq 'GUI') {
-  $bf = Join-Path $OutDir 'BEATS.md'
-  $head = "| beat | starts at (s) | lines |`r`n|---|---|---|"
-  [IO.File]::WriteAllText($bf, $head + "`r`n" + (($script:beatRows) -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
-  Log 'BEATS_WRITTEN'
-}
-
 $dur = [double](& ffprobe -v error -show_entries format=duration -of csv=p=0 $take)
-$marks = @(@{ name = 't3'; at = 3 }, @{ name = 't15'; at = 8 }, @{ name = 't30'; at = [math]::Round($dur - 1.5, 1) })
-foreach ($mk in $marks) {
-  $at = [double]$mk.at
-  if ($at -ge ($dur - 0.2)) { $at = [math]::Max(1.0, [math]::Round($dur - 0.6, 1)) }
-  $fin = Join-Path $OutDir ("{0}-{1}.png" -f $Id, $mk.name)
-  & $ffmpeg -hide_banner -loglevel error -y -ss $at -i $take -frames:v 1 -update 1 $fin 2>&1 | ForEach-Object { Log ("FRAME_ERR=" + $_) }
-  if (-not (Test-Path $fin)) { Log ("FRAME_MISSING: " + $fin) }
-  Log ("FRAME=" + $mk.name + " AT=" + $at + " FILE=" + $fin)
-}
+$probe = (& ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 $take | Out-String).Trim()
+Log ("TAKE=" + $take + " BYTES=" + (Get-Item $take).Length + " DURATION=" + $dur + " DIMS=" + $probe)
 
-$probe = & ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 $take
-$status = @()
-$status += 'BASH-CAPTURE: harness ran'
-$status += "screen=$($scr.Width)x$($scr.Height)"
-$status += "terminal=mintty Consolas ${FontPx}px from .minttyrc"
-$status += "take=$probe duration=$dur"
-$status += "python=$ver"
-[IO.File]::WriteAllText((Join-Path $OutDir ("bash-capture-" + $env:GITHUB_RUN_ID + ".txt")), ($status -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
-Log (($status -join ' | '))
-# ---------------- evidence files the pilot workflow expects ----------------
-$ctrl = Join-Path $OutDir ("direct-python-" + $env:GITHUB_RUN_ID + ".txt")
-$resf = Join-Path $OutDir ("resolution-" + $env:GITHUB_RUN_ID + ".txt")
-$ctrlLines = @('CONTROL-STATUS: pass', ("python=" + $ver), ("take=" + $probe), ("duration=" + $dur), ("run=" + $env:GITHUB_RUN_ID))
-[IO.File]::WriteAllText($ctrl, ($ctrlLines -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
-$resLines = @(("RESOLUTION-STATUS: pass " + $probe), ("duration=" + $dur))
-[IO.File]::WriteAllText($resf, ($resLines -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
-Log ("EVIDENCE=" + $ctrl + " " + $resf)
+$bf = Join-Path $OutDir 'BEATS.md'
+$head = "| beat | starts at (s) | steps |`r`n|---|---|---|"
+[IO.File]::WriteAllText($bf, $head + "`r`n" + (($script:beatRows) -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
+$sf = Join-Path $OutDir 'STEPS.md'
+[IO.File]::WriteAllText($sf, "| beat | verb | at (s) | args |`r`n|---|---|---|---|`r`n" + (($script:stepRows) -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
+Log 'BEATS_WRITTEN'
 
-$capId = $next.id
-$capTake = Join-Path $OutDir ($capId + '.mp4')
-Copy-Item $take $capTake -Force
-$stamp = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
-$firstAt = if ($script:timings.Count) { $script:timings[0].at } else { 0 }
-$line = "$capId | cue $capId | run $env:GITHUB_RUN_ID | command appears at ${firstAt}s | $stamp | " + (($next.lines) -join ' ; ') + " |"
-if (-not (Test-Path $capsFile)) {
-  [IO.File]::WriteAllText($capsFile, "| capture | cue | run | timing | finished | lines |`r`n|---|---|---|---|---|---|`r`n", [Text.UTF8Encoding]::new($false))
-}
-Add-Content -LiteralPath $capsFile -Value $line -Encoding UTF8
-Log ('CAPTURE_COMMITTED=' + $line)
 try { Stop-Transcript | Out-Null } catch { }
-git config user.name capture-bot
-git config user.email capture-bot@users.noreply.github.com
-foreach ($f in @('t3','t15','t30')) { $src = Join-Path $OutDir ($Id + '-' + $f + '.png'); if (Test-Path $src) { Copy-Item $src (Join-Path $OutDir ($capId + '-' + $f + '.png')) -Force } }
-$addList = @($capTake, $capsFile, (Join-Path $OutDir 'BEATS.md'), $script:runLog, $ctrl, $resf) + @(@('t3','t15','t30') | ForEach-Object { Join-Path $OutDir ($capId + '-' + $_ + '.png') } | Where-Object { Test-Path $_ })
-git add -f @addList
-if ($LASTEXITCODE -eq 0) {
-  git commit -m "capture $capId run $env:GITHUB_RUN_ID" | Out-Null
-  $pushed = $false
-  $takeBr = "take-" + $env:GITHUB_RUN_ID
-  for ($i = 1; $i -le 6; $i++) {
-    git push origin ("HEAD:refs/heads/" + $takeBr) 2>&1 | Out-Null
-    if ($LASTEXITCODE -eq 0) { $pushed = $true; break }
-    Start-Sleep -Seconds (Get-Random -Minimum 3 -Maximum 10)
-  }
-  if (-not $pushed) { throw "push to $takeBr never landed" }
-  # independent delivery path: contents API straight to main
-  try {
-    $hdrs = @{ Authorization = "Bearer $env:GITHUB_TOKEN"; Accept = 'application/vnd.github+json'; 'User-Agent' = 'capture' }
-    $apiUrl = "https://api.github.com/repos/$env:GITHUB_REPOSITORY/contents/out/SESSION.mp4"
-    $sha = $null
-    try { $ex = Invoke-RestMethod -Uri $apiUrl -Headers $hdrs -Method Get; $sha = $ex.sha } catch { }
-    $body = @{ message = "session take $env:GITHUB_RUN_ID"; content = [Convert]::ToBase64String([IO.File]::ReadAllBytes($capTake)); branch = 'main' }
-    if ($sha) { $body.sha = $sha }
-    $r = Invoke-RestMethod -Uri $apiUrl -Method Put -Headers $hdrs -Body ($body | ConvertTo-Json -Compress) -ContentType 'application/json'
-    Log ("API_UPLOAD=ok " + $r.content.path)
-    $pushed = $true
-  } catch { Log ("API_UPLOAD=fail " + $_.Exception.Message) }
-
-  $global:LASTEXITCODE = 0
-  Log ('GIT_PUSH=' + $LASTEXITCODE)
-}
-Log 'BASH-CAPTURE-DONE'
+Log 'L4-CAPTURE-DONE'
