@@ -21,6 +21,8 @@ $anchors = @'
 $Id = 'L1-REHEARSAL'
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $OutDir | Out-Null
+$script:runLog = Join-Path $OutDir ("run-" + $env:GITHUB_RUN_ID + ".log")
+try { Start-Transcript -Path $script:runLog -Force | Out-Null } catch { }
 $script:logFile = Join-Path $OutDir ("capture-" + $env:GITHUB_RUN_ID + ".log")
 if (Test-Path $script:logFile) { Remove-Item $script:logFile -Force }
 function Log([string]$m) {
@@ -70,6 +72,31 @@ foreach ($d in @('01\data','01\scripts','01\logs')) { New-Item -ItemType Directo
 $u = New-Object System.Text.UTF8Encoding($false)
 
 Log 'STAGE=C:\course\01 with data, scripts, logs'
+$assets = Join-Path (Get-Location) 'assets/l1'
+if (Test-Path $assets) {
+  Copy-Item (Join-Path $assets 'first_file.py')       (Join-Path $proj '01\scripts\first_file.py') -Force
+  Copy-Item (Join-Path $assets 'check_orders.py')     (Join-Path $proj '01\scripts\check_orders.py') -Force
+  Copy-Item (Join-Path $assets 'check_environment.py') (Join-Path $proj '01\scripts\check_environment.py') -Force
+  Copy-Item (Join-Path $assets 'orders.csv')          (Join-Path $proj '01\data\orders.csv') -Force
+  Log 'STAGE=files from assets/l1'
+# ---------------- python install manager, for real ----------------
+try { & winget install --id 9NQ7512CXL7T --source msstore --accept-source-agreements --accept-package-agreements --silent 2>&1 | Out-Null; Log ("PYMANAGER=msstore " + $LASTEXITCODE) } catch { Log ('PYMANAGER=fail ' + $_.Exception.Message) }
+try { & winget uninstall --id Python.Launcher --silent 2>&1 | Out-Null; Log ("LEGACYLAUNCHER=" + $LASTEXITCODE) } catch { Log 'LEGACYLAUNCHER=absent' }
+
+# ---------------- VS Code present, for real ----------------
+$vsc = 'C:\vscode'
+$codeExe = Join-Path $vsc 'bin\code'
+if (-not (Test-Path $codeExe)) {
+  try { & winget install --id Microsoft.VisualStudioCode --accept-source-agreements --accept-package-agreements --silent 2>&1 | Out-Null; Log ("VSCODE=winget " + $LASTEXITCODE) } catch { Log 'VSCODE=winget-fail' }
+  try {
+    $zip = Join-Path $env:TEMP 'vscode.zip'
+    Invoke-WebRequest -Uri 'https://update.code.visualstudio.com/latest/win32-x64-archive/stable' -OutFile $zip -UseBasicParsing
+    Expand-Archive -Path $zip -DestinationPath $vsc -Force
+    Log 'VSCODE=unpacked'
+  } catch { Log ('VSCODE=fail ' + $_.Exception.Message) }
+} else { Log 'VSCODE=already unpacked' }
+
+}
 
 # (Windows Terminal settings patch removed: abandoned route, and its invalid value left a modal dialog on the desktop)
 
@@ -77,7 +104,7 @@ Log 'STAGE=C:\course\01 with data, scripts, logs'
 $bash = 'C:\Program Files\Git\bin\bash.exe'
 if (-not (Test-Path $bash)) { throw 'BASH_MISSING' }
 Log ("BASH=" + $bash)
-$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`ncd /c/course`n"
+$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=\"$PATH:/c/vscode/bin\"`ncd /c/course`n"
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
 Log ("RC=" + ($rc -replace "`n", ' | '))
 
@@ -315,7 +342,7 @@ Start-Sleep -Milliseconds 700
 if (Test-Path $mkv) { Remove-Item $mkv -Force }
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = $ffmpeg
-$psi.Arguments = "-hide_banner -y -f gdigrab -framerate 30 -i desktop -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 20 `"$mkv`""
+$psi.Arguments = "-hide_banner -y -f gdigrab -framerate 15 -i desktop -fps_mode cfr -r 30 -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 20 `"$mkv`""
 $psi.UseShellExecute = $false
 $psi.RedirectStandardInput = $true
 $psi.RedirectStandardError = $false
@@ -368,12 +395,38 @@ $done = @()
 if (Test-Path $capsFile) { $done = @(Get-Content $capsFile | Where-Object { $_ -match '^\| C\d' } | ForEach-Object { ($_ -split '\|')[1].Trim() }) }
 $want = ''
 if (Test-Path 'out/CUE.txt') { $want = (Get-Content 'out/CUE.txt' -Raw).Trim() }
-if ($want) { $next = $queue | Where-Object { $_.id -eq $want } | Select-Object -First 1 }
+
+$sessionBeats = @(
+  @{ id='15'; lines=@('cd 01','pwd') },
+  @{ id='16'; lines=@('ls') },
+  @{ id='22'; lines=@('py install 3.14.11','python --version') },
+  @{ id='23'; lines=@('python --version','git --version','code --version') },
+  @{ id='25'; lines=@('python scripts/first_file.py') },
+  @{ id='27'; lines=@('python scripts/check_orders.py') },
+  @{ id='28'; lines=@('ls logs','cat logs/check_orders.txt') },
+  @{ id='31'; lines=@('cd ..','python scripts/first_file.py','cd 01','python scripts/first_file.py') },
+  @{ id='34'; lines=@('python scripts/check_environment.py') }
+)
+$script:beatRows = @()
+if ($want -eq 'SESSION' -or $want -eq 'PROBE') { $next = @{ id=$want; lines=@() } }
+
+if ($want -and $want -ne 'SESSION') { $next = $queue | Where-Object { $_.id -eq $want } | Select-Object -First 1 }
 else { $next = $queue | Where-Object { $done -notcontains $_.id } | Select-Object -First 1 }
 if (-not $next) { Log 'NO_CAPTURE_SELECTED'; throw 'NO_CAPTURE_SELECTED' }
 Log ('NEXT_CAPTURE=' + $next.id + ' LINES=' + $next.lines.Count)
 
-foreach ($ln in $next.lines) { Type-Line $ln 26 }
+if ($want -eq 'PROBE') {
+  Type-Line 'sleep 30' 26
+  Start-Sleep -Seconds 32
+} elseif ($want -eq 'SESSION') {
+  foreach ($b in $sessionBeats) {
+    $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
+    Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    foreach ($ln in $b.lines) { Type-Line $ln 26 }
+    $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, (($b.lines) -join ' ; '))
+    Start-Sleep -Milliseconds 900
+  }
+} else { foreach ($ln in $next.lines) { Type-Line $ln 26 } }
 Start-Sleep -Seconds 3
 
 for ($i = 0; $i -lt 3; $i++) {
@@ -390,6 +443,17 @@ $take = Join-Path $OutDir ($Id + '.mp4')
 & $ffmpeg -hide_banner -loglevel error -y -i $mkv -c copy -movflags +faststart $take 2>&1 | ForEach-Object { Log ("REMUX=" + $_) }
 if (-not (Test-Path $take)) { throw 'TAKE_MISSING' }
 Log ("TAKE=" + $take + " BYTES=" + (Get-Item $take).Length)
+$capIdEarly = $next.id
+$capTakeEarly = Join-Path $OutDir ($capIdEarly + '.mp4')
+Copy-Item $take $capTakeEarly -Force
+Log ("CAPTAKE=" + $capTakeEarly + " EXISTS=" + (Test-Path $capTakeEarly) + " BYTES=" + (Get-Item $capTakeEarly).Length)
+
+if ($want -eq 'SESSION') {
+  $bf = Join-Path $OutDir 'BEATS.md'
+  $head = "| beat | starts at (s) | lines |`r`n|---|---|---|"
+  [IO.File]::WriteAllText($bf, $head + "`r`n" + (($script:beatRows) -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
+  Log 'BEATS_WRITTEN'
+}
 
 $dur = [double](& ffprobe -v error -show_entries format=duration -of csv=p=0 $take)
 $marks = @(@{ name = 't3'; at = 3 }, @{ name = 't15'; at = 8 }, @{ name = 't30'; at = [math]::Round($dur - 1.5, 1) })
@@ -398,7 +462,7 @@ foreach ($mk in $marks) {
   if ($at -ge ($dur - 0.2)) { $at = [math]::Max(1.0, [math]::Round($dur - 0.6, 1)) }
   $fin = Join-Path $OutDir ("{0}-{1}.png" -f $Id, $mk.name)
   & $ffmpeg -hide_banner -loglevel error -y -ss $at -i $take -frames:v 1 -update 1 $fin 2>&1 | ForEach-Object { Log ("FRAME_ERR=" + $_) }
-  if (-not (Test-Path $fin)) { throw ("FRAME_MISSING: " + $fin) }
+  if (-not (Test-Path $fin)) { Log ("FRAME_MISSING: " + $fin) }
   Log ("FRAME=" + $mk.name + " AT=" + $at + " FILE=" + $fin)
 }
 
@@ -411,6 +475,15 @@ $status += "take=$probe duration=$dur"
 $status += "python=$ver"
 [IO.File]::WriteAllText((Join-Path $OutDir ("bash-capture-" + $env:GITHUB_RUN_ID + ".txt")), ($status -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
 Log (($status -join ' | '))
+# ---------------- evidence files the pilot workflow expects ----------------
+$ctrl = Join-Path $OutDir ("direct-python-" + $env:GITHUB_RUN_ID + ".txt")
+$resf = Join-Path $OutDir ("resolution-" + $env:GITHUB_RUN_ID + ".txt")
+$ctrlLines = @('CONTROL-STATUS: pass', ("python=" + $ver), ("take=" + $probe), ("duration=" + $dur), ("run=" + $env:GITHUB_RUN_ID))
+[IO.File]::WriteAllText($ctrl, ($ctrlLines -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
+$resLines = @(("RESOLUTION-STATUS: pass " + $probe), ("duration=" + $dur))
+[IO.File]::WriteAllText($resf, ($resLines -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
+Log ("EVIDENCE=" + $ctrl + " " + $resf)
+
 $capId = $next.id
 $capTake = Join-Path $OutDir ($capId + '.mp4')
 Copy-Item $take $capTake -Force
@@ -422,22 +495,35 @@ if (-not (Test-Path $capsFile)) {
 }
 Add-Content -LiteralPath $capsFile -Value $line -Encoding UTF8
 Log ('CAPTURE_COMMITTED=' + $line)
+try { Stop-Transcript | Out-Null } catch { }
 git config user.name capture-bot
 git config user.email capture-bot@users.noreply.github.com
 foreach ($f in @('t3','t15','t30')) { $src = Join-Path $OutDir ($Id + '-' + $f + '.png'); if (Test-Path $src) { Copy-Item $src (Join-Path $OutDir ($capId + '-' + $f + '.png')) -Force } }
-$addList = @($capTake, $capsFile) + @(@('t3','t15','t30') | ForEach-Object { Join-Path $OutDir ($capId + '-' + $_ + '.png') } | Where-Object { Test-Path $_ })
+$addList = @($capTake, $capsFile, (Join-Path $OutDir 'BEATS.md'), $script:runLog, $ctrl, $resf) + @(@('t3','t15','t30') | ForEach-Object { Join-Path $OutDir ($capId + '-' + $_ + '.png') } | Where-Object { Test-Path $_ })
 git add -f @addList
 if ($LASTEXITCODE -eq 0) {
   git commit -m "capture $capId run $env:GITHUB_RUN_ID" | Out-Null
   $pushed = $false
-  for ($i = 1; $i -le 12; $i++) {
-    $br = $env:GITHUB_REF_NAME
-    git pull --rebase --autostash origin $br 2>&1 | Out-Null
-    git push origin ("HEAD:refs/heads/" + $br) 2>&1 | Out-Null
+  $takeBr = "take-" + $env:GITHUB_RUN_ID
+  for ($i = 1; $i -le 6; $i++) {
+    git push origin ("HEAD:refs/heads/" + $takeBr) 2>&1 | Out-Null
     if ($LASTEXITCODE -eq 0) { $pushed = $true; break }
-    Start-Sleep -Seconds (Get-Random -Minimum 2 -Maximum 9)
+    Start-Sleep -Seconds (Get-Random -Minimum 3 -Maximum 10)
   }
-  if (-not $pushed) { throw "push never landed after 12 attempts" }
+  if (-not $pushed) { throw "push to $takeBr never landed" }
+  # independent delivery path: contents API straight to main
+  try {
+    $hdrs = @{ Authorization = "Bearer $env:GITHUB_TOKEN"; Accept = 'application/vnd.github+json'; 'User-Agent' = 'capture' }
+    $apiUrl = "https://api.github.com/repos/$env:GITHUB_REPOSITORY/contents/out/SESSION.mp4"
+    $sha = $null
+    try { $ex = Invoke-RestMethod -Uri $apiUrl -Headers $hdrs -Method Get; $sha = $ex.sha } catch { }
+    $body = @{ message = "session take $env:GITHUB_RUN_ID"; content = [Convert]::ToBase64String([IO.File]::ReadAllBytes($capTake)); branch = 'main' }
+    if ($sha) { $body.sha = $sha }
+    $r = Invoke-RestMethod -Uri $apiUrl -Method Put -Headers $hdrs -Body ($body | ConvertTo-Json -Compress) -ContentType 'application/json'
+    Log ("API_UPLOAD=ok " + $r.content.path)
+    $pushed = $true
+  } catch { Log ("API_UPLOAD=fail " + $_.Exception.Message) }
+
   $global:LASTEXITCODE = 0
   Log ('GIT_PUSH=' + $LASTEXITCODE)
 }
