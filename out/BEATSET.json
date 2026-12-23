@@ -7,7 +7,7 @@
   "git config --global user.email \"course-student@users.noreply.github.com\"",
   "sh l4-prep.sh",
   "cd /c/course/04/leak-test && git init -q -b main && git add . && git commit -q -m \"Add settings\" && git rm -q .env && git commit -q -m \"Remove password\"",
-  "H=$(git -C \"$GITHUB_WORKSPACE\" config --get http.https://github.com/.extraheader 2>/dev/null); if [ -n \"$H\" ]; then git config --global http.https://github.com/.extraheader \"$H\"; echo CRED=set; else echo CRED=missing; fi"
+  "H=$(git -C \"$GITHUB_WORKSPACE\" config --get http.https://github.com/.extraheader 2>/dev/null); if [ -n \"$H\" ]; then cd /c/course/04/orders-report && git config http.https://github.com/.extraheader \"$H\" && echo CRED=set; else echo CRED=missing; fi"
  ],
  "beats": [
   {
@@ -147,6 +147,44 @@
      "type",
      "A",
      "git log --oneline",
+     26
+    ],
+    [
+     "pad"
+    ]
+   ]
+  },
+  {
+   "id": "L4-C-PUSHCHECK",
+   "page": "_check",
+   "cue": 0,
+   "seconds": 2,
+   "verify": "C:\\course\\04\\push-check.txt",
+   "steps": [
+    [
+     "type",
+     "A",
+     "cd /c/course/04/orders-report",
+     26
+    ],
+    [
+     "hold",
+     500
+    ],
+    [
+     "type",
+     "A",
+     "git ls-remote origin orders-report > /c/course/04/push-check.txt",
+     26
+    ],
+    [
+     "hold",
+     2000
+    ],
+    [
+     "type",
+     "A",
+     "cat /c/course/04/push-check.txt",
      26
     ],
     [
