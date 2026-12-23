@@ -104,7 +104,7 @@ if (-not (Test-Path $codeExe)) {
 $bash = 'C:\Program Files\Git\bin\bash.exe'
 if (-not (Test-Path $bash)) { throw 'BASH_MISSING' }
 Log ("BASH=" + $bash)
-$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=\"$PATH:/c/vscode/bin\"`ncd /c/course`n"
+$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=\"`$PATH:/c/vscode/bin\"`ncd /c/course`n"
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
 Log ("RC=" + ($rc -replace "`n", ' | '))
 
@@ -422,6 +422,8 @@ if ($want -eq 'PROBE') {
   foreach ($b in $sessionBeats) {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    [Keys]::PostText(([Win]::ByClass('mintty')), 'clear', 40)
+    Start-Sleep -Milliseconds 600
     foreach ($ln in $b.lines) { Type-Line $ln 26 }
     $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, (($b.lines) -join ' ; '))
     Start-Sleep -Milliseconds 900
