@@ -1,19 +1,16 @@
 {
  "lecture": "4",
- "session": "L4-A",
+ "session": "L4-B",
  "cwd": "/c/course",
  "prep": [
-  "git config --global user.name \"Course Student\"",
-  "git config --global user.email \"course-student@users.noreply.github.com\"",
-  "git config --global core.editor \"code --wait\"",
-  "git config --global init.defaultBranch main"
+  "cd /c/course/04 && sh l4-prep.sh"
  ],
  "beats": [
   {
-   "id": "L4-P03",
-   "cue": 3,
-   "page": "03_make_project",
-   "seconds": 14.72,
+   "id": "L4-P25",
+   "cue": 25,
+   "page": "25_push_it",
+   "seconds": 14.52,
    "steps": [
     [
      "clear",
@@ -22,106 +19,29 @@
     [
      "type",
      "A",
-     "cd /c/course",
+     "git remote add origin https://github.com/YOUR-NAME/orders-report.git",
      26
     ],
     [
      "type",
      "A",
-     "mkdir 04",
+     "git remote -v",
      26
     ],
     [
      "type",
      "A",
-     "cd 04",
+     "git push -u origin main",
      26
     ],
     [
-     "type",
+     "hold",
+     7000
+    ],
+    [
+     "key",
      "A",
-     "cp ~/Downloads/start_project.py ~/Downloads/check_repo.py .",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "ls",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "python start_project.py",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "cd orders-report",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "python scripts/report.py",
-     26
-    ],
-    [
-     "pad"
-    ]
-   ],
-   "verify": "C:\\course\\04\\orders-report\\data\\orders.csv"
-  },
-  {
-   "id": "L4-P05",
-   "cue": 5,
-   "page": "05_start_tracking",
-   "seconds": 15.28,
-   "steps": [
-    [
-     "clear",
-     "A"
-    ],
-    [
-     "type",
-     "A",
-     "git init -b main",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git status",
-     26
-    ],
-    [
-     "pad"
-    ]
-   ],
-   "verify": "C:\\course\\04\\orders-report\\.git\\HEAD"
-  },
-  {
-   "id": "L4-P07",
-   "cue": 7,
-   "page": "07_secret_file",
-   "seconds": 18.28,
-   "steps": [
-    [
-     "clear",
-     "A"
-    ],
-    [
-     "type",
-     "A",
-     "ls -a",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "cat .env",
-     26
+     "ctrlc"
     ],
     [
      "pad"
@@ -129,10 +49,10 @@
    ]
   },
   {
-   "id": "L4-P08",
-   "cue": 8,
-   "page": "08_ignore_it",
-   "seconds": 20.4,
+   "id": "L4-P27",
+   "cue": 27,
+   "page": "27_write_readme",
+   "seconds": 17.52,
    "steps": [
     [
      "clear",
@@ -141,20 +61,12 @@
     [
      "type",
      "A",
-     "code .",
+     "git switch -c add-readme",
      26
-    ],
-    [
-     "hold",
-     1500
     ],
     [
      "code",
      "focus"
-    ],
-    [
-     "code",
-     "fullscreen"
     ],
     [
      "code",
@@ -163,12 +75,12 @@
     [
      "code",
      "type",
-     ".env\nlogs/"
+     "# Orders report\n\nCounts paid orders. The data is made up."
     ],
     [
      "code",
      "save",
-     "C:\\course\\04\\orders-report\\.gitignore"
+     "C:\\course\\04\\orders-report\\README.md"
     ],
     [
      "focus",
@@ -177,29 +89,13 @@
     [
      "type",
      "A",
-     "git status",
+     "git add README.md",
      26
-    ],
-    [
-     "pad"
-    ]
-   ],
-   "verify": "C:\\course\\04\\orders-report\\.gitignore"
-  },
-  {
-   "id": "L4-P10",
-   "cue": 10,
-   "page": "10_first_save",
-   "seconds": 15.64,
-   "steps": [
-    [
-     "clear",
-     "A"
     ],
     [
      "type",
      "A",
-     "git add .",
+     "git commit -m \"Add README\"",
      26
     ],
     [
@@ -209,28 +105,16 @@
      26
     ],
     [
-     "type",
-     "A",
-     "git commit -m \"Add daily orders report\"",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git log --oneline",
-     26
-    ],
-    [
      "pad"
     ]
    ],
-   "verify": "C:\\course\\04\\orders-report\\.git\\COMMIT_EDITMSG"
+   "verify": "C:\\course\\04\\orders-report\\README.md"
   },
   {
-   "id": "L4-P12",
-   "cue": 12,
-   "page": "12_one_change",
-   "seconds": 21.04,
+   "id": "L4-P33",
+   "cue": 33,
+   "page": "33_answer_review",
+   "seconds": 14.92,
    "steps": [
     [
      "clear",
@@ -239,22 +123,17 @@
     [
      "code",
      "quickopen",
-     "scripts/report.py"
-    ],
-    [
-     "code",
-     "goto",
-     "6"
+     "README.md"
     ],
     [
      "code",
      "key",
-     "{END}^+{LEFT}"
+     "^{END}"
     ],
     [
      "code",
      "type",
-     "True"
+     "\n## Run\n\n    python scripts/report.py"
     ],
     [
      "code",
@@ -268,258 +147,32 @@
     [
      "type",
      "A",
-     "python scripts/report.py",
+     "git add README.md",
      26
     ],
     [
      "type",
      "A",
-     "git diff",
-     26
-    ],
-    [
-     "pad"
-    ]
-   ],
-   "verify": "C:\\course\\04\\orders-report\\scripts\\report.py"
-  },
-  {
-   "id": "L4-P13",
-   "cue": 13,
-   "page": "13_save_change",
-   "seconds": 14.88,
-   "steps": [
-    [
-     "clear",
-     "A"
-    ],
-    [
-     "type",
-     "A",
-     "git add scripts/report.py",
+     "git commit -m \"Explain how to run the report\"",
      26
     ],
     [
      "type",
      "A",
-     "git commit -m \"Count paid orders only\"",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git log",
-     26
-    ],
-    [
-     "pad"
-    ]
-   ]
-  },
-  {
-   "id": "L4-P15",
-   "cue": 15,
-   "page": "15_break_it",
-   "seconds": 18.16,
-   "steps": [
-    [
-     "clear",
-     "A"
-    ],
-    [
-     "type",
-     "A",
-     "rm scripts/report.py",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "python scripts/report.py",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git status",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git restore scripts/report.py",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "python scripts/report.py",
+     "git log --oneline -3",
      26
     ],
     [
      "pad"
     ]
    ],
-   "verify": "C:\\course\\04\\orders-report\\scripts\\report.py"
+   "verify": "C:\\course\\04\\orders-report\\README.md"
   },
   {
-   "id": "L4-P16",
-   "cue": 16,
-   "page": "16_leak_on_purpose",
-   "seconds": 17.68,
-   "steps": [
-    [
-     "clear",
-     "A"
-    ],
-    [
-     "type",
-     "A",
-     "cd ../leak-test",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git init -b main",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git add .",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git commit -m \"Add settings\"",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git rm .env",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git commit -m \"Remove password\"",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "ls -a",
-     26
-    ],
-    [
-     "pad"
-    ]
-   ],
-   "verify": "C:\\course\\04\\leak-test\\.git\\HEAD"
-  },
-  {
-   "id": "L4-P17",
-   "cue": 17,
-   "page": "17_still_there",
-   "seconds": 15.48,
-   "steps": [
-    [
-     "clear",
-     "A"
-    ],
-    [
-     "type",
-     "A",
-     "git log -p | grep PASSWORD",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "cd ../orders-report",
-     26
-    ],
-    [
-     "pad"
-    ]
-   ]
-  },
-  {
-   "id": "L4-P19",
-   "cue": 19,
-   "page": "19_new_line",
-   "seconds": 17.24,
-   "steps": [
-    [
-     "clear",
-     "A"
-    ],
-    [
-     "type",
-     "A",
-     "git switch -c count-units",
-     22
-    ],
-    [
-     "code",
-     "quickopen",
-     "scripts/report.py"
-    ],
-    [
-     "code",
-     "goto",
-     "7"
-    ],
-    [
-     "code",
-     "key",
-     "{END}^+{LEFT}"
-    ],
-    [
-     "code",
-     "type",
-     "True"
-    ],
-    [
-     "code",
-     "key",
-     "^s"
-    ],
-    [
-     "focus",
-     "A"
-    ],
-    [
-     "type",
-     "A",
-     "python scripts/report.py",
-     22
-    ],
-    [
-     "type",
-     "A",
-     "git add scripts/report.py",
-     22
-    ],
-    [
-     "type",
-     "A",
-     "git commit -m \"Show total units\"",
-     22
-    ],
-    [
-     "pad"
-    ]
-   ]
-  },
-  {
-   "id": "L4-P20",
-   "cue": 20,
-   "page": "20_two_versions",
-   "seconds": 17.12,
+   "id": "L4-P34",
+   "cue": 34,
+   "page": "34_merge_request",
+   "seconds": 13.48,
    "steps": [
     [
      "clear",
@@ -534,20 +187,35 @@
     [
      "type",
      "A",
-     "python scripts/report.py",
+     "git merge --no-ff add-readme -m \"Merge the readme branch\"",
      26
     ],
     [
      "type",
      "A",
-     "git switch count-units",
+     "git log --oneline --graph -4",
      26
     ],
     [
      "type",
      "A",
-     "python scripts/report.py",
+     "git branch",
      26
+    ],
+    [
+     "pad"
+    ]
+   ]
+  },
+  {
+   "id": "L4-P35",
+   "cue": 35,
+   "page": "35_pull_it",
+   "seconds": 13.48,
+   "steps": [
+    [
+     "clear",
+     "A"
     ],
     [
      "type",
@@ -556,75 +224,19 @@
      26
     ],
     [
-     "pad"
-    ]
-   ]
-  },
-  {
-   "id": "L4-P21",
-   "cue": 21,
-   "page": "21_merge_it",
-   "seconds": 15.4,
-   "steps": [
-    [
-     "clear",
-     "A"
-    ],
-    [
      "type",
      "A",
-     "git merge count-units",
+     "git log --oneline -1",
      26
     ],
     [
-     "type",
-     "A",
-     "python scripts/report.py",
-     26
-    ],
-    [
-     "pad"
-    ]
-   ]
-  },
-  {
-   "id": "L4-P01",
-   "cue": 1,
-   "page": "01_open_undo",
-   "seconds": 17.0,
-   "steps": [
-    [
-     "clear",
-     "A"
+     "hold",
+     3000
     ],
     [
      "type",
      "A",
-     "ls scripts",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "rm scripts/report.py",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "ls scripts",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git restore scripts/report.py",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "ls scripts",
+     "git log --oneline -3",
      26
     ],
     [
@@ -634,8 +246,71 @@
     [
      "pad"
     ]
-   ],
-   "verify": "C:\\course\\04\\orders-report\\scripts\\report.py"
+   ]
+  },
+  {
+   "id": "L4-P39",
+   "cue": 39,
+   "page": "39_turn_answer",
+   "seconds": 13.64,
+   "steps": [
+    [
+     "clear",
+     "A"
+    ],
+    [
+     "type",
+     "A",
+     "git switch main",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "python scripts/report.py",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "git merge --no-ff show-biggest -m \"Merge the biggest order\"",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "python scripts/report.py",
+     26
+    ],
+    [
+     "pad"
+    ]
+   ]
+  },
+  {
+   "id": "L4-P40",
+   "cue": 40,
+   "page": "40_check_repo",
+   "seconds": 15.48,
+   "steps": [
+    [
+     "clear",
+     "A"
+    ],
+    [
+     "type",
+     "A",
+     "python ../check_repo.py",
+     26
+    ],
+    [
+     "hold",
+     4000
+    ],
+    [
+     "pad"
+    ]
+   ]
   }
  ]
 }
