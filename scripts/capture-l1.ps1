@@ -510,9 +510,18 @@ if (Test-Path $bsFile) {
       if ($b.gui) { foreach ($g in $b.gui) { if ($g -match '^open:(.+)$') { $cmds += ('open:' + $matches[1]) } } }
       # pass 1: what this beat creates
       foreach ($c in $cmds) {
-        if ($c -match '^touch\s+(.+)$') { foreach ($p in ($matches[1] -split '\s+')) { if ($p) { $willExist[$p] = 1; $written++ } } }
-        elseif ($c -match '>\s*([\w./-]+)\s*$') { $willExist[$matches[1]] = 1; $written++ }
-        elseif ($c -match '^cp\s+\S+\s+([\w./-]+)\s*$') { $willExist[$matches[1]] = 1; $written++ }
+        $made = @()
+        if ($c -match '^touch\s+(.+)$') { $made += ($matches[1] -split '\s+') }
+        elseif ($c -match '>\s*([\w./-]+)\s*$') { $made += $matches[1] }
+        elseif ($c -match '^cp\s+\S+\s+([\w./-]+)\s*$') { $made += $matches[1] }
+        foreach ($mp in $made) {
+          if (-not $mp) { continue }
+          $ma = $mp
+          if ($ma -notmatch '^/' -and $ma -notmatch '^[A-Za-z]:') { $ma = "$dryCwd/$ma" }
+          $ma = ($ma -replace '^/c/','C:/') -replace '//','/'
+          $willExist[$ma.ToLower()] = 1
+          $written++
+        }
       }
       # pass 2: what this beat needs
       foreach ($c in $cmds) {
@@ -526,7 +535,8 @@ if (Test-Path $bsFile) {
           if ($abs -notmatch '^/' -and $abs -notmatch '^[A-Za-z]:') { $abs = "$dryCwd/$abs" }
           $abs = $abs -replace '^/c/','C:/'
           $checked++
-          $ok = (Test-Path -LiteralPath $abs) -or $willExist.ContainsKey($rel) -or $willExist.ContainsKey($abs)
+          $key = ($abs -replace '//','/').ToLower()
+          $ok = (Test-Path -LiteralPath $abs) -or $willExist.ContainsKey($key)
           if (-not $ok) { $dryFails += ('beat ' + $b.id + ': missing ' + $abs + '  (from: ' + $c + ')') }
         }
       }
