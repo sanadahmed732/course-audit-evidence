@@ -86,6 +86,18 @@ if ((Test-Path 'out/BEATSET.json') -and $bsStage02) {
     Log ('PREP=' + $prepLines)
   }
 }
+$bsStage05 = $false
+if (Test-Path 'out/BEATSET.json') { try { $pk5 = Get-Content 'out/BEATSET.json' -Raw | ConvertFrom-Json; if ($null -ne $pk5.stage05) { $bsStage05 = [bool]$pk5.stage05 } } catch { } }
+if ((Test-Path 'out/BEATSET.json') -and $bsStage05) {
+  $a5 = Join-Path (Get-Location) 'assets/l5'
+  if (-not (Test-Path $a5)) { throw 'stage05 asked for but assets/l5 is missing' }
+  foreach ($f5 in @('start_practice.py','check_part_one.py','check_part_two.py')) {
+    $src5 = Join-Path $a5 $f5
+    if (-not (Test-Path $src5)) { throw ('stage05 missing asset ' + $f5) }
+    Copy-Item $src5 (Join-Path $proj $f5) -Force
+  }
+  Log 'STAGE=assets/l5 into C:\course (start_practice.py, check_part_one.py, check_part_two.py)'
+}
 $assets = Join-Path (Get-Location) 'assets/l1'
 if (Test-Path $assets) {
   Copy-Item (Join-Path $assets 'first_file.py')       (Join-Path $proj '01\scripts\first_file.py') -Force
