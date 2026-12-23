@@ -1402,6 +1402,32 @@ if ($want -eq 'GUI') {
               throw 'selection is empty before a replacement'
             }
           }
+        } elseif ($st -eq 'probe') {
+          # did the keyboard reach the editor at all? type one character, read the buffer back
+          # through the clipboard, undo it, and only then let the page type its real first line.
+          for ($k = 0; $k -lt 3; $k++) {
+            [System.Windows.Forms.SendKeys]::SendWait('x')
+            Start-Sleep -Milliseconds 450
+            [System.Windows.Forms.SendKeys]::SendWait('^a')
+            Start-Sleep -Milliseconds 250
+            [System.Windows.Forms.SendKeys]::SendWait('^c')
+            Start-Sleep -Milliseconds 350
+            $pt = ''
+            try { $pt = [string](Get-Clipboard -Raw) } catch { }
+            Log ('PROBE attempt=' + ($k + 1) + ' len=' + $pt.Length + ' has_x=' + $pt.Contains('x'))
+            if ($pt.Contains('x')) {
+              [System.Windows.Forms.SendKeys]::SendWait('^z')
+              Start-Sleep -Milliseconds 400
+              [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+              Start-Sleep -Milliseconds 300
+              Log 'PROBE=ok keyboard reaches the editor'
+              break
+            }
+            FocusCode
+            [Keys]::Click(760, 400)
+            Start-Sleep -Milliseconds 900
+            Log ('PROBE retry ' + ($k + 2))
+          }
         } elseif ($st -match '^click:(\d+):(\d+)$') {
           $cx = [int]$matches[1]; $cy = [int]$matches[2]
           FocusCode
