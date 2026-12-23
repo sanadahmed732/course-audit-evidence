@@ -3,7 +3,7 @@ import csv
 from pathlib import Path
 
 # Change these lines to change the report.
-ONLY_PAID = False
+ONLY_PAID = True
 SHOW_UNITS = False
 SHOW_BIGGEST = False
 
