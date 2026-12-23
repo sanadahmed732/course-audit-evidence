@@ -374,6 +374,9 @@ public class Keys {
   [StructLayout(LayoutKind.Explicit, Size=40)] public struct INPUT { [FieldOffset(0)] public uint Type; [FieldOffset(8)] public KEYBDINPUT Key; }
   [DllImport("user32.dll", SetLastError=true)] static extern uint SendInput(uint n, INPUT[] r, int cb);
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+  public static void TypeOne(byte vk) { keybd_event(vk, 0, 0, UIntPtr.Zero); Thread.Sleep(40); keybd_event(vk, 0, 2, UIntPtr.Zero); }
+  public static string ClassOf(IntPtr h) { StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256); return c.ToString(); }
   [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] static extern void mouse_event(uint f, uint dx, uint dy, uint d, UIntPtr e);
   public static void Click(int x, int y) { SetCursorPos(x, y); Thread.Sleep(120); mouse_event(0x0002,0,0,0,UIntPtr.Zero); Thread.Sleep(60); mouse_event(0x0004,0,0,0,UIntPtr.Zero); }
@@ -762,6 +765,7 @@ if ($want -eq 'GUI') {
           # existing file -> Ctrl+P quick open with the workspace-relative path; missing file -> Ctrl+N,
           # and the ^s that follows writes it to the page's path (four's newfile+save, same thing).
           $winPath = $op -replace '/', '\'
+          $script:openPath = $winPath
           $exists = Test-Path -LiteralPath $winPath
           $rel = $op -replace '^C:/course/05/shop-tools/', ''
           Log ('GUIOPEN target=' + $op + ' exists=' + $exists + ' rel=' + $rel)
@@ -872,6 +876,42 @@ if ($want -eq 'GUI') {
         Log 'TERM-FAIL the terminal is not the front window on a terminal page'
         throw 'terminal page has another window in front'
       }
+    } elseif ($st -match '^diagtyping:(.+)$') {
+      $dp = $matches[1] -replace '/', '\'
+      FocusCode
+      Start-Sleep -Milliseconds 800
+      [System.Windows.Forms.SendKeys]::SendWait('A')
+      Start-Sleep -Milliseconds 1200
+      [System.Windows.Forms.SendKeys]::SendWait('^s')
+      Start-Sleep -Milliseconds 1800
+      $b1 = -1; try { $b1 = (Get-Item -LiteralPath $dp).Length } catch { }
+      Log ('DIAG sendkeys bytes=' + $b1 + ' path=' + $dp)
+      Shot 'diag1'
+      [System.Windows.Forms.SendKeys]::SendWait('^z'); Start-Sleep -Milliseconds 600
+      [System.Windows.Forms.SendKeys]::SendWait('^s'); Start-Sleep -Milliseconds 1200
+      [Win]::TypeOne(0x41)
+      Start-Sleep -Milliseconds 1200
+      [System.Windows.Forms.SendKeys]::SendWait('^s')
+      Start-Sleep -Milliseconds 1800
+      $b2 = -1; try { $b2 = (Get-Item -LiteralPath $dp).Length } catch { }
+      Log ('DIAG sendinput bytes=' + $b2 + ' path=' + $dp)
+      Shot 'diag2'
+      [System.Windows.Forms.SendKeys]::SendWait('^z'); Start-Sleep -Milliseconds 600
+      [System.Windows.Forms.SendKeys]::SendWait('^s'); Start-Sleep -Milliseconds 1200
+      $clipOk = $false
+      try { Set-Clipboard -Value 'Q'; Start-Sleep -Milliseconds 400; $clipOk = ((Get-Clipboard) -eq 'Q') } catch { Log ('DIAG clipboard-error ' + $_.Exception.Message) }
+      Log ('DIAG clipboard write/read=' + $clipOk)
+      if ($clipOk) {
+        [System.Windows.Forms.SendKeys]::SendWait('^v')
+        Start-Sleep -Milliseconds 1200
+        [System.Windows.Forms.SendKeys]::SendWait('^s')
+        Start-Sleep -Milliseconds 1800
+      }
+      $b3 = -1; try { $b3 = (Get-Item -LiteralPath $dp).Length } catch { }
+      Log ('DIAG clipboard bytes=' + $b3 + ' path=' + $dp)
+      Shot 'diag3'
+      $fg = [Win]::GetForegroundWindow()
+      Log ('DIAG foreground=' + $fg + ' editor=' + $script:codeHwnd + ' class=' + [Win]::ClassOf($fg) + ' title=' + [Win]::TitleOf($fg))
     } elseif ($st -eq 'newfile') {
           FocusCode
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
@@ -921,6 +961,26 @@ if ($want -eq 'GUI') {
           Start-Sleep -Milliseconds 1500
           Log ('GUI=pick ' + $matches[1])
         } elseif ($st -match '^key:(.+)$') {
+          if ($matches[1] -eq '^s' -and $script:openPath) {
+            FocusCode
+            [System.Windows.Forms.SendKeys]::SendWait('^s')
+            Start-Sleep -Milliseconds 2200
+            $sz = -1
+            try { if (Test-Path -LiteralPath $script:openPath) { $sz = (Get-Item -LiteralPath $script:openPath).Length } } catch { }
+            Log ('GUI=savecheck path=' + $script:openPath + ' bytes=' + $sz)
+            if ($sz -le 0) {
+              # the buffer had no name: the ^s opened Save As and swallowed it. do it deliberately.
+              Start-Sleep -Milliseconds 800
+              TypeText $script:openPath
+              Start-Sleep -Milliseconds 900
+              [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+              Start-Sleep -Milliseconds 2500
+              $sz2 = -1
+              try { $sz2 = (Get-Item -LiteralPath $script:openPath).Length } catch { }
+              Log ('GUI=saveas path=' + $script:openPath + ' bytes=' + $sz2)
+            }
+            continue
+          }
           if ($matches[1] -eq '^s' -and $script:pendingSavePath) {
             FocusCode
             [System.Windows.Forms.SendKeys]::SendWait('^s')
