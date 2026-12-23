@@ -421,8 +421,9 @@ if ($LASTEXITCODE -eq 0) {
   git commit -m "capture $capId run $env:GITHUB_RUN_ID" | Out-Null
   $pushed = $false
   for ($i = 1; $i -le 12; $i++) {
-    git pull --rebase origin main 2>&1 | Out-Null
-    git push origin HEAD:main 2>&1 | Out-Null
+    $br = $env:GITHUB_REF_NAME
+    git pull --rebase --autostash origin $br 2>&1 | Out-Null
+    git push origin ("HEAD:refs/heads/" + $br) 2>&1 | Out-Null
     if ($LASTEXITCODE -eq 0) { $pushed = $true; break }
     Start-Sleep -Seconds (Get-Random -Minimum 2 -Maximum 9)
   }
