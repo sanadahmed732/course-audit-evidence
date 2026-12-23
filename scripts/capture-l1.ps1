@@ -299,7 +299,10 @@ Log ("A_CLIENT=" + $cwA + "x" + $chA + " ORIGIN=" + $pt.X + "," + $pt.Y + " CELL
 Start-Sleep -Milliseconds 600
 
 # ---------------- warm VS Code off camera (page 08 opens it with `code .`) ----------------
-$warm = Start-Process -FilePath $codeExe -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,'C:\course\04') -PassThru -ErrorAction SilentlyContinue
+$warmPath = 'C:\course\04'
+if (Test-Path 'C:\course\04\orders-report') { $warmPath = 'C:\course\04\orders-report' }
+Log ('WARM_PATH=' + $warmPath)
+$warm = Start-Process -FilePath $codeExe -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$warmPath) -PassThru -ErrorAction SilentlyContinue
 for ($i = 0; $i -lt 40; $i++) { if ([Win]::ByClassAndTitle('Chrome_WidgetWin_1','Visual Studio Code') -ne [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 500 }
 Log ('WARM_CODE=hwnd ' + [Win]::ByClassAndTitle('Chrome_WidgetWin_1','Visual Studio Code'))
 
