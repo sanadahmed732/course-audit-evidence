@@ -498,31 +498,40 @@ if (Test-Path $bsFile) {
     if ($startDir -ne [string]$bs.cwd) { throw ('REFUSING TO RUN: terminal would start in ' + $startDir + ' but the beatset declares ' + $bs.cwd) }
     Log ('GUARD=pass file=' + $bsFile + ' lecture=' + $bs.lecture + ' cwd=' + $startDir)
 
-    # ---- dry run: resolve every path a beat names, in the beatset's cwd, before recording ----
+    # ---- dry run: walk the beats in order; a file may be missing only if an earlier beat creates it ----
     $dryCwd = $startDir -replace '^/c/', 'C:/'
     $dryFails = @()
     $checked = 0
+    $willExist = @{}
+    $written = 0
     foreach ($b in $sessionBeats) {
-      foreach ($ln in $b.lines) {
-        $c = [string]$ln
-        $c = ($c -replace '\s*@\d+\s*$','').Trim()
-        if ($c -eq '' -or $c -match '^\[.*\]$') { continue }
-        $tok = ($c -split '\s+')[0]
-        if ($tok -notin @('python','bash','cat','ls','cd','cp','mv','touch','printf','grep','wc','head','mkdir','rm','echo','git','code')) { continue }
-        if ($tok -in @('cd','ls','cat','touch','mkdir','rm','mv','cp','printf','echo','grep','wc','head','git','code')) {
-          foreach ($part in ($c -split '\s+')) {
-            if ($part -match '^[\w./-]+\.(py|sh|csv|txt|json)$' -or ($tok -eq 'cd' -and $part -notin @('cd','..','.'))) {
-              $p2 = $part
-              if ($p2 -notmatch '^/' -and $p2 -notmatch '^[A-Za-z]:') { $p2 = "$dryCwd/$p2" }
-              $p2 = $p2 -replace '^/c/','C:/'
-              $checked++
-              if (-not (Test-Path -LiteralPath $p2)) { $dryFails += ("beat " + $b.id + ": missing " + $p2 + "  (from: " + $c + ")") }
-            }
-          }
+      $cmds = @()
+      foreach ($ln in $b.lines) { $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim() }
+      if ($b.gui) { foreach ($g in $b.gui) { if ($g -match '^open:(.+)$') { $cmds += ('open:' + $matches[1]) } } }
+      # pass 1: what this beat creates
+      foreach ($c in $cmds) {
+        if ($c -match '^touch\s+(.+)$') { foreach ($p in ($matches[1] -split '\s+')) { if ($p) { $willExist[$p] = 1; $written++ } } }
+        elseif ($c -match '>\s*([\w./-]+)\s*$') { $willExist[$matches[1]] = 1; $written++ }
+        elseif ($c -match '^cp\s+\S+\s+([\w./-]+)\s*$') { $willExist[$matches[1]] = 1; $written++ }
+      }
+      # pass 2: what this beat needs
+      foreach ($c in $cmds) {
+        $needed = @()
+        if ($c -match '^open:(.+)$') { $needed += $matches[1] }
+        elseif ($c -match '^cat\s+([\w./-]+)') { $needed += $matches[1] }
+        elseif ($c -match 'python\s+([\w./-]+\.py)') { $needed += $matches[1] }
+        elseif ($c -match '^cd\s+([\w./-]+)') { $needed += $matches[1] }
+        foreach ($rel in $needed) {
+          $abs = $rel
+          if ($abs -notmatch '^/' -and $abs -notmatch '^[A-Za-z]:') { $abs = "$dryCwd/$abs" }
+          $abs = $abs -replace '^/c/','C:/'
+          $checked++
+          $ok = (Test-Path -LiteralPath $abs) -or $willExist.ContainsKey($rel) -or $willExist.ContainsKey($abs)
+          if (-not $ok) { $dryFails += ('beat ' + $b.id + ': missing ' + $abs + '  (from: ' + $c + ')') }
         }
       }
     }
-    Log ('DRYRUN file=' + $bsFile + ' cwd=' + $startDir + ' paths_checked=' + $checked + ' failures=' + $dryFails.Count)
+    Log ('DRYRUN file=' + $bsFile + ' cwd=' + $startDir + ' paths_checked=' + $checked + ' created_by_beats=' + $written + ' failures=' + $dryFails.Count)
     foreach ($f in $dryFails) { Log ('DRYRUN-FAIL ' + $f) }
     if ($dryFails.Count -gt 0) { throw ('REFUSING TO RECORD: dry run failed on ' + $dryFails.Count + ' path(s); first: ' + $dryFails[0]) }
   }
