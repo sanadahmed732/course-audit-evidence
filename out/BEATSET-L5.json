@@ -1,6 +1,6 @@
 {
  "lecture": 5,
- "session": "L5-RT14",
+ "session": "L5-RT15",
  "cwd": "/c/course",
  "stage05": true,
  "prep05": "mkdir -p 05/shop-tools/data 05/shop-tools/scripts && : > 05/shop-tools/data/quantities.txt",
@@ -35,7 +35,6 @@
     "click:760:400",
     "wait:600",
     "probe",
-    "key:^w",
     "wait:600"
    ]
   },
@@ -50,8 +49,6 @@
    "id": "L5-09",
    "page": "09_four_types",
    "gui": [
-    "open:C:/course/05/shop-tools/scripts/values.py",
-    "wait:1200",
     "click:760:400",
     "wait:300",
     "type:product = \"Tea 250 g\"\n",
@@ -60,7 +57,6 @@
     "type:print(type(product), type(quantity))\n",
     "type:print(type(price), type(paid))\n",
     "key:^s",
-    "wait:1200",
     "key:^g",
     "type:1",
     "key:{ENTER}",
@@ -68,8 +64,7 @@
     "key:{HOME}",
     "key:{HOME}",
     "type:price = 45.5\n",
-    "key:^s",
-    "wait:1200"
+    "key:^s"
    ],
    "lines": [
     "python scripts/values.py @4000"
@@ -86,18 +81,26 @@
    ]
   },
   {
+   "id": "L5-P11",
+   "page": "_stage",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/calc.py",
+    "wait:1500",
+    "click:760:400",
+    "wait:600"
+   ],
+   "lines": []
+  },
+  {
    "id": "L5-11",
    "page": "11_calculate",
    "gui": [
-    "open:C:/course/05/shop-tools/scripts/calc.py",
-    "wait:2000",
     "type:print(11 + 4, 11 - 4, 11 * 4)\n",
     "type:print(11 / 4)\n",
     "type:print(11 // 4, 11 % 4)\n",
     "type:print(5 ** 2)\n",
     "type:print(2 + 3 * 4, (2 + 3) * 4)\n",
-    "key:^s",
-    "wait:1500"
+    "key:^s"
    ],
    "lines": [
     "python scripts/calc.py @4000"
@@ -113,11 +116,20 @@
    ]
   },
   {
+   "id": "L5-P15",
+   "page": "_stage",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "wait:1500",
+    "click:760:400",
+    "wait:600"
+   ],
+   "lines": []
+  },
+  {
    "id": "L5-15",
    "page": "15_cast_it",
    "gui": [
-    "open:C:/course/05/shop-tools/scripts/receipt.py",
-    "wait:2000",
     "key:^g",
     "type:1",
     "key:{ENTER}",
@@ -146,8 +158,7 @@
     "key:{END}",
     "key:{ENTER}",
     "type:print(total)\n",
-    "key:^s",
-    "wait:1500"
+    "key:^s"
    ],
    "lines": [
     "python scripts/receipt.py @1500",
