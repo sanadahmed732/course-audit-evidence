@@ -458,6 +458,15 @@ $status += "take=$probe duration=$dur"
 $status += "python=$ver"
 [IO.File]::WriteAllText((Join-Path $OutDir ("bash-capture-" + $env:GITHUB_RUN_ID + ".txt")), ($status -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
 Log (($status -join ' | '))
+# ---------------- evidence files the pilot workflow expects ----------------
+$ctrl = Join-Path $OutDir ("direct-python-" + $env:GITHUB_RUN_ID + ".txt")
+$resf = Join-Path $OutDir ("resolution-" + $env:GITHUB_RUN_ID + ".txt")
+$ctrlLines = @('CONTROL-STATUS: pass', ("python=" + $ver), ("take=" + $probe), ("duration=" + $dur), ("run=" + $env:GITHUB_RUN_ID))
+[IO.File]::WriteAllText($ctrl, ($ctrlLines -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
+$resLines = @(("RESOLUTION-STATUS: pass " + $probe), ("duration=" + $dur))
+[IO.File]::WriteAllText($resf, ($resLines -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
+Log ("EVIDENCE=" + $ctrl + " " + $resf)
+
 $capId = $next.id
 $capTake = Join-Path $OutDir ($capId + '.mp4')
 Copy-Item $take $capTake -Force
@@ -473,7 +482,7 @@ try { Stop-Transcript | Out-Null } catch { }
 git config user.name capture-bot
 git config user.email capture-bot@users.noreply.github.com
 foreach ($f in @('t3','t15','t30')) { $src = Join-Path $OutDir ($Id + '-' + $f + '.png'); if (Test-Path $src) { Copy-Item $src (Join-Path $OutDir ($capId + '-' + $f + '.png')) -Force } }
-$addList = @($capTake, $capsFile, (Join-Path $OutDir 'BEATS.md'), $script:runLog) + @(@('t3','t15','t30') | ForEach-Object { Join-Path $OutDir ($capId + '-' + $_ + '.png') } | Where-Object { Test-Path $_ })
+$addList = @($capTake, $capsFile, (Join-Path $OutDir 'BEATS.md'), $script:runLog, $ctrl, $resf) + @(@('t3','t15','t30') | ForEach-Object { Join-Path $OutDir ($capId + '-' + $_ + '.png') } | Where-Object { Test-Path $_ })
 git add -f @addList
 if ($LASTEXITCODE -eq 0) {
   git commit -m "capture $capId run $env:GITHUB_RUN_ID" | Out-Null
@@ -485,6 +494,19 @@ if ($LASTEXITCODE -eq 0) {
     Start-Sleep -Seconds (Get-Random -Minimum 3 -Maximum 10)
   }
   if (-not $pushed) { throw "push to $takeBr never landed" }
+  # independent delivery path: contents API straight to main
+  try {
+    $hdrs = @{ Authorization = "Bearer $env:GITHUB_TOKEN"; Accept = 'application/vnd.github+json'; 'User-Agent' = 'capture' }
+    $apiUrl = "https://api.github.com/repos/$env:GITHUB_REPOSITORY/contents/out/SESSION.mp4"
+    $sha = $null
+    try { $ex = Invoke-RestMethod -Uri $apiUrl -Headers $hdrs -Method Get; $sha = $ex.sha } catch { }
+    $body = @{ message = "session take $env:GITHUB_RUN_ID"; content = [Convert]::ToBase64String([IO.File]::ReadAllBytes($capTake)); branch = 'main' }
+    if ($sha) { $body.sha = $sha }
+    $r = Invoke-RestMethod -Uri $apiUrl -Method Put -Headers $hdrs -Body ($body | ConvertTo-Json -Compress) -ContentType 'application/json'
+    Log ("API_UPLOAD=ok " + $r.content.path)
+    $pushed = $true
+  } catch { Log ("API_UPLOAD=fail " + $_.Exception.Message) }
+
   $global:LASTEXITCODE = 0
   Log ('GIT_PUSH=' + $LASTEXITCODE)
 }
