@@ -452,7 +452,7 @@ if ($want -eq 'PROBE') {
 Start-Sleep -Seconds 3
 
 if ($want -eq 'GUIPROBE') {
-  $gt = 'C:\course\02\scripts\gui_test.sh'
+  $gt = 'C:\course\gui_test.sh'
   Set-Content -LiteralPath $gt -Value '# probe' -Encoding ASCII
   Add-Type -AssemblyName System.Windows.Forms
   $pcode = Start-Process 'C:\vscode\Code.exe' -ArgumentList @($gt) -PassThru -ErrorAction SilentlyContinue
