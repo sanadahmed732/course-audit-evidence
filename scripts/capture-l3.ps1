@@ -184,6 +184,19 @@ public class Win {
     }, IntPtr.Zero);
     return found;
   }
+  public static int HideExcept(IntPtr keep1, IntPtr keep2) {
+    int n = 0;
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      if (h == keep1 || h == keep2) return true;
+      if (!IsWindowVisible(h)) return true;
+      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
+      string cls = c.ToString();
+      if (cls == "Progman" || cls == "WorkerW" || cls == "Shell_TrayWnd") return true;
+      ShowWindow(h, 0); n++;
+      return true;
+    }, IntPtr.Zero);
+    return n;
+  }
   public static List<string> AllTitles() {
     List<string> res = new List<string>();
     EnumWindows(delegate(IntPtr h, IntPtr l) {
@@ -264,9 +277,11 @@ Log ('MINTTY_A_PID=' + $pA.Id)
 $hA = [IntPtr]::Zero
 for ($i = 0; $i -lt 40; $i++) { $hA = [Win]::ByClassAndTitle('mintty','L3-A'); if ($hA -ne [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 300 }
 if ($hA -eq [IntPtr]::Zero) { throw 'WINDOW_A_NOT_FOUND' }
-[void][Win]::ShowWindow($hA, 3)
+[void][Win]::ShowWindow($hA, 9)
 Start-Sleep -Milliseconds 800
 [void][Win]::SetWindowPos($hA, [IntPtr]::Zero, 0, 0, 1920, 761, 0x40)
+Start-Sleep -Milliseconds 400
+Log ('HIDDEN=' + [Win]::HideExcept($hA, [IntPtr]::Zero))
 Start-Sleep -Milliseconds 600
 $cr = New-Object 'Win+RECT'
 [void][Win]::GetClientRect($hA, [ref]$cr)
@@ -396,6 +411,7 @@ foreach ($b in $loopBeats) {
       $crb = New-Object 'Win+RECT'
       [void][Win]::GetClientRect($hB, [ref]$crb)
       $script:hB = $hB
+      [void][Win]::HideExcept($hA, $hB)
       Log ('B_CLIENT=' + ($crb.Right - $crb.Left) + 'x' + ($crb.Bottom - $crb.Top) + ' PID=' + $pB.Id + ' TITLE=' + [Win]::TitleOf($hB) + ' T=' + (Now))
     } elseif ($verb -eq 'kill8000') {
       Kill8000
