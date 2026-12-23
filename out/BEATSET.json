@@ -1,142 +1,18 @@
 {
  "lecture": "2",
- "session": "L2-E",
- "cwd": "/c/course/02",
- "staging": "02 tree + assets/l2",
+ "session": "L2-F",
+ "cwd": "/c/course",
+ "stage02": false,
  "beats": [
   {
-   "id": "L2-07",
-   "page": "07_make_files",
+   "id": "L2-06",
+   "page": "06_make_folders",
    "lines": [
-    "python scripts/make_orders.py"
-   ],
-   "declare": "The two scripts are already in the folder before we start, so we can spend the lecture on the commands."
-  },
-  {
-   "id": "L2-10",
-   "page": "10_look_inside",
-   "lines": [
-    "ls inbox",
-    "head -n 3 inbox/orders_2014-09-07.csv"
-   ],
-   "declare": null
-  },
-  {
-   "id": "L2-14",
-   "page": "14_try_pattern",
-   "lines": [
-    "ls inbox/orders_2014-09-*.csv"
-   ],
-   "declare": null
-  },
-  {
-   "id": "L2-17",
-   "page": "17_move_all",
-   "lines": [
-    "ls data",
-    "mv inbox/*.csv data/",
-    "ls inbox",
-    "ls data"
-   ],
-   "declare": null
-  },
-  {
-   "id": "L2-19",
-   "page": "19_find_order",
-   "lines": [
-    "grep CA-2014-109759 data/*.csv"
-   ],
-   "declare": null
-  },
-  {
-   "id": "L2-22",
-   "page": "22_try_case",
-   "lines": [
-    "grep cancelled data/orders_2014-09-07.csv",
-    "grep Cancelled data/orders_2014-09-07.csv",
-    "grep -i cancelled data/orders_2014-09-07.csv"
-   ],
-   "declare": null
-  },
-  {
-   "id": "L2-25",
-   "page": "25_count_files",
-   "lines": [
-    "ls data | wc -l"
-   ],
-   "declare": null
-  },
-  {
-   "id": "L2-26",
-   "page": "26_count_cancelled",
-   "lines": [
-    "grep Cancelled data/orders_2014-09-*.csv | wc -l"
-   ],
-   "declare": null
-  },
-  {
-   "id": "L2-27",
-   "page": "27_count_the_rest",
-   "lines": [
-    "grep Paid data/orders_2014-09-*.csv | wc -l",
-    "grep CA- data/orders_2014-09-*.csv | wc -l"
-   ],
-   "declare": null
-  },
-  {
-   "id": "L2-31",
-   "page": "31_try_cut",
-   "lines": [
-    "grep -h Cancelled data/*.csv | head -n 3",
-    "grep -h Cancelled data/*.csv | cut -d , -f 2 | head -n 3"
-   ],
-   "declare": null
-  },
-  {
-   "id": "L2-34",
-   "page": "34_worst_day",
-   "lines": [
-    "grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3",
-    "grep CA- data/orders_2014-11-28.csv | wc -l"
-   ],
-   "declare": null
-  },
-  {
-   "id": "L2-37",
-   "page": "37_save_answers",
-   "lines": [
-    "grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt",
-    "cat logs/answers.txt",
-    "grep Cancelled data/orders_2014-09-*.csv | wc -l >> logs/answers.txt",
-    "cat logs/answers.txt"
-   ],
-   "declare": null
-  },
-  {
-   "id": "L2-38",
-   "page": "38_break_it",
-   "lines": [
-    "cp data/orders_2014-09-07.csv logs/test.csv",
-    "wc -l logs/test.csv",
-    "sort logs/test.csv > logs/test.csv",
-    "wc -l logs/test.csv"
-   ],
-   "declare": null
-  },
-  {
-   "id": "L2-41",
-   "page": "41_solution",
-   "lines": [
-    "grep Cancelled data/orders_2014-12-*.csv | wc -l",
-    "grep -h Cancelled data/orders_2014-12-*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3"
-   ],
-   "declare": null
-  },
-  {
-   "id": "L2-42",
-   "page": "42_check_work",
-   "lines": [
-    "python scripts/check_work.py"
+    "cd /c/course",
+    "mkdir 02",
+    "cd 02",
+    "mkdir inbox data scripts logs",
+    "ls"
    ],
    "declare": null
   }
