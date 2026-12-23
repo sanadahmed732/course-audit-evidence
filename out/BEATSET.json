@@ -1,16 +1,13 @@
 {
  "lecture": "4",
- "session": "L4-B",
- "cwd": "/c/course/04/orders-report",
- "prep": [
-  "cd /c/course/04 && sh l4-prep.sh"
- ],
+ "session": "L4-BX",
+ "cwd": "/c/course",
  "beats": [
   {
-   "id": "L4-P25",
+   "id": "L4-P25B",
    "cue": 25,
-   "page": "25_push_it",
-   "seconds": 16.2,
+   "page": "25_browser",
+   "seconds": 20,
    "steps": [
     [
      "clear",
@@ -19,293 +16,34 @@
     [
      "type",
      "A",
-     "git remote add origin https://github.com/YOUR-NAME/orders-report.git",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git remote -v",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git push -u origin main",
+     "ls -l '/c/Program Files/Google/Chrome/Application/chrome.exe'",
      26
     ],
     [
      "hold",
-     9000
-    ],
-    [
-     "key",
-     "A",
-     "ctrlc"
-    ],
-    [
-     "pad"
-    ]
-   ]
-  },
-  {
-   "id": "L4-P27",
-   "cue": 27,
-   "page": "27_write_readme",
-   "seconds": 17.52,
-   "steps": [
-    [
-     "clear",
-     "A"
+     "2500"
     ],
     [
      "type",
      "A",
-     "git switch -c add-readme",
-     26
-    ],
-    [
-     "code",
-     "focus"
-    ],
-    [
-     "code",
-     "newfile"
-    ],
-    [
-     "code",
-     "type",
-     "# Orders report\n\nCounts paid orders. The data is made up."
-    ],
-    [
-     "code",
-     "save",
-     "C:\\course\\04\\orders-report\\README.md"
-    ],
-    [
-     "focus",
-     "A"
-    ],
-    [
-     "type",
-     "A",
-     "git add README.md",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git commit -m \"Add README\"",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git status",
-     26
-    ],
-    [
-     "pad"
-    ]
-   ],
-   "verify": "C:\\course\\04\\orders-report\\README.md"
-  },
-  {
-   "id": "L4-P33",
-   "cue": 33,
-   "page": "33_answer_review",
-   "seconds": 14.92,
-   "steps": [
-    [
-     "clear",
-     "A"
-    ],
-    [
-     "code",
-     "quickopen",
-     "README.md"
-    ],
-    [
-     "code",
-     "key",
-     "^{END}"
-    ],
-    [
-     "code",
-     "type",
-     "\n## Run\n\n    python scripts/report.py"
-    ],
-    [
-     "code",
-     "key",
-     "^s"
-    ],
-    [
-     "focus",
-     "A"
-    ],
-    [
-     "type",
-     "A",
-     "git add README.md",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git commit -m \"Explain how to run the report\"",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git log --oneline -3",
-     26
-    ],
-    [
-     "pad"
-    ]
-   ],
-   "verify": "C:\\course\\04\\orders-report\\README.md"
-  },
-  {
-   "id": "L4-P34",
-   "cue": 34,
-   "page": "34_merge_request",
-   "seconds": 13.48,
-   "steps": [
-    [
-     "clear",
-     "A"
-    ],
-    [
-     "type",
-     "A",
-     "git switch main",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git merge --no-ff add-readme -m \"Merge the readme branch\"",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git log --oneline --graph -4",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git branch",
-     26
-    ],
-    [
-     "pad"
-    ]
-   ]
-  },
-  {
-   "id": "L4-P35",
-   "cue": 35,
-   "page": "35_pull_it",
-   "seconds": 13.48,
-   "steps": [
-    [
-     "clear",
-     "A"
-    ],
-    [
-     "type",
-     "A",
-     "git switch main",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git log --oneline -1",
+     "cmd //c start chrome --start-maximized --no-first-run --no-default-browser-check https://github.com/login",
      26
     ],
     [
      "hold",
-     3000
+     "7000"
     ],
     [
-     "type",
-     "A",
-     "git log --oneline -3",
-     26
-    ],
-    [
-     "hold",
-     4000
-    ],
-    [
-     "pad"
-    ]
-   ]
-  },
-  {
-   "id": "L4-P39",
-   "cue": 39,
-   "page": "39_turn_answer",
-   "seconds": 13.64,
-   "steps": [
-    [
-     "clear",
-     "A"
-    ],
-    [
-     "type",
-     "A",
-     "git switch main",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "python scripts/report.py",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git merge --no-ff show-biggest -m \"Merge the biggest order\"",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "python scripts/report.py",
-     26
-    ],
-    [
-     "pad"
-    ]
-   ]
-  },
-  {
-   "id": "L4-P40",
-   "cue": 40,
-   "page": "40_check_repo",
-   "seconds": 15.48,
-   "steps": [
-    [
-     "clear",
-     "A"
-    ],
-    [
-     "type",
-     "A",
-     "python ../check_repo.py",
-     26
+     "shot",
+     "p25b-a.png"
     ],
     [
      "hold",
-     4000
+     "9000"
+    ],
+    [
+     "shot",
+     "p25b-b.png"
     ],
     [
      "pad"
