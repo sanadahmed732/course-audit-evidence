@@ -962,6 +962,15 @@ if ($want -eq 'GUI') {
         } elseif ($st -match '^key:(.+)$') {
           if ($matches[1] -eq '^s' -and $script:openPath) {
             FocusCode
+            # did the characters reach the editor at all? ask the clipboard, not the file
+            try {
+              [System.Windows.Forms.SendKeys]::SendWait('^a')
+              Start-Sleep -Milliseconds 250
+              [System.Windows.Forms.SendKeys]::SendWait('^c')
+              Start-Sleep -Milliseconds 350
+              $ct = Get-Clipboard -Raw
+              Log ('GUI=typed len=' + ([string]$ct).Length + ' path=' + $script:openPath)
+            } catch { Log ('GUI=typed-error ' + $_.Exception.Message) }
             [System.Windows.Forms.SendKeys]::SendWait('^s')
             Start-Sleep -Milliseconds 2200
             $sz = -1
