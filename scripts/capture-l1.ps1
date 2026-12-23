@@ -256,7 +256,7 @@ public class Keys {
     a[1].Key.Vk = 0x43; a[1].Key.Scan = 0x2E;
     a[2].Key.Vk = 0x43; a[2].Key.Scan = 0x2E; a[2].Key.Flags = 2;
     a[3].Key.Vk = 0x11; a[3].Key.Scan = 0x1D; a[3].Key.Flags = 2;
-    if (SendInput(4, a, Marshal.SizeOf(typeof(INPUT))) != 4) { throw new ComponentModel.Win32Exception(Marshal.GetLastWin32Error()); }
+    if (SendInput(4, a, Marshal.SizeOf(typeof(INPUT))) != 4) { throw new Win32Exception(Marshal.GetLastWin32Error()); }
   }
   public static void PostKey(IntPtr h, int vk, int scan, bool extended) {
     long lp = 1 | ((long)scan << 16) | (extended ? (1L << 24) : 0L);
