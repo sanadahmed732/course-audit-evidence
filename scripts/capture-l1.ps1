@@ -79,10 +79,15 @@ if (Test-Path $assets) {
   Copy-Item (Join-Path $assets 'check_environment.py') (Join-Path $proj '01\scripts\check_environment.py') -Force
   Copy-Item (Join-Path $assets 'orders.csv')          (Join-Path $proj '01\data\orders.csv') -Force
   Log 'STAGE=files from assets/l1'
+# ---------------- python install manager, for real ----------------
+try { & winget install --id 9NQ7512CXL7T --source msstore --accept-source-agreements --accept-package-agreements --silent 2>&1 | Out-Null; Log ("PYMANAGER=msstore " + $LASTEXITCODE) } catch { Log ('PYMANAGER=fail ' + $_.Exception.Message) }
+try { & winget uninstall --id Python.Launcher --silent 2>&1 | Out-Null; Log ("LEGACYLAUNCHER=" + $LASTEXITCODE) } catch { Log 'LEGACYLAUNCHER=absent' }
+
 # ---------------- VS Code present, for real ----------------
 $vsc = 'C:\vscode'
 $codeExe = Join-Path $vsc 'bin\code'
 if (-not (Test-Path $codeExe)) {
+  try { & winget install --id Microsoft.VisualStudioCode --accept-source-agreements --accept-package-agreements --silent 2>&1 | Out-Null; Log ("VSCODE=winget " + $LASTEXITCODE) } catch { Log 'VSCODE=winget-fail' }
   try {
     $zip = Join-Path $env:TEMP 'vscode.zip'
     Invoke-WebRequest -Uri 'https://update.code.visualstudio.com/latest/win32-x64-archive/stable' -OutFile $zip -UseBasicParsing
