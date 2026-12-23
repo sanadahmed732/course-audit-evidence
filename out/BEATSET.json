@@ -1,6 +1,6 @@
 {
  "lecture": "2",
- "session": "L2-I",
+ "session": "L2-J",
  "cwd": "/c/course/02",
  "stage02": true,
  "prep": [
@@ -10,15 +10,24 @@
  ],
  "beats": [
   {
-   "id": "L2-2P02",
-   "page": "2-P02_find_less",
-   "lines": [
-    "find . -name \"*.txt\"",
-    "less data/orders_2014-11-28.csv",
-    "[space]",
-    "[q]"
+   "id": "L2-2P05",
+   "page": "2-P05_first_script",
+   "gui": [
+    "open:C:/course/02",
+    "newfile",
+    "type:#!/usr/bin/env bash\n",
+    "type:grep Cancelled data/orders_2014-11-28.csv | wc -l\n",
+    "save:C:/course/02/scripts/count_cancelled.sh",
+    "palette:Change End of Line Sequence",
+    "pick:LF",
+    "key:^s",
+    "wait:1500",
+    "shot:p05-editor"
    ],
-   "declare": null
+   "lines": [
+    "bash scripts/count_cancelled.sh"
+   ],
+   "verify": "C:/course/02/scripts/count_cancelled.sh"
   }
  ]
 }
