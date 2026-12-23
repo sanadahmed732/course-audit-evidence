@@ -137,7 +137,7 @@ Term=xterm-256color
 [System.IO.File]::WriteAllText($minttyrc, $rcText, $u)
 $runnerCmd = Join-Path $env:TEMP 'course-run.cmd'
 [System.IO.File]::WriteAllText($runnerCmd, '"C:\Program Files\Git\bin\bash.exe" --rcfile /c/course/.rc -i' + "`r`n", $u)
-$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`ncd $startDir`n"
+$rc = "PS1='\[\e[1;32m\]\w\[\e[0m\] \$ '`ncd $startDir`n"
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
 
 Add-Type -TypeDefinition @'
@@ -272,7 +272,8 @@ $cr = New-Object 'Win+RECT'
 [void][Win]::GetClientRect($hA, [ref]$cr)
 $cwA = $cr.Right - $cr.Left; $chA = $cr.Bottom - $cr.Top
 $cellW = [math]::Round($cwA / 142.0, 2); $cellH = [math]::Round($chA / 29.0, 2)
-Log ("A_CLIENT=" + $cwA + "x" + $chA + " CELL=" + $cellW + "x" + $cellH)
+$script:hA = $hA
+Log ("A_CLIENT=" + $cwA + "x" + $chA + " CELL=" + $cellW + "x" + $cellH + " TITLE=" + [Win]::TitleOf($hA))
 [Keys]::PostText($hA, 'clear', 30)
 Start-Sleep -Milliseconds 600
 
@@ -292,7 +293,11 @@ Log 'REC=started'
 Start-Sleep -Milliseconds 800
 
 function Now { return [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3) }
-function WinOf([string]$n) { if ($n -eq 'A') { return [Win]::ByClassAndTitle('mintty','L3-A') } else { return [Win]::ByClassAndTitle('mintty','L3-B') } }
+function WinOf([string]$n) {
+  if ($n -eq 'A') { if ($script:hA -and $script:hA -ne [IntPtr]::Zero) { return $script:hA }; return [Win]::ByClassAndTitle('mintty','L3-A') }
+  if ($script:hB -and $script:hB -ne [IntPtr]::Zero) { return $script:hB }
+  return [Win]::ByClassAndTitle('mintty','L3-B')
+}
 function Raise([string]$n) { $h = WinOf $n; if ($h -ne [IntPtr]::Zero) { [void][Win]::ForceForeground($h); Start-Sleep -Milliseconds 400 }; return $h }
 function Kill8000 {
   try {
@@ -354,7 +359,7 @@ foreach ($b in $loopBeats) {
       $h = Raise ([string]$st[1]); $text = [string]$st[2]; $d = 45
       if ($st.Count -gt 3) { $d = [int]$st[3] }
       [Keys]::PostText($h, $text, $d); Start-Sleep -Milliseconds 400
-      Log ('TYPED=' + $text + ' T=' + (Now))
+      Log ('TYPED=' + $text + ' H=' + $h + ' TITLE=' + [Win]::TitleOf($h) + ' T=' + (Now))
     } elseif ($verb -eq 'key') {
       $h = Raise ([string]$st[1]); $k = [string]$st[2]
       if ($k -eq 'up') { [Keys]::PostKey($h, 0x26, 0x48, $true) }
@@ -388,7 +393,8 @@ foreach ($b in $loopBeats) {
       Start-Sleep -Milliseconds 700
       $crb = New-Object 'Win+RECT'
       [void][Win]::GetClientRect($hB, [ref]$crb)
-      Log ('B_CLIENT=' + ($crb.Right - $crb.Left) + 'x' + ($crb.Bottom - $crb.Top) + ' PID=' + $pB.Id + ' T=' + (Now))
+      $script:hB = $hB
+      Log ('B_CLIENT=' + ($crb.Right - $crb.Left) + 'x' + ($crb.Bottom - $crb.Top) + ' PID=' + $pB.Id + ' TITLE=' + [Win]::TitleOf($hB) + ' T=' + (Now))
     } elseif ($verb -eq 'kill8000') {
       Kill8000
     } elseif ($verb -eq 'hold') {
@@ -409,6 +415,16 @@ foreach ($b in $loopBeats) {
   Log ('BEAT_END=' + $b.id + ' AT=' + (Now))
 }
 Start-Sleep -Seconds 1
+
+# hard state check: the commands really ran, independent of what the screen shows
+foreach ($pth in @('C:\course\03\scripts\orders_api.py','C:\course\03\scripts\check_api.py','C:\course\03\logs\order_1007.txt')) {
+  if (Test-Path -LiteralPath $pth) {
+    $fi = Get-Item -LiteralPath $pth
+    $first = ''
+    try { $first = (Get-Content -LiteralPath $pth -TotalCount 1) } catch { }
+    Log ('STATE=' + $pth + ' BYTES=' + $fi.Length + ' FIRST=' + $first)
+  } else { Log ('STATE=' + $pth + ' MISSING') }
+}
 
 for ($i = 0; $i -lt 3; $i++) { try { $rec.StandardInput.WriteLine('q'); $rec.StandardInput.Flush() } catch {}; if ($rec.WaitForExit(15000)) { break } }
 if (-not $rec.HasExited) { try { $rec.Kill() } catch {}; Start-Sleep -Seconds 2 }
