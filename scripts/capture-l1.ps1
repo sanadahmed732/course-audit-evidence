@@ -339,11 +339,27 @@ function Type-Line([string]$t, [int]$d = 30) {
   Start-Sleep -Milliseconds 1800
 }
 
-Type-Line 'cd /c/course' 26
-Type-Line 'ls' 26
-Type-Line 'cd 01-foundations' 24
-Type-Line 'python --version' 26
-Type-Line 'python hello.py' 26
+$queue = @(
+  @{ id='CAP-01'; cue='10'; lines=@('py --version','py list --online 3.14') },
+  @{ id='CAP-02'; cue='22'; lines=@('py install 3.14.11','python --version') },
+  @{ id='CAP-04'; cue='23'; lines=@('python --version','git --version','code --version') },
+  @{ id='CAP-06'; cue='25'; lines=@('cd /c/course','mkdir -p 00-notes 01-foundations 02-python 03-sql 04-projects 99-scratch','ls') },
+  @{ id='CAP-07'; cue='15'; lines=@('cd /c/course','pwd','cd 01-foundations','pwd') },
+  @{ id='CAP-08'; cue='24'; lines=@('cd /c/course/01-foundations','python hello.py') },
+  @{ id='CAP-09'; cue='16'; lines=@('cd /c/course/01-foundations','cd ..','pwd','python hello.py','cd 01-foundations','python hello.py') },
+  @{ id='CAP-10'; cue='27'; lines=@('cd /c/course','ls hello*','python hello.py','mv hello.py.txt hello.py','python hello.py') },
+  @{ id='CAP-03'; cue='14'; lines=@('which python','python --version','echo $PATH') },
+  @{ id='CAP-12'; cue='28'; lines=@('cd /c/course/01-foundations','od -c hello.py | head -3') },
+  @{ id='CAP-05'; cue='19'; lines=@('cd /c/course','ls -la') }
+)
+$capsFile = Join-Path $OutDir 'CAPTURES.md'
+$done = @()
+if (Test-Path $capsFile) { $done = @(Get-Content $capsFile | Where-Object { $_ -match '^\| CAP-' } | ForEach-Object { ($_ -split '\|')[1].Trim() }) }
+$next = $queue | Where-Object { $done -notcontains $_.id } | Select-Object -First 1
+if (-not $next) { Log 'ALL_CAPTURES_DONE'; throw 'ALL_CAPTURES_DONE' }
+Log ('NEXT_CAPTURE=' + $next.id + ' CUE=' + $next.cue + ' LINES=' + $next.lines.Count)
+
+foreach ($ln in $next.lines) { Type-Line $ln 26 }
 Start-Sleep -Seconds 3
 
 for ($i = 0; $i -lt 3; $i++) {
@@ -381,4 +397,24 @@ $status += "take=$probe duration=$dur"
 $status += "python=$ver"
 [IO.File]::WriteAllText((Join-Path $OutDir ("bash-capture-" + $env:GITHUB_RUN_ID + ".txt")), ($status -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
 Log (($status -join ' | '))
+$capId = $next.id
+$capTake = Join-Path $OutDir ($capId + '.mp4')
+Copy-Item $take $capTake -Force
+$stamp = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
+$firstAt = if ($script:timings.Count) { $script:timings[0].at } else { 0 }
+$line = "| $capId | cue $($next.cue) | run $env:GITHUB_RUN_ID | command appears at ${firstAt}s | $stamp | " + (($next.lines) -join ' ; ') + " |"
+if (-not (Test-Path $capsFile)) {
+  [IO.File]::WriteAllText($capsFile, "| capture | cue | run | timing | finished | lines |`r`n|---|---|---|---|---|---|`r`n", [Text.UTF8Encoding]::new($false))
+}
+Add-Content -LiteralPath $capsFile -Value $line -Encoding UTF8
+Log ('CAPTURE_COMMITTED=' + $line)
+git config user.name capture-bot
+git config user.email capture-bot@users.noreply.github.com
+git add -f $capTake $capsFile (Join-Path $OutDir ($capId + '-t3.png'))
+if ($LASTEXITCODE -eq 0) {
+  git commit -m "capture $capId run $env:GITHUB_RUN_ID" | Out-Null
+  git pull --rebase origin main | Out-Null
+  git push origin HEAD:main | Out-Null
+  Log ('GIT_PUSH=' + $LASTEXITCODE)
+}
 Log 'BASH-CAPTURE-DONE'
