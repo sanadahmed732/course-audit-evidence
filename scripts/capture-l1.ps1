@@ -305,6 +305,26 @@ Log ('WARM_PATH=' + $warmPath)
 $warm = Start-Process -FilePath $codeExe -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$warmPath) -PassThru -ErrorAction SilentlyContinue
 for ($i = 0; $i -lt 40; $i++) { if ([Win]::ByClassAndTitle('Chrome_WidgetWin_1','Visual Studio Code') -ne [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 500 }
 Log ('WARM_CODE=hwnd ' + [Win]::ByClassAndTitle('Chrome_WidgetWin_1','Visual Studio Code'))
+# force the editor fullscreen before recording, so no title bar or desktop reaches a frame
+$wh = [Win]::ByClassAndTitle('Chrome_WidgetWin_1','Visual Studio Code')
+if ($wh -ne [IntPtr]::Zero) {
+  [void][Win]::ShowWindow($wh, 3)
+  Start-Sleep -Milliseconds 800
+  for ($sz = 0; $sz -lt 3; $sz++) { [void][Win]::SetWindowPos($wh, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40); Start-Sleep -Milliseconds 600 }
+  [void][Win]::ForceForeground($wh)
+  Start-Sleep -Milliseconds 500
+  [System.Windows.Forms.SendKeys]::SendWait('{F11}')
+  Start-Sleep -Milliseconds 1500
+  $rrw = New-Object 'Win+RECT'
+  [void][Win]::GetWindowRect($wh, [ref]$rrw)
+  $full = 0
+  if ((($rrw.Right - $rrw.Left) -ge 1900) -and (($rrw.Bottom - $rrw.Top) -ge 1000)) { $full = 1 }
+  Log ('CODEWINDOW=' + $rrw.Left + ',' + $rrw.Top + ',' + $rrw.Right + ',' + $rrw.Bottom + ' FULL=' + $full)
+  [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+  Start-Sleep -Milliseconds 400
+  [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+  Start-Sleep -Milliseconds 600
+}
 
 # ---------------- record ----------------
 $mkv = Join-Path $OutDir 'L4-raw.mkv'
