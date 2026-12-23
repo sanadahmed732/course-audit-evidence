@@ -233,19 +233,7 @@ $session = $null
 # ---------------- record ----------------
 Start-Sleep -Seconds 1
 $mkv = Join-Path $OutDir ($Id + '-raw.mkv')
-if (Test-Path $mkv) { Remove-Item $mkv -Force }
-$psi = New-Object System.Diagnostics.ProcessStartInfo
-$psi.FileName = $ffmpeg
-$psi.Arguments = "-hide_banner -y -f gdigrab -framerate 30 -i desktop -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 20 `"$mkv`""
-$psi.UseShellExecute = $false
-$psi.RedirectStandardInput = $true
-$psi.RedirectStandardError = $false
-$psi.RedirectStandardOutput = $false
-$script:recStart = Get-Date
-$rec = [System.Diagnostics.Process]::Start($psi)
-Start-Sleep -Seconds 3
-if ($rec.HasExited) { throw ("RECORDER_EARLY_EXIT: " + $rec.ExitCode) }
-Log 'REC=started'
+# (recorder start moved below: after the shell is up and cleared)
 
 $p = Start-Process $mintty -ArgumentList @('--title','GITBASH-CAPTURE','--size','112,18','-e',(Join-Path $env:TEMP 'course-run.cmd')) -PassThru -ErrorAction Stop
 Log ('MINTTY_PID=' + $p.Id)
@@ -317,6 +305,28 @@ public class Keys {
   }
 }
 '@
+
+# ---------------- clear the launcher, then start recording ----------------
+$tc = [Win]::ByClass('mintty')
+if ($tc -eq [IntPtr]::Zero) { throw 'NO_HANDLE_FOR_CLEAR' }
+[Keys]::PostText($tc, 'clear', 40)
+Log 'CLEARED_LAUNCHER'
+Start-Sleep -Milliseconds 700
+if (Test-Path $mkv) { Remove-Item $mkv -Force }
+$psi = New-Object System.Diagnostics.ProcessStartInfo
+$psi.FileName = $ffmpeg
+$psi.Arguments = "-hide_banner -y -f gdigrab -framerate 30 -i desktop -vf crop=1920:806:0:30 -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 20 `"$mkv`""
+$psi.UseShellExecute = $false
+$psi.RedirectStandardInput = $true
+$psi.RedirectStandardError = $false
+$psi.RedirectStandardOutput = $false
+$script:recStart = Get-Date
+$rec = [System.Diagnostics.Process]::Start($psi)
+Start-Sleep -Seconds 3
+if ($rec.HasExited) { throw ("RECORDER_EARLY_EXIT: " + $rec.ExitCode) }
+Log 'REC=started'
+Start-Sleep -Seconds 1
+
 $script:timings = @()
 function Get-Term {
   $h = [Win]::ByClass('mintty')
