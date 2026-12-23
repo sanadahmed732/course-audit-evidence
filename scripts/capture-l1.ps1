@@ -66,10 +66,10 @@ Log ("PIN=" + $ver + " DIR=" + $target)
 
 # ---------------- stage C:\course ----------------
 $proj = 'C:\course'
-New-Item -ItemType Directory -Force (Join-Path $proj '01-foundations') | Out-Null
+foreach ($d in @('01\data','01\scripts','01\logs')) { New-Item -ItemType Directory -Force (Join-Path $proj $d) | Out-Null }
 $u = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllText((Join-Path $proj '01-foundations\hello.py'), "print('hello from a python file')`n", $u)
-Log 'STAGE=C:\course with 01-foundations\hello.py'
+
+Log 'STAGE=C:\course\01 with data, scripts, logs'
 
 # (Windows Terminal settings patch removed: abandoned route, and its invalid value left a modal dialog on the desktop)
 
@@ -352,7 +352,7 @@ function Type-Line([string]$t, [int]$d = 30) {
 $queue = @(
   @{ id='C11'; lines=@('pwd','cd /c/course') },
   @{ id='C12'; lines=@('cd /c/course','pwd') },
-  @{ id='C15'; lines=@('cd /c/course','pwd','cd data','pwd') },
+  @{ id='C15'; lines=@('cd 01','pwd') },
   @{ id='C16'; lines=@('cd /c/course','ls','ls -la') },
   @{ id='C21'; lines=@('python --version') },
   @{ id='C24'; lines=@('cd /c/course/scripts','ls') },
