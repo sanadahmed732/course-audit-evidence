@@ -771,7 +771,9 @@ if ($want -eq 'GUI') {
           $winPath = $op -replace '/', '\'
           $script:openPath = $winPath
           $exists = Test-Path -LiteralPath $winPath
-          $rel = $op -replace '^C:/course/', ''
+          # quick open searches the warm window's root, so give it the file's own name, not a path
+          # relative to a root that may be the project folder rather than C:/course
+          $rel = [System.IO.Path]::GetFileName($winPath)
           Log ('GUIOPEN target=' + $op + ' exists=' + $exists + ' rel=' + $rel)
           if (-not $script:codeHwnd -or $script:codeHwnd -eq [IntPtr]::Zero) {
             $script:codeHwnd = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code')
