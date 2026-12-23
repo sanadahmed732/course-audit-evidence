@@ -26,3 +26,4 @@ GUI | cue GUI | run 51251898951 | command appears at 0s | 2026-12-23 05:04:09 | 
 GUI | cue GUI | run 51253026389 | command appears at 59.099s | 2026-12-23 05:10:41 |  |
 GUI | cue GUI | run 51254215789 | command appears at 61.54s | 2026-12-23 05:18:02 |  |
 GUI | cue GUI | run 51255364740 | command appears at 59.092s | 2026-12-23 05:25:23 |  |
+SESSION | cue SESSION | run 51260495823 | command appears at 5.69s | 2026-12-23 05:58:19 |  |
