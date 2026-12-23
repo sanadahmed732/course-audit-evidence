@@ -572,12 +572,14 @@ if (Test-Path $bsFile) {
         }
       }
       # pass 2: what this beat needs
+      $ranPython = $false
       foreach ($c in $cmds) {
         $needed = @()
         if ($c -match '^open:(.+)$') { $needed += $matches[1] }
         elseif ($c -match '^cat\s+([\w./-]+)') { $needed += $matches[1] }
         elseif ($c -match 'python\s+([\w./-]+\.py)') { $needed += $matches[1] }
-        elseif ($c -match '^cd\s+([\w./-]+)') { $needed += $matches[1] }
+        elseif ($c -match '^cd\s+([\w./-]+)') { if (-not $ranPython) { $needed += $matches[1] } }
+        if ($c -match '^python\s') { $ranPython = $true }
         foreach ($rel in $needed) {
           $abs = $rel
           if ($abs -notmatch '^/' -and $abs -notmatch '^[A-Za-z]:') { $abs = "$dryCwd/$abs" }
