@@ -1,6 +1,6 @@
 {
  "lecture": "2",
- "session": "L2-V",
+ "session": "L2-W",
  "cwd": "/c/course/02",
  "stage02": true,
  "prep": [
@@ -11,19 +11,22 @@
  ],
  "beats": [
   {
-   "id": "L2-2P05D",
-   "page": "2-P05_probe_eol_item",
+   "id": "L2-2P05",
+   "page": "2-P05_first_script",
    "gui": [
     "open:C:/course/02/scripts/count_cancelled.sh",
+    "wait:2500",
+    "click:1627:1060",
+    "wait:1800",
+    "key:{ENTER}",
     "wait:1500",
     "type:#!/usr/bin/env bash\n",
     "type:grep Cancelled data/orders_2014-11-28.csv | wc -l\n",
     "key:^s",
-    "wait:2500",
-    "key:^w",
-    "wait:1500",
-    "open:C:/course/02/scripts/count_cancelled.sh",
     "wait:2500"
+   ],
+   "lines": [
+    "bash scripts/count_cancelled.sh"
    ],
    "verify": "C:/course/02/scripts/count_cancelled.sh"
   }
