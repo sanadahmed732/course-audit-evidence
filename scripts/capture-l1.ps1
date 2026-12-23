@@ -70,6 +70,14 @@ foreach ($d in @('01\data','01\scripts','01\logs')) { New-Item -ItemType Directo
 $u = New-Object System.Text.UTF8Encoding($false)
 
 Log 'STAGE=C:\course\01 with data, scripts, logs'
+$assets = Join-Path (Get-Location) 'assets/l1'
+if (Test-Path $assets) {
+  Copy-Item (Join-Path $assets 'first_file.py')       (Join-Path $proj '01\scripts\first_file.py') -Force
+  Copy-Item (Join-Path $assets 'check_orders.py')     (Join-Path $proj '01\scripts\check_orders.py') -Force
+  Copy-Item (Join-Path $assets 'check_environment.py') (Join-Path $proj '01\scripts\check_environment.py') -Force
+  Copy-Item (Join-Path $assets 'orders.csv')          (Join-Path $proj '01\data\orders.csv') -Force
+  Log 'STAGE=files from assets/l1'
+}
 
 # (Windows Terminal settings patch removed: abandoned route, and its invalid value left a modal dialog on the desktop)
 
@@ -368,12 +376,35 @@ $done = @()
 if (Test-Path $capsFile) { $done = @(Get-Content $capsFile | Where-Object { $_ -match '^\| C\d' } | ForEach-Object { ($_ -split '\|')[1].Trim() }) }
 $want = ''
 if (Test-Path 'out/CUE.txt') { $want = (Get-Content 'out/CUE.txt' -Raw).Trim() }
-if ($want) { $next = $queue | Where-Object { $_.id -eq $want } | Select-Object -First 1 }
+
+$sessionBeats = @(
+  @{ id='15'; lines=@('cd 01','pwd') },
+  @{ id='16'; lines=@('ls') },
+  @{ id='22'; lines=@('py install 3.14.11','python --version') },
+  @{ id='23'; lines=@('python --version','git --version','code --version') },
+  @{ id='25'; lines=@('python scripts/first_file.py') },
+  @{ id='27'; lines=@('python scripts/check_orders.py') },
+  @{ id='28'; lines=@('ls logs','cat logs/check_orders.txt') },
+  @{ id='31'; lines=@('cd ..','python scripts/first_file.py','cd 01','python scripts/first_file.py') },
+  @{ id='34'; lines=@('python scripts/check_environment.py') }
+)
+$script:beatRows = @()
+if ($want -eq 'SESSION') { $next = @{ id='SESSION'; lines=@() } }
+
+if ($want -and $want -ne 'SESSION') { $next = $queue | Where-Object { $_.id -eq $want } | Select-Object -First 1 }
 else { $next = $queue | Where-Object { $done -notcontains $_.id } | Select-Object -First 1 }
 if (-not $next) { Log 'NO_CAPTURE_SELECTED'; throw 'NO_CAPTURE_SELECTED' }
 Log ('NEXT_CAPTURE=' + $next.id + ' LINES=' + $next.lines.Count)
 
-foreach ($ln in $next.lines) { Type-Line $ln 26 }
+if ($want -eq 'SESSION') {
+  foreach ($b in $sessionBeats) {
+    $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
+    Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    foreach ($ln in $b.lines) { Type-Line $ln 26 }
+    $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, (($b.lines) -join ' ; '))
+    Start-Sleep -Milliseconds 900
+  }
+} else { foreach ($ln in $next.lines) { Type-Line $ln 26 } }
 Start-Sleep -Seconds 3
 
 for ($i = 0; $i -lt 3; $i++) {
@@ -390,6 +421,12 @@ $take = Join-Path $OutDir ($Id + '.mp4')
 & $ffmpeg -hide_banner -loglevel error -y -i $mkv -c copy -movflags +faststart $take 2>&1 | ForEach-Object { Log ("REMUX=" + $_) }
 if (-not (Test-Path $take)) { throw 'TAKE_MISSING' }
 Log ("TAKE=" + $take + " BYTES=" + (Get-Item $take).Length)
+if ($want -eq 'SESSION') {
+  $bf = Join-Path $OutDir 'BEATS.md'
+  $head = "| beat | starts at (s) | lines |`r`n|---|---|---|"
+  [IO.File]::WriteAllText($bf, $head + "`r`n" + (($script:beatRows) -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
+  Log 'BEATS_WRITTEN'
+}
 
 $dur = [double](& ffprobe -v error -show_entries format=duration -of csv=p=0 $take)
 $marks = @(@{ name = 't3'; at = 3 }, @{ name = 't15'; at = 8 }, @{ name = 't30'; at = [math]::Round($dur - 1.5, 1) })
