@@ -1,90 +1,48 @@
 {
- "lecture": "5",
- "session": "L5-P1D",
- "cwd": "/c/course/05/shop-tools",
- "stage02": false,
+ "lecture": 5,
+ "session": "L5",
+ "cwd": "/c/course",
  "stage05": true,
- "prep05": [
-  "mkdir -p 05 && cd 05 && cp ../start_practice.py . && python start_practice.py && cp ../check_part_one.py ../check_part_two.py ."
- ],
+ "prep05": "mkdir -p 05/shop-tools/scripts 05/shop-tools/data && : > 05/shop-tools/data/quantities.txt && printf 'print(11 + 4, 11 - 4, 11 * 4)\\nprint(11 / 4)\\nprint(11 // 4, 11 % 4)\\nprint(5 ** 2)\\nprint(2 + 3 * 4, (2 + 3) * 4)\\n' > 05/shop-tools/scripts/calc.py && printf 'price = input(\"Price: \")\\n\\nquantity = input(\"Quantity: \")\\n\\nprint(price * quantity)\\n\\nprice = float(input(\"Price: \"))\\n\\nquantity = int(input(\"Quantity: \"))\\n\\ntotal = price * quantity\\n\\nprint(total)\\n' > 05/shop-tools/scripts/receipt.py && : > 05/shop-tools/scripts/values.py && cp /c/course/check_part_one.py 05/ ",
  "staging": [
-  "assets/l5 into C:/course",
-  "shop-tools built off camera by start_practice.py; calc.py staged with its lines, other files created in marker beats"
+  "re-take of cues 5, 18, 23 only: calc.py and receipt.py staged to their pre-cue-18 state off camera"
  ],
  "beats": [
   {
-   "id": "L5-STAGE0",
-   "page": "_stage",
-   "lines": [
-    "printf 'print(11 + 4, 11 - 4, 11 * 4)\\nprint(11 / 4)\\nprint(11 // 4, 11 % 4)\\nprint(5 ** 2)\\nprint(2 + 3 * 4, (2 + 3) * 4)\\n' > scripts/calc.py @600",
-    "touch scripts/receipt.py @600"
-   ]
-  },
-  {
-   "id": "L5-13",
-   "page": "13_ask_the_user",
+   "id": "L5-05a",
+   "page": "05_first_value",
    "gui": [
-    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "open:C:/course/05/shop-tools/scripts/values.py",
     "wait:2000",
-    "type:price = input(\"Price: \")\n",
-    "type:quantity = input(\"Quantity: \")\n",
-    "type:print(price * quantity)\n",
+    "type:price = 45.5\n",
+    "type:print(price)\n",
     "key:^s",
     "wait:1500"
    ],
    "lines": [
-    "python scripts/receipt.py @1500",
-    "45.5 @1500",
-    "3 @4000"
+    "python scripts/values.py @2500"
    ],
-   "verify": "C:/course/05/shop-tools/scripts/receipt.py"
+   "verify": "C:/course/05/shop-tools/scripts/values.py"
   },
   {
-   "id": "L5-14",
-   "page": "14_glued_text",
+   "id": "L5-05b",
+   "page": "05_first_value",
    "gui": [
-    "open:C:/course/05/shop-tools/scripts/calc.py",
+    "open:C:/course/05/shop-tools/scripts/values.py",
     "wait:1800",
     "key:^g",
-    "type:9999",
+    "type:1",
     "key:{ENTER}",
-    "type:print(\"3\" + \"4\")\n",
-    "type:print(3 + 4)\n",
-    "key:^s",
-    "wait:1200"
-   ],
-   "lines": [
-    "python scripts/calc.py @4000"
-   ]
-  },
-  {
-   "id": "L5-15",
-   "page": "15_cast_it",
-   "gui": [
-    "open:C:/course/05/shop-tools/scripts/receipt.py",
-    "wait:2000",
-    "type:price = float(input(\"Price: \"))\n",
-    "type:quantity = int(input(\"Quantity: \"))\n",
-    "type:total = price * quantity\n",
-    "type:print(total)\n",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:price = 50",
     "key:^s",
     "wait:1500"
    ],
    "lines": [
-    "python scripts/receipt.py @1500",
-    "45.5 @1500",
-    "3 @3000"
+    "python scripts/values.py @2500"
    ],
-   "verify": "C:/course/05/shop-tools/scripts/receipt.py"
-  },
-  {
-   "id": "L5-17",
-   "page": "17_cast_fails",
-   "lines": [
-    "python scripts/receipt.py @1500",
-    "45.5 @1500",
-    "2.5 @4000"
-   ]
+   "verify": "C:/course/05/shop-tools/scripts/values.py"
   },
   {
    "id": "L5-18a",
@@ -158,31 +116,6 @@
    "lines": [
     "python ../check_part_one.py @3000"
    ]
-  },
-  {
-   "id": "L5-25S",
-   "page": "_stage",
-   "lines": [
-    "printf 'price = float(input(\"Price: \"))\\npercent = float(input(\"Percent: \"))\\nsave = price * percent / 100\\nprint(f\"You save : {save:.2f}\")\\nprint(f\"You pay : {price - save:.2f}\")\\n' > scripts/discount.py @600"
-   ]
-  },
-  {
-   "id": "L5-25",
-   "page": "25_check_ready",
-   "lines": [
-    "cat scripts/discount.py @4000",
-    "python ../check_part_one.py @4000"
-   ]
-  },
-  {
-   "id": "L5-01",
-   "page": "01_open_receipt",
-   "lines": [
-    "python scripts/receipt.py @1500",
-    "45.5 @1500",
-    "3 @4000"
-   ],
-   "verify": "C:/course/05/shop-tools/scripts/receipt.py"
   }
  ]
 }
