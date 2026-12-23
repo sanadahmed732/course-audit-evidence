@@ -671,6 +671,7 @@ if ($want -eq 'GUI') {
   Log ('GUIPROFILE=' + $udd)
   $script:codeProc = $null
   $script:codeHwnd = [IntPtr]::Zero
+  $script:codeWarm = $false
   foreach ($b in $sessionBeats) {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
@@ -678,39 +679,83 @@ if ($want -eq 'GUI') {
       foreach ($st in $b.gui) {
         if ($st -match '^open:(.+)$') {
           $op = $matches[1]
-          if ($script:codeProc -and -not $script:codeProc.HasExited) { try { $script:codeProc.Kill() } catch { }; Start-Sleep -Seconds 2 }
-          try { Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 } catch { }
-          $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,'--new-window',$op) -PassThru -ErrorAction SilentlyContinue
-          Start-Sleep -Seconds 12
-          FocusCode
-          for ($mi = 0; $mi -lt 6; $mi++) {
-            try { if ($script:codeProc -and $script:codeProc.MainWindowHandle -ne [IntPtr]::Zero) { [void][Win]::ShowWindow($script:codeProc.MainWindowHandle, 3) } } catch { }
-            Start-Sleep -Milliseconds 900
+          $leaf = [System.IO.Path]::GetFileName(($op -replace '/', '\'))
+          # lecture-four path: ONE editor for the whole take, warmed off camera, then files opened inside it
+          if (-not $script:codeWarm) {
+            try { Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 } catch { }
+            $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$op) -PassThru -ErrorAction SilentlyContinue
+            for ($mi = 0; $mi -lt 40; $mi++) {
+              if ([Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code') -ne [IntPtr]::Zero) { break }
+              Start-Sleep -Milliseconds 500
+            }
+            $script:codeHwnd = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code')
+            if ($script:codeHwnd -eq [IntPtr]::Zero) { try { $script:codeHwnd = $script:codeProc.MainWindowHandle } catch { } }
+            Start-Sleep -Seconds 3
+            try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }
+            try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
+            Start-Sleep -Milliseconds 800
+            for ($sz = 0; $sz -lt 3; $sz++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
+            try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }
+            Start-Sleep -Milliseconds 600
+            [System.Windows.Forms.SendKeys]::SendWait('{F11}')
+            Start-Sleep -Milliseconds 2000
+            $script:codeWarm = $true
+            Log ('GUIWARM=hwnd ' + $script:codeHwnd + ' title ' + [Win]::TitleOf($script:codeHwnd))
           }
-          $script:codeHwnd = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code')
-          if ($script:codeHwnd -eq [IntPtr]::Zero) { $script:codeHwnd = $script:codeProc.MainWindowHandle }
-          for ($sz = 0; $sz -lt 4; $sz++) {
-            try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40) } catch { }
-            Start-Sleep -Milliseconds 900
+          # raise the editor, prove it has focus, then open the page's file inside the running instance
+          FocusCode
+          Start-Sleep -Milliseconds 900
+          [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+          Start-Sleep -Milliseconds 400
+          [System.Windows.Forms.SendKeys]::SendWait('^p')
+          Start-Sleep -Milliseconds 1400
+          TypeText $leaf
+          Start-Sleep -Milliseconds 1400
+          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+          Start-Sleep -Milliseconds 2200
+          $tabOk = $false
+          for ($tt = 0; $tt -lt 3; $tt++) {
+            $ttl = ''
+            try { $ttl = [Win]::TitleOf($script:codeHwnd) } catch { }
+            Log ('TABTITLE=' + $ttl + ' want=' + $leaf)
+            if ($ttl -like ('*' + $leaf + '*')) { $tabOk = $true; break }
+            FocusCode
+            Start-Sleep -Milliseconds 700
+            [System.Windows.Forms.SendKeys]::SendWait('^p')
+            Start-Sleep -Milliseconds 1200
+            TypeText $leaf
+            Start-Sleep -Milliseconds 1200
+            [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+            Start-Sleep -Milliseconds 2000
           }
-          FocusCode
-          [System.Windows.Forms.SendKeys]::SendWait('{F11}')
-          Start-Sleep -Milliseconds 2500
-          FocusCode
-          try {
-            $rr = New-Object 'Win+RECT'
-            [void][Win]::GetWindowRect($script:codeHwnd, [ref]$rr)
-            Log ('GUIWINDOW=' + $rr.Left + ',' + $rr.Top + ',' + $rr.Right + ',' + $rr.Bottom + ' HWND=' + $script:codeHwnd)
-          } catch { }
-          Start-Sleep -Seconds 2
+          if (-not $tabOk) {
+            Log ('TAB-FAIL editor is not showing ' + $leaf + ' - page refuses to run')
+            throw ('tab title does not name ' + $leaf)
+          }
+          # maximise through Win32 and assert the rect; never toggle F11 twice (two toggles land back in windowed)
+          $ok = $false
+          for ($sz = 0; $sz -lt 5; $sz++) {
+            try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
+            try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr]::Zero, 0, 0, 1920, 1080, 0x40) } catch { }
+            Start-Sleep -Milliseconds 1200
+            try {
+              $rr = New-Object 'Win+RECT'
+              [void][Win]::GetWindowRect($script:codeHwnd, [ref]$rr)
+              if ($rr.Left -le 2 -and $rr.Top -le 2 -and ($rr.Right - $rr.Left) -ge 1910 -and ($rr.Bottom - $rr.Top) -ge 1070) { $ok = $true; break }
+            } catch { }
+          }
+          try { Log ('GUIWINDOW=' + $rr.Left + ',' + $rr.Top + ',' + $rr.Right + ',' + $rr.Bottom + ' HWND=' + $script:codeHwnd) } catch { }
+          if (-not $ok) {
+            Log 'PREFLIGHT-GUI FAIL editor window does not fill 1920x1080'
+            throw ('editor window not full screen: ' + $rr.Left + ',' + $rr.Top + ',' + $rr.Right + ',' + $rr.Bottom)
+          }
+          Start-Sleep -Milliseconds 1500
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
           Start-Sleep -Milliseconds 800
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
           Start-Sleep -Milliseconds 800
           FocusCode
-          [System.Windows.Forms.SendKeys]::SendWait('{F11}')
-          Start-Sleep -Milliseconds 1800
-          Log ('GUI=open ' + $op + ' refullscreen=1')
+          Log ('GUI=open ' + $op + ' refullscreen=asserted')
 
           if (-not $script:visualChecked) {
             $script:visualChecked = $true
@@ -835,12 +880,6 @@ if ($want -eq 'GUI') {
         } else { Type-Line $ln 26 }
         if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
       }
-    }
-    if ($b.gui -and $b.gui.Count -gt 0) {
-      try { Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 1500 } catch { }
-      $script:codeProc = $null
-      $script:codeHwnd = [IntPtr]::Zero
-      Log ('GUI=closed after ' + $b.id)
     }
     if ($b.verify) {
       $vp = $b.verify
