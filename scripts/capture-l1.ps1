@@ -532,7 +532,7 @@ if ($want -eq 'GUI') {
   }
   $udd = Join-Path $env:TEMP 'vscode-editor-profile'
   New-Item -ItemType Directory -Force (Join-Path $udd 'User') | Out-Null
-  $settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.tabSize":2,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false}'
+  $settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.tabSize":2,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
   [System.IO.File]::WriteAllText((Join-Path $udd 'User\settings.json'), $settings, $u)
   Log ('GUIPROFILE=' + $udd)
   $script:codeProc = $null
@@ -544,11 +544,18 @@ if ($want -eq 'GUI') {
         if ($st -match '^open:(.+)$') {
           $op = $matches[1]
           if ($script:codeProc -and -not $script:codeProc.HasExited) { try { $script:codeProc.Kill() } catch { }; Start-Sleep -Seconds 2 }
-          $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--user-data-dir',$udd,'--new-window',$op) -PassThru -ErrorAction SilentlyContinue
+          $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,'--new-window',$op) -PassThru -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 12
           FocusCode
-          try { if ($script:codeProc) { [void][Win]::ShowWindow($script:codeProc.MainWindowHandle, 3) } } catch { }
-          Start-Sleep -Milliseconds 800
+          for ($mi = 0; $mi -lt 6; $mi++) {
+            try { if ($script:codeProc -and $script:codeProc.MainWindowHandle -ne [IntPtr]::Zero) { [void][Win]::ShowWindow($script:codeProc.MainWindowHandle, 3) } } catch { }
+            Start-Sleep -Milliseconds 900
+          }
+          try {
+            $rr = New-Object 'Win+RECT'
+            [void][Win]::GetWindowRect($script:codeProc.MainWindowHandle, [ref]$rr)
+            Log ('GUIWINDOW=' + $rr.Left + ',' + $rr.Top + ',' + $rr.Right + ',' + $rr.Bottom)
+          } catch { }
           FocusCode
           Start-Sleep -Seconds 2
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
