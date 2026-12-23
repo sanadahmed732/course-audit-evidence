@@ -558,7 +558,8 @@ if (Test-Path $bsFile) {
       # pass 1: what this beat creates
       foreach ($c in $cmds) {
         $made = @()
-        if ($c -match '^touch\s+(.+)$') { $made += ($matches[1] -split '\s+') }
+        if ($c -match '^mkdir\s+(.+)$') { $made += ($matches[1] -split '\s+') }
+        elseif ($c -match '^touch\s+(.+)$') { $made += ($matches[1] -split '\s+') }
         elseif ($c -match '>\s*([\w./-]+)\s*$') { $made += $matches[1] }
         elseif ($c -match '^cp\s+\S+\s+([\w./-]+)\s*$') { $made += $matches[1] }
         foreach ($mp in $made) {
@@ -585,6 +586,13 @@ if (Test-Path $bsFile) {
           $key = ($abs -replace '//','/').ToLower()
           $ok = (Test-Path -LiteralPath $abs) -or $willExist.ContainsKey($key)
           if (-not $ok) { $dryFails += ('beat ' + $b.id + ': missing ' + $abs + '  (from: ' + $c + ')') }
+        }
+      }
+      # the dry run's cwd follows the beat's own cd, so later beats are judged from the right place
+      foreach ($c in $cmds) {
+        if ($c -match '^cd\s+([\w./-]+)\s*$') {
+          $t = $matches[1]
+          if ($t -match '^/') { $dryCwd = $t } else { $dryCwd = ($dryCwd.TrimEnd('/') + '/' + $t) }
         }
       }
     }
