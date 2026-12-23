@@ -511,10 +511,15 @@ $done = @()
 if (Test-Path $capsFile) { $done = @(Get-Content $capsFile | Where-Object { $_ -match '^\| C\d' } | ForEach-Object { ($_ -split '\|')[1].Trim() }) }
 $want = ''
 if (Test-Path 'out/CUE.txt') { $want = (Get-Content 'out/CUE.txt' -Raw).Trim() }
+$lec = '5'
+if ($env:LECTURE) { $lec = [string]$env:LECTURE }
+elseif ($env:GITHUB_REF_NAME -match '^capture/l(\d+)$') { $lec = $matches[1]; Log ('LECTURE-FROM-BRANCH=' + $env:GITHUB_REF_NAME) }
 $l5Cue = $false
-if ($want -eq 'GUI-L5') { $want = 'GUI'; $l5Cue = $true }
-if ($want -eq 'SESSION-L5') { $want = 'SESSION'; $l5Cue = $true }
-Log ('CUE=' + $want + ' L5=' + $l5Cue)
+if ($want -match '^GUI-L(\d+)$') { $want = 'GUI'; $l5Cue = $true; $cueLec = $matches[1] }
+elseif ($want -match '^SESSION-L(\d+)$') { $want = 'SESSION'; $l5Cue = $true; $cueLec = $matches[1] }
+else { $cueLec = '' }
+if ($l5Cue -and $cueLec -ne $lec) { throw ('REFUSING TO RUN: cue names lecture ' + $cueLec + ' but LECTURE=' + $lec) }
+Log ('CUE=' + $want + ' LECTURE=' + $lec + ' beatsetCue=' + $l5Cue)
 
 $sessionBeats = @(
   @{ id='15'; lines=@('cd 01','pwd') },
@@ -532,8 +537,8 @@ $script:verifyExpected = 0
 $script:verifySeen = 0
 $bsFile = 'out/BEATSET.json'
 if ($l5Cue) {
-  if (-not (Test-Path 'out/BEATSET-L5.json')) { throw 'L5 cue set but out/BEATSET-L5.json is missing' }
-  $bsFile = 'out/BEATSET-L5.json'
+  $bsFile = 'out/BEATSET-L' + $lec + '.json'
+  if (-not (Test-Path $bsFile)) { throw ('cue set but ' + $bsFile + ' is missing') }
 }
 if (Test-Path $bsFile) {
   $bs = Get-Content $bsFile -Raw | ConvertFrom-Json
@@ -542,8 +547,8 @@ if (Test-Path $bsFile) {
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   if ($l5Cue) {
-    if ($bsFile -ne 'out/BEATSET-L5.json') { throw ('REFUSING TO RUN: cue GUI-L5/SESSION-L5 named out/BEATSET-L5.json but the harness would read ' + $bsFile) }
-    if (([string]$bs.lecture) -ne '5') { throw ('REFUSING TO RUN: out/BEATSET-L5.json declares lecture ' + $bs.lecture + ', not 5') }
+    if ($bsFile -ne ('out/BEATSET-L' + $lec + '.json')) { throw ('REFUSING TO RUN: cue named out/BEATSET-L' + $lec + '.json but the harness would read ' + $bsFile) }
+    if (([string]$bs.lecture) -ne $lec) { throw ('REFUSING TO RUN: ' + $bsFile + ' declares lecture ' + $bs.lecture + ', not ' + $lec) }
     if ($startDir -ne [string]$bs.cwd) { throw ('REFUSING TO RUN: terminal would start in ' + $startDir + ' but the beatset declares ' + $bs.cwd) }
     Log ('GUARD=pass file=' + $bsFile + ' lecture=' + $bs.lecture + ' cwd=' + $startDir)
 
@@ -798,30 +803,33 @@ if ($want -eq 'GUI') {
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
           Start-Sleep -Milliseconds 400
           if ($exists) {
+            # take V's sequence, unchanged - it opened the file - plus a bounded retry on the ENTER
             FocusCode
             [System.Windows.Forms.SendKeys]::SendWait('^p')
-            Start-Sleep -Milliseconds 900
+            Start-Sleep -Milliseconds 1100
             TypeText $rel
-            Start-Sleep -Milliseconds 900
+            Start-Sleep -Milliseconds 1000
             [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-            # poll on an observable condition instead of sleeping a fixed time:
-            # the buffer is this file when the clipboard (^a ^c) equals the file's bytes on disk
+            Start-Sleep -Milliseconds 1900
             $want = ''
             try { $want = (Get-Content -LiteralPath $winPath -Raw -ErrorAction Stop) } catch { $want = '' }
             $opened = $false
-            for ($pl = 0; $pl -lt 24; $pl++) {
-              Start-Sleep -Milliseconds 250
+            for ($pl = 0; $pl -lt 3; $pl++) {
               try {
                 [System.Windows.Forms.SendKeys]::SendWait('^a')
-                Start-Sleep -Milliseconds 120
+                Start-Sleep -Milliseconds 150
                 [System.Windows.Forms.SendKeys]::SendWait('^c')
-                Start-Sleep -Milliseconds 180
+                Start-Sleep -Milliseconds 200
                 $ct2 = [string](Get-Clipboard -Raw)
                 if ($ct2 -eq $null) { $ct2 = '' }
                 if ($ct2.TrimEnd("`r", "`n") -eq ([string]$want).TrimEnd("`r", "`n")) { $opened = $true; break }
               } catch { }
+              # the palette is still up: confirm it again
+              FocusCode
+              [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+              Start-Sleep -Milliseconds 1500
             }
-            Log ('GUI=quickopen ' + $rel + ' opened=' + $opened + ' polls=' + $pl)
+            Log ('GUI=quickopen ' + $rel + ' opened=' + $opened + ' tries=' + $pl)
             $script:pendingSavePath = $null
           } else {
             FocusCode
