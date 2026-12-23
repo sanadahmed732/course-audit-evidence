@@ -710,46 +710,59 @@ if ($want -eq 'GUI') {
         if ($st -match '^open:(.+)$') {
           $op = $matches[1]
           $leaf = [System.IO.Path]::GetFileName(($op -replace '/', '\'))
-          # lecture-four path: ONE editor for the whole take, warmed off camera, then files opened inside it
-          if (-not $script:codeWarm) {
-            try { Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 } catch { }
-            $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$op) -PassThru -ErrorAction SilentlyContinue
-            for ($mi = 0; $mi -lt 40; $mi++) {
-              if ([Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code') -ne [IntPtr]::Zero) { break }
+          # fallback route (main's call): fresh editor per editor page, every step measured.
+          # kill every Code process, wait until none is listed, launch --new-window, poll until
+          # exactly one Code window exists, assert its rect, then let the frame decide the tab.
+          $launched = $false
+          for ($la = 1; $la -le 3; $la++) {
+            try { Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue } catch { }
+            $gone = $false
+            for ($gw = 0; $gw -lt 40; $gw++) {
+              $alive = @(Get-Process Code -ErrorAction SilentlyContinue)
+              if ($alive.Count -eq 0) { $gone = $true; break }
               Start-Sleep -Milliseconds 500
             }
-            $script:codeHwnd = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code')
-            if ($script:codeHwnd -eq [IntPtr]::Zero) { try { $script:codeHwnd = $script:codeProc.MainWindowHandle } catch { } }
-            Start-Sleep -Seconds 3
-            try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }
-            try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
-            Start-Sleep -Milliseconds 800
-            for ($sz = 0; $sz -lt 3; $sz++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
-            try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }
-            Start-Sleep -Milliseconds 600
+            Log ('GUIKILL attempt=' + $la + ' allgone=' + $gone)
+            if (-not $gone) { continue }
+            $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,'--new-window',$op) -PassThru -ErrorAction SilentlyContinue
+            $h = [IntPtr]::Zero
+            for ($pw = 0; $pw -lt 60; $pw++) {
+              Start-Sleep -Milliseconds 500
+              $h = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code')
+              if ($h -ne [IntPtr]::Zero) { break }
+            }
+            if ($h -eq [IntPtr]::Zero) { Log ('GUILAUNCH attempt=' + $la + ' nowindow'); continue }
+            $script:codeHwnd = $h
+            Start-Sleep -Seconds 2
+            try { [void][Win]::ForceForeground($h) } catch { }
+            try { [void][Win]::ShowWindow($h, 3) } catch { }
+            Start-Sleep -Milliseconds 700
+            for ($rz = 0; $rz -lt 4; $rz++) {
+              try { [void][Win]::SetWindowPos($h, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40) } catch { }
+              Start-Sleep -Milliseconds 600
+            }
+            try { [void][Win]::ForceForeground($h) } catch { }
+            Start-Sleep -Milliseconds 500
             [System.Windows.Forms.SendKeys]::SendWait('{F11}')
-            Start-Sleep -Milliseconds 2000
-            $script:codeWarm = $true
-            Log ('GUIWARM=hwnd ' + $script:codeHwnd + ' title ' + [Win]::TitleOf($script:codeHwnd))
+            Start-Sleep -Milliseconds 2200
+            $rr2 = New-Object 'Win+RECT'
+            [void][Win]::GetWindowRect($h, [ref]$rr2)
+            $rfull = (($rr2.Left -le 2) -and ($rr2.Top -le 2) -and (($rr2.Right - $rr2.Left) -ge 1910) -and (($rr2.Bottom - $rr2.Top) -ge 1070))
+            Log ('GUILAUNCH attempt=' + $la + ' rect ' + $rr2.Left + ',' + $rr2.Top + ',' + $rr2.Right + ',' + $rr2.Bottom + ' FULL=' + $rfull + ' title ' + [Win]::TitleOf($h))
+            if (-not $rfull) { continue }
+            $launched = $true
+            break
           }
-          # open the page's file INSIDE the running instance, by the route the terminal already proves:
-          # `Code.exe -r <file>` reuses the warm window. Keystrokes to the editor proved unreliable.
-          $tabOk = $false
-          for ($tt = 0; $tt -lt 3; $tt++) {
-            $ttl = ''
-            try { $ttl = [Win]::TitleOf($script:codeHwnd) } catch { }
-            if ($ttl -like ('*' + $leaf + '*')) { $tabOk = $true; Log ('TABTITLE=' + $ttl + ' want=' + $leaf + ' (already open)'); break }
-            try { Start-Process 'C:\vscode\Code.exe' -ArgumentList @('-r', $op) -ErrorAction SilentlyContinue } catch { Log 'OPEN_REUSE_FAILED' }
-            Start-Sleep -Milliseconds 3200
-            try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }
-            Start-Sleep -Milliseconds 1200
-            try { $ttl = [Win]::TitleOf($script:codeHwnd) } catch { }
-            Log ('TABTITLE=' + $ttl + ' want=' + $leaf + ' try=' + $tt)
-            if ($ttl -like ('*' + $leaf + '*')) { $tabOk = $true; break }
+          if (-not $launched) {
+            Log 'PREFLIGHT-GUI FAIL no single full-screen editor after three launches'
+            throw 'editor could not be brought up full screen'
           }
-          if (-not $tabOk) {
-            Log ('TABTITLE=UNTRUSTED want=' + $leaf + ' - the window title does not follow the active tab, so this is logged and NOT enforced; the frame decides')
-          }
+          Start-Sleep -Milliseconds 1200
+          [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+          Start-Sleep -Milliseconds 600
+          [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+          Start-Sleep -Milliseconds 600
+          Log ('GUI=open ' + $op + ' route=new-window measured')
           # maximise through Win32 and assert the rect; never toggle F11 twice (two toggles land back in windowed)
           $ok = $false
           for ($sz = 0; $sz -lt 5; $sz++) {
