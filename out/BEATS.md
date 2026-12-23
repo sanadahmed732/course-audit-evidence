@@ -1,21 +1,21 @@
 | beat | starts at (s) | lines |
 |---|---|---|
-| L5-03 | 7.106 | cd /c/course @1200 ; python --version @3000 |
-| L5-04 | 19.503 | mkdir 05 @1200 ; cd 05 @1200 ; cp /c/course/start_practice.py /c/course/check_part_one.py . @1500 ; python start_practice.py @2500 ; cd shop-tools @1200 ; ls @2000 |
-| L5-STAGE1 | 48.109 | touch scripts/values.py scripts/calc.py @800 |
-| L5-05a | 55.45 | open:C:/course/05/shop-tools/scripts/values.py ; wait:2000 ; type:price = 45.5
+| L5-03 | 7.107 | cd /c/course @1200 ; python --version @3000 |
+| L5-04 | 19.566 | mkdir 05 @1200 ; cd 05 @1200 ; cp /c/course/start_practice.py /c/course/check_part_one.py . @1500 ; python start_practice.py @2500 ; cd shop-tools @1200 ; ls @2000 |
+| L5-STAGE1 | 48.205 | touch scripts/values.py scripts/calc.py @800 |
+| L5-05a | 55.536 | open:C:/course/05/shop-tools/scripts/values.py ; wait:2000 ; type:price = 45.5
  ; type:print(price)
  ; key:^s ; wait:1500 ; python scripts/values.py @2500 |
-| L5-05b | 86.379 | open:C:/course/05/shop-tools/scripts/values.py ; wait:1800 ; key:^g ; type:1 ; key:{ENTER} ; key:{HOME} ; key:+{END} ; type:price = 50 ; key:^s ; wait:1500 ; python scripts/values.py @2500 |
-| L5-08a | 119.18 | open:C:/course/05/shop-tools/scripts/values.py ; wait:1800 ; key:^g ; type:2 ; key:{ENTER} ; key:{HOME} ; key:+{END} ; type:print(Price) ; key:^s ; wait:1500 ; python scripts/values.py @4000 |
-| L5-08b | 153.287 | open:C:/course/05/shop-tools/scripts/values.py ; wait:1800 ; key:^g ; type:2 ; key:{ENTER} ; key:{HOME} ; key:+{END} ; type:print(price) ; key:^s ; wait:1500 ; python scripts/values.py @2500 |
-| L5-09 | 185.932 | open:C:/course/05/shop-tools/scripts/values.py ; wait:1800 ; key:^g ; type:9999 ; key:{ENTER} ; type:product = "Tea 250 g"
+| L5-05b | 92.33 | open:C:/course/05/shop-tools/scripts/values.py ; wait:1800 ; key:^g ; type:1 ; key:{ENTER} ; key:{HOME} ; key:+{END} ; type:price = 50 ; key:^s ; wait:1500 ; python scripts/values.py @2500 |
+| L5-08a | 131.104 | open:C:/course/05/shop-tools/scripts/values.py ; wait:1800 ; key:^g ; type:2 ; key:{ENTER} ; key:{HOME} ; key:+{END} ; type:print(Price) ; key:^s ; wait:1500 ; python scripts/values.py @4000 |
+| L5-08b | 171.419 | open:C:/course/05/shop-tools/scripts/values.py ; wait:1800 ; key:^g ; type:2 ; key:{ENTER} ; key:{HOME} ; key:+{END} ; type:print(price) ; key:^s ; wait:1500 ; python scripts/values.py @2500 |
+| L5-09 | 210.215 | open:C:/course/05/shop-tools/scripts/values.py ; wait:1800 ; key:^g ; type:9999 ; key:{ENTER} ; type:product = "Tea 250 g"
  ; type:quantity = 3
  ; type:paid = True
  ; type:print(type(product), type(quantity))
  ; type:print(type(price), type(paid))
  ; key:^s ; wait:1200 ; key:^g ; type:1 ; key:{ENTER} ; key:{HOME} ; key:+{END} ; type:price = 45.5 ; key:^s ; wait:1200 ; python scripts/values.py @4000 |
-| L5-11 | 236.809 | open:C:/course/05/shop-tools/scripts/calc.py ; wait:2000 ; type:print(11 + 4, 11 - 4, 11 * 4)
+| L5-11 | 273.423 | open:C:/course/05/shop-tools/scripts/calc.py ; wait:2000 ; type:print(11 + 4, 11 - 4, 11 * 4)
  ; type:print(11 / 4)
  ; type:print(11 // 4, 11 % 4)
  ; type:print(5 ** 2)
