@@ -455,8 +455,12 @@ if ($want -eq 'GUIPROBE') {
   $gt = 'C:\course\gui_test.sh'
   Set-Content -LiteralPath $gt -Value '# probe' -Encoding ASCII
   Add-Type -AssemblyName System.Windows.Forms
-  $pcode = Start-Process 'C:\vscode\Code.exe' -ArgumentList @($gt) -PassThru -ErrorAction SilentlyContinue
-  Start-Sleep -Seconds 12
+  $pcode = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions', $gt) -PassThru -ErrorAction SilentlyContinue
+  Start-Sleep -Seconds 14
+  [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+  Start-Sleep -Milliseconds 700
+  [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+  Start-Sleep -Milliseconds 700
   $typed = 'echo gui-ok'
   [System.Windows.Forms.SendKeys]::SendWait($typed)
   Start-Sleep -Milliseconds 800
