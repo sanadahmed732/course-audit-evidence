@@ -1,6 +1,6 @@
 {
  "lecture": 5,
- "session": "L5-RT5",
+ "session": "L5-RT6",
  "cwd": "/c/course",
  "stage05": true,
  "prep05": "mkdir -p 05/shop-tools/data 05/shop-tools/scripts && : > 05/shop-tools/data/quantities.txt",
@@ -46,6 +46,7 @@
     "key:^g",
     "type:9999",
     "key:{ENTER}",
+    "wait:800",
     "type:product = \"Tea 250 g\"\n",
     "type:quantity = 3\n",
     "type:paid = True\n",
@@ -109,9 +110,33 @@
    "gui": [
     "open:C:/course/05/shop-tools/scripts/receipt.py",
     "wait:2000",
+    "key:^g",
+    "type:1",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "key:+{END}",
     "type:price = float(input(\"Price: \"))\n",
+    "key:^g",
+    "type:2",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "key:+{END}",
     "type:quantity = int(input(\"Quantity: \"))\n",
+    "key:^g",
+    "type:3",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "key:+{END}",
     "type:total = price * quantity\n",
+    "key:^g",
+    "type:3",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{END}",
+    "key:{ENTER}",
     "type:print(total)\n",
     "key:^s",
     "wait:1500"
@@ -124,9 +149,6 @@
    "verify": "C:/course/05/shop-tools/scripts/receipt.py",
    "expect": "C:/course/05/shop-tools/scripts/receipt.py",
    "expectLines": [
-    "price = input(\"Price: \")",
-    "quantity = input(\"Quantity: \")",
-    "print(price * quantity)",
     "price = float(input(\"Price: \"))",
     "quantity = int(input(\"Quantity: \"))",
     "total = price * quantity",
@@ -165,13 +187,10 @@
    "verify": "C:/course/05/shop-tools/scripts/receipt.py",
    "expect": "C:/course/05/shop-tools/scripts/receipt.py",
    "expectLines": [
-    "price = input(\"Price: \")",
-    "quantity = input(\"Quantity: \")",
-    "print(price * quantity)",
-    "print(f\"Total : {total:.2f}\")",
+    "price = float(input(\"Price: \"))",
     "quantity = int(input(\"Quantity: \"))",
     "total = price * quantity",
-    "print(total)"
+    "print(f\"Total : {total:.2f}\")"
    ]
   }
  ]
