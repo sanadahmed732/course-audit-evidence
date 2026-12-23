@@ -471,6 +471,8 @@ if ($want -eq 'PROBE') {
     [Keys]::PostText(([Win]::ByClass('mintty')), 'clear', 40)
     Start-Sleep -Milliseconds 600
     foreach ($ln in $b.lines) {
+      $dw = 0
+      if ($ln -match '^(?s)(.*?)\s*@(\d+)\s*$') { $ln = $matches[1]; $dw = [int]$matches[2] }
       if ($ln -match '^\[(.+)\]$') {
         $ch = $matches[1]
         if ($ch -eq 'space') { $ch = ' ' }
@@ -478,6 +480,7 @@ if ($want -eq 'PROBE') {
         Start-Sleep -Milliseconds 900
         Log ("KEY=" + $ch)
       } else { Type-Line $ln 26 }
+      if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
     }
     $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, (($b.lines) -join ' ; '))
     Start-Sleep -Milliseconds 900
