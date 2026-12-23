@@ -875,6 +875,35 @@ if ($want -eq 'GUI') {
         Log 'TERM-FAIL the terminal is not the front window on a terminal page'
         throw 'terminal page has another window in front'
       }
+    } elseif ($st -match '^diagsave:(.+)$') {
+      $dp = $matches[1] -replace '/', '\'
+      FocusCode
+      Start-Sleep -Milliseconds 900
+      $lw0 = 'none'; try { $lw0 = (Get-Item -LiteralPath $dp).LastWriteTime.ToString('HH:mm:ss.fff') } catch { }
+      Log ('SAVEDIAG start path=' + $dp + ' lastwrite=' + $lw0 + ' bytes=' + (Get-Item -LiteralPath $dp).Length)
+      [System.Windows.Forms.SendKeys]::SendWait('abc')
+      Start-Sleep -Milliseconds 1200
+      Shot 'save1_after_type'
+      [System.Windows.Forms.SendKeys]::SendWait('^s')
+      Start-Sleep -Milliseconds 2000
+      $lw1 = 'none'; try { $lw1 = (Get-Item -LiteralPath $dp).LastWriteTime.ToString('HH:mm:ss.fff') } catch { }
+      $b1 = -1; try { $b1 = (Get-Item -LiteralPath $dp).Length } catch { }
+      Log ('SAVEDIAG after-ctrl-s lastwrite=' + $lw1 + ' bytes=' + $b1)
+      [System.Windows.Forms.SendKeys]::SendWait('^k')
+      Start-Sleep -Milliseconds 300
+      [System.Windows.Forms.SendKeys]::SendWait('s')
+      Start-Sleep -Milliseconds 2000
+      $lw2 = 'none'; try { $lw2 = (Get-Item -LiteralPath $dp).LastWriteTime.ToString('HH:mm:ss.fff') } catch { }
+      $b2 = -1; try { $b2 = (Get-Item -LiteralPath $dp).Length } catch { }
+      Log ('SAVEDIAG after-save-all lastwrite=' + $lw2 + ' bytes=' + $b2)
+      Shot 'save2_after_saveall'
+      try {
+        [System.Windows.Forms.SendKeys]::SendWait('^a')
+        Start-Sleep -Milliseconds 250
+        [System.Windows.Forms.SendKeys]::SendWait('^c')
+        Start-Sleep -Milliseconds 350
+        Log ('SAVEDIAG clipboard len=' + ([string](Get-Clipboard -Raw)).Length)
+      } catch { }
     } elseif ($st -match '^diagtyping:(.+)$') {
       $dp = $matches[1] -replace '/', '\'
       FocusCode
