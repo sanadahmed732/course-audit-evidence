@@ -406,7 +406,7 @@ $capTake = Join-Path $OutDir ($capId + '.mp4')
 Copy-Item $take $capTake -Force
 $stamp = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
 $firstAt = if ($script:timings.Count) { $script:timings[0].at } else { 0 }
-$line = "| $capId | cue $capId | run $env:GITHUB_RUN_ID | command appears at ${firstAt}s | $stamp | " + (($next.lines) -join ' ; ') + " |"
+$line = "$capId | cue $capId | run $env:GITHUB_RUN_ID | command appears at ${firstAt}s | $stamp | " + (($next.lines) -join ' ; ') + " |"
 if (-not (Test-Path $capsFile)) {
   [IO.File]::WriteAllText($capsFile, "| capture | cue | run | timing | finished | lines |`r`n|---|---|---|---|---|---|`r`n", [Text.UTF8Encoding]::new($false))
 }
@@ -414,7 +414,9 @@ Add-Content -LiteralPath $capsFile -Value $line -Encoding UTF8
 Log ('CAPTURE_COMMITTED=' + $line)
 git config user.name capture-bot
 git config user.email capture-bot@users.noreply.github.com
-git add -f $capTake $capsFile (Join-Path $OutDir ($capId + '-t3.png'))
+foreach ($f in @('t3','t15','t30')) { $src = Join-Path $OutDir ($Id + '-' + $f + '.png'); if (Test-Path $src) { Copy-Item $src (Join-Path $OutDir ($capId + '-' + $f + '.png')) -Force } }
+$addList = @($capTake, $capsFile) + @(@('t3','t15','t30') | ForEach-Object { Join-Path $OutDir ($capId + '-' + $_ + '.png') } | Where-Object { Test-Path $_ })
+git add -f @addList
 if ($LASTEXITCODE -eq 0) {
   git commit -m "capture $capId run $env:GITHUB_RUN_ID" | Out-Null
   git pull --rebase origin main | Out-Null
