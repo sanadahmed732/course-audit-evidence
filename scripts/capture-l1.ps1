@@ -547,6 +547,9 @@ if ($want -eq 'GUI') {
           $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--user-data-dir',$udd,'--new-window',$op) -PassThru -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 12
           FocusCode
+          try { if ($script:codeProc) { [void][Win]::ShowWindow($script:codeProc.MainWindowHandle, 3) } } catch { }
+          Start-Sleep -Milliseconds 800
+          FocusCode
           Start-Sleep -Seconds 2
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
           Start-Sleep -Milliseconds 800
@@ -594,6 +597,12 @@ if ($want -eq 'GUI') {
           [System.Windows.Forms.SendKeys]::SendWait($matches[1])
           Start-Sleep -Milliseconds 800
           Log ('GUI=key ' + $matches[1])
+        } elseif ($st -match '^click:(\d+):(\d+)$') {
+          $cx = [int]$matches[1]; $cy = [int]$matches[2]
+          FocusCode
+          [Keys]::Click($cx, $cy)
+          Start-Sleep -Milliseconds 1200
+          Log ('GUI=click ' + $cx + ',' + $cy)
         } elseif ($st -match '^wait:(\d+)$') {
           Start-Sleep -Milliseconds ([int]$matches[1])
           Log ('GUI=wait ' + $matches[1])
