@@ -1,42 +1,641 @@
 {
- "lecture": "2",
- "session": "L2P-R2",
- "cwd": "/c/course/02",
- "stage02": true,
- "staging": [
-  "02 built by stage02",
-  "prep: make_orders, move csv into data, write logs/answers.txt, write count_cancelled.sh"
- ],
+ "lecture": "4",
+ "session": "L4-A",
+ "cwd": "/c/course",
  "prep": [
-  "python scripts/make_orders.py",
-  "mv inbox/*.csv data/",
-  "echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh",
-  "bash /tmp/mk.sh",
-  "echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh",
-  "echo 'grep Cancelled \"$1\" | wc -l' >> scripts/count_cancelled.sh",
-  "chmod +x scripts/count_cancelled.sh"
+  "git config --global user.name \"Course Student\"",
+  "git config --global user.email \"course-student@users.noreply.github.com\"",
+  "git config --global core.editor \"code --wait\"",
+  "git config --global init.defaultBranch main"
  ],
  "beats": [
   {
-   "id": "L2-2P02",
-   "page": "2-P02_find_less",
-   "lines": [
-    "find . -name \"*.txt\" @6000",
-    "less data/orders_2014-11-28.csv @5000",
-    "[space] @2000",
-    "[q] @2000"
+   "id": "L4-P03",
+   "cue": 3,
+   "page": "03_make_project",
+   "seconds": 14.72,
+   "steps": [
+    [
+     "clear",
+     "A"
+    ],
+    [
+     "type",
+     "A",
+     "cd /c/course",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "mkdir 04",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "cd 04",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "cp ~/Downloads/start_project.py ~/Downloads/check_repo.py .",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "ls",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "python start_project.py",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "cd orders-report",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "python scripts/report.py",
+     26
+    ],
+    [
+     "pad"
+    ]
    ],
-   "declare": null
+   "verify": "C:\\course\\04\\orders-report\\data\\orders.csv"
   },
   {
-   "id": "L2-2P08",
-   "page": "2-P08_false_success",
-   "lines": [
-    "bash scripts/count_cancelled.sh data/orders_2014-13-01.csv @10000",
-    "echo $? @6000"
+   "id": "L4-P05",
+   "cue": 5,
+   "page": "05_start_tracking",
+   "seconds": 15.28,
+   "steps": [
+    [
+     "clear",
+     "A"
+    ],
+    [
+     "type",
+     "A",
+     "git init -b main",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "git status",
+     26
+    ],
+    [
+     "pad"
+    ]
    ],
-   "verify": "C:\\course\\02\\scripts\\count_cancelled.sh",
-   "declare": null
+   "verify": "C:\\course\\04\\orders-report\\.git\\HEAD"
+  },
+  {
+   "id": "L4-P07",
+   "cue": 7,
+   "page": "07_secret_file",
+   "seconds": 18.28,
+   "steps": [
+    [
+     "clear",
+     "A"
+    ],
+    [
+     "type",
+     "A",
+     "ls -a",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "cat .env",
+     26
+    ],
+    [
+     "pad"
+    ]
+   ]
+  },
+  {
+   "id": "L4-P08",
+   "cue": 8,
+   "page": "08_ignore_it",
+   "seconds": 20.4,
+   "steps": [
+    [
+     "clear",
+     "A"
+    ],
+    [
+     "type",
+     "A",
+     "code .",
+     26
+    ],
+    [
+     "hold",
+     1500
+    ],
+    [
+     "code",
+     "focus"
+    ],
+    [
+     "code",
+     "fullscreen"
+    ],
+    [
+     "code",
+     "newfile"
+    ],
+    [
+     "code",
+     "type",
+     ".env\nlogs/"
+    ],
+    [
+     "code",
+     "save",
+     "C:\\course\\04\\orders-report\\.gitignore"
+    ],
+    [
+     "focus",
+     "A"
+    ],
+    [
+     "type",
+     "A",
+     "git status",
+     26
+    ],
+    [
+     "pad"
+    ]
+   ],
+   "verify": "C:\\course\\04\\orders-report\\.gitignore"
+  },
+  {
+   "id": "L4-P10",
+   "cue": 10,
+   "page": "10_first_save",
+   "seconds": 15.64,
+   "steps": [
+    [
+     "clear",
+     "A"
+    ],
+    [
+     "type",
+     "A",
+     "git add .",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "git status",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "git commit -m \"Add daily orders report\"",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "git log --oneline",
+     26
+    ],
+    [
+     "pad"
+    ]
+   ],
+   "verify": "C:\\course\\04\\orders-report\\.git\\COMMIT_EDITMSG"
+  },
+  {
+   "id": "L4-P12",
+   "cue": 12,
+   "page": "12_one_change",
+   "seconds": 21.04,
+   "steps": [
+    [
+     "clear",
+     "A"
+    ],
+    [
+     "code",
+     "quickopen",
+     "scripts/report.py"
+    ],
+    [
+     "code",
+     "goto",
+     "6"
+    ],
+    [
+     "code",
+     "key",
+     "{END}^+{LEFT}"
+    ],
+    [
+     "code",
+     "type",
+     "True"
+    ],
+    [
+     "code",
+     "key",
+     "^s"
+    ],
+    [
+     "focus",
+     "A"
+    ],
+    [
+     "type",
+     "A",
+     "python scripts/report.py",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "git diff",
+     26
+    ],
+    [
+     "pad"
+    ]
+   ],
+   "verify": "C:\\course\\04\\orders-report\\scripts\\report.py"
+  },
+  {
+   "id": "L4-P13",
+   "cue": 13,
+   "page": "13_save_change",
+   "seconds": 14.88,
+   "steps": [
+    [
+     "clear",
+     "A"
+    ],
+    [
+     "type",
+     "A",
+     "git add scripts/report.py",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "git commit -m \"Count paid orders only\"",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "git log",
+     26
+    ],
+    [
+     "pad"
+    ]
+   ]
+  },
+  {
+   "id": "L4-P15",
+   "cue": 15,
+   "page": "15_break_it",
+   "seconds": 18.16,
+   "steps": [
+    [
+     "clear",
+     "A"
+    ],
+    [
+     "type",
+     "A",
+     "rm scripts/report.py",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "python scripts/report.py",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "git status",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "git restore scripts/report.py",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "python scripts/report.py",
+     26
+    ],
+    [
+     "pad"
+    ]
+   ],
+   "verify": "C:\\course\\04\\orders-report\\scripts\\report.py"
+  },
+  {
+   "id": "L4-P16",
+   "cue": 16,
+   "page": "16_leak_on_purpose",
+   "seconds": 17.68,
+   "steps": [
+    [
+     "clear",
+     "A"
+    ],
+    [
+     "type",
+     "A",
+     "cd ../leak-test",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "git init -b main",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "git add .",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "git commit -m \"Add settings\"",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "git rm .env",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "git commit -m \"Remove password\"",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "ls -a",
+     26
+    ],
+    [
+     "pad"
+    ]
+   ],
+   "verify": "C:\\course\\04\\leak-test\\.git\\HEAD"
+  },
+  {
+   "id": "L4-P17",
+   "cue": 17,
+   "page": "17_still_there",
+   "seconds": 15.48,
+   "steps": [
+    [
+     "clear",
+     "A"
+    ],
+    [
+     "type",
+     "A",
+     "git log -p | grep PASSWORD",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "cd ../orders-report",
+     26
+    ],
+    [
+     "pad"
+    ]
+   ]
+  },
+  {
+   "id": "L4-P19",
+   "cue": 19,
+   "page": "19_new_line",
+   "seconds": 17.24,
+   "steps": [
+    [
+     "clear",
+     "A"
+    ],
+    [
+     "type",
+     "A",
+     "git switch -c count-units",
+     22
+    ],
+    [
+     "code",
+     "quickopen",
+     "scripts/report.py"
+    ],
+    [
+     "code",
+     "goto",
+     "7"
+    ],
+    [
+     "code",
+     "key",
+     "{END}^+{LEFT}"
+    ],
+    [
+     "code",
+     "type",
+     "True"
+    ],
+    [
+     "code",
+     "key",
+     "^s"
+    ],
+    [
+     "focus",
+     "A"
+    ],
+    [
+     "type",
+     "A",
+     "python scripts/report.py",
+     22
+    ],
+    [
+     "type",
+     "A",
+     "git add scripts/report.py",
+     22
+    ],
+    [
+     "type",
+     "A",
+     "git commit -m \"Show total units\"",
+     22
+    ],
+    [
+     "pad"
+    ]
+   ]
+  },
+  {
+   "id": "L4-P20",
+   "cue": 20,
+   "page": "20_two_versions",
+   "seconds": 17.12,
+   "steps": [
+    [
+     "clear",
+     "A"
+    ],
+    [
+     "type",
+     "A",
+     "git switch main",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "python scripts/report.py",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "git switch count-units",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "python scripts/report.py",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "git switch main",
+     26
+    ],
+    [
+     "pad"
+    ]
+   ]
+  },
+  {
+   "id": "L4-P21",
+   "cue": 21,
+   "page": "21_merge_it",
+   "seconds": 15.4,
+   "steps": [
+    [
+     "clear",
+     "A"
+    ],
+    [
+     "type",
+     "A",
+     "git merge count-units",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "python scripts/report.py",
+     26
+    ],
+    [
+     "pad"
+    ]
+   ]
+  },
+  {
+   "id": "L4-P01",
+   "cue": 1,
+   "page": "01_open_undo",
+   "seconds": 17.0,
+   "steps": [
+    [
+     "clear",
+     "A"
+    ],
+    [
+     "type",
+     "A",
+     "ls scripts",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "rm scripts/report.py",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "ls scripts",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "git restore scripts/report.py",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "ls scripts",
+     26
+    ],
+    [
+     "hold",
+     4000
+    ],
+    [
+     "pad"
+    ]
+   ],
+   "verify": "C:\\course\\04\\orders-report\\scripts\\report.py"
   }
  ]
 }
