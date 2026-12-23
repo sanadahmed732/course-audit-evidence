@@ -702,31 +702,20 @@ if ($want -eq 'GUI') {
             $script:codeWarm = $true
             Log ('GUIWARM=hwnd ' + $script:codeHwnd + ' title ' + [Win]::TitleOf($script:codeHwnd))
           }
-          # raise the editor, prove it has focus, then open the page's file inside the running instance
-          FocusCode
-          Start-Sleep -Milliseconds 900
-          [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-          Start-Sleep -Milliseconds 400
-          [System.Windows.Forms.SendKeys]::SendWait('^p')
-          Start-Sleep -Milliseconds 1400
-          TypeText $leaf
-          Start-Sleep -Milliseconds 1400
-          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-          Start-Sleep -Milliseconds 2200
+          # open the page's file INSIDE the running instance, by the route the terminal already proves:
+          # `Code.exe -r <file>` reuses the warm window. Keystrokes to the editor proved unreliable.
           $tabOk = $false
           for ($tt = 0; $tt -lt 3; $tt++) {
             $ttl = ''
             try { $ttl = [Win]::TitleOf($script:codeHwnd) } catch { }
-            Log ('TABTITLE=' + $ttl + ' want=' + $leaf)
+            if ($ttl -like ('*' + $leaf + '*')) { $tabOk = $true; Log ('TABTITLE=' + $ttl + ' want=' + $leaf + ' (already open)'); break }
+            try { Start-Process 'C:\vscode\Code.exe' -ArgumentList @('-r', $op) -ErrorAction SilentlyContinue } catch { Log 'OPEN_REUSE_FAILED' }
+            Start-Sleep -Milliseconds 3200
+            try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }
+            Start-Sleep -Milliseconds 1200
+            try { $ttl = [Win]::TitleOf($script:codeHwnd) } catch { }
+            Log ('TABTITLE=' + $ttl + ' want=' + $leaf + ' try=' + $tt)
             if ($ttl -like ('*' + $leaf + '*')) { $tabOk = $true; break }
-            FocusCode
-            Start-Sleep -Milliseconds 700
-            [System.Windows.Forms.SendKeys]::SendWait('^p')
-            Start-Sleep -Milliseconds 1200
-            TypeText $leaf
-            Start-Sleep -Milliseconds 1200
-            [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-            Start-Sleep -Milliseconds 2000
           }
           if (-not $tabOk) {
             Log ('TAB-FAIL editor is not showing ' + $leaf + ' - page refuses to run')
