@@ -1,12 +1,12 @@
 {
  "lecture": "3",
- "session": "L3-R19",
+ "session": "L3-PRB",
  "cwd": "/c/course",
  "beats": [
   {
-   "id": "L3-P19R",
+   "id": "L3-PRB",
    "cue": 19,
-   "page": "19_ask_for_all",
+   "page": "probe",
    "seconds": 17.72,
    "steps": [
     [
@@ -56,76 +56,62 @@
     [
      "type",
      "B",
-     "curl -s http://localhost:8000/orders | wc -l",
-     20
-    ],
-    [
-     "hold",
-     2500
-    ],
-    [
-     "type",
-     "B",
-     "curl -s http://localhost:8000/orders | python -m json.tool | wc -l",
-     20
-    ],
-    [
-     "hold",
-     2500
-    ],
-    [
-     "clear",
-     "B"
-    ],
-    [
-     "type",
-     "B",
-     "curl -s http://localhost:8000/orders",
+     "echo P0; curl -s http://localhost:8000/orders | python -m json.tool | grep order_id | wc -l; echo ENDP0",
      18
     ],
     [
      "hold",
-     6500
+     5000
     ],
     [
      "type",
      "B",
-     "curl -s http://localhost:8000/orders | python -m json.tool | grep order_id | wc -l",
-     26
+     "echo P1; curl -s http://localhost:8000/orders | python -m json.tool | grep -c order_id; echo ENDP1",
+     18
     ],
     [
      "hold",
-     13000
+     5000
     ],
     [
      "type",
      "B",
-     "echo DIAG-1",
-     10
+     "echo P2; curl -s http://localhost:8000/orders | python -c \"import json,sys; print(len(json.load(sys.stdin)))\"; echo ENDP2",
+     18
     ],
     [
      "hold",
-     1500
+     5000
     ],
     [
      "type",
      "B",
-     "curl -s http://localhost:8000/orders | python -m json.tool | grep order_id | wc -l",
-     20
+     "echo P3; curl -s http://localhost:8000/orders | grep -o order_id | wc -l; echo ENDP3",
+     18
     ],
     [
      "hold",
-     3500
+     5000
     ],
     [
      "type",
      "B",
-     "curl -s http://localhost:8000/orders | python -m json.tool | grep -c order_id",
-     20
+     "echo P4; curl -s http://localhost:8000/orders | python -m json.tool > j.txt; grep -c order_id j.txt; echo ENDP4",
+     18
     ],
     [
      "hold",
-     3500
+     5000
+    ],
+    [
+     "type",
+     "B",
+     "echo P5; type grep wc python; echo ENDP5",
+     18
+    ],
+    [
+     "hold",
+     4000
     ]
    ],
    "verify": "C:/course/03/scripts/orders_api.py"
