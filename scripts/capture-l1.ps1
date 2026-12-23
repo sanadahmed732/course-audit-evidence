@@ -72,6 +72,12 @@ foreach ($d in @('01\data','01\scripts','01\logs')) { New-Item -ItemType Directo
 $u = New-Object System.Text.UTF8Encoding($false)
 
 Log 'STAGE=C:\course\01 with data, scripts, logs'
+if (Test-Path 'out/BEATSET.json') {
+  foreach ($d in @('02\inbox','02\data','02\scripts','02\logs')) { New-Item -ItemType Directory -Force (Join-Path $proj $d) | Out-Null }
+  $a2e = Join-Path (Get-Location) 'assets/l2'
+  if (Test-Path $a2e) { Get-ChildItem $a2e -File | ForEach-Object { Copy-Item $_.FullName (Join-Path $proj ('02\scripts\' + $_.Name)) -Force }; Log 'STAGE=assets/l2 into 02\scripts (early)' }
+  Log 'STAGE=C:\course\02 with inbox, data, scripts, logs'
+}
 $assets = Join-Path (Get-Location) 'assets/l1'
 if (Test-Path $assets) {
   Copy-Item (Join-Path $assets 'first_file.py')       (Join-Path $proj '01\scripts\first_file.py') -Force
