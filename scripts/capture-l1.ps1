@@ -510,6 +510,30 @@ function Resolve-Written([string]$p) {
   foreach ($r in $roots) { $c = Join-Path $r ($p -replace '/','\'); if (Test-Path $c) { return $c } }
   return (Join-Path 'C:\course' ($p -replace '/','\'))
 }
+function Check-Lines([string]$path, $want) {
+  # Byte counts are not evidence. A file that should be five lines and came out as one still has
+  # a plausible size, so compare the lines themselves: the count, and each line's text.
+  if (-not $path -or -not $want) { return }
+  $script:fileCheck++
+  if (-not (Test-Path -LiteralPath $path)) { $script:fileFail++; Log ('LINEMISMATCH=' + $path + ' missing'); return }
+  $got = ([System.IO.File]::ReadAllText($path)) -replace "`r`n","`n"
+  $gl = $got.TrimEnd("`n") -split "`n"
+  $wl = @($want)
+  if ($gl.Count -ne $wl.Count) {
+    $script:fileFail++
+    Log ('LINEMISMATCH=' + $path + ' lines want=' + $wl.Count + ' got=' + $gl.Count)
+    return
+  }
+  for ($i = 0; $i -lt $wl.Count; $i++) {
+    if ($gl[$i] -ne $wl[$i]) {
+      $script:fileFail++
+      Log ('LINEMISMATCH=' + $path + ' line' + ($i + 1) + ' want[' + $wl[$i] + '] got[' + $gl[$i] + ']')
+      return
+    }
+  }
+  Log ('LINEOK=' + $path + ' lines=' + $wl.Count)
+}
+
 function Read-Back([string]$cmd) {
   $m = [regex]::Match($cmd, "^(?s)\s*printf\s+'((?:[^']|'')*)'\s*>\s*(\S+)\s*$")
   if (-not $m.Success) { return }
@@ -655,7 +679,7 @@ if ($l5Cue) {
 if (Test-Path $bsFile) {
   $bs = Get-Content $bsFile -Raw | ConvertFrom-Json
   $sessionBeats = @()
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); gui = @($b.gui); verify = [string]$b.verify; pad = [double]$b.pad } }
+  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); pad = [double]$b.pad } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   if ($l5Cue) {
@@ -756,6 +780,7 @@ if ($want -eq 'PROBE') {
       Read-Back $ln
       if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
     }
+    if ($b.expect) { Check-Lines ([string]$b.expect) @($b.expectLines) }
     if ($b.verify) {
       $script:verifyExpected++
       $vp = $b.verify
@@ -832,10 +857,9 @@ if ($want -eq 'GUI') {
   $script:TypeCharMs = 190
   function TypeText([string]$t, [int]$d = 10) {
     $lines = $t -split "`n"
-    # "line
-" splits to "line" and "", and the empty tail used to get its own Enter: every line
-    # a page typed was followed by a blank line, which shifted receipt.py's line numbers and made
-    # page 18's edit land on the float cast. The tail is the newline itself, not a line.
+    # A payload ending in a newline splits into its lines plus an empty tail, and the tail
+    # used to get its own Enter: every typed line was followed by a blank line, which shifted
+    # receipt.py line numbers and made page 18 edit the float cast. The tail is the newline.
     $n = $lines.Count
     if ($t.EndsWith("`n") -and $n -gt 1) { $n = $n - 1 }
     for ($i = 0; $i -lt $n; $i++) {
@@ -1440,6 +1464,7 @@ if ($want -eq 'GUI') {
         if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
       }
     }
+    if ($b.expect) { Check-Lines ([string]$b.expect) @($b.expectLines) }
     if ($b.verify) {
       $vp = $b.verify
       try {
