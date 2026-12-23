@@ -406,6 +406,43 @@ if ($tc -eq [IntPtr]::Zero) { throw 'NO_HANDLE_FOR_CLEAR' }
 [Keys]::PostText($tc, 'clear', 40)
 Log 'CLEARED_LAUNCHER'
 Start-Sleep -Milliseconds 700
+$udd = Join-Path $env:TEMP 'vscode-editor-profile'
+New-Item -ItemType Directory -Force (Join-Path $udd 'User') | Out-Null
+$settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.tabSize":2,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
+[System.IO.File]::WriteAllText((Join-Path $udd 'User\settings.json'), $settings, $u)
+  Log ('GUIPROFILE=' + $udd)
+# ---- editor warmed BEFORE the clock: one instance, full screen, asserted (lecture-four path) ----
+$script:codeProc = $null
+$script:codeHwnd = [IntPtr]::Zero
+$script:codeWarm = $false
+try { Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 } catch { }
+$warmOpen = 'C:/course/05/shop-tools'
+$script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$warmOpen) -PassThru -ErrorAction SilentlyContinue
+for ($wi = 0; $wi -lt 40; $wi++) {
+  if ([Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code') -ne [IntPtr]::Zero) { break }
+  Start-Sleep -Milliseconds 500
+}
+$script:codeHwnd = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code')
+if ($script:codeHwnd -eq [IntPtr]::Zero) { try { $script:codeHwnd = $script:codeProc.MainWindowHandle } catch { } }
+Start-Sleep -Seconds 3
+try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }
+try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
+Start-Sleep -Milliseconds 800
+for ($wz = 0; $wz -lt 3; $wz++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
+try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }
+Start-Sleep -Milliseconds 600
+[System.Windows.Forms.SendKeys]::SendWait('{F11}')
+Start-Sleep -Milliseconds 2200
+$wrr = New-Object 'Win+RECT'
+[void][Win]::GetWindowRect($script:codeHwnd, [ref]$wrr)
+$wfull = (($wrr.Left -le 2) -and ($wrr.Top -le 2) -and (($wrr.Right - $wrr.Left) -ge 1910) -and (($wrr.Bottom - $wrr.Top) -ge 1070))
+Log ('GUIWARM=hwnd ' + $script:codeHwnd + ' rect ' + $wrr.Left + ',' + $wrr.Top + ',' + $wrr.Right + ',' + $wrr.Bottom + ' FULL=' + $wfull + ' title ' + [Win]::TitleOf($script:codeHwnd))
+if (-not $wfull) { throw 'editor warm did not reach full screen before recording' }
+$script:codeWarm = $true
+# put the terminal back in front: the take opens on a terminal page
+try { [void][Win]::ForceForeground($termHwnd) } catch { }
+Start-Sleep -Milliseconds 900
+
 if (Test-Path $mkv) { Remove-Item $mkv -Force }
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = $ffmpeg
@@ -664,11 +701,7 @@ if ($want -eq 'GUI') {
       Start-Sleep -Milliseconds 600
     }
   }
-  $udd = Join-Path $env:TEMP 'vscode-editor-profile'
-  New-Item -ItemType Directory -Force (Join-Path $udd 'User') | Out-Null
-  $settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.tabSize":2,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
-  [System.IO.File]::WriteAllText((Join-Path $udd 'User\settings.json'), $settings, $u)
-  Log ('GUIPROFILE=' + $udd)
+
   $script:codeProc = $null
   $script:codeHwnd = [IntPtr]::Zero
   $script:codeWarm = $false
@@ -785,7 +818,17 @@ if ($want -eq 'GUI') {
             foreach ($f in $failList) { Log ('PREFLIGHT-FAIL ' + $f) }
             if ($failList.Count -gt 0) { throw ('REFUSING TO RECORD: the screen before the first beat failed the visual pre-flight') }
           }
-        } elseif ($st -eq 'newfile') {
+        } elseif ($st -eq 'termfocus') {
+      try { [void][Win]::ForceForeground($termHwnd) } catch { }
+      Start-Sleep -Milliseconds 700
+      $fgw = [Win]::GetForegroundWindow()
+      $fgOk = ($fgw -eq $termHwnd)
+      Log ('TERMFOCUS=' + $fgOk + ' fg=' + $fgw + ' term=' + $termHwnd + ' editor=' + $script:codeHwnd)
+      if (-not $fgOk) {
+        Log 'TERM-FAIL the terminal is not the front window on a terminal page'
+        throw 'terminal page has another window in front'
+      }
+    } elseif ($st -eq 'newfile') {
           FocusCode
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
           Start-Sleep -Milliseconds 600
@@ -855,6 +898,15 @@ if ($want -eq 'GUI') {
     if ($b.lines -and $b.lines.Count -gt 0) {
       $th = Get-Term
       if ($th -ne [IntPtr]::Zero) { [void][Win]::ForceForeground($th); Start-Sleep -Milliseconds 900 }
+      if ($th -ne [IntPtr]::Zero) {
+        $fgw2 = [Win]::GetForegroundWindow()
+        $fgOk2 = ($fgw2 -eq $th)
+        Log ('TERMFOCUS=' + $fgOk2 + ' fg=' + $fgw2 + ' term=' + $th + ' editor=' + $script:codeHwnd)
+        if (-not $fgOk2) {
+          Log 'TERM-FAIL a window other than the terminal is in front on a terminal page'
+          throw 'terminal page has another window in front'
+        }
+      }
       [Keys]::PostText($th, 'clear', 40)
       Start-Sleep -Milliseconds 700
       foreach ($ln in $b.lines) {
