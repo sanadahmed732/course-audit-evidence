@@ -35,3 +35,4 @@ SESSION | cue SESSION | run 51267617916 | command appears at 5.937s | 2026-12-23
 GUI | cue GUI | run 51287759728 | command appears at 9.734s | 2026-12-23 08:44:00 |  |
 GUI | cue GUI | run 51289748833 | command appears at 9.745s | 2026-12-23 08:56:04 |  |
 GUI | cue GUI | run 51292224544 | command appears at 9.737s | 2026-12-23 09:07:02 |  |
+GUI | cue GUI | run 51294254857 | command appears at 13.872s | 2026-12-23 09:18:42 |  |
