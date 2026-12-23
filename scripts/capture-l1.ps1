@@ -710,13 +710,22 @@ if ($want -eq 'GUI') {
     }
     return $sb.ToString()
   }
+  # paced typing: a learner has to be able to follow the code as it appears.
+  # ~5 characters a second, a short pause before ENTER and a beat after it.
+  $script:TypeCharMs = 190
   function TypeText([string]$t, [int]$d = 10) {
     $lines = $t -split "`n"
     for ($i = 0; $i -lt $lines.Count; $i++) {
-      if ($i -gt 0) { [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 300 }
-      $seg = Esc $lines[$i]
-      if ($seg.Length -gt 0) { [System.Windows.Forms.SendKeys]::SendWait($seg) }
-      Start-Sleep -Milliseconds 300
+      $seg = $lines[$i]
+      foreach ($ch in $seg.ToCharArray()) {
+        [System.Windows.Forms.SendKeys]::SendWait((Esc ([string]$ch)))
+        Start-Sleep -Milliseconds $script:TypeCharMs
+      }
+      if ($i -lt ($lines.Count - 1) -or $t.EndsWith("`n")) {
+        Start-Sleep -Milliseconds 400
+        [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+        Start-Sleep -Milliseconds 400
+      }
     }
   }
   function FocusCode() {
@@ -996,7 +1005,10 @@ if ($want -eq 'GUI') {
           Log 'GUI=newfile'
         } elseif ($st -match '^type:(?s)(.*)$') {
           FocusCode
+          $t0 = Get-Date
           TypeText $matches[1]
+          $ms = [int]((Get-Date) - $t0).TotalMilliseconds
+          Log ('GUI=type-pace chars=' + $matches[1].Length + ' ms=' + $ms)
           Start-Sleep -Milliseconds 500
           Log ('GUI=type ' + ($matches[1] -replace "`n", ' / '))
         } elseif ($st -match '^save:(.+)$') {
