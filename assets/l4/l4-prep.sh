@@ -4,7 +4,6 @@
 set -e
 git config --global user.name "Course Student"
 git config --global user.email "course-student@users.noreply.github.com"
-git config --global credential.helper ""
 cd /c/course/04
 python start_project.py
 cd orders-report
@@ -15,15 +14,17 @@ git commit -q -m "Add daily orders report"
 sed -i 's/ONLY_PAID = False/ONLY_PAID = True/' scripts/report.py
 git add scripts/report.py
 git commit -q -m "Count paid orders only"
+git switch -q -c count-units
 sed -i 's/SHOW_UNITS = False/SHOW_UNITS = True/' scripts/report.py
 git add scripts/report.py
 git commit -q -m "Show total units"
+git switch -q main
+git merge -q --ff-only count-units
 git switch -q -c show-biggest
 sed -i 's/SHOW_BIGGEST = False/SHOW_BIGGEST = True/' scripts/report.py
 git add scripts/report.py
 git commit -q -m "Show the biggest order"
 git switch -q main
-git config --global credential.helper ""
 echo "PREP-STATE:"
 git log --oneline main
 git branch
