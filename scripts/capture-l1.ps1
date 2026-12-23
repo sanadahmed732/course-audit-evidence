@@ -86,8 +86,13 @@ if ((Test-Path 'out/BEATSET.json') -and $bsStage02) {
     Log ('PREP=' + $prepLines)
   }
 }
+$cueEarly = ''
+if (Test-Path 'out/CUE.txt') { $cueEarly = (Get-Content 'out/CUE.txt' -Raw).Trim() }
 $bsStage05 = $false
-if (Test-Path 'out/BEATSET.json') { try { $pk5 = Get-Content 'out/BEATSET.json' -Raw | ConvertFrom-Json; if ($null -ne $pk5.stage05) { $bsStage05 = [bool]$pk5.stage05 } } catch { } }
+$stageSrc = 'out/BEATSET.json'
+if ($cueEarly -eq 'GUI-L5' -and (Test-Path 'out/BEATSET-L5.json')) { $stageSrc = 'out/BEATSET-L5.json' }
+if (Test-Path $stageSrc) { try { $pk5 = Get-Content $stageSrc -Raw | ConvertFrom-Json; if ($null -ne $pk5.stage05) { $bsStage05 = [bool]$pk5.stage05 } } catch { } }
+Log ('STAGE05-SOURCE=' + $stageSrc + ' stage05=' + $bsStage05)
 if ((Test-Path 'out/BEATSET.json') -and $bsStage05) {
   $a5 = Join-Path (Get-Location) 'assets/l5'
   if (-not (Test-Path $a5)) { throw 'stage05 asked for but assets/l5 is missing' }
@@ -98,8 +103,8 @@ if ((Test-Path 'out/BEATSET.json') -and $bsStage05) {
   }
   Log 'STAGE=assets/l5 into C:\course (start_practice.py, check_part_one.py, check_part_two.py)'
 }
-if ((Test-Path 'out/BEATSET.json') -and $bsStage05) {
-  $pk6 = Get-Content 'out/BEATSET.json' -Raw | ConvertFrom-Json
+if ((Test-Path $stageSrc) -and $bsStage05) {
+  $pk6 = Get-Content $stageSrc -Raw | ConvertFrom-Json
   if ($pk6.prep05) {
     $prep05 = @($pk6.prep05) -join ' ; '
     & 'C:\Program Files\Git\bin\bash.exe' -lc ("cd /c/course && " + $prep05) 2>&1 | Out-Null
