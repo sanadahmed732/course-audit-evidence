@@ -437,7 +437,7 @@ if (Test-Path $bsFile) {
 }
 if ($want -eq 'SESSION' -or $want -eq 'PROBE' -or $want -eq 'GUIPROBE' -or $want -eq 'GUI') { $next = @{ id=$want; lines=@() } }
 
-if ($want -and $want -notin @('SESSION','PROBE','GUIPROBE')) { $next = $queue | Where-Object { $_.id -eq $want } | Select-Object -First 1 }
+if ($want -and $want -notin @('SESSION','PROBE','GUIPROBE','GUI')) { $next = $queue | Where-Object { $_.id -eq $want } | Select-Object -First 1 }
 else { $next = $queue | Where-Object { $done -notcontains $_.id } | Select-Object -First 1 }
 if (-not $next) { Log 'NO_CAPTURE_SELECTED'; throw 'NO_CAPTURE_SELECTED' }
 Log ('NEXT_CAPTURE=' + $next.id + ' LINES=' + $next.lines.Count)
