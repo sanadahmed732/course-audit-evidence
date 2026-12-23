@@ -219,6 +219,18 @@ public class Win {
     }, IntPtr.Zero);
     return found;
   }
+  public static IntPtr ByClassAndTitle(string cls, string title) {
+    IntPtr found = IntPtr.Zero;
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      if (!IsWindowVisible(h)) return true;
+      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
+      if (c.ToString() != cls) return true;
+      StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256);
+      if (t.ToString().IndexOf(title, StringComparison.OrdinalIgnoreCase) < 0) return true;
+      found = h; return false;
+    }, IntPtr.Zero);
+    return found;
+  }
   public static List<string> AllTitles() {
     List<string> res = new List<string>();
     EnumWindows(delegate(IntPtr h, IntPtr l) {
@@ -438,7 +450,7 @@ if (Test-Path $bsFile) {
 if ($want -eq 'SESSION' -or $want -eq 'PROBE' -or $want -eq 'GUIPROBE' -or $want -eq 'GUI') { $next = @{ id=$want; lines=@() } }
 
 if ($want -and $want -notin @('SESSION','PROBE','GUIPROBE','GUI')) { $next = $queue | Where-Object { $_.id -eq $want } | Select-Object -First 1 }
-else { $next = $queue | Where-Object { $done -notcontains $_.id } | Select-Object -First 1 }
+elseif (-not $want) { $next = $queue | Where-Object { $done -notcontains $_.id } | Select-Object -First 1 }
 if (-not $next) { Log 'NO_CAPTURE_SELECTED'; throw 'NO_CAPTURE_SELECTED' }
 Log ('NEXT_CAPTURE=' + $next.id + ' LINES=' + $next.lines.Count)
 
@@ -526,7 +538,9 @@ if ($want -eq 'GUI') {
   function FocusCode() {
     if ($script:codeProc) {
       for ($i = 0; $i -lt 40; $i++) { $script:codeProc.Refresh(); if ($script:codeProc.MainWindowHandle -ne [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 300 }
-      [void][Win]::ForceForeground($script:codeProc.MainWindowHandle)
+      $fh = $script:codeHwnd
+      if (-not $fh -or $fh -eq [IntPtr]::Zero) { $fh = $script:codeProc.MainWindowHandle }
+      [void][Win]::ForceForeground($fh)
       Start-Sleep -Milliseconds 600
     }
   }
@@ -536,6 +550,7 @@ if ($want -eq 'GUI') {
   [System.IO.File]::WriteAllText((Join-Path $udd 'User\settings.json'), $settings, $u)
   Log ('GUIPROFILE=' + $udd)
   $script:codeProc = $null
+  $script:codeHwnd = [IntPtr]::Zero
   foreach ($b in $sessionBeats) {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
@@ -551,17 +566,17 @@ if ($want -eq 'GUI') {
             try { if ($script:codeProc -and $script:codeProc.MainWindowHandle -ne [IntPtr]::Zero) { [void][Win]::ShowWindow($script:codeProc.MainWindowHandle, 3) } } catch { }
             Start-Sleep -Milliseconds 900
           }
-          try {
-            if ($script:codeProc -and $script:codeProc.MainWindowHandle -ne [IntPtr]::Zero) {
-              [void][Win]::SetWindowPos($script:codeProc.MainWindowHandle, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40)
-            }
-          } catch { Log ('GUIWINDOW=fail ' + $_.Exception.Message) }
-          Start-Sleep -Milliseconds 1500
+          $script:codeHwnd = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code')
+          if ($script:codeHwnd -eq [IntPtr]::Zero) { $script:codeHwnd = $script:codeProc.MainWindowHandle }
+          for ($sz = 0; $sz -lt 4; $sz++) {
+            try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40) } catch { }
+            Start-Sleep -Milliseconds 900
+          }
           FocusCode
           try {
             $rr = New-Object 'Win+RECT'
-            [void][Win]::GetWindowRect($script:codeProc.MainWindowHandle, [ref]$rr)
-            Log ('GUIWINDOW=' + $rr.Left + ',' + $rr.Top + ',' + $rr.Right + ',' + $rr.Bottom)
+            [void][Win]::GetWindowRect($script:codeHwnd, [ref]$rr)
+            Log ('GUIWINDOW=' + $rr.Left + ',' + $rr.Top + ',' + $rr.Right + ',' + $rr.Bottom + ' HWND=' + $script:codeHwnd)
           } catch { }
           Start-Sleep -Seconds 2
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
