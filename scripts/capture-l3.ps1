@@ -26,10 +26,50 @@ if (-not $ffmpeg) { $ffmpeg = Get-ChildItem 'C:\ProgramData\chocolatey\lib' -Fil
 if (-not $ffmpeg) { throw 'FFMPEG_MISSING' }
 Log ("FFMPEG=" + $ffmpeg)
 
-# ---------------- display ----------------
+# ---------------- display: force 1920x1080, then assert it ----------------
+$dispSrc = @'
+using System;
+using System.Runtime.InteropServices;
+public class Disp {
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
+  public struct DEVMODE {
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmDeviceName;
+    public short dmSpecVersion; public short dmDriverVersion; public short dmSize; public short dmDriverExtra;
+    public int dmFields; public int dmPositionX; public int dmPositionY; public int dmDisplayOrientation;
+    public int dmDisplayFixedOutput; public short dmColor; public short dmDuplex; public short dmYResolution;
+    public short dmTTOption; public short dmCollate;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmFormName;
+    public short dmLogPixels; public int dmBitsPerPel; public int dmPelsWidth; public int dmPelsHeight;
+    public int dmDisplayFlags; public int dmDisplayFrequency;
+    public int dmICMMethod; public int dmICMIntent; public int dmMediaType; public int dmDitherType;
+    public int dmReserved1; public int dmReserved2; public int dmPanningWidth; public int dmPanningHeight;
+  }
+  [DllImport("user32.dll", CharSet = CharSet.Ansi)] public static extern bool EnumDisplaySettings(string dev, int mode, ref DEVMODE dm);
+  [DllImport("user32.dll", CharSet = CharSet.Ansi)] public static extern int ChangeDisplaySettings(ref DEVMODE dm, int flags);
+  public static string Modes() {
+    System.Text.StringBuilder sb = new System.Text.StringBuilder();
+    DEVMODE dm = new DEVMODE(); dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
+    int i = 0;
+    while (EnumDisplaySettings(null, i, ref dm)) { sb.Append(dm.dmPelsWidth + "x" + dm.dmPelsHeight + " "); i++; if (i > 400) break; }
+    return sb.ToString();
+  }
+  public static int SetMode(int w, int h) {
+    DEVMODE dm = new DEVMODE(); dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
+    if (!EnumDisplaySettings(null, -1, ref dm)) return -1;
+    dm.dmPelsWidth = w; dm.dmPelsHeight = h;
+    dm.dmFields = 0x80000 | 0x100000;
+    return ChangeDisplaySettings(ref dm, 0);
+  }
+}
+'@
+$dispFile = Join-Path $env:RUNNER_TEMP 'disp.cs'
+[System.IO.File]::WriteAllText($dispFile, $dispSrc, (New-Object System.Text.UTF8Encoding($false)))
+Add-Type -Path $dispFile
+$rc = [Disp]::SetMode(1920, 1080)
 Add-Type -AssemblyName System.Windows.Forms
+Start-Sleep -Milliseconds 800
 $scr = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-Log ("SCREEN=" + $scr.Width + "x" + $scr.Height)
+Log ("DISP_RC=" + $rc + " SCREEN=" + $scr.Width + "x" + $scr.Height)
 if ($scr.Width -ne 1920 -or $scr.Height -ne 1080) { throw ("SCREEN_NOT_1080P: " + $scr.Width + "x" + $scr.Height) }
 
 # ---------------- pinned python 3.14.11 ----------------
