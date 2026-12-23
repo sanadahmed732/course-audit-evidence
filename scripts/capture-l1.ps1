@@ -510,7 +510,7 @@ if ($want -eq 'GUI') {
     $sb = New-Object System.Text.StringBuilder
     foreach ($ch in $t.ToCharArray()) {
       $c = [string]$ch
-      if ('+^%~(){}[]'.Contains($c)) { [void]$sb.Append('{' + $c + '}') } else { [void]$sb.Append($c) }
+      if ('+^%~(){}'.Contains($c)) { [void]$sb.Append('{' + $c + '}') } else { [void]$sb.Append($c) }
     }
     return $sb.ToString()
   }
@@ -551,11 +551,12 @@ if ($want -eq 'GUI') {
             try { if ($script:codeProc -and $script:codeProc.MainWindowHandle -ne [IntPtr]::Zero) { [void][Win]::ShowWindow($script:codeProc.MainWindowHandle, 3) } } catch { }
             Start-Sleep -Milliseconds 900
           }
-          FocusCode
-          [System.Windows.Forms.SendKeys]::SendWait('% ')
-          Start-Sleep -Milliseconds 700
-          [System.Windows.Forms.SendKeys]::SendWait('x')
-          Start-Sleep -Milliseconds 1800
+          try {
+            if ($script:codeProc -and $script:codeProc.MainWindowHandle -ne [IntPtr]::Zero) {
+              [void][Win]::SetWindowPos($script:codeProc.MainWindowHandle, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40)
+            }
+          } catch { Log ('GUIWINDOW=fail ' + $_.Exception.Message) }
+          Start-Sleep -Milliseconds 1500
           FocusCode
           try {
             $rr = New-Object 'Win+RECT'
