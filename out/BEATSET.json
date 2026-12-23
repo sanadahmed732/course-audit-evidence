@@ -1,16 +1,17 @@
 {
  "lecture": "2",
- "session": "L2-K",
+ "session": "L2-L",
  "cwd": "/c/course/02",
  "stage02": true,
  "prep": [
+  "rm -f scripts/count_cancelled.sh",
   "python scripts/make_orders.py",
   "mv inbox/*.csv data/",
   "grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt"
  ],
  "beats": [
   {
-   "id": "L2-2P05A",
+   "id": "L2-2P05B",
    "page": "2-P05_probe_geometry",
    "gui": [
     "open:C:/course/02",
@@ -19,7 +20,7 @@
     "type:grep Cancelled data/orders_2014-11-28.csv | wc -l\n",
     "save:C:/course/02/scripts/count_cancelled.sh",
     "wait:2000",
-    "shot:p05a"
+    "shot:p05b"
    ],
    "verify": "C:/course/02/scripts/count_cancelled.sh"
   }
