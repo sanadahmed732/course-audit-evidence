@@ -1,24 +1,24 @@
 | beat | starts at (s) | lines |
 |---|---|---|
-| L5-STAGE0 | 7.071 | printf 'print(11 + 4, 11 - 4, 11 * 4)\nprint(11 / 4)\nprint(11 // 4, 11 % 4)\nprint(5 ** 2)\nprint(2 + 3 * 4, (2 + 3) * 4)\n' > scripts/calc.py @600 ; touch scripts/receipt.py @600 |
-| L5-13 | 20.928 | open:C:/course/05/shop-tools/scripts/receipt.py ; wait:2000 ; type:price = input("Price: ")
+| L5-STAGE0 | 7.097 | printf 'print(11 + 4, 11 - 4, 11 * 4)\nprint(11 / 4)\nprint(11 // 4, 11 % 4)\nprint(5 ** 2)\nprint(2 + 3 * 4, (2 + 3) * 4)\n' > scripts/calc.py @600 ; touch scripts/receipt.py @600 |
+| L5-13 | 20.949 | open:C:/course/05/shop-tools/scripts/receipt.py ; wait:2000 ; type:price = input("Price: ")
  ; type:quantity = input("Quantity: ")
  ; type:print(price * quantity)
  ; key:^s ; wait:1500 ; python scripts/receipt.py @1500 ; 45.5 @1500 ; 3 @4000 |
-| L5-14 | 82.182 | open:C:/course/05/shop-tools/scripts/calc.py ; wait:1800 ; key:^g ; type:9999 ; key:{ENTER} ; type:print("3" + "4")
+| L5-14 | 84.099 | open:C:/course/05/shop-tools/scripts/calc.py ; wait:1800 ; key:^g ; type:9999 ; key:{ENTER} ; type:print("3" + "4")
  ; type:print(3 + 4)
  ; key:^s ; wait:1200 ; python scripts/calc.py @4000 |
-| L5-15 | 139.111 | open:C:/course/05/shop-tools/scripts/receipt.py ; wait:2000 ; type:price = float(input("Price: "))
+| L5-15 | 140.858 | open:C:/course/05/shop-tools/scripts/receipt.py ; wait:2000 ; type:price = float(input("Price: "))
  ; type:quantity = int(input("Quantity: "))
  ; type:total = price * quantity
  ; type:print(total)
  ; key:^s ; wait:1500 ; python scripts/receipt.py @1500 ; 45.5 @1500 ; 3 @3000 |
-| L5-17 | 202.794 | python scripts/receipt.py @1500 ; 45.5 @1500 ; 2.5 @4000 |
-| L5-18a | 220.121 | python scripts/receipt.py @1500 ; 0.1 @1500 ; 3 @3000 |
-| L5-18b | 236.359 | open:C:/course/05/shop-tools/scripts/receipt.py ; wait:1800 ; key:^g ; type:4 ; key:{ENTER} ; key:{HOME} ; key:+{END} ; type:print(f"Total : {total:.2f}") ; key:^s ; wait:900 ; key:^g ; type:1 ; key:{ENTER} ; key:{HOME} ; type:# Receipt for one order. Screen output is ASCII only. ; key:{ENTER} ; key:^s ; wait:1200 ; python scripts/receipt.py @1500 ; 0.1 @1500 ; 3 @3000 |
-| L5-23S | 310.796 | printf 'pieces = int(input("Pieces: "))\nsize = int(input("Box size: "))\nprint(f"Boxes : {pieces / size}")\nprint(f"Left : {pieces % size}")\n' > scripts/boxes.py @600 |
-| L5-23 | 321.832 | cat scripts/boxes.py @4000 ; python ../check_part_one.py @4000 |
-| L5-23b | 338.665 | open:C:/course/05/shop-tools/scripts/boxes.py ; wait:1800 ; key:^g ; type:3 ; key:{ENTER} ; key:{HOME} ; key:+{END} ; type:print(f"Boxes : {pieces // size}") ; key:^s ; wait:1200 ; python ../check_part_one.py @3000 |
-| L5-25S | 395.115 | printf 'price = float(input("Price: "))\npercent = float(input("Percent: "))\nsave = price * percent / 100\nprint(f"You save : {save:.2f}")\nprint(f"You pay : {price - save:.2f}")\n' > scripts/discount.py @600 |
-| L5-25 | 407.541 | cat scripts/discount.py @4000 ; python ../check_part_one.py @4000 |
-| L5-01 | 424.489 | python scripts/receipt.py @1500 ; 45.5 @1500 ; 3 @4000 |
+| L5-17 | 204.545 | python scripts/receipt.py @1500 ; 45.5 @1500 ; 2.5 @4000 |
+| L5-18a | 221.676 | python scripts/receipt.py @1500 ; 0.1 @1500 ; 3 @3000 |
+| L5-18b | 237.95 | open:C:/course/05/shop-tools/scripts/receipt.py ; wait:1800 ; key:^g ; type:4 ; key:{ENTER} ; key:{HOME} ; key:+{END} ; type:print(f"Total : {total:.2f}") ; key:^s ; wait:900 ; key:^g ; type:1 ; key:{ENTER} ; key:{HOME} ; type:# Receipt for one order. Screen output is ASCII only. ; key:{ENTER} ; key:^s ; wait:1200 ; python scripts/receipt.py @1500 ; 0.1 @1500 ; 3 @3000 |
+| L5-23S | 312.467 | printf 'pieces = int(input("Pieces: "))\nsize = int(input("Box size: "))\nprint(f"Boxes : {pieces / size}")\nprint(f"Left : {pieces % size}")\n' > scripts/boxes.py @600 |
+| L5-23 | 323.491 | cat scripts/boxes.py @4000 ; python ../check_part_one.py @4000 |
+| L5-23b | 340.263 | open:C:/course/05/shop-tools/scripts/boxes.py ; wait:1800 ; key:^g ; type:3 ; key:{ENTER} ; key:{HOME} ; key:+{END} ; type:print(f"Boxes : {pieces // size}") ; key:^s ; wait:1200 ; python ../check_part_one.py @3000 |
+| L5-25S | 396.415 | printf 'price = float(input("Price: "))\npercent = float(input("Percent: "))\nsave = price * percent / 100\nprint(f"You save : {save:.2f}")\nprint(f"You pay : {price - save:.2f}")\n' > scripts/discount.py @600 |
+| L5-25 | 408.742 | cat scripts/discount.py @4000 ; python ../check_part_one.py @4000 |
+| L5-01 | 425.658 | python scripts/receipt.py @1500 ; 45.5 @1500 ; 3 @4000 |
