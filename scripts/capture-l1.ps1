@@ -832,7 +832,13 @@ if ($want -eq 'GUI') {
   $script:TypeCharMs = 190
   function TypeText([string]$t, [int]$d = 10) {
     $lines = $t -split "`n"
-    for ($i = 0; $i -lt $lines.Count; $i++) {
+    # "line
+" splits to "line" and "", and the empty tail used to get its own Enter: every line
+    # a page typed was followed by a blank line, which shifted receipt.py's line numbers and made
+    # page 18's edit land on the float cast. The tail is the newline itself, not a line.
+    $n = $lines.Count
+    if ($t.EndsWith("`n") -and $n -gt 1) { $n = $n - 1 }
+    for ($i = 0; $i -lt $n; $i++) {
       $seg = $lines[$i]
       $ci = 0
       $tFirst = $null
@@ -849,7 +855,7 @@ if ($want -eq 'GUI') {
         $script:steadyChars = $ci - 1
         $script:steadyMs = [int]((($tLast) - ($tFirst)).TotalMilliseconds)
       }
-      if ($i -lt ($lines.Count - 1) -or $t.EndsWith("`n")) {
+      if ($i -lt ($n - 1) -or $t.EndsWith("`n")) {
         Start-Sleep -Milliseconds 400
         [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
         Start-Sleep -Milliseconds 400
