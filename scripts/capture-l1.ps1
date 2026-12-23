@@ -101,7 +101,22 @@ if ((Test-Path 'out/BEATSET.json') -and $bsStage05) {
     if (-not (Test-Path $src5)) { throw ('stage05 missing asset ' + $f5) }
     Copy-Item $src5 (Join-Path $proj $f5) -Force
   }
-  Log 'STAGE=assets/l5 into C:\course (start_practice.py, check_part_one.py, check_part_two.py)'
+  # lecture five's project lives in 05, and these scripts resolve shop-tools from their own
+  # folder, so they have to sit in C:\course\05 as well as the project root.
+  $p5 = Join-Path $proj '05'
+  if (-not (Test-Path $p5)) { New-Item -ItemType Directory -Path $p5 -Force | Out-Null }
+  foreach ($n5 in @('start_practice.py','start_part_one.py','start_part_two.py','check_part_one.py','check_part_two.py')) {
+    $s5 = Join-Path $a5 $n5
+    if (Test-Path $s5) {
+      Copy-Item $s5 (Join-Path $p5 $n5) -Force
+      Log ('STAGE=05 ' + $n5 + ' bytes=' + (Get-Item $s5).Length)
+    }
+  }
+  Get-ChildItem (Join-Path $a5 'start_part_*.py') -ErrorAction SilentlyContinue | ForEach-Object {
+    Copy-Item $_.FullName (Join-Path $proj $_.Name) -Force
+    Log ('STAGE=assets/l5 ' + $_.Name + ' bytes=' + $_.Length)
+  }
+  Log 'STAGE=assets/l5 into C:\course (start_practice.py, check_part_one.py, check_part_two.py, start_part_*)'
 }
 if ((Test-Path $stageSrc) -and $bsStage05) {
   $pk6 = Get-Content $stageSrc -Raw | ConvertFrom-Json
@@ -318,7 +333,7 @@ Term=xterm-256color
 Log ('MINTTYRC=' + $minttyrc + ' FONT=Consolas HEIGHT=' + $FontPx)
 
 $runnerCmd = Join-Path $env:TEMP 'course-run.cmd'
-$runnerBody = '"C:\Program Files\Git\bin\bash.exe" --rcfile /c/course/.rc -i' + "`r`n"
+$runnerBody = '@echo off' + "`r`n" + '"C:\Program Files\Git\bin\bash.exe" --rcfile /c/course/.rc -i' + "`r`n"
 [System.IO.File]::WriteAllText($runnerCmd, $runnerBody, (New-Object System.Text.UTF8Encoding($false)))
 Log ('RUNNER=' + $runnerCmd)
 
@@ -414,7 +429,8 @@ public class Keys {
 # ---------------- clear the launcher, then start recording ----------------
 $tc = [Win]::ByClass('mintty')
 if ($tc -eq [IntPtr]::Zero) { throw 'NO_HANDLE_FOR_CLEAR' }
-[Keys]::PostText($tc, 'clear', 40)
+[Keys]::PostChar($tc, [char]12)
+Start-Sleep -Milliseconds 300
 Log 'CLEARED_LAUNCHER'
 Start-Sleep -Milliseconds 700
 $udd = Join-Path $env:TEMP 'vscode-editor-profile'
@@ -476,6 +492,71 @@ Log 'REC=started'
 Start-Sleep -Seconds 1
 
 $script:timings = @()
+
+# A file written through a format string is not evidence of what the file says: printf eats "% s"
+# and leaves a corrupt learner copy. So every line that writes a file is read back from disk and
+# compared with the intent the beat stated. Any mismatch fails the take.
+$script:fileFail = 0
+$script:fileCheck = 0
+function Resolve-Written([string]$p) {
+  if ($p -match '^[A-Za-z]:') { return $p }
+  $roots = @('C:\course\05\shop-tools','C:\course\05','C:\course\04\shop-tools','C:\course\04','C:\course\03','C:\course\02','C:\course\01','C:\course')
+  foreach ($r in $roots) { $c = Join-Path $r ($p -replace '/','\'); if (Test-Path $c) { return $c } }
+  return (Join-Path 'C:\course' ($p -replace '/','\'))
+}
+function Read-Back([string]$cmd) {
+  $m = [regex]::Match($cmd, "^(?s)\s*printf\s+'((?:[^']|'')*)'\s*>\s*(\S+)\s*$")
+  if (-not $m.Success) { return }
+  $fmt = $m.Groups[1].Value -replace "''","'"
+  $rel = $m.Groups[2].Value
+  # what printf will actually write: \n and \t are escapes, %% is a literal percent
+  $want = $fmt -replace '\\n',"`n" -replace '\\t',"`t" -replace '%%','%'
+  $path = Resolve-Written $rel
+  $script:fileCheck++
+  try {
+    $got = [System.IO.File]::ReadAllText($path)
+    $w = ($want -replace "`r`n","`n").TrimEnd("`n")
+    $g = ($got -replace "`r`n","`n").TrimEnd("`n")
+    if ($w -eq $g) { Log ('FILEOK=' + $rel + ' BYTES=' + ([System.IO.File]::ReadAllBytes($path)).Length) }
+    else {
+      $script:fileFail++
+      $diff = ''
+      $wl = $w -split "`n"; $gl = $g -split "`n"
+      for ($i=0; $i -lt [Math]::Max($wl.Count,$gl.Count); $i++) {
+        $a = if ($i -lt $wl.Count) { $wl[$i] } else { '<none>' }
+        $b = if ($i -lt $gl.Count) { $gl[$i] } else { '<none>' }
+        if ($a -ne $b) { $diff = 'line' + ($i+1) + ' want[' + $a + '] got[' + $b + ']'; break }
+      }
+      Log ('FILEMISMATCH=' + $rel + ' ' + $diff)
+    }
+  } catch { $script:fileFail++; Log ('FILEMISMATCH=' + $rel + ' unreadable ' + $_.Exception.Message) }
+}
+
+function Clear-Term([IntPtr]$h) {
+  # Ctrl+L: readline clears the screen and redraws the prompt. Nothing appears on camera,
+  # unlike typing "clear", which a page's first frames would show being typed.
+  if ($h -eq [IntPtr]::Zero) { return }
+  [Keys]::PostChar($h, [char]12)
+  Start-Sleep -Milliseconds 300
+}
+function Fit-Term([IntPtr]$h) {
+  if ($h -eq [IntPtr]::Zero) { return $false }
+  $r = New-Object 'Win+RECT'
+  for ($i = 0; $i -lt 4; $i++) {
+    try { [void][Win]::ShowWindow($h, 3) } catch { }
+    try { [void][Win]::SetWindowPos($h, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40) } catch { }
+    Start-Sleep -Milliseconds 400
+    try {
+      [void][Win]::GetWindowRect($h, [ref]$r)
+      if ($r.Left -le 2 -and $r.Top -le 2 -and ($r.Right - $r.Left) -ge 1910 -and ($r.Bottom - $r.Top) -ge 1030) {
+        Log ('TERMFIT rect=' + $r.Left + ',' + $r.Top + ',' + $r.Right + ',' + $r.Bottom + ' ok=True')
+        return $true
+      }
+    } catch { }
+  }
+  try { Log ('TERMFIT rect=' + $r.Left + ',' + $r.Top + ',' + $r.Right + ',' + $r.Bottom + ' ok=False') } catch { }
+  return $false
+}
 function Get-Term {
   $h = [Win]::ByClass('mintty')
   if ($h -eq [IntPtr]::Zero) { $h = $script:lastTerm }
@@ -548,7 +629,7 @@ if ($l5Cue) {
 if (Test-Path $bsFile) {
   $bs = Get-Content $bsFile -Raw | ConvertFrom-Json
   $sessionBeats = @()
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; lines = @($b.lines); gui = @($b.gui); verify = [string]$b.verify; pad = [double]$b.pad } }
+  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); gui = @($b.gui); verify = [string]$b.verify; pad = [double]$b.pad } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   if ($l5Cue) {
@@ -631,7 +712,7 @@ if ($want -eq 'PROBE') {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
-    [Keys]::PostText(([Win]::ByClass('mintty')), 'clear', 40)
+    Clear-Term ([Win]::ByClass('mintty'))
     Start-Sleep -Milliseconds 600
     foreach ($ln in $b.lines) {
       $dw = 0
@@ -643,6 +724,7 @@ if ($want -eq 'PROBE') {
         Start-Sleep -Milliseconds 900
         Log ("KEY=" + $ch)
       } else { Type-Line $ln 26 }
+      Read-Back $ln
       if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
     }
     if ($b.verify) {
@@ -795,6 +877,17 @@ if ($want -eq 'GUI') {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    # a page must open on a maximised, cleared terminal: do it before the page's first frame, not after
+    if ($b.lines -and $b.lines.Count -gt 0) {
+      $thp = Get-Term
+      if ($thp -ne [IntPtr]::Zero) {
+        [void](Fit-Term $thp)
+        Clear-Term $thp
+        Clear-Term $thp
+        Start-Sleep -Milliseconds 300
+        Log ('TERMCLEAR-PRE=' + $b.id)
+      }
+    }
     if ($b.gui -and $b.gui.Count -gt 0) {
       foreach ($st in $b.gui) {
         if ($st -match '^open:(.+)$') {
@@ -1293,8 +1386,8 @@ if ($want -eq 'GUI') {
           throw 'terminal page has another window in front'
         }
       }
-      [Keys]::PostText($th, 'clear', 40)
-      Start-Sleep -Milliseconds 700
+      Clear-Term $th
+      Start-Sleep -Milliseconds 400
       foreach ($ln in $b.lines) {
         $dw = 0
         if ($ln -match '^(?s)(.*?)\s*@(\d+)\s*$') { $ln = $matches[1]; $dw = [int]$matches[2] }
@@ -1305,6 +1398,7 @@ if ($want -eq 'GUI') {
           Start-Sleep -Milliseconds 900
           Log ("KEY=" + $ch)
         } else { Type-Line $ln 26 }
+        Read-Back $ln
         if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
       }
     }
@@ -1435,11 +1529,12 @@ if ($capTake -and (Test-Path $capTake)) { $takeBytes = [string](Get-Item $capTak
 $health = 'pass'
 if ($script:openFail -ne 0) { $health = 'fail' }
 if ($script:verifyFail -ne 0) { $health = 'fail' }
+if ($script:fileFail -ne 0) { $health = 'fail' }
 if ($beatsOut -like 'UNKNOWN*') { $health = 'fail' }
 if ($pageCount -like 'UNKNOWN*') { $health = 'fail' }
 if ($takeBytes -like 'UNKNOWN*' -or $takeBytes -eq '0') { $health = 'fail' }
 if (-not $sessionBeats -or $script:beats -ne $sessionBeats.Count) { $health = 'fail' }
-$hl = 'TAKE-HEALTH=' + $health + ' beats=' + $beatsOut + ' pages=' + $pageCount + ' opened_ok=' + $script:openOk + ' opened_fail=' + $script:openFail + ' verify_fail=' + $script:verifyFail + ' clip=' + $capTake + ' bytes=' + $takeBytes + ' inputs=main@' + $env:GITHUB_SHA + ' run=' + $env:GITHUB_RUN_ID
+$hl = 'TAKE-HEALTH=' + $health + ' beats=' + $beatsOut + ' pages=' + $pageCount + ' opened_ok=' + $script:openOk + ' opened_fail=' + $script:openFail + ' verify_fail=' + $script:verifyFail + ' files_checked=' + $script:fileCheck + ' files_fail=' + $script:fileFail + ' clip=' + $capTake + ' bytes=' + $takeBytes + ' inputs=main@' + $env:GITHUB_SHA + ' run=' + $env:GITHUB_RUN_ID
 Log $hl
 Write-Host $hl
 Log 'BASH-CAPTURE-DONE'
