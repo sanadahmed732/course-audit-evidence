@@ -100,7 +100,10 @@ Log ('BEATSET=' + $bs.session + ' BEATS=' + $beats.Count + ' PREP=' + $prep.Coun
 $proj = 'C:\course'
 $u = New-Object System.Text.UTF8Encoding($false)
 foreach ($d in @('04','01\data','01\scripts','01\logs')) { New-Item -ItemType Directory -Force (Join-Path $proj $d) | Out-Null }
-foreach ($f in @('start_project.py','check_repo.py')) {
+$assetFiles = @('start_project.py','check_repo.py')
+$assetDir = Join-Path (Get-Location) 'assets/l4'
+if (Test-Path $assetDir) { $assetFiles = @(Get-ChildItem $assetDir -File | Select-Object -ExpandProperty Name) }
+foreach ($f in $assetFiles) {
   $src = Join-Path (Get-Location) ('assets/l4/' + $f)
   if (-not (Test-Path $src)) { throw ('ASSET_MISSING: ' + $src) }
   Copy-Item $src (Join-Path $proj ('04\' + $f)) -Force
@@ -135,7 +138,7 @@ $shim = "#!/bin/sh`nexec /c/vscode/bin/code --disable-extensions --disable-works
 [System.IO.File]::WriteAllText((Join-Path $shimDir 'code'), $shim, $u)
 $gbx = 'C:\Program Files\Git\bin\bash.exe'
 & $gbx -lc 'chmod +x /c/course/bin/code'
-$shimVer = (& $gbx -lc 'code --version 2>&1 | head -1') 2>&1
+$shimVer = (& $gbx -c '/c/course/bin/code --version 2>&1 | head -1') 2>&1
 Log ('CODESHIM=' + (Join-Path $shimDir 'code') + ' VERSION=' + ($shimVer | Out-String).Trim())
 
 # the default VS Code profile too, so any launch that misses the shim still behaves
@@ -241,6 +244,20 @@ public class Keys {
     PostMessageW(h, 0x0102, (IntPtr)13, (IntPtr)1);
     PostMessageW(h, 0x0101, (IntPtr)13, (IntPtr)0);
   }
+  public static void CtrlC(IntPtr target) {
+    IntPtr fg = GetForegroundWindow();
+    uint a1, a2;
+    GetWindowThreadProcessId(target, out a1);
+    GetWindowThreadProcessId(fg, out a2);
+    if (fg != target && a1 != a2) { throw new InvalidOperationException("window lost focus"); }
+    INPUT[] a = new INPUT[4];
+    for (int i = 0; i < 4; i++) { a[i].Type = 1; }
+    a[0].Key.Vk = 0x11; a[0].Key.Scan = 0x1D;
+    a[1].Key.Vk = 0x43; a[1].Key.Scan = 0x2E;
+    a[2].Key.Vk = 0x43; a[2].Key.Scan = 0x2E; a[2].Key.Flags = 2;
+    a[3].Key.Vk = 0x11; a[3].Key.Scan = 0x1D; a[3].Key.Flags = 2;
+    if (SendInput(4, a, Marshal.SizeOf(typeof(INPUT))) != 4) { throw new ComponentModel.Win32Exception(Marshal.GetLastWin32Error()); }
+  }
   public static void PostKey(IntPtr h, int vk, int scan, bool extended) {
     long lp = 1 | ((long)scan << 16) | (extended ? (1L << 24) : 0L);
     PostMessageW(h, 0x0100, (IntPtr)vk, (IntPtr)lp);
@@ -256,7 +273,7 @@ $env:TERM = 'xterm-256color'
 # ---------------- prep, off camera ----------------
 if ($prep.Count -gt 0) {
   $prepCmd = "cd $startDir ; " + ($prep -join ' ; ')
-  $prepOut = & 'C:\Program Files\Git\bin\bash.exe' -lc $prepCmd 2>&1
+  $prepOut = & 'C:\Program Files\Git\bin\bash.exe' -c $prepCmd 2>&1
   foreach ($pl in $prepOut) { Log ('PREP_OUT=' + $pl) }
   Log ('PREP=' + $prepCmd)
 }
@@ -388,6 +405,15 @@ foreach ($b in $beats) {
       $h = Raise ([string]$st[1]); $k = [string]$st[2]
       if ($k -eq 'up') { [Keys]::PostKey($h, 0x26, 0x48, $true) }
       elseif ($k -eq 'enter') { [Keys]::PostKey($h, 13, 0x1C, $false) }
+      elseif ($k -eq 'ctrlc') {
+        $sent = $false
+        for ($try = 0; $try -lt 3; $try++) {
+          [void][Win]::ForceForeground($h); Start-Sleep -Milliseconds 400
+          try { [Keys]::CtrlC($h); $sent = $true; Log ('CTRLC=ok try=' + $try); break }
+          catch { Log ('CTRLC_RETRY=' + $try + ' ' + $_.Exception.Message) }
+        }
+        if (-not $sent) { [Keys]::PostChar($h, [char]3); Log 'CTRLC=fallback postchar 0x03' }
+      }
       else { Log ('KEY_UNKNOWN=' + $k) }
       Start-Sleep -Milliseconds 400
       Log ('KEY=' + $k + ' T=' + (Now))
@@ -463,7 +489,7 @@ Start-Sleep -Milliseconds 800
 $repo = 'C:\course\04\orders-report'
 $gb = 'C:\Program Files\Git\bin\bash.exe'
 function GitState([string]$what, [string]$cmd) {
-  $o = & $gb -lc ("cd /c/course/04/orders-report && " + $cmd) 2>&1
+  $o = & $gb -c ("cd /c/course/04/orders-report && " + $cmd) 2>&1
   Log ('STATE=' + $what + ' :: ' + (($o | Out-String).Trim() -replace "`r?`n", ' / '))
 }
 GitState 'HEAD' 'git rev-parse --abbrev-ref HEAD'
