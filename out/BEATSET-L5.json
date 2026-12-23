@@ -1,186 +1,161 @@
 {
  "lecture": "5",
- "session": "L5-P1D",
+ "session": "L5-P1C",
  "cwd": "/c/course",
  "stage02": false,
  "stage05": true,
- "prep05": [
-  "mkdir -p 05 && cd 05 && cp ../start_practice.py . && python start_practice.py && cp ../check_part_one.py ../check_part_two.py ."
- ],
  "staging": [
   "assets/l5 into C:/course",
-  "shop-tools built off camera by start_practice.py; calc.py staged with its lines, other files created in marker beats"
+  "shop-tools made on camera at cue 4; files created empty in a marker beat"
  ],
  "beats": [
   {
-   "id": "L5-STAGE0",
+   "id": "L5-03",
+   "page": "03_ask_version",
+   "lines": [
+    "cd /c/course @1200",
+    "python --version @3000"
+   ]
+  },
+  {
+   "id": "L5-04",
+   "page": "04_make_project",
+   "lines": [
+    "mkdir 05 @1200",
+    "cd 05 @1200",
+    "cp /c/course/start_practice.py /c/course/check_part_one.py . @1500",
+    "python start_practice.py @2500",
+    "cd shop-tools @1200",
+    "ls @2000"
+   ]
+  },
+  {
+   "id": "L5-STAGE1",
    "page": "_stage",
    "lines": [
-    "printf 'print(11 + 4, 11 - 4, 11 * 4)\\nprint(11 / 4)\\nprint(11 // 4, 11 % 4)\\nprint(5 ** 2)\\nprint(2 + 3 * 4, (2 + 3) * 4)\\n' > scripts/calc.py @600",
-    "touch scripts/receipt.py @600"
+    "touch scripts/values.py scripts/calc.py @800"
    ]
   },
   {
-   "id": "L5-13",
-   "page": "13_ask_the_user",
+   "id": "L5-05a",
+   "page": "05_first_value",
    "gui": [
-    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "open:C:/course/05/shop-tools/scripts/values.py",
     "wait:2000",
-    "type:price = input(\"Price: \")\n",
-    "type:quantity = input(\"Quantity: \")\n",
-    "type:print(price * quantity)\n",
+    "type:price = 45.5\n",
+    "type:print(price)\n",
     "key:^s",
     "wait:1500"
    ],
    "lines": [
-    "python scripts/receipt.py @1500",
-    "45.5 @1500",
-    "3 @4000"
+    "python scripts/values.py @2500"
    ],
-   "verify": "C:/course/05/shop-tools/scripts/receipt.py"
+   "verify": "C:/course/05/shop-tools/scripts/values.py"
   },
   {
-   "id": "L5-14",
-   "page": "14_glued_text",
+   "id": "L5-05b",
+   "page": "05_first_value",
    "gui": [
-    "open:C:/course/05/shop-tools/scripts/calc.py",
+    "open:C:/course/05/shop-tools/scripts/values.py",
     "wait:1800",
-    "key:^g",
-    "type:9999",
-    "key:{ENTER}",
-    "type:print(\"3\" + \"4\")\n",
-    "type:print(3 + 4)\n",
-    "key:^s",
-    "wait:1200"
-   ],
-   "lines": [
-    "python scripts/calc.py @4000"
-   ]
-  },
-  {
-   "id": "L5-15",
-   "page": "15_cast_it",
-   "gui": [
-    "open:C:/course/05/shop-tools/scripts/receipt.py",
-    "wait:2000",
-    "type:price = float(input(\"Price: \"))\n",
-    "type:quantity = int(input(\"Quantity: \"))\n",
-    "type:total = price * quantity\n",
-    "type:print(total)\n",
-    "key:^s",
-    "wait:1500"
-   ],
-   "lines": [
-    "python scripts/receipt.py @1500",
-    "45.5 @1500",
-    "3 @3000"
-   ]
-  },
-  {
-   "id": "L5-17",
-   "page": "17_cast_fails",
-   "lines": [
-    "python scripts/receipt.py @1500",
-    "45.5 @1500",
-    "2.5 @4000"
-   ]
-  },
-  {
-   "id": "L5-18a",
-   "page": "18_round_it",
-   "lines": [
-    "python scripts/receipt.py @1500",
-    "0.1 @1500",
-    "3 @3000"
-   ]
-  },
-  {
-   "id": "L5-18b",
-   "page": "18_round_it",
-   "gui": [
-    "open:C:/course/05/shop-tools/scripts/receipt.py",
-    "wait:1800",
-    "key:^g",
-    "type:4",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:+{END}",
-    "type:print(f\"Total : {total:.2f}\")",
-    "key:^s",
-    "wait:900",
     "key:^g",
     "type:1",
     "key:{ENTER}",
     "key:{HOME}",
-    "type:# Receipt for one order. Screen output is ASCII only.",
-    "key:{ENTER}",
+    "key:+{END}",
+    "type:price = 50",
     "key:^s",
-    "wait:1200"
+    "wait:1500"
    ],
    "lines": [
-    "python scripts/receipt.py @1500",
-    "0.1 @1500",
-    "3 @3000"
+    "python scripts/values.py @2500"
    ]
   },
   {
-   "id": "L5-23S",
-   "page": "_stage",
-   "lines": [
-    "printf 'pieces = int(input(\"Pieces: \"))\\nsize = int(input(\"Box size: \"))\\nprint(f\"Boxes : {pieces / size}\")\\nprint(f\"Left : {pieces % size}\")\\n' > scripts/boxes.py @600"
-   ]
-  },
-  {
-   "id": "L5-23",
-   "page": "23_check_boxes",
-   "lines": [
-    "cat scripts/boxes.py @4000",
-    "python ../check_part_one.py @4000"
-   ]
-  },
-  {
-   "id": "L5-23b",
-   "page": "23_check_boxes",
+   "id": "L5-08a",
+   "page": "08_wrong_name",
    "gui": [
-    "open:C:/course/05/shop-tools/scripts/boxes.py",
+    "open:C:/course/05/shop-tools/scripts/values.py",
     "wait:1800",
     "key:^g",
-    "type:3",
+    "type:2",
     "key:{ENTER}",
     "key:{HOME}",
     "key:+{END}",
-    "type:print(f\"Boxes : {pieces // size}\")",
+    "type:print(Price)",
+    "key:^s",
+    "wait:1500"
+   ],
+   "lines": [
+    "python scripts/values.py @4000"
+   ]
+  },
+  {
+   "id": "L5-08b",
+   "page": "08_wrong_name",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:1800",
+    "key:^g",
+    "type:2",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:print(price)",
+    "key:^s",
+    "wait:1500"
+   ],
+   "lines": [
+    "python scripts/values.py @2500"
+   ]
+  },
+  {
+   "id": "L5-09",
+   "page": "09_four_types",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:1800",
+    "key:^g",
+    "type:9999",
+    "key:{ENTER}",
+    "type:product = \"Tea 250 g\"\n",
+    "type:quantity = 3\n",
+    "type:paid = True\n",
+    "type:print(type(product), type(quantity))\n",
+    "type:print(type(price), type(paid))\n",
+    "key:^s",
+    "wait:1200",
+    "key:^g",
+    "type:1",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:price = 45.5",
     "key:^s",
     "wait:1200"
    ],
    "lines": [
-    "python ../check_part_one.py @3000"
+    "python scripts/values.py @4000"
    ]
   },
   {
-   "id": "L5-25S",
-   "page": "_stage",
-   "lines": [
-    "printf 'price = float(input(\"Price: \"))\\npercent = float(input(\"Percent: \"))\\nsave = price * percent / 100\\nprint(f\"You save : {save:.2f}\")\\nprint(f\"You pay : {price - save:.2f}\")\\n' > scripts/discount.py @600"
-   ]
-  },
-  {
-   "id": "L5-25",
-   "page": "25_check_ready",
-   "lines": [
-    "cat scripts/discount.py @4000",
-    "python ../check_part_one.py @4000"
-   ]
-  },
-  {
-   "id": "L5-01",
-   "page": "01_open_receipt",
-   "lines": [
-    "python scripts/receipt.py @1500",
-    "45.5 @1500",
-    "3 @4000"
+   "id": "L5-11",
+   "page": "11_calculate",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/calc.py",
+    "wait:2000",
+    "type:print(11 + 4, 11 - 4, 11 * 4)\n",
+    "type:print(11 / 4)\n",
+    "type:print(11 // 4, 11 % 4)\n",
+    "type:print(5 ** 2)\n",
+    "type:print(2 + 3 * 4, (2 + 3) * 4)\n",
+    "key:^s",
+    "wait:1500"
    ],
-   "verify": "C:/course/05/shop-tools/scripts/receipt.py"
+   "lines": [
+    "python scripts/calc.py @4000"
+   ],
+   "verify": "C:/course/05/shop-tools/scripts/calc.py"
   }
  ]
 }
