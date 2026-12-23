@@ -431,11 +431,11 @@ $bsFile = 'out/BEATSET.json'
 if (Test-Path $bsFile) {
   $bs = Get-Content $bsFile -Raw | ConvertFrom-Json
   $sessionBeats = @()
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; lines = @($b.lines) } }
+  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; lines = @($b.lines); gui = @($b.gui); verify = [string]$b.verify } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET=' + $bs.session + ' BEATS=' + $sessionBeats.Count)
 }
-if ($want -eq 'SESSION' -or $want -eq 'PROBE' -or $want -eq 'GUIPROBE') { $next = @{ id=$want; lines=@() } }
+if ($want -eq 'SESSION' -or $want -eq 'PROBE' -or $want -eq 'GUIPROBE' -or $want -eq 'GUI') { $next = @{ id=$want; lines=@() } }
 
 if ($want -and $want -notin @('SESSION','PROBE','GUIPROBE')) { $next = $queue | Where-Object { $_.id -eq $want } | Select-Object -First 1 }
 else { $next = $queue | Where-Object { $done -notcontains $_.id } | Select-Object -First 1 }
@@ -494,6 +494,144 @@ if ($want -eq 'GUIPROBE') {
   Log ('GUIPROBE=' + $okTxt + ' CONTENT=' + (($content -replace "`r?`n", ' / ')))
 }
 
+
+if ($want -eq 'GUI') {
+  Add-Type -AssemblyName System.Drawing
+  function Shot([string]$name) {
+    $bmp = New-Object System.Drawing.Bitmap 1920,1080
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.CopyFromScreen(0, 0, 0, 0, $bmp.Size)
+    $pth = Join-Path $OutDir ('gui-' + $name + '.png')
+    $bmp.Save($pth, [System.Drawing.Imaging.ImageFormat]::Png)
+    $g.Dispose(); $bmp.Dispose()
+    Log ('SHOT=' + $pth)
+  }
+  function Esc([string]$t) {
+    $sb = New-Object System.Text.StringBuilder
+    foreach ($ch in $t.ToCharArray()) {
+      $c = [string]$ch
+      if ('+^%~(){}[]'.Contains($c)) { [void]$sb.Append('{' + $c + '}') } else { [void]$sb.Append($c) }
+    }
+    return $sb.ToString()
+  }
+  function TypeText([string]$t, [int]$d = 10) {
+    $lines = $t -split "`n"
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+      if ($i -gt 0) { [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 300 }
+      $seg = Esc $lines[$i]
+      if ($seg.Length -gt 0) { [System.Windows.Forms.SendKeys]::SendWait($seg) }
+      Start-Sleep -Milliseconds 300
+    }
+  }
+  function FocusCode() {
+    if ($script:codeProc) {
+      for ($i = 0; $i -lt 40; $i++) { $script:codeProc.Refresh(); if ($script:codeProc.MainWindowHandle -ne [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 300 }
+      [void][Win]::ForceForeground($script:codeProc.MainWindowHandle)
+      Start-Sleep -Milliseconds 600
+    }
+  }
+  $udd = Join-Path $env:TEMP 'vscode-editor-profile'
+  New-Item -ItemType Directory -Force (Join-Path $udd 'User') | Out-Null
+  $settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.tabSize":2,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false}'
+  [System.IO.File]::WriteAllText((Join-Path $udd 'User\settings.json'), $settings, $u)
+  Log ('GUIPROFILE=' + $udd)
+  $script:codeProc = $null
+  foreach ($b in $sessionBeats) {
+    $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
+    Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    if ($b.gui -and $b.gui.Count -gt 0) {
+      foreach ($st in $b.gui) {
+        if ($st -match '^open:(.+)$') {
+          $op = $matches[1]
+          if ($script:codeProc -and -not $script:codeProc.HasExited) { try { $script:codeProc.Kill() } catch { }; Start-Sleep -Seconds 2 }
+          $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--user-data-dir',$udd,'--new-window',$op) -PassThru -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 12
+          FocusCode
+          Start-Sleep -Seconds 2
+          [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+          Start-Sleep -Milliseconds 800
+          [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+          Start-Sleep -Milliseconds 800
+          Log ('GUI=open ' + $op)
+        } elseif ($st -eq 'newfile') {
+          FocusCode
+          [System.Windows.Forms.SendKeys]::SendWait('^n')
+          Start-Sleep -Milliseconds 900
+          Log 'GUI=newfile'
+        } elseif ($st -match '^type:(?s)(.*)$') {
+          FocusCode
+          TypeText $matches[1]
+          Start-Sleep -Milliseconds 500
+          Log ('GUI=type ' + ($matches[1] -replace "`n", ' / '))
+        } elseif ($st -match '^save:(.+)$') {
+          FocusCode
+          $sp = $matches[1]
+          [System.Windows.Forms.SendKeys]::SendWait('^s')
+          Start-Sleep -Milliseconds 2500
+          TypeText $sp
+          Start-Sleep -Milliseconds 800
+          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+          Start-Sleep -Milliseconds 2500
+          Log ('GUI=save ' + $sp)
+        } elseif ($st -match '^palette:(.+)$') {
+          FocusCode
+          [System.Windows.Forms.SendKeys]::SendWait('^+p')
+          Start-Sleep -Milliseconds 1200
+          TypeText $matches[1]
+          Start-Sleep -Milliseconds 1200
+          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+          Start-Sleep -Milliseconds 1500
+          Log ('GUI=palette ' + $matches[1])
+        } elseif ($st -match '^pick:(.+)$') {
+          FocusCode
+          TypeText $matches[1]
+          Start-Sleep -Milliseconds 900
+          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+          Start-Sleep -Milliseconds 1500
+          Log ('GUI=pick ' + $matches[1])
+        } elseif ($st -match '^key:(.+)$') {
+          FocusCode
+          [System.Windows.Forms.SendKeys]::SendWait($matches[1])
+          Start-Sleep -Milliseconds 800
+          Log ('GUI=key ' + $matches[1])
+        } elseif ($st -match '^wait:(\d+)$') {
+          Start-Sleep -Milliseconds ([int]$matches[1])
+          Log ('GUI=wait ' + $matches[1])
+        } elseif ($st -match '^shot:(.+)$') {
+          Shot $matches[1]
+        } else { Log ('GUI=unknown ' + $st) }
+      }
+    }
+    if ($b.lines -and $b.lines.Count -gt 0) {
+      $th = Get-Term
+      if ($th -ne [IntPtr]::Zero) { [void][Win]::ForceForeground($th); Start-Sleep -Milliseconds 900 }
+      [Keys]::PostText($th, 'clear', 40)
+      Start-Sleep -Milliseconds 700
+      foreach ($ln in $b.lines) {
+        if ($ln -match '^\[(.+)\]$') {
+          $ch = $matches[1]
+          if ($ch -eq 'space') { $ch = ' ' }
+          [Keys]::PostChar($th, [char]$ch)
+          Start-Sleep -Milliseconds 900
+          Log ("KEY=" + $ch)
+        } else { Type-Line $ln 26 }
+      }
+    }
+    if ($b.verify) {
+      $vp = $b.verify
+      try {
+        $bytes = [System.IO.File]::ReadAllBytes($vp)
+        $cr = ($bytes | Where-Object { $_ -eq 13 }).Count
+        $txt = [System.Text.Encoding]::UTF8.GetString($bytes)
+        Log ('VERIFY=' + $vp + ' BYTES=' + $bytes.Length + ' CR=' + $cr + ' CONTENT=' + ($txt -replace "`r?`n", ' / '))
+      } catch { Log ('VERIFY=fail ' + $vp + ' ' + $_.Exception.Message) }
+    }
+    $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, ((($b.gui + $b.lines) | Where-Object { $_ }) -join ' ; '))
+    Start-Sleep -Milliseconds 1200
+  }
+  if ($script:codeProc -and -not $script:codeProc.HasExited) { try { $script:codeProc.Kill() } catch { } }
+}
+
 for ($i = 0; $i -lt 3; $i++) {
   try { $rec.StandardInput.WriteLine('q'); $rec.StandardInput.Flush() } catch {}
   if ($rec.WaitForExit(15000)) { break }
@@ -513,7 +651,7 @@ $capTakeEarly = Join-Path $OutDir ($capIdEarly + '.mp4')
 Copy-Item $take $capTakeEarly -Force
 Log ("CAPTAKE=" + $capTakeEarly + " EXISTS=" + (Test-Path $capTakeEarly) + " BYTES=" + (Get-Item $capTakeEarly).Length)
 
-if ($want -eq 'SESSION') {
+if ($want -eq 'SESSION' -or $want -eq 'GUI') {
   $bf = Join-Path $OutDir 'BEATS.md'
   $head = "| beat | starts at (s) | lines |`r`n|---|---|---|"
   [IO.File]::WriteAllText($bf, $head + "`r`n" + (($script:beatRows) -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
