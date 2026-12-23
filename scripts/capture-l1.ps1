@@ -86,6 +86,27 @@ if ((Test-Path 'out/BEATSET.json') -and $bsStage02) {
     Log ('PREP=' + $prepLines)
   }
 }
+$bsStage05 = $false
+if (Test-Path 'out/BEATSET.json') { try { $pk5 = Get-Content 'out/BEATSET.json' -Raw | ConvertFrom-Json; if ($null -ne $pk5.stage05) { $bsStage05 = [bool]$pk5.stage05 } } catch { } }
+if ((Test-Path 'out/BEATSET.json') -and $bsStage05) {
+  $a5 = Join-Path (Get-Location) 'assets/l5'
+  if (-not (Test-Path $a5)) { throw 'stage05 asked for but assets/l5 is missing' }
+  foreach ($f5 in @('start_practice.py','check_part_one.py','check_part_two.py')) {
+    $src5 = Join-Path $a5 $f5
+    if (-not (Test-Path $src5)) { throw ('stage05 missing asset ' + $f5) }
+    Copy-Item $src5 (Join-Path $proj $f5) -Force
+  }
+  Log 'STAGE=assets/l5 into C:\course (start_practice.py, check_part_one.py, check_part_two.py)'
+}
+if ((Test-Path 'out/BEATSET.json') -and $bsStage05) {
+  $pk6 = Get-Content 'out/BEATSET.json' -Raw | ConvertFrom-Json
+  if ($pk6.prep05) {
+    $prep05 = @($pk6.prep05) -join ' ; '
+    & 'C:\Program Files\Git\bin\bash.exe' -lc ("cd /c/course && " + $prep05) 2>&1 | Out-Null
+    Log ('PREP05=' + $prep05)
+    if (-not (Test-Path 'C:\course\05\shop-tools\data\quantities.txt')) { throw 'prep05 did not build 05/shop-tools/data/quantities.txt' }
+  }
+}
 $assets = Join-Path (Get-Location) 'assets/l1'
 if (Test-Path $assets) {
   Copy-Item (Join-Path $assets 'first_file.py')       (Join-Path $proj '01\scripts\first_file.py') -Force
@@ -433,6 +454,10 @@ $done = @()
 if (Test-Path $capsFile) { $done = @(Get-Content $capsFile | Where-Object { $_ -match '^\| C\d' } | ForEach-Object { ($_ -split '\|')[1].Trim() }) }
 $want = ''
 if (Test-Path 'out/CUE.txt') { $want = (Get-Content 'out/CUE.txt' -Raw).Trim() }
+$l5Cue = $false
+if ($want -eq 'GUI-L5') { $want = 'GUI'; $l5Cue = $true }
+if ($want -eq 'SESSION-L5') { $want = 'SESSION'; $l5Cue = $true }
+Log ('CUE=' + $want + ' L5=' + $l5Cue)
 
 $sessionBeats = @(
   @{ id='15'; lines=@('cd 01','pwd') },
@@ -449,11 +474,17 @@ $script:beatRows = @()
 $script:verifyExpected = 0
 $script:verifySeen = 0
 $bsFile = 'out/BEATSET.json'
+if ($l5Cue) {
+  if (-not (Test-Path 'out/BEATSET-L5.json')) { throw 'L5 cue set but out/BEATSET-L5.json is missing' }
+  $bsFile = 'out/BEATSET-L5.json'
+}
 if (Test-Path $bsFile) {
   $bs = Get-Content $bsFile -Raw | ConvertFrom-Json
   $sessionBeats = @()
   foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; lines = @($b.lines); gui = @($b.gui); verify = [string]$b.verify; pad = [double]$b.pad } }
   # (02 tree staged earlier, before the shell opens)
+  Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
+  if ($l5Cue -and ([string]$bs.lecture) -ne '5') { throw ('WRONG_BEATSET: cue asked for lecture five but ' + $bsFile + ' is lecture ' + $bs.lecture) }
   Log ('BEATSET=' + $bs.session + ' BEATS=' + $sessionBeats.Count)
 }
 if ($want -eq 'SESSION' -or $want -eq 'PROBE' -or $want -eq 'GUIPROBE' -or $want -eq 'GUI') { $next = @{ id=$want; lines=@() } }
