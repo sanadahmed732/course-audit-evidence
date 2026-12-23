@@ -841,6 +841,51 @@ if ($want -eq 'GUI') {
               Start-Sleep -Milliseconds 1500
             }
             Log ('GUI=quickopen ' + $rel + ' opened=' + $opened + ' tries=' + $pl)
+            if (-not $opened) {
+              # the warm may have opened a folder that did not exist yet, so the index is empty.
+              # relaunch the editor on the project folder itself and try the open once more.
+              $proj2 = $winPath
+              if ($proj2 -match '^(.*?)\\scripts\\') { $proj2 = $matches[1] }
+              Log ('GUI=rewarm project=' + $proj2)
+              try { Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue } catch { }
+              Start-Sleep -Seconds 3
+              $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$proj2) -PassThru -ErrorAction SilentlyContinue
+              for ($rw = 0; $rw -lt 40; $rw++) {
+                Start-Sleep -Milliseconds 500
+                $script:codeHwnd = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code')
+                if ($script:codeHwnd -ne [IntPtr]::Zero) { break }
+              }
+              Start-Sleep -Seconds 4
+              try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
+              for ($rz2 = 0; $rz2 -lt 3; $rz2++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
+              [void][Win]::FocusOnly($script:codeHwnd)
+              Start-Sleep -Milliseconds 600
+              [System.Windows.Forms.SendKeys]::SendWait('{F11}')
+              Start-Sleep -Milliseconds 2000
+              FocusCode
+              [System.Windows.Forms.SendKeys]::SendWait('^p')
+              Start-Sleep -Milliseconds 1100
+              TypeText $rel
+              Start-Sleep -Milliseconds 1000
+              [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+              Start-Sleep -Milliseconds 2000
+              $opened = $false
+              for ($pl2 = 0; $pl2 -lt 3; $pl2++) {
+                try {
+                  [System.Windows.Forms.SendKeys]::SendWait('^a')
+                  Start-Sleep -Milliseconds 150
+                  [System.Windows.Forms.SendKeys]::SendWait('^c')
+                  Start-Sleep -Milliseconds 200
+                  $ct3 = [string](Get-Clipboard -Raw)
+                  if ($ct3 -eq $null) { $ct3 = '' }
+                  if ($ct3.TrimEnd("`r", "`n") -eq ([string]$want).TrimEnd("`r", "`n")) { $opened = $true; break }
+                } catch { }
+                FocusCode
+                [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+                Start-Sleep -Milliseconds 1500
+              }
+              Log ('GUI=rewarm-open ' + $rel + ' opened=' + $opened)
+            }
             $script:pendingSavePath = $null
           } else {
             FocusCode
