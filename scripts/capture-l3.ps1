@@ -279,7 +279,7 @@ for ($i = 0; $i -lt 40; $i++) { $hA = [Win]::ByClassAndTitle('mintty','L3-A'); i
 if ($hA -eq [IntPtr]::Zero) { throw 'WINDOW_A_NOT_FOUND' }
 [void][Win]::ShowWindow($hA, 9)
 Start-Sleep -Milliseconds 800
-[void][Win]::SetWindowPos($hA, [IntPtr]::Zero, 0, 0, 1920, 761, 0x40)
+[void][Win]::SetWindowPos($hA, [IntPtr]::Zero, 0, 0, 1920, 771, 0x40)
 Start-Sleep -Milliseconds 400
 Log ('HIDDEN=' + [Win]::HideExcept($hA, [IntPtr]::Zero))
 Start-Sleep -Milliseconds 600
