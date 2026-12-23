@@ -292,8 +292,8 @@ Log 'REC=started'
 Start-Sleep -Milliseconds 800
 
 function Now { return [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3) }
-function H([string]$n) { if ($n -eq 'A') { return [Win]::ByClassAndTitle('mintty','L3-A') } else { return [Win]::ByClassAndTitle('mintty','L3-B') } }
-function Raise([string]$n) { $h = H $n; if ($h -ne [IntPtr]::Zero) { [void][Win]::ForceForeground($h); Start-Sleep -Milliseconds 400 }; return $h }
+function WinOf([string]$n) { if ($n -eq 'A') { return [Win]::ByClassAndTitle('mintty','L3-A') } else { return [Win]::ByClassAndTitle('mintty','L3-B') } }
+function Raise([string]$n) { $h = WinOf $n; if ($h -ne [IntPtr]::Zero) { [void][Win]::ForceForeground($h); Start-Sleep -Milliseconds 400 }; return $h }
 function Kill8000 {
   try {
     $conn = Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -366,7 +366,7 @@ foreach ($b in $loopBeats) {
     } elseif ($verb -eq 'focus') {
       Raise ([string]$st[1])
     } elseif ($verb -eq 'resize') {
-      $h = H ([string]$st[1]); $x = [int]$st[2]; $w = [int]$st[3]
+      $h = WinOf ([string]$st[1]); $x = [int]$st[2]; $w = [int]$st[3]
       [void][Win]::SetWindowPos($h, [IntPtr]::Zero, $x, 0, $w, 1040, 0x40)
       Start-Sleep -Milliseconds 600
       Log ('RESIZE=' + $st[1] + ' x=' + $x + ' w=' + $w + ' T=' + (Now))
