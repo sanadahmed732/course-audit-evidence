@@ -516,7 +516,9 @@ function Read-Back([string]$cmd) {
   $fmt = $m.Groups[1].Value -replace "''","'"
   $rel = $m.Groups[2].Value
   # what printf will actually write: \n and \t are escapes, %% is a literal percent
-  $want = $fmt -replace '\\n',"`n" -replace '\\t',"`t" -replace '%%','%'
+  # printf also turns \" into a plain quote; without this the read-back reports a mismatch on
+  # every file that contains a quoted string, which is every file in this course.
+  $want = $fmt -replace '\\n',"`n" -replace '\\t',"`t" -replace '%%','%' -replace '\\"','"'
   $path = Resolve-Written $rel
   $script:fileCheck++
   try {
