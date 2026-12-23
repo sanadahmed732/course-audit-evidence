@@ -425,9 +425,7 @@ if (Test-Path $bsFile) {
   $bs = Get-Content $bsFile -Raw | ConvertFrom-Json
   $sessionBeats = @()
   foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; lines = @($b.lines) } }
-  foreach ($d in @('02\inbox','02\data','02\scripts','02\logs')) { New-Item -ItemType Directory -Force (Join-Path $proj $d) | Out-Null }
-  $a2 = Join-Path (Get-Location) 'assets/l2'
-  if (Test-Path $a2) { Get-ChildItem $a2 -File | ForEach-Object { Copy-Item $_.FullName (Join-Path $proj ('02\scripts\' + $_.Name)) -Force }; Log 'STAGE=assets/l2 into 02\scripts' }
+  # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET=' + $bs.session + ' BEATS=' + $sessionBeats.Count)
 }
 if ($want -eq 'SESSION' -or $want -eq 'PROBE' -or $want -eq 'GUIPROBE') { $next = @{ id=$want; lines=@() } }
