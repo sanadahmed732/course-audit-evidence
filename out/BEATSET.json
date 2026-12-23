@@ -1,12 +1,12 @@
 {
  "lecture": "3",
- "session": "L3-PRB",
+ "session": "L3-P19S",
  "cwd": "/c/course",
  "beats": [
   {
-   "id": "L3-PRB",
+   "id": "L3-P19S",
    "cue": 19,
-   "page": "probe",
+   "page": "19_ask_for_all",
    "seconds": 17.72,
    "steps": [
     [
@@ -51,67 +51,31 @@
     ],
     [
      "hold",
-     1500
+     800
     ],
     [
      "type",
      "B",
-     "echo P0; curl -s http://localhost:8000/orders | python -m json.tool | grep order_id | wc -l; echo ENDP0",
+     "curl -s http://localhost:8000/orders",
      18
     ],
     [
      "hold",
-     5000
+     4200
     ],
     [
      "type",
      "B",
-     "echo P1; curl -s http://localhost:8000/orders | python -m json.tool | grep -c order_id; echo ENDP1",
+     "curl -s http://localhost:8000/orders | grep -o order_id | wc -l",
      18
     ],
     [
      "hold",
-     5000
-    ],
-    [
-     "type",
-     "B",
-     "echo P2; curl -s http://localhost:8000/orders | python -c \"import json,sys; print(len(json.load(sys.stdin)))\"; echo ENDP2",
-     18
+     6500
     ],
     [
      "hold",
-     5000
-    ],
-    [
-     "type",
-     "B",
-     "echo P3; curl -s http://localhost:8000/orders | grep -o order_id | wc -l; echo ENDP3",
-     18
-    ],
-    [
-     "hold",
-     5000
-    ],
-    [
-     "type",
-     "B",
-     "echo P4; curl -s http://localhost:8000/orders | python -m json.tool > j.txt; grep -c order_id j.txt; echo ENDP4",
-     18
-    ],
-    [
-     "hold",
-     5000
-    ],
-    [
-     "type",
-     "B",
-     "echo P5; type grep wc python; echo ENDP5",
-     18
-    ],
-    [
-     "hold",
-     4000
+     2500
     ]
    ],
    "verify": "C:/course/03/scripts/orders_api.py"
