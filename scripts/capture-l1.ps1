@@ -446,11 +446,13 @@ $sessionBeats = @(
   @{ id='34'; lines=@('python scripts/check_environment.py') }
 )
 $script:beatRows = @()
+$script:verifyExpected = 0
+$script:verifySeen = 0
 $bsFile = 'out/BEATSET.json'
 if (Test-Path $bsFile) {
   $bs = Get-Content $bsFile -Raw | ConvertFrom-Json
   $sessionBeats = @()
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; lines = @($b.lines); gui = @($b.gui); verify = [string]$b.verify } }
+  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; lines = @($b.lines); gui = @($b.gui); verify = [string]$b.verify; pad = [double]$b.pad } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET=' + $bs.session + ' BEATS=' + $sessionBeats.Count)
 }
@@ -481,6 +483,23 @@ if ($want -eq 'PROBE') {
         Log ("KEY=" + $ch)
       } else { Type-Line $ln 26 }
       if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
+    }
+    if ($b.verify) {
+      $script:verifyExpected++
+      $vp = $b.verify
+      try {
+        $bytes = [System.IO.File]::ReadAllBytes($vp)
+        $cr = ($bytes | Where-Object { $_ -eq 13 }).Count
+        $txt = [System.Text.Encoding]::UTF8.GetString($bytes)
+        $script:verifySeen++
+        Log ('VERIFY=' + $vp + ' BYTES=' + $bytes.Length + ' CR=' + $cr + ' CONTENT=' + ($txt -replace "`r?`n", ' / '))
+      } catch { $script:verifySeen++; Log ('VERIFY=fail ' + $vp + ' ' + $_.Exception.Message) }
+    }
+    if ($b.pad -and $b.pad -gt 0) {
+      $now = ((Get-Date) - $script:recStart).TotalSeconds
+      $need = ($startAt + $b.pad) - $now
+      if ($need -gt 0) { Start-Sleep -Milliseconds ([int]($need * 1000)); Log ('PAD=' + $b.pad + ' slept=' + [math]::Round($need,2) + ' AFTER=' + $b.id) }
+      else { Log ('PAD=overrun by ' + [math]::Round(-$need,2) + ' AFTER=' + $b.id) }
     }
     $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, (($b.lines) -join ' ; '))
     Start-Sleep -Milliseconds 900
@@ -690,6 +709,8 @@ if ($want -eq 'GUI') {
     $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, ((($b.gui + $b.lines) | Where-Object { $_ }) -join ' ; '))
     Start-Sleep -Milliseconds 1200
   }
+  Log ('VERIFY-COUNT expected=' + $script:verifyExpected + ' got=' + $script:verifySeen)
+  if ($script:verifySeen -ne $script:verifyExpected) { Log 'VERIFY-MISMATCH: a beat declared a verify and no VERIFY line was produced'; throw 'VERIFY_MISMATCH' }
   if ($script:codeProc -and -not $script:codeProc.HasExited) { try { $script:codeProc.Kill() } catch { } }
 }
 
