@@ -552,7 +552,7 @@ if ($want -eq 'GUI') {
             Start-Sleep -Milliseconds 900
           }
           FocusCode
-          [System.Windows.Forms.SendKeys]::SendWait('%{SPACE}')
+          [System.Windows.Forms.SendKeys]::SendWait('% ')
           Start-Sleep -Milliseconds 700
           [System.Windows.Forms.SendKeys]::SendWait('x')
           Start-Sleep -Milliseconds 1800
