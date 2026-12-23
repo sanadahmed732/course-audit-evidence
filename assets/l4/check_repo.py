@@ -26,9 +26,10 @@ if git("rev-parse", "--is-inside-work-tree") != "true":
 
 commits = (git("log", "--format=%s", "main") or "").splitlines()
 files = (git("ls-tree", "-r", "--name-only", "main") or "").splitlines()
-branches = (git("branch", "-r", "--format=%(refname:lstrip=3)") or "").splitlines()
-others = [name for name in branches if name not in ("main", "HEAD")]
-requests = [line for line in commits if line.startswith("Merge pull request #")]
+branches = (git("branch", "--format=%(refname:short)") or "").splitlines()
+others = [name for name in branches if name != "main"]
+merges = (git("log", "--merges", "--format=%s", "main") or "").splitlines()
+readme = git("show", "main:README.md") or ""
 env_history = git("log", "--all", "--format=%h", "--", ".env")
 
 ignored = git("check-ignore", ".env")
@@ -37,9 +38,9 @@ unsaved = git("status", "--porcelain")
 check("Commits", len(commits) >= 5, str(len(commits)))
 check("Work all saved", unsaved == "")
 check("README on main", "README.md" in files)
-check("Branch on GitHub", bool(others), ", ".join(others))
-check("Merged requests", len(requests) >= 2, str(len(requests)))
-check("Same as GitHub", bool(git("rev-parse", "main")) and git("rev-parse", "main") == git("rev-parse", "origin/main"))
+check("Branches", bool(others), ", ".join(others))
+check("Merged branches", len(merges) >= 2, str(len(merges)))
+check("README says how", "## Run" in readme, "the Run section is there")
 check(".env is ignored", ignored == ".env")
 check(".env never saved", env_history == "")
 
