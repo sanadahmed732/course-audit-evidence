@@ -1,24 +1,24 @@
 | beat | starts at (s) | lines |
 |---|---|---|
 | L5-STAGE0 | 7.077 | printf 'print(11 + 4, 11 - 4, 11 * 4)\nprint(11 / 4)\nprint(11 // 4, 11 % 4)\nprint(5 ** 2)\nprint(2 + 3 * 4, (2 + 3) * 4)\n' > scripts/calc.py @600 ; touch scripts/receipt.py @600 |
-| L5-13 | 20.919 | open:C:/course/05/shop-tools/scripts/receipt.py ; wait:2000 ; type:price = input("Price: ")
+| L5-13 | 20.899 | open:C:/course/05/shop-tools/scripts/receipt.py ; wait:2000 ; type:price = input("Price: ")
  ; type:quantity = input("Quantity: ")
  ; type:print(price * quantity)
  ; key:^s ; wait:1500 ; python scripts/receipt.py @1500 ; 45.5 @1500 ; 3 @4000 |
-| L5-14 | 67.872 | open:C:/course/05/shop-tools/scripts/calc.py ; wait:1800 ; key:^g ; type:9999 ; key:{ENTER} ; type:print("3" + "4")
+| L5-14 | 62.648 | open:C:/course/05/shop-tools/scripts/calc.py ; wait:1800 ; key:^g ; type:9999 ; key:{ENTER} ; type:print("3" + "4")
  ; type:print(3 + 4)
  ; key:^s ; wait:1200 ; python scripts/calc.py @4000 |
-| L5-15 | 107.386 | open:C:/course/05/shop-tools/scripts/receipt.py ; wait:2000 ; type:price = float(input("Price: "))
+| L5-15 | 96.45 | open:C:/course/05/shop-tools/scripts/receipt.py ; wait:2000 ; type:price = float(input("Price: "))
  ; type:quantity = int(input("Quantity: "))
  ; type:total = price * quantity
  ; type:print(total)
  ; key:^s ; wait:1500 ; python scripts/receipt.py @1500 ; 45.5 @1500 ; 3 @3000 |
-| L5-17 | 153.767 | python scripts/receipt.py @1500 ; 45.5 @1500 ; 2.5 @4000 |
-| L5-18a | 171.133 | python scripts/receipt.py @1500 ; 0.1 @1500 ; 3 @3000 |
-| L5-18b | 187.378 | open:C:/course/05/shop-tools/scripts/receipt.py ; wait:1800 ; key:^g ; type:4 ; key:{ENTER} ; key:{HOME} ; key:+{END} ; type:print(f"Total : {total:.2f}") ; key:^s ; wait:900 ; key:^g ; type:1 ; key:{ENTER} ; key:{HOME} ; type:# Receipt for one order. Screen output is ASCII only. ; key:{ENTER} ; key:^s ; wait:1200 ; python scripts/receipt.py @1500 ; 0.1 @1500 ; 3 @3000 |
-| L5-23S | 244.548 | printf 'pieces = int(input("Pieces: "))\nsize = int(input("Box size: "))\nprint(f"Boxes : {pieces / size}")\nprint(f"Left : {pieces % size}")\n' > scripts/boxes.py @600 |
-| L5-23 | 255.588 | cat scripts/boxes.py @4000 ; python ../check_part_one.py @4000 |
-| L5-23b | 272.415 | open:C:/course/05/shop-tools/scripts/boxes.py ; wait:1800 ; key:^g ; type:3 ; key:{ENTER} ; key:{HOME} ; key:+{END} ; type:print(f"Boxes : {pieces // size}") ; key:^s ; wait:1200 ; python ../check_part_one.py @3000 |
-| L5-25S | 311.349 | printf 'price = float(input("Price: "))\npercent = float(input("Percent: "))\nsave = price * percent / 100\nprint(f"You save : {save:.2f}")\nprint(f"You pay : {price - save:.2f}")\n' > scripts/discount.py @600 |
-| L5-25 | 323.687 | cat scripts/discount.py @4000 ; python ../check_part_one.py @4000 |
-| L5-01 | 340.589 | python scripts/receipt.py @1500 ; 45.5 @1500 ; 3 @4000 |
+| L5-17 | 137.374 | python scripts/receipt.py @1500 ; 45.5 @1500 ; 2.5 @4000 |
+| L5-18a | 154.709 | python scripts/receipt.py @1500 ; 0.1 @1500 ; 3 @3000 |
+| L5-18b | 170.933 | open:C:/course/05/shop-tools/scripts/receipt.py ; wait:1800 ; key:^g ; type:4 ; key:{ENTER} ; key:{HOME} ; key:+{END} ; type:print(f"Total : {total:.2f}") ; key:^s ; wait:900 ; key:^g ; type:1 ; key:{ENTER} ; key:{HOME} ; type:# Receipt for one order. Screen output is ASCII only. ; key:{ENTER} ; key:^s ; wait:1200 ; python scripts/receipt.py @1500 ; 0.1 @1500 ; 3 @3000 |
+| L5-23S | 221.543 | printf 'pieces = int(input("Pieces: "))\nsize = int(input("Box size: "))\nprint(f"Boxes : {pieces / size}")\nprint(f"Left : {pieces % size}")\n' > scripts/boxes.py @600 |
+| L5-23 | 232.587 | cat scripts/boxes.py @4000 ; python ../check_part_one.py @4000 |
+| L5-23b | 249.397 | open:C:/course/05/shop-tools/scripts/boxes.py ; wait:1800 ; key:^g ; type:3 ; key:{ENTER} ; key:{HOME} ; key:+{END} ; type:print(f"Boxes : {pieces // size}") ; key:^s ; wait:1200 ; python ../check_part_one.py @3000 |
+| L5-25S | 282.618 | printf 'price = float(input("Price: "))\npercent = float(input("Percent: "))\nsave = price * percent / 100\nprint(f"You save : {save:.2f}")\nprint(f"You pay : {price - save:.2f}")\n' > scripts/discount.py @600 |
+| L5-25 | 294.948 | cat scripts/discount.py @4000 ; python ../check_part_one.py @4000 |
+| L5-01 | 311.869 | python scripts/receipt.py @1500 ; 45.5 @1500 ; 3 @4000 |
