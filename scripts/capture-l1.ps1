@@ -1005,6 +1005,14 @@ if ($want -eq 'GUI') {
           Start-Sleep -Milliseconds 800
           FocusCode
           Log ('GUI=open ' + $op + ' refullscreen=asserted')
+          # an empty or new buffer shows VS Code's "Select a Language / Start typing to dismiss"
+          # furniture. clear it before the page starts, so the page opens on the file, not on a hint.
+          FocusCode
+          for ($ov = 0; $ov -lt 2; $ov++) {
+            [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+            Start-Sleep -Milliseconds 450
+          }
+          Log ('GUI=overlay-dismiss esc=2')
 
           if (-not $script:visualChecked) {
             $script:visualChecked = $true
@@ -1259,6 +1267,23 @@ if ($want -eq 'GUI') {
     if ($b.lines -and $b.lines.Count -gt 0) {
       $th = Get-Term
       if ($th -ne [IntPtr]::Zero) { [void][Win]::ForceForeground($th); Start-Sleep -Milliseconds 900 }
+      # a windowed mintty puts its own title bar inside the crop (seen on cues 18 and 23 of the first
+      # lecture-five take). maximise and assert the rect before typing, and say so in the log.
+      if ($th -ne [IntPtr]::Zero) {
+        $tfOk = $false
+        $tr = New-Object 'Win+RECT'
+        for ($tf = 0; $tf -lt 4; $tf++) {
+          try { [void][Win]::ShowWindow($th, 3) } catch { }
+          try { [void][Win]::SetWindowPos($th, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40) } catch { }
+          Start-Sleep -Milliseconds 500
+          try {
+            [void][Win]::GetWindowRect($th, [ref]$tr)
+            if ($tr.Left -le 2 -and $tr.Top -le 2 -and ($tr.Right - $tr.Left) -ge 1910 -and ($tr.Bottom - $tr.Top) -ge 1030) { $tfOk = $true; break }
+          } catch { }
+        }
+        try { Log ('TERMFIT rect=' + $tr.Left + ',' + $tr.Top + ',' + $tr.Right + ',' + $tr.Bottom + ' ok=' + $tfOk) } catch { }
+        if (-not $tfOk) { Log 'TERMFIT-FAIL terminal not maximised - its title bar will sit inside the crop' }
+      }
       if ($th -ne [IntPtr]::Zero) {
         $fgw2 = [Win]::GetForegroundWindow()
         $fgOk2 = ($fgw2 -eq $th)
@@ -1399,12 +1424,22 @@ if ($LASTEXITCODE -eq 0) {
   $global:LASTEXITCODE = 0
   Log ('GIT_PUSH=' + $LASTEXITCODE)
 }
-$pageCount = @($sessionBeats | ForEach-Object { $_.page } | Select-Object -Unique).Count
-$takeBytes = 0
-if (Test-Path $capTake) { $takeBytes = (Get-Item $capTake).Length }
-$health = 'fail'
-if ($script:openFail -eq 0 -and $script:verifyFail -eq 0 -and $takeBytes -gt 0 -and $script:beats -eq $sessionBeats.Count) { $health = 'pass' }
-$hl = 'TAKE-HEALTH=' + $health + ' beats=' + $script:beats + '/' + $sessionBeats.Count + ' pages=' + $pageCount + ' opened_ok=' + $script:openOk + ' opened_fail=' + $script:openFail + ' verify_fail=' + $script:verifyFail + ' clip=' + $capTake + ' bytes=' + $takeBytes + ' inputs=main@' + $env:GITHUB_SHA + ' run=' + $env:GITHUB_RUN_ID
+# every field below prints a measured value or UNKNOWN; a missing input fails the verdict closed.
+$beatsOut = 'UNKNOWN(no beats)'
+if ($sessionBeats -and $sessionBeats.Count -gt 0) { $beatsOut = ([string]$script:beats + '/' + [string]$sessionBeats.Count) }
+$pk = @($sessionBeats | ForEach-Object { $_.page } | Where-Object { $null -ne $_ -and [string]$_ -ne '' })
+$pageCount = 'UNKNOWN(missing field: page)'
+if ($pk.Count -gt 0) { $pageCount = [string](@($pk | Select-Object -Unique).Count) }
+$takeBytes = 'UNKNOWN(no clip)'
+if ($capTake -and (Test-Path $capTake)) { $takeBytes = [string](Get-Item $capTake).Length }
+$health = 'pass'
+if ($script:openFail -ne 0) { $health = 'fail' }
+if ($script:verifyFail -ne 0) { $health = 'fail' }
+if ($beatsOut -like 'UNKNOWN*') { $health = 'fail' }
+if ($pageCount -like 'UNKNOWN*') { $health = 'fail' }
+if ($takeBytes -like 'UNKNOWN*' -or $takeBytes -eq '0') { $health = 'fail' }
+if (-not $sessionBeats -or $script:beats -ne $sessionBeats.Count) { $health = 'fail' }
+$hl = 'TAKE-HEALTH=' + $health + ' beats=' + $beatsOut + ' pages=' + $pageCount + ' opened_ok=' + $script:openOk + ' opened_fail=' + $script:openFail + ' verify_fail=' + $script:verifyFail + ' clip=' + $capTake + ' bytes=' + $takeBytes + ' inputs=main@' + $env:GITHUB_SHA + ' run=' + $env:GITHUB_RUN_ID
 Log $hl
 Write-Host $hl
 Log 'BASH-CAPTURE-DONE'
