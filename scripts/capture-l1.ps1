@@ -21,6 +21,8 @@ $anchors = @'
 $Id = 'L1-REHEARSAL'
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $OutDir | Out-Null
+$script:runLog = Join-Path $OutDir ("run-" + $env:GITHUB_RUN_ID + ".log")
+try { Start-Transcript -Path $script:runLog -Force | Out-Null } catch { }
 $script:logFile = Join-Path $OutDir ("capture-" + $env:GITHUB_RUN_ID + ".log")
 if (Test-Path $script:logFile) { Remove-Item $script:logFile -Force }
 function Log([string]$m) {
@@ -467,10 +469,11 @@ if (-not (Test-Path $capsFile)) {
 }
 Add-Content -LiteralPath $capsFile -Value $line -Encoding UTF8
 Log ('CAPTURE_COMMITTED=' + $line)
+try { Stop-Transcript | Out-Null } catch { }
 git config user.name capture-bot
 git config user.email capture-bot@users.noreply.github.com
 foreach ($f in @('t3','t15','t30')) { $src = Join-Path $OutDir ($Id + '-' + $f + '.png'); if (Test-Path $src) { Copy-Item $src (Join-Path $OutDir ($capId + '-' + $f + '.png')) -Force } }
-$addList = @($capTake, $capsFile, (Join-Path $OutDir 'BEATS.md')) + @(@('t3','t15','t30') | ForEach-Object { Join-Path $OutDir ($capId + '-' + $_ + '.png') } | Where-Object { Test-Path $_ })
+$addList = @($capTake, $capsFile, (Join-Path $OutDir 'BEATS.md'), $script:runLog) + @(@('t3','t15','t30') | ForEach-Object { Join-Path $OutDir ($capId + '-' + $_ + '.png') } | Where-Object { Test-Path $_ })
 git add -f @addList
 if ($LASTEXITCODE -eq 0) {
   git commit -m "capture $capId run $env:GITHUB_RUN_ID" | Out-Null
