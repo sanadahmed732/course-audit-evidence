@@ -183,6 +183,15 @@ public class Win {
     if (fg != me) { AttachThreadInput(me, fg, false); }
     return ok;
   }
+  public static bool FocusOnly(IntPtr h) {
+    uint pid; uint fg = GetWindowThreadProcessId(GetForegroundWindow(), out pid);
+    uint me = GetCurrentThreadId();
+    bool ok = false;
+    if (fg != me) { AttachThreadInput(me, fg, true); }
+    ok = SetForegroundWindow(h);
+    if (fg != me) { AttachThreadInput(me, fg, false); }
+    return ok;
+  }
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
@@ -694,13 +703,34 @@ if ($want -eq 'GUI') {
     }
   }
   function FocusCode() {
-    if ($script:codeProc) {
-      for ($i = 0; $i -lt 40; $i++) { $script:codeProc.Refresh(); if ($script:codeProc.MainWindowHandle -ne [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 300 }
-      $fh = $script:codeHwnd
-      if (-not $fh -or $fh -eq [IntPtr]::Zero) { $fh = $script:codeProc.MainWindowHandle }
-      [void][Win]::ForceForeground($fh)
-      Start-Sleep -Milliseconds 600
+    $fh = $script:codeHwnd
+    if (-not $fh -or $fh -eq [IntPtr]::Zero) { $fh = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code') }
+    if (-not $fh -or $fh -eq [IntPtr]::Zero) { return }
+    $script:codeHwnd = $fh
+    # FocusOnly, never SW_RESTORE: restoring a full-screen VS Code drops it back to a window
+    [void][Win]::FocusOnly($fh)
+    Start-Sleep -Milliseconds 500
+    for ($fit = 0; $fit -lt 3; $fit++) {
+      $r = New-Object 'Win+RECT'
+      [void][Win]::GetWindowRect($fh, [ref]$r)
+      if (($r.Left -le 2) -and ($r.Top -le 2) -and (($r.Right - $r.Left) -ge 1910) -and (($r.Bottom - $r.Top) -ge 1070)) {
+        if ($fit -gt 0) { Log ('FOCUSFIT refit=' + $fit + ' rect ' + $r.Left + ',' + $r.Top + ',' + $r.Right + ',' + $r.Bottom) }
+        return
+      }
+      try { [void][Win]::ShowWindow($fh, 3) } catch { }
+      Start-Sleep -Milliseconds 500
+      try { [void][Win]::SetWindowPos($fh, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40) } catch { }
+      Start-Sleep -Milliseconds 500
+      [void][Win]::FocusOnly($fh)
+      Start-Sleep -Milliseconds 400
+      [System.Windows.Forms.SendKeys]::SendWait('{F11}')
+      Start-Sleep -Milliseconds 1600
+      [void][Win]::FocusOnly($fh)
+      Start-Sleep -Milliseconds 400
     }
+    $r2 = New-Object 'Win+RECT'
+    [void][Win]::GetWindowRect($fh, [ref]$r2)
+    Log ('FOCUSFIT FAILED rect ' + $r2.Left + ',' + $r2.Top + ',' + $r2.Right + ',' + $r2.Bottom)
   }
 
   foreach ($b in $sessionBeats) {
