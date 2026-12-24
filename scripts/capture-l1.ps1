@@ -744,7 +744,9 @@ function Type-Line([string]$t, [int]$d = 30) {
   if ($target -eq [IntPtr]::Zero) { Log ('NO_HANDLE_AT_ALL=' + $t); return }
   Wait-Ready $target (Line-Is-Command $t)
   [Keys]::PostText($target, $t, $d)
-  [void][Win]::ForceForeground($target)
+  # FocusOnly, not ForceForeground: ForceForeground calls ShowWindow(9), which un-maximises
+  # the terminal, and the panel crop then framed a small window instead of the full screen.
+  [void][Win]::FocusOnly($target)
   Start-Sleep -Milliseconds 200
   [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
   Start-Sleep -Milliseconds 120
