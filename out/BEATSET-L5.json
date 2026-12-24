@@ -2,6 +2,7 @@
  "lecture": 5,
  "session": "L5-P1-v11-reshoot",
  "cwd": "/c/course",
+ "warm": "C:/course/05",
  "beats": [
   {
    "id": "L5V-PREP",
@@ -13,18 +14,29 @@
     "mkdir -p /c/course/01-foundations",
     "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/start_practice.py /c/course/05/start_practice.py",
     "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/check_part_one.py /c/course/05/check_part_one.py",
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/check_part_one.py /c/course/check_part_one.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/check_part_one.py /c/course/05/shop-tools/../check_part_one.py",
     "cd /c/course/05",
     "python /c/course/05/start_practice.py",
     "mkdir -p /c/course/05/shop-tools/scripts",
-    "mkdir -p /c/course/05/scripts",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/state/receipt_after16b.py /c/course/05/shop-tools/scripts/receipt.py",
     "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/state/boxes_single.py /c/course/05/shop-tools/scripts/boxes.py",
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/state/boxes_single.py /c/course/05/scripts/boxes.py",
-    "cd /c/course/05/shop-tools",
-    "python ../check_part_one.py @3000"
+    "cd /c/course/05/shop-tools"
    ],
    "gui": [],
    "expect": []
+  },
+  {
+   "id": "L5V-24ACHECKBOXE",
+   "page": "24a_check_boxes",
+   "gui": [],
+   "lines": [
+    "cat scripts/boxes.py @4000",
+    "python ../check_part_one.py @3000"
+   ],
+   "expect": [
+    "The four lines of the file. Line 3 has one slash",
+    "OK       Python 3.14     3.14.11 / WRONG    boxes.py / Yours    : Boxes : 5.75 / MISSING  discount.py / NOT READY: boxes.py, discount.py. Hold four seconds"
+   ]
   },
   {
    "id": "L5V-24BCHECKBOXE",
@@ -50,7 +62,94 @@
     "Line 3 reads print(f\"Boxes : {pieces // size}\")",
     "OK       boxes.py. discount.py is still MISSING. Hold three seconds"
    ]
+  },
+  {
+   "id": "L5V-STAGEDISCOU",
+   "page": "_stage_discount",
+   "gui": [],
+   "lines": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/state/discount.py /c/course/05/shop-tools/scripts/discount.py @600"
+   ],
+   "expect": []
+  },
+  {
+   "id": "L5V-19ROUNDITA",
+   "page": "19_round_it",
+   "gui": [],
+   "lines": [
+    "python scripts/receipt.py @2000",
+    "0.1 @2000",
+    "3 @3000"
+   ],
+   "expect": [
+    "Price:",
+    "Quantity:",
+    "0.30000000000000004. Hold three seconds"
+   ]
+  },
+  {
+   "id": "L5V-19ROUNDITB",
+   "page": "19_round_it",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "wait:1500",
+    "key:^g",
+    "type:4",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:print(f\"Total : {total:.2f}\")",
+    "key:^g",
+    "type:1",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "type:# Receipt for one order. Screen output is ASCII only.",
+    "key:{ENTER}",
+    "key:^s",
+    "wait:1200",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [
+    "python scripts/receipt.py @2000",
+    "0.1 @2000",
+    "3 @3000"
+   ],
+   "expect": [
+    "Line 4 reads print(f\"Total : {total:.2f}\")",
+    "The line is there",
+    "Price:",
+    "Quantity:",
+    "Total : 0.30. Hold three seconds"
+   ]
+  },
+  {
+   "id": "L5V-26CHECKREADY",
+   "page": "26_check_ready",
+   "gui": [],
+   "lines": [
+    "cat scripts/discount.py @4000",
+    "python ../check_part_one.py @3000"
+   ],
+   "expect": [
+    "The five lines of the file. Hold four seconds",
+    "OK       Python 3.14     3.14.11 / OK       boxes.py / OK       discount.py / READY. Hold four seconds"
+   ]
+  },
+  {
+   "id": "L5V-01OPENRECEIPT",
+   "page": "01_open_receipt",
+   "gui": [],
+   "lines": [
+    "python scripts/receipt.py @2000",
+    "45.5 @2000",
+    "3 @3000"
+   ],
+   "expect": [
+    "Price:",
+    "Quantity:",
+    "Total : 136.50. Hold four seconds"
+   ]
   }
- ],
- "warm": "C:/course/05"
+ ]
 }
