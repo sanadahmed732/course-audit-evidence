@@ -1665,11 +1665,12 @@ foreach ($f in @('t3','t15','t30')) { $src = Join-Path $OutDir ($Id + '-' + $f +
 $stateDir = Join-Path $OutDir 'state'
 New-Item -ItemType Directory -Force -Path $stateDir | Out-Null
 $projScripts = 'C:\course\05\shop-tools\scripts'
-if (Test-Path $projScripts) {
-  Copy-Item (Join-Path $projScripts '*.py') $stateDir -Force -ErrorAction SilentlyContinue
-  Log ('STATE-DUMP=' + $stateDir + ' files=' + (@(Get-ChildItem $stateDir -Filter *.py -ErrorAction SilentlyContinue).Count))
+$projRoot = 'C:\course\05\shop-tools'
+if (Test-Path $projRoot) {
+  Copy-Item $projRoot -Destination $stateDir -Recurse -Force -ErrorAction SilentlyContinue
+  Log ('STATE-DUMP=' + $stateDir + ' files=' + (@(Get-ChildItem $stateDir -Recurse -File -ErrorAction SilentlyContinue).Count))
 } else { Log ('STATE-DUMP=none') }
-$stateFiles = @(Get-ChildItem $stateDir -Filter *.py -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+$stateFiles = @(Get-ChildItem $stateDir -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
 $addList = @($capTake, $capsFile, (Join-Path $OutDir 'BEATS.md'), $script:runLog, $ctrl, $resf) + $stateFiles + @(@('t3','t15','t30') | ForEach-Object { Join-Path $OutDir ($capId + '-' + $_ + '.png') } | Where-Object { Test-Path $_ })
 git add -f @addList
 if ($LASTEXITCODE -eq 0) {
