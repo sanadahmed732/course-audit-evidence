@@ -1,6 +1,6 @@
 {
  "lecture": "3",
- "session": "L3P19R",
+ "session": "L3WCD",
  "cwd": "/c/course",
  "beats": [
   {
@@ -51,12 +51,52 @@
     ],
     [
      "hold",
-     1500
+     1200
     ],
     [
      "type",
      "B",
-     "curl -s http://localhost:8000/orders",
+     "echo W1; type wc; echo X1",
+     18
+    ],
+    [
+     "hold",
+     3000
+    ],
+    [
+     "type",
+     "B",
+     "echo W2; command -v wc; echo X2",
+     18
+    ],
+    [
+     "hold",
+     3000
+    ],
+    [
+     "type",
+     "B",
+     "echo W3; echo hi | /usr/bin/wc -l; echo X3",
+     18
+    ],
+    [
+     "hold",
+     3000
+    ],
+    [
+     "type",
+     "B",
+     "echo W4; echo hi | command wc -l; echo X4",
+     18
+    ],
+    [
+     "hold",
+     3000
+    ],
+    [
+     "type",
+     "B",
+     "echo W5; echo hi | wc -l; echo \"exit=$?\"",
      18
     ],
     [
@@ -66,12 +106,22 @@
     [
      "type",
      "B",
-     "curl -s http://localhost:8000/orders | python -m json.tool | grep -o order_id | grep -c ''",
-     26
+     "echo W6; curl -s http://localhost:8000/orders | grep -o order_id | /usr/bin/wc -l; echo X6",
+     18
     ],
     [
      "hold",
-     16000
+     4000
+    ],
+    [
+     "type",
+     "B",
+     "echo W7; ls -l /usr/bin/wc; head -c 60 /usr/bin/wc | od -c | head -3; echo X7",
+     18
+    ],
+    [
+     "hold",
+     4000
     ]
    ],
    "verify": "C:/course/03/scripts/orders_api.py"
