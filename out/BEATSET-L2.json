@@ -1,17 +1,48 @@
 {
  "lecture": 2,
- "session": "L2-FIX2",
+ "session": "L2-FIX3",
  "cwd": "/c/course",
  "warm": "C:/course/01",
  "skipDryRun": true,
  "beats": [
+  {
+   "id": "a_cd",
+   "page": "a_cd",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "cd 02 @800"
+   ]
+  },
+  {
+   "id": "07_make_files",
+   "page": "07_make_files",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "cp ../make_orders.py ../check_work.py scripts/ @2500",
+    "ls scripts @3000",
+    "python scripts/make_orders.py @5000"
+   ]
+  },
+  {
+   "id": "b_stage",
+   "page": "b_stage",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "mv inbox/*.csv data/ @2000",
+    "cp /c/course/stage/count_cancelled.sh /c/course/stage/count_paid.sh scripts/ @1500",
+    "ls scripts @2000"
+   ]
+  },
   {
    "id": "26_count_cancelled",
    "page": "26_count_cancelled",
    "gui": [],
    "expect": [],
    "lines": [
-    "grep Cancelled data/orders_2014-09-*.csv | wc -l @12000"
+    "grep Cancelled data/orders_2014-09-*.csv | wc -l @10000"
    ]
   },
   {
@@ -20,7 +51,7 @@
    "gui": [],
    "expect": [],
    "lines": [
-    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @10000"
+    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @9000"
    ]
   },
   {
@@ -30,8 +61,8 @@
    "expect": [],
    "lines": [
     "cat scripts/count_cancelled.sh @5000",
-    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @8000",
-    "bash scripts/count_cancelled.sh data/orders_2014-09-07.csv @8000"
+    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @7000",
+    "bash scripts/count_cancelled.sh data/orders_2014-09-07.csv @7000"
    ]
   },
   {
@@ -42,9 +73,9 @@
    "lines": [
     "cp /c/course/stage/count_cancelled_guarded.sh scripts/count_cancelled.sh @1200",
     "cat scripts/count_cancelled.sh @6000",
-    "bash scripts/count_cancelled.sh data/wrong.csv @8000",
-    "echo $? @4000",
-    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @8000"
+    "bash scripts/count_cancelled.sh data/wrong.csv @7000",
+    "echo $? @3500",
+    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @7000"
    ]
   },
   {
@@ -54,9 +85,39 @@
    "expect": [],
    "lines": [
     "cat scripts/count_paid.sh @5000",
-    "bash scripts/count_paid.sh data/orders_2014-12-03.csv @9000",
-    "bash scripts/count_paid.sh data/wrong.csv @8000",
-    "echo $? @4000"
+    "bash scripts/count_paid.sh data/orders_2014-12-03.csv @8000",
+    "bash scripts/count_paid.sh data/wrong.csv @7000",
+    "echo $? @3500"
+   ]
+  },
+  {
+   "id": "31_try_cut",
+   "page": "31_try_cut",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "grep -h Cancelled data/*.csv | head -n 3 @9000",
+    "grep -h Cancelled data/*.csv | cut -d , -f 2 | head -n 3 @7000"
+   ]
+  },
+  {
+   "id": "34_worst_day",
+   "page": "34_worst_day",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 @10000",
+    "grep CA- data/orders_2014-11-28.csv | wc -l @5000"
+   ]
+  },
+  {
+   "id": "41_solution",
+   "page": "41_solution",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "grep Cancelled data/orders_2014-12-*.csv | wc -l @9000",
+    "grep -h Cancelled data/orders_2014-12-*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 @7000"
    ]
   }
  ]
