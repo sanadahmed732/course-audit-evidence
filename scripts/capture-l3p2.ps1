@@ -132,6 +132,30 @@ Stop-Process -Id $pBoot.Id -Force -ErrorAction SilentlyContinue
 Start-Sleep -Milliseconds 800
 Log 'STAGE=api stopped again: page 3-P02 starts it on camera'
 
+# ---------------- VS Code (portable build: the runner image has no code on PATH) ----------------
+$vscDir = Join-Path $proj 'vscode'
+$codeExe = Join-Path $vscDir 'Code.exe'
+if (-not (Test-Path -LiteralPath $codeExe)) {
+  $vzip = Join-Path $env:TEMP 'vscode-win-x64.zip'
+  if (-not (Test-Path -LiteralPath $vzip)) {
+    try {
+      Invoke-WebRequest -UseBasicParsing -Uri 'https://update.code.visualstudio.com/latest/win32-x64-archive/stable' -OutFile $vzip -TimeoutSec 900
+      Log ('VSCODE_ZIP=' + $vzip + ' BYTES=' + (Get-Item $vzip).Length)
+    } catch { Log ('VSCODE_ZIP_FAIL=' + $_.Exception.Message) }
+  }
+  if (Test-Path -LiteralPath $vzip) {
+    Expand-Archive -LiteralPath $vzip -DestinationPath $vscDir -Force
+  }
+}
+Log ('VSCODE=' + $codeExe + ' exists=' + (Test-Path -LiteralPath $codeExe))
+if (-not (Test-Path -LiteralPath $codeExe)) { throw 'VSCODE_NOT_INSTALLED' }
+$script:codeExe = $codeExe
+$userDir = Join-Path $env:APPDATA 'Code\User'
+New-Item -ItemType Directory -Force $userDir | Out-Null
+$settingsJson = '{"telemetry.telemetryLevel":"off","workbench.startupEditor":"none","security.workspace.trust.enabled":false,"window.restoreWindows":"none","editor.minimap.enabled":false,"editor.fontSize":15,"workbench.colorTheme":"Default Dark Modern","explorer.confirmDelete":false}'
+[System.IO.File]::WriteAllText((Join-Path $userDir 'settings.json'), $settingsJson, $u)
+Log ('VSCODE_SETTINGS=' + (Join-Path $userDir 'settings.json'))
+
 # ---------------- mintty ----------------
 $mintty = 'C:\Program Files\Git\usr\bin\mintty.exe'
 if (-not (Test-Path $mintty)) { throw 'MINTTY_MISSING' }
@@ -513,7 +537,7 @@ foreach ($b in $loopBeats) {
       Log ('FITBOX=' + $nm + ' ' + (FitClient $h $x $script:BOXY $w $script:BOXH) + ' T=' + (Now))
     } elseif ($verb -eq 'launchV') {
       $path = [string]$st[1]
-      Start-Process -FilePath 'cmd.exe' -ArgumentList @('/c','code','-n',$path) -WindowStyle Hidden | Out-Null
+      Start-Process -FilePath $script:codeExe -ArgumentList @('-n',$path) | Out-Null
       $script:hV = [IntPtr]::Zero
       for ($i = 0; $i -lt 120; $i++) { $script:hV = VsCodeWin; if ($script:hV -ne [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 500 }
       if ($script:hV -eq [IntPtr]::Zero) { throw 'VSCODE_WINDOW_NOT_FOUND' }
