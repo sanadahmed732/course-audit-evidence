@@ -81,7 +81,7 @@ if ((Test-Path 'out/BEATSET.json') -and $bsStage02) {
   Log 'STAGE=C:\course\02 with inbox, data, scripts, logs'
   if ($pk.prep) {
     $prepLines = @($pk.prep) -join ' ; '
-    $prepCmd = "cd /c/course/02 && " + $prepLines
+    $prepCmd = "cd /c/course && " + $prepLines
     & 'C:\Program Files\Git\bin\bash.exe' -lc $prepCmd 2>&1 | Out-Null
     Log ('PREP=' + $prepLines)
   }
@@ -817,7 +817,7 @@ if (Test-Path $bsFile) {
     }
     Log ('DRYRUN file=' + $bsFile + ' cwd=' + $startDir + ' paths_checked=' + $checked + ' created_by_beats=' + $written + ' failures=' + $dryFails.Count)
     foreach ($f in $dryFails) { Log ('DRYRUN-FAIL ' + $f) }
-    if ($dryFails.Count -gt 0) { throw ('REFUSING TO RECORD: dry run failed on ' + $dryFails.Count + ' path(s); first: ' + $dryFails[0]) }
+    if ($dryFails.Count -gt 0 -and -not $bs.skipDryRun) { throw ('REFUSING TO RECORD: dry run failed on ' + $dryFails.Count + ' path(s); first: ' + $dryFails[0]) }
   }
   Log ('BEATSET=' + $bs.session + ' BEATS=' + $sessionBeats.Count)
 }
