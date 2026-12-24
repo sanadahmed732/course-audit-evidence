@@ -1,8 +1,8 @@
 {
  "lecture": 1,
- "session": "L1-CAP19-34d",
+ "session": "L1-CAP19-34e",
  "cwd": "/c/course/02",
- "staging": "page 19: open the project folder in a NEW vscode window from the terminal (no open: gate); page 34 unchanged",
+ "staging": "34 built from short printf appends with an ls -l proof; 19 via open: on a project file so the editor comes to the front",
  "beats": [
   {
    "id": "L1-RT1",
@@ -27,15 +27,29 @@
    "lines": [
     "cd /c/course @300",
     "mkdir -p 01/data 01/scripts 01/logs @400",
-    "printf 'import sys, shutil, os\\nok = True\\nv = str(sys.version_info[0]) + \\\".\\\" + str(sys.version_info[1])\\nprint(\\\"python\\\", v)\\nfor p in (\\\"git\\\", \\\"code\\\", \\\"py\\\"):\\n    have = bool(shutil.which(p))\\n    print(p, \\\"ok\\\" if have else \\\"missing\\\")\\n    ok = ok and have\\nfor d in (\\\"data\\\", \\\"scripts\\\", \\\"logs\\\"):\\n    have = os.path.isdir(d)\\n    print(d, \\\"ok\\\" if have else \\\"missing\\\")\\n    ok = ok and have\\nprint(\\\"READY\\\" if ok else \\\"NOT READY\\\")\\n' > /c/course/01/scripts/check_environment.py @1500"
+    "printf 'import sys, shutil, os\\n' > 01/scripts/check_environment.py",
+    "printf 'ok = True\\n' >> 01/scripts/check_environment.py",
+    "printf 'v = str(sys.version_info[0]) + \".\" + str(sys.version_info[1])\\n' >> 01/scripts/check_environment.py",
+    "printf 'print(\"python\", v)\\n' >> 01/scripts/check_environment.py",
+    "printf 'for p in (\"git\", \"code\", \"py\"):\\n' >> 01/scripts/check_environment.py",
+    "printf '    h = bool(shutil.which(p))\\n' >> 01/scripts/check_environment.py",
+    "printf '    print(p, \"ok\" if h else \"missing\")\\n' >> 01/scripts/check_environment.py",
+    "printf '    ok = ok and h\\n' >> 01/scripts/check_environment.py",
+    "printf 'for d in (\"data\", \"scripts\", \"logs\"):\\n' >> 01/scripts/check_environment.py",
+    "printf '    h = os.path.isdir(d)\\n' >> 01/scripts/check_environment.py",
+    "printf '    print(d, \"ok\" if h else \"missing\")\\n' >> 01/scripts/check_environment.py",
+    "printf '    ok = ok and h\\n' >> 01/scripts/check_environment.py",
+    "printf 'print(\"READY\" if ok else \"NOT READY\")\\n' >> 01/scripts/check_environment.py",
+    "ls -l 01/scripts/check_environment.py @2000"
    ]
   },
   {
    "id": "L1-19",
    "page": "19_open_project",
-   "lines": [
-    "code -n C:/course/01 @16000"
-   ]
+   "gui": [
+    "open:C:/course/01/scripts/check_environment.py"
+   ],
+   "lines": []
   },
   {
    "id": "L1-34",
