@@ -1,346 +1,90 @@
 {
  "lecture": 2,
- "session": "L2-FIX17",
+ "session": "L2-FIX18",
  "cwd": "/c/course",
  "warm": "C:/course/02",
  "skipDryRun": true,
  "beats": [
   {
-   "id": "06_make_folders",
-   "page": "06_make_folders",
-   "lines": [
-    "cd /c/course @1200",
-    "mkdir 02 @1600",
-    "cd 02 @1000",
-    "mkdir inbox data scripts logs @1800",
-    "ls @3500"
-   ],
-   "gui": [],
-   "expect": []
-  },
-  {
-   "id": "_stage_scripts",
-   "page": "_stage_scripts",
+   "id": "a_cd",
+   "page": "a_cd",
    "gui": [],
    "expect": [],
    "lines": [
-    "cp /c/course/02scripts/count_cancelled.sh /c/course/02scripts/count_paid.sh /c/course/02scripts/count_cancelled_guarded.sh /c/course/02scripts/make_orders.py /c/course/02scripts/check_work.py scripts/ @1500"
+    "cd 02 @800"
    ]
   },
   {
-   "id": "07_make_files",
-   "page": "07_make_files",
-   "lines": [
-    "cp ../make_orders.py ../check_work.py scripts/ @1800",
-    "ls scripts @1800",
-    "python scripts/make_orders.py @4200"
-   ],
+   "id": "q26a",
+   "page": "q26a",
    "gui": [],
-   "expect": []
+   "expect": [],
+   "lines": [
+    "cat data/orders_2014-09-*.csv | grep Cancelled | wc -l @6000"
+   ]
   },
   {
-   "id": "10_look_inside",
-   "page": "10_look_inside",
-   "lines": [
-    "ls inbox @2600",
-    "head -n 3 inbox/orders_2014-09-07.csv @4800"
-   ],
+   "id": "q26b",
+   "page": "q26b",
    "gui": [],
-   "expect": []
+   "expect": [],
+   "lines": [
+    "grep -c Cancelled data/orders_2014-09-*.csv | wc -l @6000"
+   ]
   },
   {
-   "id": "14_try_pattern",
-   "page": "14_try_pattern",
-   "lines": [
-    "ls inbox/orders_2014-09-*.csv @4200"
-   ],
+   "id": "q41a",
+   "page": "q41a",
    "gui": [],
-   "expect": []
+   "expect": [],
+   "lines": [
+    "cat data/orders_2014-12-*.csv | grep Cancelled | wc -l @6000"
+   ]
   },
   {
-   "id": "17_move_all",
-   "page": "17_move_all",
-   "lines": [
-    "ls data @1200",
-    "mv inbox/*.csv data/ @1800",
-    "ls inbox @1400",
-    "ls data @3600"
-   ],
+   "id": "q41b",
+   "page": "q41b",
    "gui": [],
-   "expect": []
+   "expect": [],
+   "lines": [
+    "grep Cancelled data/orders_2014-12-*.csv | wc -l @6000"
+   ]
   },
   {
-   "id": "19_find_order",
-   "page": "19_find_order",
-   "lines": [
-    "grep CA-2014-109759 data/*.csv @5000"
-   ],
+   "id": "qp01a",
+   "page": "qp01a",
    "gui": [],
-   "expect": []
+   "expect": [],
+   "lines": [
+    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @6000"
+   ]
   },
   {
-   "id": "22_try_case",
-   "page": "22_try_case",
-   "lines": [
-    "grep cancelled data/orders_2014-09-07.csv @1800",
-    "grep Cancelled data/orders_2014-09-07.csv @2400",
-    "grep -i cancelled data/orders_2014-09-07.csv @3000"
-   ],
+   "id": "qp01b",
+   "page": "qp01b",
    "gui": [],
-   "expect": []
+   "expect": [],
+   "lines": [
+    "sh scripts/count_cancelled.sh data/orders_2014-11-28.csv @6000"
+   ]
   },
   {
-   "id": "25_count_files",
-   "page": "25_count_files",
-   "lines": [
-    "ls data | wc -l @5200"
-   ],
+   "id": "qp05a",
+   "page": "qp05a",
    "gui": [],
-   "expect": []
+   "expect": [],
+   "lines": [
+    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @6000"
+   ]
   },
   {
-   "id": "26_count_cancelled",
-   "page": "26_count_cancelled",
-   "lines": [
-    "grep Cancelled data/orders_2014-09-*.csv | wc -l @4600"
-   ],
+   "id": "q34b",
+   "page": "q34b",
    "gui": [],
-   "expect": []
-  },
-  {
-   "id": "27_count_the_rest",
-   "page": "27_count_the_rest",
+   "expect": [],
    "lines": [
-    "grep Paid data/orders_2014-09-*.csv | wc -l @3400",
-    "grep CA- data/orders_2014-09-*.csv | wc -l @3600"
-   ],
-   "gui": [],
-   "expect": []
-  },
-  {
-   "id": "31_try_cut",
-   "page": "31_try_cut",
-   "lines": [
-    "grep -h Cancelled data/*.csv | head -n 3 @4000",
-    "grep -h Cancelled data/*.csv | cut -d , -f 2 | head -n 3 @4200"
-   ],
-   "gui": [],
-   "expect": []
-  },
-  {
-   "id": "34_worst_day",
-   "page": "34_worst_day",
-   "lines": [
-    "grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 @6000",
-    "grep CA- data/orders_2014-11-28.csv | wc -l @3400"
-   ],
-   "gui": [],
-   "expect": []
-  },
-  {
-   "id": "37_save_answers",
-   "page": "37_save_answers",
-   "lines": [
-    "grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt @1400",
-    "cat logs/answers.txt @2200",
-    "grep Cancelled data/orders_2014-09-*.csv | wc -l >> logs/answers.txt @1200",
-    "cat logs/answers.txt @3400"
-   ],
-   "gui": [],
-   "expect": []
-  },
-  {
-   "id": "38_break_it",
-   "page": "38_break_it",
-   "lines": [
-    "cp data/orders_2014-09-07.csv logs/test.csv @1400",
-    "wc -l logs/test.csv @2200",
-    "sort logs/test.csv > logs/test.csv @1400",
-    "wc -l logs/test.csv @3200"
-   ],
-   "gui": [],
-   "expect": []
-  },
-  {
-   "id": "41_solution",
-   "page": "41_solution",
-   "lines": [
-    "grep Cancelled data/orders_2014-12-*.csv | wc -l @2400",
-    "grep -h Cancelled data/orders_2014-12-*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 @4400"
-   ],
-   "gui": [],
-   "expect": []
-  },
-  {
-   "id": "42_check_work",
-   "page": "42_check_work",
-   "lines": [
-    "python scripts/check_work.py @4600"
-   ],
-   "gui": [],
-   "expect": []
-  },
-  {
-   "id": "2-P01_open_short",
-   "page": "2-P01_open_short",
-   "lines": [
-    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @3400"
-   ],
-   "gui": [],
-   "expect": []
-  },
-  {
-   "id": "_rm_script",
-   "page": "_rm_script",
-   "lines": [
-    "rm scripts/count_cancelled.sh @600",
-    "ls scripts @800"
-   ],
-   "gui": [],
-   "expect": []
-  },
-  {
-   "id": "2-P02_find_less",
-   "page": "2-P02_find_less",
-   "lines": [
-    "find . -name \"*.txt\" @2400",
-    "less data/orders_2014-11-28.csv @2600",
-    "[space] @2200",
-    "[q] @1400"
-   ],
-   "gui": [],
-   "expect": []
-  },
-  {
-   "id": "2-P03_hidden_number",
-   "page": "2-P03_hidden_number",
-   "lines": [
-    "grep Cancelled data/orders_2014-09-07.csv @1600",
-    "echo $? @1400",
-    "grep Refunded data/orders_2014-09-07.csv @1400",
-    "echo $? @1200",
-    "grep Cancelled data/no_file.csv @1400",
-    "echo $? @3000"
-   ],
-   "gui": [],
-   "expect": []
-  },
-  {
-   "id": "2-P05_first_script",
-   "page": "2-P05_first_script",
-   "lines": [
-    "bash scripts/count_cancelled.sh @3400"
-   ],
-   "gui": [
-    "open:C:/course/02/scripts/count_cancelled.sh",
-    "wait:2500",
-    "palette:Change End of Line Sequence",
-    "pick:LF",
-    "wait:800",
-    "type:#!/usr/bin/env bash\n",
-    "type:grep Cancelled data/orders_2014-11-28.csv | wc -l\n",
-    "key:^s",
-    "wait:1800"
-   ],
-   "expect": []
-  },
-  {
-   "id": "2-P07_any_file",
-   "page": "2-P07_any_file",
-   "lines": [
-    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @1800",
-    "bash scripts/count_cancelled.sh data/orders_2014-09-07.csv @3200"
-   ],
-   "gui": [
-    "open:C:/course/02/scripts/count_cancelled.sh",
-    "wait:2200",
-    "key:^g",
-    "type:2",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:+{END}",
-    "type:grep Cancelled \"$1\" | wc -l",
-    "key:^s",
-    "wait:1600"
-   ],
-   "expect": []
-  },
-  {
-   "id": "2-P08_false_success",
-   "page": "2-P08_false_success",
-   "lines": [
-    "bash scripts/count_cancelled.sh data/orders_2014-13-01.csv @3000",
-    "echo $? @4000"
-   ],
-   "gui": [],
-   "expect": []
-  },
-  {
-   "id": "2-P09_stop_loudly",
-   "page": "2-P09_stop_loudly",
-   "lines": [
-    "bash scripts/count_cancelled.sh data/orders_2014-13-01.csv @1800",
-    "echo $? @1200",
-    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @3000"
-   ],
-   "gui": [
-    "open:C:/course/02/scripts/count_cancelled.sh",
-    "wait:2200",
-    "key:^g",
-    "type:1",
-    "key:{ENTER}",
-    "key:{END}",
-    "type:\nif [ ! -f \"$1\" ]; then\n",
-    "type:  echo \"File not found: $1\"\n",
-    "type:  exit 2\n",
-    "type:fi\n",
-    "key:^s",
-    "wait:1800"
-   ],
-   "expect": []
-  },
-  {
-   "id": "2-P10_locked_file",
-   "page": "2-P10_locked_file",
-   "lines": [
-    "ls -go logs/answers.txt @2200",
-    "chmod u-w logs/answers.txt @1200",
-    "echo test >> logs/answers.txt @3400",
-    "chmod u+w logs/answers.txt @1200"
-   ],
-   "gui": [],
-   "expect": []
-  },
-  {
-   "id": "2-P15_cp",
-   "page": "2-P15_script_answer",
-   "lines": [
-    "cp scripts/count_cancelled.sh scripts/count_paid.sh @1400"
-   ],
-   "gui": [],
-   "expect": []
-  },
-  {
-   "id": "2-P15_script_answer",
-   "page": "2-P15_script_answer",
-   "lines": [
-    "bash scripts/count_paid.sh data/orders_2014-12-03.csv @1800",
-    "bash scripts/count_paid.sh data/wrong.csv @1600",
-    "echo $? @3000"
-   ],
-   "gui": [
-    "open:C:/course/02/scripts/count_paid.sh",
-    "wait:2400",
-    "key:^g",
-    "type:6",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:+{END}",
-    "type:grep Paid \"$1\" | wc -l",
-    "key:^s",
-    "wait:1600"
-   ],
-   "expect": []
+    "grep CA- data/orders_2014-11-28.csv | wc -l @6000"
+   ]
   }
  ]
 }
