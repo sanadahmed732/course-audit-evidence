@@ -1,0 +1,53 @@
+**********************
+PowerShell transcript start
+Start time: 20261224094607
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\271148d7-116d-4812-94ae-a3869a1bb15d.ps1'
+Process ID: 8784
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+09:46:07 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+09:46:13 DISP_RC=0 SCREEN=1920x1080
+09:46:44 PIN=Python 3.14.11
+09:46:44 BEATSET=L3P19R BEATS=1
+09:46:44 STAGE=C:\course\01 with data, scripts, logs
+09:46:44 STAGE=assets/l3 into l3boot and C:\Users\runneradmin\Downloads
+09:46:48 BOOTAPI=ok status=200 pid=9328
+09:46:48 MINTTY_A_PID=4120
+09:46:50 HIDDEN=9
+09:46:51 A_CLIENT=1904x732 CELL=13.41x34.86 TITLE=L3-A
+09:46:55 REC=started
+09:46:56 BEAT_START=L3-P19 AT=3.832
+09:47:00 TYPED=mkdir -p /c/course/03/scripts /c/course/03/logs && cp ~/Downloads/orders_api.py ~/Downloads/check_api.py /c/course/03/scripts/ && cd /c/course/03 H=131790 TITLE=L3-A                                                   T=8.526
+09:47:03 KILL8000=pid 9328
+09:47:05 TYPED=python scripts/orders_api.py H=131790 TITLE=L3-A                                                   T=13.126
+09:47:10 B_CLIENT=1204x1001 PID=1640 TITLE=L3-B                                                   T=18.034
+09:47:12 TYPED=cd /c/course/03 H=131468 TITLE=L3-B                                                   T=20.714
+09:47:16 TYPED=curl -s http://localhost:8000/orders H=131468 TITLE=L3-B                                                   T=24.18
+09:47:23 TYPED=curl -s http://localhost:8000/orders | python -m json.tool | grep -o order_id | grep -c '' H=131468 TITLE=L3-B                                                   T=31.507
+09:47:39 VERIFY=C:/course/03/scripts/orders_api.py BYTES=3290 CR=96 CONTENT=# A small practice orders system. All data is made up (seed 2027). / # It answers on this computer only. Screen output is ASCII only. / import json / import random / import time / from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer /  / HOST = "127.0.0.1" / PORT = 8000 / PRODUCTS = ["Rice 5 kg", "Tea 250 g", "Sugar 1 kg", "Oil 1 L", "Pasta 400 g"] /  /  / def make_orders(): /     """Build the same 12 orders every time the program starts.""" /     numbers = random.Random(2027) /     orders = {} /     for order_id in range(1001, 1013): /         orders[order_id] = { /             "order_id": order_id, /             "product": PRODUCTS[int(numbers.random() * len(PRODUCTS))], /             "quantity": 1 + int(numbers.random() * 20), /             "paid": numbers.random() < 0.7, /         } /     return orders /  /  / ORDERS = make_orders() /  /  / class OrdersAPI(BaseHTTPRequestHandler): /     protocol_version = "HTTP/1.1" /  /  /     def version_string(self): /         return "OrdersAPI/1.0" /  /     def log_message(self, *args): /         """Keep the window clean: answer() prints one short line instead.""" /  /     def answer(self, status, data): /         body = (json.dumps(data) + "\n").encode("ascii") /         print(f"{self.command} {self.path} -> {status}", flush=True) /         try: /             self.send_response(status) /             self.send_header("Content-Type", "application/json") /             self.send_header("Content-Length", str(len(body))) /             self.end_headers() /             self.wfile.write(body) /         except ConnectionError: /             print("The client left before the answer", flush=True) /  /     def do_GET(self): /         if self.path == "/orders": /             self.answer(200, list(ORDERS.values())) /         elif self.path == "/report": /             self.answer(500, {"error": "report failed"}) /         elif self.path == "/slow": /             time.sleep(20) /             self.answer(200, {"message": "sorry for the wait"}) /         else: /             order_id = self.path.removeprefix("/orders/") /             if order_id.isdigit() and int(order_id) in ORDERS: /                 self.answer(200, ORDERS[int(order_id)]) /             else: /                 self.answer(404, {"error": "not found"}) /  /  /     def do_POST(self): /         size = int(self.headers.get("Content-Length", 0)) /         text = self.rfile.read(size) /         if self.path != "/orders": /             self.answer(404, {"error": "not found"}) /             return /         try: /             sent = json.loads(text) /             order = { /                 "order_id": max(ORDERS) + 1, /                 "product": str(sent["product"]), /                 "quantity": int(sent["quantity"]), /                 "paid": False, /             } /         except (ValueError, KeyError, TypeError): /             self.answer(400, {"error": "send product and quantity as JSON"}) /             return /         ORDERS[order["order_id"]] = order /         self.answer(201, order) /  /  / server = ThreadingHTTPServer((HOST, PORT), OrdersAPI) / print(f"Orders API ready : http://localhost:{PORT}", flush=True) / print("Practice data    : made up, seed 2027", flush=True) / print("To stop          : Ctrl+C", flush=True) / try: /     server.serve_forever() / except KeyboardInterrupt: /     print("Stopped", flush=True) /
+09:47:39 BEAT_END=L3-P19 AT=47.545
+09:47:40 STATE=C:\course\03\scripts\orders_api.py BYTES=3290 FIRST=# A small practice orders system. All data is made up (seed 2027).
+09:47:40 STATE=C:\course\03\scripts\check_api.py BYTES=1327 FIRST=# Checks the work of this lecture. Screen output is ASCII only.
+09:47:40 STATE=C:\course\03\logs\order_1007.txt MISSING
+09:47:40 REC_EXITED=True MKV_BYTES=1031971
+09:47:41 TAKE=out\SESSION.mp4 BYTES=1048124 DURATION=48.466 DIMS=1920,1080
+09:47:41 BEATS_WRITTEN
+09:47:41 FRAME=t3 AT=3
+09:47:41 FRAME=t15 AT=15
+09:47:41 FRAME=last AT=47
+**********************
+PowerShell transcript end
+End time: 20261224094741
+**********************
