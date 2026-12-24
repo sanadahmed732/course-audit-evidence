@@ -1,142 +1,35 @@
 {
  "lecture": 4,
- "session": "L4-C",
+ "session": "L4-D",
  "cwd": "/c/course/04",
  "prep": [
   "git config --global user.name \"Course Student\"",
   "git config --global user.email \"course-student@users.noreply.github.com\"",
-  "sh l4-prep.sh",
-  "cd /c/course/04/leak-test && git init -q -b main && git add . && git commit -q -m \"Add settings\" && git rm -q .env && git commit -q -m \"Remove password\"",
-  "H=$(git -C \"$GITHUB_WORKSPACE\" config --get http.https://github.com/.extraheader 2>/dev/null); if [ -n \"$H\" ]; then cd /c/course/04/orders-report && git config http.https://github.com/.extraheader \"$H\" && echo CRED=set; else echo CRED=missing; fi"
+  "git config --global core.editor \"code --wait\"",
+  "sh l4-prep.sh"
  ],
  "beats": [
   {
-   "id": "L4-C25",
-   "page": "25_push_it",
-   "cue": 25,
-   "seconds": 17.4,
-   "steps": [
-    [
-     "type",
-     "A",
-     "cd /c/course/04/orders-report",
-     26
-    ],
-    [
-     "hold",
-     800
-    ],
-    [
-     "clear",
-     "A"
-    ],
-    [
-     "hold",
-     700
-    ],
-    [
-     "type",
-     "A",
-     "git remote add origin https://github.com/sanadahmed732/course-audit-evidence.git",
-     26
-    ],
-    [
-     "hold",
-     1500
-    ],
-    [
-     "type",
-     "A",
-     "git remote -v",
-     26
-    ],
-    [
-     "hold",
-     3000
-    ],
-    [
-     "hold",
-     4000
-    ],
-    [
-     "type",
-     "A",
-     "git push origin main:orders-report",
-     26
-    ],
-    [
-     "hold",
-     10000
-    ],
-    [
-     "pad"
-    ]
-   ]
-  },
-  {
-   "id": "L4-C17",
-   "page": "17_still_there",
-   "cue": 17,
-   "seconds": 17.72,
-   "verify": "C:\\course\\04\\secret-check.txt",
-   "expectPath": "C:\\course\\04\\secret-check.txt",
+   "id": "L4-P27",
+   "page": "27_write_readme",
+   "cue": 27,
+   "seconds": 21.32,
+   "verify": "C:\\course\\04\\orders-report\\README.md",
+   "expectPath": "C:\\course\\04\\orders-report\\README.md",
    "expectLines": [
-    "-ORDERS_PASSWORD=practice-only-2027",
-    "+ORDERS_PASSWORD=practice-only-2027"
+    "# Orders report",
+    "",
+    "Counts paid orders. The data is made up."
    ],
    "steps": [
     [
-     "type",
-     "A",
-     "cd /c/course/04/leak-test",
-     26
-    ],
-    [
-     "hold",
-     800
-    ],
-    [
      "clear",
      "A"
     ],
     [
-     "hold",
-     700
-    ],
-    [
      "type",
      "A",
-     "git log -p | grep PASSWORD",
-     26
-    ],
-    [
-     "hold",
-     2500
-    ],
-    [
-     "type",
-     "A",
-     "git log -p | grep PASSWORD > /c/course/04/secret-check.txt",
-     26
-    ],
-    [
-     "hold",
-     2000
-    ],
-    [
-     "type",
-     "A",
-     "cat /c/course/04/secret-check.txt",
-     26
-    ],
-    [
-     "hold",
-     1500
-    ],
-    [
-     "type",
-     "A",
-     "ls -a",
+     "git switch -c add-readme",
      26
     ],
     [
@@ -144,10 +37,69 @@
      1200
     ],
     [
+     "code",
+     "focus"
+    ],
+    [
+     "code",
+     "fullscreen"
+    ],
+    [
+     "code",
+     "newfile"
+    ],
+    [
+     "code",
+     "type",
+     "# Orders report"
+    ],
+    [
+     "hold",
+     900
+    ],
+    [
+     "code",
+     "type",
+     "\n\nCounts paid orders. The data is made up."
+    ],
+    [
+     "hold",
+     900
+    ],
+    [
+     "code",
+     "save",
+     "C:\\course\\04\\orders-report\\README.md"
+    ],
+    [
+     "focus",
+     "A"
+    ],
+    [
      "type",
      "A",
-     "git log --oneline",
+     "git add README.md",
      26
+    ],
+    [
+     "type",
+     "A",
+     "git commit -m \"Add README\"",
+     26
+    ],
+    [
+     "hold",
+     1500
+    ],
+    [
+     "type",
+     "A",
+     "git status",
+     26
+    ],
+    [
+     "hold",
+     3000
     ],
     [
      "pad"
@@ -155,37 +107,86 @@
    ]
   },
   {
-   "id": "L4-C-PUSHCHECK",
-   "page": "_check",
-   "cue": 0,
-   "seconds": 2,
-   "verify": "C:\\course\\04\\push-check.txt",
+   "id": "L4-P33",
+   "page": "33_answer_review",
+   "cue": 33,
+   "seconds": 21.48,
+   "verify": "C:\\course\\04\\orders-report\\README.md",
+   "expectPath": "C:\\course\\04\\orders-report\\README.md",
+   "expectLines": [
+    "# Orders report",
+    "",
+    "Counts paid orders. The data is made up.",
+    "",
+    "## Run",
+    "    python scripts/report.py"
+   ],
    "steps": [
     [
+     "clear",
+     "A"
+    ],
+    [
+     "code",
+     "quickopen",
+     "README.md"
+    ],
+    [
+     "code",
+     "key",
+     "^{END}"
+    ],
+    [
+     "hold",
+     800
+    ],
+    [
+     "code",
+     "type",
+     "\n\n## Run\n\n    python scripts/report.py"
+    ],
+    [
+     "hold",
+     900
+    ],
+    [
+     "code",
+     "key",
+     "^s"
+    ],
+    [
+     "hold",
+     1500
+    ],
+    [
+     "focus",
+     "A"
+    ],
+    [
      "type",
      "A",
-     "cd /c/course/04/orders-report",
+     "git add README.md",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "git commit -m \"Explain how to run the report\"",
      26
     ],
     [
      "hold",
-     500
+     1500
     ],
     [
      "type",
      "A",
-     "git ls-remote origin orders-report > /c/course/04/push-check.txt",
+     "git log --oneline -3",
      26
     ],
     [
      "hold",
-     2000
-    ],
-    [
-     "type",
-     "A",
-     "cat /c/course/04/push-check.txt",
-     26
+     3500
     ],
     [
      "pad"
