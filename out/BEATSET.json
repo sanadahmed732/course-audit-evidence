@@ -1,42 +1,7 @@
 {
- "lecture": "2",
- "session": "L2P-R2",
- "cwd": "/c/course/02",
  "stage02": true,
- "staging": [
-  "02 built by stage02",
-  "prep: make_orders, move csv into data, write logs/answers.txt, write count_cancelled.sh"
- ],
+ "cwd": "/c/course",
  "prep": [
-  "python scripts/make_orders.py",
-  "mv inbox/*.csv data/",
-  "echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh",
-  "bash /tmp/mk.sh",
-  "echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh",
-  "echo 'grep Cancelled \"$1\" | wc -l' >> scripts/count_cancelled.sh",
-  "chmod +x scripts/count_cancelled.sh"
- ],
- "beats": [
-  {
-   "id": "L2-2P02",
-   "page": "2-P02_find_less",
-   "lines": [
-    "find . -name \"*.txt\" @6000",
-    "less data/orders_2014-11-28.csv @5000",
-    "[space] @2000",
-    "[q] @2000"
-   ],
-   "declare": null
-  },
-  {
-   "id": "L2-2P08",
-   "page": "2-P08_false_success",
-   "lines": [
-    "bash scripts/count_cancelled.sh data/orders_2014-13-01.csv @10000",
-    "echo $? @6000"
-   ],
-   "verify": "C:\\course\\02\\scripts\\count_cancelled.sh",
-   "declare": null
-  }
+  "cp 02/scripts/make_orders.py . && cp 02/scripts/check_work.py . && rm -rf 02 && ls"
  ]
 }
