@@ -1,6 +1,6 @@
 {
  "lecture": 2,
- "session": "L2-FIX5",
+ "session": "L2-FIX6",
  "cwd": "/c/course",
  "warm": "C:/course/01",
  "skipDryRun": true,
@@ -15,14 +15,78 @@
    ]
   },
   {
+   "id": "26_count_cancelled",
+   "page": "26_count_cancelled",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "grep Cancelled data/orders_2014-09-*.csv | wc -l @7000"
+   ]
+  },
+  {
    "id": "27_count_the_rest",
    "page": "27_count_the_rest",
    "gui": [],
    "expect": [],
    "lines": [
     "grep Paid data/orders_2014-09-*.csv | wc -l @6000",
-    "grep CA- data/orders_2014-09-*.csv | wc -l @6000",
     "grep CA- data/orders_2014-09-*.csv | wc -l @8000"
+   ]
+  },
+  {
+   "id": "31_try_cut",
+   "page": "31_try_cut",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "grep -h Cancelled data/*.csv | head -n 3 @6000",
+    "grep -h Cancelled data/*.csv | cut -d , -f 2 | head -n 3 @8000"
+   ]
+  },
+  {
+   "id": "41_solution",
+   "page": "41_solution",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "grep Cancelled data/orders_2014-12-*.csv | wc -l @6000",
+    "grep -h Cancelled data/orders_2014-12-*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 @8000"
+   ]
+  },
+  {
+   "id": "2-P07_any_file",
+   "page": "2-P07_any_file",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "cat scripts/count_cancelled.sh @5000",
+    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @6000",
+    "bash scripts/count_cancelled.sh data/orders_2014-09-07.csv @8000"
+   ]
+  },
+  {
+   "id": "2-P09_stop_loudly",
+   "page": "2-P09_stop_loudly",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "cp /c/course/stage/count_cancelled_guarded.sh scripts/count_cancelled.sh @1500",
+    "cat scripts/count_cancelled.sh @6000",
+    "bash scripts/count_cancelled.sh data/wrong.csv @7000",
+    "echo $? @4000",
+    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @7000"
+   ]
+  },
+  {
+   "id": "2-P15_script_answer",
+   "page": "2-P15_script_answer",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "cat scripts/count_paid.sh @5000",
+    "bash scripts/count_paid.sh data/orders_2014-12-03.csv @8000",
+    "bash scripts/count_paid.sh data/wrong.csv @7000",
+    "echo $? @5000"
    ]
   }
  ]

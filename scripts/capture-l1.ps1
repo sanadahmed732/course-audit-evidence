@@ -453,10 +453,10 @@ public class Keys {
   }
   public static void PostText(IntPtr h, string text, int delay) {
     foreach (char c in text) { PostMessageW(h, 0x0102, (IntPtr)c, (IntPtr)1); Thread.Sleep(delay); }
-    Thread.Sleep(200);
-    PostMessageW(h, 0x0100, (IntPtr)13, (IntPtr)0);
-    PostMessageW(h, 0x0102, (IntPtr)13, (IntPtr)1);
-    PostMessageW(h, 0x0101, (IntPtr)13, (IntPtr)0);
+    // no Enter here: a posted Enter is dropped now and then and the command then sits on
+    // screen unexecuted, which is what made a page show a command with no result. Type-Line
+    // presses Enter with SendKeys, which carries a real scan code.
+    Thread.Sleep(120);
   }
   static void Press(IntPtr target, ushort vk, ushort scan, uint flags) {
     IntPtr fg = GetForegroundWindow();
@@ -744,6 +744,10 @@ function Type-Line([string]$t, [int]$d = 30) {
   if ($target -eq [IntPtr]::Zero) { Log ('NO_HANDLE_AT_ALL=' + $t); return }
   Wait-Ready $target (Line-Is-Command $t)
   [Keys]::PostText($target, $t, $d)
+  [void][Win]::ForceForeground($target)
+  Start-Sleep -Milliseconds 200
+  [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+  Start-Sleep -Milliseconds 120
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
