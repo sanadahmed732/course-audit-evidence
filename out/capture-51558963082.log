@@ -1,0 +1,35 @@
+09:48:40 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+09:48:45 DISP_RC=0 SCREEN=1920x1080
+09:49:31 PIN=Python 3.14.11
+09:49:31 BEATSET=L3WCD BEATS=1
+09:49:31 STAGE=C:\course\01 with data, scripts, logs
+09:49:31 STAGE=assets/l3 into l3boot and C:\Users\runneradmin\Downloads
+09:49:35 BOOTAPI=ok status=200 pid=4592
+09:49:35 MINTTY_A_PID=2100
+09:49:37 HIDDEN=8
+09:49:38 A_CLIENT=1904x732 CELL=13.41x34.86 TITLE=L3-A                                                  
+09:49:42 REC=started
+09:49:42 BEAT_START=L3-P19 AT=3.82
+09:49:47 TYPED=mkdir -p /c/course/03/scripts /c/course/03/logs && cp ~/Downloads/orders_api.py ~/Downloads/check_api.py /c/course/03/scripts/ && cd /c/course/03 H=131418 TITLE=L3-A                                                   T=8.561
+09:49:50 KILL8000=pid 4592
+09:49:52 TYPED=python scripts/orders_api.py H=131418 TITLE=L3-A                                                   T=13.296
+09:49:57 B_CLIENT=1204x1001 PID=4124 TITLE=L3-B                                                   T=18.192
+09:49:59 TYPED=cd /c/course/03 H=197310 TITLE=L3-B                                                   T=20.913
+09:50:02 TYPED=echo W1; type wc; echo X1 H=197310 TITLE=L3-B                                                   T=23.871
+09:50:07 TYPED=echo W2; command -v wc; echo X2 H=197310 TITLE=L3-B                                                   T=28.825
+09:50:13 TYPED=echo W3; echo hi | /usr/bin/wc -l; echo X3 H=197310 TITLE=L3-B                                                   T=34.034
+09:50:18 TYPED=echo W4; echo hi | command wc -l; echo X4 H=197310 TITLE=L3-B                                                   T=39.243
+09:50:23 TYPED=echo W5; echo hi | wc -l; echo "exit=$?" H=197310 TITLE=L3-B                                                   T=44.421
+09:50:30 TYPED=echo W6; curl -s http://localhost:8000/orders | grep -o order_id | /usr/bin/wc -l; echo X6 H=197310 TITLE=L3-B                                                   T=51.659
+09:50:38 TYPED=echo W7; ls -l /usr/bin/wc; head -c 60 /usr/bin/wc | od -c | head -3; echo X7 H=197310 TITLE=L3-B                                                   T=58.933
+09:50:42 VERIFY=C:/course/03/scripts/orders_api.py BYTES=3290 CR=96 CONTENT=# A small practice orders system. All data is made up (seed 2027). / # It answers on this computer only. Screen output is ASCII only. / import json / import random / import time / from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer /  / HOST = "127.0.0.1" / PORT = 8000 / PRODUCTS = ["Rice 5 kg", "Tea 250 g", "Sugar 1 kg", "Oil 1 L", "Pasta 400 g"] /  /  / def make_orders(): /     """Build the same 12 orders every time the program starts.""" /     numbers = random.Random(2027) /     orders = {} /     for order_id in range(1001, 1013): /         orders[order_id] = { /             "order_id": order_id, /             "product": PRODUCTS[int(numbers.random() * len(PRODUCTS))], /             "quantity": 1 + int(numbers.random() * 20), /             "paid": numbers.random() < 0.7, /         } /     return orders /  /  / ORDERS = make_orders() /  /  / class OrdersAPI(BaseHTTPRequestHandler): /     protocol_version = "HTTP/1.1" /  /  /     def version_string(self): /         return "OrdersAPI/1.0" /  /     def log_message(self, *args): /         """Keep the window clean: answer() prints one short line instead.""" /  /     def answer(self, status, data): /         body = (json.dumps(data) + "\n").encode("ascii") /         print(f"{self.command} {self.path} -> {status}", flush=True) /         try: /             self.send_response(status) /             self.send_header("Content-Type", "application/json") /             self.send_header("Content-Length", str(len(body))) /             self.end_headers() /             self.wfile.write(body) /         except ConnectionError: /             print("The client left before the answer", flush=True) /  /     def do_GET(self): /         if self.path == "/orders": /             self.answer(200, list(ORDERS.values())) /         elif self.path == "/report": /             self.answer(500, {"error": "report failed"}) /         elif self.path == "/slow": /             time.sleep(20) /             self.answer(200, {"message": "sorry for the wait"}) /         else: /             order_id = self.path.removeprefix("/orders/") /             if order_id.isdigit() and int(order_id) in ORDERS: /                 self.answer(200, ORDERS[int(order_id)]) /             else: /                 self.answer(404, {"error": "not found"}) /  /  /     def do_POST(self): /         size = int(self.headers.get("Content-Length", 0)) /         text = self.rfile.read(size) /         if self.path != "/orders": /             self.answer(404, {"error": "not found"}) /             return /         try: /             sent = json.loads(text) /             order = { /                 "order_id": max(ORDERS) + 1, /                 "product": str(sent["product"]), /                 "quantity": int(sent["quantity"]), /                 "paid": False, /             } /         except (ValueError, KeyError, TypeError): /             self.answer(400, {"error": "send product and quantity as JSON"}) /             return /         ORDERS[order["order_id"]] = order /         self.answer(201, order) /  /  / server = ThreadingHTTPServer((HOST, PORT), OrdersAPI) / print(f"Orders API ready : http://localhost:{PORT}", flush=True) / print("Practice data    : made up, seed 2027", flush=True) / print("To stop          : Ctrl+C", flush=True) / try: /     server.serve_forever() / except KeyboardInterrupt: /     print("Stopped", flush=True) / 
+09:50:42 BEAT_END=L3-P19 AT=62.974
+09:50:43 STATE=C:\course\03\scripts\orders_api.py BYTES=3290 FIRST=# A small practice orders system. All data is made up (seed 2027).
+09:50:43 STATE=C:\course\03\scripts\check_api.py BYTES=1327 FIRST=# Checks the work of this lecture. Screen output is ASCII only.
+09:50:43 STATE=C:\course\03\logs\order_1007.txt MISSING
+09:50:43 REC_EXITED=True MKV_BYTES=1177327
+09:50:43 TAKE=out\SESSION.mp4 BYTES=1198478 DURATION=63.866 DIMS=1920,1080
+09:50:43 BEATS_WRITTEN
+09:50:43 FRAME=t3 AT=3
+09:50:44 FRAME=t15 AT=15
+09:50:44 FRAME=last AT=62.4
