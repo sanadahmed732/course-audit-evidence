@@ -331,6 +331,26 @@ public class Keys2 {
   [DllImport("user32.dll", SetLastError=true)] static extern uint SendInput(uint n, INPUT[] r, int cb);
   static void Send(INPUT[] a) { if (SendInput((uint)a.Length, a, Marshal.SizeOf(typeof(INPUT))) != a.Length) throw new Exception("SendInput rejected"); }
   static INPUT U(ushort vk, ushort scan, uint flags) { INPUT i = new INPUT(); i.Type = 1; i.Key.Vk = vk; i.Key.Scan = scan; i.Key.Flags = flags; return i; }
+  [DllImport("user32.dll")] static extern short VkKeyScan(char ch);
+  [DllImport("user32.dll")] static extern uint MapVirtualKey(uint code, uint mapType);
+  public static void TypeKeys(string s, int delay) {
+    foreach (char c in s) {
+      short v = VkKeyScan(c);
+      if (v == -1) continue;
+      ushort vk = (ushort)(v & 0xFF);
+      bool shift = ((v >> 8) & 1) == 1;
+      ushort scan = (ushort)MapVirtualKey(vk, 0);
+      if (shift) {
+        INPUT[] a = new INPUT[4];
+        a[0] = U(0x10, 0x2A, 0); a[1] = U(vk, scan, 0); a[2] = U(vk, scan, 2); a[3] = U(0x10, 0x2A, 2);
+        Send(a);
+      } else {
+        INPUT[] a = new INPUT[2]; a[0] = U(vk, scan, 0); a[1] = U(vk, scan, 2);
+        Send(a);
+      }
+      Thread.Sleep(delay);
+    }
+  }
   public static void Text(string s, int delay) {
     foreach (char c in s) {
       INPUT[] a = new INPUT[2];
@@ -559,7 +579,7 @@ foreach ($b in $loopBeats) {
       [void][Win]::ForceForeground($script:hV); Start-Sleep -Milliseconds 350
       $text = [string]$st[2]; $d = 35
       if ($st.Count -gt 3) { $d = [int]$st[3] }
-      [Keys2]::Text($text, $d); Start-Sleep -Milliseconds 300
+      [Keys2]::TypeKeys($text, $d); Start-Sleep -Milliseconds 300
       Log ('VTEXT=' + $text + ' T=' + (Now))
     } elseif ($verb -eq 'vkey') {
       if (-not $script:hV -or $script:hV -eq [IntPtr]::Zero) { $script:hV = VsCodeWin }
