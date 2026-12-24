@@ -1,11 +1,7 @@
 | beat | starts at (s) | lines |
 |---|---|---|
-| a_cd | 7.095 | cd 02 @800 |
-| q26a | 16.232 | cat data/orders_2014-09-*.csv | grep Cancelled | wc -l @6000 |
-| q26b | 31.984 | grep -c Cancelled data/orders_2014-09-*.csv | wc -l @6000 |
-| q41a | 47.646 | cat data/orders_2014-12-*.csv | grep Cancelled | wc -l @6000 |
-| q41b | 63.346 | grep Cancelled data/orders_2014-12-*.csv | wc -l @6000 |
-| qp01a | 78.912 | bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @6000 |
-| qp01b | 94.754 | sh scripts/count_cancelled.sh data/orders_2014-11-28.csv @6000 |
-| qp05a | 110.556 | bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @6000 |
-| q34b | 126.414 | grep CA- data/orders_2014-11-28.csv | wc -l @6000 |
+| 06_make_folders | 7.149 | cd /c/course @1200 ; mkdir 02 @1600 ; cd 02 @1000 ; mkdir inbox data scripts logs @1800 ; ls @3500 |
+| _stage_scripts | 49.193 | cp /c/course/02scripts/count_cancelled.sh /c/course/02scripts/count_paid.sh /c/course/02scripts/count_cancelled_guarded.sh /c/course/02scripts/make_orders.py /c/course/02scripts/check_work.py scripts/ @1500 |
+| 07_make_files | 66.86 | cp ../make_orders.py ../check_work.py scripts/ @1800 ; ls scripts @1800 ; python scripts/make_orders.py @4200 |
+| 17_move_all | 97.78 | ls data @1200 ; mv inbox/*.csv data/ @1800 ; ls inbox @1400 ; ls data @3600 |
+| DIAG_wc | 132.869 | echo hi | wc -l @4000 ; echo hi | /usr/bin/wc -l @4000 ; type wc @3000 ; grep Cancelled data/orders_2014-09-*.csv | wc -l @6000 ; grep Cancelled data/orders_2014-09-*.csv | /usr/bin/wc -l @6000 |
