@@ -90,7 +90,7 @@ $cueEarly = ''
 if (Test-Path 'out/CUE.txt') { $cueEarly = (Get-Content 'out/CUE.txt' -Raw).Trim() }
 $bsStage05 = $false
 $stageSrc = 'out/BEATSET.json'
-if ($cueEarly -eq 'GUI-L5' -and (Test-Path 'out/BEATSET-L5.json')) { $stageSrc = 'out/BEATSET-L5.json' }
+if ($cueEarly -match '^GUI-L(\d+)(p\d+)?$') { $v = if ($matches[2]) { $matches[2].ToUpper() } else { '' }; $cand = 'out/BEATSET-L' + $matches[1] + $v + '.json'; if (Test-Path $cand) { $stageSrc = $cand } }
 if (Test-Path $stageSrc) { try { $pk5 = Get-Content $stageSrc -Raw | ConvertFrom-Json; if ($null -ne $pk5.stage05) { $bsStage05 = [bool]$pk5.stage05 } } catch { } }
 Log ('STAGE05-SOURCE=' + $stageSrc + ' stage05=' + $bsStage05)
 if ((Test-Path 'out/BEATSET.json') -and $bsStage05) {
@@ -162,7 +162,9 @@ Log ("BASH=" + $bash)
 $startDir = '/c/course'
 if (Test-Path 'out/BEATSET.json') {
   $peekSrc = 'out/BEATSET.json'
-  if ((Test-Path 'out/CUE.txt') -and ((Get-Content 'out/CUE.txt' -Raw).Trim() -eq 'GUI-L5') -and (Test-Path 'out/BEATSET-L5.json')) { $peekSrc = 'out/BEATSET-L5.json' }
+  $cuePeek = ''
+  if (Test-Path 'out/CUE.txt') { $cuePeek = (Get-Content 'out/CUE.txt' -Raw).Trim() }
+  if ($cuePeek -match '^GUI-L(\d+)(p\d+)?$') { $v = if ($matches[2]) { $matches[2].ToUpper() } else { '' }; $cand = 'out/BEATSET-L' + $matches[1] + $v + '.json'; if (Test-Path $cand) { $peekSrc = $cand } }
   try { $bsPeek = Get-Content $peekSrc -Raw | ConvertFrom-Json; if ($bsPeek.cwd) { $startDir = [string]$bsPeek.cwd } } catch { }
   Log ('STARTDIR=' + $startDir + ' FROM=' + $peekSrc)
 }
@@ -725,13 +727,16 @@ if (Test-Path $capsFile) { $done = @(Get-Content $capsFile | Where-Object { $_ -
 $want = ''
 if (Test-Path 'out/CUE.txt') { $want = (Get-Content 'out/CUE.txt' -Raw).Trim() }
 $lec = '5'
+$lecVariant = ''
 if ($env:LECTURE) { $lec = [string]$env:LECTURE }
-elseif ($env:GITHUB_REF_NAME -match '^capture/l(\d+)$') { $lec = $matches[1]; Log ('LECTURE-FROM-BRANCH=' + $env:GITHUB_REF_NAME) }
+elseif ($env:GITHUB_REF_NAME -match '^capture/l(\d+)(p\d+)?$') { $lec = $matches[1]; if ($matches[2]) { $lecVariant = $matches[2].ToUpper() }; Log ('LECTURE-FROM-BRANCH=' + $env:GITHUB_REF_NAME) }
 $l5Cue = $false
-if ($want -match '^GUI-L(\d+)$') { $want = 'GUI'; $l5Cue = $true; $cueLec = $matches[1] }
-elseif ($want -match '^SESSION-L(\d+)$') { $want = 'SESSION'; $l5Cue = $true; $cueLec = $matches[1] }
+$cueVariant = ''
+if ($want -match '^GUI-L(\d+)(p\d+)?$') { $want = 'GUI'; $l5Cue = $true; $cueLec = $matches[1]; if ($matches[2]) { $cueVariant = $matches[2].ToUpper() } }
+elseif ($want -match '^SESSION-L(\d+)(p\d+)?$') { $want = 'SESSION'; $l5Cue = $true; $cueLec = $matches[1]; if ($matches[2]) { $cueVariant = $matches[2].ToUpper() } }
 else { $cueLec = '' }
 if ($l5Cue -and $cueLec -ne $lec) { throw ('REFUSING TO RUN: cue names lecture ' + $cueLec + ' but LECTURE=' + $lec) }
+if ($cueVariant -and $lecVariant -and $cueVariant -ne $lecVariant) { throw ('REFUSING TO RUN: cue names part ' + $cueVariant + ' but branch names part ' + $lecVariant) }
 Log ('CUE=' + $want + ' LECTURE=' + $lec + ' beatsetCue=' + $l5Cue)
 
 $sessionBeats = @(
@@ -750,7 +755,7 @@ $script:verifyExpected = 0
 $script:verifySeen = 0
 $bsFile = 'out/BEATSET.json'
 if ($l5Cue) {
-  $bsFile = 'out/BEATSET-L' + $lec + '.json'
+  $bsFile = 'out/BEATSET-L' + $lec + $cueVariant + '.json'
   if (-not (Test-Path $bsFile)) { throw ('cue set but ' + $bsFile + ' is missing') }
 }
 if (Test-Path $bsFile) {
