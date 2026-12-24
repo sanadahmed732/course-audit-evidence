@@ -1,5 +1,10 @@
 | beat | starts at (s) | steps |
 |---|---|---|
-| L4-C25 | 3.824 | type A cd /c/course/04/orders-report 26 ; hold 800 ; clear A ; hold 700 ; type A git remote add origin https://github.com/sanadahmed732/course-audit-evidence.git 26 ; hold 1500 ; type A git remote -v 26 ; hold 3000 ; hold 4000 ; type A git push origin main:orders-report 26 ; hold 10000 ; pad |
-| L4-C17 | 32.433 | type A cd /c/course/04/leak-test 26 ; hold 800 ; clear A ; hold 700 ; type A git log -p | grep PASSWORD 26 ; hold 2500 ; type A git log -p | grep PASSWORD > /c/course/04/secret-check.txt 26 ; hold 2000 ; type A cat /c/course/04/secret-check.txt 26 ; hold 1500 ; type A ls -a 26 ; hold 1200 ; type A git log --oneline 26 ; pad |
-| L4-C-PUSHCHECK | 52.175 | type A cd /c/course/04/orders-report 26 ; hold 500 ; type A git ls-remote origin orders-report > /c/course/04/push-check.txt 26 ; hold 2000 ; type A cat /c/course/04/push-check.txt 26 ; pad |
+| L4-P27 | 3.825 | clear A ; type A git switch -c add-readme 26 ; hold 1200 ; code focus ; code fullscreen ; code newfile ; code type # Orders report ; hold 900 ; code type 
+
+Counts paid orders. The data is made up. ; hold 900 ; code save C:\course\04\orders-report\README.md ; focus A ; type A git add README.md 26 ; type A git commit -m "Add README" 26 ; hold 1500 ; type A git status 26 ; hold 3000 ; pad |
+| L4-P33 | 36.858 | clear A ; code quickopen README.md ; code key ^{END} ; hold 800 ; code type 
+
+## Run
+
+    python scripts/report.py ; hold 900 ; code key ^s ; hold 1500 ; focus A ; type A git add README.md 26 ; type A git commit -m "Explain how to run the report" 26 ; hold 1500 ; type A git log --oneline -3 26 ; hold 3500 ; pad |

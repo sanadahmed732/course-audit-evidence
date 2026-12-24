@@ -1,34 +1,41 @@
 | beat | verb | at (s) | args |
 |---|---|---|---|
-| L4-C25 | type | 3.834 | A cd /c/course/04/orders-report 26 |
-| L4-C25 | hold | 5.728 | 800 |
-| L4-C25 | clear | 6.546 | A |
-| L4-C25 | hold | 7.575 | 700 |
-| L4-C25 | type | 8.277 | A git remote add origin https://github.com/sanadahmed732/course-audit-evidence.git 26 |
-| L4-C25 | hold | 11.355 | 1500 |
-| L4-C25 | type | 12.856 | A git remote -v 26 |
-| L4-C25 | hold | 13.791 | 3000 |
-| L4-C25 | hold | 16.795 | 4000 |
-| L4-C25 | type | 20.797 | A git push origin main:orders-report 26 |
-| L4-C25 | hold | 22.412 | 10000 |
-| L4-C25 | pad | 32.421 |  |
-| L4-C17 | type | 32.435 | A cd /c/course/04/leak-test 26 |
-| L4-C17 | hold | 33.735 | 800 |
-| L4-C17 | clear | 34.54 | A |
-| L4-C17 | hold | 35.566 | 700 |
-| L4-C17 | type | 36.278 | A git log -p | grep PASSWORD 26 |
-| L4-C17 | hold | 37.623 | 2500 |
-| L4-C17 | type | 40.124 | A git log -p | grep PASSWORD > /c/course/04/secret-check.txt 26 |
-| L4-C17 | hold | 42.481 | 2000 |
-| L4-C17 | type | 44.489 | A cat /c/course/04/secret-check.txt 26 |
-| L4-C17 | hold | 46.054 | 1500 |
-| L4-C17 | type | 47.555 | A ls -a 26 |
-| L4-C17 | hold | 48.242 | 1200 |
-| L4-C17 | type | 49.47 | A git log --oneline 26 |
-| L4-C17 | pad | 50.514 |  |
-| L4-C-PUSHCHECK | type | 52.176 | A cd /c/course/04/orders-report 26 |
-| L4-C-PUSHCHECK | hold | 53.614 | 500 |
-| L4-C-PUSHCHECK | type | 54.119 | A git ls-remote origin orders-report > /c/course/04/push-check.txt 26 |
-| L4-C-PUSHCHECK | hold | 56.666 | 2000 |
-| L4-C-PUSHCHECK | type | 58.675 | A cat /c/course/04/push-check.txt 26 |
-| L4-C-PUSHCHECK | pad | 60.179 |  |
+| L4-P27 | clear | 3.835 | A |
+| L4-P27 | type | 5.319 | A git switch -c add-readme 26 |
+| L4-P27 | hold | 6.602 | 1200 |
+| L4-P27 | code | 7.817 | focus |
+| L4-P27 | code | 8.354 | fullscreen |
+| L4-P27 | code | 12.625 | newfile |
+| L4-P27 | code | 14.382 | type # Orders report |
+| L4-P27 | hold | 15.664 | 900 |
+| L4-P27 | code | 16.566 | type 
+
+Counts paid orders. The data is made up. |
+| L4-P27 | hold | 18.945 | 900 |
+| L4-P27 | code | 19.849 | save C:\course\04\orders-report\README.md |
+| L4-P27 | focus | 28.745 | A |
+| L4-P27 | type | 29.158 | A git add README.md 26 |
+| L4-P27 | type | 30.138 | A git commit -m "Add README" 26 |
+| L4-P27 | hold | 31.483 | 1500 |
+| L4-P27 | type | 32.984 | A git status 26 |
+| L4-P27 | hold | 33.826 | 3000 |
+| L4-P27 | pad | 36.824 |  |
+| L4-P33 | clear | 36.858 | A |
+| L4-P33 | code | 37.894 | quickopen README.md |
+| L4-P33 | code | 42.481 | key ^{END} |
+| L4-P33 | hold | 43.931 | 800 |
+| L4-P33 | code | 44.74 | type 
+
+## Run
+
+    python scripts/report.py |
+| L4-P33 | hold | 48.138 | 900 |
+| L4-P33 | code | 49.052 | key ^s |
+| L4-P33 | hold | 50.504 | 1500 |
+| L4-P33 | focus | 52.005 | A |
+| L4-P33 | type | 52.416 | A git add README.md 26 |
+| L4-P33 | type | 53.478 | A git commit -m "Explain how to run the report" 26 |
+| L4-P33 | hold | 55.424 | 1500 |
+| L4-P33 | type | 56.931 | A git log --oneline -3 26 |
+| L4-P33 | hold | 58.114 | 3500 |
+| L4-P33 | pad | 61.625 |  |
