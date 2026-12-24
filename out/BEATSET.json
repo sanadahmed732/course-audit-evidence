@@ -1,13 +1,13 @@
 {
  "lecture": "3",
- "session": "L3P19V",
+ "session": "L3P19W",
  "cwd": "/c/course",
  "beats": [
   {
-   "id": "L3-P18",
-   "cue": 18,
-   "page": "18_json",
-   "seconds": 45.0,
+   "id": "L3-P11",
+   "cue": 11,
+   "page": "11_x",
+   "seconds": 40.0,
    "steps": [
     [
      "clear",
@@ -54,14 +54,6 @@
      1500
     ],
     [
-     "clear",
-     "B"
-    ],
-    [
-     "hold",
-     1500
-    ],
-    [
      "type",
      "B",
      "curl -s http://localhost:8000/orders",
@@ -69,25 +61,33 @@
     ],
     [
      "hold",
-     9000
+     4000
+    ],
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "hold",
+     800
     ],
     [
      "type",
      "B",
      "curl -s http://localhost:8000/orders | grep -o order_id | /usr/bin/wc -l",
-     26
+     30
     ],
     [
      "hold",
-     12000
+     7000
     ]
    ],
    "verify": "C:/course/03/scripts/orders_api.py"
   },
   {
-   "id": "L3-P19",
-   "cue": 19,
-   "page": "19_ask_for_all",
+   "id": "L3-P12",
+   "cue": 12,
+   "page": "L3-P12_x",
    "seconds": 30.0,
    "steps": [
     [
@@ -96,17 +96,98 @@
     ],
     [
      "hold",
-     1500
+     800
     ],
     [
      "type",
      "B",
-     "curl -s http://localhost:8000/orders; curl -s http://localhost:8000/orders | grep -o order_id | /usr/bin/wc -l",
+     "curl -s http://localhost:8000/orders | grep -o order_id | /usr/bin/wc -l; echo END",
      30
     ],
     [
      "hold",
-     15000
+     7000
+    ]
+   ],
+   "verify": "C:/course/03/scripts/orders_api.py"
+  },
+  {
+   "id": "L3-P13",
+   "cue": 13,
+   "page": "L3-P13_x",
+   "seconds": 30.0,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "hold",
+     800
+    ],
+    [
+     "type",
+     "B",
+     "curl -s http://localhost:8000/orders | grep -o order_id | /usr/bin/wc -l > /tmp/c.txt; cat /tmp/c.txt",
+     30
+    ],
+    [
+     "hold",
+     7000
+    ]
+   ],
+   "verify": "C:/course/03/scripts/orders_api.py"
+  },
+  {
+   "id": "L3-P14",
+   "cue": 14,
+   "page": "L3-P14_x",
+   "seconds": 30.0,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "hold",
+     800
+    ],
+    [
+     "type",
+     "B",
+     "curl -s http://localhost:8000/orders | grep -o order_id | /usr/bin/wc -l | cat",
+     30
+    ],
+    [
+     "hold",
+     7000
+    ]
+   ],
+   "verify": "C:/course/03/scripts/orders_api.py"
+  },
+  {
+   "id": "L3-P15",
+   "cue": 15,
+   "page": "L3-P15_x",
+   "seconds": 30.0,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "hold",
+     800
+    ],
+    [
+     "type",
+     "B",
+     "curl -s http://localhost:8000/orders | grep -o order_id | /usr/bin/wc -l; echo",
+     30
+    ],
+    [
+     "hold",
+     7000
     ]
    ],
    "verify": "C:/course/03/scripts/orders_api.py"
