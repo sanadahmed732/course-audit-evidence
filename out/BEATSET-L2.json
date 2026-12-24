@@ -1,0 +1,100 @@
+{
+ "lecture": 2,
+ "session": "L2-PB",
+ "cwd": "/c/course",
+ "warm": "C:/course/02",
+ "skipDryRun": true,
+ "beats": [
+  {
+   "id": "25_count_files",
+   "page": "25_count_files",
+   "lines": [
+    "ls data | wc -l @5200"
+   ],
+   "gui": [],
+   "expect": []
+  },
+  {
+   "id": "26_count_cancelled",
+   "page": "26_count_cancelled",
+   "lines": [
+    "grep Cancelled data/orders_2014-09-*.csv | wc -l @4600"
+   ],
+   "gui": [],
+   "expect": []
+  },
+  {
+   "id": "27_count_the_rest",
+   "page": "27_count_the_rest",
+   "lines": [
+    "grep Paid data/orders_2014-09-*.csv | wc -l @3400",
+    "grep CA- data/orders_2014-09-*.csv | wc -l @3600"
+   ],
+   "gui": [],
+   "expect": []
+  },
+  {
+   "id": "31_try_cut",
+   "page": "31_try_cut",
+   "lines": [
+    "grep -h Cancelled data/*.csv | head -n 3 @4000",
+    "grep -h Cancelled data/*.csv | cut -d , -f 2 | head -n 3 @4200"
+   ],
+   "gui": [],
+   "expect": []
+  },
+  {
+   "id": "34_worst_day",
+   "page": "34_worst_day",
+   "lines": [
+    "grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 @6000",
+    "grep CA- data/orders_2014-11-28.csv | wc -l @3400"
+   ],
+   "gui": [],
+   "expect": []
+  },
+  {
+   "id": "37_save_answers",
+   "page": "37_save_answers",
+   "lines": [
+    "grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt @1400",
+    "cat logs/answers.txt @2200",
+    "grep Cancelled data/orders_2014-09-*.csv | wc -l >> logs/answers.txt @1200",
+    "cat logs/answers.txt @3400"
+   ],
+   "gui": [],
+   "expect": []
+  },
+  {
+   "id": "38_break_it",
+   "page": "38_break_it",
+   "lines": [
+    "cp data/orders_2014-09-07.csv logs/test.csv @1400",
+    "wc -l logs/test.csv @2200",
+    "sort logs/test.csv > logs/test.csv @1400",
+    "wc -l logs/test.csv @3200"
+   ],
+   "gui": [],
+   "expect": []
+  },
+  {
+   "id": "41_solution",
+   "page": "41_solution",
+   "lines": [
+    "grep Cancelled data/orders_2014-12-*.csv | wc -l @2400",
+    "grep -h Cancelled data/orders_2014-12-*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 @4400"
+   ],
+   "gui": [],
+   "expect": []
+  },
+  {
+   "id": "42_check_work",
+   "page": "42_check_work",
+   "lines": [
+    "python scripts/check_work.py @4600"
+   ],
+   "gui": [],
+   "expect": []
+  }
+ ]
+}
