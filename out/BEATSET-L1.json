@@ -1,8 +1,8 @@
 {
  "lecture": 1,
- "session": "L1-CAP34",
+ "session": "L1-CAP19-22",
  "cwd": "/c/course/02",
- "staging": "re-shoot of page 34 only: the first take's check_environment.py lost its % operator to printf",
+ "staging": "re-shoot pages 19 and 22: 19 had the Copilot welcome dialog over the tree; 22 showed py 3.15.3 while the narration says py install 3.14.11",
  "beats": [
   {
    "id": "L1-RT1",
@@ -22,20 +22,45 @@
    ]
   },
   {
-   "id": "L1-PREP34",
+   "id": "L1-PREP",
    "page": "_stage",
    "lines": [
     "cd /c/course @300",
-    "mkdir -p 01/data 01/scripts 01/logs @400",
-    "cd 01 @300",
-    "printf 'import sys, shutil, os\\nok = True\\nv = str(sys.version_info[0]) + \\\".\\\" + str(sys.version_info[1])\\nprint(\\\"python\\\", v)\\nfor p in (\\\"git\\\", \\\"code\\\", \\\"py\\\"):\\n    have = bool(shutil.which(p))\\n    print(p, \\\"ok\\\" if have else \\\"missing\\\")\\n    ok = ok and have\\nfor d in (\\\"data\\\", \\\"scripts\\\", \\\"logs\\\"):\\n    have = os.path.isdir(d)\\n    print(d, \\\"ok\\\" if have else \\\"missing\\\")\\n    ok = ok and have\\nprint(\\\"READY\\\" if ok else \\\"NOT READY\\\")\\n' > scripts/check_environment.py @1500"
+    "mkdir -p 01/data 01/scripts 01/logs @400"
    ]
   },
   {
-   "id": "L1-34",
-   "page": "34_check_environment",
+   "id": "L1-19a",
+   "page": "19_open_project",
    "lines": [
-    "python scripts/check_environment.py @18000"
+    "code . @4000"
+   ]
+  },
+  {
+   "id": "L1-19b",
+   "page": "19_open_project",
+   "gui": [
+    "key:{ESC}",
+    "wait:900",
+    "key:{ESC}",
+    "wait:900"
+   ],
+   "lines": [
+    "cd . @14000"
+   ]
+  },
+  {
+   "id": "L1-22a",
+   "page": "22_install_python",
+   "lines": [
+    "py --list @5000"
+   ]
+  },
+  {
+   "id": "L1-22b",
+   "page": "22_install_python",
+   "lines": [
+    "py install 3.14.11 @25000"
    ]
   }
  ]
