@@ -17,7 +17,7 @@
     "python /c/course/05/start_practice.py",
     "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/state/values.py /c/course/05/shop-tools/scripts/values.py",
     "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/state/calc.py /c/course/05/shop-tools/scripts/calc.py",
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/state/receipt_after14.py /c/course/05/shop-tools/scripts/receipt.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/state/receipt_after16b.py /c/course/05/shop-tools/scripts/receipt.py",
     "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/state/boxes.py /c/course/05/shop-tools/scripts/boxes.py",
     "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/state/discount.py /c/course/05/shop-tools/scripts/discount.py",
     "ls @1500"
@@ -26,32 +26,38 @@
    "expect": []
   },
   {
-   "id": "L5V-16CASTITB",
-   "page": "16_cast_it_b",
+   "id": "L5V-16CCASTITRUN",
+   "page": "16c_cast_it_run",
    "gui": [
     "open:C:/course/05/shop-tools/scripts/receipt.py",
     "wait:1500",
-    "key:^g",
-    "type:3",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:+{END}",
-    "type:total = price * quantity",
-    "key:^s",
-    "wait:1200",
-    "open:C:/course/05/shop-tools/scripts/receipt.py",
-    "wait:1500",
-    "key:^g",
-    "type:4",
-    "key:{ENTER}",
-    "type:print(total)\n",
     "key:^s",
     "wait:1200"
    ],
-   "lines": [],
+   "lines": [
+    "python scripts/receipt.py @2000",
+    "45.5 @2000",
+    "3 @2000"
+   ],
    "expect": [
-    "The two numbers multiply",
-    "The total is printed"
+    "It asks for the price",
+    "It asks for the quantity",
+    "It prints 136.5"
+   ]
+  },
+  {
+   "id": "L5V-18CASTFAILS",
+   "page": "18_cast_fails",
+   "gui": [],
+   "lines": [
+    "python scripts/receipt.py @2000",
+    "45.5 @2000",
+    "2.5 @2000"
+   ],
+   "expect": [
+    "Price:",
+    "Quantity:",
+    "The last line is: ValueError: invalid literal for int() with base 10: '2.5'. Hold four seconds"
    ]
   }
  ],
