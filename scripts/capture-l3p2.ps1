@@ -152,7 +152,7 @@ if (-not (Test-Path -LiteralPath $codeExe)) { throw 'VSCODE_NOT_INSTALLED' }
 $script:codeExe = $codeExe
 $userDir = Join-Path $env:APPDATA 'Code\User'
 New-Item -ItemType Directory -Force $userDir | Out-Null
-$settingsJson = '{"telemetry.telemetryLevel":"off","workbench.startupEditor":"none","security.workspace.trust.enabled":false,"window.restoreWindows":"none","editor.minimap.enabled":false,"editor.fontSize":15,"workbench.colorTheme":"Default Dark Modern","explorer.confirmDelete":false}'
+$settingsJson = '{"telemetry.telemetryLevel":"off","workbench.startupEditor":"none","workbench.welcomePage.walkthroughs.openOnInstall":false,"workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"window.restoreWindows":"none","editor.minimap.enabled":false,"editor.fontSize":15,"workbench.colorTheme":"Default Dark Modern","explorer.confirmDelete":false,"chat.disableAIFeatures":true,"github.copilot.enable":false,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden"}'
 [System.IO.File]::WriteAllText((Join-Path $userDir 'settings.json'), $settingsJson, $u)
 Log ('VSCODE_SETTINGS=' + (Join-Path $userDir 'settings.json'))
 
