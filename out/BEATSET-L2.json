@@ -51,14 +51,14 @@
    "expect": []
   },
   {
-   "id": "DIAG_wc",
-   "page": "DIAG_wc",
+   "id": "DIAG2",
+   "page": "DIAG2",
    "lines": [
-    "echo hi | wc -l @4000",
-    "echo hi | /usr/bin/wc -l @4000",
-    "type wc @3000",
-    "grep Cancelled data/orders_2014-09-*.csv | wc -l @6000",
-    "grep Cancelled data/orders_2014-09-*.csv | /usr/bin/wc -l @6000"
+    "ls data/orders_2014-09-*.csv @5000",
+    "grep Cancelled data/orders_2014-09-07.csv | wc -l @6000",
+    "grep -c Cancelled data/orders_2014-09-07.csv @5000",
+    "grep Cancelled data/orders_2014-09-*.csv > /tmp/g.txt; echo rc=$?; wc -l /tmp/g.txt @7000",
+    "cat /tmp/g.txt | wc -l @5000"
    ],
    "gui": [],
    "expect": []
