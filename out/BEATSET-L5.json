@@ -1,6 +1,6 @@
 {
  "lecture": 5,
- "session": "L5-P1-v11-reshoot4",
+ "session": "L5-P1-v11-reshoot5",
  "cwd": "/c/course",
  "warm": "C:/course",
  "beats": [
@@ -9,49 +9,45 @@
    "page": "_prep",
    "lines": [
     "cd /c/course",
-    "rm -rf 05",
+    "rm -rf 05/shop-tools",
     "mkdir -p 05",
+    "mkdir -p /c/course/01-foundations",
     "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/start_practice.py /c/course/05/start_practice.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/check_part_one.py /c/course/05/check_part_one.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/check_part_one.py /c/course/05/shop-tools/../check_part_one.py",
     "cd /c/course/05",
-    "python /c/course/05/start_practice.py @1500",
+    "python /c/course/05/start_practice.py",
     "mkdir -p /c/course/05/shop-tools/scripts",
-    "printf 'price = input(\"Price: \")\\nquantity = input(\"Quantity: \")\\nprint(price * quantity)\\n' > /c/course/05/shop-tools/scripts/receipt.py @800",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/state/receipt_after16b.py /c/course/05/shop-tools/scripts/receipt.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/state/boxes_single.py /c/course/05/shop-tools/scripts/boxes.py",
     "cd /c/course/05/shop-tools"
    ],
    "gui": [],
    "expect": []
   },
   {
-   "id": "L5V-15CASTITA",
-   "page": "15_cast_it_a",
-   "gui": [
-    "open:C:/course/05/shop-tools/scripts/receipt.py",
-    "wait:2500",
-    "key:^g",
-    "type:1",
-    "key:{ENTER}",
-    "wait:3500",
-    "key:{HOME}",
-    "key:+{END}",
-    "wait:1200",
-    "type:price = float(input(\"Price: \"))",
-    "key:^g",
-    "type:2",
-    "key:{ENTER}",
-    "wait:3500",
-    "key:{HOME}",
-    "key:+{END}",
-    "wait:1200",
-    "type:quantity = int(input(\"Quantity: \"))",
-    "key:^s",
-    "wait:1500",
-    "key:^s",
-    "wait:1200"
+   "id": "L5V-16CCASTITRUN",
+   "page": "16c_cast_it_run",
+   "lines": [
+    "python scripts/receipt.py @1500",
+    "45.5 @1500",
+    "3 @7000"
    ],
-   "lines": [],
+   "gui": [],
    "expect": [
-    "Line 1 reads price = float(input(\"Price: \"))",
-    "Line 2 reads quantity = int(input(\"Quantity: \"))"
+    "The total 136.50 stays on screen for at least seven seconds"
+   ]
+  },
+  {
+   "id": "L5V-26CHECKREADY",
+   "page": "26_check_ready",
+   "lines": [
+    "cat scripts/discount.py @5000",
+    "python ../check_part_one.py @7000"
+   ],
+   "gui": [],
+   "expect": [
+    "The cat output and the checker result stay on screen to the end of the beat"
    ]
   }
  ]
