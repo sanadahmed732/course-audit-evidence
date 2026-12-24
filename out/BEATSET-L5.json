@@ -32,38 +32,28 @@
    "expect": []
   },
   {
-   "id": "L5V-16CCASTITRUN",
-   "page": "16c_cast_it_run",
+   "id": "L5V-24BCHECKBOXE",
+   "page": "24b_check_boxes",
    "gui": [
-    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "open:C:/course/05/shop-tools/scripts/boxes.py",
     "wait:1500",
+    "key:^g",
+    "type:3",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:print(f\"Boxes : {pieces // size}\")",
+    "key:^s",
+    "wait:1200",
     "key:^s",
     "wait:1200"
    ],
    "lines": [
-    "python scripts/receipt.py @2000",
-    "45.5 @2000",
-    "3 @2000"
+    "python ../check_part_one.py @2000"
    ],
    "expect": [
-    "It asks for the price",
-    "It asks for the quantity",
-    "It prints 136.5"
-   ]
-  },
-  {
-   "id": "L5V-18CASTFAILS",
-   "page": "18_cast_fails",
-   "gui": [],
-   "lines": [
-    "python scripts/receipt.py @2000",
-    "45.5 @2000",
-    "2.5 @2000"
-   ],
-   "expect": [
-    "Price:",
-    "Quantity:",
-    "The last line is: ValueError: invalid literal for int() with base 10: '2.5'. Hold four seconds"
+    "Line 3 reads print(f\"Boxes : {pieces // size}\")",
+    "OK       boxes.py. discount.py is still MISSING. Hold three seconds"
    ]
   }
  ],
