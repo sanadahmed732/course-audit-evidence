@@ -8,7 +8,10 @@
    "page": "_stage",
    "lines": [
     "cd /c/course @400",
-    "rm -rf 05 @600"
+    "rm -rf 05 @600",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/start_practice.py /c/course/start_practice.py @500",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/check_part_one.py /c/course/check_part_one.py @500",
+    "ls @1500"
    ],
    "gui": [],
    "expect": []
@@ -33,8 +36,8 @@
    "lines": [
     "mkdir 05 @2000",
     "cd 05 @2000",
-    "cp /c/course/start_practice.py . @500",
-    "cp /c/course/check_part_one.py . @500",
+    "cp /c/course/start_practice.py /c/course/05/start_practice.py @500",
+    "cp /c/course/check_part_one.py /c/course/05/check_part_one.py @500",
     "python start_practice.py @2000",
     "cd shop-tools @2000",
     "ls @2000"
@@ -54,7 +57,9 @@
    "gui": [],
    "expect": [],
    "lines": [
-    "cd /c/course/05/shop-tools @400",
+    "cd /c/course/05 @400",
+    "mkdir -p shop-tools/scripts @400",
+    "cd shop-tools @400",
     "touch scripts/values.py scripts/calc.py scripts/receipt.py @600",
     "printf 'pieces = int(input(\"Pieces: \"))\\nsize = int(input(\"Box size: \"))\\nprint(f\"Boxes : {pieces / size}\")\\nprint(f\"Left : {pieces %% size}\")\\n' > scripts/boxes.py @800",
     "printf 'price = float(input(\"Price: \"))\\npercent = float(input(\"Percent: \"))\\nsave = price * percent / 100\\nprint(f\"You save : {save:.2f}\")\\nprint(f\"You pay : {price - save:.2f}\")\\n' > scripts/discount.py @800"
