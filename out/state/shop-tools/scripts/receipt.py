@@ -1,2 +1,4 @@
-price = float(input("Price: "))
-quantity = int(input("Quantity: "))
+price = input("Price: ")
+quantity = input("Quantity: ")
+total = price * quantity
+print(total)
