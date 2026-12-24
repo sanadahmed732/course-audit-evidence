@@ -6,19 +6,46 @@
  "skipDryRun": true,
  "beats": [
   {
-   "id": "cd_root",
-   "page": "cd_root",
+   "id": "06_make_folders",
+   "page": "06_make_folders",
    "lines": [
-    "cd /c/course @1200"
+    "cd /c/course @12000",
+    "mkdir 02 @12000",
+    "cd 02 @12000",
+    "mkdir inbox data scripts logs @12000",
+    "ls @12000"
    ],
    "gui": [],
    "expect": []
   },
   {
-   "id": "cd_02",
-   "page": "cd_02",
+   "id": "_stage_scripts",
+   "page": "_stage_scripts",
+   "gui": [],
+   "expect": [],
    "lines": [
-    "cd 02 @1000"
+    "cp /c/course/02scripts/count_cancelled.sh /c/course/02scripts/count_paid.sh /c/course/02scripts/count_cancelled_guarded.sh /c/course/02scripts/make_orders.py /c/course/02scripts/check_work.py scripts/ @12000"
+   ]
+  },
+  {
+   "id": "07_make_files",
+   "page": "07_make_files",
+   "lines": [
+    "cp ../make_orders.py ../check_work.py scripts/ @12000",
+    "ls scripts @12000",
+    "python scripts/make_orders.py @12000"
+   ],
+   "gui": [],
+   "expect": []
+  },
+  {
+   "id": "17_move_all",
+   "page": "17_move_all",
+   "lines": [
+    "ls data @12000",
+    "mv inbox/*.csv data/ @12000",
+    "ls inbox @12000",
+    "ls data @12000"
    ],
    "gui": [],
    "expect": []
