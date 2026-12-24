@@ -1,0 +1,146 @@
+{
+ "lecture": 1,
+ "session": "L1-CAP37",
+ "cwd": "/c/course",
+ "staging": "capture of the 14 ON SCREEN pages of the new 37-page lecture 1; installer pages are the version command on the real machine, per Main",
+ "beats": [
+  {
+   "id": "L1-RT1",
+   "page": "_stage",
+   "lines": [
+    "cd /c @400"
+   ]
+  },
+  {
+   "id": "L1-RT2",
+   "page": "_stage",
+   "lines": [
+    "rm -rf /c/course @600",
+    "mkdir -p /c/course @400",
+    "mkdir -p /c/course/01-foundations @400",
+    "printf 'print(\"hello from a python file\")\\n' > /c/course/01-foundations/hello.py @400"
+   ]
+  },
+  {
+   "id": "L1-10",
+   "page": "10_make_folder",
+   "lines": [
+    "cd /c @300",
+    "mkdir course @400",
+    "mkdir course/01 @400",
+    "mkdir course/01/data course/01/scripts course/01/logs @600",
+    "ls course/01 @1800"
+   ]
+  },
+  {
+   "id": "L1-13",
+   "page": "13_install_git",
+   "lines": [
+    "git --version @1500"
+   ]
+  },
+  {
+   "id": "L1-15",
+   "page": "15_go_to_folder",
+   "lines": [
+    "cd /c/course/01 @400",
+    "pwd @1500"
+   ]
+  },
+  {
+   "id": "L1-16",
+   "page": "16_list_folder",
+   "lines": [
+    "ls @1800"
+   ]
+  },
+  {
+   "id": "L1-18",
+   "page": "18_install_vscode",
+   "lines": [
+    "code --version @1800"
+   ]
+  },
+  {
+   "id": "L1-19",
+   "page": "19_open_project",
+   "lines": [
+    "code . @2500"
+   ]
+  },
+  {
+   "id": "L1-22",
+   "page": "22_install_python",
+   "lines": [
+    "py --version @1500"
+   ]
+  },
+  {
+   "id": "L1-23",
+   "page": "23_check_versions",
+   "lines": [
+    "python --version @1500"
+   ]
+  },
+  {
+   "id": "L1-24",
+   "page": "24_write_first_file",
+   "lines": [
+    "cd /c/course/01 @300",
+    "printf 'print(\"Hello from my first file\")\\n' > scripts/first_file.py @800",
+    "cat scripts/first_file.py @1800"
+   ]
+  },
+  {
+   "id": "L1-25",
+   "page": "25_run_first_file",
+   "lines": [
+    "python scripts/first_file.py @1800"
+   ]
+  },
+  {
+   "id": "L1-STAGE",
+   "page": "_stage",
+   "lines": [
+    "cd /c/course/01 @300",
+    "printf 'order_id,amount\\nORD-01,13\\nORD-02,9\\nORD-03,12\\nORD-04,15\\nORD-05,8\\nORD-06,11\\nORD-07,10\\nORD-01,13\\n' > data/orders.csv @800",
+    "printf 'import csv\\nrows = list(csv.DictReader(open(\\\"data/orders.csv\\\")))\\nprint(\\\"rows\\\", len(rows))\\ntotal = sum(float(r[\\\"amount\\\"]) for r in rows)\\nprint(\\\"total\\\", int(total))\\nseen = set()\\nuniq = 0\\nfor r in rows:\\n    if r[\\\"order_id\\\"] in seen:\\n        print(\\\"duplicate\\\", r[\\\"order_id\\\"], int(float(r[\\\"amount\\\"])))\\n        continue\\n    seen.add(r[\\\"order_id\\\"])\\n    uniq += float(r[\\\"amount\\\"])\\nprint(\\\"unique total\\\", int(uniq))\\n' > scripts/check_orders.py @1500",
+    "printf 'import sys, shutil, os\\nok = True\\nprint(\\\"python\\\", \\\"%%d.%%d\\\" % sys.version_info[:2])\\nfor p in (\\\"git\\\", \\\"code\\\", \\\"py\\\"):\\n    have = bool(shutil.which(p))\\n    print(p, \\\"ok\\\" if have else \\\"missing\\\")\\n    ok = ok and have\\nfor d in (\\\"data\\\", \\\"scripts\\\", \\\"logs\\\"):\\n    have = os.path.isdir(d)\\n    print(d, \\\"ok\\\" if have else \\\"missing\\\")\\n    ok = ok and have\\nprint(\\\"READY\\\" if ok else \\\"NOT READY\\\")\\n' > scripts/check_environment.py @1500",
+    "printf 'run 2026-12-15 22:01 ok\\n' > logs/run.log @400",
+    "python scripts/check_orders.py @2500"
+   ]
+  },
+  {
+   "id": "L1-27",
+   "page": "27_run_check_orders",
+   "lines": [
+    "python scripts/check_orders.py @3000"
+   ]
+  },
+  {
+   "id": "L1-28",
+   "page": "28_open_log",
+   "lines": [
+    "ls logs @800",
+    "cat logs/run.log @2000"
+   ]
+  },
+  {
+   "id": "L1-31",
+   "page": "31_break_it",
+   "lines": [
+    "cd .. @400",
+    "python scripts/first_file.py @1800",
+    "cd 01 @400",
+    "python scripts/first_file.py @1800"
+   ]
+  },
+  {
+   "id": "L1-34",
+   "page": "34_check_environment",
+   "lines": [
+    "python scripts/check_environment.py @3000"
+   ]
+  }
+ ]
+}
