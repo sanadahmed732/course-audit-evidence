@@ -1,6 +1,6 @@
 {
  "lecture": 1,
- "session": "L1-CAP19-34b",
+ "session": "L1-CAP19-34c",
  "cwd": "/c/course/02",
  "staging": "pages 19 and 34 again: 34 writes its script into 01/scripts; 19 kills every Code process before opening the folder",
  "beats": [
@@ -27,7 +27,7 @@
    "lines": [
     "cd /c/course @300",
     "mkdir -p 01/data 01/scripts 01/logs @400",
-    "printf 'import sys, shutil, os\\nok = True\\nv = str(sys.version_info[0]) + \\\".\\\" + str(sys.version_info[1])\\nprint(\\\"python\\\", v)\\nfor p in (\\\"git\\\", \\\"code\\\", \\\"py\\\"):\\n    have = bool(shutil.which(p))\\n    print(p, \\\"ok\\\" if have else \\\"missing\\\")\\n    ok = ok and have\\nfor d in (\\\"data\\\", \\\"scripts\\\", \\\"logs\\\"):\\n    have = os.path.isdir(d)\\n    print(d, \\\"ok\\\" if have else \\\"missing\\\")\\n    ok = ok and have\\nprint(\\\"READY\\\" if ok else \\\"NOT READY\\\")\\n' > 01/scripts/check_environment.py @1500"
+    "printf 'import sys, shutil, os\\nok = True\\nv = str(sys.version_info[0]) + \\\".\\\" + str(sys.version_info[1])\\nprint(\\\"python\\\", v)\\nfor p in (\\\"git\\\", \\\"code\\\", \\\"py\\\"):\\n    have = bool(shutil.which(p))\\n    print(p, \\\"ok\\\" if have else \\\"missing\\\")\\n    ok = ok and have\\nfor d in (\\\"data\\\", \\\"scripts\\\", \\\"logs\\\"):\\n    have = os.path.isdir(d)\\n    print(d, \\\"ok\\\" if have else \\\"missing\\\")\\n    ok = ok and have\\nprint(\\\"READY\\\" if ok else \\\"NOT READY\\\")\\n' > /c/course/01/scripts/check_environment.py @1500"
    ]
   },
   {
@@ -56,8 +56,7 @@
    "id": "L1-34",
    "page": "34_check_environment",
    "lines": [
-    "cd /c/course/01 @300",
-    "python scripts/check_environment.py @18000"
+    "python /c/course/01/scripts/check_environment.py @18000"
    ]
   }
  ]
