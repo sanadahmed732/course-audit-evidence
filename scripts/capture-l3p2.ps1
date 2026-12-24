@@ -150,6 +150,8 @@ if (-not (Test-Path -LiteralPath $codeExe)) {
 Log ('VSCODE=' + $codeExe + ' exists=' + (Test-Path -LiteralPath $codeExe))
 if (-not (Test-Path -LiteralPath $codeExe)) { throw 'VSCODE_NOT_INSTALLED' }
 $script:codeExe = $codeExe
+$script:pyExe = $pyExe
+$script:courseDir = $p3
 $userDir = Join-Path $env:APPDATA 'Code\User'
 New-Item -ItemType Directory -Force $userDir | Out-Null
 $settingsJson = '{"telemetry.telemetryLevel":"off","workbench.startupEditor":"none","workbench.welcomePage.walkthroughs.openOnInstall":false,"workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"window.restoreWindows":"none","editor.minimap.enabled":false,"editor.fontSize":15,"workbench.colorTheme":"Default Dark Modern","explorer.confirmDelete":false,"chat.disableAIFeatures":true,"github.copilot.enable":false,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden"}'
@@ -521,9 +523,18 @@ function VsCodeWin {
   if ($h -eq [IntPtr]::Zero) { $h = [Win]::ByClassAndTitle('Chrome_WidgetWin_1','course') }
   return $h
 }
-function PrepCmd([string]$cmd) {
-  $p = Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile','-Command',$cmd) -WindowStyle Hidden -Wait -PassThru
-  Log ('PREP_EXIT=' + $p.ExitCode + ' CMD=' + $cmd)
+function RunPy([string]$args2) {
+  Push-Location $script:courseDir
+  try {
+    $out = (& $script:pyExe $args2 2>&1 | Out-String)
+    Log ('RUNPY=' + $args2 + ' OUT=' + ($out -replace "`r?`n", ' / '))
+  } catch { Log ('RUNPY_FAIL=' + $args2 + ' ' + $_.Exception.Message) }
+  finally { Pop-Location }
+}
+function StartApiHidden {
+  $p = Start-Process -FilePath $script:pyExe -ArgumentList 'scripts/orders_api.py' -WorkingDirectory $script:courseDir -WindowStyle Hidden -PassThru
+  Log ('STARTAPI pid=' + $p.Id)
+  Start-Sleep -Seconds 2
 }
 
 foreach ($b in $loopBeats) {
@@ -615,8 +626,17 @@ foreach ($b in $loopBeats) {
     } elseif ($verb -eq 'vclick') {
       [W2]::Click([int]$st[1], [int]$st[2]); Start-Sleep -Milliseconds 300
       Log ('VCLICK=' + $st[1] + ',' + $st[2] + ' T=' + (Now))
+    } elseif ($verb -eq 'mkfile') {
+      New-Item -ItemType File -Force ([string]$st[1]) | Out-Null
+      Log ('MKFILE=' + $st[1] + ' T=' + (Now))
+    } elseif ($verb -eq 'runpy') {
+      RunPy ([string]$st[1])
+      Log ('RUNPY_DONE T=' + (Now))
+    } elseif ($verb -eq 'startapi') {
+      StartApiHidden
+      Log ('STARTAPI_DONE T=' + (Now))
     } elseif ($verb -eq 'prep') {
-      PrepCmd ([string]$st[1])
+      Log ('PREP_RETIRED=' + [string]$st[1])
     } elseif ($verb -eq 'resize') {
       $h = WinOf ([string]$st[1]); $x = [int]$st[2]; $w = [int]$st[3]
       $ht = $script:BOXH
