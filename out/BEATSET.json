@@ -1,24 +1,23 @@
 {
  "lecture": 4,
- "session": "L4-G",
+ "session": "L4-H",
  "cwd": "/c/course/04",
  "prep": [
   "git config --global user.name \"Course Student\"",
   "git config --global user.email \"course-student@users.noreply.github.com\"",
   "git config --global core.editor \"code --wait\"",
   "cd /c/course/04 && python start_project.py",
-  "cd /c/course/04/orders-report && git init -q -b main"
+  "cd /c/course/04/orders-report && printf '.env\\nlogs/\\n' > .gitignore && git init -q -b main && git add . && git commit -q -m \"Add daily orders report\" && sed -i 's/ONLY_PAID = False/ONLY_PAID = True/' scripts/report.py && git add scripts/report.py && git commit -q -m \"Count paid orders only\""
  ],
  "beats": [
   {
-   "id": "L4-G08",
-   "page": "08_ignore_it",
-   "cue": 8,
-   "seconds": 17.4,
-   "expectPath": "C:\\course\\04\\orders-report\\.gitignore",
-   "expectLines": [
-    ".env",
-    "logs/"
+   "id": "L4-H19",
+   "page": "19_new_line",
+   "cue": 19,
+   "seconds": 15.96,
+   "expectGitLog": [
+    "Show total units",
+    "Count paid orders only"
    ],
    "steps": [
     [
@@ -34,121 +33,12 @@
     [
      "type",
      "A",
-     "code .",
-     26
-    ],
-    [
-     "hold",
-     1200
-    ],
-    [
-     "code",
-     "focus"
-    ],
-    [
-     "code",
-     "newfile"
-    ],
-    [
-     "code",
-     "type",
-     ".env\nlogs/"
-    ],
-    [
-     "code",
-     "save",
-     "C:\\course\\04\\orders-report\\.gitignore",
-     1800,
-     500,
-     1500
-    ],
-    [
-     "focus",
-     "A"
-    ],
-    [
-     "type",
-     "A",
-     "git status",
-     26
-    ],
-    [
-     "hold",
-     4000
-    ],
-    [
-     "pad"
-    ]
-   ]
-  },
-  {
-   "id": "L4-GST1",
-   "page": "_stage",
-   "cue": 0,
-   "seconds": 2,
-   "steps": [
-    [
-     "type",
-     "A",
-     "git add .",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git commit -m \"Add daily orders report\"",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "sed -i 's/ONLY_PAID = False/ONLY_PAID = True/' scripts/report.py",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git add scripts/report.py",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git commit -m \"Count paid orders only\"",
-     26
-    ],
-    [
-     "hold",
-     500
-    ],
-    [
-     "pad"
-    ]
-   ]
-  },
-  {
-   "id": "L4-G19",
-   "page": "19_new_line",
-   "cue": 19,
-   "seconds": 15.96,
-   "expectGitLog": [
-    "Show total units",
-    "Count paid orders only"
-   ],
-   "steps": [
-    [
-     "clear",
-     "A"
-    ],
-    [
-     "type",
-     "A",
      "git switch -c count-units",
      26
     ],
     [
      "hold",
-     600
+     400
     ],
     [
      "code",
@@ -162,7 +52,7 @@
     [
      "code",
      "waitms",
-     500
+     400
     ],
     [
      "code",
@@ -177,22 +67,12 @@
     [
      "code",
      "waitms",
-     800
+     600
     ],
     [
      "code",
      "key",
-     "^g"
-    ],
-    [
-     "code",
-     "type",
-     "7"
-    ],
-    [
-     "code",
-     "key",
-     "{ENTER}"
+     "^g7{ENTER}"
     ],
     [
      "code",
@@ -202,17 +82,7 @@
     [
      "code",
      "key",
-     "{END}^+{LEFT}"
-    ],
-    [
-     "code",
-     "type",
-     "True"
-    ],
-    [
-     "code",
-     "key",
-     "^s"
+     "{END}^+{LEFT}True^s"
     ],
     [
      "focus",
@@ -226,7 +96,7 @@
     ],
     [
      "hold",
-     1500
+     900
     ],
     [
      "type",
@@ -242,163 +112,7 @@
     ],
     [
      "hold",
-     2000
-    ],
-    [
-     "pad"
-    ]
-   ]
-  },
-  {
-   "id": "L4-GST2",
-   "page": "_stage",
-   "cue": 0,
-   "seconds": 2,
-   "steps": [
-    [
-     "type",
-     "A",
-     "git switch main",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git merge --ff-only count-units",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git switch -c show-biggest",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "sed -i 's/SHOW_BIGGEST = False/SHOW_BIGGEST = True/' scripts/report.py",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git add scripts/report.py",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git commit -m \"Show the biggest order\"",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git switch main",
-     26
-    ],
-    [
-     "hold",
-     500
-    ],
-    [
-     "pad"
-    ]
-   ]
-  },
-  {
-   "id": "L4-G27",
-   "page": "27_write_readme",
-   "cue": 27,
-   "seconds": 21.32,
-   "expectPath": "C:\\course\\04\\orders-report\\README.md",
-   "expectLines": [
-    "# Orders report",
-    "",
-    "Counts paid orders. The data is made up."
-   ],
-   "expectGitLog": [
-    "Add README",
-    "Show the biggest order"
-   ],
-   "steps": [
-    [
-     "clear",
-     "A"
-    ],
-    [
-     "type",
-     "A",
-     "git switch -c add-readme",
-     26
-    ],
-    [
-     "hold",
      800
-    ],
-    [
-     "code",
-     "focus"
-    ],
-    [
-     "code",
-     "newfile"
-    ],
-    [
-     "code",
-     "type",
-     "# Orders report"
-    ],
-    [
-     "hold",
-     600
-    ],
-    [
-     "code",
-     "type",
-     "\n\nCounts paid orders. The data is made up."
-    ],
-    [
-     "hold",
-     600
-    ],
-    [
-     "code",
-     "save",
-     "C:\\course\\04\\orders-report\\README.md",
-     1800,
-     500,
-     1500
-    ],
-    [
-     "focus",
-     "A"
-    ],
-    [
-     "type",
-     "A",
-     "git add README.md",
-     26
-    ],
-    [
-     "type",
-     "A",
-     "git commit -m \"Add README\"",
-     26
-    ],
-    [
-     "hold",
-     1200
-    ],
-    [
-     "type",
-     "A",
-     "git status",
-     26
-    ],
-    [
-     "hold",
-     2000
     ],
     [
      "pad"
