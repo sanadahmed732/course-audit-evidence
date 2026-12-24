@@ -1,0 +1,221 @@
+**********************
+PowerShell transcript start
+Start time: 20261224221723
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\792d98c8-9961-4db4-9066-313b387cc539.ps1'
+Process ID: 3480
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+22:17:23 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+22:17:28 DISP_RC=0 SCREEN=1920x1080
+22:18:10 PIN=Python 3.14.11
+22:18:10 BEATSET=L3P2 BEATS=15
+22:18:10 STAGE=C:\course\03 scripts, logs
+22:18:10 STAGE=assets/l3p2 into C:\course\l3p2boot
+22:18:10 START=wrote   scripts/orders_api.py
+22:18:10 START=wrote   scripts/check_api.py
+22:18:10 START=wrote   camera_api.py
+22:18:10 START=ready   3 written, 0 kept
+22:18:14 BOOTAPI=ok status=200 pid=7148
+22:18:15 STAGE=saved answer C:\course\03\logs\order_1007.txt BYTES=206
+22:18:16 STAGE=api stopped again: page 3-P02 starts it on camera
+22:18:19 VSCODE_ZIP=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-win-x64.zip BYTES=364487471
+22:18:29 VSCODE=C:\course\vscode\Code.exe exists=True
+22:18:29 VSCODE_SETTINGS=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json
+22:18:30 MINTTY_A_PID=7652
+22:18:32 A_FIT=CLIENT_AT=120,190 SIZE=840x640
+22:18:33 B_FIT=CLIENT_AT=960,190 SIZE=840x640
+22:18:33 HIDDEN=8
+22:18:34 A_CLIENT=840x640 CELL=8.4x16.84 TITLE=L3-A
+22:18:39 REC=started
+22:18:39 BEAT_START=L3-P02 AT=3.83
+22:18:43 TYPED=python scripts/orders_api.py H=197318 TITLE=L3-A                                                   T=7.574
+22:18:48 TYPED=mkdir data H=327798 TITLE=L3-B                                                   T=12.069
+22:18:50 TYPED=ls H=327798 TITLE=L3-B                                                   T=13.85
+22:18:52 BEAT_END=L3-P02 AT=16.465
+22:18:52 BEAT_START=L3-P03 AT=16.468
+22:18:57 TYPED=curl -s http://localhost:8000/orders/9999 > logs/wrong.txt H=327798 TITLE=L3-B                                                   T=21.563
+22:18:59 TYPED=echo $? H=327798 TITLE=L3-B                                                   T=23.76
+22:19:02 TYPED=cat logs/wrong.txt H=327798 TITLE=L3-B                                                   T=26.301
+22:19:06 VERIFY=C:/course/03/logs/wrong.txt BYTES=23 CR=0 CONTENT={"error": "not found"} /
+22:19:06 BEAT_END=L3-P03 AT=30.321
+22:19:06 BEAT_START=L3-P05 AT=30.322
+22:19:12 TYPED=curl -s -o logs/try.txt -w "%{http_code}\n" http://localhost:8000/orders/9999 H=327798 TITLE=L3-B                                                   T=36.214
+22:19:15 TYPED=echo $? H=327798 TITLE=L3-B                                                   T=38.912
+22:19:18 BEAT_END=L3-P05 AT=41.918
+22:19:18 BEAT_START=L3-P06 AT=41.92
+22:19:23 TYPED=curl -s -f -o data/order_9999.json http://localhost:8000/orders/9999 H=327798 TITLE=L3-B                                                   T=47.428
+22:19:25 TYPED=echo $? H=327798 TITLE=L3-B                                                   T=49.624
+22:19:27 TYPED=ls data H=327798 TITLE=L3-B                                                   T=51.629
+22:19:30 BEAT_END=L3-P06 AT=54.647
+22:19:30 BEAT_START=L3-P07 AT=54.648
+22:19:30 MKFILE=C:\course\03\scripts\get_order.sh T=54.651
+22:19:35 VSC_LAUNCH pid-window=131754 CLIENT_AT=120,190 SIZE=840x640 TITLE=03 - Visual Studio Code T=58.932
+22:19:38 VKEY=ctrl+p T=62.337
+22:19:40 VTEXT=get_order T=63.993
+22:19:41 VKEY=enter T=65.351
+22:19:44 VTEXT=#!/usr/bin/env bash T=67.862
+22:19:44 VKEY=enter T=68.581
+22:19:47 VTEXT=curl -s -f -o "data/order_$1.json" "http://localhost:8000/orders/$1" T=71.397
+22:19:48 VKEY=enter T=72.116
+22:19:49 VKEY=ctrl+s T=73.128
+22:19:51 VKEY=ctrl+shift+p T=75.019
+22:19:52 VTEXT=end of line T=76.712
+22:19:54 VKEY=enter T=78.037
+22:19:55 VTEXT=lf T=79.382
+22:19:56 VKEY=enter T=80.506
+22:19:57 VKEY=ctrl+s T=81.601
+22:19:59 VERIFY=C:/course/03/scripts/get_order.sh BYTES=89 CR=0 CONTENT=#!/usr/bin/env bash / curl -s -f -o "data/order_$1.json" "http://localhost:8000/orders/$1" /
+22:19:59 BEAT_END=L3-P07 AT=83.11
+22:19:59 BEAT_START=L3-P08 AT=83.111
+22:19:59 VHIDE T=83.457
+22:20:03 TYPED=bash scripts/get_order.sh 1003 H=327798 TITLE=L3-B                                                   T=87.554
+22:20:05 TYPED=echo $? H=327798 TITLE=L3-B                                                   T=89.777
+22:20:08 TYPED=bash scripts/get_order.sh 9999 H=327798 TITLE=L3-B                                                   T=92.632
+22:20:10 TYPED=echo $? H=327798 TITLE=L3-B                                                   T=94.841
+22:20:12 TYPED=ls data H=327798 TITLE=L3-B                                                   T=96.626
+22:20:15 BEAT_END=L3-P08 AT=99.243
+22:20:15 BEAT_START=L3-P09 AT=99.245
+22:20:15 VSHOW=CLIENT_AT=120,190 SIZE=840x640 T=99.787
+22:20:16 VCLICK=500,450 T=100.672
+22:20:17 VKEY=ctrl+end T=101.598
+22:20:19 VTEXT=code=$? T=102.986
+22:20:19 VKEY=enter T=103.692
+22:20:21 VTEXT=if [ $code -ne 0 ]; then T=105.224
+22:20:22 VKEY=enter T=105.959
+22:20:23 VTEXT=  echo "STOPPED: curl said $code" T=107.721
+22:20:24 VKEY=enter T=108.441
+22:20:25 VTEXT=  exit $code T=109.596
+22:20:26 VKEY=enter T=110.314
+22:20:27 VTEXT=fi T=111.048
+22:20:27 VKEY=enter T=111.769
+22:20:29 VTEXT=echo "Saved order $1" T=113.129
+22:20:30 VKEY=enter T=113.879
+22:20:31 VKEY=ctrl+s T=114.879
+22:20:32 VERIFY=C:/course/03/scripts/get_order.sh BYTES=203 CR=0 CONTENT=#!/usr/bin/env bash / curl -s -f -o "data/order_$1.json" "http://localhost:8000/orders/$1" / code=$? / if [ $code -ne 0 ]; then /   echo "STOPPED: curl said $code" /     exit $codefi /     echo "Saved order $1" /
+22:20:32 BEAT_END=L3-P09 AT=116.084
+22:20:32 BEAT_START=L3-P10 AT=116.085
+22:20:32 VHIDE T=116.413
+22:20:36 TYPED=bash scripts/get_order.sh 1007 H=327798 TITLE=L3-B                                                   T=120.557
+22:20:39 TYPED=bash scripts/get_order.sh 9999 H=327798 TITLE=L3-B                                                   T=123.831
+22:20:42 TYPED=echo $? H=327798 TITLE=L3-B                                                   T=126.057
+22:20:44 BEAT_END=L3-P10 AT=128.675
+22:20:44 BEAT_START=L3-P12 AT=128.677
+22:20:49 TYPED=curl -s -f -w "%{http_code}\n" http://localhost:8000/old H=327798 TITLE=L3-B                                                   T=133.644
+22:20:54 TYPED=curl -s -f http://localhost:8000/old | python -m json.tool H=327798 TITLE=L3-B                                                   T=138.435
+22:20:57 TYPED=echo $? H=327798 TITLE=L3-B                                                   T=140.903
+22:20:59 BEAT_END=L3-P12 AT=143.516
+22:20:59 BEAT_START=L3-P14 AT=143.518
+22:21:04 TYPED=curl -s -f --retry 3 http://localhost:8000/busy H=327798 TITLE=L3-B                                                   T=148.088
+197318
+22:21:12 BEAT_END=L3-P14 AT=156.033
+22:21:12 BEAT_START=L3-P15 AT=156.034
+22:21:12 VSHOW=CLIENT_AT=120,190 SIZE=840x640 T=156.58
+22:21:13 VCLICK=500,450 T=157.462
+22:21:14 VKEY=ctrl+g T=158.38
+22:21:15 VTEXT=2 T=159.598
+22:21:16 VKEY=enter T=160.335
+22:21:17 VKEY=home T=161.409
+22:21:18 VKEY=shift+right:10 T=162.659
+22:21:20 VTEXT=curl -s -f --max-time 5 --retry 3 T=164.675
+22:21:21 VKEY=ctrl+s T=165.584
+22:21:22 VHIDE T=166.645
+22:21:25 TYPED=bash scripts/get_order.sh 1007 H=327798 TITLE=L3-B                                                   T=169.219
+22:21:27 VERIFY=C:/course/03/scripts/get_order.sh BYTES=222 CR=0 CONTENT=#!/usr/bin/env bash / curl -s -f --max-time 5 --retry 3 -o "data/order_$1.json" "http://localhost:8000/orders/$1" / code=$? / if [ $code -ne 0 ]; then /   echo "STOPPED: curl said $code" /     exit $codefi /     echo "Saved order $1" /
+22:21:27 BEAT_END=L3-P15 AT=171.826
+22:21:27 BEAT_START=L3-P17 AT=171.827
+22:21:32 TYPED=cp scripts/get_order.sh scripts/get_all.sh H=327798 TITLE=L3-B                                                   T=176.123
+22:21:33 VSHOW=CLIENT_AT=120,190 SIZE=840x640 T=177.365
+22:21:34 VCLICK=500,450 T=178.258
+22:21:35 VKEY=ctrl+p T=179.253
+22:21:36 VTEXT=get_all T=180.737
+22:21:38 VKEY=enter T=182.035
+22:21:40 VKEY=ctrl+h T=183.878
+22:21:41 VTEXT=order_$1.json T=185.63
+22:21:42 VKEY=tab T=186.598
+22:21:44 VTEXT=orders.json T=187.848
+22:21:45 VKEY=ctrl+alt+enter T=189.037
+22:21:46 VKEY=esc T=190.066
+22:21:47 VKEY=ctrl+h T=191.208
+22:21:48 VTEXT=orders/$1 T=192.582
+22:21:49 VKEY=tab T=193.535
+22:21:50 VTEXT=orders T=194.627
+22:21:51 VKEY=ctrl+alt+enter T=195.814
+22:21:53 VKEY=esc T=196.849
+22:21:54 VKEY=ctrl+h T=197.99
+22:21:55 VTEXT=order $1 T=199.335
+22:21:56 VKEY=tab T=200.301
+22:21:57 VTEXT=all orders T=201.523
+22:21:58 VKEY=ctrl+alt+enter T=202.71
+22:21:59 VKEY=esc T=203.756
+22:22:00 VKEY=ctrl+s T=204.771
+22:22:02 VHIDE T=206.007
+22:22:04 TYPED=bash scripts/get_all.sh H=327798 TITLE=L3-B                                                   T=208.271
+22:22:09 TYPED=python -m json.tool data/orders.json | grep order_id | wc -l H=327798 TITLE=L3-B                                                   T=213.226
+22:22:12 VERIFY=C:/course/03/scripts/get_all.sh BYTES=220 CR=0 CONTENT=#!/usr/bin/env bash / curl -s -f --max-time 5 --retry 3 -o "data/orders.json" "http://localhost:8000/orders/$1" / code=$? / if [ $code -ne 0 ]; then /   echo "STOPPED: curl said $code" /     exit $codefi /     echo "Saved order $1" /
+22:22:12 BEAT_END=L3-P17 AT=216.041
+22:22:12 BEAT_START=L3-P18 AT=216.042
+22:22:12 RUNPY=scripts/camera_api.py OUT=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture\python.exe: can't open file 'C:\\course\\03\\scripts\\camera_api.py': [Errno 2] No such file or directory /
+22:22:12 RUNPY_DONE T=216.107
+22:22:16 TYPED=python scripts/check_api.py --part 2 H=327798 TITLE=L3-B                                                   T=220.158
+22:22:21 VSHOW=CLIENT_AT=120,190 SIZE=840x640 T=225.203
+22:22:22 VCLICK=500,450 T=226.068
+22:22:23 VKEY=ctrl+p T=227.067
+22:22:24 VTEXT=get_order T=228.706
+22:22:26 VKEY=enter T=229.94
+22:22:27 VKEY=ctrl+g T=231.658
+22:22:29 VTEXT=2 T=232.877
+22:22:29 VKEY=enter T=233.597
+22:22:30 VKEY=home T=234.66
+22:22:31 VKEY=shift+right:7 T=235.826
+22:22:33 VTEXT=curl -s -f T=237.022
+22:22:34 VKEY=ctrl+s T=237.924
+22:22:35 VHIDE T=239.066
+22:22:39 TYPED=python scripts/check_api.py --part 2 H=327798 TITLE=L3-B                                                   T=243.322
+22:22:43 VERIFY=C:/course/03/scripts/get_order.sh BYTES=225 CR=0 CONTENT=#!/usr/bin/env bash / curl -s -f -f --max-time 5 --retry 3 -o "data/order_$1.json" "http://localhost:8000/orders/$1" / code=$? / if [ $code -ne 0 ]; then /   echo "STOPPED: curl said $code" /     exit $codefi /     echo "Saved order $1" /
+22:22:43 BEAT_END=L3-P18 AT=247.83
+22:22:43 BEAT_START=L3-P19 AT=247.831
+22:22:44 CTRLC=ok try=0
+22:22:45 KEY=ctrlc T=249.18
+22:22:48 TYPED=bash scripts/get_all.sh H=327798 TITLE=L3-B                                                   T=252.744
+22:22:51 TYPED=echo $? H=327798 TITLE=L3-B                                                   T=255.243
+22:22:53 TYPED=ls data H=327798 TITLE=L3-B                                                   T=257.235
+22:22:56 BEAT_END=L3-P19 AT=260.238
+22:22:56 BEAT_START=L3-P01 AT=260.239
+22:22:56 FITBOX=B CLIENT_AT=3000,190 SIZE=840x640 T=260.758
+22:22:57 FITBOX=A CLIENT_AT=120,190 SIZE=1680x640 T=261.612
+22:22:58 STARTAPI pid=1444
+22:23:00 STARTAPI_DONE T=264.156
+22:23:05 TYPED=bash scripts/get_order.sh 1007 H=197318 TITLE=L3-A                                                   T=269.198
+22:23:09 TYPED=bash scripts/get_order.sh 9999 H=197318 TITLE=L3-A                                                   T=272.941
+22:23:12 BEAT_END=L3-P01 AT=275.946
+22:23:13 STATE=C:\course\03\scripts\orders_api.py BYTES=3584 FIRST="""A small orders API for the course. Made up data, seed 2027. Practice only."""
+22:23:13 STATE=C:\course\03\scripts\check_api.py BYTES=3859 FIRST="""Checks that the orders API and the saved answer are in the state the lecture expects."""
+22:23:13 STATE=C:\course\03\logs\order_1007.txt BYTES=206 FIRST=HTTP/1.1 200 OK
+22:23:13 STATE=C:\course\03\scripts\get_order.sh BYTES=225 FIRST=#!/usr/bin/env bash
+22:23:13 STATE=C:\course\03\scripts\get_all.sh BYTES=220 FIRST=#!/usr/bin/env bash
+22:23:13 STATE=C:\course\03\data\order_1007.json BYTES=74 FIRST={"order_id": 1007, "product": "Sugar 1 kg", "quantity": 5, "paid": false}
+22:23:13 STATE=C:\course\03\data\orders.json MISSING
+22:23:13 STATE=C:\course\03\logs\wrong.txt BYTES=23 FIRST={"error": "not found"}
+22:23:13 STATE=C:\course\03\data\order_9999.json MISSING
+22:23:13 REC_EXITED=True MKV_BYTES=7586934
+22:23:13 TAKE=out\SESSION.mp4 BYTES=7676884 DURATION=276.833 DIMS=1920,1080
+22:23:13 BEATS_WRITTEN
+22:23:14 FRAME=t3 AT=3
+22:23:14 FRAME=t15 AT=15
+22:23:14 FRAME=last AT=275.3
+**********************
+PowerShell transcript end
+End time: 20261224222314
+**********************
