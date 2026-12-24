@@ -1625,7 +1625,8 @@ if ($want -eq 'GUI') {
           throw 'terminal page has another window in front'
         }
       }
-      Clear-Term $th
+      # no clear here: the beat already starts on a cleared screen (TERMCLEAR-PRE), and clearing
+      # again right before typing wiped the previous beat's result off the screen too early.
       Start-Sleep -Milliseconds 400
       foreach ($ln in $b.lines) {
         $dw = 0
