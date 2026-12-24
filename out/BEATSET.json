@@ -1,10 +1,10 @@
 {
  "lecture": "3",
- "session": "L3P19P",
+ "session": "L3P19Q",
  "cwd": "/c/course",
  "beats": [
   {
-   "id": "L3-P19P",
+   "id": "L3-P19Q",
    "cue": 19,
    "page": "19_ask_for_all",
    "seconds": 40.0,
@@ -16,7 +16,7 @@
     [
      "type",
      "A",
-     "mkdir -p /c/course/03/scripts && cp ~/Downloads/orders_api.py ~/Downloads/check_api.py /c/course/03/scripts/ && cd /c/course/03",
+     "mkdir -p /c/course/03/scripts /c/course/03/logs && cp ~/Downloads/orders_api.py ~/Downloads/check_api.py /c/course/03/scripts/ && cd /c/course/03",
      10
     ],
     [
@@ -56,7 +56,17 @@
     [
      "type",
      "B",
-     "echo V1; curl -s http://localhost:8000/orders | grep -o order_id | wc -l; echo E1",
+     "echo A4; echo hi | wc -l; echo B4",
+     18
+    ],
+    [
+     "hold",
+     3500
+    ],
+    [
+     "type",
+     "B",
+     "echo A1; curl -s http://localhost:8000/orders | grep -c ''; echo B1",
      18
     ],
     [
@@ -66,7 +76,7 @@
     [
      "type",
      "B",
-     "echo V2; curl -s http://localhost:8000/orders | grep -o order_id | wc -l; echo E2",
+     "echo A2; curl -s http://localhost:8000/orders | grep -o order_id | grep -c ''; echo B2",
      18
     ],
     [
@@ -76,32 +86,22 @@
     [
      "type",
      "B",
-     "echo V3; curl -s http://localhost:8000/orders | python -m json.tool | grep -o order_id | wc -l; echo E3",
+     "echo A3; curl -s http://localhost:8000/orders | python -c \"import sys; print(sys.stdin.read().count('order_id'))\"; echo B3",
      18
     ],
     [
      "hold",
-     4000
+     4500
     ],
     [
      "type",
      "B",
-     "echo V4; curl -s http://localhost:8000/orders | grep -c order_id; echo E4",
+     "echo A5; curl -s http://localhost:8000/orders | grep -o order_id | sort | uniq -c; echo B5",
      18
     ],
     [
      "hold",
-     4000
-    ],
-    [
-     "type",
-     "B",
-     "echo V5; curl -s http://localhost:8000/orders > logs/o.json; grep -o order_id logs/o.json | wc -l; echo E5",
-     18
-    ],
-    [
-     "hold",
-     5000
+     4500
     ]
    ],
    "verify": "C:/course/03/scripts/orders_api.py"
