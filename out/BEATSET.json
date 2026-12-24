@@ -2,6 +2,6 @@
  "stage02": true,
  "cwd": "/c/course",
  "prep": [
-  "cd 02 && rm -f scripts/*.sh && cp scripts/make_orders.py scripts/check_work.py /c/course/ && rm -f scripts/* && cp /c/course/make_orders.py /c/course/check_work.py scripts/ && python scripts/make_orders.py && mv inbox/*.csv data/ && ls data | wc -l"
+  "cd 02 && mkdir -p /c/course/stage && cp scripts/*.sh /c/course/stage/ && rm -f scripts/*.sh && python scripts/make_orders.py && (mv inbox/*.csv data/ || true) && cp /c/course/stage/count_cancelled.sh /c/course/stage/count_paid.sh scripts/ && ls data | wc -l"
  ]
 }
