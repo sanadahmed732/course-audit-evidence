@@ -1,13 +1,13 @@
 {
  "lecture": "3",
- "session": "L3P19Q",
+ "session": "L3P19R",
  "cwd": "/c/course",
  "beats": [
   {
-   "id": "L3-P19Q",
+   "id": "L3-P19",
    "cue": 19,
    "page": "19_ask_for_all",
-   "seconds": 40.0,
+   "seconds": 50.0,
    "steps": [
     [
      "clear",
@@ -51,12 +51,12 @@
     ],
     [
      "hold",
-     800
+     1500
     ],
     [
      "type",
      "B",
-     "echo A4; echo hi | wc -l; echo B4",
+     "curl -s http://localhost:8000/orders",
      18
     ],
     [
@@ -66,42 +66,12 @@
     [
      "type",
      "B",
-     "echo A1; curl -s http://localhost:8000/orders | grep -c ''; echo B1",
-     18
+     "curl -s http://localhost:8000/orders | python -m json.tool | grep -o order_id | grep -c ''",
+     26
     ],
     [
      "hold",
-     4000
-    ],
-    [
-     "type",
-     "B",
-     "echo A2; curl -s http://localhost:8000/orders | grep -o order_id | grep -c ''; echo B2",
-     18
-    ],
-    [
-     "hold",
-     4000
-    ],
-    [
-     "type",
-     "B",
-     "echo A3; curl -s http://localhost:8000/orders | python -c \"import sys; print(sys.stdin.read().count('order_id'))\"; echo B3",
-     18
-    ],
-    [
-     "hold",
-     4500
-    ],
-    [
-     "type",
-     "B",
-     "echo A5; curl -s http://localhost:8000/orders | grep -o order_id | sort | uniq -c; echo B5",
-     18
-    ],
-    [
-     "hold",
-     4500
+     16000
     ]
    ],
    "verify": "C:/course/03/scripts/orders_api.py"
