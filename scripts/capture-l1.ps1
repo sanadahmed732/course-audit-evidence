@@ -748,8 +748,14 @@ function Type-Line([string]$t, [int]$d = 30) {
   # the terminal, and the panel crop then framed a small window instead of the full screen.
   [void][Win]::FocusOnly($target)
   Start-Sleep -Milliseconds 200
+  # One SendKeys Enter is sometimes swallowed: the command stays on the input line, an empty
+  # Enter draws a fresh prompt, and the page ends up showing a command with no result. Send a
+  # second Enter 600 ms later; if the first one landed this only adds one blank prompt line.
   [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-  Start-Sleep -Milliseconds 120
+  Start-Sleep -Milliseconds 600
+  [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+  Start-Sleep -Milliseconds 600
+  Log ('SUBMIT=double')
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
