@@ -1,0 +1,2 @@
+
+print(price * quantity)
