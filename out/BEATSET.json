@@ -1,6 +1,6 @@
 {
  "lecture": 4,
- "session": "L4-E",
+ "session": "L4-F",
  "cwd": "/c/course/04",
  "prep": [
   "git config --global user.name \"Course Student\"",
@@ -10,18 +10,28 @@
  ],
  "beats": [
   {
-   "id": "L4-P25",
+   "id": "L4-F25",
    "page": "25_push_it",
    "cue": 25,
    "seconds": 14.08,
    "steps": [
+    [
+     "type",
+     "A",
+     "cd /c/course/04/orders-report",
+     26
+    ],
+    [
+     "hold",
+     800
+    ],
     [
      "clear",
      "A"
     ],
     [
      "hold",
-     900
+     4500
     ],
     [
      "type",
@@ -56,6 +66,212 @@
     [
      "pad"
     ]
+   ]
+  },
+  {
+   "id": "L4-F27",
+   "page": "27_write_readme",
+   "cue": 27,
+   "seconds": 21.32,
+   "steps": [
+    [
+     "type",
+     "A",
+     "cd /c/course/04/orders-report",
+     26
+    ],
+    [
+     "clear",
+     "A"
+    ],
+    [
+     "hold",
+     900
+    ],
+    [
+     "type",
+     "A",
+     "git switch -c add-readme",
+     26
+    ],
+    [
+     "hold",
+     1200
+    ],
+    [
+     "code",
+     "focus"
+    ],
+    [
+     "code",
+     "fullscreen"
+    ],
+    [
+     "code",
+     "newfile"
+    ],
+    [
+     "code",
+     "type",
+     "# Orders report"
+    ],
+    [
+     "hold",
+     900
+    ],
+    [
+     "code",
+     "type",
+     "\n\nCounts paid orders. The data is made up."
+    ],
+    [
+     "hold",
+     900
+    ],
+    [
+     "code",
+     "save",
+     "C:\\course\\04\\orders-report\\README.md"
+    ],
+    [
+     "focus",
+     "A"
+    ],
+    [
+     "type",
+     "A",
+     "git add README.md",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "git commit -m \"Add README\"",
+     26
+    ],
+    [
+     "hold",
+     1500
+    ],
+    [
+     "type",
+     "A",
+     "git status",
+     26
+    ],
+    [
+     "hold",
+     3000
+    ],
+    [
+     "pad"
+    ]
+   ],
+   "expectPath": "C:\\course\\04\\orders-report\\README.md",
+   "expectLines": [
+    "# Orders report",
+    "",
+    "Counts paid orders. The data is made up."
+   ],
+   "expectGitLog": [
+    "Add README",
+    "Count paid orders only"
+   ]
+  },
+  {
+   "id": "L4-F33",
+   "page": "33_answer_review",
+   "cue": 33,
+   "seconds": 21.48,
+   "steps": [
+    [
+     "type",
+     "A",
+     "cd /c/course/04/orders-report",
+     26
+    ],
+    [
+     "clear",
+     "A"
+    ],
+    [
+     "code",
+     "quickopen",
+     "README.md"
+    ],
+    [
+     "code",
+     "key",
+     "^{END}"
+    ],
+    [
+     "hold",
+     800
+    ],
+    [
+     "code",
+     "type",
+     "\n\n## Run\n\n    python scripts/report.py"
+    ],
+    [
+     "hold",
+     900
+    ],
+    [
+     "code",
+     "key",
+     "^s"
+    ],
+    [
+     "hold",
+     1500
+    ],
+    [
+     "focus",
+     "A"
+    ],
+    [
+     "type",
+     "A",
+     "git add README.md",
+     26
+    ],
+    [
+     "type",
+     "A",
+     "git commit -m \"Explain how to run the report\"",
+     26
+    ],
+    [
+     "hold",
+     1500
+    ],
+    [
+     "type",
+     "A",
+     "git log --oneline -3",
+     26
+    ],
+    [
+     "hold",
+     3500
+    ],
+    [
+     "pad"
+    ]
+   ],
+   "expectPath": "C:\\course\\04\\orders-report\\README.md",
+   "expectLines": [
+    "# Orders report",
+    "",
+    "Counts paid orders. The data is made up.",
+    "",
+    "## Run",
+    "    python scripts/report.py"
+   ],
+   "expectGitLog": [
+    "Explain how to run the report",
+    "Add README"
    ]
   }
  ]
