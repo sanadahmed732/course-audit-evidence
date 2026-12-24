@@ -1658,6 +1658,21 @@ if ($want -eq 'GUI') {
         if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
       }
     }
+    if ($b.lines -and $b.lines.Count -gt 0 -and $th -ne [IntPtr]::Zero) {
+      # settle the screen before the beat frame: 800 ms for the last pipeline to paint, then a full
+      # repaint of the terminal window (resize one pixel and restore the filmed rect).
+      Start-Sleep -Milliseconds 800
+      try {
+        $sr = New-Object 'Win+RECT'
+        [void][Win]::GetWindowRect($th, [ref]$sr)
+        $sw = $sr.Right - $sr.Left; $sh2 = $sr.Bottom - $sr.Top
+        [void][Win]::SetWindowPos($th, [IntPtr]::Zero, $sr.Left, $sr.Top, ($sw - 1), ($sh2 - 1), 0x40)
+        Start-Sleep -Milliseconds 300
+        [void][Win]::SetWindowPos($th, [IntPtr]::Zero, 40, 40, 1840, 960, 0x40)
+        Start-Sleep -Milliseconds 300
+        Log 'SETTLE=repaint-before-frame'
+      } catch { Log ('SETTLE-ERR=' + $_.Exception.Message) }
+    }
     if ($b.expect) { Check-Lines ([string]$b.expect) @($b.expectLines) }
     if ($b.verify) {
       $vp = $b.verify
