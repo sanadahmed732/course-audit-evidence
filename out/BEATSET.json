@@ -1,13 +1,13 @@
 {
  "lecture": "3",
- "session": "L3P2PROBE",
+ "session": "L3P2",
  "cwd": "/c/course/03",
  "beats": [
   {
-   "id": "L3P2-X",
-   "cue": 0,
-   "page": "probe",
-   "seconds": 90.0,
+   "id": "L3-P02",
+   "cue": 2,
+   "page": "3-P02_place_for_answer",
+   "seconds": 20,
    "steps": [
     [
      "clear",
@@ -16,12 +16,12 @@
     [
      "type",
      "A",
-     "mkdir -p /c/course/03/scripts /c/course/03/data && cd /c/course/03",
-     10
+     "python scripts/orders_api.py",
+     35
     ],
     [
      "hold",
-     1000
+     1600
     ],
     [
      "clear",
@@ -30,24 +30,158 @@
     [
      "type",
      "B",
-     "cd /c/course/03",
-     12
+     "mkdir data",
+     35
     ],
     [
      "hold",
-     600
+     700
     ],
+    [
+     "type",
+     "B",
+     "ls",
+     35
+    ],
+    [
+     "hold",
+     2600
+    ]
+   ]
+  },
+  {
+   "id": "L3-P03",
+   "cue": 3,
+   "page": "3-P03_saved_wrong",
+   "seconds": 24,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "type",
+     "B",
+     "curl -s http://localhost:8000/orders/9999 > logs/wrong.txt",
+     35
+    ],
+    [
+     "hold",
+     900
+    ],
+    [
+     "type",
+     "B",
+     "echo $?",
+     35
+    ],
+    [
+     "hold",
+     700
+    ],
+    [
+     "type",
+     "B",
+     "cat logs/wrong.txt",
+     35
+    ],
+    [
+     "hold",
+     4000
+    ]
+   ],
+   "verify": "C:/course/03/logs/wrong.txt"
+  },
+  {
+   "id": "L3-P05",
+   "cue": 5,
+   "page": "3-P05_only_status",
+   "seconds": 22,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "type",
+     "B",
+     "curl -s -o logs/try.txt -w \"%{http_code}\\n\" http://localhost:8000/orders/9999",
+     35
+    ],
+    [
+     "hold",
+     1400
+    ],
+    [
+     "type",
+     "B",
+     "echo $?",
+     35
+    ],
+    [
+     "hold",
+     3000
+    ]
+   ]
+  },
+  {
+   "id": "L3-P06",
+   "cue": 6,
+   "page": "3-P06_fail_option",
+   "seconds": 22,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "type",
+     "B",
+     "curl -s -f -o data/order_9999.json http://localhost:8000/orders/9999",
+     35
+    ],
+    [
+     "hold",
+     900
+    ],
+    [
+     "type",
+     "B",
+     "echo $?",
+     35
+    ],
+    [
+     "hold",
+     700
+    ],
+    [
+     "type",
+     "B",
+     "ls data",
+     35
+    ],
+    [
+     "hold",
+     3000
+    ]
+   ]
+  },
+  {
+   "id": "L3-P07",
+   "cue": 7,
+   "page": "3-P07_question_file",
+   "seconds": 26,
+   "steps": [
     [
      "prep",
      "New-Item -ItemType File -Force 'C:\\course\\03\\scripts\\get_order.sh' | Out-Null"
     ],
     [
-     "launchV",
-     "C:\\course\\03"
+     "vshow"
     ],
     [
      "hold",
-     2500
+     400
     ],
     [
      "vkey",
@@ -55,15 +189,16 @@
     ],
     [
      "hold",
-     800
+     700
     ],
     [
      "vtext",
-     "get_order"
+     "get_order",
+     30
     ],
     [
      "hold",
-     800
+     600
     ],
     [
      "vkey",
@@ -71,11 +206,12 @@
     ],
     [
      "hold",
-     1500
+     1200
     ],
     [
      "vtext",
-     "#!/usr/bin/env bash"
+     "#!/usr/bin/env bash",
+     30
     ],
     [
      "vkey",
@@ -83,7 +219,8 @@
     ],
     [
      "vtext",
-     "curl -s -f -o \"data/order_$1.json\" \"http://localhost:8000/orders/$1\""
+     "curl -s -f -o \"data/order_$1.json\" \"http://localhost:8000/orders/$1\"",
+     30
     ],
     [
      "vkey",
@@ -91,7 +228,7 @@
     ],
     [
      "hold",
-     500
+     300
     ],
     [
      "vkey",
@@ -99,7 +236,7 @@
     ],
     [
      "hold",
-     1500
+     900
     ],
     [
      "vkey",
@@ -107,15 +244,16 @@
     ],
     [
      "hold",
-     800
+     600
     ],
     [
      "vtext",
-     "end of line"
+     "end of line",
+     30
     ],
     [
      "hold",
-     800
+     600
     ],
     [
      "vkey",
@@ -123,11 +261,469 @@
     ],
     [
      "hold",
-     800
+     600
     ],
     [
      "vtext",
-     "lf"
+     "lf",
+     30
+    ],
+    [
+     "hold",
+     400
+    ],
+    [
+     "vkey",
+     "enter"
+    ],
+    [
+     "hold",
+     400
+    ],
+    [
+     "vkey",
+     "ctrl+s"
+    ],
+    [
+     "hold",
+     1500
+    ]
+   ],
+   "verify": "C:/course/03/scripts/get_order.sh"
+  },
+  {
+   "id": "L3-P08",
+   "cue": 8,
+   "page": "3-P08_too_quiet",
+   "seconds": 26,
+   "steps": [
+    [
+     "vhide"
+    ],
+    [
+     "hold",
+     300
+    ],
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "type",
+     "B",
+     "bash scripts/get_order.sh 1003",
+     35
+    ],
+    [
+     "hold",
+     900
+    ],
+    [
+     "type",
+     "B",
+     "echo $?",
+     35
+    ],
+    [
+     "hold",
+     500
+    ],
+    [
+     "type",
+     "B",
+     "bash scripts/get_order.sh 9999",
+     35
+    ],
+    [
+     "hold",
+     900
+    ],
+    [
+     "type",
+     "B",
+     "echo $?",
+     35
+    ],
+    [
+     "hold",
+     500
+    ],
+    [
+     "type",
+     "B",
+     "ls data",
+     35
+    ],
+    [
+     "hold",
+     2600
+    ]
+   ]
+  },
+  {
+   "id": "L3-P09",
+   "cue": 9,
+   "page": "3-P09_say_it",
+   "seconds": 24,
+   "steps": [
+    [
+     "vshow"
+    ],
+    [
+     "hold",
+     300
+    ],
+    [
+     "vclick",
+     "500",
+     "450"
+    ],
+    [
+     "hold",
+     200
+    ],
+    [
+     "vkey",
+     "ctrl+end"
+    ],
+    [
+     "hold",
+     400
+    ],
+    [
+     "vtext",
+     "code=$?",
+     30
+    ],
+    [
+     "vkey",
+     "enter"
+    ],
+    [
+     "vtext",
+     "if [ $code -ne 0 ]; then",
+     30
+    ],
+    [
+     "vkey",
+     "enter"
+    ],
+    [
+     "vtext",
+     "  echo \"STOPPED: curl said $code\"",
+     30
+    ],
+    [
+     "vkey",
+     "enter"
+    ],
+    [
+     "vtext",
+     "  exit $code",
+     30
+    ],
+    [
+     "vkey",
+     "enter"
+    ],
+    [
+     "vtext",
+     "fi",
+     30
+    ],
+    [
+     "vkey",
+     "enter"
+    ],
+    [
+     "vtext",
+     "echo \"Saved order $1\"",
+     30
+    ],
+    [
+     "vkey",
+     "enter"
+    ],
+    [
+     "hold",
+     300
+    ],
+    [
+     "vkey",
+     "ctrl+s"
+    ],
+    [
+     "hold",
+     1200
+    ]
+   ],
+   "verify": "C:/course/03/scripts/get_order.sh"
+  },
+  {
+   "id": "L3-P10",
+   "cue": 10,
+   "page": "3-P10_two_runs",
+   "seconds": 24,
+   "steps": [
+    [
+     "vhide"
+    ],
+    [
+     "hold",
+     300
+    ],
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "type",
+     "B",
+     "bash scripts/get_order.sh 1007",
+     35
+    ],
+    [
+     "hold",
+     900
+    ],
+    [
+     "type",
+     "B",
+     "bash scripts/get_order.sh 9999",
+     35
+    ],
+    [
+     "hold",
+     900
+    ],
+    [
+     "type",
+     "B",
+     "echo $?",
+     35
+    ],
+    [
+     "hold",
+     2600
+    ]
+   ]
+  },
+  {
+   "id": "L3-P12",
+   "cue": 12,
+   "page": "3-P12_web_page",
+   "seconds": 24,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "type",
+     "B",
+     "curl -s -f -w \"%{http_code}\\n\" http://localhost:8000/old",
+     35
+    ],
+    [
+     "hold",
+     1200
+    ],
+    [
+     "type",
+     "B",
+     "curl -s -f http://localhost:8000/old | python -m json.tool",
+     35
+    ],
+    [
+     "hold",
+     1200
+    ],
+    [
+     "type",
+     "B",
+     "echo $?",
+     35
+    ],
+    [
+     "hold",
+     2600
+    ]
+   ]
+  },
+  {
+   "id": "L3-P14",
+   "cue": 14,
+   "page": "3-P14_busy",
+   "seconds": 24,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "type",
+     "B",
+     "curl -s -f --retry 3 http://localhost:8000/busy",
+     35
+    ],
+    [
+     "hold",
+     4500
+    ],
+    [
+     "focus",
+     "A"
+    ],
+    [
+     "hold",
+     3000
+    ]
+   ]
+  },
+  {
+   "id": "L3-P15",
+   "cue": 15,
+   "page": "3-P15_limits",
+   "seconds": 26,
+   "steps": [
+    [
+     "vshow"
+    ],
+    [
+     "hold",
+     300
+    ],
+    [
+     "vclick",
+     "500",
+     "450"
+    ],
+    [
+     "hold",
+     200
+    ],
+    [
+     "vkey",
+     "ctrl+g"
+    ],
+    [
+     "hold",
+     500
+    ],
+    [
+     "vtext",
+     "2",
+     30
+    ],
+    [
+     "vkey",
+     "enter"
+    ],
+    [
+     "hold",
+     400
+    ],
+    [
+     "vkey",
+     "home"
+    ],
+    [
+     "hold",
+     200
+    ],
+    [
+     "vkey",
+     "shift+right:10"
+    ],
+    [
+     "hold",
+     200
+    ],
+    [
+     "vtext",
+     "curl -s -f --max-time 5 --retry 3",
+     30
+    ],
+    [
+     "hold",
+     200
+    ],
+    [
+     "vkey",
+     "ctrl+s"
+    ],
+    [
+     "hold",
+     700
+    ],
+    [
+     "vhide"
+    ],
+    [
+     "hold",
+     200
+    ],
+    [
+     "type",
+     "B",
+     "bash scripts/get_order.sh 1007",
+     35
+    ],
+    [
+     "hold",
+     2600
+    ]
+   ],
+   "verify": "C:/course/03/scripts/get_order.sh"
+  },
+  {
+   "id": "L3-P17",
+   "cue": 17,
+   "page": "3-P17_all_answer",
+   "seconds": 30,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "type",
+     "B",
+     "cp scripts/get_order.sh scripts/get_all.sh",
+     35
+    ],
+    [
+     "hold",
+     700
+    ],
+    [
+     "vshow"
+    ],
+    [
+     "hold",
+     300
+    ],
+    [
+     "vclick",
+     "500",
+     "450"
+    ],
+    [
+     "hold",
+     200
+    ],
+    [
+     "vkey",
+     "ctrl+p"
+    ],
+    [
+     "hold",
+     600
+    ],
+    [
+     "vtext",
+     "get_all",
+     30
     ],
     [
      "hold",
@@ -139,7 +735,157 @@
     ],
     [
      "hold",
-     600
+     1000
+    ],
+    [
+     "vkey",
+     "ctrl+h"
+    ],
+    [
+     "hold",
+     400
+    ],
+    [
+     "vtext",
+     "order_$1.json",
+     30
+    ],
+    [
+     "hold",
+     300
+    ],
+    [
+     "vkey",
+     "tab"
+    ],
+    [
+     "hold",
+     200
+    ],
+    [
+     "vtext",
+     "orders.json",
+     30
+    ],
+    [
+     "hold",
+     300
+    ],
+    [
+     "vkey",
+     "ctrl+alt+enter"
+    ],
+    [
+     "hold",
+     300
+    ],
+    [
+     "vkey",
+     "esc"
+    ],
+    [
+     "hold",
+     300
+    ],
+    [
+     "vkey",
+     "ctrl+h"
+    ],
+    [
+     "hold",
+     400
+    ],
+    [
+     "vtext",
+     "orders/$1",
+     30
+    ],
+    [
+     "hold",
+     300
+    ],
+    [
+     "vkey",
+     "tab"
+    ],
+    [
+     "hold",
+     200
+    ],
+    [
+     "vtext",
+     "orders",
+     30
+    ],
+    [
+     "hold",
+     300
+    ],
+    [
+     "vkey",
+     "ctrl+alt+enter"
+    ],
+    [
+     "hold",
+     300
+    ],
+    [
+     "vkey",
+     "esc"
+    ],
+    [
+     "hold",
+     300
+    ],
+    [
+     "vkey",
+     "ctrl+h"
+    ],
+    [
+     "hold",
+     400
+    ],
+    [
+     "vtext",
+     "order $1",
+     30
+    ],
+    [
+     "hold",
+     300
+    ],
+    [
+     "vkey",
+     "tab"
+    ],
+    [
+     "hold",
+     200
+    ],
+    [
+     "vtext",
+     "all orders",
+     30
+    ],
+    [
+     "hold",
+     300
+    ],
+    [
+     "vkey",
+     "ctrl+alt+enter"
+    ],
+    [
+     "hold",
+     300
+    ],
+    [
+     "vkey",
+     "esc"
+    ],
+    [
+     "hold",
+     300
     ],
     [
      "vkey",
@@ -147,19 +893,94 @@
     ],
     [
      "hold",
-     1200
+     900
     ],
     [
-     "vkey",
-     "ctrl+g"
+     "vhide"
     ],
     [
      "hold",
-     700
+     200
+    ],
+    [
+     "type",
+     "B",
+     "bash scripts/get_all.sh",
+     35
+    ],
+    [
+     "hold",
+     1200
+    ],
+    [
+     "type",
+     "B",
+     "python -m json.tool data/orders.json | grep order_id | wc -l",
+     35
+    ],
+    [
+     "hold",
+     2800
+    ]
+   ],
+   "verify": "C:/course/03/scripts/get_all.sh"
+  },
+  {
+   "id": "L3-P18",
+   "cue": 18,
+   "page": "3-P18_check_scripts",
+   "seconds": 30,
+   "steps": [
+    [
+     "prep",
+     "cd C:\\course\\03; python scripts\\camera_api.py"
+    ],
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "type",
+     "B",
+     "python scripts/check_api.py --part 2",
+     35
+    ],
+    [
+     "hold",
+     4500
+    ],
+    [
+     "vshow"
+    ],
+    [
+     "hold",
+     300
+    ],
+    [
+     "vclick",
+     "500",
+     "450"
+    ],
+    [
+     "hold",
+     200
+    ],
+    [
+     "vkey",
+     "ctrl+p"
+    ],
+    [
+     "hold",
+     600
     ],
     [
      "vtext",
-     "2"
+     "get_order",
+     30
+    ],
+    [
+     "hold",
+     500
     ],
     [
      "vkey",
@@ -167,7 +988,28 @@
     ],
     [
      "hold",
-     700
+     1000
+    ],
+    [
+     "vkey",
+     "ctrl+g"
+    ],
+    [
+     "hold",
+     500
+    ],
+    [
+     "vtext",
+     "2",
+     30
+    ],
+    [
+     "vkey",
+     "enter"
+    ],
+    [
+     "hold",
+     400
     ],
     [
      "vkey",
@@ -175,23 +1017,24 @@
     ],
     [
      "hold",
-     400
+     200
     ],
     [
      "vkey",
-     "shift+right:8"
+     "shift+right:7"
     ],
     [
      "hold",
-     400
+     200
     ],
     [
      "vtext",
-     "curl -s"
+     "curl -s -f",
+     30
     ],
     [
      "hold",
-     600
+     200
     ],
     [
      "vkey",
@@ -199,17 +1042,138 @@
     ],
     [
      "hold",
-     1200
+     800
     ],
     [
      "vhide"
     ],
     [
      "hold",
-     600
+     200
+    ],
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "type",
+     "B",
+     "python scripts/check_api.py --part 2",
+     35
+    ],
+    [
+     "hold",
+     4500
     ]
    ],
    "verify": "C:/course/03/scripts/get_order.sh"
+  },
+  {
+   "id": "L3-P19",
+   "cue": 19,
+   "page": "3-P19_old_file",
+   "seconds": 24,
+   "steps": [
+    [
+     "key",
+     "A",
+     "ctrlc"
+    ],
+    [
+     "hold",
+     1500
+    ],
+    [
+     "type",
+     "B",
+     "bash scripts/get_all.sh",
+     35
+    ],
+    [
+     "hold",
+     1200
+    ],
+    [
+     "type",
+     "B",
+     "echo $?",
+     35
+    ],
+    [
+     "hold",
+     700
+    ],
+    [
+     "type",
+     "B",
+     "ls data",
+     35
+    ],
+    [
+     "hold",
+     3000
+    ]
+   ]
+  },
+  {
+   "id": "L3-P01",
+   "cue": 1,
+   "page": "3-P01_open_saved",
+   "seconds": 24,
+   "steps": [
+    [
+     "fitbox",
+     "B",
+     "3000",
+     "840"
+    ],
+    [
+     "hold",
+     300
+    ],
+    [
+     "fitbox",
+     "A",
+     "120",
+     "1680"
+    ],
+    [
+     "hold",
+     500
+    ],
+    [
+     "prep",
+     "Start-Process python -ArgumentList 'scripts/orders_api.py' -WorkingDirectory 'C:\\course\\03' -WindowStyle Hidden"
+    ],
+    [
+     "hold",
+     1200
+    ],
+    [
+     "clear",
+     "A"
+    ],
+    [
+     "type",
+     "A",
+     "bash scripts/get_order.sh 1007",
+     35
+    ],
+    [
+     "hold",
+     1400
+    ],
+    [
+     "type",
+     "A",
+     "bash scripts/get_order.sh 9999",
+     35
+    ],
+    [
+     "hold",
+     3000
+    ]
+   ]
   }
  ]
 }
