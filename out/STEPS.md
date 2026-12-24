@@ -1,41 +1,39 @@
 | beat | verb | at (s) | args |
 |---|---|---|---|
-| L3P2-X | clear | 3.836 | A |
-| L3P2-X | type | 5.278 | A mkdir -p /c/course/03/scripts /c/course/03/data && cd /c/course/03 10 |
-| L3P2-X | hold | 7.295 | 1500 |
-| L3P2-X | clear | 8.795 | B |
-| L3P2-X | type | 10.24 | B cd /c/course/03 12 |
-| L3P2-X | hold | 11.459 | 800 |
-| L3P2-X | launchV | 12.273 | C:\course\03 |
-| L3P2-X | hold | 17.062 | 3000 |
-| L3P2-X | vkey | 20.063 | ctrl+shift+p |
-| L3P2-X | hold | 21.065 | 900 |
-| L3P2-X | vtext | 21.969 | new file |
-| L3P2-X | hold | 22.947 | 900 |
-| L3P2-X | vkey | 23.849 | enter |
-| L3P2-X | hold | 24.582 | 1200 |
-| L3P2-X | vtext | 25.787 | #!/usr/bin/env bash |
-| L3P2-X | vkey | 27.163 | enter |
-| L3P2-X | vtext | 27.895 | curl -s -f -o "data/order_$1.json" "http://localhost:8000/orders/$1" |
-| L3P2-X | vkey | 31.605 | enter |
-| L3P2-X | hold | 32.351 | 500 |
-| L3P2-X | vkey | 32.856 | ctrl+s |
-| L3P2-X | hold | 33.553 | 1800 |
-| L3P2-X | vtext | 35.373 | C:\course\03\scripts\get_order.sh |
-| L3P2-X | hold | 37.524 | 600 |
-| L3P2-X | vkey | 38.145 | enter |
-| L3P2-X | hold | 38.884 | 2500 |
-| L3P2-X | vkey | 41.384 | ctrl+shift+p |
-| L3P2-X | hold | 42.362 | 900 |
-| L3P2-X | vtext | 43.273 | end of line |
-| L3P2-X | hold | 44.41 | 900 |
-| L3P2-X | vkey | 45.33 | enter |
-| L3P2-X | hold | 46.051 | 900 |
-| L3P2-X | vtext | 46.971 | lf |
-| L3P2-X | hold | 47.723 | 700 |
-| L3P2-X | vkey | 48.427 | enter |
-| L3P2-X | hold | 49.159 | 700 |
-| L3P2-X | vkey | 49.864 | ctrl+s |
-| L3P2-X | hold | 50.569 | 1800 |
-| L3P2-X | vhide | 52.392 |  |
-| L3P2-X | hold | 52.725 | 800 |
+| L3P2-X | clear | 3.858 | A |
+| L3P2-X | type | 5.354 | A mkdir -p /c/course/03/scripts /c/course/03/data && cd /c/course/03 10 |
+| L3P2-X | hold | 7.39 | 1200 |
+| L3P2-X | clear | 8.605 | B |
+| L3P2-X | type | 10.062 | B cd /c/course/03 12 |
+| L3P2-X | hold | 11.294 | 600 |
+| L3P2-X | launchV | 11.9 | C:\course\03 |
+| L3P2-X | hold | 17.107 | 2500 |
+| L3P2-X | vclick | 19.624 | 500 450 |
+| L3P2-X | hold | 20.2 | 500 |
+| L3P2-X | vkey | 20.711 | ctrl+n |
+| L3P2-X | hold | 21.414 | 1200 |
+| L3P2-X | vtext | 22.618 | #!/usr/bin/env bash |
+| L3P2-X | vkey | 24.017 | enter |
+| L3P2-X | vtext | 24.743 | curl -s -f -o "data/order_$1.json" "http://localhost:8000/orders/$1" |
+| L3P2-X | vkey | 27.898 | enter |
+| L3P2-X | hold | 28.617 | 600 |
+| L3P2-X | vkey | 29.222 | ctrl+s |
+| L3P2-X | hold | 29.93 | 2000 |
+| L3P2-X | vtext | 31.936 | C:\course\03\scripts\get_order.sh |
+| L3P2-X | hold | 33.838 | 800 |
+| L3P2-X | vkey | 34.663 | enter |
+| L3P2-X | hold | 35.386 | 2500 |
+| L3P2-X | vkey | 37.9 | ctrl+shift+p |
+| L3P2-X | hold | 38.885 | 900 |
+| L3P2-X | vtext | 39.804 | end of line |
+| L3P2-X | hold | 40.956 | 900 |
+| L3P2-X | vkey | 41.866 | enter |
+| L3P2-X | hold | 42.573 | 900 |
+| L3P2-X | vtext | 43.485 | lf |
+| L3P2-X | hold | 44.24 | 700 |
+| L3P2-X | vkey | 44.95 | enter |
+| L3P2-X | hold | 45.681 | 800 |
+| L3P2-X | vkey | 46.506 | ctrl+s |
+| L3P2-X | hold | 47.182 | 1500 |
+| L3P2-X | vhide | 48.683 |  |
+| L3P2-X | hold | 49.027 | 600 |
