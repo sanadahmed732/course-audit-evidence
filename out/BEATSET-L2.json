@@ -1,90 +1,125 @@
 {
  "lecture": 2,
- "session": "L2-FIX18",
+ "session": "L2-FIX17",
  "cwd": "/c/course",
  "warm": "C:/course/02",
  "skipDryRun": true,
  "beats": [
   {
-   "id": "a_cd",
-   "page": "a_cd",
-   "gui": [],
-   "expect": [],
+   "id": "cd_root",
+   "page": "cd_root",
    "lines": [
-    "cd 02 @800"
-   ]
+    "cd /c/course @1200"
+   ],
+   "gui": [],
+   "expect": []
   },
   {
-   "id": "q26a",
-   "page": "q26a",
-   "gui": [],
-   "expect": [],
+   "id": "cd_02",
+   "page": "cd_02",
    "lines": [
-    "cat data/orders_2014-09-*.csv | grep Cancelled | wc -l @6000"
-   ]
+    "cd 02 @1000"
+   ],
+   "gui": [],
+   "expect": []
   },
   {
-   "id": "q26b",
-   "page": "q26b",
-   "gui": [],
-   "expect": [],
+   "id": "26_count_cancelled",
+   "page": "26_count_cancelled",
    "lines": [
-    "grep -c Cancelled data/orders_2014-09-*.csv | wc -l @6000"
-   ]
+    "grep Cancelled data/orders_2014-09-*.csv | wc -l @12000"
+   ],
+   "gui": [],
+   "expect": []
   },
   {
-   "id": "q41a",
-   "page": "q41a",
-   "gui": [],
-   "expect": [],
+   "id": "27_count_the_rest",
+   "page": "27_count_the_rest",
    "lines": [
-    "cat data/orders_2014-12-*.csv | grep Cancelled | wc -l @6000"
-   ]
+    "grep Paid data/orders_2014-09-*.csv | wc -l @12000",
+    "grep CA- data/orders_2014-09-*.csv | wc -l @12000"
+   ],
+   "gui": [],
+   "expect": []
   },
   {
-   "id": "q41b",
-   "page": "q41b",
-   "gui": [],
-   "expect": [],
+   "id": "34_worst_day",
+   "page": "34_worst_day",
    "lines": [
-    "grep Cancelled data/orders_2014-12-*.csv | wc -l @6000"
-   ]
+    "grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 @12000",
+    "grep CA- data/orders_2014-11-28.csv | wc -l @12000"
+   ],
+   "gui": [],
+   "expect": []
   },
   {
-   "id": "qp01a",
-   "page": "qp01a",
-   "gui": [],
-   "expect": [],
+   "id": "41_solution",
+   "page": "41_solution",
    "lines": [
-    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @6000"
-   ]
+    "grep Cancelled data/orders_2014-12-*.csv | wc -l @12000",
+    "grep -h Cancelled data/orders_2014-12-*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 @12000"
+   ],
+   "gui": [],
+   "expect": []
   },
   {
-   "id": "qp01b",
-   "page": "qp01b",
-   "gui": [],
-   "expect": [],
+   "id": "2-P01_open_short",
+   "page": "2-P01_open_short",
    "lines": [
-    "sh scripts/count_cancelled.sh data/orders_2014-11-28.csv @6000"
-   ]
+    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @12000"
+   ],
+   "gui": [],
+   "expect": []
   },
   {
-   "id": "qp05a",
-   "page": "qp05a",
-   "gui": [],
-   "expect": [],
+   "id": "2-P05_first_script",
+   "page": "2-P05_first_script",
    "lines": [
-    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @6000"
-   ]
+    "bash scripts/count_cancelled.sh @12000"
+   ],
+   "gui": [
+    "open:C:/course/02/scripts/count_cancelled.sh",
+    "wait:2500",
+    "palette:Change End of Line Sequence",
+    "pick:LF",
+    "wait:800",
+    "type:#!/usr/bin/env bash\n",
+    "type:grep Cancelled data/orders_2014-11-28.csv | wc -l\n",
+    "key:^s",
+    "wait:1800"
+   ],
+   "expect": []
   },
   {
-   "id": "q34b",
-   "page": "q34b",
-   "gui": [],
-   "expect": [],
+   "id": "2-P15_cp",
+   "page": "2-P15_script_answer",
    "lines": [
-    "grep CA- data/orders_2014-11-28.csv | wc -l @6000"
-   ]
+    "cp scripts/count_cancelled.sh scripts/count_paid.sh @12000"
+   ],
+   "gui": [],
+   "expect": []
+  },
+  {
+   "id": "2-P15_script_answer",
+   "page": "2-P15_script_answer",
+   "lines": [
+    "bash scripts/count_paid.sh data/orders_2014-12-03.csv @12000",
+    "bash scripts/count_paid.sh data/wrong.csv @12000",
+    "echo $? @12000"
+   ],
+   "gui": [
+    "open:C:/course/02/scripts/count_paid.sh",
+    "wait:2400",
+    "key:^g",
+    "type:6",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:grep Paid \"$1\" | wc -l",
+    "key:^s",
+    "wait:1600"
+   ],
+   "expect": []
   }
  ]
 }
