@@ -765,7 +765,7 @@ if (Test-Path $bsFile) {
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   if ($l5Cue) {
-    if ($bsFile -ne ('out/BEATSET-L' + $lec + '.json')) { throw ('REFUSING TO RUN: cue named out/BEATSET-L' + $lec + '.json but the harness would read ' + $bsFile) }
+    if ($bsFile -ne ('out/BEATSET-L' + $lec + $cueVariant + '.json')) { throw ('REFUSING TO RUN: cue named out/BEATSET-L' + $lec + $cueVariant + '.json but the harness would read ' + $bsFile) }
     if (([string]$bs.lecture) -ne $lec) { throw ('REFUSING TO RUN: ' + $bsFile + ' declares lecture ' + $bs.lecture + ', not ' + $lec) }
     if ($startDir -ne [string]$bs.cwd) { throw ('REFUSING TO RUN: terminal would start in ' + $startDir + ' but the beatset declares ' + $bs.cwd) }
     Log ('GUARD=pass file=' + $bsFile + ' lecture=' + $bs.lecture + ' cwd=' + $startDir)
