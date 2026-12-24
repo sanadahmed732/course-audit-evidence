@@ -615,6 +615,8 @@ foreach ($b in $loopBeats) {
       elseif ($k -eq 'esc') { [Keys2]::Vk(0x1B, 0x01, 150) }
       elseif ($k -eq 'home') { [Keys2]::Vk(0x24, 0x47, 80) }
       elseif ($k -eq 'left') { [Keys2]::Vk(0x25, 0x4B, 45) }
+      elseif ($k -eq 'shift+end') { [Keys2]::ShiftVk(0x23, 0x4F, 120) }
+      elseif ($k -eq 'shift+home') { [Keys2]::ShiftVk(0x24, 0x47, 120) }
       elseif ($k -eq 'right') { [Keys2]::Vk(0x27, 0x4D, 45) }
       elseif ($k -like 'right:*') { $n = [int]($k.Split(':')[1]); for ($i = 0; $i -lt $n; $i++) { [Keys2]::Vk(0x27, 0x4D, 35) } }
       elseif ($k -like 'left:*') { $n = [int]($k.Split(':')[1]); for ($i = 0; $i -lt $n; $i++) { [Keys2]::Vk(0x25, 0x4B, 35) } }
