@@ -102,6 +102,7 @@
    "id": "26_count_cancelled",
    "page": "26_count_cancelled",
    "lines": [
+    "grep Cancelled data/orders_2014-09-*.csv | wc -l @12000",
     "grep Cancelled data/orders_2014-09-*.csv | wc -l @12000"
    ],
    "gui": [],
@@ -112,6 +113,8 @@
    "page": "27_count_the_rest",
    "lines": [
     "grep Paid data/orders_2014-09-*.csv | wc -l @12000",
+    "grep Paid data/orders_2014-09-*.csv | wc -l @12000",
+    "grep CA- data/orders_2014-09-*.csv | wc -l @12000",
     "grep CA- data/orders_2014-09-*.csv | wc -l @12000"
    ],
    "gui": [],
@@ -132,6 +135,8 @@
    "page": "34_worst_day",
    "lines": [
     "grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 @12000",
+    "grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 @12000",
+    "grep CA- data/orders_2014-11-28.csv | wc -l @12000",
     "grep CA- data/orders_2014-11-28.csv | wc -l @12000"
    ],
    "gui": [],
@@ -184,6 +189,7 @@
    "id": "2-P01_open_short",
    "page": "2-P01_open_short",
    "lines": [
+    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @12000",
     "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @12000"
    ],
    "gui": [],
@@ -229,6 +235,7 @@
    "id": "2-P05_first_script",
    "page": "2-P05_first_script",
    "lines": [
+    "bash scripts/count_cancelled.sh @12000",
     "bash scripts/count_cancelled.sh @12000"
    ],
    "gui": [
