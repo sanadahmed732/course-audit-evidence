@@ -97,28 +97,40 @@ $beats = @()
 foreach ($b in $bs.beats) { $beats += $b }
 Log ('BEATSET=' + $bs.session + ' BEATS=' + $beats.Count)
 
-# ---------------- stage C:\course ----------------
+# ---------------- stage C:\course\03 for part two ----------------
 $proj = 'C:\course'
+$p3 = Join-Path $proj '03'
 $u = New-Object System.Text.UTF8Encoding($false)
-foreach ($d in @('01\data','01\scripts','01\logs')) { New-Item -ItemType Directory -Force (Join-Path $proj $d) | Out-Null }
-Log 'STAGE=C:\course\01 with data, scripts, logs'
-$boot = Join-Path $proj 'l3boot'
+foreach ($d in @('scripts','logs')) { New-Item -ItemType Directory -Force (Join-Path $p3 $d) | Out-Null }
+Log 'STAGE=C:\course\03 scripts, logs'
+$boot = Join-Path $proj 'l3p2boot'
 New-Item -ItemType Directory -Force $boot | Out-Null
-Copy-Item (Join-Path (Get-Location) 'assets/l3/orders_api.py') (Join-Path $boot 'orders_api.py') -Force
-$dl = Join-Path $HOME 'Downloads'
-New-Item -ItemType Directory -Force $dl | Out-Null
-Copy-Item (Join-Path (Get-Location) 'assets/l3/orders_api.py')  (Join-Path $dl 'orders_api.py') -Force
-Copy-Item (Join-Path (Get-Location) 'assets/l3/check_api.py')   (Join-Path $dl 'check_api.py') -Force
-Log ('STAGE=assets/l3 into l3boot and ' + $dl)
+foreach ($f in @('lec3p2-start.py','orders_api.py','check_api.py','camera_api.py')) {
+  Copy-Item (Join-Path (Get-Location) ('assets/l3p2/' + $f)) (Join-Path $boot $f) -Force
+}
+Log ('STAGE=assets/l3p2 into ' + $boot)
+Push-Location $p3
+try {
+  & $pyExe (Join-Path $boot 'lec3p2-start.py') 2>&1 | ForEach-Object { Log ('START=' + $_) }
+} catch { Log ('START=fail ' + $_.Exception.Message) }
+Pop-Location
 
-# the system for page 01: started off camera, killed again at page 04
+# the saved answer from part one (cue 33) is on disk before the take: real request, real file
 $bootLog = Join-Path $boot 'api-boot.log'
-$pBoot = Start-Process -FilePath $pyExe -ArgumentList (Join-Path $boot 'orders_api.py') -WorkingDirectory $boot -WindowStyle Hidden -RedirectStandardOutput $bootLog -PassThru
+$pBoot = Start-Process -FilePath $pyExe -ArgumentList 'scripts/orders_api.py' -WorkingDirectory $p3 -WindowStyle Hidden -RedirectStandardOutput $bootLog -PassThru
 Start-Sleep -Seconds 2
 try {
   $r = Invoke-WebRequest -UseBasicParsing -Uri 'http://localhost:8000/orders/1001' -TimeoutSec 5
   Log ('BOOTAPI=ok status=' + $r.StatusCode + ' pid=' + $pBoot.Id)
 } catch { Log ('BOOTAPI=fail ' + $_.Exception.Message) }
+$saved = Join-Path $p3 'logs\order_1007.txt'
+if (-not (Test-Path -LiteralPath $saved)) {
+  & curl.exe -s -i 'http://localhost:8000/orders/1007' | Out-File -LiteralPath $saved -Encoding ascii
+  Log ('STAGE=saved answer ' + $saved + ' BYTES=' + (Get-Item $saved).Length)
+} else { Log ('STAGE=saved answer kept ' + $saved) }
+Stop-Process -Id $pBoot.Id -Force -ErrorAction SilentlyContinue
+Start-Sleep -Milliseconds 800
+Log 'STAGE=api stopped again: page 3-P02 starts it on camera'
 
 # ---------------- mintty ----------------
 $mintty = 'C:\Program Files\Git\usr\bin\mintty.exe'
