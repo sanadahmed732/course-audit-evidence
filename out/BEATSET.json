@@ -1,13 +1,13 @@
 {
  "lecture": "3",
- "session": "L3P19X",
+ "session": "L3P2PROBE",
  "cwd": "/c/course",
  "beats": [
   {
-   "id": "L3-P18",
-   "cue": 18,
-   "page": "18_json",
-   "seconds": 40.0,
+   "id": "L3P2-X",
+   "cue": 0,
+   "page": "probe",
+   "seconds": 90.0,
    "steps": [
     [
      "clear",
@@ -16,38 +16,8 @@
     [
      "type",
      "A",
-     "mkdir -p /c/course/03/scripts /c/course/03/logs && cp ~/Downloads/orders_api.py ~/Downloads/check_api.py /c/course/03/scripts/ && cd /c/course/03",
+     "mkdir -p /c/course/03/scripts /c/course/03/data && cd /c/course/03",
      10
-    ],
-    [
-     "hold",
-     2500
-    ],
-    [
-     "kill8000"
-    ],
-    [
-     "type",
-     "A",
-     "python scripts/orders_api.py",
-     15
-    ],
-    [
-     "hold",
-     3000
-    ],
-    [
-     "launchB"
-    ],
-    [
-     "clear",
-     "B"
-    ],
-    [
-     "type",
-     "B",
-     "cd /c/course/03",
-     15
     ],
     [
      "hold",
@@ -58,68 +28,192 @@
      "B"
     ],
     [
+     "type",
+     "B",
+     "cd /c/course/03",
+     12
+    ],
+    [
+     "hold",
+     800
+    ],
+    [
+     "launchV",
+     "C:\\course\\03"
+    ],
+    [
+     "hold",
+     1500
+    ],
+    [
+     "vkey",
+     "ctrl+n"
+    ],
+    [
+     "hold",
+     800
+    ],
+    [
+     "vtext",
+     "#!/usr/bin/env bash"
+    ],
+    [
+     "vkey",
+     "enter"
+    ],
+    [
+     "vtext",
+     "curl -s -f -o \"data/order_$1.json\" \"http://localhost:8000/orders/$1\""
+    ],
+    [
+     "vkey",
+     "enter"
+    ],
+    [
+     "hold",
+     500
+    ],
+    [
+     "vkey",
+     "ctrl+s"
+    ],
+    [
+     "hold",
+     1500
+    ],
+    [
+     "vtext",
+     "C:\\course\\03\\scripts\\get_order.sh"
+    ],
+    [
+     "hold",
+     500
+    ],
+    [
+     "vkey",
+     "enter"
+    ],
+    [
+     "hold",
+     2500
+    ],
+    [
+     "vkey",
+     "ctrl+shift+p"
+    ],
+    [
+     "hold",
+     900
+    ],
+    [
+     "vtext",
+     "end of line"
+    ],
+    [
+     "hold",
+     900
+    ],
+    [
+     "vkey",
+     "enter"
+    ],
+    [
+     "hold",
+     900
+    ],
+    [
+     "vtext",
+     "lf"
+    ],
+    [
+     "hold",
+     700
+    ],
+    [
+     "vkey",
+     "enter"
+    ],
+    [
+     "hold",
+     700
+    ],
+    [
+     "vkey",
+     "ctrl+s"
+    ],
+    [
+     "hold",
+     1500
+    ],
+    [
+     "vkey",
+     "ctrl+g"
+    ],
+    [
+     "hold",
+     600
+    ],
+    [
+     "vtext",
+     "2"
+    ],
+    [
+     "vkey",
+     "enter"
+    ],
+    [
+     "hold",
+     600
+    ],
+    [
+     "vkey",
+     "home"
+    ],
+    [
+     "hold",
+     400
+    ],
+    [
+     "vkey",
+     "shift+right:8"
+    ],
+    [
+     "hold",
+     400
+    ],
+    [
+     "vtext",
+     "curl -s"
+    ],
+    [
+     "hold",
+     600
+    ],
+    [
+     "vkey",
+     "ctrl+s"
+    ],
+    [
+     "hold",
+     1500
+    ],
+    [
+     "vhide"
+    ],
+    [
      "hold",
      1200
     ],
     [
-     "type",
-     "B",
-     "curl -s http://localhost:8000/orders",
-     18
+     "focus",
+     "A"
     ],
     [
      "hold",
-     5000
-    ],
-    [
-     "type",
-     "B",
-     "curl -s http://localhost:8000/orders | grep -o order_id | /usr/bin/wc -l > /tmp/c.txt; cat /tmp/c.txt",
-     30
-    ],
-    [
-     "hold",
-     14000
+     800
     ]
    ],
-   "verify": "C:/course/03/scripts/orders_api.py"
-  },
-  {
-   "id": "L3-P19",
-   "cue": 19,
-   "page": "19_ask_for_all",
-   "seconds": 40.0,
-   "steps": [
-    [
-     "clear",
-     "B"
-    ],
-    [
-     "hold",
-     1200
-    ],
-    [
-     "type",
-     "B",
-     "curl -s http://localhost:8000/orders",
-     18
-    ],
-    [
-     "hold",
-     5000
-    ],
-    [
-     "type",
-     "B",
-     "curl -s http://localhost:8000/orders | grep -o order_id | /usr/bin/wc -l; echo",
-     30
-    ],
-    [
-     "hold",
-     14000
-    ]
-   ],
-   "verify": "C:/course/03/scripts/orders_api.py"
+   "verify": "C:/course/03/scripts/get_order.sh"
   }
  ]
 }
