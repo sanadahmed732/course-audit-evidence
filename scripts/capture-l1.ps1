@@ -417,7 +417,7 @@ Log ("MINTTY_CLIENT=" + $cw0 + "x" + $ch0 + " CELL=" + $cellW + "x" + $cellH)
 [void][Win]::ShowWindow($termHwnd, 3)
 Start-Sleep -Milliseconds 900
 for ($tz = 0; $tz -lt 3; $tz++) {
-  [void][Win]::SetWindowPos($termHwnd, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40)
+  [void][Win]::SetWindowPos($termHwnd, [IntPtr]::Zero, 40, 40, 1840, 960, 0x40)
   Start-Sleep -Milliseconds 500
 }
 $twr = New-Object 'Win+RECT'
@@ -625,18 +625,19 @@ function Fit-Term([IntPtr]$h) {
   if ($h -eq [IntPtr]::Zero) { return $false }
   $r = New-Object 'Win+RECT'
   for ($i = 0; $i -lt 4; $i++) {
-    try { [void][Win]::ShowWindow($h, 3) } catch { }
-    try { [void][Win]::SetWindowPos($h, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40) } catch { }
-    Start-Sleep -Milliseconds 400
+    try { [void][Win]::ShowWindow($h, 9) } catch { }
+    try { [void][Win]::SetWindowPos($h, [IntPtr]::Zero, 40, 40, 1840, 960, 0x40) } catch { }
+    Start-Sleep -Milliseconds 500
     try {
       [void][Win]::GetWindowRect($h, [ref]$r)
-      if ($r.Left -le 2 -and $r.Top -le 2 -and ($r.Right - $r.Left) -ge 1910 -and ($r.Bottom - $r.Top) -ge 1030) {
+      if ($r.Left -ge 20 -and $r.Left -le 60 -and $r.Top -ge 20 -and ($r.Right - $r.Left) -ge 1800) {
         Log ('TERMFIT rect=' + $r.Left + ',' + $r.Top + ',' + $r.Right + ',' + $r.Bottom + ' ok=True')
         return $true
       }
     } catch { }
   }
   try { Log ('TERMFIT rect=' + $r.Left + ',' + $r.Top + ',' + $r.Right + ',' + $r.Bottom + ' ok=False') } catch { }
+  Log 'TERMFIT-GATE=FAIL terminal is not at 40,40 1840x960 with its title bar inside the frame'
   return $false
 }
 
@@ -1601,16 +1602,19 @@ if ($want -eq 'GUI') {
         $tfOk = $false
         $tr = New-Object 'Win+RECT'
         for ($tf = 0; $tf -lt 4; $tf++) {
-          try { [void][Win]::ShowWindow($th, 3) } catch { }
-          try { [void][Win]::SetWindowPos($th, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40) } catch { }
+          try { [void][Win]::ShowWindow($th, 9) } catch { }
+          try { [void][Win]::SetWindowPos($th, [IntPtr]::Zero, 40, 40, 1840, 960, 0x40) } catch { }
           Start-Sleep -Milliseconds 500
           try {
             [void][Win]::GetWindowRect($th, [ref]$tr)
-            if ($tr.Left -le 2 -and $tr.Top -le 2 -and ($tr.Right - $tr.Left) -ge 1910 -and ($tr.Bottom - $tr.Top) -ge 1030) { $tfOk = $true; break }
+            if ($tr.Left -ge 20 -and $tr.Left -le 60 -and $tr.Top -ge 20 -and ($tr.Right - $tr.Left) -ge 1800) { $tfOk = $true; break }
           } catch { }
         }
         try { Log ('TERMFIT rect=' + $tr.Left + ',' + $tr.Top + ',' + $tr.Right + ',' + $tr.Bottom + ' ok=' + $tfOk) } catch { }
-        if (-not $tfOk) { Log 'TERMFIT-FAIL terminal not maximised - its title bar will sit inside the crop' }
+        if (-not $tfOk) {
+          Log 'TERMFIT-GATE=FAIL terminal is not at 40,40 1840x960 with its title bar inside the frame'
+          throw 'TERMFIT-GATE: terminal window is not at the filmed position'
+        }
       }
       if ($th -ne [IntPtr]::Zero) {
         $fgw2 = [Win]::GetForegroundWindow()
