@@ -743,19 +743,27 @@ function Type-Line([string]$t, [int]$d = 30) {
   }
   if ($target -eq [IntPtr]::Zero) { Log ('NO_HANDLE_AT_ALL=' + $t); return }
   Wait-Ready $target (Line-Is-Command $t)
-  [Keys]::PostText($target, $t, $d)
-  # FocusOnly, not ForceForeground: ForceForeground calls ShowWindow(9), which un-maximises
-  # the terminal, and the panel crop then framed a small window instead of the full screen.
+  # Type the whole line as real scan-code keystrokes (SendInput), not posted WM_CHAR text.
+  # Posted characters plus a posted/SendKeys Enter sometimes left the command on the input
+  # line with a fresh prompt and no output: the page showed a command with no result, which
+  # is exactly the defect that got pages 27 and 41 rejected. SendInput is the hardware path
+  # and ends with a real Enter.
   [void][Win]::FocusOnly($target)
   Start-Sleep -Milliseconds 200
-  # One SendKeys Enter is sometimes swallowed: the command stays on the input line, an empty
-  # Enter draws a fresh prompt, and the page ends up showing a command with no result. Send a
-  # second Enter 600 ms later; if the first one landed this only adds one blank prompt line.
+  $via = 'sendinput'
+  try { [Keys]::Type($target, $t, $d) }
+  catch {
+    Log ('TYPE-ERR=' + $_.Exception.Message)
+    $via = 'posttext-fallback'
+    [Keys]::PostText($target, $t, $d)
+    [void][Win]::FocusOnly($target)
+    Start-Sleep -Milliseconds 200
+    [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+  }
+  Start-Sleep -Milliseconds 700
   [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-  Start-Sleep -Milliseconds 600
-  [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-  Start-Sleep -Milliseconds 600
-  Log ('SUBMIT=double')
+  Start-Sleep -Milliseconds 500
+  Log ('SUBMIT=via-' + $via)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
