@@ -1,13 +1,13 @@
 {
  "lecture": "3",
- "session": "L3WCD",
+ "session": "L3P19S",
  "cwd": "/c/course",
  "beats": [
   {
-   "id": "L3-P19",
-   "cue": 19,
-   "page": "19_ask_for_all",
-   "seconds": 50.0,
+   "id": "L3-P18",
+   "cue": 18,
+   "page": "18_json",
+   "seconds": 40.0,
    "steps": [
     [
      "clear",
@@ -51,52 +51,39 @@
     ],
     [
      "hold",
-     1200
+     1500
     ],
     [
      "type",
      "B",
-     "echo W1; type wc; echo X1",
-     18
+     "echo T1; curl -s http://localhost:8000/orders | python -m json.tool | grep -o order_id | /usr/bin/wc -l; echo T2",
+     26
     ],
     [
      "hold",
-     3000
-    ],
+     6000
+    ]
+   ],
+   "verify": "C:/course/03/scripts/orders_api.py"
+  },
+  {
+   "id": "L3-P19",
+   "cue": 19,
+   "page": "19_ask_for_all",
+   "seconds": 40.0,
+   "steps": [
     [
-     "type",
-     "B",
-     "echo W2; command -v wc; echo X2",
-     18
-    ],
-    [
-     "hold",
-     3000
-    ],
-    [
-     "type",
-     "B",
-     "echo W3; echo hi | /usr/bin/wc -l; echo X3",
-     18
+     "clear",
+     "B"
     ],
     [
      "hold",
-     3000
+     1500
     ],
     [
      "type",
      "B",
-     "echo W4; echo hi | command wc -l; echo X4",
-     18
-    ],
-    [
-     "hold",
-     3000
-    ],
-    [
-     "type",
-     "B",
-     "echo W5; echo hi | wc -l; echo \"exit=$?\"",
+     "curl -s http://localhost:8000/orders",
      18
     ],
     [
@@ -106,22 +93,12 @@
     [
      "type",
      "B",
-     "echo W6; curl -s http://localhost:8000/orders | grep -o order_id | /usr/bin/wc -l; echo X6",
-     18
+     "curl -s http://localhost:8000/orders | python -m json.tool | grep -o order_id | /usr/bin/wc -l",
+     26
     ],
     [
      "hold",
-     4000
-    ],
-    [
-     "type",
-     "B",
-     "echo W7; ls -l /usr/bin/wc; head -c 60 /usr/bin/wc | od -c | head -3; echo X7",
-     18
-    ],
-    [
-     "hold",
-     4000
+     18000
     ]
    ],
    "verify": "C:/course/03/scripts/orders_api.py"
