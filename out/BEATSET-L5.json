@@ -1,144 +1,540 @@
 {
- "lecture": 1,
- "session": "L1-CAP37",
+ "lecture": 5,
+ "session": "L5-P1-v11-reshoot",
  "cwd": "/c/course",
- "staging": "capture of the 14 ON SCREEN pages of the new 37-page lecture 1; installer pages are the version command on the real machine, per Main",
  "beats": [
   {
-   "id": "L1-RT1",
+   "id": "L5V-PREP",
    "page": "_stage",
    "lines": [
-    "cd /c @400"
+    "cd /c/course @400",
+    "rm -rf 05 @600"
+   ],
+   "gui": [],
+   "expect": []
+  },
+  {
+   "id": "L5V-03ASKVERSION",
+   "page": "03_ask_version",
+   "gui": [],
+   "lines": [
+    "cd /c/course @2000",
+    "python --version @2000"
+   ],
+   "expect": [
+    "The prompt shows /c/course",
+    "Python 3.14.11. The first two numbers must be 3.14. Hold three seconds"
    ]
   },
   {
-   "id": "L1-RT2",
+   "id": "L5V-04MAKEPROJEC",
+   "page": "04_make_project",
+   "gui": [],
+   "lines": [
+    "mkdir 05 @2000",
+    "cd 05 @2000",
+    "cp /c/course/start_practice.py /c/course/check_part_one.py . @600",
+    "python start_practice.py @2000",
+    "cd shop-tools @2000",
+    "ls @2000"
+   ],
+   "expect": [
+    "No message, a new prompt",
+    "The prompt shows /c/course/05",
+    "Both files are in 05",
+    "Made : shop-tools / Data : made up, seed 2027 / Your turn : scripts is empty",
+    "The prompt shows /c/course/05/shop-tools",
+    "data / scripts. Hold two seconds"
+   ]
+  },
+  {
+   "id": "L5V-STAGE1",
    "page": "_stage",
+   "gui": [],
+   "expect": [],
    "lines": [
-    "rm -rf /c/course @600",
-    "mkdir -p /c/course @400"
+    "cd /c/course/05/shop-tools @400",
+    "printf 'pieces = int(input(\"Pieces: \"))\\nsize = int(input(\"Box size: \"))\\nprint(f\"Boxes : {pieces / size}\")\\nprint(f\"Left : {pieces %% size}\")\\n' > scripts/boxes.py @800",
+    "printf 'price = float(input(\"Price: \"))\\npercent = float(input(\"Percent: \"))\\nsave = price * percent / 100\\nprint(f\"You save : {save:.2f}\")\\nprint(f\"You pay : {price - save:.2f}\")\\n' > scripts/discount.py @800"
    ]
   },
   {
-   "id": "L1-10",
-   "page": "10_make_folder",
+   "id": "L5V-05AFIRSTVALU",
+   "page": "05a_first_value",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:2000",
+    "type:price = 45.5\n",
+    "type:print(price)\n"
+   ],
    "lines": [
-    "cd /c @300",
-    "mkdir course @400",
-    "mkdir course/01 @400",
-    "mkdir course/01/data course/01/scripts course/01/logs @600",
-    "ls course/01 @1800"
+    "code . @2000"
+   ],
+   "expect": [
+    "VS Code opens on shop-tools. If a trust question appears, click Yes, I trust the authors",
+    "An empty tab named values.py opens",
+    "The line is there",
+    "The line is there"
    ]
   },
   {
-   "id": "L1-13",
-   "page": "13_install_git",
+   "id": "L5V-05BFIRSTVALU",
+   "page": "05b_first_value",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:1500",
+    "key:^g",
+    "type:1",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:price = 50",
+    "key:^s",
+    "wait:1200",
+    "key:^s",
+    "wait:1200"
+   ],
    "lines": [
-    "git --version @1500"
+    "python scripts/values.py @2000",
+    "python scripts/values.py @2000"
+   ],
+   "expect": [
+    "45.5",
+    "Line 1 reads price = 50",
+    "50. Hold two seconds"
    ]
   },
   {
-   "id": "L1-15",
-   "page": "15_go_to_folder",
+   "id": "L5V-08AWRONGNAME",
+   "page": "08a_wrong_name",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:1500",
+    "key:^g",
+    "type:2",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:print(Price)",
+    "key:^s",
+    "wait:1200",
+    "key:^s",
+    "wait:1200"
+   ],
    "lines": [
-    "cd /c/course/01 @400",
-    "pwd @1500"
+    "python scripts/values.py @2000"
+   ],
+   "expect": [
+    "Line 2 reads print(Price)",
+    "The last line is: NameError: name 'Price' is not defined. Did you mean: 'price'? Hold four seconds"
    ]
   },
   {
-   "id": "L1-16",
-   "page": "16_list_folder",
+   "id": "L5V-08BWRONGNAME",
+   "page": "08b_wrong_name",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:1500",
+    "key:^g",
+    "type:2",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:print(price)",
+    "key:^s",
+    "wait:1200",
+    "key:^s",
+    "wait:1200"
+   ],
    "lines": [
-    "ls @1800"
+    "python scripts/values.py @2000"
+   ],
+   "expect": [
+    "Line 2 reads print(price)",
+    "50. Hold two seconds"
    ]
   },
   {
-   "id": "L1-18",
-   "page": "18_install_vscode",
-   "lines": [
-    "code --version @1800"
+   "id": "L5V-09AFOURTYPES",
+   "page": "09a_four_types",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:1500",
+    "key:^g",
+    "type:3",
+    "key:{ENTER}",
+    "type:product = \"Tea 250 g\"\n",
+    "key:^s",
+    "wait:1200",
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:1500",
+    "key:^g",
+    "type:4",
+    "key:{ENTER}",
+    "type:quantity = 3\n",
+    "key:^s",
+    "wait:1200",
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:1500",
+    "key:^g",
+    "type:5",
+    "key:{ENTER}",
+    "type:paid = True\n",
+    "key:^s",
+    "wait:1200",
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:1500",
+    "key:^g",
+    "type:6",
+    "key:{ENTER}",
+    "type:print(type(product), type(quantity))\n",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": [
+    "The line is there",
+    "The line is there",
+    "The line is there",
+    "The line is there"
    ]
   },
   {
-   "id": "L1-19",
-   "page": "19_open_project",
+   "id": "L5V-09BFOURTYPES",
+   "page": "09b_four_types",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:1500",
+    "key:^g",
+    "type:7",
+    "key:{ENTER}",
+    "type:print(type(price), type(paid))\n",
+    "key:^s",
+    "wait:1200",
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:1500",
+    "key:^g",
+    "type:1",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:price = 45.5",
+    "key:^s",
+    "wait:1200",
+    "key:^s",
+    "wait:1200"
+   ],
    "lines": [
-    "code . @2500"
+    "python scripts/values.py @2000"
+   ],
+   "expect": [
+    "The line is there",
+    "Line 1 reads price = 45.5",
+    "45.5 / <class 'str'> <class 'int'> / <class 'float'> <class 'bool'>. Hold four seconds"
    ]
   },
   {
-   "id": "L1-22",
-   "page": "22_install_python",
+   "id": "L5V-11CALCULATE",
+   "page": "11_calculate",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/calc.py",
+    "wait:2000",
+    "type:print(11 + 4, 11 - 4, 11 * 4)\n",
+    "type:print(11 / 4)\n",
+    "type:print(11 // 4, 11 % 4)\n",
+    "type:print(5 ** 2)\n",
+    "type:print(2 + 3 * 4, (2 + 3) * 4)\n",
+    "key:^s",
+    "wait:1200"
+   ],
    "lines": [
-    "py --version @1500"
+    "python scripts/calc.py @2000"
+   ],
+   "expect": [
+    "An empty tab named calc.py opens",
+    "The line is there",
+    "The line is there",
+    "The line is there",
+    "The line is there",
+    "The line is there",
+    "15 7 44 / 2.75 / 2 3 / 25 / 14 20. Hold four seconds"
    ]
   },
   {
-   "id": "L1-23",
-   "page": "23_check_versions",
-   "lines": [
-    "python --version @1500"
+   "id": "L5V-13AASKTHEUSE",
+   "page": "13a_ask_the_user",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "wait:2000",
+    "type:price = input(\"Price: \")\n",
+    "type:quantity = input(\"Quantity: \")\n"
+   ],
+   "lines": [],
+   "expect": [
+    "An empty tab named receipt.py opens",
+    "The line is there",
+    "The line is there"
    ]
   },
   {
-   "id": "L1-24",
-   "page": "24_write_first_file",
+   "id": "L5V-13BASKTHEUSE",
+   "page": "13b_ask_the_user",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "wait:1500",
+    "type:print(price * quantity)\n",
+    "key:^s",
+    "wait:1200"
+   ],
    "lines": [
-    "cd /c/course/01 @300",
-    "printf 'print(\"Hello from my first file\")\\n' > scripts/first_file.py @800",
-    "cat scripts/first_file.py @1800"
+    "python scripts/receipt.py @2000",
+    "45.5 @2000",
+    "3 @2000"
+   ],
+   "expect": [
+    "The line is there",
+    "Price:",
+    "Quantity:",
+    "The last line is: TypeError: can't multiply sequence by non-int of type 'str'. Hold four seconds"
    ]
   },
   {
-   "id": "L1-25",
-   "page": "25_run_first_file",
+   "id": "L5V-14GLUEDTEXT",
+   "page": "14_glued_text",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/calc.py",
+    "wait:1500",
+    "key:^g",
+    "type:6",
+    "key:{ENTER}",
+    "type:print(\"3\" + \"4\")\n",
+    "key:^s",
+    "wait:1200",
+    "open:C:/course/05/shop-tools/scripts/calc.py",
+    "wait:1500",
+    "key:^g",
+    "type:7",
+    "key:{ENTER}",
+    "type:print(3 + 4)\n",
+    "key:^s",
+    "wait:1200",
+    "key:^s",
+    "wait:1200"
+   ],
    "lines": [
-    "python scripts/first_file.py @1800"
+    "python scripts/calc.py @2000"
+   ],
+   "expect": [
+    "The line is there",
+    "The line is there",
+    "The last two lines are 34 and 7. Hold four seconds"
    ]
   },
   {
-   "id": "L1-STAGE",
-   "page": "_stage",
-   "lines": [
-    "cd /c/course/01 @300",
-    "printf 'order_id,amount\\nORD-01,13\\nORD-02,9\\nORD-03,12\\nORD-04,15\\nORD-05,8\\nORD-06,11\\nORD-07,10\\nORD-01,13\\n' > data/orders.csv @800",
-    "printf 'import csv\\nrows = list(csv.DictReader(open(\\\"data/orders.csv\\\")))\\nprint(\\\"rows\\\", len(rows))\\ntotal = sum(float(r[\\\"amount\\\"]) for r in rows)\\nprint(\\\"total\\\", int(total))\\nseen = set()\\nuniq = 0\\nfor r in rows:\\n    if r[\\\"order_id\\\"] in seen:\\n        print(\\\"duplicate\\\", r[\\\"order_id\\\"], int(float(r[\\\"amount\\\"])))\\n        continue\\n    seen.add(r[\\\"order_id\\\"])\\n    uniq += float(r[\\\"amount\\\"])\\nprint(\\\"unique total\\\", int(uniq))\\n' > scripts/check_orders.py @1500",
-    "printf 'import sys, shutil, os\\nok = True\\nprint(\\\"python\\\", \\\"%%d.%%d\\\" % sys.version_info[:2])\\nfor p in (\\\"git\\\", \\\"code\\\", \\\"py\\\"):\\n    have = bool(shutil.which(p))\\n    print(p, \\\"ok\\\" if have else \\\"missing\\\")\\n    ok = ok and have\\nfor d in (\\\"data\\\", \\\"scripts\\\", \\\"logs\\\"):\\n    have = os.path.isdir(d)\\n    print(d, \\\"ok\\\" if have else \\\"missing\\\")\\n    ok = ok and have\\nprint(\\\"READY\\\" if ok else \\\"NOT READY\\\")\\n' > scripts/check_environment.py @1500",
-    "printf 'run 2026-12-15 22:01 ok\\n' > logs/run.log @400",
-    "python scripts/check_orders.py @2500"
+   "id": "L5V-15CASTITA",
+   "page": "15_cast_it_a",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "wait:1500",
+    "key:^g",
+    "type:1",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:price = float(input(\"Price: \"))",
+    "key:^s",
+    "wait:1200",
+    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "wait:1500",
+    "key:^g",
+    "type:2",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:quantity = int(input(\"Quantity: \"))",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": [
+    "float wraps the answer, so the price is a number",
+    "int wraps the quantity, so it is a whole number"
    ]
   },
   {
-   "id": "L1-27",
-   "page": "27_run_check_orders",
-   "lines": [
-    "python scripts/check_orders.py @3000"
+   "id": "L5V-16CASTITB",
+   "page": "16_cast_it_b",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "wait:1500",
+    "key:^g",
+    "type:3",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:total = price * quantity",
+    "key:^s",
+    "wait:1200",
+    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "wait:1500",
+    "key:^g",
+    "type:4",
+    "key:{ENTER}",
+    "type:print(total)\n",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": [
+    "The two numbers multiply",
+    "The total is printed"
    ]
   },
   {
-   "id": "L1-28",
-   "page": "28_open_log",
+   "id": "L5V-16CCASTITRUN",
+   "page": "16c_cast_it_run",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "wait:1500",
+    "key:^s",
+    "wait:1200"
+   ],
    "lines": [
-    "ls logs @800",
-    "cat logs/run.log @2000"
+    "python scripts/receipt.py @2000",
+    "45.5 @2000",
+    "3 @2000"
+   ],
+   "expect": [
+    "It asks for the price",
+    "It asks for the quantity",
+    "It prints 136.5"
    ]
   },
   {
-   "id": "L1-31",
-   "page": "31_break_it",
+   "id": "L5V-18CASTFAILS",
+   "page": "18_cast_fails",
+   "gui": [],
    "lines": [
-    "cd .. @400",
-    "python scripts/first_file.py @1800",
-    "cd 01 @400",
-    "python scripts/first_file.py @1800"
+    "python scripts/receipt.py @2000",
+    "45.5 @2000",
+    "2.5 @2000"
+   ],
+   "expect": [
+    "Price:",
+    "Quantity:",
+    "The last line is: ValueError: invalid literal for int() with base 10: '2.5'. Hold four seconds"
    ]
   },
   {
-   "id": "L1-34",
-   "page": "34_check_environment",
+   "id": "L5V-19ROUNDIT",
+   "page": "19_round_it",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "wait:1500",
+    "key:^g",
+    "type:4",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:print(f\"Total : {total:.2f}\")",
+    "key:^s",
+    "wait:1200",
+    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "wait:1500",
+    "key:^g",
+    "type:1",
+    "key:{ENTER}",
+    "type:# Receipt for one order. Screen output is ASCII only.\n",
+    "key:^s",
+    "wait:1200",
+    "key:^s",
+    "wait:1200"
+   ],
    "lines": [
-    "python scripts/check_environment.py @3000"
+    "python scripts/receipt.py @2000",
+    "0.1 @2000",
+    "3 @2000",
+    "python scripts/receipt.py @2000",
+    "0.1 @2000",
+    "3 @2000"
+   ],
+   "expect": [
+    "Price:",
+    "Quantity:",
+    "0.30000000000000004. Hold three seconds",
+    "Line 4 reads print(f\"Total : {total:.2f}\")",
+    "The line is there",
+    "Price:",
+    "Quantity:",
+    "Total : 0.30. Hold three seconds"
+   ]
+  },
+  {
+   "id": "L5V-24ACHECKBOXE",
+   "page": "24a_check_boxes",
+   "gui": [],
+   "lines": [
+    "cat scripts/boxes.py @2000",
+    "python ../check_part_one.py @2000"
+   ],
+   "expect": [
+    "The four lines of the file. Line 3 has one slash",
+    "OK       Python 3.14     3.14.11 / WRONG    boxes.py /          Typed    : 23, 4 /          Expected : Boxes : 5 /          Yours    : Boxes : 5.75 / MISSING  discount.py / NOT READY: boxes.py, discount.py. Hold four seconds"
+   ]
+  },
+  {
+   "id": "L5V-24BCHECKBOXE",
+   "page": "24b_check_boxes",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/boxes.py",
+    "wait:1500",
+    "key:^g",
+    "type:3",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:print(f\"Boxes : {pieces // size}\")",
+    "key:^s",
+    "wait:1200",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [
+    "python ../check_part_one.py @2000"
+   ],
+   "expect": [
+    "Line 3 reads print(f\"Boxes : {pieces // size}\")",
+    "OK       boxes.py. discount.py is still MISSING. Hold three seconds"
+   ]
+  },
+  {
+   "id": "L5V-26CHECKREADY",
+   "page": "26_check_ready",
+   "gui": [],
+   "lines": [
+    "cat scripts/discount.py @2000",
+    "python ../check_part_one.py @2000"
+   ],
+   "expect": [
+    "The five lines of the file. Hold four seconds",
+    "OK       Python 3.14     3.14.11 / OK       boxes.py / OK       discount.py / READY. Hold four seconds"
+   ]
+  },
+  {
+   "id": "L5V-01OPENRECEIP",
+   "page": "01_open_receipt",
+   "gui": [],
+   "lines": [
+    "python scripts/receipt.py @2000",
+    "45.5 @2000",
+    "3 @2000"
+   ],
+   "expect": [
+    "Price:",
+    "Quantity:",
+    "Total : 136.50. Hold four seconds"
    ]
   }
- ]
+ ],
+ "warm": "C:/course"
 }
