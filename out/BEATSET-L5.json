@@ -1,154 +1,180 @@
 {
  "lecture": 5,
- "session": "L5-P1-v11-reshoot",
+ "session": "L5-P1-v11-reshoot2",
  "cwd": "/c/course",
- "warm": "C:/course/05",
+ "warm": "C:/course",
  "beats": [
   {
    "id": "L5V-PREP",
    "page": "_prep",
    "lines": [
     "cd /c/course",
-    "rm -rf 05/shop-tools",
-    "mkdir -p 05",
+    "rm -rf 05",
     "mkdir -p /c/course/01-foundations",
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/start_practice.py /c/course/05/start_practice.py",
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/check_part_one.py /c/course/05/check_part_one.py",
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/check_part_one.py /c/course/05/shop-tools/../check_part_one.py",
-    "cd /c/course/05",
-    "python /c/course/05/start_practice.py",
-    "mkdir -p /c/course/05/shop-tools/scripts",
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/state/receipt_after16b.py /c/course/05/shop-tools/scripts/receipt.py",
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/state/boxes_single.py /c/course/05/shop-tools/scripts/boxes.py",
-    "cd /c/course/05/shop-tools"
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/start_practice.py /c/course/start_practice.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/check_part_one.py /c/course/check_part_one.py",
+    "ls @1500"
    ],
    "gui": [],
    "expect": []
   },
   {
-   "id": "L5V-24ACHECKBOXE",
-   "page": "24a_check_boxes",
+   "id": "L5V-04MAKEPROJEC",
+   "page": "04_make_project",
    "gui": [],
    "lines": [
-    "cat scripts/boxes.py @4000",
-    "python ../check_part_one.py @3000"
+    "mkdir 05 @2000",
+    "cd 05 @2000",
+    "cp /c/course/start_practice.py /c/course/05/start_practice.py",
+    "cp /c/course/check_part_one.py /c/course/05/check_part_one.py",
+    "python start_practice.py @2000",
+    "cd shop-tools @2000",
+    "ls @4000"
    ],
    "expect": [
-    "The four lines of the file. Line 3 has one slash",
-    "OK       Python 3.14     3.14.11 / WRONG    boxes.py / Yours    : Boxes : 5.75 / MISSING  discount.py / NOT READY: boxes.py, discount.py. Hold four seconds"
+    "No message, a new prompt",
+    "The prompt shows /c/course/05",
+    "Made : shop-tools / Data : made up, seed 2027 / Your turn : scripts is empty",
+    "The prompt shows /c/course/05/shop-tools",
+    "data / scripts. Hold two seconds"
    ]
   },
   {
-   "id": "L5V-24BCHECKBOXE",
-   "page": "24b_check_boxes",
-   "gui": [
-    "open:C:/course/05/shop-tools/scripts/boxes.py",
-    "wait:1500",
-    "key:^g",
-    "type:3",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:+{END}",
-    "type:print(f\"Boxes : {pieces // size}\")",
-    "key:^s",
-    "wait:1200",
-    "key:^s",
-    "wait:1200"
-   ],
-   "lines": [
-    "python ../check_part_one.py @2000"
-   ],
-   "expect": [
-    "Line 3 reads print(f\"Boxes : {pieces // size}\")",
-    "OK       boxes.py. discount.py is still MISSING. Hold three seconds"
-   ]
-  },
-  {
-   "id": "L5V-STAGEDISCOU",
-   "page": "_stage_discount",
+   "id": "L5V-STAGEV1",
+   "page": "_stage_values_45",
    "gui": [],
    "lines": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/state/discount.py /c/course/05/shop-tools/scripts/discount.py @600"
+    "mkdir -p shop-tools/scripts @600",
+    "printf 'price = 45.5\\nprint(price)\\n' > scripts/values.py @800"
    ],
    "expect": []
   },
   {
-   "id": "L5V-19ROUNDITA",
-   "page": "19_round_it",
+   "id": "L5V-05BFIRSTVALUA",
+   "page": "05b_first_value",
    "gui": [],
    "lines": [
-    "python scripts/receipt.py @2000",
-    "0.1 @2000",
-    "3 @3000"
+    "python scripts/values.py @4000"
    ],
    "expect": [
-    "Price:",
-    "Quantity:",
-    "0.30000000000000004. Hold three seconds"
+    "45.5. Hold two seconds"
    ]
   },
   {
-   "id": "L5V-19ROUNDITB",
-   "page": "19_round_it",
+   "id": "L5V-05BFIRSTVALUB",
+   "page": "05b_first_value",
    "gui": [
-    "open:C:/course/05/shop-tools/scripts/receipt.py",
-    "wait:1500",
-    "key:^g",
-    "type:4",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:+{END}",
-    "type:print(f\"Total : {total:.2f}\")",
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:2000",
     "key:^g",
     "type:1",
     "key:{ENTER}",
+    "wait:1500",
     "key:{HOME}",
-    "type:# Receipt for one order. Screen output is ASCII only.",
-    "key:{ENTER}",
+    "key:+{END}",
+    "type:price = 50",
     "key:^s",
-    "wait:1200",
+    "wait:1500",
     "key:^s",
     "wait:1200"
    ],
    "lines": [
-    "python scripts/receipt.py @2000",
-    "0.1 @2000",
-    "3 @3000"
+    "python scripts/values.py @4000"
    ],
    "expect": [
-    "Line 4 reads print(f\"Total : {total:.2f}\")",
+    "Line 1 reads price = 50",
+    "50. Hold two seconds"
+   ]
+  },
+  {
+   "id": "L5V-STAGEV2",
+   "page": "_stage_values_price",
+   "gui": [],
+   "lines": [
+    "printf 'price = 50\\nprint(Price)\\n' > scripts/values.py @800"
+   ],
+   "expect": []
+  },
+  {
+   "id": "L5V-08BWRONGNAME",
+   "page": "08b_wrong_name",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:2000",
+    "key:^g",
+    "type:2",
+    "key:{ENTER}",
+    "wait:1500",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:print(price)",
+    "key:^s",
+    "wait:1500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [
+    "python scripts/values.py @4000"
+   ],
+   "expect": [
+    "Line 2 reads print(price)",
+    "50. Hold two seconds"
+   ]
+  },
+  {
+   "id": "L5V-13AASKTHEUSE",
+   "page": "13a_ask_the_user",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "wait:2500",
+    "type:price = input(\"Price: \")\n",
+    "type:quantity = input(\"Quantity: \")\n",
+    "key:^s",
+    "wait:1500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": [
+    "An empty tab named receipt.py opens",
+    "The two lines are there"
+   ]
+  },
+  {
+   "id": "L5V-13BASKTHEUSE",
+   "page": "13b_ask_the_user",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "wait:2000",
+    "type:print(price * quantity)\n",
+    "key:^s",
+    "wait:1500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [
+    "python scripts/receipt.py @2500",
+    "45.5 @2500",
+    "3 @4000"
+   ],
+   "expect": [
     "The line is there",
     "Price:",
     "Quantity:",
-    "Total : 0.30. Hold three seconds"
+    "TypeError: can't multiply sequence by non-int of type 'str'. Hold four seconds"
    ]
   },
   {
-   "id": "L5V-26CHECKREADY",
-   "page": "26_check_ready",
+   "id": "L5V-03ASKVERSION",
+   "page": "03_ask_version",
    "gui": [],
    "lines": [
-    "cat scripts/discount.py @4000",
-    "python ../check_part_one.py @3000"
+    "cd /c/course @2000",
+    "python --version @4000"
    ],
    "expect": [
-    "The five lines of the file. Hold four seconds",
-    "OK       Python 3.14     3.14.11 / OK       boxes.py / OK       discount.py / READY. Hold four seconds"
-   ]
-  },
-  {
-   "id": "L5V-01OPENRECEIPT",
-   "page": "01_open_receipt",
-   "gui": [],
-   "lines": [
-    "python scripts/receipt.py @2000",
-    "45.5 @2000",
-    "3 @3000"
-   ],
-   "expect": [
-    "Price:",
-    "Quantity:",
-    "Total : 136.50. Hold four seconds"
+    "The prompt shows /c/course",
+    "Python 3.14.11. Hold three seconds"
    ]
   }
  ]
