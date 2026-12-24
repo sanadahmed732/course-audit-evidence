@@ -373,6 +373,12 @@ public class Keys2 {
     a[3] = U(vk, scan, 2); a[4] = U(0x10, 0x2A, 2); a[5] = U(0x11, 0x1D, 2);
     Send(a); Thread.Sleep(delay);
   }
+  public static void CtrlAlt(ushort vk, ushort scan, int delay) {
+    INPUT[] a = new INPUT[6];
+    a[0] = U(0x11, 0x1D, 0); a[1] = U(0x12, 0x38, 0); a[2] = U(vk, scan, 0);
+    a[3] = U(vk, scan, 2); a[4] = U(0x12, 0x38, 2); a[5] = U(0x11, 0x1D, 2);
+    Send(a); Thread.Sleep(delay);
+  }
   public static void ShiftVk(ushort vk, ushort scan, int delay) {
     INPUT[] a = new INPUT[4];
     a[0] = U(0x10, 0x2A, 0); a[1] = U(vk, scan, 0); a[2] = U(vk, scan, 2); a[3] = U(0x10, 0x2A, 2);
@@ -590,6 +596,10 @@ foreach ($b in $loopBeats) {
       elseif ($k -eq 'ctrl+g') { [Keys2]::Ctrl(0x47, 0x22, 120) }
       elseif ($k -eq 'ctrl+a') { [Keys2]::Ctrl(0x41, 0x1E, 120) }
       elseif ($k -eq 'ctrl+shift+p') { [Keys2]::CtrlShift(0x50, 0x19, 400) }
+      elseif ($k -eq 'ctrl+p') { [Keys2]::Ctrl(0x50, 0x19, 200) }
+      elseif ($k -eq 'ctrl+h') { [Keys2]::Ctrl(0x48, 0x23, 250) }
+      elseif ($k -eq 'ctrl+end') { [Keys2]::Ctrl(0x23, 0x4F, 120) }
+      elseif ($k -eq 'ctrl+alt+enter') { [Keys2]::CtrlAlt(0x0D, 0x1C, 300) }
       elseif ($k -eq 'enter') { [Keys2]::Vk(0x0D, 0x1C, 150) }
       elseif ($k -eq 'esc') { [Keys2]::Vk(0x1B, 0x01, 150) }
       elseif ($k -eq 'home') { [Keys2]::Vk(0x24, 0x47, 80) }
