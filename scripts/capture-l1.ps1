@@ -577,12 +577,15 @@ function Fit-Term([IntPtr]$h) {
   if ($h -eq [IntPtr]::Zero) { return $false }
   $r = New-Object 'Win+RECT'
   for ($i = 0; $i -lt 4; $i++) {
-    try { [void][Win]::ShowWindow($h, 3) } catch { }
-    try { [void][Win]::SetWindowPos($h, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40) } catch { }
-    Start-Sleep -Milliseconds 400
+    # the window must sit INSIDE the frame with a margin: maximising it pushes the title bar off
+    # the top of the screen and cuts the first character of every line at the left edge
+    try { [void][Win]::ShowWindow($h, 9) } catch { }
+    Start-Sleep -Milliseconds 300
+    try { [void][Win]::SetWindowPos($h, [IntPtr]::Zero, 40, 40, 1840, 960, 0x40) } catch { }
+    Start-Sleep -Milliseconds 500
     try {
       [void][Win]::GetWindowRect($h, [ref]$r)
-      if ($r.Left -le 2 -and $r.Top -le 2 -and ($r.Right - $r.Left) -ge 1910 -and ($r.Bottom - $r.Top) -ge 1030) {
+      if ($r.Left -ge 20 -and $r.Left -le 60 -and $r.Top -ge 20 -and $r.Top -le 60 -and ($r.Right - $r.Left) -ge 1800 -and ($r.Bottom - $r.Top) -ge 900) {
         Log ('TERMFIT rect=' + $r.Left + ',' + $r.Top + ',' + $r.Right + ',' + $r.Bottom + ' ok=True')
         return $true
       }
