@@ -1,22 +1,104 @@
 {
  "lecture": 2,
- "session": "L2-06",
+ "session": "L2-GUI",
  "cwd": "/c/course",
- "warm": "C:/course/01",
+ "warm": "C:/course/02",
  "skipDryRun": true,
  "beats": [
   {
-   "id": "06_make_folders",
-   "page": "06_make_folders",
-   "expect": [],
+   "id": "2-P05_first_script",
+   "page": "2-P05_first_script",
    "lines": [
-    "cd /c/course @1200",
-    "mkdir 02 @1600",
-    "cd 02 @1000",
-    "mkdir inbox data scripts logs @1800",
-    "ls @3500"
+    "bash scripts/count_cancelled.sh @3400"
    ],
-   "gui": []
+   "gui": [
+    "open:C:/course/02/scripts/count_cancelled.sh",
+    "wait:2500",
+    "palette:Change End of Line Sequence",
+    "pick:LF",
+    "wait:800",
+    "type:#!/usr/bin/env bash\n",
+    "type:grep Cancelled data/orders_2014-11-28.csv | wc -l\n",
+    "key:^s",
+    "wait:1800"
+   ],
+   "expect": []
+  },
+  {
+   "id": "2-P07_any_file",
+   "page": "2-P07_any_file",
+   "lines": [
+    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @1800",
+    "bash scripts/count_cancelled.sh data/orders_2014-09-07.csv @3200"
+   ],
+   "gui": [
+    "open:C:/course/02/scripts/count_cancelled.sh",
+    "wait:2200",
+    "key:^g",
+    "type:2",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:grep Cancelled \"$1\" | wc -l",
+    "key:^s",
+    "wait:1600"
+   ],
+   "expect": []
+  },
+  {
+   "id": "2-P09_stop_loudly",
+   "page": "2-P09_stop_loudly",
+   "lines": [
+    "bash scripts/count_cancelled.sh data/orders_2014-13-01.csv @1800",
+    "echo $? @1200",
+    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @3000"
+   ],
+   "gui": [
+    "open:C:/course/02/scripts/count_cancelled.sh",
+    "wait:2200",
+    "key:^g",
+    "type:1",
+    "key:{ENTER}",
+    "key:{END}",
+    "type:\nif [ ! -f \"$1\" ]; then\n",
+    "type:  echo \"File not found: $1\"\n",
+    "type:  exit 2\n",
+    "type:fi\n",
+    "key:^s",
+    "wait:1800"
+   ],
+   "expect": []
+  },
+  {
+   "id": "2-P15_cp",
+   "page": "2-P15_script_answer",
+   "lines": [
+    "cp scripts/count_cancelled.sh scripts/count_paid.sh @1400"
+   ],
+   "gui": [],
+   "expect": []
+  },
+  {
+   "id": "2-P15_script_answer",
+   "page": "2-P15_script_answer",
+   "lines": [
+    "bash scripts/count_paid.sh data/orders_2014-12-03.csv @1800",
+    "bash scripts/count_paid.sh data/wrong.csv @1600",
+    "echo $? @3000"
+   ],
+   "gui": [
+    "open:C:/course/02/scripts/count_paid.sh",
+    "wait:2400",
+    "key:^g",
+    "type:6",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:grep Paid \"$1\" | wc -l",
+    "key:^s",
+    "wait:1600"
+   ],
+   "expect": []
   }
  ]
 }
