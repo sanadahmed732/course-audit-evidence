@@ -10,7 +10,7 @@ $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $script:runLog = Join-Path $OutDir ("run-" + $env:GITHUB_RUN_ID + ".log")
 try { Start-Transcript -Path $script:runLog -Force | Out-Null } catch { }
-$script:logFile = Join-Path $OutDir ("capture-" + $env:GITHUB_RUN_ID + ".log")
+$script:logFile = [System.IO.Path]::GetFullPath((Join-Path $OutDir ("capture-" + $env:GITHUB_RUN_ID + ".log")))
 if (Test-Path $script:logFile) { Remove-Item $script:logFile -Force }
 function Log([string]$m) {
   $line = (Get-Date).ToString('HH:mm:ss') + ' ' + $m
