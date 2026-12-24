@@ -614,6 +614,77 @@ function Get-Term {
   return $h
 }
 $script:lastTerm = [IntPtr]::Zero
+# ---------------- ready check: wait for the prompt before the next line ----------------
+# The defect this fixes: a command line on screen with no `$` in front of it. Cause: the next
+# line's Enter went in while the previous command was still running, so the tty echoed the text
+# before bash could draw its prompt. A fixed sleep cannot know that; the screen can. Before a
+# shell command is typed we wait until the terminal's bottom text row carries the green prompt
+# again, and before a program's input line we wait until the screen has stopped changing.
+# Both waits are real conditions with a timeout, and every one of them is logged.
+Add-Type -AssemblyName System.Drawing -ErrorAction SilentlyContinue
+$script:shellCmds = @('cd','ls','pwd','cat','python','python3','bash','sh','mkdir','touch','cp','mv','rm','rmdir','echo','wc','grep','sort','cut','head','tail','printf','clear','sleep','git','chmod','find','uniq','tr','diff','which','source','export','env','less','more','file','du','df','type','history','test','date','whoami','dirname','basename','xargs','sed','awk','tar','zip','unzip','nano','vim')
+
+function Line-Is-Command([string]$t) {
+  if (-not $t) { return $false }
+  $first = (($t.Trim()) -split '\s+')[0].ToLower()
+  if ($first -match '^\.{1,2}/') { return $true }
+  return ($script:shellCmds -contains $first)
+}
+
+function Get-ScreenRow([IntPtr]$h) {
+  # the bottom-most text row of the terminal, sampled: @{ ink; green; sig } or $null
+  $r = New-Object 'Win+RECT'
+  [void][Win]::GetWindowRect($h, [ref]$r)
+  $w = $r.Right - $r.Left
+  if ($w -lt 400) { return $null }
+  $top = $r.Bottom - 170
+  $bmp = New-Object System.Drawing.Bitmap($w, 150)
+  $gfx = [System.Drawing.Graphics]::FromImage($bmp)
+  $gfx.CopyFromScreen($r.Left, $top, 0, 0, (New-Object System.Drawing.Size($w, 150)))
+  $gfx.Dispose()
+  $best = $null
+  for ($y = 149; $y -ge 0; $y -= 1) {
+    $ink = 0; $sig = ''
+    for ($x = 0; $x -lt $w; $x += 8) {
+      $p = $bmp.GetPixel($x, $y)
+      $lum = [int](($p.R + $p.G + $p.B) / 3)
+      if ($lum -gt 60) { $ink++; $sig += '#' } else { $sig += '.' }
+    }
+    if ($ink -gt 3) {
+      $green = 0
+      for ($x = 0; $x -lt [Math]::Min($w, 900); $x += 3) {
+        $p = $bmp.GetPixel($x, $y)
+        if (($p.G -gt 70) -and (($p.G - $p.R) -gt 25) -and (($p.G - $p.B) -gt 15)) { $green++ }
+      }
+      $best = @{ ink = $ink; green = $green; sig = $sig }
+      break
+    }
+  }
+  $bmp.Dispose()
+  return $best
+}
+
+function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 25000) {
+  if ($h -eq [IntPtr]::Zero) { return }
+  try {
+    if ([Win]::GetForegroundWindow() -ne $h) { Log 'PROMPTWAIT=skip not-foreground'; return }
+    $t0 = Get-Date
+    $prev = $null
+    $stable = 0
+    while ((((Get-Date) - $t0).TotalMilliseconds) -lt $timeoutMs) {
+      $row = Get-ScreenRow $h
+      if ($null -eq $row) { Log 'PROMPTWAIT=skip no-text-row'; return }
+      if ($row.sig -eq $prev) { $stable += 180 } else { $stable = 0; $prev = $row.sig }
+      $waited = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
+      if (($row.green -ge 6) -and ($stable -ge 360)) { Log ('PROMPTWAIT=prompt waited=' + $waited); return }
+      if ((-not $wantPrompt) -and ($stable -ge 700)) { Log ('PROMPTWAIT=settled waited=' + $waited); return }
+      if ($wantPrompt -and ($stable -ge 3500)) { Log ('PROMPTWAIT=settled-no-prompt waited=' + $waited + ' green=' + $row.green); return }
+      Start-Sleep -Milliseconds 180
+    }
+    Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2))
+  } catch { Log ('PROMPTWAIT=error ' + $_.Exception.Message) }
+}
+
 function Type-Line([string]$t, [int]$d = 30) {
   $target = Get-Term
   if ($target -eq [IntPtr]::Zero) {
@@ -621,6 +692,7 @@ function Type-Line([string]$t, [int]$d = 30) {
     Log ('HANDLE_STALE=using last known handle ' + $target)
   }
   if ($target -eq [IntPtr]::Zero) { Log ('NO_HANDLE_AT_ALL=' + $t); return }
+  Wait-Ready $target (Line-Is-Command $t)
   [Keys]::PostText($target, $t, $d)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
