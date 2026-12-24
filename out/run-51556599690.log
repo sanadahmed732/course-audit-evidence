@@ -1,0 +1,56 @@
+**********************
+PowerShell transcript start
+Start time: 20261224093431
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\a7fab2c9-f864-4b06-803b-cb224758a892.ps1'
+Process ID: 800
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+09:34:31 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+09:34:36 DISP_RC=0 SCREEN=1920x1080
+09:35:12 PIN=Python 3.14.11
+09:35:12 BEATSET=L3P19P BEATS=1
+09:35:12 STAGE=C:\course\01 with data, scripts, logs
+09:35:12 STAGE=assets/l3 into l3boot and C:\Users\runneradmin\Downloads
+09:35:16 BOOTAPI=ok status=200 pid=8360
+09:35:16 MINTTY_A_PID=4456
+09:35:18 HIDDEN=9
+09:35:18 A_CLIENT=1904x732 CELL=13.41x34.86 TITLE=L3-A
+09:35:22 REC=started
+09:35:23 BEAT_START=L3-P19P AT=3.835
+09:35:28 TYPED=mkdir -p /c/course/03/scripts && cp ~/Downloads/orders_api.py ~/Downloads/check_api.py /c/course/03/scripts/ && cd /c/course/03 H=131798 TITLE=L3-A                                                   T=8.277
+09:35:31 KILL8000=pid 8360
+09:35:32 TYPED=python scripts/orders_api.py H=131798 TITLE=L3-A                                                   T=12.951
+09:35:37 B_CLIENT=1204x1001 PID=7756 TITLE=L3-B                                                   T=17.848
+09:35:40 TYPED=cd /c/course/03 H=262682 TITLE=L3-B                                                   T=20.544
+09:35:44 TYPED=echo V1; curl -s http://localhost:8000/orders | grep -o order_id | wc -l; echo E1 H=262682 TITLE=L3-B                                                   T=24.77
+09:35:52 TYPED=echo V2; curl -s http://localhost:8000/orders | grep -o order_id | wc -l; echo E2 H=262682 TITLE=L3-B                                                   T=32.219
+09:36:00 TYPED=echo V3; curl -s http://localhost:8000/orders | python -m json.tool | grep -o order_id | wc -l; echo E3 H=262682 TITLE=L3-B                                                   T=40.266
+09:36:07 TYPED=echo V4; curl -s http://localhost:8000/orders | grep -c order_id; echo E4 H=262682 TITLE=L3-B                                                   T=47.495
+09:36:15 TYPED=echo V5; curl -s http://localhost:8000/orders > logs/o.json; grep -o order_id logs/o.json | wc -l; echo E5 H=262682 TITLE=L3-B                                                   T=55.702
+09:36:20 VERIFY=C:/course/03/scripts/orders_api.py BYTES=3290 CR=96 CONTENT=# A small practice orders system. All data is made up (seed 2027). / # It answers on this computer only. Screen output is ASCII only. / import json / import random / import time / from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer /  / HOST = "127.0.0.1" / PORT = 8000 / PRODUCTS = ["Rice 5 kg", "Tea 250 g", "Sugar 1 kg", "Oil 1 L", "Pasta 400 g"] /  /  / def make_orders(): /     """Build the same 12 orders every time the program starts.""" /     numbers = random.Random(2027) /     orders = {} /     for order_id in range(1001, 1013): /         orders[order_id] = { /             "order_id": order_id, /             "product": PRODUCTS[int(numbers.random() * len(PRODUCTS))], /             "quantity": 1 + int(numbers.random() * 20), /             "paid": numbers.random() < 0.7, /         } /     return orders /  /  / ORDERS = make_orders() /  /  / class OrdersAPI(BaseHTTPRequestHandler): /     protocol_version = "HTTP/1.1" /  /  /     def version_string(self): /         return "OrdersAPI/1.0" /  /     def log_message(self, *args): /         """Keep the window clean: answer() prints one short line instead.""" /  /     def answer(self, status, data): /         body = (json.dumps(data) + "\n").encode("ascii") /         print(f"{self.command} {self.path} -> {status}", flush=True) /         try: /             self.send_response(status) /             self.send_header("Content-Type", "application/json") /             self.send_header("Content-Length", str(len(body))) /             self.end_headers() /             self.wfile.write(body) /         except ConnectionError: /             print("The client left before the answer", flush=True) /  /     def do_GET(self): /         if self.path == "/orders": /             self.answer(200, list(ORDERS.values())) /         elif self.path == "/report": /             self.answer(500, {"error": "report failed"}) /         elif self.path == "/slow": /             time.sleep(20) /             self.answer(200, {"message": "sorry for the wait"}) /         else: /             order_id = self.path.removeprefix("/orders/") /             if order_id.isdigit() and int(order_id) in ORDERS: /                 self.answer(200, ORDERS[int(order_id)]) /             else: /                 self.answer(404, {"error": "not found"}) /  /  /     def do_POST(self): /         size = int(self.headers.get("Content-Length", 0)) /         text = self.rfile.read(size) /         if self.path != "/orders": /             self.answer(404, {"error": "not found"}) /             return /         try: /             sent = json.loads(text) /             order = { /                 "order_id": max(ORDERS) + 1, /                 "product": str(sent["product"]), /                 "quantity": int(sent["quantity"]), /                 "paid": False, /             } /         except (ValueError, KeyError, TypeError): /             self.answer(400, {"error": "send product and quantity as JSON"}) /             return /         ORDERS[order["order_id"]] = order /         self.answer(201, order) /  /  / server = ThreadingHTTPServer((HOST, PORT), OrdersAPI) / print(f"Orders API ready : http://localhost:{PORT}", flush=True) / print("Practice data    : made up, seed 2027", flush=True) / print("To stop          : Ctrl+C", flush=True) / try: /     server.serve_forever() / except KeyboardInterrupt: /     print("Stopped", flush=True) /
+09:36:20 BEAT_END=L3-P19P AT=60.756
+09:36:21 STATE=C:\course\03\scripts\orders_api.py BYTES=3290 FIRST=# A small practice orders system. All data is made up (seed 2027).
+09:36:21 STATE=C:\course\03\scripts\check_api.py BYTES=1327 FIRST=# Checks the work of this lecture. Screen output is ASCII only.
+09:36:21 STATE=C:\course\03\logs\order_1007.txt MISSING
+09:36:21 REC_EXITED=True MKV_BYTES=1107008
+09:36:22 TAKE=out\SESSION.mp4 BYTES=1127397 DURATION=61.733 DIMS=1920,1080
+09:36:22 BEATS_WRITTEN
+09:36:22 FRAME=t3 AT=3
+09:36:22 FRAME=t15 AT=15
+09:36:22 FRAME=last AT=60.2
+**********************
+PowerShell transcript end
+End time: 20261224093622
+**********************
