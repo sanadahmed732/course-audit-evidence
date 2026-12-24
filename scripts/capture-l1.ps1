@@ -1528,6 +1528,9 @@ if ($want -eq 'GUI') {
       }
     }
     if ($b.lines -and $b.lines.Count -gt 0) {
+      # a terminal page must show a clean background: minimise the editor so its title bar,
+      # its explorer edge and its toasts cannot appear inside the crop
+      if ($script:codeHwnd -ne [IntPtr]::Zero) { try { [void][Win]::ShowWindow($script:codeHwnd, 6) } catch { }; Start-Sleep -Milliseconds 600 }
       $th = Get-Term
       if ($th -ne [IntPtr]::Zero) { [void][Win]::ForceForeground($th); Start-Sleep -Milliseconds 900 }
       # a windowed mintty puts its own title bar inside the crop (seen on cues 18 and 23 of the first
