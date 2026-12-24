@@ -557,6 +557,19 @@ foreach ($b in $beats) {
     } catch { Log ('VERIFY=fail ' + $vp + ' ' + $_.Exception.Message) }
   }
   if ($b.expectPath -and $b.expectLines) { Check-Lines ([string]$b.expectPath) @($b.expectLines) }
+  if ($b.expectGitLog) {
+    $gb = 'C:\Program Files\Git\bin\bash.exe'
+    $want = @($b.expectGitLog)
+    $o = & $gb -c ("cd /c/course/04/orders-report && git log --oneline") 2>&1
+    $got = @($o | ForEach-Object { [string]$_ })
+    $script:fileCheck++
+    $ok = $true
+    for ($i = 0; $i -lt $want.Count; $i++) {
+      if (-not $got[$i] -or -not $got[$i].Contains([string]$want[$i])) { $ok = $false }
+    }
+    if ($ok) { Log ('GITOK=' + ($want -join ' | ')) }
+    else { $script:fileFail++; Log ('GITMISMATCH want[' + ($want -join ' | ') + '] got[' + (($got | Select-Object -First ($want.Count + 1)) -join ' | ') + ']') }
+  }
   $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, (($b.steps | ForEach-Object { $_ -join ' ' }) -join ' ; '))
   Log ('BEAT_END=' + $b.id + ' AT=' + (Now))
 }
