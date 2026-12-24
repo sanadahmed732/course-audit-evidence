@@ -1,5 +1,6 @@
 | beat | starts at (s) | lines |
 |---|---|---|
-| L5V-PREP | 7.07 | cd /c/course @400 ; rm -rf 05/shop-tools @600 ; mkdir -p /c/course/01-foundations @400 ; cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/start_practice.py /c/course/start_practice.py ; cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/check_part_one.py /c/course/check_part_one.py ; ls @1500 |
-| L5V-03ASKVERSION | 36.969 | cd /c/course @2000 ; python --version @2000 |
-| L5V-04MAKEPROJEC | 51.466 | mkdir 05 @2000 ; cd 05 @2000 ; cp /c/course/start_practice.py /c/course/05/start_practice.py ; cp /c/course/check_part_one.py /c/course/05/check_part_one.py ; python start_practice.py @2000 ; cd shop-tools @2000 ; ls @2000 |
+| L5V-PREP | 7.125 | cd /c/course ; rm -rf 05/shop-tools ; mkdir -p 05 ; mkdir -p /c/course/01-foundations ; cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/start_practice.py /c/course/05/start_practice.py ; cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/check_part_one.py /c/course/05/check_part_one.py ; cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/check_part_one.py /c/course/05/shop-tools/../check_part_one.py ; cd /c/course/05 ; python /c/course/05/start_practice.py ; mkdir -p /c/course/05/shop-tools/scripts ; cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/state/receipt_after16b.py /c/course/05/shop-tools/scripts/receipt.py ; cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/state/boxes_single.py /c/course/05/shop-tools/scripts/boxes.py ; cd /c/course/05/shop-tools |
+| L5V-16CCASTITRUN | 80.807 | python scripts/receipt.py @1500 ; 45.5 @1500 ; 3 @7000 |
+| L5V-STAGEDISCOU | 104.029 | cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/state/discount.py /c/course/05/shop-tools/scripts/discount.py @600 |
+| L5V-26CHECKREADY | 116.649 | cat scripts/discount.py @5000 ; python ../check_part_one.py @7000 |
