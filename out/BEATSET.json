@@ -1,13 +1,39 @@
 {
  "lecture": "3",
- "session": "L3-P19S",
+ "session": "L3V3",
  "cwd": "/c/course",
  "beats": [
   {
-   "id": "L3-P19S",
-   "cue": 19,
-   "page": "19_ask_for_all",
-   "seconds": 17.72,
+   "id": "L3-P01",
+   "cue": 1,
+   "page": "01_first_answer",
+   "seconds": 16.0,
+   "steps": [
+    [
+     "clear",
+     "A"
+    ],
+    [
+     "hold",
+     807
+    ],
+    [
+     "type",
+     "A",
+     "curl http://localhost:8000/orders/1003",
+     26
+    ],
+    [
+     "hold",
+     15063
+    ]
+   ]
+  },
+  {
+   "id": "L3-P03",
+   "cue": 3,
+   "page": "03_make_folder",
+   "seconds": 15.68,
    "steps": [
     [
      "clear",
@@ -16,13 +42,71 @@
     [
      "type",
      "A",
-     "mkdir -p /c/course/03/scripts && cp ~/Downloads/orders_api.py ~/Downloads/check_api.py /c/course/03/scripts/ && cd /c/course/03",
-     10
+     "cd /c/course",
+     37
     ],
     [
      "hold",
-     2500
+     1919
     ],
+    [
+     "type",
+     "A",
+     "mkdir 03",
+     26
+    ],
+    [
+     "hold",
+     1360
+    ],
+    [
+     "type",
+     "A",
+     "cd 03",
+     26
+    ],
+    [
+     "hold",
+     784
+    ],
+    [
+     "type",
+     "A",
+     "mkdir scripts logs",
+     26
+    ],
+    [
+     "hold",
+     1487
+    ],
+    [
+     "type",
+     "A",
+     "cp ~/Downloads/orders_api.py ~/Downloads/check_api.py scripts/",
+     26
+    ],
+    [
+     "hold",
+     1757
+    ],
+    [
+     "type",
+     "A",
+     "ls scripts",
+     26
+    ],
+    [
+     "hold",
+     3791
+    ]
+   ]
+  },
+  {
+   "id": "L3-P04",
+   "cue": 4,
+   "page": "04_start_api",
+   "seconds": 16.4,
+   "steps": [
     [
      "kill8000"
     ],
@@ -30,11 +114,17 @@
      "type",
      "A",
      "python scripts/orders_api.py",
-     15
+     18
     ],
     [
      "hold",
-     3000
+     9440
+    ],
+    [
+     "resize",
+     "A",
+     0,
+     700
     ],
     [
      "launchB"
@@ -47,11 +137,159 @@
      "type",
      "B",
      "cd /c/course/03",
-     15
+     18
     ],
     [
      "hold",
-     800
+     3147
+    ]
+   ]
+  },
+  {
+   "id": "L3-P05",
+   "cue": 5,
+   "page": "05_ask_once",
+   "seconds": 14.84,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "type",
+     "B",
+     "curl http://localhost:8000/orders/1003",
+     19
+    ],
+    [
+     "hold",
+     14935
+    ]
+   ]
+  },
+  {
+   "id": "L3-P08",
+   "cue": 8,
+   "page": "08_name_to_number",
+   "seconds": 16.28,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "hold",
+     227
+    ],
+    [
+     "type",
+     "B",
+     "ping -4 -n 1 example.com",
+     26
+    ],
+    [
+     "hold",
+     16280
+    ]
+   ]
+  },
+  {
+   "id": "L3-P11",
+   "cue": 11,
+   "page": "11_wrong_port",
+   "seconds": 16.76,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "type",
+     "B",
+     "curl http://localhost:9000/orders/1003",
+     18
+    ],
+    [
+     "hold",
+     17028
+    ]
+   ]
+  },
+  {
+   "id": "L3-P12",
+   "cue": 12,
+   "page": "12_whole_answer",
+   "seconds": 16.2,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "type",
+     "B",
+     "curl -i http://localhost:8000/orders/1003",
+     18
+    ],
+    [
+     "hold",
+     16952
+    ]
+   ]
+  },
+  {
+   "id": "L3-P14",
+   "cue": 14,
+   "page": "14_your_side",
+   "seconds": 16.48,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "type",
+     "B",
+     "curl -v http://localhost:8000/orders/1003",
+     18
+    ],
+    [
+     "hold",
+     17530
+    ]
+   ]
+  },
+  {
+   "id": "L3-P17",
+   "cue": 17,
+   "page": "17_make_it_readable",
+   "seconds": 16.32,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "type",
+     "B",
+     "curl -s http://localhost:8000/orders/1003 | python -m json.tool",
+     18
+    ],
+    [
+     "hold",
+     17023
+    ]
+   ]
+  },
+  {
+   "id": "L3-P19",
+   "cue": 19,
+   "page": "19_ask_for_all",
+   "seconds": 15.76,
+   "steps": [
+    [
+     "clear",
+     "B"
     ],
     [
      "type",
@@ -61,24 +299,305 @@
     ],
     [
      "hold",
-     4200
+     5308
     ],
     [
      "type",
      "B",
-     "curl -s http://localhost:8000/orders | grep -o order_id | wc -l",
+     "curl -s http://localhost:8000/orders | python -m json.tool | grep -o order_id | wc -l",
+     26
+    ],
+    [
+     "hold",
+     9001
+    ]
+   ]
+  },
+  {
+   "id": "L3-P21",
+   "cue": 21,
+   "page": "21_send_one",
+   "seconds": 16.48,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "hold",
+     1593
+    ],
+    [
+     "type",
+     "B",
+     "curl -i -H \"Content-Type: application/json\" -d '{\"product\":\"Tea 250 g\",\"quantity\":2}' http://localhost:8000/orders",
+     26
+    ],
+    [
+     "hold",
+     12889
+    ]
+   ]
+  },
+  {
+   "id": "L3-P22",
+   "cue": 22,
+   "page": "22_send_twice",
+   "seconds": 19.0,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "hold",
+     6597
+    ],
+    [
+     "key",
+     "B",
+     "up"
+    ],
+    [
+     "key",
+     "B",
+     "up"
+    ],
+    [
+     "hold",
+     897
+    ],
+    [
+     "key",
+     "B",
+     "enter"
+    ],
+    [
+     "hold",
+     11347
+    ]
+   ]
+  },
+  {
+   "id": "L3-P24",
+   "cue": 24,
+   "page": "24_not_found",
+   "seconds": 17.24,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "type",
+     "B",
+     "curl -i http://localhost:8000/orders/9999",
      18
     ],
     [
      "hold",
-     6500
+     17766
+    ]
+   ]
+  },
+  {
+   "id": "L3-P25",
+   "cue": 25,
+   "page": "25_their_fault",
+   "seconds": 16.8,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "type",
+     "B",
+     "curl -i http://localhost:8000/report",
+     18
     ],
     [
      "hold",
-     2500
+     17127
+    ]
+   ]
+  },
+  {
+   "id": "L3-P27",
+   "cue": 27,
+   "page": "27_no_end",
+   "seconds": 18.16,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "type",
+     "B",
+     "curl http://localhost:8000/slow",
+     18
+    ],
+    [
+     "hold",
+     6419
+    ],
+    [
+     "key",
+     "B",
+     "ctrlc"
+    ],
+    [
+     "type",
+     "B",
+     "curl --max-time 3 http://localhost:8000/slow",
+     18
+    ],
+    [
+     "hold",
+     10924
+    ]
+   ]
+  },
+  {
+   "id": "L3-P29",
+   "cue": 29,
+   "page": "29_add_the_s",
+   "seconds": 16.56,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "type",
+     "B",
+     "curl https://localhost:8000/orders/1003",
+     18
+    ],
+    [
+     "hold",
+     7968
+    ],
+    [
+     "type",
+     "B",
+     "curl -I https://example.com",
+     26
+    ],
+    [
+     "hold",
+     8369
+    ]
+   ]
+  },
+  {
+   "id": "L3-P33",
+   "cue": 33,
+   "page": "33_save_answer",
+   "seconds": 17.56,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "type",
+     "B",
+     "curl -i http://localhost:8000/orders/1007",
+     18
+    ],
+    [
+     "hold",
+     5414
+    ],
+    [
+     "type",
+     "B",
+     "curl -s -i http://localhost:8000/orders/1007 > logs/order_1007.txt",
+     26
+    ],
+    [
+     "hold",
+     3933
+    ],
+    [
+     "type",
+     "B",
+     "cat logs/order_1007.txt",
+     26
+    ],
+    [
+     "hold",
+     6140
     ]
    ],
-   "verify": "C:/course/03/scripts/orders_api.py"
+   "verify": "C:/course/03/logs/order_1007.txt"
+  },
+  {
+   "id": "L3-P34",
+   "cue": 34,
+   "page": "34_check_api",
+   "seconds": 16.44,
+   "steps": [
+    [
+     "clear",
+     "B"
+    ],
+    [
+     "type",
+     "B",
+     "python scripts/check_api.py",
+     18
+    ],
+    [
+     "hold",
+     17112
+    ]
+   ]
+  },
+  {
+   "id": "L3-P35",
+   "cue": 35,
+   "page": "35_stop_api",
+   "seconds": 18.16,
+   "steps": [
+    [
+     "hold",
+     419
+    ],
+    [
+     "focus",
+     "A"
+    ],
+    [
+     "hold",
+     1625
+    ],
+    [
+     "key",
+     "A",
+     "ctrlc"
+    ],
+    [
+     "hold",
+     2464
+    ],
+    [
+     "focus",
+     "B"
+    ],
+    [
+     "type",
+     "B",
+     "curl http://localhost:8000/orders/1003",
+     18
+    ],
+    [
+     "hold",
+     13756
+    ]
+   ]
   }
  ]
 }
