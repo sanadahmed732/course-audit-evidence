@@ -577,8 +577,8 @@ foreach ($b in $loopBeats) {
     } elseif ($verb -eq 'vtext') {
       if (-not $script:hV -or $script:hV -eq [IntPtr]::Zero) { $script:hV = VsCodeWin }
       [void][Win]::ForceForeground($script:hV); Start-Sleep -Milliseconds 350
-      $text = [string]$st[2]; $d = 35
-      if ($st.Count -gt 3) { $d = [int]$st[3] }
+      $text = [string]$st[1]; $d = 35
+      if ($st.Count -gt 2) { $d = [int]$st[2] }
       [Keys2]::TypeKeys($text, $d); Start-Sleep -Milliseconds 300
       Log ('VTEXT=' + $text + ' T=' + (Now))
     } elseif ($verb -eq 'vkey') {
