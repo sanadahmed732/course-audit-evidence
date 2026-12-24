@@ -18,68 +18,38 @@
    "expect": []
   },
   {
-   "id": "PRE_L5V-03ASKVERSION",
-   "page": "_pre_03_ask_version",
+   "id": "L5V-03ASKVERSION",
+   "page": "03_ask_version",
    "gui": [],
    "lines": [
-    "cd /c/course",
-    "python --version"
+    "cd /c/course @2000",
+    "python --version @2000"
    ],
-   "expect": []
-  },
-  {
-   "id": "PRE_L5V-04MAKEPROJEC",
-   "page": "_pre_04_make_project",
-   "gui": [],
-   "lines": [
-    "mkdir -p 05",
-    "cd 05",
-    "cp /c/course/start_practice.py /c/course/05/start_practice.py",
-    "cp /c/course/check_part_one.py /c/course/05/check_part_one.py",
-    "python start_practice.py",
-    "cd shop-tools",
-    "ls"
-   ],
-   "expect": []
-  },
-  {
-   "id": "PRE_L5V-STAGE1",
-   "page": "_pre__stage",
-   "gui": [],
-   "expect": [],
-   "lines": [
-    "cd /c/course/05",
-    "mkdir -p shop-tools shop-tools/scripts",
-    "cd shop-tools",
-    "touch scripts/values.py scripts/calc.py scripts/receipt.py",
-    "touch /c/course/05/shop-tools/../check_part_one.py",
-    "printf 'pieces = int(input(\"Pieces: \"))\\nsize = int(input(\"Box size: \"))\\nprint(f\"Boxes : {pieces / size}\")\\nprint(f\"Left : {pieces %% size}\")\\n' > scripts/boxes.py",
-    "printf 'price = float(input(\"Price: \"))\\npercent = float(input(\"Percent: \"))\\nsave = price * percent / 100\\nprint(f\"You save : {save:.2f}\")\\nprint(f\"You pay : {price - save:.2f}\")\\n' > scripts/discount.py"
+   "expect": [
+    "The prompt shows /c/course",
+    "Python 3.14.11. The first two numbers must be 3.14. Hold three seconds"
    ]
   },
   {
-   "id": "L5V-24BCHECKBOXE",
-   "page": "24b_check_boxes",
-   "gui": [
-    "open:C:/course/05/shop-tools/scripts/boxes.py",
-    "wait:1500",
-    "key:^g",
-    "type:3",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:+{END}",
-    "type:print(f\"Boxes : {pieces // size}\")",
-    "key:^s",
-    "wait:1200",
-    "key:^s",
-    "wait:1200"
-   ],
+   "id": "L5V-04MAKEPROJEC",
+   "page": "04_make_project",
+   "gui": [],
    "lines": [
-    "python ../check_part_one.py @2000"
+    "mkdir 05 @2000",
+    "cd 05 @2000",
+    "cp /c/course/start_practice.py /c/course/05/start_practice.py",
+    "cp /c/course/check_part_one.py /c/course/05/check_part_one.py",
+    "python start_practice.py @2000",
+    "cd shop-tools @2000",
+    "ls @2000"
    ],
    "expect": [
-    "Line 3 reads print(f\"Boxes : {pieces // size}\")",
-    "OK       boxes.py. discount.py is still MISSING. Hold three seconds"
+    "No message, a new prompt",
+    "The prompt shows /c/course/05",
+    "Both files are in 05",
+    "Made : shop-tools / Data : made up, seed 2027 / Your turn : scripts is empty",
+    "The prompt shows /c/course/05/shop-tools",
+    "data / scripts. Hold two seconds"
    ]
   }
  ],
