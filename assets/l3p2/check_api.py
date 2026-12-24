@@ -54,6 +54,8 @@ def script_ok(script, args, expect_no_file=None, expect_file=None):
     if not os.path.exists(os.path.join("scripts", script)):
         line("WRONG", script, "     scripts/%s is missing" % script)
         return False, ""
+    if expect_no_file and os.path.exists(expect_no_file):
+        os.remove(expect_no_file)
     r = run("bash scripts/%s %s" % (script, args))
     code = r.returncode
     if expect_no_file:
