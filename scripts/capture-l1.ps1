@@ -498,11 +498,15 @@ foreach ($b in $beats) {
       elseif ($op -eq 'type') { FocusCode; TypeInCode ([string]$st[2]); Start-Sleep -Milliseconds 400; Log ('GUI=type ' + ([string]$st[2] -replace "`n",' / ')) }
       elseif ($op -eq 'save') {
         $sp = [string]$st[2]; $lp = $sp -replace '/', '\'
+        $w1 = 3500; $w2 = 1000; $w3 = 2500
+        if ($st.Count -gt 3) { $w1 = [int]$st[3] }
+        if ($st.Count -gt 4) { $w2 = [int]$st[4] }
+        if ($st.Count -gt 5) { $w3 = [int]$st[5] }
         FocusCode
         for ($attempt = 1; $attempt -le 2; $attempt++) {
-          [System.Windows.Forms.SendKeys]::SendWait('^s'); Start-Sleep -Milliseconds 3500
-          TypeInCode $sp; Start-Sleep -Milliseconds 1000
-          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 2500
+          [System.Windows.Forms.SendKeys]::SendWait('^s'); Start-Sleep -Milliseconds $w1
+          TypeInCode $sp; Start-Sleep -Milliseconds $w2
+          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds $w3
           if (Test-Path -LiteralPath $lp) { Log ('GUI=save ' + $sp + ' attempt=' + $attempt + ' EXISTS=True'); break }
           Log ('GUI=save ' + $sp + ' attempt=' + $attempt + ' EXISTS=False')
           FocusCode; Start-Sleep -Milliseconds 800
