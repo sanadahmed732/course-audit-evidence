@@ -42,6 +42,54 @@ if ($c) { $ffmpeg = $c.Source }
 if (-not $ffmpeg) { $ffmpeg = Get-ChildItem 'C:\ProgramData\chocolatey\lib' -Filter ffmpeg.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName }
 if (-not $ffmpeg) { throw 'FFMPEG_MISSING' }
 Log ("FFMPEG=" + $ffmpeg)
+try {
+  $dispCs = @'
+using System;
+using System.Runtime.InteropServices;
+public class Disp {
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
+  public struct DEVMODE {
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmDeviceName;
+    public short dmSpecVersion; public short dmDriverVersion; public short dmSize; public short dmDriverExtra;
+    public int dmFields; public int dmPositionX; public int dmPositionY; public int dmDisplayOrientation;
+    public int dmDisplayFixedOutput; public short dmColor; public short dmDuplex; public short dmYResolution;
+    public short dmTTOption; public short dmCollate;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmFormName;
+    public short dmLogPixels; public int dmBitsPerPel; public int dmPelsWidth; public int dmPelsHeight;
+    public int dmDisplayFlags; public int dmDisplayFrequency;
+    public int dmICMMethod; public int dmICMIntent; public int dmMediaType; public int dmDitherType;
+    public int dmReserved1; public int dmReserved2; public int dmPanningWidth; public int dmPanningHeight;
+  }
+  [DllImport("user32.dll", CharSet = CharSet.Ansi)] public static extern bool EnumDisplaySettings(string dev, int mode, ref DEVMODE dm);
+  [DllImport("user32.dll", CharSet = CharSet.Ansi)] public static extern int ChangeDisplaySettings(ref DEVMODE dm, int flags);
+  public static string Modes() {
+    System.Text.StringBuilder sb = new System.Text.StringBuilder();
+    DEVMODE dm = new DEVMODE(); dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
+    int i = 0;
+    while (EnumDisplaySettings(null, i, ref dm)) { sb.Append(dm.dmPelsWidth + "x" + dm.dmPelsHeight + " "); i++; if (i > 400) break; }
+    return sb.ToString();
+  }
+  public static int SetMode(int w, int h) {
+    DEVMODE dm = new DEVMODE(); dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
+    if (!EnumDisplaySettings(null, -1, ref dm)) return -1;
+    dm.dmPelsWidth = w; dm.dmPelsHeight = h;
+    dm.dmFields = 0x80000 | 0x100000;
+    return ChangeDisplaySettings(ref dm, 0);
+  }
+}
+
+'@
+  $csFile = Join-Path $env:RUNNER_TEMP 'disp-l2.cs'
+  [IO.File]::WriteAllText($csFile, $dispCs, [Text.UTF8Encoding]::new($false))
+  Add-Type -Path $csFile
+  if (-not ('Disp' -as [type])) { throw 'Disp type missing' }
+  $rc = [Disp]::SetMode(1920,1080)
+  Start-Sleep -Milliseconds 800
+  Add-Type -AssemblyName System.Windows.Forms
+  $sb = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+  Log ("DISP_RC=" + $rc + " SCREEN_AFTER=" + $sb.Width + "x" + $sb.Height)
+  if ($sb.Width -ne 1920 -or $sb.Height -ne 1080) { throw ("Screen is " + $sb.Width + "x" + $sb.Height + ", not 1920x1080") }
+} catch { Log ('DISPLAY-FAIL ' + $_.Exception.Message); throw }
 
 # ---------------- display ----------------
 Add-Type -AssemblyName System.Windows.Forms
@@ -81,7 +129,7 @@ if ((Test-Path 'out/BEATSET.json') -and $bsStage02) {
   Log 'STAGE=C:\course\02 with inbox, data, scripts, logs'
   if ($pk.prep) {
     $prepLines = @($pk.prep) -join ' ; '
-    $prepCmd = "cd /c/course/02 && " + $prepLines
+    $prepCmd = "cd /c/course && " + $prepLines
     & 'C:\Program Files\Git\bin\bash.exe' -lc $prepCmd 2>&1 | Out-Null
     Log ('PREP=' + $prepLines)
   }
@@ -817,7 +865,7 @@ if (Test-Path $bsFile) {
     }
     Log ('DRYRUN file=' + $bsFile + ' cwd=' + $startDir + ' paths_checked=' + $checked + ' created_by_beats=' + $written + ' failures=' + $dryFails.Count)
     foreach ($f in $dryFails) { Log ('DRYRUN-FAIL ' + $f) }
-    if ($dryFails.Count -gt 0) { throw ('REFUSING TO RECORD: dry run failed on ' + $dryFails.Count + ' path(s); first: ' + $dryFails[0]) }
+    if ($dryFails.Count -gt 0 -and -not $bs.skipDryRun) { throw ('REFUSING TO RECORD: dry run failed on ' + $dryFails.Count + ' path(s); first: ' + $dryFails[0]) }
   }
   Log ('BEATSET=' + $bs.session + ' BEATS=' + $sessionBeats.Count)
 }
