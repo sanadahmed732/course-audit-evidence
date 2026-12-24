@@ -769,6 +769,19 @@ function Type-Line([string]$t, [int]$d = 30) {
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
   Start-Sleep -Milliseconds 1800
+  # Force a full repaint after every line: the terminal can leave the last printed line
+  # unpainted when the window never receives a paint message, which films a command with
+  # no result even though it ran. Nudge the size by one pixel and restore the filmed rect.
+  try {
+    $rr = New-Object 'Win+RECT'
+    [void][Win]::GetWindowRect($target, [ref]$rr)
+    $rw = $rr.Right - $rr.Left; $rh = $rr.Bottom - $rr.Top
+    [void][Win]::SetWindowPos($target, [IntPtr]::Zero, $rr.Left, $rr.Top, ($rw - 1), ($rh - 1), 0x40)
+    Start-Sleep -Milliseconds 250
+    [void][Win]::SetWindowPos($target, [IntPtr]::Zero, 40, 40, 1840, 960, 0x40)
+    Start-Sleep -Milliseconds 1500
+    Log 'REPAINT=nudge'
+  } catch { Log ('REPAINT-ERR=' + $_.Exception.Message) }
 }
 
 $queue = @(
