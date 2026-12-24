@@ -1,6 +1,6 @@
 {
  "lecture": 2,
- "session": "L2-FIX8",
+ "session": "L2-FIX9",
  "cwd": "/c/course",
  "warm": "C:/course/01",
  "skipDryRun": true,
@@ -15,12 +15,57 @@
    ]
   },
   {
+   "id": "25_count_files",
+   "page": "25_count_files",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "ls data | wc -l @6000"
+   ]
+  },
+  {
+   "id": "26_count_cancelled",
+   "page": "26_count_cancelled",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "grep Cancelled data/orders_2014-09-*.csv | wc -l @6000"
+   ]
+  },
+  {
    "id": "27a_paid",
    "page": "27a_paid",
    "gui": [],
    "expect": [],
    "lines": [
-    "grep Paid data/orders_2014-09-*.csv | wc -l @7000"
+    "grep Paid data/orders_2014-09-*.csv | wc -l @6000"
+   ]
+  },
+  {
+   "id": "27b_rest",
+   "page": "27b_rest",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "grep CA- data/orders_2014-09-*.csv | wc -l @6000"
+   ]
+  },
+  {
+   "id": "34a_days",
+   "page": "34a_days",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 @6000"
+   ]
+  },
+  {
+   "id": "34b_total",
+   "page": "34b_total",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "grep CA- data/orders_2014-11-28.csv | wc -l @6000"
    ]
   },
   {
@@ -29,7 +74,106 @@
    "gui": [],
    "expect": [],
    "lines": [
-    "grep Cancelled data/orders_2014-12-*.csv | wc -l @7000"
+    "grep Cancelled data/orders_2014-12-*.csv | wc -l @6000"
+   ]
+  },
+  {
+   "id": "41b_days",
+   "page": "41b_days",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "grep -h Cancelled data/orders_2014-12-*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 @6000"
+   ]
+  },
+  {
+   "id": "2-P01_run",
+   "page": "2-P01_run",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @6000"
+   ]
+  },
+  {
+   "id": "2-P03_a",
+   "page": "2-P03_a",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "grep Cancelled data/orders_2014-09-07.csv @4000"
+   ]
+  },
+  {
+   "id": "2-P03_b",
+   "page": "2-P03_b",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "echo $? @4000"
+   ]
+  },
+  {
+   "id": "2-P03_c",
+   "page": "2-P03_c",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "grep Cancelled data/no_file.csv @4000"
+   ]
+  },
+  {
+   "id": "2-P03_d",
+   "page": "2-P03_d",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "echo $? @4000"
+   ]
+  },
+  {
+   "id": "2-P07_a",
+   "page": "2-P07_a",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "bash scripts/count_cancelled.sh data/orders_2014-11-28.csv @6000"
+   ]
+  },
+  {
+   "id": "2-P07_b",
+   "page": "2-P07_b",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "bash scripts/count_cancelled.sh data/orders_2014-09-07.csv @6000"
+   ]
+  },
+  {
+   "id": "2-P15_a",
+   "page": "2-P15_a",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "bash scripts/count_paid.sh data/orders_2014-12-03.csv @6000"
+   ]
+  },
+  {
+   "id": "2-P15_b",
+   "page": "2-P15_b",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "bash scripts/count_paid.sh data/wrong.csv @6000"
+   ]
+  },
+  {
+   "id": "2-P15_c",
+   "page": "2-P15_c",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "echo $? @6000"
    ]
   }
  ]
