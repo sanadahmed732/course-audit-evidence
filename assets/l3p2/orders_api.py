@@ -41,6 +41,12 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
         print("%s %s -> %d" % (self.command, self.path, code), flush=True)
 
+    def handle_one_request(self):
+        try:
+            super().handle_one_request()
+        except (ConnectionResetError, BrokenPipeError):
+            self.close_connection = True
+
     def do_GET(self):
         path = self.path.split("?")[0]
         if path == "/orders":
