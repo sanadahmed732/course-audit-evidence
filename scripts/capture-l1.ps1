@@ -456,7 +456,7 @@ $script:verifyFail = 0
 $script:pendingSavePath = $null
 try { Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 } catch { }
 $warmOpen = 'C:/course/05/shop-tools'
-foreach ($wc in @('out/BEATSET-L5.json','out/BEATSET-L1.json','out/BEATSET.json')) { if (Test-Path $wc) { try { $wb = Get-Content $wc -Raw | ConvertFrom-Json; if ($wb.warm) { $warmOpen = [string]$wb.warm; Log ('WARM-FROM-BEATSET=' + $warmOpen) } } catch { } } }
+foreach ($wc in @('out/BEATSET-L5.json','out/BEATSET-L1.json','out/BEATSET.json')) { if (Test-Path $wc) { try { $wb = Get-Content $wc -Raw | ConvertFrom-Json; if ($wb.warm) { $warmOpen = [string]$wb.warm; Log ('WARM-FROM-BEATSET=' + $warmOpen); break } } catch { } } }
 if (-not (Test-Path -LiteralPath $warmOpen)) { New-Item -ItemType Directory -Force -Path $warmOpen | Out-Null; Log ('WARM-MKDIR=' + $warmOpen) }
 $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$warmOpen) -PassThru -ErrorAction SilentlyContinue
 for ($wi = 0; $wi -lt 40; $wi++) {
@@ -1661,7 +1661,16 @@ try { Stop-Transcript | Out-Null } catch { }
 git config user.name capture-bot
 git config user.email capture-bot@users.noreply.github.com
 foreach ($f in @('t3','t15','t30')) { $src = Join-Path $OutDir ($Id + '-' + $f + '.png'); if (Test-Path $src) { Copy-Item $src (Join-Path $OutDir ($capId + '-' + $f + '.png')) -Force } }
-$addList = @($capTake, $capsFile, (Join-Path $OutDir 'BEATS.md'), $script:runLog, $ctrl, $resf) + @(@('t3','t15','t30') | ForEach-Object { Join-Path $OutDir ($capId + '-' + $_ + '.png') } | Where-Object { Test-Path $_ })
+# dump the finished project scripts as evidence, so a later take can start from this exact state
+$stateDir = Join-Path $OutDir 'state'
+New-Item -ItemType Directory -Force -Path $stateDir | Out-Null
+$projScripts = 'C:\course\05\shop-tools\scripts'
+if (Test-Path $projScripts) {
+  Copy-Item (Join-Path $projScripts '*.py') $stateDir -Force -ErrorAction SilentlyContinue
+  Log ('STATE-DUMP=' + $stateDir + ' files=' + (@(Get-ChildItem $stateDir -Filter *.py -ErrorAction SilentlyContinue).Count))
+} else { Log ('STATE-DUMP=none') }
+$stateFiles = @(Get-ChildItem $stateDir -Filter *.py -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+$addList = @($capTake, $capsFile, (Join-Path $OutDir 'BEATS.md'), $script:runLog, $ctrl, $resf) + $stateFiles + @(@('t3','t15','t30') | ForEach-Object { Join-Path $OutDir ($capId + '-' + $_ + '.png') } | Where-Object { Test-Path $_ })
 git add -f @addList
 if ($LASTEXITCODE -eq 0) {
   git commit -m "capture $capId run $env:GITHUB_RUN_ID" | Out-Null
