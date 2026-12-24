@@ -58,30 +58,23 @@
    ]
   },
   {
-   "id": "L5V-05AFIRSTVALU",
-   "page": "05a_first_value",
+   "id": "PRE_L5V-05AFIRSTVALU",
+   "page": "_pre_05a_first_value",
    "gui": [
     "open:C:/course/05/shop-tools/scripts/values.py",
-    "wait:2000",
     "type:price = 45.5\n",
     "type:print(price)\n"
    ],
    "lines": [
-    "code . @2000"
+    "code ."
    ],
-   "expect": [
-    "VS Code opens on shop-tools. If a trust question appears, click Yes, I trust the authors",
-    "An empty tab named values.py opens",
-    "The line is there",
-    "The line is there"
-   ]
+   "expect": []
   },
   {
-   "id": "L5V-05BFIRSTVALU",
-   "page": "05b_first_value",
+   "id": "PRE_L5V-05BFIRSTVALU",
+   "page": "_pre_05b_first_value",
    "gui": [
     "open:C:/course/05/shop-tools/scripts/values.py",
-    "wait:1500",
     "key:^g",
     "type:1",
     "key:{ENTER}",
@@ -89,26 +82,19 @@
     "key:+{END}",
     "type:price = 50",
     "key:^s",
-    "wait:1200",
-    "key:^s",
-    "wait:1200"
+    "key:^s"
    ],
    "lines": [
-    "python scripts/values.py @2000",
-    "python scripts/values.py @2000"
+    "python scripts/values.py",
+    "python scripts/values.py"
    ],
-   "expect": [
-    "45.5",
-    "Line 1 reads price = 50",
-    "50. Hold two seconds"
-   ]
+   "expect": []
   },
   {
-   "id": "L5V-08AWRONGNAME",
-   "page": "08a_wrong_name",
+   "id": "PRE_L5V-08AWRONGNAME",
+   "page": "_pre_08a_wrong_name",
    "gui": [
     "open:C:/course/05/shop-tools/scripts/values.py",
-    "wait:1500",
     "key:^g",
     "type:2",
     "key:{ENTER}",
@@ -116,24 +102,18 @@
     "key:+{END}",
     "type:print(Price)",
     "key:^s",
-    "wait:1200",
-    "key:^s",
-    "wait:1200"
+    "key:^s"
    ],
    "lines": [
-    "python scripts/values.py @2000"
+    "python scripts/values.py"
    ],
-   "expect": [
-    "Line 2 reads print(Price)",
-    "The last line is: NameError: name 'Price' is not defined. Did you mean: 'price'? Hold four seconds"
-   ]
+   "expect": []
   },
   {
-   "id": "L5V-08BWRONGNAME",
-   "page": "08b_wrong_name",
+   "id": "PRE_L5V-08BWRONGNAME",
+   "page": "_pre_08b_wrong_name",
    "gui": [
     "open:C:/course/05/shop-tools/scripts/values.py",
-    "wait:1500",
     "key:^g",
     "type:2",
     "key:{ENTER}",
@@ -141,6 +121,66 @@
     "key:+{END}",
     "type:print(price)",
     "key:^s",
+    "key:^s"
+   ],
+   "lines": [
+    "python scripts/values.py"
+   ],
+   "expect": []
+  },
+  {
+   "id": "PRE_L5V-09AFOURTYPES",
+   "page": "_pre_09a_four_types",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "key:^g",
+    "type:3",
+    "key:{ENTER}",
+    "type:product = \"Tea 250 g\"\n",
+    "key:^s",
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "key:^g",
+    "type:4",
+    "key:{ENTER}",
+    "type:quantity = 3\n",
+    "key:^s",
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "key:^g",
+    "type:5",
+    "key:{ENTER}",
+    "type:paid = True\n",
+    "key:^s",
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "key:^g",
+    "type:6",
+    "key:{ENTER}",
+    "type:print(type(product), type(quantity))\n",
+    "key:^s"
+   ],
+   "lines": [],
+   "expect": []
+  },
+  {
+   "id": "L5V-09BFOURTYPES",
+   "page": "09b_four_types",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:1500",
+    "key:^g",
+    "type:7",
+    "key:{ENTER}",
+    "type:print(type(price), type(paid))\n",
+    "key:^s",
+    "wait:1200",
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:1500",
+    "key:^g",
+    "type:1",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:price = 45.5",
+    "key:^s",
     "wait:1200",
     "key:^s",
     "wait:1200"
@@ -149,53 +189,166 @@
     "python scripts/values.py @2000"
    ],
    "expect": [
-    "Line 2 reads print(price)",
-    "50. Hold two seconds"
+    "The line is there",
+    "Line 1 reads price = 45.5",
+    "45.5 / <class 'str'> <class 'int'> / <class 'float'> <class 'bool'>. Hold four seconds"
    ]
   },
   {
-   "id": "L5V-09AFOURTYPES",
-   "page": "09a_four_types",
+   "id": "L5V-11CALCULATE",
+   "page": "11_calculate",
    "gui": [
-    "open:C:/course/05/shop-tools/scripts/values.py",
-    "wait:1500",
-    "key:^g",
-    "type:3",
-    "key:{ENTER}",
-    "type:product = \"Tea 250 g\"\n",
+    "open:C:/course/05/shop-tools/scripts/calc.py",
+    "wait:2000",
+    "type:print(11 + 4, 11 - 4, 11 * 4)\n",
+    "type:print(11 / 4)\n",
+    "type:print(11 // 4, 11 % 4)\n",
+    "type:print(5 ** 2)\n",
+    "type:print(2 + 3 * 4, (2 + 3) * 4)\n",
     "key:^s",
-    "wait:1200",
-    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:1200"
+   ],
+   "lines": [
+    "python scripts/calc.py @2000"
+   ],
+   "expect": [
+    "An empty tab named calc.py opens",
+    "The line is there",
+    "The line is there",
+    "The line is there",
+    "The line is there",
+    "The line is there",
+    "15 7 44 / 2.75 / 2 3 / 25 / 14 20. Hold four seconds"
+   ]
+  },
+  {
+   "id": "L5V-13AASKTHEUSE",
+   "page": "13a_ask_the_user",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "wait:2000",
+    "type:price = input(\"Price: \")\n",
+    "type:quantity = input(\"Quantity: \")\n"
+   ],
+   "lines": [],
+   "expect": [
+    "An empty tab named receipt.py opens",
+    "The line is there",
+    "The line is there"
+   ]
+  },
+  {
+   "id": "L5V-13BASKTHEUSE",
+   "page": "13b_ask_the_user",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/receipt.py",
     "wait:1500",
-    "key:^g",
-    "type:4",
-    "key:{ENTER}",
-    "type:quantity = 3\n",
+    "type:print(price * quantity)\n",
     "key:^s",
-    "wait:1200",
-    "open:C:/course/05/shop-tools/scripts/values.py",
-    "wait:1500",
-    "key:^g",
-    "type:5",
-    "key:{ENTER}",
-    "type:paid = True\n",
-    "key:^s",
-    "wait:1200",
-    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:1200"
+   ],
+   "lines": [
+    "python scripts/receipt.py @2000",
+    "45.5 @2000",
+    "3 @2000"
+   ],
+   "expect": [
+    "The line is there",
+    "Price:",
+    "Quantity:",
+    "The last line is: TypeError: can't multiply sequence by non-int of type 'str'. Hold four seconds"
+   ]
+  },
+  {
+   "id": "L5V-14GLUEDTEXT",
+   "page": "14_glued_text",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/calc.py",
     "wait:1500",
     "key:^g",
     "type:6",
     "key:{ENTER}",
-    "type:print(type(product), type(quantity))\n",
+    "type:print(\"3\" + \"4\")\n",
+    "key:^s",
+    "wait:1200",
+    "open:C:/course/05/shop-tools/scripts/calc.py",
+    "wait:1500",
+    "key:^g",
+    "type:7",
+    "key:{ENTER}",
+    "type:print(3 + 4)\n",
+    "key:^s",
+    "wait:1200",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [
+    "python scripts/calc.py @2000"
+   ],
+   "expect": [
+    "The line is there",
+    "The line is there",
+    "The last two lines are 34 and 7. Hold four seconds"
+   ]
+  },
+  {
+   "id": "L5V-15CASTITA",
+   "page": "15_cast_it_a",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "wait:1500",
+    "key:^g",
+    "type:1",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:price = float(input(\"Price: \"))",
+    "key:^s",
+    "wait:1200",
+    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "wait:1500",
+    "key:^g",
+    "type:2",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:quantity = int(input(\"Quantity: \"))",
     "key:^s",
     "wait:1200"
    ],
    "lines": [],
    "expect": [
-    "The line is there",
-    "The line is there",
-    "The line is there",
-    "The line is there"
+    "float wraps the answer, so the price is a number",
+    "int wraps the quantity, so it is a whole number"
+   ]
+  },
+  {
+   "id": "L5V-16CASTITB",
+   "page": "16_cast_it_b",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "wait:1500",
+    "key:^g",
+    "type:3",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:total = price * quantity",
+    "key:^s",
+    "wait:1200",
+    "open:C:/course/05/shop-tools/scripts/receipt.py",
+    "wait:1500",
+    "key:^g",
+    "type:4",
+    "key:{ENTER}",
+    "type:print(total)\n",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": [
+    "The two numbers multiply",
+    "The total is printed"
    ]
   }
  ],
