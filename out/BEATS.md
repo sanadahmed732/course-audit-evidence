@@ -1,3 +1,3 @@
 | beat | starts at (s) | steps |
 |---|---|---|
-| L3P2-X | 3.838 | clear A ; type A mkdir -p /c/course/03/scripts /c/course/03/data && cd /c/course/03 10 ; hold 1500 ; clear B ; type B cd /c/course/03 12 ; hold 800 ; launchV C:\course\03 ; hold 1500 ; vkey ctrl+n ; hold 800 ; vtext #!/usr/bin/env bash ; vkey enter ; vtext curl -s -f -o "data/order_$1.json" "http://localhost:8000/orders/$1" ; vkey enter ; hold 500 ; vkey ctrl+s ; hold 1500 ; vtext C:\course\03\scripts\get_order.sh ; hold 500 ; vkey enter ; hold 2500 ; vkey ctrl+shift+p ; hold 900 ; vtext end of line ; hold 900 ; vkey enter ; hold 900 ; vtext lf ; hold 700 ; vkey enter ; hold 700 ; vkey ctrl+s ; hold 1500 ; vkey ctrl+g ; hold 600 ; vtext 2 ; vkey enter ; hold 600 ; vkey home ; hold 400 ; vkey shift+right:8 ; hold 400 ; vtext curl -s ; hold 600 ; vkey ctrl+s ; hold 1500 ; vhide ; hold 1200 ; focus A ; hold 800 |
+
