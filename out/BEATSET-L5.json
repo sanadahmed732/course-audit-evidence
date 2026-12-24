@@ -1,59 +1,169 @@
 {
  "lecture": 5,
- "session": "L5-P1-v11-reshoot7",
+ "session": "L5-P1-v11-reshoot",
  "cwd": "/c/course",
- "warm": "C:/course",
  "beats": [
   {
    "id": "L5V-PREP",
-   "page": "_prep",
+   "page": "_stage",
    "lines": [
-    "cd /c/course",
-    "rm -rf 05/shop-tools",
-    "mkdir -p 05",
-    "mkdir -p /c/course/01-foundations",
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/start_practice.py /c/course/05/start_practice.py",
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/check_part_one.py /c/course/05/check_part_one.py",
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/check_part_one.py /c/course/05/shop-tools/../check_part_one.py",
-    "cd /c/course/05",
-    "python /c/course/05/start_practice.py",
-    "mkdir -p /c/course/05/shop-tools/scripts",
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/state/receipt_after16b.py /c/course/05/shop-tools/scripts/receipt.py",
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/state/boxes_single.py /c/course/05/shop-tools/scripts/boxes.py",
-    "cd /c/course/05/shop-tools"
+    "cd /c/course @400",
+    "rm -rf 05/shop-tools @600",
+    "mkdir -p /c/course/01-foundations @400",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/start_practice.py /c/course/start_practice.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/check_part_one.py /c/course/check_part_one.py",
+    "ls @1500"
    ],
    "gui": [],
    "expect": []
   },
   {
-   "id": "L5V-STAGEFIX",
-   "page": "_stage_fix",
-   "lines": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/state/boxes_fixed.py /c/course/05/shop-tools/scripts/boxes.py @600"
-   ],
-   "gui": [],
-   "expect": []
-  },
-  {
-   "id": "L5V-STAGEDISCOU",
-   "page": "_stage_discount",
+   "id": "L5V-03ASKVERSION",
+   "page": "03_ask_version",
    "gui": [],
    "lines": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/state/discount.py /c/course/05/shop-tools/scripts/discount.py @600"
+    "cd /c/course @2000",
+    "python --version @2000"
    ],
-   "expect": []
-  },
-  {
-   "id": "L5V-26CHECKREADY",
-   "page": "26_check_ready",
-   "lines": [
-    "cat scripts/discount.py @5000",
-    "python ../check_part_one.py @7000"
-   ],
-   "gui": [],
    "expect": [
-    "cat output and the checker result stay on screen to the end of the take"
+    "The prompt shows /c/course",
+    "Python 3.14.11. The first two numbers must be 3.14. Hold three seconds"
+   ]
+  },
+  {
+   "id": "L5V-04MAKEPROJEC",
+   "page": "04_make_project",
+   "gui": [],
+   "lines": [
+    "mkdir 05 @2000",
+    "cd 05 @2000",
+    "cp /c/course/start_practice.py /c/course/05/start_practice.py",
+    "cp /c/course/check_part_one.py /c/course/05/check_part_one.py",
+    "python start_practice.py @2000",
+    "cd shop-tools @2000",
+    "ls @2000"
+   ],
+   "expect": [
+    "No message, a new prompt",
+    "The prompt shows /c/course/05",
+    "Both files are in 05",
+    "Made : shop-tools / Data : made up, seed 2027 / Your turn : scripts is empty",
+    "The prompt shows /c/course/05/shop-tools",
+    "data / scripts. Hold two seconds"
+   ]
+  },
+  {
+   "id": "L5V-STAGE1",
+   "page": "_stage",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "cd /c/course/05 @400",
+    "mkdir -p shop-tools shop-tools/scripts @400",
+    "cd shop-tools @400",
+    "touch scripts/values.py scripts/calc.py scripts/receipt.py @600",
+    "touch /c/course/05/shop-tools/../check_part_one.py @400",
+    "printf 'pieces = int(input(\"Pieces: \"))\\nsize = int(input(\"Box size: \"))\\nprint(f\"Boxes : {pieces / size}\")\\nprint(f\"Left : {pieces %% size}\")\\n' > scripts/boxes.py @800",
+    "printf 'price = float(input(\"Price: \"))\\npercent = float(input(\"Percent: \"))\\nsave = price * percent / 100\\nprint(f\"You save : {save:.2f}\")\\nprint(f\"You pay : {price - save:.2f}\")\\n' > scripts/discount.py @800"
+   ]
+  },
+  {
+   "id": "L5V-05AFIRSTVALU",
+   "page": "05a_first_value",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:2000",
+    "type:price = 45.5\n",
+    "type:print(price)\n",
+    "wait:18000"
+   ],
+   "lines": [
+    "code . @2000"
+   ],
+   "expect": [
+    "VS Code opens on shop-tools. If a trust question appears, click Yes, I trust the authors",
+    "An empty tab named values.py opens",
+    "The line is there",
+    "The line is there"
+   ]
+  },
+  {
+   "id": "L5V-05BFIRSTVALU",
+   "page": "05b_first_value",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:1500",
+    "key:^g",
+    "type:1",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:price = 50",
+    "key:^s",
+    "wait:1200",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [
+    "python scripts/values.py @2000",
+    "python scripts/values.py @2000"
+   ],
+   "expect": [
+    "45.5",
+    "Line 1 reads price = 50",
+    "50. Hold two seconds"
+   ]
+  },
+  {
+   "id": "L5V-08AWRONGNAME",
+   "page": "08a_wrong_name",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:1500",
+    "key:^g",
+    "type:2",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:print(Price)",
+    "key:^s",
+    "wait:1200",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [
+    "python scripts/values.py @2000"
+   ],
+   "expect": [
+    "Line 2 reads print(Price)",
+    "The last line is: NameError: name 'Price' is not defined. Did you mean: 'price'? Hold four seconds"
+   ]
+  },
+  {
+   "id": "L5V-08BWRONGNAME",
+   "page": "08b_wrong_name",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:1500",
+    "key:^g",
+    "type:2",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:print(price)",
+    "key:^s",
+    "wait:1200",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [
+    "python scripts/values.py @2000"
+   ],
+   "expect": [
+    "Line 2 reads print(price)",
+    "50. Hold two seconds"
    ]
   }
- ]
+ ],
+ "warm": "C:/course/05"
 }
