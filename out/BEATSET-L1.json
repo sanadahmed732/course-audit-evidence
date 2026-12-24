@@ -27,8 +27,7 @@
    "lines": [
     "cd /c/course @300",
     "mkdir -p 01/data 01/scripts 01/logs @400",
-    "printf 'import sys, shutil, os\\nok = True\\nv = str(sys.version_info[0]) + \\\".\\\" + str(sys.version_info[1])\\nprint(\\\"python\\\", v)\\nfor p in (\\\"git\\\", \\\"code\\\", \\\"py\\\"):\\n    have = bool(shutil.which(p))\\n    print(p, \\\"ok\\\" if have else \\\"missing\\\")\\n    ok = ok and have\\nfor d in (\\\"data\\\", \\\"scripts\\\", \\\"logs\\\"):\\n    have = os.path.isdir(d)\\n    print(d, \\\"ok\\\" if have else \\\"missing\\\")\\n    ok = ok and have\\nprint(\\\"READY\\\" if ok else \\\"NOT READY\\\")\\n' > scripts/check_environment.py @1500",
-    "cp scripts/check_environment.py 01/scripts/check_environment.py @400"
+    "printf 'import sys, shutil, os\\nok = True\\nv = str(sys.version_info[0]) + \\\".\\\" + str(sys.version_info[1])\\nprint(\\\"python\\\", v)\\nfor p in (\\\"git\\\", \\\"code\\\", \\\"py\\\"):\\n    have = bool(shutil.which(p))\\n    print(p, \\\"ok\\\" if have else \\\"missing\\\")\\n    ok = ok and have\\nfor d in (\\\"data\\\", \\\"scripts\\\", \\\"logs\\\"):\\n    have = os.path.isdir(d)\\n    print(d, \\\"ok\\\" if have else \\\"missing\\\")\\n    ok = ok and have\\nprint(\\\"READY\\\" if ok else \\\"NOT READY\\\")\\n' > scripts/check_environment.py @1500"
    ]
   },
   {
@@ -43,7 +42,7 @@
     "wait:2500"
    ],
    "lines": [
-    "cd . @15000"
+    "pwd @15000"
    ]
   },
   {
@@ -51,7 +50,7 @@
    "page": "34_check_environment",
    "lines": [
     "cd /c/course/01 @300",
-    "python scripts/check_environment.py @18000"
+    "python /c/course/01/scripts/check_environment.py @18000"
    ]
   }
  ]
