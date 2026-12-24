@@ -51,6 +51,117 @@
     "The prompt shows /c/course/05/shop-tools",
     "data / scripts. Hold two seconds"
    ]
+  },
+  {
+   "id": "L5V-STAGE1",
+   "page": "_stage",
+   "gui": [],
+   "expect": [],
+   "lines": [
+    "cd /c/course/05 @400",
+    "mkdir -p shop-tools shop-tools/scripts @400",
+    "cd shop-tools @400",
+    "touch scripts/values.py scripts/calc.py scripts/receipt.py @600",
+    "touch /c/course/05/shop-tools/../check_part_one.py @400",
+    "printf 'pieces = int(input(\"Pieces: \"))\\nsize = int(input(\"Box size: \"))\\nprint(f\"Boxes : {pieces / size}\")\\nprint(f\"Left : {pieces %% size}\")\\n' > scripts/boxes.py @800",
+    "printf 'price = float(input(\"Price: \"))\\npercent = float(input(\"Percent: \"))\\nsave = price * percent / 100\\nprint(f\"You save : {save:.2f}\")\\nprint(f\"You pay : {price - save:.2f}\")\\n' > scripts/discount.py @800"
+   ]
+  },
+  {
+   "id": "L5V-05AFIRSTVALU",
+   "page": "05a_first_value",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:2000",
+    "type:price = 45.5\n",
+    "type:print(price)\n"
+   ],
+   "lines": [
+    "code . @2000"
+   ],
+   "expect": [
+    "VS Code opens on shop-tools. If a trust question appears, click Yes, I trust the authors",
+    "An empty tab named values.py opens",
+    "The line is there",
+    "The line is there"
+   ]
+  },
+  {
+   "id": "L5V-05BFIRSTVALU",
+   "page": "05b_first_value",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:1500",
+    "key:^g",
+    "type:1",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:price = 50",
+    "key:^s",
+    "wait:1200",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [
+    "python scripts/values.py @2000",
+    "python scripts/values.py @2000"
+   ],
+   "expect": [
+    "45.5",
+    "Line 1 reads price = 50",
+    "50. Hold two seconds"
+   ]
+  },
+  {
+   "id": "L5V-08AWRONGNAME",
+   "page": "08a_wrong_name",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:1500",
+    "key:^g",
+    "type:2",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:print(Price)",
+    "key:^s",
+    "wait:1200",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [
+    "python scripts/values.py @2000"
+   ],
+   "expect": [
+    "Line 2 reads print(Price)",
+    "The last line is: NameError: name 'Price' is not defined. Did you mean: 'price'? Hold four seconds"
+   ]
+  },
+  {
+   "id": "L5V-08BWRONGNAME",
+   "page": "08b_wrong_name",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/values.py",
+    "wait:1500",
+    "key:^g",
+    "type:2",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "type:print(price)",
+    "key:^s",
+    "wait:1200",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [
+    "python scripts/values.py @2000"
+   ],
+   "expect": [
+    "Line 2 reads print(price)",
+    "50. Hold two seconds"
+   ]
   }
  ],
  "warm": "C:/course/05"
