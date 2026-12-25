@@ -840,6 +840,37 @@ if ($want -eq 'PROBE') {
   Type-Line 'sleep 30' 26
   Start-Sleep -Seconds 32
 } elseif ($want -eq 'SESSION') {
+  # ---- PREFLIGHT GATE: one frame before the first beat, before anything is recorded. ----
+  # A take that records a welcome page, a sign-in modal or a notification is worse than a take
+  # that did not run, so this stops the run instead of recording. It fails CLOSED on dirt that is
+  # wrong on any page (an empty editor tab strip, or a bright notification band) and fails OPEN on
+  # tooling errors, so a missing module can never block every capture. EMPTY is left to the
+  # stronger in-page PREFLIGHT-VISUAL check, which knows the page is an editor.
+  $pfScript = Join-Path $env:GITHUB_WORKSPACE 'scripts/preflight.py'
+  if (Test-Path $pfScript) {
+    $pfPng = Join-Path $OutDir 'gui-gate.png'
+    if (Test-Path $pfPng) { Remove-Item $pfPng -Force }
+    try {
+      $pfBmp = New-Object System.Drawing.Bitmap 1920,1080
+      $pfG = [System.Drawing.Graphics]::FromImage($pfBmp)
+      $pfG.CopyFromScreen(0, 0, 0, 0, $pfBmp.Size)
+      $pfBmp.Save($pfPng, [System.Drawing.Imaging.ImageFormat]::Png)
+      $pfG.Dispose(); $pfBmp.Dispose()
+      Log ('PREFLIGHT-GATE-FRAME ' + $pfPng)
+    } catch { Log ('PREFLIGHT-GATE-SKIPPED capture failed: ' + $_.Exception.Message) }
+    if (Test-Path $pfPng) {
+      $pfRaw = (& $pyExe $pfScript $pfPng --json 2>&1 | Out-String)
+      Log ('PREFLIGHT-GATE raw=' + ($pfRaw -replace "`r?`n", ' | '))
+      $pfReasons = @()
+      try { $pfReasons = @(($pfRaw | ConvertFrom-Json).reasons) } catch { Log 'PREFLIGHT-GATE-SKIPPED unparsable output' }
+      $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST)' })
+      if ($pfBlock.Count -gt 0) {
+        foreach ($r in $pfBlock) { Log ('PREFLIGHT-GATE-FAIL ' + $r) }
+        throw ('REFUSING TO RECORD: the screen before the first beat is not clean: ' + ($pfBlock -join ' / '))
+      }
+      Log ('PREFLIGHT-GATE pass reasons=' + $pfReasons.Count)
+    } else { Log 'PREFLIGHT-GATE-SKIPPED no frame' }
+  } else { Log 'PREFLIGHT-GATE-SKIPPED no script' }
   foreach ($b in $sessionBeats) {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
