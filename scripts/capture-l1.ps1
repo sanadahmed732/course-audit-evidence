@@ -1726,8 +1726,22 @@ if ($want -eq 'GUI') {
           Start-Sleep -Milliseconds 900
           Log ("KEY=" + $ch)
         } else { Type-Line $ln 26 }
+        if ($ln -match '^\s*python(\.exe)?\s') { $script:ranProgram = $true }
         Read-Back $ln
         if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
+      }
+      # A page that starts a program must end with the shell back: a program left waiting for
+      # input swallows the next page's first command (5-P19b showed `Quantity: python ...`).
+      # This is the closing rule, checked here instead of by eye.
+      if ($script:ranProgram) {
+        $script:ranProgram = $false
+        $tp2 = Get-Term
+        if ($tp2 -ne [IntPtr]::Zero) {
+          try { [void][Win]::ForceForeground($tp2) } catch { }
+          Start-Sleep -Milliseconds 300
+          Wait-Ready $tp2 $true 12000
+          Log ('PAGE-CLOSED ' + $b.id)
+        }
       }
     }
     if ($b.expect) { Check-Lines ([string]$b.expect) @($b.expectLines) }
