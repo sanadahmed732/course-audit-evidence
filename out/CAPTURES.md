@@ -116,3 +116,4 @@ GUI | cue GUI | run 51720109389 | command appears at 16.605s | 2026-12-25 03:56:
 GUI | cue GUI | run 51720834555 | command appears at 16.303s | 2026-12-25 04:04:04 |  |
 GUI | cue GUI | run 51721839243 | command appears at 16.636s | 2026-12-25 04:10:24 |  |
 GUI | cue GUI | run 51742652278 | command appears at 17.178s | 2026-12-25 07:04:26 |  |
+GUI | cue GUI | run 51744687901 | command appears at 16.971s | 2026-12-25 07:19:19 |  |
