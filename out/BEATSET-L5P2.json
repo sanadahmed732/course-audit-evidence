@@ -1,11 +1,12 @@
 {
  "lecture": 5,
- "session": "L5-P2-R3",
+ "session": "L5-P2-T1",
  "cwd": "/c/course/05/shop-tools",
  "beats": [
   {
    "id": "P2-CLEAN",
    "page": "_stage",
+   "gui": [],
    "lines": [
     "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-* @400",
     "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User @300",
@@ -16,7 +17,6 @@
     "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/start_practice.py /c/course/05/start_practice.py @600",
     "ls @800"
    ],
-   "gui": [],
    "verify": "",
    "expect": "",
    "expectLines": [],
@@ -25,10 +25,10 @@
   {
    "id": "P2-CD1",
    "page": "_stage",
+   "gui": [],
    "lines": [
     "cd /c/course/05 @300"
    ],
-   "gui": [],
    "verify": "",
    "expect": "",
    "expectLines": [],
@@ -37,40 +37,28 @@
   {
    "id": "P2-PROJECT",
    "page": "_stage",
+   "gui": [],
    "lines": [
     "python start_practice.py @3000",
     "mkdir -p /c/course/05/shop-tools @200",
     "ls @1000"
    ],
-   "gui": [],
    "verify": "",
    "expect": "",
    "expectLines": [],
    "pad": 0
   },
   {
-   "id": "P2-FIXTURES",
+   "id": "P2-FIX",
    "page": "_stage",
+   "gui": [],
    "lines": [
     "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/check_part_two.py /c/course/05/check_part_two.py @400",
     "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/delivery_bad.py /c/course/05/shop-tools/scripts/delivery.py @400",
     "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/big_orders_final.py /c/course/05/shop-tools/scripts/big_orders.py @400",
+    "touch /c/course/05/shop-tools/data/quantities.txt /c/course/05/shop-tools/../check_part_two.py @400",
     "cd /c/course/05/shop-tools @300",
     "ls scripts @600"
-   ],
-   "gui": [],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 0
-  },
-  {
-   "id": "P2-SEED2",
-   "page": "_stage",
-   "gui": [],
-   "lines": [
-    "touch /c/course/05/shop-tools/data/quantities.txt /c/course/05/shop-tools/../check_part_two.py @400",
-    "ls /c/course/05/shop-tools/data /c/course/05 @800"
    ],
    "verify": "",
    "expect": "",
@@ -80,12 +68,12 @@
   {
    "id": "P2-A1",
    "page": "_stage",
+   "gui": [],
    "lines": [
     "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/day_total_final.py /c/course/05/shop-tools/scripts/day_total.py @400",
     "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/compare_final.py /c/course/05/shop-tools/scripts/compare.py @400",
     "ls scripts @500"
    ],
-   "gui": [],
    "verify": "",
    "expect": "",
    "expectLines": [],
@@ -94,41 +82,40 @@
   {
    "id": "5-P01_OPEN_DAY",
    "page": "5-P01_open_day",
-   "fixtures": {
-    "scripts/day_total.py": "2a780545d8d6ebc6dfcd960da9b2c4d7b74511316332e6eabf44eee14c830199"
-   },
+   "gui": [],
    "lines": [
     "cat data/quantities.txt | python scripts/day_total.py @4000"
    ],
-   "gui": [],
    "verify": "",
    "expect": "",
    "expectLines": [],
-   "pad": 0
+   "pad": 0,
+   "fixtures": {
+    "scripts/day_total.py": "2a780545d8d6ebc6dfcd960da9b2c4d7b74511316332e6eabf44eee14c830199"
+   }
   },
   {
    "id": "5-P05_COMPARE_B",
    "page": "5-P05_compare_b",
-   "fixtures": {
-    "scripts/compare.py": "0402622742501a3c7b2959f565904da9696ace88f8c4649233a5cc22bde0b955"
-   },
+   "gui": [],
    "lines": [
     "python scripts/compare.py @3000"
    ],
-   "gui": [],
    "verify": "",
    "expect": "",
    "expectLines": [],
-   "pad": 0
+   "pad": 0,
+   "fixtures": {
+    "scripts/compare.py": "0402622742501a3c7b2959f565904da9696ace88f8c4649233a5cc22bde0b955"
+   }
   },
   {
    "id": "P2-A2",
    "page": "_stage",
-   "lines": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/size_final.py /c/course/05/shop-tools/scripts/size.py @400",
-    "ls scripts @500"
-   ],
    "gui": [],
+   "lines": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/size_final.py /c/course/05/shop-tools/scripts/size.py @400"
+   ],
    "verify": "",
    "expect": "",
    "expectLines": [],
@@ -137,9 +124,7 @@
   {
    "id": "5-P07_THREE_WAYS_B",
    "page": "5-P07_three_ways_b",
-   "fixtures": {
-    "scripts/size.py": "3ce93a0cebb4abf5d0c82862691be3d2d4f583bc9d90328ebe9fc836a69c599a"
-   },
+   "gui": [],
    "lines": [
     "python scripts/size.py @2000",
     "10 @2000",
@@ -148,20 +133,21 @@
     "python scripts/size.py @2000",
     "4 @2000"
    ],
-   "gui": [],
    "verify": "",
    "expect": "",
    "expectLines": [],
-   "pad": 0
+   "pad": 0,
+   "fixtures": {
+    "scripts/size.py": "3ce93a0cebb4abf5d0c82862691be3d2d4f583bc9d90328ebe9fc836a69c599a"
+   }
   },
   {
    "id": "P2-A3",
    "page": "_stage",
-   "lines": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/ship_final.py /c/course/05/shop-tools/scripts/ship.py @400",
-    "ls scripts @500"
-   ],
    "gui": [],
+   "lines": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/ship_final.py /c/course/05/shop-tools/scripts/ship.py @400"
+   ],
    "verify": "",
    "expect": "",
    "expectLines": [],
@@ -170,9 +156,7 @@
   {
    "id": "5-P09_ADD_TO_THE_BILL_B",
    "page": "5-P09_add_to_the_bill_b",
-   "fixtures": {
-    "scripts/ship.py": "06924ec38f6f037db47fbc5b8d24ad95a932d7f962e1e5fee8ca59011772616d"
-   },
+   "gui": [],
    "lines": [
     "python scripts/ship.py @2000",
     "no @2000",
@@ -181,50 +165,21 @@
     "yes @2000",
     "yes @2000"
    ],
-   "gui": [],
    "verify": "",
    "expect": "",
    "expectLines": [],
-   "pad": 0
-  },
-  {
-   "id": "P2-RMDT",
-   "page": "_stage",
-   "lines": [
-    "rm -f scripts/day_total.py @300",
-    "ls scripts @600"
-   ],
-   "gui": [],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 0
-  },
-  {
-   "id": "5-P15_UNTIL_EMPTY_A",
-   "page": "5-P15_until_empty_a",
-   "fixturesAbsent": [
-    "scripts/day_total.py"
-   ],
-   "lines": [],
-   "gui": [
-    "newfile",
-    "type:while True:\n    text = input(\"Quantity: \")\n    if not text:\n        break\n    print(\"Got\", text)",
-    "save:scripts/day_total.py"
-   ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 0
+   "pad": 0,
+   "fixtures": {
+    "scripts/ship.py": "06924ec38f6f037db47fbc5b8d24ad95a932d7f962e1e5fee8ca59011772616d"
+   }
   },
   {
    "id": "P2-A4",
    "page": "_stage",
-   "lines": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/day_total_11.py /c/course/05/shop-tools/scripts/day_total.py @400",
-    "ls scripts @500"
-   ],
    "gui": [],
+   "lines": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/day_total_11.py /c/course/05/shop-tools/scripts/day_total.py @400"
+   ],
    "verify": "",
    "expect": "",
    "expectLines": [],
@@ -233,30 +188,29 @@
   {
    "id": "5-P16_COUNT_AND_TOTAL_B",
    "page": "5-P16_count_and_total_b",
-   "fixtures": {
-    "scripts/day_total.py": "1fe4af74f5ac03def5f31c59204f4f592e63958f8867e3c2d93f5ede32d70d11"
-   },
+   "gui": [],
    "lines": [
     "python scripts/day_total.py @2000",
     "4 @2000",
     "10 @2000",
     "6 @2000",
-    " @2500"
+    "[key:ENTER] @2500"
    ],
-   "gui": [],
    "verify": "",
    "expect": "",
    "expectLines": [],
-   "pad": 0
+   "pad": 0,
+   "fixtures": {
+    "scripts/day_total.py": "1fe4af74f5ac03def5f31c59204f4f592e63958f8867e3c2d93f5ede32d70d11"
+   }
   },
   {
    "id": "P2-A5",
    "page": "_stage",
-   "lines": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/day_total_final.py /c/course/05/shop-tools/scripts/day_total.py @400",
-    "ls scripts @500"
-   ],
    "gui": [],
+   "lines": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/day_total_final.py /c/course/05/shop-tools/scripts/day_total.py @400"
+   ],
    "verify": "",
    "expect": "",
    "expectLines": [],
@@ -265,103 +219,64 @@
   {
    "id": "5-P22_ASK_FIRST_B",
    "page": "5-P22_ask_first_b",
-   "fixtures": {
-    "scripts/day_total.py": "2a780545d8d6ebc6dfcd960da9b2c4d7b74511316332e6eabf44eee14c830199"
-   },
+   "gui": [],
    "lines": [
     "python scripts/day_total.py @2000",
-    " @2500",
+    "[key:ENTER] @2500",
     "python scripts/day_total.py @2000",
     "4 @2000",
     "10 @2000",
-    " @2500"
+    "[key:ENTER] @2500"
    ],
-   "gui": [],
    "verify": "",
    "expect": "",
    "expectLines": [],
-   "pad": 0
-  },
-  {
-   "id": "5-P23_FROM_A_FILE",
-   "page": "5-P23_from_a_file",
+   "pad": 0,
    "fixtures": {
     "scripts/day_total.py": "2a780545d8d6ebc6dfcd960da9b2c4d7b74511316332e6eabf44eee14c830199"
-   },
-   "gui": [
-    "open:scripts/day_total.py",
-    "key:^{g}",
-    "type:4",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:+{END}",
-    "type:text = input()",
-    "key:^s",
-    "termfocus"
-   ],
-   "lines": [
-    "cat data/quantities.txt @2000",
-    "cat data/quantities.txt | python scripts/day_total.py @4000"
-   ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 0
+   }
   },
   {
    "id": "5-P26_CHECK_DELIVERY_A",
    "page": "5-P26_check_delivery_a",
-   "fixtures": {
-    "scripts/delivery.py": "266fa9bfa281b307f393a65c79ab391099ac84dddf0e1c8320a8137163d2dad1",
-    "../check_part_two.py": "02942a83030038d4d40468188472e10977442578ac06034750b2cdc39a959e02"
-   },
+   "gui": [],
    "lines": [
     "ls .. @2000",
     "python ../check_part_two.py @3000",
     "cat scripts/delivery.py @3000"
    ],
-   "gui": [],
    "verify": "",
    "expect": "",
    "expectLines": [],
-   "pad": 0
-  },
-  {
-   "id": "5-P26_CHECK_DELIVERY_B",
-   "page": "5-P26_check_delivery_b",
+   "pad": 0,
    "fixtures": {
-    "scripts/delivery.py": "266fa9bfa281b307f393a65c79ab391099ac84dddf0e1c8320a8137163d2dad1"
-   },
-   "gui": [
-    "open:scripts/delivery.py",
-    "key:^{g}",
-    "type:3",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:+{END}",
-    "type:if pickup or total >= 500:",
-    "key:^s",
-    "termfocus"
-   ],
-   "lines": [
-    "python ../check_part_two.py @3000"
-   ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 0
+    "scripts/delivery.py": "266fa9bfa281b307f393a65c79ab391099ac84dddf0e1c8320a8137163d2dad1",
+    "../check_part_two.py": "02942a83030038d4d40468188472e10977442578ac06034750b2cdc39a959e02"
+   }
   },
   {
    "id": "5-P28_CHECK_READY_A",
    "page": "5-P28_check_ready_a",
-   "fixtures": {
-    "scripts/big_orders.py": "a8c5d69c0eb3c0f67c7c86e3d0da143f421f9a33164705efa1d76e4fd5334960"
-   },
+   "gui": [],
    "lines": [
     "cat scripts/big_orders.py @4000",
     "cat data/quantities.txt | python scripts/big_orders.py @2000"
    ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {
+    "scripts/big_orders.py": "a8c5d69c0eb3c0f67c7c86e3d0da143f421f9a33164705efa1d76e4fd5334960"
+   }
+  },
+  {
+   "id": "P2-DELFIX",
+   "page": "_stage",
    "gui": [],
+   "lines": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/delivery_fixed.py /c/course/05/shop-tools/scripts/delivery.py @400"
+   ],
    "verify": "",
    "expect": "",
    "expectLines": [],
@@ -370,18 +285,18 @@
   {
    "id": "5-P28_CHECK_READY_B",
    "page": "5-P28_check_ready_b",
-   "fixtures": {
-    "scripts/delivery.py": "31b7636fc57cc33077c93eef318690d34f8abd3774b7d8e8d615d5635d317c7a",
-    "scripts/big_orders.py": "a8c5d69c0eb3c0f67c7c86e3d0da143f421f9a33164705efa1d76e4fd5334960"
-   },
+   "gui": [],
    "lines": [
     "python ../check_part_two.py @2000"
    ],
-   "gui": [],
    "verify": "",
    "expect": "",
    "expectLines": [],
-   "pad": 0
+   "pad": 0,
+   "fixtures": {
+    "scripts/delivery.py": "31b7636fc57cc33077c93eef318690d34f8abd3774b7d8e8d615d5635d317c7a",
+    "scripts/big_orders.py": "a8c5d69c0eb3c0f67c7c86e3d0da143f421f9a33164705efa1d76e4fd5334960"
+   }
   }
  ]
 }
