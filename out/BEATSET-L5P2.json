@@ -1,6 +1,6 @@
 {
  "lecture": 5,
- "session": "L5-P2-I",
+ "session": "L5-P2-J",
  "cwd": "/c/course/05/shop-tools",
  "warm": [],
  "beats": [
@@ -93,8 +93,7 @@
    "lines": [
     "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/size_start.py /c/course/05/shop-tools/scripts/size.py @500",
     "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/day_total_start.py /c/course/05/shop-tools/scripts/day_total.py @500",
-    "sha256sum /c/course/05/shop-tools/scripts/size.py /c/course/05/shop-tools/scripts/day_total.py @1200",
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/ship_start.py /c/course/05/shop-tools/scripts/ship.py @500"
+    "sha256sum /c/course/05/shop-tools/scripts/size.py /c/course/05/shop-tools/scripts/day_total.py @1200"
    ],
    "gui": [],
    "verify": "",
@@ -115,51 +114,70 @@
    "pad": 0
   },
   {
-   "id": "5-P09_ADD_TO_THE_BILL_A",
-   "page": "5-P09_add_to_the_bill_a",
+   "id": "5-P15_UNTIL_EMPTY_A",
+   "page": "5-P15_until_empty_a",
    "gui": [
-    "open:C:/course/05/shop-tools/scripts/ship.py",
+    "open:C:/course/05/shop-tools/scripts/day_total.py",
     "wait:1500",
-    "key:^a",
-    "wait:300",
-    "type:paid = input(\"Paid (yes/no): \") == \"yes\"\nregular = input(\"Regular (yes/no): \") == \"yes\"\nif paid or regular:\n    print(\"Send it\")\nelse:\n    print(\"Wait\")\nif regular and not paid:\n    print(\"Add to the bill\")",
+    "type:while True:\n",
+    "type:    text = input(\"Quantity: \")\n",
+    "type:    if not text:\n",
+    "type:        break\n",
+    "type:    print(\"Got\", text)\n",
     "key:^s",
-    "wait:900",
-    "key:{RIGHT}"
+    "wait:800"
    ],
    "lines": [],
    "expect": [
-    "ship.py from cue 5-P08a."
+    "Same Git Bash window, in /c/course/05/shop-tools. VS Code is open on the same folder. This page creates /c/course/05/shop-tools/scripts/day_total.py. It is not there before the take."
    ],
    "unmapped": []
   },
   {
-   "id": "5-P26_CHECK_DELIVERY_B_A",
-   "page": "5-P26_check_delivery_b",
+   "id": "5-P15_UNTIL_EMPTY_B",
+   "page": "5-P15_until_empty_b",
    "gui": [
-    "open:C:/course/05/shop-tools/scripts/delivery.py",
-    "wait:1500",
-    "key:^a",
-    "wait:300",
-    "type:total = float(input(\"Total: \"))\npickup = input(\"Pickup (yes/no): \") == \"yes\"\nif pickup or total >= 500:\n    print(\"Delivery : 0\")\nelif total >= 200:\n    print(\"Delivery : 30\")\nelse:\n    print(\"Delivery : 50\")",
-    "key:^s",
-    "wait:900",
-    "key:{RIGHT}"
+    "key:{ENTER}"
    ],
-   "lines": [],
+   "lines": [
+    "python scripts/day_total.py @2000",
+    "4 @2000",
+    "10 @2000"
+   ],
    "expect": [
-    "delivery.py from cue 5-P26a."
+    "Same Git Bash window, in /c/course/05/shop-tools. VS Code is open on the same folder, as the page before left it. /c/course/05/shop-tools/scripts/day_total.py is already there, from cue 5-P15a."
    ],
    "unmapped": []
   },
   {
-   "id": "5-P26_CHECK_DELIVERY_B_B",
-   "page": "5-P26_check_delivery_b",
+   "id": "5-P19_WHAT_IS_EMPTY_A",
+   "page": "5-P19_what_is_empty_a",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/truth.py",
+    "wait:1500",
+    "type:print(bool(\"\"), bool(\"Tea\"))\n",
+    "type:print(bool(0), bool(5))\n",
+    "type:print(bool(None))\n",
+    "type:print(bool(\"0\"))\n",
+    "key:^s",
+    "wait:800"
+   ],
+   "lines": [],
+   "expect": [
+    "Same Git Bash window, in /c/course/05/shop-tools. VS Code is open on the same folder. This page creates /c/course/05/shop-tools/scripts/truth.py. It is not there before the take."
+   ],
+   "unmapped": []
+  },
+  {
+   "id": "5-P19_WHAT_IS_EMPTY_B",
+   "page": "5-P19_what_is_empty_b",
    "gui": [],
    "lines": [
-    "python ../check_part_two.py @3000"
+    "python scripts/truth.py @2000"
    ],
-   "expect": [],
+   "expect": [
+    "Same Git Bash window, in /c/course/05/shop-tools. VS Code is open on the same folder, as the page before left it. /c/course/05/shop-tools/scripts/truth.py is already there, from cue 5-P19a."
+   ],
    "unmapped": []
   }
  ]
