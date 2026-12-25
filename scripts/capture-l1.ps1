@@ -595,8 +595,12 @@ function Clear-Term([IntPtr]$h) {
     try { Wait-Ready $h $true 8000 } catch { }
     $row2 = Get-ScreenRow $h
     if ($null -eq $row2 -or $row2.green -lt 6) {
-      Log 'CLEAR-BLOCKED no prompt - a program is still running'
-      throw 'CLEAR-TERM-WHILE-PROGRAM-RUNNING'
+      # Do not send Ctrl+L into a running program. The beat still fails: the command that
+      # follows goes through Wait-Ready with wantPrompt, which throws when the prompt never
+      # comes back. (Throwing here failed the very first beat, where a fresh terminal has no
+      # prompt yet - a guard that fires on a healthy screen is a guard that gets removed.)
+      Log 'CLEAR-BLOCKED no prompt - skipping the clear'
+      return
     }
   }
   [Keys]::PostChar($h, [char]12)
