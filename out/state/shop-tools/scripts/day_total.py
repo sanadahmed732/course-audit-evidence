@@ -1,7 +1,7 @@
 total = 0
 count = 0
 while True:
-    text = input()
+    text = input("Quantity: ")
     if not text:
         break
     quantity = int(text)
