@@ -658,9 +658,22 @@ function Line-Is-Command([string]$t) {
 function Get-ScreenRow([IntPtr]$h) {
   # the bottom-most text row of the terminal, sampled: @{ ink; green; sig } or $null
   $r = New-Object 'Win+RECT'
-  [void][Win]::GetWindowRect($h, [ref]$r)
+  $ok = $false
+  if ($h -ne [IntPtr]::Zero) { try { $ok = [Win]::GetWindowRect($h, [ref]$r) } catch { $ok = $false } }
   $w = $r.Right - $r.Left
-  if ($w -lt 400) { return $null }
+  if ((-not $ok) -or ($w -lt 400)) {
+    # the handle was stale: resolve the terminal again before giving up
+    $h2 = [Win]::ByClass('mintty')
+    if ($h2 -ne [IntPtr]::Zero) {
+      $r2 = New-Object 'Win+RECT'
+      try { if ([Win]::GetWindowRect($h2, [ref]$r2)) { $r = $r2; $w = $r.Right - $r.Left; $script:lastTerm = $h2 } } catch { }
+    }
+  }
+  if ($w -lt 400) {
+    # still unreadable: read the bottom of the whole screen instead of returning nothing.
+    # Returning null made the clear guard skip every clear, so staging commands were filmed.
+    $r.Left = 0; $r.Top = 0; $r.Right = 1920; $r.Bottom = 1080; $w = 1920
+  }
   $top = $r.Bottom - 170
   $bmp = New-Object System.Drawing.Bitmap($w, 150)
   $gfx = [System.Drawing.Graphics]::FromImage($bmp)
@@ -697,7 +710,7 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 25000) {
     $stable = 0
     while ((((Get-Date) - $t0).TotalMilliseconds) -lt $timeoutMs) {
       $row = Get-ScreenRow $h
-      if ($null -eq $row) { Log 'PROMPTWAIT=skip no-text-row'; return }
+      if ($null -eq $row) { Log 'PROMPTWAIT=FAIL no-text-row'; throw 'cannot read the terminal screen row - refusing to type blind' }
       if ($row.sig -eq $prev) { $stable += 180 } else { $stable = 0; $prev = $row.sig }
       $waited = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
       if (($row.green -ge 6) -and ($stable -ge 360)) { Log ('PROMPTWAIT=prompt waited=' + $waited); return }
