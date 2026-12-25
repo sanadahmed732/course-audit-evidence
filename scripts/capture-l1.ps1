@@ -1513,6 +1513,11 @@ if ($want -eq 'GUI') {
               Start-Sleep -Milliseconds 350
               $ct = Get-Clipboard -Raw
               Log ('GUI=typed len=' + ([string]$ct).Length + ' path=' + $script:openPath)
+              # ^a selected the whole buffer to read it back. If the selection is left standing,
+              # the next typed character replaces the entire file: that is how size.py lost its
+              # other lines. Collapse the selection to its end before anything else runs.
+              [System.Windows.Forms.SendKeys]::SendWait('{RIGHT}')
+              Start-Sleep -Milliseconds 150
             } catch { Log ('GUI=typed-error ' + $_.Exception.Message) }
             [System.Windows.Forms.SendKeys]::SendWait('^s')
             Start-Sleep -Milliseconds 2200
