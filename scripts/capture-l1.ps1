@@ -1836,6 +1836,7 @@ if ($want -eq 'GUI') {
                 if ($akey) {
                   if ($shaN -ne $script:expectAfter[$akey]) {
                     Log ('EDIT-MISMATCH ' + $b.id + ' ' + $akey + ' chars=' + $raw.Length + ' sha=' + $shaN.Substring(0,12) + ' want=' + $script:expectAfter[$akey].Substring(0,12))
+                    Log ('GUI=file-hex ' + ([System.BitConverter]::ToString([System.Text.Encoding]::UTF8.GetBytes($raw))).Replace('-',''))
                     throw ('EDIT-MISMATCH ' + $b.id + ': ' + $akey + ' is not the content the page declared')
                   }
                   Log ('EDIT-OK ' + $b.id + ' ' + $akey)
