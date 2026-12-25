@@ -1,6 +1,6 @@
 {
  "lecture": 5,
- "session": "L5-P2-G",
+ "session": "L5-P2-H",
  "cwd": "/c/course/05/shop-tools",
  "warm": [],
  "beats": [
@@ -102,14 +102,14 @@
    "pad": 0
   },
   {
-   "id": "5-P16_COUNT_AND_TOTAL_A",
-   "page": "5-P16_count_and_total_a",
+   "id": "5-P21_NO_ORDERS_A",
+   "page": "5-P21_no_orders",
    "gui": [
     "open:C:/course/05/shop-tools/scripts/day_total.py",
     "wait:1500",
     "key:^a",
     "wait:300",
-    "type:total = 0\ncount = 0\nwhile True:\n    text = input(\"Quantity: \")\n    if not text:\n        break\n    quantity = int(text)\n    total += quantity\n    count += 1\nprint(f\"Orders : {count}\")\nprint(f\"Units : {total}\")",
+    "type:total = 0\ncount = 0\nwhile True:\n    text = input(\"Quantity: \")\n    if not text:\n        break\n    quantity = int(text)\n    if quantity == 0:\n        continue\n    total += quantity\n    count += 1\nprint(f\"Orders : {count}\")\nprint(f\"Units : {total}\")\nprint(f\"Average : {total / count:.1f}\")",
     "key:^s",
     "wait:900",
     "key:{RIGHT}"
@@ -121,34 +121,61 @@
    "unmapped": []
   },
   {
-   "id": "5-P17_SKIP_ZERO_A",
-   "page": "5-P17_skip_zero",
-   "gui": [
-    "open:C:/course/05/shop-tools/scripts/day_total.py",
-    "wait:1500",
-    "key:^a",
-    "wait:300",
-    "type:total = 0\ncount = 0\nwhile True:\n    text = input(\"Quantity: \")\n    if not text:\n        break\n    quantity = int(text)\n    if quantity == 0:\n        continue\n    total += quantity\n    count += 1\nprint(f\"Orders : {count}\")\nprint(f\"Units : {total}\")",
-    "key:^s",
-    "wait:900",
-    "key:{RIGHT}"
-   ],
-   "lines": [],
-   "expect": [
-    "day_total.py from cue 5-P15a."
-   ],
-   "unmapped": []
-  },
-  {
-   "id": "5-P17_SKIP_ZERO_B",
-   "page": "5-P17_skip_zero",
+   "id": "5-P21_NO_ORDERS_B",
+   "page": "5-P21_no_orders",
    "gui": [],
    "lines": [
-    "python scripts/day_total.py @2000",
-    "4 @2000",
-    "0 @2000",
-    "6 @2000",
-    "@2500"
+    "python scripts/day_total.py @2500",
+    "@3000"
+   ],
+   "expect": [],
+   "unmapped": []
+  },
+  {
+   "id": "5-P22_ASK_FIRST_A",
+   "page": "5-P22_ask_first_a",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/day_total.py",
+    "wait:1500",
+    "key:^a",
+    "wait:300",
+    "type:total = 0\ncount = 0\nwhile True:\n    text = input(\"Quantity: \")\n    if not text:\n        break\n    quantity = int(text)\n    if quantity == 0:\n        continue\n    total += quantity\n    count += 1\nprint(f\"Orders : {count}\")\nprint(f\"Units : {total}\")\nif count:\n    print(f\"Average : {total / count:.1f}\")\nelse:\n    print(\"No orders\")",
+    "key:^s",
+    "wait:900",
+    "key:{RIGHT}"
+   ],
+   "lines": [],
+   "expect": [
+    "day_total.py from cue 5-P15a."
+   ],
+   "unmapped": []
+  },
+  {
+   "id": "5-P23_FROM_A_FILE_A",
+   "page": "5-P23_from_a_file",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/day_total.py",
+    "wait:1500",
+    "key:^a",
+    "wait:300",
+    "type:total = 0\ncount = 0\nwhile True:\n    text = input()\n    if not text:\n        break\n    quantity = int(text)\n    if quantity == 0:\n        continue\n    total += quantity\n    count += 1\nprint(f\"Orders : {count}\")\nprint(f\"Units : {total}\")\nif count:\n    print(f\"Average : {total / count:.1f}\")\nelse:\n    print(\"No orders\")",
+    "key:^s",
+    "wait:900",
+    "key:{RIGHT}"
+   ],
+   "lines": [],
+   "expect": [
+    "day_total.py from cue 5-P15a."
+   ],
+   "unmapped": []
+  },
+  {
+   "id": "5-P23_FROM_A_FILE_B",
+   "page": "5-P23_from_a_file",
+   "gui": [],
+   "lines": [
+    "cat data/quantities.txt @2500",
+    "cat data/quantities.txt | python scripts/day_total.py @4000"
    ],
    "expect": [],
    "unmapped": []
