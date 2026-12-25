@@ -720,7 +720,10 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 25000) {
     $stable = 0
     while ((((Get-Date) - $t0).TotalMilliseconds) -lt $timeoutMs) {
       $row = Get-ScreenRow $h
-      if ($null -eq $row) { Log 'PROMPTWAIT=FAIL no-text-row'; throw 'cannot read the terminal screen row - refusing to type blind' }
+      # A blank screen is not a running program: the K run logged this fifteen times on a
+      # freshly cleared terminal and finished fine. Give up waiting quietly; only a screen that
+      # shows text without a prompt is evidence that a program owns the input line.
+      if ($null -eq $row) { Log 'PROMPTWAIT=noread blank row - not treated as a running program'; return }
       if ($row.sig -eq $prev) { $stable += 180 } else { $stable = 0; $prev = $row.sig }
       $waited = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
       if (($row.green -ge 6) -and ($stable -ge 360)) { Log ('PROMPTWAIT=prompt waited=' + $waited); return }
