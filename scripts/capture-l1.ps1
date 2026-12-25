@@ -1461,13 +1461,47 @@ if ($want -eq 'GUI') {
         } elseif ($st -match '^type:(?s)(.*)$') {
           FocusCode
           $t0 = Get-Date
-          TypeText $matches[1]
+          $typed = $matches[1]
+          TypeText $typed
           $ms = [int]((Get-Date) - $t0).TotalMilliseconds
           $rate = ''
           if ($script:steadyMs -gt 0) { $rate = [math]::Round(($script:steadyChars * 1000.0) / $script:steadyMs, 2) }
           Log ('GUI=type-pace chars=' + $matches[1].Length + ' ms=' + $ms + ' steady_chars=' + $script:steadyChars + ' steady_ms=' + $script:steadyMs + ' chars_per_s=' + $rate)
           Start-Sleep -Milliseconds 500
           Log ('GUI=type ' + ($matches[1] -replace "`n", ' / '))
+          # Read the buffer back and compare TEXT, not a byte count: a file replaced by the wrong
+          # content of the same length passes a byte check (that is how size.py lost its lines and
+          # the log still said bytes=101). Only when the editor is in front - ^c in a terminal
+          # would send SIGINT to the running program.
+          try {
+            $fgw = [Win]::GetForegroundWindow()
+            if ($script:codeHwnd -and $fgw -eq $script:codeHwnd) {
+              [System.Windows.Forms.SendKeys]::SendWait('^a')
+              Start-Sleep -Milliseconds 200
+              [System.Windows.Forms.SendKeys]::SendWait('^c')
+              Start-Sleep -Milliseconds 300
+              [System.Windows.Forms.SendKeys]::SendWait('{RIGHT}')
+              Start-Sleep -Milliseconds 120
+              $buf = [string](Get-Clipboard -Raw)
+              $bufN = ($buf -replace "`r", '')
+              $wantN = ($typed -replace "`r", '')
+              $wantLine = ($wantN.TrimEnd("`n"))
+              $bufLines = ($bufN -split "`n")
+              $hit = $false
+              foreach ($bl in $bufLines) { if ($bl -ceq $wantLine) { $hit = $true; break } }
+              if (-not $hit -and $bufN.Contains($wantLine)) { $hit = $true }
+              Log ('GUI=type-verify chars_typed=' + $typed.Length + ' buffer_chars=' + $bufN.Length + ' line_found=' + $hit)
+              if (-not $hit) {
+                throw ('typed text is not in the editor buffer: typed ' + ($wantLine -replace "`n",' / ') + ' | buffer ' + ($bufN -replace "`n",' / '))
+              }
+              if ($bufN.Contains('\n') -or $bufN.Contains('\t')) {
+                throw 'the editor buffer contains a literal backslash escape'
+              }
+            }
+          } catch {
+            if ($_.Exception.Message -like '*typed text is not*' -or $_.Exception.Message -like '*literal backslash*') { throw }
+            Log ('GUI=type-verify-skipped ' + $_.Exception.Message)
+          }
         } elseif ($st -match '^save:(.+)$') {
           FocusCode
           $sp = $matches[1]
