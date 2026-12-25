@@ -72,6 +72,15 @@ foreach ($d in @('01\data','01\scripts','01\logs')) { New-Item -ItemType Directo
 $u = New-Object System.Text.UTF8Encoding($false)
 
 Log 'STAGE=C:\course\01 with data, scripts, logs'
+# The rehearsal's CONTROL step runs python on disk in C:\course\01-foundations and fails the
+# whole job when that folder is missing. It only ever existed in lecture 1, so every later
+# lecture's take reported failure and the word stopped meaning anything. The folder and its file
+# are staged here so the control checks python, not a lecture-1 leftover.
+$ctrlDir = Join-Path $proj '01-foundations'
+New-Item -ItemType Directory -Force $ctrlDir | Out-Null
+$ctrlFile = Join-Path $ctrlDir 'hello.py'
+if (-not (Test-Path $ctrlFile)) { [IO.File]::WriteAllText($ctrlFile, ("print('hello from a python file')" + [char]13 + [char]10), [Text.UTF8Encoding]::new($false)) }
+Log ('STAGE-CONTROL=' + $ctrlFile)
 $bsStage02 = $true
 if (Test-Path 'out/BEATSET.json') { try { $pk = Get-Content 'out/BEATSET.json' -Raw | ConvertFrom-Json; if ($null -ne $pk.stage02) { $bsStage02 = [bool]$pk.stage02 } } catch { } }
 if ((Test-Path 'out/BEATSET.json') -and $bsStage02) {
@@ -1052,6 +1061,37 @@ if ($want -eq 'GUI') {
     [void][Win]::GetWindowRect($fh, [ref]$r2)
     Log ('FOCUSFIT FAILED rect ' + $r2.Left + ',' + $r2.Top + ',' + $r2.Right + ',' + $r2.Bottom)
   }
+
+  # ---- PREFLIGHT GATE (GUI path): one frame before the first beat, before any page is filmed. ----
+  # A take that records an empty editor, a sign-in modal or a notification is worse than a take
+  # that did not run. Fails CLOSED on dirt that is wrong on any page (empty editor tab strip, or a
+  # bright notification band) and fails OPEN on tooling errors, so a missing module can never block
+  # every capture. EMPTY is left to the in-page PREFLIGHT-VISUAL check, which knows it is an editor.
+  $pfScript = Join-Path $env:GITHUB_WORKSPACE 'scripts/preflight.py'
+  if (Test-Path $pfScript) {
+    $pfPng = Join-Path $OutDir 'gui-gate.png'
+    if (Test-Path $pfPng) { Remove-Item $pfPng -Force }
+    try {
+      $pfBmp = New-Object System.Drawing.Bitmap 1920,1080
+      $pfG = [System.Drawing.Graphics]::FromImage($pfBmp)
+      $pfG.CopyFromScreen(0, 0, 0, 0, $pfBmp.Size)
+      $pfBmp.Save($pfPng, [System.Drawing.Imaging.ImageFormat]::Png)
+      $pfG.Dispose(); $pfBmp.Dispose()
+      Log ('PREFLIGHT-GATE-FRAME ' + $pfPng)
+    } catch { Log ('PREFLIGHT-GATE-SKIPPED capture failed: ' + $_.Exception.Message) }
+    if (Test-Path $pfPng) {
+      $pfRaw = (& $pyExe $pfScript $pfPng --json 2>&1 | Out-String)
+      Log ('PREFLIGHT-GATE raw=' + ($pfRaw -replace "`r?`n", ' | '))
+      $pfReasons = @()
+      try { $pfReasons = @(($pfRaw | ConvertFrom-Json).reasons) } catch { Log 'PREFLIGHT-GATE-SKIPPED unparsable output' }
+      $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST)' })
+      if ($pfBlock.Count -gt 0) {
+        foreach ($r in $pfBlock) { Log ('PREFLIGHT-GATE-FAIL ' + $r) }
+        throw ('REFUSING TO RECORD: the screen before the first beat is not clean: ' + ($pfBlock -join ' / '))
+      }
+      Log ('PREFLIGHT-GATE pass reasons=' + $pfReasons.Count)
+    } else { Log 'PREFLIGHT-GATE-SKIPPED no frame' }
+  } else { Log 'PREFLIGHT-GATE-SKIPPED no script' }
 
   foreach ($b in $sessionBeats) {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
