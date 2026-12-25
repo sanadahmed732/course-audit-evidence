@@ -1123,7 +1123,7 @@ if ($want -eq 'GUI') {
   }
   # paced typing: a learner has to be able to follow the code as it appears.
   # ~5 characters a second, a short pause before ENTER and a beat after it.
-  $script:TypeCharMs = 190
+  $script:TypeCharMs = 110
   function TypeText([string]$t, [int]$d = 10) {
     $lines = $t -split "`n"
     # A payload ending in a newline splits into its lines plus an empty tail, and the tail
