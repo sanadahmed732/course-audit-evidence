@@ -38,8 +38,8 @@ if not delivery.exists():
 else:
     typed = "500, no"
     expected = "Delivery : 0"
-    out = run(delivery, "500\\nno\\n")
-    found = re.findall(r"Delivery : \\d+", out)
+    out = run(delivery, "500\nno\n")
+    found = re.findall(r"Delivery : \d+", out)
     got = found[-1] if found else out
     if got == expected:
         row("OK", "delivery.py")
@@ -47,7 +47,7 @@ else:
         row("WRONG", "delivery.py")
         detail("Typed", typed)
         detail("Expected", expected)
-        detail("Yours", got.replace("\\n", " / "))
+        detail("Yours", got.replace("\n", " / "))
         failed.append("delivery.py")
 
 big = SCRIPTS / "big_orders.py"
@@ -56,15 +56,15 @@ if not big.exists():
     failed.append("big_orders.py")
 else:
     numbers = QUANTITIES.read_text(encoding="ascii").strip()
-    expected = "Big orders : 5\\nBiggest : 19"
-    got = run(big, numbers + "\\n\\n")
+    expected = "Big orders : 5\nBiggest : 19"
+    got = run(big, numbers + "\n\n")
     if got == expected:
         row("OK", "big_orders.py")
     else:
         row("WRONG", "big_orders.py")
         detail("Typed", "data/quantities.txt")
-        detail("Expected", expected.replace("\\n", " / "))
-        detail("Yours", got.replace("\\n", " / "))
+        detail("Expected", expected.replace("\n", " / "))
+        detail("Yours", got.replace("\n", " / "))
         failed.append("big_orders.py")
 
 if failed:
