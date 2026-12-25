@@ -4,3 +4,5 @@ if paid or regular:
     print("Send it")
 else:
     print("Wait")
+if regular and not paid:
+    print("Add to the bill")
