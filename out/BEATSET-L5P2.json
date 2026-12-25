@@ -1,6 +1,6 @@
 {
  "lecture": 5,
- "session": "L5-P2-E1b",
+ "session": "L5-P2-G",
  "cwd": "/c/course/05/shop-tools",
  "warm": [],
  "beats": [
@@ -102,79 +102,55 @@
    "pad": 0
   },
   {
-   "id": "5-P04_MISSING_INDENT_A",
-   "page": "5-P04_missing_indent",
+   "id": "5-P16_COUNT_AND_TOTAL_A",
+   "page": "5-P16_count_and_total_a",
    "gui": [
-    "open:C:/course/05/shop-tools/scripts/size.py",
+    "open:C:/course/05/shop-tools/scripts/day_total.py",
     "wait:1500",
     "key:^a",
     "wait:300",
-    "type:quantity = int(input(\"Quantity: \"))\nif quantity >= 10:\nprint(\"Car\")\nelse:\n    print(\"Bike\")",
+    "type:total = 0\ncount = 0\nwhile True:\n    text = input(\"Quantity: \")\n    if not text:\n        break\n    quantity = int(text)\n    total += quantity\n    count += 1\nprint(f\"Orders : {count}\")\nprint(f\"Units : {total}\")",
     "key:^s",
     "wait:900",
     "key:{RIGHT}"
    ],
    "lines": [],
    "expect": [
-    "size.py from cue 5-P02a."
+    "day_total.py from cue 5-P15a."
    ],
    "unmapped": []
   },
   {
-   "id": "5-P04_MISSING_INDENT_B",
-   "page": "5-P04_missing_indent",
-   "gui": [],
-   "lines": [
-    "python scripts/size.py @4500"
-   ],
-   "expect": [],
-   "unmapped": []
-  },
-  {
-   "id": "5-P04_MISSING_INDENT_C",
-   "page": "5-P04_missing_indent",
+   "id": "5-P17_SKIP_ZERO_A",
+   "page": "5-P17_skip_zero",
    "gui": [
-    "open:C:/course/05/shop-tools/scripts/size.py",
+    "open:C:/course/05/shop-tools/scripts/day_total.py",
     "wait:1500",
     "key:^a",
     "wait:300",
-    "type:quantity = int(input(\"Quantity: \"))\nif quantity >= 10:\n    print(\"Car\")\nelse:\n    print(\"Bike\")",
-    "key:^s",
-    "wait:900",
-    "key:{RIGHT}"
-   ],
-   "lines": [],
-   "expect": [],
-   "unmapped": []
-  },
-  {
-   "id": "5-P04_MISSING_INDENT_D",
-   "page": "5-P04_missing_indent",
-   "gui": [],
-   "lines": [
-    "python scripts/size.py @2500",
-    "12 @2500"
-   ],
-   "expect": [],
-   "unmapped": []
-  },
-  {
-   "id": "5-P07_THREE_WAYS_A",
-   "page": "5-P07_three_ways_a",
-   "gui": [
-    "open:C:/course/05/shop-tools/scripts/size.py",
-    "wait:1500",
-    "key:^a",
-    "wait:300",
-    "type:quantity = int(input(\"Quantity: \"))\nif quantity >= 10:\n    print(\"Car\")\nelif quantity >= 5:\n    print(\"Bike\")\nelse:\n    print(\"Walk\")",
+    "type:total = 0\ncount = 0\nwhile True:\n    text = input(\"Quantity: \")\n    if not text:\n        break\n    quantity = int(text)\n    if quantity == 0:\n        continue\n    total += quantity\n    count += 1\nprint(f\"Orders : {count}\")\nprint(f\"Units : {total}\")",
     "key:^s",
     "wait:900",
     "key:{RIGHT}"
    ],
    "lines": [],
    "expect": [
-    "size.py from cue 5-P02a."
+    "day_total.py from cue 5-P15a."
    ],
+   "unmapped": []
+  },
+  {
+   "id": "5-P17_SKIP_ZERO_B",
+   "page": "5-P17_skip_zero",
+   "gui": [],
+   "lines": [
+    "python scripts/day_total.py @2000",
+    "4 @2000",
+    "0 @2000",
+    "6 @2000",
+    "@2500"
+   ],
+   "expect": [],
    "unmapped": []
   }
  ]
