@@ -1,6 +1,6 @@
 {
  "lecture": 5,
- "session": "L5-P2-E3",
+ "session": "L5-P2-E4",
  "cwd": "/c/course/05/shop-tools",
  "prestage": [
   "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
@@ -14,6 +14,8 @@
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/check_part_two.py /c/course/05/check_part_two.py",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/delivery_bad.py /c/course/05/shop-tools/scripts/delivery.py",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/big_orders_final.py /c/course/05/shop-tools/scripts/big_orders.py",
+  "rm -f /c/course/05/shop-tools/scripts/day_total.py /c/course/05/shop-tools/scripts/truth.py",
+  "touch /c/course/05/shop-tools/scripts/day_total.py /c/course/05/shop-tools/scripts/truth.py",
   "ls /c/course/05/shop-tools/scripts"
  ],
  "beats": [
@@ -21,9 +23,10 @@
    "id": "5-P15_UNTIL_EMPTY_A",
    "page": "5-P15_until_empty_a",
    "gui": [
-    "newfile",
+    "open:scripts/day_total.py",
+    "key:^a",
     "type:while True:\n    text = input(\"Quantity: \")\n    if not text:\n        break\n    print(\"Got\", text)",
-    "save:scripts/day_total.py",
+    "key:^s",
     "termfocus"
    ],
    "lines": [],
@@ -31,9 +34,9 @@
    "expect": "",
    "expectLines": [],
    "pad": 0,
-   "fixturesAbsent": [
-    "scripts/day_total.py"
-   ]
+   "fixtures": {
+    "scripts/day_total.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
   },
   {
    "id": "5-P15_UNTIL_EMPTY_B",
@@ -58,10 +61,6 @@
    "page": "5-P16_count_and_total_a",
    "gui": [
     "open:scripts/day_total.py",
-    "key:^{g}",
-    "type:1",
-    "key:{ENTER}",
-    "key:{HOME}",
     "key:^a",
     "type:total = 0\ncount = 0\nwhile True:\n    text = input(\"Quantity: \")\n    if not text:\n        break\n    quantity = int(text)\n    total += quantity\n    count += 1\nprint(f\"Orders : {count}\")\nprint(f\"Units : {total}\")",
     "key:^s",
@@ -105,9 +104,10 @@
    "id": "5-P19_WHAT_IS_EMPTY_A",
    "page": "5-P19_what_is_empty_a",
    "gui": [
-    "newfile",
+    "open:scripts/truth.py",
+    "key:^a",
     "type:print(bool(\"\"), bool(\"Tea\"))\nprint(bool(0), bool(5))\nprint(bool(None))\nprint(bool(\"0\"))",
-    "save:scripts/truth.py",
+    "key:^s",
     "termfocus"
    ],
    "lines": [],
@@ -115,9 +115,9 @@
    "expect": "",
    "expectLines": [],
    "pad": 0,
-   "fixturesAbsent": [
-    "scripts/truth.py"
-   ]
+   "fixtures": {
+    "scripts/truth.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
   },
   {
    "id": "5-P19_WHAT_IS_EMPTY_B",
