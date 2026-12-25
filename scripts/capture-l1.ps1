@@ -1714,6 +1714,7 @@ if ($want -eq 'GUI') {
           FocusCode
           $sp = $matches[1]
           $lp = $sp -replace '/', '\'
+          $saved = $false
           for ($attempt = 1; $attempt -le 2; $attempt++) {
             [System.Windows.Forms.SendKeys]::SendWait('^s')
             Start-Sleep -Milliseconds 4000
@@ -1721,13 +1722,18 @@ if ($want -eq 'GUI') {
             Start-Sleep -Milliseconds 1200
             [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
             Start-Sleep -Milliseconds 3000
-            if (Test-Path -LiteralPath $lp) { Log ('GUI=save ' + $sp + ' attempt=' + $attempt + ' EXISTS=True'); break }
+            if (Test-Path -LiteralPath $lp) { Log ('GUI=save ' + $sp + ' attempt=' + $attempt + ' EXISTS=True'); $saved = $true; break }
             Log ('GUI=save ' + $sp + ' attempt=' + $attempt + ' EXISTS=False')
             FocusCode
             Start-Sleep -Milliseconds 800
             [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
             Start-Sleep -Milliseconds 800
           }
+          # a save that wrote nothing used to pass silently: run 51783057418 typed the whole
+          # day_total block into an untitled buffer, the Save As dialog never took the path, and
+          # the next page opened a file that did not exist. A save that leaves no file is a fail.
+          if (-not $saved) { throw ('SAVE-FAILED ' + $sp + ': no file after two attempts') }
+          Log ('GUI=save-ok ' + $sp)
         } elseif ($st -match '^palette:(.+)$') {
           FocusCode
           [System.Windows.Forms.SendKeys]::SendWait('^+p')
