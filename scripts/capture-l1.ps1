@@ -176,6 +176,25 @@ if (Test-Path 'out/BEATSET.json') {
   if ($cuePeek -match '^GUI-L(\d+)(p\d+)?$') { $v = if ($matches[2]) { $matches[2].ToUpper() } else { '' }; $cand = 'out/BEATSET-L' + $matches[1] + $v + '.json'; if (Test-Path $cand) { $peekSrc = $cand } }
   try { $bsPeek = Get-Content $peekSrc -Raw | ConvertFrom-Json; if ($bsPeek.cwd) { $startDir = [string]$bsPeek.cwd } } catch { }
   Log ('STARTDIR=' + $startDir + ' FROM=' + $peekSrc)
+  # ---- PRESTAGE (off camera, before the shell opens) ----
+  # Everything the take needs to exist before the first page - the project tree, the fixtures,
+  # the settings - is built here, in the harness's own console, so the filmed terminal starts in
+  # its directory on a screen that no setup command has ever touched (Main, 25 Dec).
+  if ($bsPeek -and $bsPeek.prestage -and @($bsPeek.prestage).Count -gt 0) {
+    $bashExeP = 'C:\Program Files\Git\bin\bash.exe'
+    if (-not (Test-Path $bashExeP)) { $bashExeP = 'C:\Program Files\Git\usr\bin\bash.exe' }
+    foreach ($pc in @($bsPeek.prestage)) {
+      if (-not $pc) { continue }
+      $pcClean = (([string]$pc) -replace '\s*@\d+\s*$','').Trim()
+      $pcOut = (& $bashExeP -lc $pcClean 2>&1 | Out-String)
+      $pcRc = $LASTEXITCODE
+      Log ('PRESTAGE rc=' + $pcRc + ' cmd=' + $pcClean)
+      if ($pcRc -ne 0) { throw ('PRESTAGE-FAIL rc=' + $pcRc + ' ' + $pcClean + ' :: ' + ($pcOut -replace "`r?`n", ' | ').Trim()) }
+    }
+    $sdWin = $startDir -replace '^/c/','C:/'
+    if (-not (Test-Path -LiteralPath $sdWin)) { throw ('PRESTAGE-DID-NOT-CREATE ' + $startDir) }
+    Log ('PRESTAGE-OK startDir=' + $startDir)
+  }
 }
 $rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=/c/vscode/bin:`$PATH`ncd $startDir`n"
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
@@ -821,7 +840,7 @@ if ($l5Cue) {
 if (Test-Path $bsFile) {
   $bs = Get-Content $bsFile -Raw | ConvertFrom-Json
   $sessionBeats = @()
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); pad = [double]$b.pad } }
+  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); pad = [double]$b.pad } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   if ($l5Cue) {
@@ -836,11 +855,40 @@ if (Test-Path $bsFile) {
     $checked = 0
     $willExist = @{}
     $written = 0
+    if ($bs.prestage) {
+      foreach ($pc in @($bs.prestage)) {
+        $pcT = (([string]$pc) -replace '\s*@\d+\s*$','').Trim()
+        $made = @()
+        if ($pcT -match '^mkdir\s+(.+)$') { $made += ($matches[1] -split '\s+') }
+        elseif ($pcT -match '^touch\s+(.+)$') { $made += ($matches[1] -split '\s+') }
+        elseif ($pcT -match '^cp\s+\S+\s+([\w./-]+)\s*$') { $made += $matches[1] }
+        foreach ($mp in $made) {
+          $ma = $mp
+          if ($ma -notmatch '^/' -and $ma -notmatch '^[A-Za-z]:') { $ma = "$dryCwd/$ma" }
+          $ma = ($ma -replace '^/c/','C:/') -replace '//','/'
+          $willExist[$ma.ToLower()] = 1
+        }
+      }
+      Log ('DRYRUN-PRESTAGE paths=' + $willExist.Count)
+    }
     foreach ($b in $sessionBeats) {
       $cmds = @()
+      foreach ($ln in @($b.setup)) { if ($ln) { $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim() } }
       foreach ($ln in $b.lines) { $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim() }
       if ($b.gui) { foreach ($g in $b.gui) { if ($g -match '^open:(.+)$') { $cmds += ('open:' + $matches[1]) } } }
       # pass 1: what this beat creates
+      # an editor save creates the file too: gui save:<path> is a Ctrl+S + Save As, and the
+      # dry run has to see it or a later beat that runs that file is refused as missing
+      # (run 51780616076 died exactly there on scripts/day_total.py and scripts/truth.py).
+      foreach ($g in $b.gui) {
+        if ($g -match '^save:(.+)$') {
+          $ms = $matches[1]
+          if ($ms -notmatch '^/' -and $ms -notmatch '^[A-Za-z]:') { $ms = "$dryCwd/$ms" }
+          $ms = ($ms -replace '^/c/','C:/') -replace '//','/'
+          $willExist[$ms.ToLower()] = 1
+          $written++
+        }
+      }
       foreach ($c in $cmds) {
         $made = @()
         if ($c -match '^mkdir\s+(.+)$') { $made += ($matches[1] -split '\s+') }
@@ -933,6 +981,22 @@ if ($want -eq 'PROBE') {
     } else { Log 'PREFLIGHT-GATE-SKIPPED no frame' }
   } else { Log 'PREFLIGHT-GATE-SKIPPED no script' }
   foreach ($b in $sessionBeats) {
+    # ---- SETUP OFF CAMERA (Main, 25 Dec): no setup command may execute while the camera is
+    # rolling. A beat's setup runs in the harness's own console, never typed into the filmed
+    # terminal, and before BEAT_START, so the page's footage opens on a screen that was never
+    # touched on camera. If state has to change mid-page, the page is split, not hidden by clear.
+    if ($b.ContainsKey('setup') -and $b.setup -and @($b.setup).Count -gt 0) {
+      $bashExe = 'C:\Program Files\Git\bin\bash.exe'
+      if (-not (Test-Path $bashExe)) { $bashExe = 'C:\Program Files\Git\usr\bin\bash.exe' }
+      foreach ($sc in @($b.setup)) {
+        if (-not $sc) { continue }
+        $scClean = (([string]$sc) -replace '\s*@\d+\s*$','').Trim()
+        $scOut = (& $bashExe -lc $scClean 2>&1 | Out-String)
+        $scRc = $LASTEXITCODE
+        Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cmd=' + $scClean)
+        if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' ' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
+      }
+    }
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
@@ -1178,6 +1242,22 @@ if ($want -eq 'GUI') {
         else { Log 'PREFLIGHT-GATE-SKIPPED the checker did not return a verdict' }
       } else { Log 'PREFLIGHT-GATE-SKIPPED no frame' }
     } else { Log 'PREFLIGHT-GATE-SKIPPED no script' }
+    }
+    # ---- SETUP OFF CAMERA (Main, 25 Dec): no setup command may execute while the camera is
+    # rolling. A beat's setup runs in the harness's own console, never typed into the filmed
+    # terminal, and before BEAT_START, so the page's footage opens on a screen that was never
+    # touched on camera. If state has to change mid-page, the page is split, not hidden by clear.
+    if ($b.ContainsKey('setup') -and $b.setup -and @($b.setup).Count -gt 0) {
+      $bashExe = 'C:\Program Files\Git\bin\bash.exe'
+      if (-not (Test-Path $bashExe)) { $bashExe = 'C:\Program Files\Git\usr\bin\bash.exe' }
+      foreach ($sc in @($b.setup)) {
+        if (-not $sc) { continue }
+        $scClean = (([string]$sc) -replace '\s*@\d+\s*$','').Trim()
+        $scOut = (& $bashExe -lc $scClean 2>&1 | Out-String)
+        $scRc = $LASTEXITCODE
+        Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cmd=' + $scClean)
+        if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' ' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
+      }
     }
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
