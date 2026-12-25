@@ -1018,7 +1018,10 @@ if ($want -eq 'PROBE') {
           $rel = $fx.Name; $want = ([string]$fx.Value).ToLower()
           $full = Join-Path $fixRoot $rel
           if (-not (Test-Path -LiteralPath $full)) { $fixBad += ('missing ' + $rel); continue }
-          $got = (Get-FileHash -LiteralPath $full -Algorithm SHA256).Hash.ToLower()
+          # the repo checkout is CRLF while the declared hashes are of the LF text: normalise both
+          $gotRaw = ''
+          try { $gotRaw = [System.IO.File]::ReadAllText($full) } catch { }
+          $got = ([System.BitConverter]::ToString([System.Security.Cryptography.SHA256]::Create().ComputeHash([System.Text.Encoding]::UTF8.GetBytes(($gotRaw -replace "`r`n", "`n"))))).Replace('-','').ToLower()
           if ($got -ne $want) { $fixBad += ($rel + ' sha=' + $got.Substring(0,10) + ' want=' + $want.Substring(0,10)) }
         }
       }
@@ -1280,7 +1283,10 @@ if ($want -eq 'GUI') {
           $rel = $fx.Name; $want = ([string]$fx.Value).ToLower()
           $full = Join-Path $fixRoot $rel
           if (-not (Test-Path -LiteralPath $full)) { $fixBad += ('missing ' + $rel); continue }
-          $got = (Get-FileHash -LiteralPath $full -Algorithm SHA256).Hash.ToLower()
+          # the repo checkout is CRLF while the declared hashes are of the LF text: normalise both
+          $gotRaw = ''
+          try { $gotRaw = [System.IO.File]::ReadAllText($full) } catch { }
+          $got = ([System.BitConverter]::ToString([System.Security.Cryptography.SHA256]::Create().ComputeHash([System.Text.Encoding]::UTF8.GetBytes(($gotRaw -replace "`r`n", "`n"))))).Replace('-','').ToLower()
           if ($got -ne $want) { $fixBad += ($rel + ' sha=' + $got.Substring(0,10) + ' want=' + $want.Substring(0,10)) }
         }
       }
