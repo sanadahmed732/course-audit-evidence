@@ -72,7 +72,7 @@ Log ("PIN=" + $ver + " DIR=" + $target)
 # both the pinned 3.14.11 and the hosted 3.12.10), so a take would have filmed an import error
 # in place of every number. The install runs here, before the camera, and the version is checked
 # against the exact pin: a different version fails the run instead of shipping.
-$duckNeed = '2.0.1'
+$duckNeed = '1.0.0'
 if ($env:CAPTURE_DUCKDB_VERSION) { $duckNeed = $env:CAPTURE_DUCKDB_VERSION }
 $duckGet = { (& $pyExe -c "import duckdb; print(duckdb.__version__)" 2>&1 | Out-String).Trim() }
 $duckVer = & $duckGet
