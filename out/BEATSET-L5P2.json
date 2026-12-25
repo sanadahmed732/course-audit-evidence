@@ -1,55 +1,34 @@
 {
  "lecture": 5,
- "session": "L5-P2-R2f",
- "cwd": "/c/course/05/shop-tools",
+ "session": "L5-VER",
+ "cwd": "/c/course/05",
  "prestage": [
-  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
-  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
-  "rm -rf /c/course/05/shop-tools",
   "mkdir -p /c/course/05",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/start_practice.py /c/course/05/start_practice.py",
-  "cd /c/course/05 && python start_practice.py",
-  "mkdir -p /c/course/05/shop-tools",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/check_part_two.py /c/course/05/check_part_two.py",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/day_total_11.py /c/course/05/shop-tools/scripts/day_total.py",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/delivery_bad.py /c/course/05/shop-tools/scripts/delivery.py",
-  "rm -f /c/course/05/shop-tools/scripts/big_orders.py",
-  "ls /c/course/05/shop-tools/scripts"
+  "rm -f /c/course/05/ver.txt",
+  "python --version > /c/course/05/ver.txt 2>&1",
+  "python -c \"import sys; print('sys.version:', sys.version)\" >> /c/course/05/ver.txt 2>&1",
+  "python -c \"import duckdb; print('duckdb:', duckdb.__version__)\" >> /c/course/05/ver.txt 2>&1",
+  "python -c \"import duckdb; print('duckdb file:', duckdb.__file__)\" >> /c/course/05/ver.txt 2>&1",
+  "python -m pip show duckdb >> /c/course/05/ver.txt 2>&1",
+  "cat /c/course/05/ver.txt"
  ],
  "beats": [
   {
-   "id": "5-P17_SKIP_ZERO",
-   "page": "5-P17_skip_zero",
+   "id": "VER_READ",
+   "page": "ver_read",
    "gui": [
-    "open:scripts/day_total.py",
-    "key:^{HOME}",
-    "key:{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}",
-    "key:{HOME}",
-    "wait:400",
-    "typeat:\n    if quantity == 0:\n        continue",
-    "wait:600",
+    "open:ver.txt",
+    "wait:1200",
     "key:^s",
-    "wait:900",
-    "termfocus"
+    "wait:800"
    ],
-   "lines": [
-    "python scripts/day_total.py @2000",
-    "4 @1500",
-    "0 @1500",
-    "6 @1500",
-    "[key:ENTER] @4000"
-   ],
+   "lines": [],
    "verify": "",
    "expect": "",
    "expectLines": [],
    "pad": 0,
-   "fixtures": {
-    "scripts/day_total.py": "1fe4af74f5ac03def5f31c59204f4f592e63958f8867e3c2d93f5ede32d70d11"
-   },
-   "afterSha": {
-    "scripts/day_total.py": "c0bfbec5e392f5e8ae73d595f6a77b450b39999e78ce2f63791ed3761d30e6d9"
-   }
+   "fixtures": {},
+   "afterSha": {}
   }
  ]
 }
