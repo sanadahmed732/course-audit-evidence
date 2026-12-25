@@ -1311,7 +1311,13 @@ if ($want -eq 'GUI') {
           # a relative open: was resolved against the harness's own directory (the repo root), not the
           # lesson folder, so every editor page took the 'newfile' route: ^n gave an untitled buffer, the
           # typing went there, ^s opened Save As and no file was ever written (runs 51783057418, 51784062285).
-          if ($winPath -notmatch '^[A-Za-z]:' -and $winPath -notmatch '^\\\\') { $winPath = Join-Path $startDir $winPath }
+          # $startDir is a git-bash path (/c/course/05/shop-tools); joining that raw gave '\c\course\...',
+          # which Windows reads as C:\c\course\... -- still wrong, so run 51785695604 kept newfile-ing.
+          if ($winPath -notmatch '^[A-Za-z]:' -and $winPath -notmatch '^\\\\') {
+            $sdWin = $startDir
+            if ($sdWin -match '^/([a-zA-Z])/(.*)$') { $sdWin = $matches[1].ToUpper() + ':\' + ($matches[2] -replace '/', '\') }
+            $winPath = Join-Path $sdWin $winPath
+          }
           $script:openPath = $winPath
           $exists = Test-Path -LiteralPath $winPath
           # quick open searches the warm window's root, so give it the file's own name, not a path
