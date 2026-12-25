@@ -580,7 +580,15 @@ function Read-Back([string]$cmd) {
 function Clear-Term([IntPtr]$h) {
   # Ctrl+L: readline clears the screen and redraws the prompt. Nothing appears on camera,
   # unlike typing "clear", which a page's first frames would show being typed.
+  # Only when a prompt is actually waiting: sent to a running program it prints as a literal
+  # "^L" on the screen, and that ended up in a take (5-P19a).
   if ($h -eq [IntPtr]::Zero) { return }
+  $ready = $false
+  try {
+    $row = Get-ScreenRow $h
+    if ($null -ne $row -and $row.green -ge 6) { $ready = $true }
+  } catch { }
+  if (-not $ready) { Log 'CLEAR=skipped no prompt (a program is running)'; return }
   [Keys]::PostChar($h, [char]12)
   Start-Sleep -Milliseconds 300
 }
@@ -694,10 +702,17 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 25000) {
       $waited = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
       if (($row.green -ge 6) -and ($stable -ge 360)) { Log ('PROMPTWAIT=prompt waited=' + $waited); return }
       if ((-not $wantPrompt) -and ($stable -ge 700)) { Log ('PROMPTWAIT=settled waited=' + $waited); return }
-      if ($wantPrompt -and ($stable -ge 3500)) { Log ('PROMPTWAIT=settled-no-prompt waited=' + $waited + ' green=' + $row.green); return }
+      if ($wantPrompt -and ($stable -ge 3500)) {
+        Log ('PROMPTWAIT=settled-no-prompt waited=' + $waited + ' green=' + $row.green)
+        # The next line is a shell command and the prompt never came back: a program is still
+        # running. Typing now puts the command inside that program (5-P19b did exactly that,
+        # into a while True loop). Stop instead of filming it.
+        throw ('the shell prompt did not come back after ' + $waited + ' s - a program is still running')
+      }
       Start-Sleep -Milliseconds 180
     }
     Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2))
+    if ($wantPrompt) { throw ('the shell prompt did not come back within the wait - a program is still running') }
   } catch { Log ('PROMPTWAIT=error ' + $_.Exception.Message) }
 }
 
