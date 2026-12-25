@@ -1,25 +1,23 @@
 {
  "lecture": 5,
- "session": "L5-VER2",
+ "session": "L5-VER3",
  "cwd": "/c/course/05",
  "prestage": [
   "mkdir -p /c/course/05",
-  "rm -f /c/course/05/ver.txt",
-  "{ echo '--- which python'; which python; echo '--- python --version'; python --version; } >> /c/course/05/ver.txt 2>&1 || true",
-  "{ echo '--- python -c import sys'; python -c \"import sys; print(sys.version)\"; } >> /c/course/05/ver.txt 2>&1 || true",
-  "{ echo '--- python -c import duckdb'; python -c \"import duckdb; print(duckdb.__version__)\"; } >> /c/course/05/ver.txt 2>&1 || true",
-  "{ echo '--- pip show duckdb'; python -m pip show duckdb; } >> /c/course/05/ver.txt 2>&1 || true",
-  "{ echo '--- pip list duck'; python -m pip list 2>/dev/null | grep -i duck; } >> /c/course/05/ver.txt 2>&1 || true",
-  "{ echo '--- py launcher'; py --version; } >> /c/course/05/ver.txt 2>&1 || true",
-  "{ echo '--- done'; wc -c < /c/course/05/ver.txt; } >> /c/course/05/ver.txt 2>&1 || true",
-  "cat /c/course/05/ver.txt || true"
+  "rm -f /c/course/05/ver3.txt",
+  "{ echo '--- pinned python --version'; /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe --version; } >> /c/course/05/ver3.txt 2>&1 || true",
+  "{ echo '--- pinned sys.version'; /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe -c \"import sys; print(sys.version)\"; } >> /c/course/05/ver3.txt 2>&1 || true",
+  "{ echo '--- pinned import duckdb'; /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe -c \"import duckdb; print(duckdb.__version__)\"; } >> /c/course/05/ver3.txt 2>&1 || true",
+  "{ echo '--- pinned pip list duck'; /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe -m pip list 2>/dev/null | grep -i duck; } >> /c/course/05/ver3.txt 2>&1 || true",
+  "{ echo '--- pinned pip show duckdb'; /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe -m pip show duckdb; } >> /c/course/05/ver3.txt 2>&1 || true",
+  "cat /c/course/05/ver3.txt || true"
  ],
  "beats": [
   {
-   "id": "VER_READ",
-   "page": "ver_read",
+   "id": "VER3_READ",
+   "page": "ver3_read",
    "gui": [
-    "open:ver.txt",
+    "open:ver3.txt",
     "wait:1500",
     "key:^s",
     "wait:900"
