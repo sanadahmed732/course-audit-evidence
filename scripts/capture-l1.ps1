@@ -1288,6 +1288,14 @@ if ($want -eq 'GUI') {
       }
       Log ('FIXTURE-OK ' + $b.id)
     }
+    # a page that edits an existing file declares the sha256 that file must have after the save.
+    # run 51789207143 saved a one-line day_total.py and passed every gate, so 'a file exists' is
+    # not enough: the content has to be the expected one.
+    $script:expectAfter = $null
+    if ($b.afterSha) {
+      $script:expectAfter = @{}
+      foreach ($fx in $b.afterSha.PSObject.Properties) { $script:expectAfter[$fx.Name] = ([string]$fx.Value).ToLower() }
+    }
     # a page must open on a maximised, cleared terminal: do it before the page's first frame, not after
     if ($b.lines -and $b.lines.Count -gt 0) {
       $thp = Get-Term
@@ -1651,6 +1659,15 @@ if ($want -eq 'GUI') {
           [System.Windows.Forms.SendKeys]::SendWait('^n')
           Start-Sleep -Milliseconds 900
           Log 'GUI=newfile'
+        } elseif ($st -match '^typeat:(?s)(.*)$') {
+          # in-place typing: no select-all, so it replaces exactly what is selected right now.
+          # type: clears the whole buffer by design, which is right for a fresh page and fatal
+          # for "change line 4" (it left day_total.py as a single line in run 51789207143).
+          FocusCode
+          $tat = $matches[1]
+          TypeText $tat
+          Start-Sleep -Milliseconds 600
+          Log ('GUI=typeat len=' + $tat.Length)
         } elseif ($st -match '^type:(?s)(.*)$') {
           FocusCode
           # Rule: a beat that writes into a file which already has content clears it first.
@@ -1792,6 +1809,27 @@ if ($want -eq 'GUI') {
               $sz2 = -1
               try { $sz2 = (Get-Item -LiteralPath $script:openPath).Length } catch { }
               Log ('GUI=saveas path=' + $script:openPath + ' bytes=' + $sz2)
+            }
+            $fp = $script:openPath
+            if ($fp -and (Test-Path -LiteralPath $fp)) {
+              $raw = ''
+              try { $raw = [System.IO.File]::ReadAllText($fp) } catch { }
+              $sha = (Get-FileHash -LiteralPath $fp -Algorithm SHA256).Hash.ToLower()
+              $flat = ($raw -replace "`r?`n", ' | ')
+              if ($flat.Length -gt 220) { $flat = $flat.Substring(0, 220) + '...' }
+              Log ('GUI=file-after path=' + $fp + ' chars=' + $raw.Length + ' sha=' + $sha)
+              Log ('GUI=file-text ' + $flat)
+              if ($script:expectAfter) {
+                $akey = $null
+                foreach ($k in $script:expectAfter.Keys) { if ($fp -like ('*' + ($k -replace '/', '\'))) { $akey = $k } }
+                if ($akey) {
+                  if ($sha -ne $script:expectAfter[$akey]) {
+                    Log ('EDIT-MISMATCH ' + $b.id + ' ' + $akey + ' chars=' + $raw.Length + ' sha=' + $sha.Substring(0,12) + ' want=' + $script:expectAfter[$akey].Substring(0,12))
+                    throw ('EDIT-MISMATCH ' + $b.id + ': ' + $akey + ' is not the content the page declared')
+                  }
+                  Log ('EDIT-OK ' + $b.id + ' ' + $akey)
+                }
+              }
             }
             continue
           }
