@@ -840,7 +840,9 @@ if ($l5Cue) {
 if (Test-Path $bsFile) {
   $bs = Get-Content $bsFile -Raw | ConvertFrom-Json
   $sessionBeats = @()
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); pad = [double]$b.pad } }
+  # fixtures and afterSha used to be dropped here, so no beat in a GUI run was ever checked
+  # against its declared hashes: the check ran, found nothing to compare, and stayed silent.
+  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); pad = [double]$b.pad; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   if ($l5Cue) {
@@ -1815,6 +1817,9 @@ if ($want -eq 'GUI') {
               $raw = ''
               try { $raw = [System.IO.File]::ReadAllText($fp) } catch { }
               $sha = (Get-FileHash -LiteralPath $fp -Algorithm SHA256).Hash.ToLower()
+              # hash the text with line endings normalised, so a CRLF save and an LF asset compare equal
+              $norm = $raw -replace "`r`n", "`n"
+              $shaN = ([System.BitConverter]::ToString([System.Security.Cryptography.SHA256]::Create().ComputeHash([System.Text.Encoding]::UTF8.GetBytes($norm)))).Replace('-','').ToLower()
               $flat = ($raw -replace "`r?`n", ' | ')
               if ($flat.Length -gt 220) { $flat = $flat.Substring(0, 220) + '...' }
               Log ('GUI=file-after path=' + $fp + ' chars=' + $raw.Length + ' sha=' + $sha)
@@ -1823,8 +1828,8 @@ if ($want -eq 'GUI') {
                 $akey = $null
                 foreach ($k in $script:expectAfter.Keys) { if ($fp -like ('*' + ($k -replace '/', '\'))) { $akey = $k } }
                 if ($akey) {
-                  if ($sha -ne $script:expectAfter[$akey]) {
-                    Log ('EDIT-MISMATCH ' + $b.id + ' ' + $akey + ' chars=' + $raw.Length + ' sha=' + $sha.Substring(0,12) + ' want=' + $script:expectAfter[$akey].Substring(0,12))
+                  if ($shaN -ne $script:expectAfter[$akey]) {
+                    Log ('EDIT-MISMATCH ' + $b.id + ' ' + $akey + ' chars=' + $raw.Length + ' sha=' + $shaN.Substring(0,12) + ' want=' + $script:expectAfter[$akey].Substring(0,12))
                     throw ('EDIT-MISMATCH ' + $b.id + ': ' + $akey + ' is not the content the page declared')
                   }
                   Log ('EDIT-OK ' + $b.id + ' ' + $akey)
