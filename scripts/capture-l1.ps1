@@ -877,7 +877,8 @@ if ($want -eq 'PROBE') {
         foreach ($r in $pfBlock) { Log ('PREFLIGHT-GATE-FAIL ' + $r) }
         throw ('REFUSING TO RECORD: the screen before the first beat is not clean: ' + ($pfBlock -join ' / '))
       }
-      Log ('PREFLIGHT-GATE pass reasons=' + $pfReasons.Count)
+      if ($pfRaw -match '"ok":\s*true') { Log ('PREFLIGHT-GATE pass reasons=' + $pfReasons.Count) }
+      else { Log 'PREFLIGHT-GATE-SKIPPED the checker did not return a verdict' }
     } else { Log 'PREFLIGHT-GATE-SKIPPED no frame' }
   } else { Log 'PREFLIGHT-GATE-SKIPPED no script' }
   foreach ($b in $sessionBeats) {
@@ -1089,7 +1090,8 @@ if ($want -eq 'GUI') {
         foreach ($r in $pfBlock) { Log ('PREFLIGHT-GATE-FAIL ' + $r) }
         throw ('REFUSING TO RECORD: the screen before the first beat is not clean: ' + ($pfBlock -join ' / '))
       }
-      Log ('PREFLIGHT-GATE pass reasons=' + $pfReasons.Count)
+      if ($pfRaw -match '"ok":\s*true') { Log ('PREFLIGHT-GATE pass reasons=' + $pfReasons.Count) }
+      else { Log 'PREFLIGHT-GATE-SKIPPED the checker did not return a verdict' }
     } else { Log 'PREFLIGHT-GATE-SKIPPED no frame' }
   } else { Log 'PREFLIGHT-GATE-SKIPPED no script' }
 
