@@ -1,73 +1,152 @@
 #!/usr/bin/env python3
 """Preflight: is the screen clean enough to record a capture page?
 
-Three things must hold in the frame taken before the first beat:
-  1. no modal dialog over the screen (a large, bright, mostly uniform block);
-  2. no notification toast (a bright block in the lower right of the editor area);
-  3. the editor on the left is showing a file with lines, not an empty welcome page.
+Standard library only, on purpose. The runner's pinned python has no numpy and no
+Pillow, and a checker that cannot run must not report a pass: it reports
+PREFLIGHT=UNKNOWN instead.
 
-It is deliberately conservative: it fails when it cannot tell, because a take that
-records a welcome page or a sign-in modal is worse than a take that did not run.
+Three things must hold in the frame taken before the first beat:
+  1. TAB   the tab strip carries a label, so a file is open (an empty editor shows
+           the welcome page and then the Copilot sign-in panel);
+  2. TOAST no bright block in the editor's lower right (a notification);
+  3. EMPTY the editor shows text rows.
 
 usage: preflight.py <frame.png> [--json]
-exit 0 = clean, exit 1 = not clean (the reason is printed).
+exit 0 = clean, 1 = not clean, 2 = could not read the frame.
 """
-import sys, json
-import numpy as np
-from PIL import Image
+import sys, json, zlib, struct
 
-def regions(im):
-    w, h = im.size
-    return {
-        'editor': (0, 0, int(w * 0.55), int(h * 0.85)),
-        'toast': (int(w * 0.55), int(h * 0.38), w, int(h * 0.52)),
-        'centre': (int(w * 0.25), int(h * 0.2), int(w * 0.75), int(h * 0.8)),
-        'tab': (int(w * 0.03), int(h * 0.037), int(w * 0.40), int(h * 0.083)),
-    }
 
-def band(im, box):
-    return np.asarray(im.crop(box).convert('L'), float)
+def load_png_gray(path):
+    data = open(path, 'rb').read()
+    if data[:8] != b'\x89PNG\r\n\x1a\n':
+        raise ValueError('not a png')
+    pos = 8
+    idat = b''
+    w = h = ct = bd = None
+    while pos < len(data):
+        ln = struct.unpack('>I', data[pos:pos + 4])[0]
+        typ = data[pos + 4:pos + 8]
+        chunk = data[pos + 8:pos + 8 + ln]
+        pos += 12 + ln
+        if typ == b'IHDR':
+            w, h, bd, ct, _comp, _filt, inter = struct.unpack('>IIBBBBB', chunk)
+            if inter:
+                raise ValueError('interlaced png')
+        elif typ == b'IDAT':
+            idat += chunk
+        elif typ == b'IEND':
+            break
+    if bd != 8:
+        raise ValueError('bit depth %s' % bd)
+    ch = {0: 1, 2: 3, 4: 2, 6: 4}[ct]
+    bpp = ch
+    stride = w * bpp
+    raw = zlib.decompress(idat)
+    prev = bytearray(stride)
+    rows = []
+    i = 0
+    for _y in range(h):
+        f = raw[i]; i += 1
+        line = bytearray(raw[i:i + stride]); i += stride
+        if f == 1:
+            for x in range(bpp, stride):
+                line[x] = (line[x] + line[x - bpp]) & 255
+        elif f == 2:
+            for x in range(stride):
+                line[x] = (line[x] + prev[x]) & 255
+        elif f == 3:
+            for x in range(stride):
+                a = line[x - bpp] if x >= bpp else 0
+                line[x] = (line[x] + ((a + prev[x]) >> 1)) & 255
+        elif f == 4:
+            for x in range(stride):
+                a = line[x - bpp] if x >= bpp else 0
+                b = prev[x]
+                c = prev[x - bpp] if x >= bpp else 0
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+                line[x] = (line[x] + pr) & 255
+        prev = line
+        if ch >= 3:
+            rows.append([(299 * line[x * bpp] + 587 * line[x * bpp + 1] + 114 * line[x * bpp + 2]) // 1000
+                         for x in range(w)])
+        else:
+            rows.append([line[x * bpp] for x in range(w)])
+    return w, h, rows
+
+
+def frac_rows_with_text(gray, box, threshold=60, min_transitions=3):
+    x0, y0, x1, y1 = box
+    hit = 0
+    total = 0
+    for y in range(y0, y1):
+        row = gray[y]
+        n = 0
+        for x in range(x0 + 1, x1):
+            if abs(row[x] - row[x - 1]) > threshold:
+                n += 1
+        total += 1
+        if n > min_transitions:
+            hit += 1
+    return (hit / total) if total else 0.0
+
 
 def main():
     if len(sys.argv) < 2:
-        sys.exit(__doc__)
-    im = Image.open(sys.argv[1]).convert('RGB')
-    R = regions(im)
-    reasons = []
+        print(__doc__)
+        return 2
+    path = sys.argv[1]
+    try:
+        w, h, gray = load_png_gray(path)
+    except Exception as exc:
+        print('PREFLIGHT=UNKNOWN cannot read the frame: %s' % exc)
+        return 2
 
-    # 1. TAB: positive proof that a file is open - the tab strip at the top left
-    #    carries a tab label. A welcome page has no tab, and the Copilot modal only
-    #    appears when the editor is empty, so this is the check that matters.
-    tb = band(im, R['tab'])
-    trows = (np.abs(np.diff(tb, axis=1)) > 60).sum(axis=1)
-    tab_inked = (trows > 2).mean()
+    tab = (int(w * 0.03), int(h * 0.037), int(w * 0.40), int(h * 0.083))
+    toast = (int(w * 0.55), int(h * 0.38), w, int(h * 0.52))
+    editor = (0, 0, int(w * 0.55), int(h * 0.85))
+
+    reasons = []
+    tab_inked = frac_rows_with_text(gray, tab, min_transitions=2)
     if tab_inked < 0.15:
         reasons.append('TAB tab strip looks empty (%.1f%% of its rows carry text) - no file open'
                        % (tab_inked * 100))
 
-    # 2. toast: bright block in the editor's lower right
-    t = band(im, R['toast'])
-    tb = (t > 150).mean()
-    if tb > 0.35 and t.std() < 60:
+    x0, y0, x1, y1 = toast
+    bright = 0
+    total = 0
+    vals = []
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            v = gray[y][x]
+            vals.append(v)
+            total += 1
+            if v > 150:
+                bright += 1
+    mean = sum(vals) / total if total else 0
+    var = sum((v - mean) ** 2 for v in vals) / total if total else 0
+    std = var ** 0.5
+    tb = bright / total if total else 0
+    if tb > 0.35 and std < 60:
         reasons.append('TOAST %.0f%% of the lower-right editor band is bright (a notification)' % (tb * 100))
 
-    # 3. editor shows lines: a text page has many horizontal transitions
-    e = band(im, R['editor'])
-    rows = (np.abs(np.diff(e, axis=1)) > 60).sum(axis=1)
-    inked = (rows > 3).mean()
+    inked = frac_rows_with_text(gray, editor, min_transitions=3)
     if inked < 0.06:
         reasons.append('EMPTY editor shows almost no text rows (%.1f%% of rows inked)' % (inked * 100))
 
     ok = not reasons
-    out = {'frame': sys.argv[1], 'ok': ok, 'reasons': reasons,
-           'editor_inked': round(float(inked), 3), 'tab_inked': round(float(tab_inked), 3)}
+    out = {'frame': path, 'ok': ok, 'reasons': reasons,
+           'editor_inked': round(inked, 3), 'tab_inked': round(tab_inked, 3)}
     if '--json' in sys.argv:
         print(json.dumps(out, ensure_ascii=False))
     else:
-        print(('PREFLIGHT=pass ' if ok else 'PREFLIGHT=FAIL ') + sys.argv[1])
+        print(('PREFLIGHT=pass ' if ok else 'PREFLIGHT=FAIL ') + path)
         for r in reasons:
             print('  ' + r)
-    sys.exit(0 if ok else 1)
+    return 0 if ok else 1
+
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
