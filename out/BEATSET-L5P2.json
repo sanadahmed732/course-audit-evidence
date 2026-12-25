@@ -1,6 +1,6 @@
 {
  "lecture": 5,
- "session": "L5-P2-E9",
+ "session": "L5-P2-R2",
  "cwd": "/c/course/05/shop-tools",
  "prestage": [
   "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
@@ -12,41 +12,45 @@
   "cd /c/course/05 && python start_practice.py",
   "mkdir -p /c/course/05/shop-tools",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/check_part_two.py /c/course/05/check_part_two.py",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/day_total_final.py /c/course/05/shop-tools/scripts/day_total.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/day_total_11.py /c/course/05/shop-tools/scripts/day_total.py",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/delivery_bad.py /c/course/05/shop-tools/scripts/delivery.py",
   "rm -f /c/course/05/shop-tools/scripts/big_orders.py",
   "ls /c/course/05/shop-tools/scripts"
  ],
  "beats": [
   {
-   "id": "5-P26_CHECK_DELIVERY_B",
-   "page": "5-P26_check_delivery_b",
+   "id": "5-P17_SKIP_ZERO",
+   "page": "5-P17_skip_zero",
    "gui": [
-    "open:scripts/delivery.py",
+    "open:scripts/day_total.py",
     "key:^{HOME}",
-    "key:{DOWN}{DOWN}",
-    "key:{HOME}",
-    "key:+{END}",
-    "typeat:if pickup or total >= 500:",
+    "key:{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:if quantity == 0:",
+    "key:{ENTER}",
+    "typeat:continue",
+    "wait:600",
     "key:^s",
+    "wait:800",
     "termfocus"
    ],
    "lines": [
-    "python ../check_part_two.py @4000"
+    "python scripts/day_total.py @2000",
+    "4 @1500",
+    "0 @1500",
+    "6 @1500",
+    "[key:ENTER] @4000"
    ],
    "verify": "",
    "expect": "",
    "expectLines": [],
    "pad": 0,
    "fixtures": {
-    "scripts/delivery.py": "266fa9bfa281b307f393a65c79ab391099ac84dddf0e1c8320a8137163d2dad1",
-    "../check_part_two.py": "ad4d1c35b35f1d20227cb18b679bd91d3821ffff5a79c319e43df24a4fb537ca"
+    "scripts/day_total.py": "1fe4af74f5ac03def5f31c59204f4f592e63958f8867e3c2d93f5ede32d70d11"
    },
-   "fixturesAbsent": [
-    "scripts/big_orders.py"
-   ],
    "afterSha": {
-    "scripts/delivery.py": "31b7636fc57cc33077c93eef318690d34f8abd3774b7d8e8d615d5635d317c7a"
+    "scripts/day_total.py": "c0bfbec5e392f5e8ae73d595f6a77b450b39999e78ce2f63791ed3761d30e6d9"
    }
   }
  ]
