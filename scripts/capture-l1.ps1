@@ -1827,7 +1827,7 @@ if ($want -eq 'GUI') {
               $norm = $raw -replace "`r`n", "`n"
               $shaN = ([System.BitConverter]::ToString([System.Security.Cryptography.SHA256]::Create().ComputeHash([System.Text.Encoding]::UTF8.GetBytes($norm)))).Replace('-','').ToLower()
               $flat = ($raw -replace "`r?`n", ' | ')
-              if ($flat.Length -gt 220) { $flat = $flat.Substring(0, 220) + '...' }
+              if ($flat.Length -gt 4000) { $flat = $flat.Substring(0, 4000) + '...' }
               Log ('GUI=file-after path=' + $fp + ' chars=' + $raw.Length + ' sha=' + $sha)
               Log ('GUI=file-text ' + $flat)
               if ($script:expectAfter) {
