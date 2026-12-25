@@ -932,6 +932,32 @@ if ($want -eq 'PROBE') {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    # FIXTURE-STALE: a page declares the state of the files it reads, and the harness checks it
+    # before anything is filmed. Three defects came from this family: 5-P01 ran a day_total.py
+    # that was still the five-line start, the five B pages ran the pre-edit size.py, ship.py and
+    # day_total.py, and 5-P15a typed over a file that still had content. An eye check on the
+    # frame cannot catch a file that is simply the wrong version, so the check is here.
+    if ($b.fixtures -or $b.fixturesAbsent) {
+      $fixRoot = 'C:/course/05/shop-tools'
+      $fixBad = @()
+      foreach ($ap in @($b.fixturesAbsent)) {
+        if ($ap -and (Test-Path -LiteralPath (Join-Path $fixRoot $ap))) { $fixBad += ('present-but-must-be-absent ' + $ap) }
+      }
+      if ($b.fixtures) {
+        foreach ($fx in $b.fixtures.PSObject.Properties) {
+          $rel = $fx.Name; $want = ([string]$fx.Value).ToLower()
+          $full = Join-Path $fixRoot $rel
+          if (-not (Test-Path -LiteralPath $full)) { $fixBad += ('missing ' + $rel); continue }
+          $got = (Get-FileHash -LiteralPath $full -Algorithm SHA256).Hash.ToLower()
+          if ($got -ne $want) { $fixBad += ($rel + ' sha=' + $got.Substring(0,10) + ' want=' + $want.Substring(0,10)) }
+        }
+      }
+      if ($fixBad.Count -gt 0) {
+        Log ('FIXTURE-STALE ' + $b.id + ' ' + ($fixBad -join ' | '))
+        throw ('FIXTURE-STALE ' + $b.id + ': ' + ($fixBad -join ' | '))
+      }
+      Log ('FIXTURE-OK ' + $b.id)
+    }
     Clear-Term ([Win]::ByClass('mintty'))
     Start-Sleep -Milliseconds 600
     foreach ($ln in $b.lines) {
@@ -1152,6 +1178,32 @@ if ($want -eq 'GUI') {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    # FIXTURE-STALE: a page declares the state of the files it reads, and the harness checks it
+    # before anything is filmed. Three defects came from this family: 5-P01 ran a day_total.py
+    # that was still the five-line start, the five B pages ran the pre-edit size.py, ship.py and
+    # day_total.py, and 5-P15a typed over a file that still had content. An eye check on the
+    # frame cannot catch a file that is simply the wrong version, so the check is here.
+    if ($b.fixtures -or $b.fixturesAbsent) {
+      $fixRoot = 'C:/course/05/shop-tools'
+      $fixBad = @()
+      foreach ($ap in @($b.fixturesAbsent)) {
+        if ($ap -and (Test-Path -LiteralPath (Join-Path $fixRoot $ap))) { $fixBad += ('present-but-must-be-absent ' + $ap) }
+      }
+      if ($b.fixtures) {
+        foreach ($fx in $b.fixtures.PSObject.Properties) {
+          $rel = $fx.Name; $want = ([string]$fx.Value).ToLower()
+          $full = Join-Path $fixRoot $rel
+          if (-not (Test-Path -LiteralPath $full)) { $fixBad += ('missing ' + $rel); continue }
+          $got = (Get-FileHash -LiteralPath $full -Algorithm SHA256).Hash.ToLower()
+          if ($got -ne $want) { $fixBad += ($rel + ' sha=' + $got.Substring(0,10) + ' want=' + $want.Substring(0,10)) }
+        }
+      }
+      if ($fixBad.Count -gt 0) {
+        Log ('FIXTURE-STALE ' + $b.id + ' ' + ($fixBad -join ' | '))
+        throw ('FIXTURE-STALE ' + $b.id + ': ' + ($fixBad -join ' | '))
+      }
+      Log ('FIXTURE-OK ' + $b.id)
+    }
     # a page must open on a maximised, cleared terminal: do it before the page's first frame, not after
     if ($b.lines -and $b.lines.Count -gt 0) {
       $thp = Get-Term
