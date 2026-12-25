@@ -1,0 +1,1 @@
+paid = input("Paid (yes/no): ") == "yes"\nregular = input("Regular (yes/no): ") == "yes"\nif paid or regular:\n    print("Send it")\nelse:\n    print("Wait")\n
