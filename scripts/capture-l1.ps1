@@ -1063,39 +1063,45 @@ if ($want -eq 'GUI') {
     Log ('FOCUSFIT FAILED rect ' + $r2.Left + ',' + $r2.Top + ',' + $r2.Right + ',' + $r2.Bottom)
   }
 
-  # ---- PREFLIGHT GATE (GUI path): one frame before the first beat, before any page is filmed. ----
-  # A take that records an empty editor, a sign-in modal or a notification is worse than a take
-  # that did not run. Fails CLOSED on dirt that is wrong on any page (empty editor tab strip, or a
-  # bright notification band) and fails OPEN on tooling errors, so a missing module can never block
-  # every capture. EMPTY is left to the in-page PREFLIGHT-VISUAL check, which knows it is an editor.
-  $pfScript = Join-Path $env:GITHUB_WORKSPACE 'scripts/preflight.py'
-  if (Test-Path $pfScript) {
-    $pfPng = Join-Path $OutDir 'gui-gate.png'
-    if (Test-Path $pfPng) { Remove-Item $pfPng -Force }
-    try {
-      $pfBmp = New-Object System.Drawing.Bitmap 1920,1080
-      $pfG = [System.Drawing.Graphics]::FromImage($pfBmp)
-      $pfG.CopyFromScreen(0, 0, 0, 0, $pfBmp.Size)
-      $pfBmp.Save($pfPng, [System.Drawing.Imaging.ImageFormat]::Png)
-      $pfG.Dispose(); $pfBmp.Dispose()
-      Log ('PREFLIGHT-GATE-FRAME ' + $pfPng)
-    } catch { Log ('PREFLIGHT-GATE-SKIPPED capture failed: ' + $_.Exception.Message) }
-    if (Test-Path $pfPng) {
-      $pfRaw = (& $pyExe $pfScript $pfPng --json 2>&1 | Out-String)
-      Log ('PREFLIGHT-GATE raw=' + ($pfRaw -replace "`r?`n", ' | '))
-      $pfReasons = @()
-      try { $pfReasons = @(($pfRaw | ConvertFrom-Json).reasons) } catch { Log 'PREFLIGHT-GATE-SKIPPED unparsable output' }
-      $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST)' })
-      if ($pfBlock.Count -gt 0) {
-        foreach ($r in $pfBlock) { Log ('PREFLIGHT-GATE-FAIL ' + $r) }
-        throw ('REFUSING TO RECORD: the screen before the first beat is not clean: ' + ($pfBlock -join ' / '))
-      }
-      if ($pfRaw -match '"ok":\s*true') { Log ('PREFLIGHT-GATE pass reasons=' + $pfReasons.Count) }
-      else { Log 'PREFLIGHT-GATE-SKIPPED the checker did not return a verdict' }
-    } else { Log 'PREFLIGHT-GATE-SKIPPED no frame' }
-  } else { Log 'PREFLIGHT-GATE-SKIPPED no script' }
-
+  $script:gateChecked = $false
   foreach ($b in $sessionBeats) {
+    # The gate belongs here, not before the loop: the staging beats are what open VS Code and
+    # the folder, so a frame taken before them photographs a desktop that is not the take's.
+    # It runs once, on the first beat that carries a page - the first frame that will be filmed.
+    if (-not $script:gateChecked -and $b.page) {
+      $script:gateChecked = $true
+    # ---- PREFLIGHT GATE (GUI path): one frame before the first beat, before any page is filmed. ----
+    # A take that records an empty editor, a sign-in modal or a notification is worse than a take
+    # that did not run. Fails CLOSED on dirt that is wrong on any page (empty editor tab strip, or a
+    # bright notification band) and fails OPEN on tooling errors, so a missing module can never block
+    # every capture. EMPTY is left to the in-page PREFLIGHT-VISUAL check, which knows it is an editor.
+    $pfScript = Join-Path $env:GITHUB_WORKSPACE 'scripts/preflight.py'
+    if (Test-Path $pfScript) {
+      $pfPng = Join-Path $OutDir 'gui-gate.png'
+      if (Test-Path $pfPng) { Remove-Item $pfPng -Force }
+      try {
+        $pfBmp = New-Object System.Drawing.Bitmap 1920,1080
+        $pfG = [System.Drawing.Graphics]::FromImage($pfBmp)
+        $pfG.CopyFromScreen(0, 0, 0, 0, $pfBmp.Size)
+        $pfBmp.Save($pfPng, [System.Drawing.Imaging.ImageFormat]::Png)
+        $pfG.Dispose(); $pfBmp.Dispose()
+        Log ('PREFLIGHT-GATE-FRAME ' + $pfPng)
+      } catch { Log ('PREFLIGHT-GATE-SKIPPED capture failed: ' + $_.Exception.Message) }
+      if (Test-Path $pfPng) {
+        $pfRaw = (& $pyExe $pfScript $pfPng --json 2>&1 | Out-String)
+        Log ('PREFLIGHT-GATE raw=' + ($pfRaw -replace "`r?`n", ' | '))
+        $pfReasons = @()
+        try { $pfReasons = @(($pfRaw | ConvertFrom-Json).reasons) } catch { Log 'PREFLIGHT-GATE-SKIPPED unparsable output' }
+        $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST)' })
+        if ($pfBlock.Count -gt 0) {
+          foreach ($r in $pfBlock) { Log ('PREFLIGHT-GATE-FAIL ' + $r) }
+          throw ('REFUSING TO RECORD: the screen before the first beat is not clean: ' + ($pfBlock -join ' / '))
+        }
+        if ($pfRaw -match '"ok":\s*true') { Log ('PREFLIGHT-GATE pass reasons=' + $pfReasons.Count) }
+        else { Log 'PREFLIGHT-GATE-SKIPPED the checker did not return a verdict' }
+      } else { Log 'PREFLIGHT-GATE-SKIPPED no frame' }
+    } else { Log 'PREFLIGHT-GATE-SKIPPED no script' }
+    }
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
