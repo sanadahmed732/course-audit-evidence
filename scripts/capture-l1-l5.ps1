@@ -72,6 +72,15 @@ foreach ($d in @('01\data','01\scripts','01\logs')) { New-Item -ItemType Directo
 $u = New-Object System.Text.UTF8Encoding($false)
 
 Log 'STAGE=C:\course\01 with data, scripts, logs'
+# The rehearsal's CONTROL step runs python on disk in C:\course\01-foundations and fails the
+# whole job when that folder is missing. It only ever existed in lecture 1, so every later
+# lecture's take reported failure and the word stopped meaning anything. The folder and its file
+# are staged here so the control checks python, not a lecture-1 leftover.
+$ctrlDir = Join-Path $proj '01-foundations'
+New-Item -ItemType Directory -Force $ctrlDir | Out-Null
+$ctrlFile = Join-Path $ctrlDir 'hello.py'
+if (-not (Test-Path $ctrlFile)) { [IO.File]::WriteAllText($ctrlFile, ("print('hello from a python file')" + [char]13 + [char]10), [Text.UTF8Encoding]::new($false)) }
+Log ('STAGE-CONTROL=' + $ctrlFile)
 $bsStage02 = $true
 if (Test-Path 'out/BEATSET.json') { try { $pk = Get-Content 'out/BEATSET.json' -Raw | ConvertFrom-Json; if ($null -ne $pk.stage02) { $bsStage02 = [bool]$pk.stage02 } } catch { } }
 if ((Test-Path 'out/BEATSET.json') -and $bsStage02) {
