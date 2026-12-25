@@ -176,6 +176,25 @@ if (Test-Path 'out/BEATSET.json') {
   if ($cuePeek -match '^GUI-L(\d+)(p\d+)?$') { $v = if ($matches[2]) { $matches[2].ToUpper() } else { '' }; $cand = 'out/BEATSET-L' + $matches[1] + $v + '.json'; if (Test-Path $cand) { $peekSrc = $cand } }
   try { $bsPeek = Get-Content $peekSrc -Raw | ConvertFrom-Json; if ($bsPeek.cwd) { $startDir = [string]$bsPeek.cwd } } catch { }
   Log ('STARTDIR=' + $startDir + ' FROM=' + $peekSrc)
+  # ---- PRESTAGE (off camera, before the shell opens) ----
+  # Everything the take needs to exist before the first page - the project tree, the fixtures,
+  # the settings - is built here, in the harness's own console, so the filmed terminal starts in
+  # its directory on a screen that no setup command has ever touched (Main, 25 Dec).
+  if ($bsPeek -and $bsPeek.prestage -and @($bsPeek.prestage).Count -gt 0) {
+    $bashExeP = 'C:\Program Files\Git\bin\bash.exe'
+    if (-not (Test-Path $bashExeP)) { $bashExeP = 'C:\Program Files\Git\usr\bin\bash.exe' }
+    foreach ($pc in @($bsPeek.prestage)) {
+      if (-not $pc) { continue }
+      $pcClean = (([string]$pc) -replace '\s*@\d+\s*$','').Trim()
+      $pcOut = (& $bashExeP -lc $pcClean 2>&1 | Out-String)
+      $pcRc = $LASTEXITCODE
+      Log ('PRESTAGE rc=' + $pcRc + ' cmd=' + $pcClean)
+      if ($pcRc -ne 0) { throw ('PRESTAGE-FAIL rc=' + $pcRc + ' ' + $pcClean + ' :: ' + ($pcOut -replace "`r?`n", ' | ').Trim()) }
+    }
+    $sdWin = $startDir -replace '^/c/','C:/'
+    if (-not (Test-Path -LiteralPath $sdWin)) { throw ('PRESTAGE-DID-NOT-CREATE ' + $startDir) }
+    Log ('PRESTAGE-OK startDir=' + $startDir)
+  }
 }
 $rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=/c/vscode/bin:`$PATH`ncd $startDir`n"
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
@@ -580,7 +599,29 @@ function Read-Back([string]$cmd) {
 function Clear-Term([IntPtr]$h) {
   # Ctrl+L: readline clears the screen and redraws the prompt. Nothing appears on camera,
   # unlike typing "clear", which a page's first frames would show being typed.
+  # Only when a prompt is actually waiting: sent to a running program it prints as a literal
+  # "^L" on the screen, and that ended up in a take (5-P19a).
   if ($h -eq [IntPtr]::Zero) { return }
+  $ready = $false
+  try {
+    $row = Get-ScreenRow $h
+    if ($null -ne $row -and $row.green -ge 6) { $ready = $true }
+  } catch { }
+  if (-not $ready) {
+    # A program that is still running owns the input line. Sending Ctrl+L now prints a literal
+    # ^L into it (that is how 5-P19a and 5-P26 were lost). Wait for the prompt; if it never
+    # comes, the beat fails here instead of filming the damage.
+    try { Wait-Ready $h $true 8000 } catch { }
+    $row2 = Get-ScreenRow $h
+    if ($null -eq $row2 -or $row2.green -lt 6) {
+      # Do not send Ctrl+L into a running program. The beat still fails: the command that
+      # follows goes through Wait-Ready with wantPrompt, which throws when the prompt never
+      # comes back. (Throwing here failed the very first beat, where a fresh terminal has no
+      # prompt yet - a guard that fires on a healthy screen is a guard that gets removed.)
+      Log 'CLEAR-BLOCKED no prompt - skipping the clear'
+      return
+    }
+  }
   [Keys]::PostChar($h, [char]12)
   Start-Sleep -Milliseconds 300
 }
@@ -650,9 +691,22 @@ function Line-Is-Command([string]$t) {
 function Get-ScreenRow([IntPtr]$h) {
   # the bottom-most text row of the terminal, sampled: @{ ink; green; sig } or $null
   $r = New-Object 'Win+RECT'
-  [void][Win]::GetWindowRect($h, [ref]$r)
+  $ok = $false
+  if ($h -ne [IntPtr]::Zero) { try { $ok = [Win]::GetWindowRect($h, [ref]$r) } catch { $ok = $false } }
   $w = $r.Right - $r.Left
-  if ($w -lt 400) { return $null }
+  if ((-not $ok) -or ($w -lt 400)) {
+    # the handle was stale: resolve the terminal again before giving up
+    $h2 = [Win]::ByClass('mintty')
+    if ($h2 -ne [IntPtr]::Zero) {
+      $r2 = New-Object 'Win+RECT'
+      try { if ([Win]::GetWindowRect($h2, [ref]$r2)) { $r = $r2; $w = $r.Right - $r.Left; $script:lastTerm = $h2 } } catch { }
+    }
+  }
+  if ($w -lt 400) {
+    # still unreadable: read the bottom of the whole screen instead of returning nothing.
+    # Returning null made the clear guard skip every clear, so staging commands were filmed.
+    $r.Left = 0; $r.Top = 0; $r.Right = 1920; $r.Bottom = 1080; $w = 1920
+  }
   $top = $r.Bottom - 170
   $bmp = New-Object System.Drawing.Bitmap($w, 150)
   $gfx = [System.Drawing.Graphics]::FromImage($bmp)
@@ -689,16 +743,32 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 25000) {
     $stable = 0
     while ((((Get-Date) - $t0).TotalMilliseconds) -lt $timeoutMs) {
       $row = Get-ScreenRow $h
-      if ($null -eq $row) { Log 'PROMPTWAIT=skip no-text-row'; return }
+      # A blank screen is not a running program: the K run logged this fifteen times on a
+      # freshly cleared terminal and finished fine. Give up waiting quietly; only a screen that
+      # shows text without a prompt is evidence that a program owns the input line.
+      if ($null -eq $row) { Log 'PROMPTWAIT=noread blank row - not treated as a running program'; return }
       if ($row.sig -eq $prev) { $stable += 180 } else { $stable = 0; $prev = $row.sig }
       $waited = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
       if (($row.green -ge 6) -and ($stable -ge 360)) { Log ('PROMPTWAIT=prompt waited=' + $waited); return }
       if ((-not $wantPrompt) -and ($stable -ge 700)) { Log ('PROMPTWAIT=settled waited=' + $waited); return }
-      if ($wantPrompt -and ($stable -ge 3500)) { Log ('PROMPTWAIT=settled-no-prompt waited=' + $waited + ' green=' + $row.green); return }
+      if ($wantPrompt -and ($stable -ge 3500)) {
+        Log ('PROMPTWAIT=settled-no-prompt waited=' + $waited + ' green=' + $row.green)
+        # The next line is a shell command and the prompt never came back: a program is still
+        # running. Typing now puts the command inside that program (5-P19b did exactly that,
+        # into a while True loop). Stop instead of filming it.
+        throw ('the shell prompt did not come back after ' + $waited + ' s - a program is still running')
+      }
       Start-Sleep -Milliseconds 180
     }
     Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2))
-  } catch { Log ('PROMPTWAIT=error ' + $_.Exception.Message) }
+    if ($wantPrompt) { throw ('the shell prompt did not come back within the wait - a program is still running') }
+  } catch {
+    Log ('PROMPTWAIT=error ' + $_.Exception.Message)
+    # The guards below exist to stop a beat from typing into a running program. Swallowing the
+    # throw made them advisory: the log said PROMPTWAIT=error and the beat went on typing
+    # (5-P26). A guard that does not stop the run is not a guard.
+    if ($wantPrompt) { throw }
+  }
 }
 
 function Type-Line([string]$t, [int]$d = 30) {
@@ -770,7 +840,9 @@ if ($l5Cue) {
 if (Test-Path $bsFile) {
   $bs = Get-Content $bsFile -Raw | ConvertFrom-Json
   $sessionBeats = @()
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); pad = [double]$b.pad } }
+  # fixtures and afterSha used to be dropped here, so no beat in a GUI run was ever checked
+  # against its declared hashes: the check ran, found nothing to compare, and stayed silent.
+  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); pad = [double]$b.pad; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   if ($l5Cue) {
@@ -785,11 +857,40 @@ if (Test-Path $bsFile) {
     $checked = 0
     $willExist = @{}
     $written = 0
+    if ($bs.prestage) {
+      foreach ($pc in @($bs.prestage)) {
+        $pcT = (([string]$pc) -replace '\s*@\d+\s*$','').Trim()
+        $made = @()
+        if ($pcT -match '^mkdir\s+(.+)$') { $made += ($matches[1] -split '\s+') }
+        elseif ($pcT -match '^touch\s+(.+)$') { $made += ($matches[1] -split '\s+') }
+        elseif ($pcT -match '^cp\s+\S+\s+([\w./-]+)\s*$') { $made += $matches[1] }
+        foreach ($mp in $made) {
+          $ma = $mp
+          if ($ma -notmatch '^/' -and $ma -notmatch '^[A-Za-z]:') { $ma = "$dryCwd/$ma" }
+          $ma = ($ma -replace '^/c/','C:/') -replace '//','/'
+          $willExist[$ma.ToLower()] = 1
+        }
+      }
+      Log ('DRYRUN-PRESTAGE paths=' + $willExist.Count)
+    }
     foreach ($b in $sessionBeats) {
       $cmds = @()
+      foreach ($ln in @($b.setup)) { if ($ln) { $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim() } }
       foreach ($ln in $b.lines) { $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim() }
       if ($b.gui) { foreach ($g in $b.gui) { if ($g -match '^open:(.+)$') { $cmds += ('open:' + $matches[1]) } } }
       # pass 1: what this beat creates
+      # an editor save creates the file too: gui save:<path> is a Ctrl+S + Save As, and the
+      # dry run has to see it or a later beat that runs that file is refused as missing
+      # (run 51780616076 died exactly there on scripts/day_total.py and scripts/truth.py).
+      foreach ($g in $b.gui) {
+        if ($g -match '^save:(.+)$') {
+          $ms = $matches[1]
+          if ($ms -notmatch '^/' -and $ms -notmatch '^[A-Za-z]:') { $ms = "$dryCwd/$ms" }
+          $ms = ($ms -replace '^/c/','C:/') -replace '//','/'
+          $willExist[$ms.ToLower()] = 1
+          $written++
+        }
+      }
       foreach ($c in $cmds) {
         $made = @()
         if ($c -match '^mkdir\s+(.+)$') { $made += ($matches[1] -split '\s+') }
@@ -877,13 +978,59 @@ if ($want -eq 'PROBE') {
         foreach ($r in $pfBlock) { Log ('PREFLIGHT-GATE-FAIL ' + $r) }
         throw ('REFUSING TO RECORD: the screen before the first beat is not clean: ' + ($pfBlock -join ' / '))
       }
-      Log ('PREFLIGHT-GATE pass reasons=' + $pfReasons.Count)
+      if ($pfRaw -match '"ok":\s*true') { Log ('PREFLIGHT-GATE pass reasons=' + $pfReasons.Count) }
+      else { Log 'PREFLIGHT-GATE-SKIPPED the checker did not return a verdict' }
     } else { Log 'PREFLIGHT-GATE-SKIPPED no frame' }
   } else { Log 'PREFLIGHT-GATE-SKIPPED no script' }
   foreach ($b in $sessionBeats) {
+    # ---- SETUP OFF CAMERA (Main, 25 Dec): no setup command may execute while the camera is
+    # rolling. A beat's setup runs in the harness's own console, never typed into the filmed
+    # terminal, and before BEAT_START, so the page's footage opens on a screen that was never
+    # touched on camera. If state has to change mid-page, the page is split, not hidden by clear.
+    if ($b.ContainsKey('setup') -and $b.setup -and @($b.setup).Count -gt 0) {
+      $bashExe = 'C:\Program Files\Git\bin\bash.exe'
+      if (-not (Test-Path $bashExe)) { $bashExe = 'C:\Program Files\Git\usr\bin\bash.exe' }
+      foreach ($sc in @($b.setup)) {
+        if (-not $sc) { continue }
+        $scClean = (([string]$sc) -replace '\s*@\d+\s*$','').Trim()
+        $scOut = (& $bashExe -lc $scClean 2>&1 | Out-String)
+        $scRc = $LASTEXITCODE
+        Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cmd=' + $scClean)
+        if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' ' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
+      }
+    }
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    # FIXTURE-STALE: a page declares the state of the files it reads, and the harness checks it
+    # before anything is filmed. Three defects came from this family: 5-P01 ran a day_total.py
+    # that was still the five-line start, the five B pages ran the pre-edit size.py, ship.py and
+    # day_total.py, and 5-P15a typed over a file that still had content. An eye check on the
+    # frame cannot catch a file that is simply the wrong version, so the check is here.
+    if ($b.fixtures -or $b.fixturesAbsent) {
+      $fixRoot = 'C:/course/05/shop-tools'
+      $fixBad = @()
+      foreach ($ap in @($b.fixturesAbsent)) {
+        if ($ap -and (Test-Path -LiteralPath (Join-Path $fixRoot $ap))) { $fixBad += ('present-but-must-be-absent ' + $ap) }
+      }
+      if ($b.fixtures) {
+        foreach ($fx in $b.fixtures.PSObject.Properties) {
+          $rel = $fx.Name; $want = ([string]$fx.Value).ToLower()
+          $full = Join-Path $fixRoot $rel
+          if (-not (Test-Path -LiteralPath $full)) { $fixBad += ('missing ' + $rel); continue }
+          # the repo checkout is CRLF while the declared hashes are of the LF text: normalise both
+          $gotRaw = ''
+          try { $gotRaw = [System.IO.File]::ReadAllText($full) } catch { }
+          $got = ([System.BitConverter]::ToString([System.Security.Cryptography.SHA256]::Create().ComputeHash([System.Text.Encoding]::UTF8.GetBytes(($gotRaw -replace "`r`n", "`n"))))).Replace('-','').ToLower()
+          if ($got -ne $want) { $fixBad += ($rel + ' sha=' + $got.Substring(0,10) + ' want=' + $want.Substring(0,10)) }
+        }
+      }
+      if ($fixBad.Count -gt 0) {
+        Log ('FIXTURE-STALE ' + $b.id + ' ' + ($fixBad -join ' | '))
+        throw ('FIXTURE-STALE ' + $b.id + ': ' + ($fixBad -join ' | '))
+      }
+      Log ('FIXTURE-OK ' + $b.id)
+    }
     Clear-Term ([Win]::ByClass('mintty'))
     Start-Sleep -Milliseconds 600
     foreach ($ln in $b.lines) {
@@ -976,7 +1123,7 @@ if ($want -eq 'GUI') {
   }
   # paced typing: a learner has to be able to follow the code as it appears.
   # ~5 characters a second, a short pause before ENTER and a beat after it.
-  $script:TypeCharMs = 190
+  $script:TypeCharMs = 110
   function TypeText([string]$t, [int]$d = 10) {
     $lines = $t -split "`n"
     # A payload ending in a newline splits into its lines plus an empty tail, and the tail
@@ -1062,10 +1209,101 @@ if ($want -eq 'GUI') {
     Log ('FOCUSFIT FAILED rect ' + $r2.Left + ',' + $r2.Top + ',' + $r2.Right + ',' + $r2.Bottom)
   }
 
+  $script:gateChecked = $false
   foreach ($b in $sessionBeats) {
+    # The gate belongs here, not before the loop: the staging beats are what open VS Code and
+    # the folder, so a frame taken before them photographs a desktop that is not the take's.
+    # It runs once, on the first beat that carries a page - the first frame that will be filmed.
+    if (-not $script:gateChecked -and $b.page) {
+      $script:gateChecked = $true
+    # ---- PREFLIGHT GATE (GUI path): one frame before the first beat, before any page is filmed. ----
+    # A take that records an empty editor, a sign-in modal or a notification is worse than a take
+    # that did not run. Fails CLOSED on dirt that is wrong on any page (empty editor tab strip, or a
+    # bright notification band) and fails OPEN on tooling errors, so a missing module can never block
+    # every capture. EMPTY is left to the in-page PREFLIGHT-VISUAL check, which knows it is an editor.
+    $pfScript = Join-Path $env:GITHUB_WORKSPACE 'scripts/preflight.py'
+    if (Test-Path $pfScript) {
+      $pfPng = Join-Path $OutDir 'gui-gate.png'
+      if (Test-Path $pfPng) { Remove-Item $pfPng -Force }
+      try {
+        $pfBmp = New-Object System.Drawing.Bitmap 1920,1080
+        $pfG = [System.Drawing.Graphics]::FromImage($pfBmp)
+        $pfG.CopyFromScreen(0, 0, 0, 0, $pfBmp.Size)
+        $pfBmp.Save($pfPng, [System.Drawing.Imaging.ImageFormat]::Png)
+        $pfG.Dispose(); $pfBmp.Dispose()
+        Log ('PREFLIGHT-GATE-FRAME ' + $pfPng)
+      } catch { Log ('PREFLIGHT-GATE-SKIPPED capture failed: ' + $_.Exception.Message) }
+      if (Test-Path $pfPng) {
+        $pfRaw = (& $pyExe $pfScript $pfPng --json 2>&1 | Out-String)
+        Log ('PREFLIGHT-GATE raw=' + ($pfRaw -replace "`r?`n", ' | '))
+        $pfReasons = @()
+        try { $pfReasons = @(($pfRaw | ConvertFrom-Json).reasons) } catch { Log 'PREFLIGHT-GATE-SKIPPED unparsable output' }
+        $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST)' })
+        if ($pfBlock.Count -gt 0) {
+          foreach ($r in $pfBlock) { Log ('PREFLIGHT-GATE-FAIL ' + $r) }
+          throw ('REFUSING TO RECORD: the screen before the first beat is not clean: ' + ($pfBlock -join ' / '))
+        }
+        if ($pfRaw -match '"ok":\s*true') { Log ('PREFLIGHT-GATE pass reasons=' + $pfReasons.Count) }
+        else { Log 'PREFLIGHT-GATE-SKIPPED the checker did not return a verdict' }
+      } else { Log 'PREFLIGHT-GATE-SKIPPED no frame' }
+    } else { Log 'PREFLIGHT-GATE-SKIPPED no script' }
+    }
+    # ---- SETUP OFF CAMERA (Main, 25 Dec): no setup command may execute while the camera is
+    # rolling. A beat's setup runs in the harness's own console, never typed into the filmed
+    # terminal, and before BEAT_START, so the page's footage opens on a screen that was never
+    # touched on camera. If state has to change mid-page, the page is split, not hidden by clear.
+    if ($b.ContainsKey('setup') -and $b.setup -and @($b.setup).Count -gt 0) {
+      $bashExe = 'C:\Program Files\Git\bin\bash.exe'
+      if (-not (Test-Path $bashExe)) { $bashExe = 'C:\Program Files\Git\usr\bin\bash.exe' }
+      foreach ($sc in @($b.setup)) {
+        if (-not $sc) { continue }
+        $scClean = (([string]$sc) -replace '\s*@\d+\s*$','').Trim()
+        $scOut = (& $bashExe -lc $scClean 2>&1 | Out-String)
+        $scRc = $LASTEXITCODE
+        Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cmd=' + $scClean)
+        if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' ' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
+      }
+    }
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    # FIXTURE-STALE: a page declares the state of the files it reads, and the harness checks it
+    # before anything is filmed. Three defects came from this family: 5-P01 ran a day_total.py
+    # that was still the five-line start, the five B pages ran the pre-edit size.py, ship.py and
+    # day_total.py, and 5-P15a typed over a file that still had content. An eye check on the
+    # frame cannot catch a file that is simply the wrong version, so the check is here.
+    if ($b.fixtures -or $b.fixturesAbsent) {
+      $fixRoot = 'C:/course/05/shop-tools'
+      $fixBad = @()
+      foreach ($ap in @($b.fixturesAbsent)) {
+        if ($ap -and (Test-Path -LiteralPath (Join-Path $fixRoot $ap))) { $fixBad += ('present-but-must-be-absent ' + $ap) }
+      }
+      if ($b.fixtures) {
+        foreach ($fx in $b.fixtures.PSObject.Properties) {
+          $rel = $fx.Name; $want = ([string]$fx.Value).ToLower()
+          $full = Join-Path $fixRoot $rel
+          if (-not (Test-Path -LiteralPath $full)) { $fixBad += ('missing ' + $rel); continue }
+          # the repo checkout is CRLF while the declared hashes are of the LF text: normalise both
+          $gotRaw = ''
+          try { $gotRaw = [System.IO.File]::ReadAllText($full) } catch { }
+          $got = ([System.BitConverter]::ToString([System.Security.Cryptography.SHA256]::Create().ComputeHash([System.Text.Encoding]::UTF8.GetBytes(($gotRaw -replace "`r`n", "`n"))))).Replace('-','').ToLower()
+          if ($got -ne $want) { $fixBad += ($rel + ' sha=' + $got.Substring(0,10) + ' want=' + $want.Substring(0,10)) }
+        }
+      }
+      if ($fixBad.Count -gt 0) {
+        Log ('FIXTURE-STALE ' + $b.id + ' ' + ($fixBad -join ' | '))
+        throw ('FIXTURE-STALE ' + $b.id + ': ' + ($fixBad -join ' | '))
+      }
+      Log ('FIXTURE-OK ' + $b.id)
+    }
+    # a page that edits an existing file declares the sha256 that file must have after the save.
+    # run 51789207143 saved a one-line day_total.py and passed every gate, so 'a file exists' is
+    # not enough: the content has to be the expected one.
+    $script:expectAfter = $null
+    if ($b.afterSha) {
+      $script:expectAfter = @{}
+      foreach ($fx in $b.afterSha.PSObject.Properties) { $script:expectAfter[$fx.Name] = ([string]$fx.Value).ToLower() }
+    }
     # a page must open on a maximised, cleared terminal: do it before the page's first frame, not after
     if ($b.lines -and $b.lines.Count -gt 0) {
       $thp = Get-Term
@@ -1086,6 +1324,16 @@ if ($want -eq 'GUI') {
           # existing file -> Ctrl+P quick open with the workspace-relative path; missing file -> Ctrl+N,
           # and the ^s that follows writes it to the page's path (four's newfile+save, same thing).
           $winPath = $op -replace '/', '\'
+          # a relative open: was resolved against the harness's own directory (the repo root), not the
+          # lesson folder, so every editor page took the 'newfile' route: ^n gave an untitled buffer, the
+          # typing went there, ^s opened Save As and no file was ever written (runs 51783057418, 51784062285).
+          # $startDir is a git-bash path (/c/course/05/shop-tools); joining that raw gave '\c\course\...',
+          # which Windows reads as C:\c\course\... -- still wrong, so run 51785695604 kept newfile-ing.
+          if ($winPath -notmatch '^[A-Za-z]:' -and $winPath -notmatch '^\\\\') {
+            $sdWin = $startDir
+            if ($sdWin -match '^/([a-zA-Z])/(.*)$') { $sdWin = $matches[1].ToUpper() + ':\' + ($matches[2] -replace '/', '\') }
+            $winPath = Join-Path $sdWin $winPath
+          }
           $script:openPath = $winPath
           $exists = Test-Path -LiteralPath $winPath
           # quick open searches the warm window's root, so give it the file's own name, not a path
@@ -1419,20 +1667,89 @@ if ($want -eq 'GUI') {
           [System.Windows.Forms.SendKeys]::SendWait('^n')
           Start-Sleep -Milliseconds 900
           Log 'GUI=newfile'
+        } elseif ($st -match '^typeat:(?s)(.*)$') {
+          # in-place typing: no select-all, so it replaces exactly what is selected right now.
+          # type: clears the whole buffer by design, which is right for a fresh page and fatal
+          # for "change line 4" (it left day_total.py as a single line in run 51789207143).
+          FocusCode
+          $tat = $matches[1]
+          TypeText $tat
+          Start-Sleep -Milliseconds 600
+          Log ('GUI=typeat len=' + $tat.Length)
         } elseif ($st -match '^type:(?s)(.*)$') {
           FocusCode
+          # Rule: a beat that writes into a file which already has content clears it first.
+          # Read the buffer, then Ctrl+A so the typing replaces all of it, and measure the
+          # result afterwards: old content plus new content is a failure, not a style issue
+          # (5-P15a filmed a while-block twice because the seed was still in the buffer).
+          $beforeN = ''
+          try {
+            $fgw0 = [Win]::GetForegroundWindow()
+            if ($script:codeHwnd -and $fgw0 -eq $script:codeHwnd) {
+              [System.Windows.Forms.SendKeys]::SendWait('^a')
+              Start-Sleep -Milliseconds 250
+              [System.Windows.Forms.SendKeys]::SendWait('^c')
+              Start-Sleep -Milliseconds 300
+              $beforeN = ([string](Get-Clipboard -Raw)) -replace "`r", ''
+              [System.Windows.Forms.SendKeys]::SendWait('{RIGHT}')
+              Start-Sleep -Milliseconds 150
+              Log ('GUI=buffer-before chars=' + $beforeN.Length)
+            }
+          } catch { }
+          [System.Windows.Forms.SendKeys]::SendWait('^a')
+          Start-Sleep -Milliseconds 250
+          Log 'GUI=clear select-all'
           $t0 = Get-Date
-          TypeText $matches[1]
+          $typed = $matches[1]
+          TypeText $typed
           $ms = [int]((Get-Date) - $t0).TotalMilliseconds
           $rate = ''
           if ($script:steadyMs -gt 0) { $rate = [math]::Round(($script:steadyChars * 1000.0) / $script:steadyMs, 2) }
           Log ('GUI=type-pace chars=' + $matches[1].Length + ' ms=' + $ms + ' steady_chars=' + $script:steadyChars + ' steady_ms=' + $script:steadyMs + ' chars_per_s=' + $rate)
           Start-Sleep -Milliseconds 500
           Log ('GUI=type ' + ($matches[1] -replace "`n", ' / '))
+          # Read the buffer back and compare TEXT, not a byte count: a file replaced by the wrong
+          # content of the same length passes a byte check (that is how size.py lost its lines and
+          # the log still said bytes=101). Only when the editor is in front - ^c in a terminal
+          # would send SIGINT to the running program.
+          try {
+            $fgw = [Win]::GetForegroundWindow()
+            if ($script:codeHwnd -and $fgw -eq $script:codeHwnd) {
+              [System.Windows.Forms.SendKeys]::SendWait('^a')
+              Start-Sleep -Milliseconds 200
+              [System.Windows.Forms.SendKeys]::SendWait('^c')
+              Start-Sleep -Milliseconds 300
+              [System.Windows.Forms.SendKeys]::SendWait('{RIGHT}')
+              Start-Sleep -Milliseconds 120
+              $buf = [string](Get-Clipboard -Raw)
+              $bufN = ($buf -replace "`r", '')
+              $wantN = ($typed -replace "`r", '')
+              $wantLine = ($wantN.TrimEnd("`n"))
+              $bufLines = ($bufN -split "`n")
+              $hit = $false
+              foreach ($bl in $bufLines) { if ($bl -ceq $wantLine) { $hit = $true; break } }
+              if (-not $hit -and $bufN.Contains($wantLine)) { $hit = $true }
+              Log ('GUI=type-verify chars_typed=' + $typed.Length + ' buffer_chars=' + $bufN.Length + ' line_found=' + $hit)
+              $typedN = ($typed -replace "`r", '')
+              if ($beforeN.Trim().Length -gt 0 -and $bufN.Length -gt ([math]::Max($beforeN.Length, $typedN.Length) * 1.3 + 8)) {
+                throw ('FILE-NOT-CLEARED before=' + $beforeN.Length + ' after=' + $bufN.Length + ' typed=' + $typedN.Length)
+              }
+              if (-not $hit) {
+                throw ('typed text is not in the editor buffer: typed ' + ($wantLine -replace "`n",' / ') + ' | buffer ' + ($bufN -replace "`n",' / '))
+              }
+              if ($bufN.Contains('\n') -or $bufN.Contains('\t')) {
+                throw 'the editor buffer contains a literal backslash escape'
+              }
+            }
+          } catch {
+            if ($_.Exception.Message -like '*typed text is not*' -or $_.Exception.Message -like '*literal backslash*' -or $_.Exception.Message -like '*FILE-NOT-CLEARED*') { throw }
+            Log ('GUI=type-verify-skipped ' + $_.Exception.Message)
+          }
         } elseif ($st -match '^save:(.+)$') {
           FocusCode
           $sp = $matches[1]
           $lp = $sp -replace '/', '\'
+          $saved = $false
           for ($attempt = 1; $attempt -le 2; $attempt++) {
             [System.Windows.Forms.SendKeys]::SendWait('^s')
             Start-Sleep -Milliseconds 4000
@@ -1440,13 +1757,18 @@ if ($want -eq 'GUI') {
             Start-Sleep -Milliseconds 1200
             [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
             Start-Sleep -Milliseconds 3000
-            if (Test-Path -LiteralPath $lp) { Log ('GUI=save ' + $sp + ' attempt=' + $attempt + ' EXISTS=True'); break }
+            if (Test-Path -LiteralPath $lp) { Log ('GUI=save ' + $sp + ' attempt=' + $attempt + ' EXISTS=True'); $saved = $true; break }
             Log ('GUI=save ' + $sp + ' attempt=' + $attempt + ' EXISTS=False')
             FocusCode
             Start-Sleep -Milliseconds 800
             [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
             Start-Sleep -Milliseconds 800
           }
+          # a save that wrote nothing used to pass silently: run 51783057418 typed the whole
+          # day_total block into an untitled buffer, the Save As dialog never took the path, and
+          # the next page opened a file that did not exist. A save that leaves no file is a fail.
+          if (-not $saved) { throw ('SAVE-FAILED ' + $sp + ': no file after two attempts') }
+          Log ('GUI=save-ok ' + $sp)
         } elseif ($st -match '^palette:(.+)$') {
           FocusCode
           [System.Windows.Forms.SendKeys]::SendWait('^+p')
@@ -1474,6 +1796,11 @@ if ($want -eq 'GUI') {
               Start-Sleep -Milliseconds 350
               $ct = Get-Clipboard -Raw
               Log ('GUI=typed len=' + ([string]$ct).Length + ' path=' + $script:openPath)
+              # ^a selected the whole buffer to read it back. If the selection is left standing,
+              # the next typed character replaces the entire file: that is how size.py lost its
+              # other lines. Collapse the selection to its end before anything else runs.
+              [System.Windows.Forms.SendKeys]::SendWait('{RIGHT}')
+              Start-Sleep -Milliseconds 150
             } catch { Log ('GUI=typed-error ' + $_.Exception.Message) }
             [System.Windows.Forms.SendKeys]::SendWait('^s')
             Start-Sleep -Milliseconds 2200
@@ -1490,6 +1817,31 @@ if ($want -eq 'GUI') {
               $sz2 = -1
               try { $sz2 = (Get-Item -LiteralPath $script:openPath).Length } catch { }
               Log ('GUI=saveas path=' + $script:openPath + ' bytes=' + $sz2)
+            }
+            $fp = $script:openPath
+            if ($fp -and (Test-Path -LiteralPath $fp)) {
+              $raw = ''
+              try { $raw = [System.IO.File]::ReadAllText($fp) } catch { }
+              $sha = (Get-FileHash -LiteralPath $fp -Algorithm SHA256).Hash.ToLower()
+              # hash the text with line endings normalised, so a CRLF save and an LF asset compare equal
+              $norm = $raw -replace "`r`n", "`n"
+              $shaN = ([System.BitConverter]::ToString([System.Security.Cryptography.SHA256]::Create().ComputeHash([System.Text.Encoding]::UTF8.GetBytes($norm)))).Replace('-','').ToLower()
+              $flat = ($raw -replace "`r?`n", ' | ')
+              if ($flat.Length -gt 4000) { $flat = $flat.Substring(0, 4000) + '...' }
+              Log ('GUI=file-after path=' + $fp + ' chars=' + $raw.Length + ' sha=' + $sha)
+              Log ('GUI=file-text ' + $flat)
+              if ($script:expectAfter) {
+                $akey = $null
+                foreach ($k in $script:expectAfter.Keys) { if ($fp -like ('*' + ($k -replace '/', '\'))) { $akey = $k } }
+                if ($akey) {
+                  if ($shaN -ne $script:expectAfter[$akey]) {
+                    Log ('EDIT-MISMATCH ' + $b.id + ' ' + $akey + ' chars=' + $raw.Length + ' sha=' + $shaN.Substring(0,12) + ' want=' + $script:expectAfter[$akey].Substring(0,12))
+                    Log ('GUI=file-hex ' + ([System.BitConverter]::ToString([System.Text.Encoding]::UTF8.GetBytes($raw))).Replace('-',''))
+                    throw ('EDIT-MISMATCH ' + $b.id + ': ' + $akey + ' is not the content the page declared')
+                  }
+                  Log ('EDIT-OK ' + $b.id + ' ' + $akey)
+                }
+              }
             }
             continue
           }
@@ -1620,8 +1972,38 @@ if ($want -eq 'GUI') {
           Start-Sleep -Milliseconds 900
           Log ("KEY=" + $ch)
         } else { Type-Line $ln 26 }
+        if ($ln -match '(^|\|\s*)\s*python(\.exe)?\s') { $script:ranProgram = $true }
         Read-Back $ln
         if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
+      }
+      # A page that starts a program must end with the shell back: a program left waiting for
+      # input swallows the next page's first command (5-P19b showed `Quantity: python ...`).
+      # This is the closing rule, checked here instead of by eye.
+      if ($script:ranProgram) {
+        $script:ranProgram = $false
+        $tp2 = Get-Term
+        if ($tp2 -ne [IntPtr]::Zero) {
+          try { [void][Win]::ForceForeground($tp2) } catch { }
+          Start-Sleep -Milliseconds 300
+          # Close it the way a person would: an empty Enter hits the empty-input break first,
+          # Ctrl-C second. A program still running at the end of a beat is a failed beat.
+          # An empty Enter ends a program waiting on input. Only if the prompt still does not
+          # come back is the program something else, and only then is Ctrl-C sent: sending it
+          # at a healthy prompt prints a literal ^C into the take (run 51779126598 did that on
+          # every page).
+          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+          Start-Sleep -Milliseconds 700
+          $closed = $true
+          try { Wait-Ready $tp2 $true 6000 } catch { $closed = $false }
+          if (-not $closed) {
+            [System.Windows.Forms.SendKeys]::SendWait('^c')
+            Start-Sleep -Milliseconds 800
+            try { Wait-Ready $tp2 $true 8000 } catch { throw ('PAGE-OPEN ' + $b.id + ': a program is still running at the end of the beat') }
+            Log ('PAGE-CLOSED-WITH-CTRLC ' + $b.id)
+          } else {
+            Log ('PAGE-CLOSED ' + $b.id)
+          }
+        }
       }
     }
     if ($b.expect) { Check-Lines ([string]$b.expect) @($b.expectLines) }
