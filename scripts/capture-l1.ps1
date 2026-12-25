@@ -588,7 +588,17 @@ function Clear-Term([IntPtr]$h) {
     $row = Get-ScreenRow $h
     if ($null -ne $row -and $row.green -ge 6) { $ready = $true }
   } catch { }
-  if (-not $ready) { Log 'CLEAR=skipped no prompt (a program is running)'; return }
+  if (-not $ready) {
+    # A program that is still running owns the input line. Sending Ctrl+L now prints a literal
+    # ^L into it (that is how 5-P19a and 5-P26 were lost). Wait for the prompt; if it never
+    # comes, the beat fails here instead of filming the damage.
+    try { Wait-Ready $h $true 8000 } catch { }
+    $row2 = Get-ScreenRow $h
+    if ($null -eq $row2 -or $row2.green -lt 6) {
+      Log 'CLEAR-BLOCKED no prompt - a program is still running'
+      throw 'CLEAR-TERM-WHILE-PROGRAM-RUNNING'
+    }
+  }
   [Keys]::PostChar($h, [char]12)
   Start-Sleep -Milliseconds 300
 }
@@ -726,7 +736,13 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 25000) {
     }
     Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2))
     if ($wantPrompt) { throw ('the shell prompt did not come back within the wait - a program is still running') }
-  } catch { Log ('PROMPTWAIT=error ' + $_.Exception.Message) }
+  } catch {
+    Log ('PROMPTWAIT=error ' + $_.Exception.Message)
+    # The guards below exist to stop a beat from typing into a running program. Swallowing the
+    # throw made them advisory: the log said PROMPTWAIT=error and the beat went on typing
+    # (5-P26). A guard that does not stop the run is not a guard.
+    if ($wantPrompt) { throw }
+  }
 }
 
 function Type-Line([string]$t, [int]$d = 30) {
@@ -1488,6 +1504,27 @@ if ($want -eq 'GUI') {
           Log 'GUI=newfile'
         } elseif ($st -match '^type:(?s)(.*)$') {
           FocusCode
+          # Rule: a beat that writes into a file which already has content clears it first.
+          # Read the buffer, then Ctrl+A so the typing replaces all of it, and measure the
+          # result afterwards: old content plus new content is a failure, not a style issue
+          # (5-P15a filmed a while-block twice because the seed was still in the buffer).
+          $beforeN = ''
+          try {
+            $fgw0 = [Win]::GetForegroundWindow()
+            if ($script:codeHwnd -and $fgw0 -eq $script:codeHwnd) {
+              [System.Windows.Forms.SendKeys]::SendWait('^a')
+              Start-Sleep -Milliseconds 250
+              [System.Windows.Forms.SendKeys]::SendWait('^c')
+              Start-Sleep -Milliseconds 300
+              $beforeN = ([string](Get-Clipboard -Raw)) -replace "`r", ''
+              [System.Windows.Forms.SendKeys]::SendWait('{RIGHT}')
+              Start-Sleep -Milliseconds 150
+              Log ('GUI=buffer-before chars=' + $beforeN.Length)
+            }
+          } catch { }
+          [System.Windows.Forms.SendKeys]::SendWait('^a')
+          Start-Sleep -Milliseconds 250
+          Log 'GUI=clear select-all'
           $t0 = Get-Date
           $typed = $matches[1]
           TypeText $typed
@@ -1519,6 +1556,10 @@ if ($want -eq 'GUI') {
               foreach ($bl in $bufLines) { if ($bl -ceq $wantLine) { $hit = $true; break } }
               if (-not $hit -and $bufN.Contains($wantLine)) { $hit = $true }
               Log ('GUI=type-verify chars_typed=' + $typed.Length + ' buffer_chars=' + $bufN.Length + ' line_found=' + $hit)
+              $typedN = ($typed -replace "`r", '')
+              if ($beforeN.Trim().Length -gt 0 -and $bufN.Length -gt ([math]::Max($beforeN.Length, $typedN.Length) * 1.3 + 8)) {
+                throw ('FILE-NOT-CLEARED before=' + $beforeN.Length + ' after=' + $bufN.Length + ' typed=' + $typedN.Length)
+              }
               if (-not $hit) {
                 throw ('typed text is not in the editor buffer: typed ' + ($wantLine -replace "`n",' / ') + ' | buffer ' + ($bufN -replace "`n",' / '))
               }
@@ -1527,7 +1568,7 @@ if ($want -eq 'GUI') {
               }
             }
           } catch {
-            if ($_.Exception.Message -like '*typed text is not*' -or $_.Exception.Message -like '*literal backslash*') { throw }
+            if ($_.Exception.Message -like '*typed text is not*' -or $_.Exception.Message -like '*literal backslash*' -or $_.Exception.Message -like '*FILE-NOT-CLEARED*') { throw }
             Log ('GUI=type-verify-skipped ' + $_.Exception.Message)
           }
         } elseif ($st -match '^save:(.+)$') {
@@ -1726,7 +1767,7 @@ if ($want -eq 'GUI') {
           Start-Sleep -Milliseconds 900
           Log ("KEY=" + $ch)
         } else { Type-Line $ln 26 }
-        if ($ln -match '^\s*python(\.exe)?\s') { $script:ranProgram = $true }
+        if ($ln -match '(^|\|\s*)\s*python(\.exe)?\s') { $script:ranProgram = $true }
         Read-Back $ln
         if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
       }
@@ -1739,7 +1780,19 @@ if ($want -eq 'GUI') {
         if ($tp2 -ne [IntPtr]::Zero) {
           try { [void][Win]::ForceForeground($tp2) } catch { }
           Start-Sleep -Milliseconds 300
-          Wait-Ready $tp2 $true 12000
+          # Close it the way a person would: an empty Enter hits the empty-input break first,
+          # Ctrl-C second. A program still running at the end of a beat is a failed beat.
+          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+          Start-Sleep -Milliseconds 700
+          $rowC = $null
+          try { $rowC = Get-ScreenRow $tp2 } catch { }
+          if ($null -eq $rowC -or $rowC.green -lt 6) {
+            [System.Windows.Forms.SendKeys]::SendWait('^c')
+            Start-Sleep -Milliseconds 700
+          }
+          $closed = $true
+          try { Wait-Ready $tp2 $true 12000 } catch { $closed = $false }
+          if (-not $closed) { throw ('PAGE-OPEN ' + $b.id + ': a program is still running at the end of the beat') }
           Log ('PAGE-CLOSED ' + $b.id)
         }
       }
