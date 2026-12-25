@@ -1841,18 +1841,22 @@ if ($want -eq 'GUI') {
           Start-Sleep -Milliseconds 300
           # Close it the way a person would: an empty Enter hits the empty-input break first,
           # Ctrl-C second. A program still running at the end of a beat is a failed beat.
+          # An empty Enter ends a program waiting on input. Only if the prompt still does not
+          # come back is the program something else, and only then is Ctrl-C sent: sending it
+          # at a healthy prompt prints a literal ^C into the take (run 51779126598 did that on
+          # every page).
           [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
           Start-Sleep -Milliseconds 700
-          $rowC = $null
-          try { $rowC = Get-ScreenRow $tp2 } catch { }
-          if ($null -eq $rowC -or $rowC.green -lt 6) {
-            [System.Windows.Forms.SendKeys]::SendWait('^c')
-            Start-Sleep -Milliseconds 700
-          }
           $closed = $true
-          try { Wait-Ready $tp2 $true 12000 } catch { $closed = $false }
-          if (-not $closed) { throw ('PAGE-OPEN ' + $b.id + ': a program is still running at the end of the beat') }
-          Log ('PAGE-CLOSED ' + $b.id)
+          try { Wait-Ready $tp2 $true 6000 } catch { $closed = $false }
+          if (-not $closed) {
+            [System.Windows.Forms.SendKeys]::SendWait('^c')
+            Start-Sleep -Milliseconds 800
+            try { Wait-Ready $tp2 $true 8000 } catch { throw ('PAGE-OPEN ' + $b.id + ': a program is still running at the end of the beat') }
+            Log ('PAGE-CLOSED-WITH-CTRLC ' + $b.id)
+          } else {
+            Log ('PAGE-CLOSED ' + $b.id)
+          }
         }
       }
     }
