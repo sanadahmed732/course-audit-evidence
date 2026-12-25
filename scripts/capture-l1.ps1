@@ -1308,6 +1308,10 @@ if ($want -eq 'GUI') {
           # existing file -> Ctrl+P quick open with the workspace-relative path; missing file -> Ctrl+N,
           # and the ^s that follows writes it to the page's path (four's newfile+save, same thing).
           $winPath = $op -replace '/', '\'
+          # a relative open: was resolved against the harness's own directory (the repo root), not the
+          # lesson folder, so every editor page took the 'newfile' route: ^n gave an untitled buffer, the
+          # typing went there, ^s opened Save As and no file was ever written (runs 51783057418, 51784062285).
+          if ($winPath -notmatch '^[A-Za-z]:' -and $winPath -notmatch '^\\\\') { $winPath = Join-Path $startDir $winPath }
           $script:openPath = $winPath
           $exists = Test-Path -LiteralPath $winPath
           # quick open searches the warm window's root, so give it the file's own name, not a path
