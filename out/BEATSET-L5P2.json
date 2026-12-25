@@ -1,6 +1,6 @@
 {
  "lecture": 5,
- "session": "L5-P2-H2",
+ "session": "L5-P2-I",
  "cwd": "/c/course/05/shop-tools",
  "warm": [],
  "beats": [
@@ -93,7 +93,8 @@
    "lines": [
     "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/size_start.py /c/course/05/shop-tools/scripts/size.py @500",
     "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/day_total_start.py /c/course/05/shop-tools/scripts/day_total.py @500",
-    "sha256sum /c/course/05/shop-tools/scripts/size.py /c/course/05/shop-tools/scripts/day_total.py @1200"
+    "sha256sum /c/course/05/shop-tools/scripts/size.py /c/course/05/shop-tools/scripts/day_total.py @1200",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/ship_start.py /c/course/05/shop-tools/scripts/ship.py @500"
    ],
    "gui": [],
    "verify": "",
@@ -114,80 +115,49 @@
    "pad": 0
   },
   {
-   "id": "5-P21_NO_ORDERS_A",
-   "page": "5-P21_no_orders",
+   "id": "5-P09_ADD_TO_THE_BILL_A",
+   "page": "5-P09_add_to_the_bill_a",
    "gui": [
-    "open:C:/course/05/shop-tools/scripts/day_total.py",
+    "open:C:/course/05/shop-tools/scripts/ship.py",
     "wait:1500",
     "key:^a",
     "wait:300",
-    "type:total = 0\ncount = 0\nwhile True:\n    text = input(\"Quantity: \")\n    if not text:\n        break\n    quantity = int(text)\n    if quantity == 0:\n        continue\n    total += quantity\n    count += 1\nprint(f\"Orders : {count}\")\nprint(f\"Units : {total}\")\nprint(f\"Average : {total / count:.1f}\")",
+    "type:paid = input(\"Paid (yes/no): \") == \"yes\"\nregular = input(\"Regular (yes/no): \") == \"yes\"\nif paid or regular:\n    print(\"Send it\")\nelse:\n    print(\"Wait\")\nif regular and not paid:\n    print(\"Add to the bill\")",
     "key:^s",
     "wait:900",
     "key:{RIGHT}"
    ],
    "lines": [],
    "expect": [
-    "day_total.py from cue 5-P15a."
+    "ship.py from cue 5-P08a."
    ],
    "unmapped": []
   },
   {
-   "id": "5-P21_NO_ORDERS_B",
-   "page": "5-P21_no_orders",
+   "id": "5-P26_CHECK_DELIVERY_B_A",
+   "page": "5-P26_check_delivery_b",
+   "gui": [
+    "open:C:/course/05/shop-tools/scripts/delivery.py",
+    "wait:1500",
+    "key:^a",
+    "wait:300",
+    "type:total = float(input(\"Total: \"))\npickup = input(\"Pickup (yes/no): \") == \"yes\"\nif pickup or total >= 500:\n    print(\"Delivery : 0\")\nelif total >= 200:\n    print(\"Delivery : 30\")\nelse:\n    print(\"Delivery : 50\")",
+    "key:^s",
+    "wait:900",
+    "key:{RIGHT}"
+   ],
+   "lines": [],
+   "expect": [
+    "delivery.py from cue 5-P26a."
+   ],
+   "unmapped": []
+  },
+  {
+   "id": "5-P26_CHECK_DELIVERY_B_B",
+   "page": "5-P26_check_delivery_b",
    "gui": [],
    "lines": [
-    "python scripts/day_total.py @2500",
-    "@3000"
-   ],
-   "expect": [],
-   "unmapped": []
-  },
-  {
-   "id": "5-P22_ASK_FIRST_A",
-   "page": "5-P22_ask_first_a",
-   "gui": [
-    "open:C:/course/05/shop-tools/scripts/day_total.py",
-    "wait:1500",
-    "key:^a",
-    "wait:300",
-    "type:total = 0\ncount = 0\nwhile True:\n    text = input(\"Quantity: \")\n    if not text:\n        break\n    quantity = int(text)\n    if quantity == 0:\n        continue\n    total += quantity\n    count += 1\nprint(f\"Orders : {count}\")\nprint(f\"Units : {total}\")\nif count:\n    print(f\"Average : {total / count:.1f}\")\nelse:\n    print(\"No orders\")",
-    "key:^s",
-    "wait:900",
-    "key:{RIGHT}"
-   ],
-   "lines": [],
-   "expect": [
-    "day_total.py from cue 5-P15a."
-   ],
-   "unmapped": []
-  },
-  {
-   "id": "5-P23_FROM_A_FILE_A",
-   "page": "5-P23_from_a_file",
-   "gui": [
-    "open:C:/course/05/shop-tools/scripts/day_total.py",
-    "wait:1500",
-    "key:^a",
-    "wait:300",
-    "type:total = 0\ncount = 0\nwhile True:\n    text = input()\n    if not text:\n        break\n    quantity = int(text)\n    if quantity == 0:\n        continue\n    total += quantity\n    count += 1\nprint(f\"Orders : {count}\")\nprint(f\"Units : {total}\")\nif count:\n    print(f\"Average : {total / count:.1f}\")\nelse:\n    print(\"No orders\")",
-    "key:^s",
-    "wait:900",
-    "key:{RIGHT}"
-   ],
-   "lines": [],
-   "expect": [
-    "day_total.py from cue 5-P15a."
-   ],
-   "unmapped": []
-  },
-  {
-   "id": "5-P23_FROM_A_FILE_B",
-   "page": "5-P23_from_a_file",
-   "gui": [],
-   "lines": [
-    "cat data/quantities.txt @2500",
-    "cat data/quantities.txt | python scripts/day_total.py @4000"
+    "python ../check_part_two.py @3000"
    ],
    "expect": [],
    "unmapped": []
