@@ -66,6 +66,26 @@ $ver = (& $pyExe --version | Out-String).Trim()
 if ($ver -ne 'Python 3.14.11') { throw ("PIN_VERSION_MISMATCH: " + $ver) }
 Log ("PIN=" + $ver + " DIR=" + $target)
 
+# ---------------- duckdb gate ----------------
+# Lecture 44's content is built on duckdb 2.0.1: six of its pages print the version and the
+# query output. The capture runner ships no duckdb at all (2026-12-25: ModuleNotFoundError on
+# both the pinned 3.14.11 and the hosted 3.12.10), so a take would have filmed an import error
+# in place of every number. The install runs here, before the camera, and the version is checked
+# against the exact pin: a different version fails the run instead of shipping.
+$duckNeed = '2.0.1'
+if ($env:CAPTURE_DUCKDB_VERSION) { $duckNeed = $env:CAPTURE_DUCKDB_VERSION }
+$duckGet = { (& $pyExe -c "import duckdb; print(duckdb.__version__)" 2>&1 | Out-String).Trim() }
+$duckVer = & $duckGet
+if ($duckVer -ne $duckNeed) {
+  Log ('DUCKDB-INSTALL need=' + $duckNeed + ' found=' + ($duckVer -replace "`r?`n", ' / '))
+  $null = & $pyExe -m pip install --quiet --disable-pip-version-check ('duckdb==' + $duckNeed) 2>&1
+  $duckVer = & $duckGet
+}
+if ($duckVer -ne $duckNeed) {
+  throw ('DUCKDB-MISMATCH need=' + $duckNeed + ' got=' + ($duckVer -replace "`r?`n", ' / '))
+}
+Log ('DUCKDB-OK ' + $duckVer)
+
 # ---------------- stage C:\course ----------------
 $proj = 'C:\course'
 foreach ($d in @('01\data','01\scripts','01\logs')) { New-Item -ItemType Directory -Force (Join-Path $proj $d) | Out-Null }
