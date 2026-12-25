@@ -48,3 +48,14 @@ two was shot at the old rate; lecture 6 onward uses 110.
 The job log carries, per beat: `BEAT_START`, `PRESTAGE-OK`, `FIXTURE-OK`/`FIXTURE-STALE`,
 `GUI=typeat`, `GUI=savecheck`, `GUI=file-after`, `GUI=file-text`, `EDIT-OK`/`EDIT-MISMATCH`,
 `PAGE-CLOSED`. Start from the last `##[error]` and read upward.
+
+## 6. DUCKDB-OK / DUCKDB-MISMATCH (the analysis library the content is built on)
+Lecture 44 prints the duckdb version and runs duckdb queries on six pages. On 2026-12-25 the
+capture runner had no duckdb at all: `import duckdb` raised ModuleNotFoundError on the pinned
+Python 3.14.11 and on the hosted 3.12.10. A take would have filmed an import error where the
+numbers belong.
+
+The harness now pins `duckdb==2.0.1`, installs it before the camera opens when it is missing,
+and reads the version back through the interpreter. A different version throws
+`DUCKDB-MISMATCH` and the run fails; a good one logs `DUCKDB-OK 2.0.1`. `CAPTURE_DUCKDB_VERSION`
+overrides the pin for a single run, which is how the gate itself is tested.
