@@ -1,71 +1,38 @@
 {
  "lecture": 5,
- "session": "L5-P2-E7",
+ "session": "L5-P2-PROBE",
  "cwd": "/c/course/05/shop-tools",
  "prestage": [
   "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
   "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
-  "rm -rf /c/course/05/shop-tools",
-  "mkdir -p /c/course/05",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/start_practice.py /c/course/05/start_practice.py",
-  "cd /c/course/05 && python start_practice.py",
-  "mkdir -p /c/course/05/shop-tools",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/check_part_two.py /c/course/05/check_part_two.py",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/day_total_final.py /c/course/05/shop-tools/scripts/day_total.py",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/delivery_bad.py /c/course/05/shop-tools/scripts/delivery.py",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/big_orders_final.py /c/course/05/shop-tools/scripts/big_orders.py",
-  "ls /c/course/05/shop-tools/scripts"
+  "mkdir -p /c/course/05/shop-tools/scripts",
+  "printf 'a = 1\\nb = 2\\nc = 3\\nd = 4\\ne = 5\\n' > /c/course/05/shop-tools/scripts/probe.py",
+  "cat /c/course/05/shop-tools/scripts/probe.py"
  ],
  "beats": [
   {
-   "id": "5-P23_FROM_A_FILE",
-   "page": "5-P23_from_a_file",
+   "id": "PROBE-EDIT-LINE3",
+   "page": "PROBE-edit-line3",
    "gui": [
-    "open:scripts/day_total.py",
-    "key:^{HOME}",
-    "key:{DOWN}{DOWN}{DOWN}",
-    "key:{HOME}",
-    "key:+{END}",
-    "type:text = input()",
-    "key:^s",
-    "termfocus"
-   ],
-   "lines": [
-    "cat data/quantities.txt @2000",
-    "cat data/quantities.txt | python scripts/day_total.py @4000"
-   ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 0,
-   "fixtures": {
-    "scripts/day_total.py": "2a780545d8d6ebc6dfcd960da9b2c4d7b74511316332e6eabf44eee14c830199"
-   }
-  },
-  {
-   "id": "5-P26_CHECK_DELIVERY_B",
-   "page": "5-P26_check_delivery_b",
-   "gui": [
-    "open:scripts/delivery.py",
+    "open:scripts/probe.py",
     "key:^{HOME}",
     "key:{DOWN}{DOWN}",
     "key:{HOME}",
     "key:+{END}",
-    "type:if pickup or total >= 500:",
-    "key:^s",
-    "termfocus"
+    "typeat:c = 30",
+    "key:^s"
    ],
-   "lines": [
-    "python ../check_part_two.py @3000"
-   ],
+   "lines": [],
    "verify": "",
    "expect": "",
    "expectLines": [],
    "pad": 0,
    "fixtures": {
-    "scripts/delivery.py": "266fa9bfa281b307f393a65c79ab391099ac84dddf0e1c8320a8137163d2dad1",
-    "../check_part_two.py": "ad4d1c35b35f1d20227cb18b679bd91d3821ffff5a79c319e43df24a4fb537ca"
+    "scripts/probe.py": "33e76da53f9a66b0408d8fdea0396f878057712f949afb2a628810c180fe24aa"
+   },
+   "afterSha": {
+    "scripts/probe.py": "8c39b8212872f82e37e425e689acf23ce9b65e3bb3e155857092e388c647f204"
    }
   }
  ]
