@@ -1,4 +1,2 @@
 
-else:
-    print("Walk")
-elif quantity >= 5:
+    print("Car")
