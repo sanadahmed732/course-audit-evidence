@@ -1,16 +1,18 @@
 {
  "lecture": 5,
- "session": "L5-VER",
+ "session": "L5-VER2",
  "cwd": "/c/course/05",
  "prestage": [
   "mkdir -p /c/course/05",
   "rm -f /c/course/05/ver.txt",
-  "python --version > /c/course/05/ver.txt 2>&1",
-  "python -c \"import sys; print('sys.version:', sys.version)\" >> /c/course/05/ver.txt 2>&1",
-  "python -c \"import duckdb; print('duckdb:', duckdb.__version__)\" >> /c/course/05/ver.txt 2>&1",
-  "python -c \"import duckdb; print('duckdb file:', duckdb.__file__)\" >> /c/course/05/ver.txt 2>&1",
-  "python -m pip show duckdb >> /c/course/05/ver.txt 2>&1",
-  "cat /c/course/05/ver.txt"
+  "{ echo '--- which python'; which python; echo '--- python --version'; python --version; } >> /c/course/05/ver.txt 2>&1 || true",
+  "{ echo '--- python -c import sys'; python -c \"import sys; print(sys.version)\"; } >> /c/course/05/ver.txt 2>&1 || true",
+  "{ echo '--- python -c import duckdb'; python -c \"import duckdb; print(duckdb.__version__)\"; } >> /c/course/05/ver.txt 2>&1 || true",
+  "{ echo '--- pip show duckdb'; python -m pip show duckdb; } >> /c/course/05/ver.txt 2>&1 || true",
+  "{ echo '--- pip list duck'; python -m pip list 2>/dev/null | grep -i duck; } >> /c/course/05/ver.txt 2>&1 || true",
+  "{ echo '--- py launcher'; py --version; } >> /c/course/05/ver.txt 2>&1 || true",
+  "{ echo '--- done'; wc -c < /c/course/05/ver.txt; } >> /c/course/05/ver.txt 2>&1 || true",
+  "cat /c/course/05/ver.txt || true"
  ],
  "beats": [
   {
@@ -18,9 +20,9 @@
    "page": "ver_read",
    "gui": [
     "open:ver.txt",
-    "wait:1200",
+    "wait:1500",
     "key:^s",
-    "wait:800"
+    "wait:900"
    ],
    "lines": [],
    "verify": "",
