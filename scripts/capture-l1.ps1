@@ -214,6 +214,17 @@ if (Test-Path 'out/BEATSET.json') {
   if ($cuePeek -match '^GUI-L(\d+)(p\d+)?$') { $v = if ($matches[2]) { $matches[2].ToUpper() } else { '' }; $cand = 'out/BEATSET-L' + $matches[1] + $v + '.json'; if (Test-Path $cand) { $peekSrc = $cand } }
   try { $bsPeek = Get-Content $peekSrc -Raw | ConvertFrom-Json; if ($bsPeek.cwd) { $startDir = [string]$bsPeek.cwd } } catch { }
   Log ('STARTDIR=' + $startDir + ' FROM=' + $peekSrc)
+  # Capture geometry is a parameter, not a capability (Main, 26 Dec): a lecture declares the
+  # footage rectangle its pages were drawn for and every take in that lecture must match it, so
+  # one page can never come out a different size from its neighbours. The default stays
+  # 1680x640 so no lecture that does not declare one changes.
+  if ($bsPeek -and $bsPeek.geometry) {
+    try {
+      $gw = [int]$bsPeek.geometry.take_w; $gh = [int]$bsPeek.geometry.take_h
+      if ($gw -ge 640 -and $gh -ge 360) { $ClientW = $gw; $ClientH = $gh }
+      Log ('GEOMETRY-FROM-BEATSET take=' + $ClientW + 'x' + $ClientH + ' file=' + $peekSrc)
+    } catch { }
+  }
   # ---- PRESTAGE (off camera, before the shell opens) ----
   # Everything the take needs to exist before the first page - the project tree, the fixtures,
   # the settings - is built here, in the harness's own console, so the filmed terminal starts in
@@ -514,13 +525,13 @@ $script:clientOriginX = $cpt.X
 $script:clientOriginY = $cpt.Y
 $script:clientW = $cW
 $script:clientH = $cH
-Log ('TERMCLIENT_ORIGIN=' + $cpt.X + ',' + $cpt.Y + ' size=' + $cW + 'x' + $cH + ' take=1680x640')
+Log ('TERMCLIENT_ORIGIN=' + $cpt.X + ',' + $cpt.Y + ' size=' + $cW + 'x' + $cH + ' take=' + $ClientW + 'x' + $ClientH)
 # The crop must be the CLIENT area, so what has to hold is that the client area is big enough to
 # fill 1680x640 without any upscaling. Its screen origin is not required to be 0,0: the take is
 # cropped at the client origin by construction, so demanding 0,0 failed a run whose crop was
 # correct (51955313472, client at 0,23 behind a 23 px title bar).
-if ($cW -lt 1680 -or $cH -lt 640) {
-  throw ('CLIENT-ORIGIN-BAD the terminal client area is ' + $cW + 'x' + $cH + ' at ' + $cpt.X + ',' + $cpt.Y + ', too small to fill 1680x640 without scaling')
+if ($cW -lt $ClientW -or $cH -lt $ClientH) {
+  throw ('CLIENT-ORIGIN-BAD the terminal client area is ' + $cW + 'x' + $cH + ' at ' + $cpt.X + ',' + $cpt.Y + ', too small to fill ' + $ClientW + 'x' + $ClientH + ' without scaling')
 }
 
 # ---------------- typing ----------------
@@ -2366,7 +2377,7 @@ if ($script:termRect -and $script:termRect.Count -eq 4) {
     # The window title bar sits above the terminal content, so the crop starts below it and the
     # height comes from the target aspect - that keeps the scale exact and cuts no rows at all
     # when the window is fitted to 1908x727 of content.
-    $ch = [int]([math]::Round($cw / (1680.0 / 640.0)))
+    $ch = [int]([math]::Round($cw / ($ClientW * 1.0 / $ClientH)))
     $ch = $ch - ($ch % 2)
     # the crop starts at the measured CLIENT origin, never at the rect top plus a guessed title
     # bar height: a 38 px guess on a 23 px title bar cut 15 px off the terminal's first row
@@ -2375,7 +2386,7 @@ if ($script:termRect -and $script:termRect.Count -eq 4) {
     if ($cx -ne [int]$script:clientOriginX -or $cy -ne [int]$script:clientOriginY) {
       throw ('CROP-CLIENT-MISMATCH crop starts at ' + $cx + ',' + $cy + ' but the client area starts at ' + $script:clientOriginX + ',' + $script:clientOriginY)
     }
-    $vfArg = ('crop=' + $cw + ':' + $ch + ':' + $cx + ':' + $cy + ',scale=1680:640')
+    $vfArg = ('crop=' + $cw + ':' + $ch + ':' + $cx + ':' + $cy + ',scale=' + $ClientW + ':' + $ClientH)
   }
 }
 if ($vfArg) {
@@ -2391,7 +2402,7 @@ if (-not (Test-Path $take)) { throw 'TAKE_MISSING' }
 # rescaled the terminal, and a rescaled terminal is the stretched footage the owner refused.
 $gd = & ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 $take 2>&1
 Log ('TAKE-GEOM=' + $gd)
-if ($gd -notmatch '^1680,640') { throw ('TAKE-GEOM-MISMATCH: expected 1680x640, got ' + $gd) }
+if ($gd -notmatch ('^' + $ClientW + ',' + $ClientH + '$')) { throw ('TAKE-GEOM-MISMATCH: expected ' + $ClientW + 'x' + $ClientH + ', got ' + $gd) }
 Log ("TAKE=" + $take + " BYTES=" + (Get-Item $take).Length)
 $capIdEarly = $next.id
 $capTakeEarly = Join-Path $OutDir ($capIdEarly + '.mp4')
