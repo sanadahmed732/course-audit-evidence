@@ -2678,6 +2678,38 @@ if (Test-Path $gateFrame) {
   $edgeFrac = [math]::Round($bad / [math]::Max(1,$tot), 4)
   Log ('FRAME-GATE edge_wallpaper_frac=' + $edgeFrac + ' bottom3=checked right3=checked')
   if ($edgeFrac -gt 0.02) { throw ('SCREEN-NOT-FULL the frame still shows the desktop at the bottom or right edge: frac=' + $edgeFrac) }
+  # The blue-wallpaper test above reads the bottom three rows only, so a dark taskbar slipped past
+  # it: run 51980500312 scored frac=0 with the taskbar plainly in the frame (found by eye at t=40).
+  # A capture take has no subtitles and no UI of its own at the bottom, so a sharp horizontal edge
+  # in the last 60 rows means something other than the recorded window is in the frame.
+  try {
+    $bmpE = [System.Drawing.Bitmap]::FromFile($gateFrame)
+    $bw = $bmpE.Width; $bh = $bmpE.Height
+    $edgeRow = -1; $m1s = 0.0; $m2s = 0.0
+    $rows = @{}
+    for ($y = [math]::Max(0, $bh - 62); $y -lt $bh; $y++) {
+      $sum = 0.0; $n = 0
+      for ($x = 0; $x -lt $bw; $x += 8) {
+        $c = $bmpE.GetPixel($x, $y); $sum += ($c.R + $c.G + $c.B) / 3.0; $n++
+      }
+      $rows[$y] = $sum / [math]::Max(1, $n)
+    }
+    foreach ($y in ($rows.Keys | Sort-Object)) {
+      if ($rows.ContainsKey($y + 1)) {
+        $d = [math]::Abs($rows[$y + 1] - $rows[$y])
+        if ($d -gt 12) { $edgeRow = $y; $m1s = $rows[$y]; $m2s = $rows[$y + 1] }
+      }
+    }
+    if ($edgeRow -ge 0) {
+      Log ('FRAME-BOTTOM-EDGE row=' + $edgeRow + ' above=' + [math]::Round($m1s, 1) + ' below=' + [math]::Round($m2s, 1) + ' of ' + $bh)
+      throw ('SCREEN-NOT-FULL: a hard horizontal edge sits ' + ($bh - $edgeRow) + ' px above the bottom of the frame (' + [math]::Round($m1s,1) + ' -> ' + [math]::Round($m2s,1) + '). A capture take ends at the window, so this is a taskbar or a second window in the frame.')
+    }
+    Log ('FRAME-BOTTOM-EDGE none in the last 60 rows')
+    $bmpE.Dispose()
+  } catch {
+    if ($_.Exception.Message -like 'SCREEN-NOT-FULL*') { throw }
+    Log ('FRAME-BOTTOM-EDGE-FAIL ' + $_.Exception.Message)
+  }
 } else { Log 'FRAME-GATE=skip no t3 frame' }
 
 $probe = & ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 $take
