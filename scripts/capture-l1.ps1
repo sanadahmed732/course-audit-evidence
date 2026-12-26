@@ -221,7 +221,11 @@ if (Test-Path 'out/BEATSET.json') {
   if ($bsPeek -and $bsPeek.geometry) {
     try {
       $gw = [int]$bsPeek.geometry.take_w; $gh = [int]$bsPeek.geometry.take_h
-      if ($gw -ge 640 -and $gh -ge 360) { $ClientW = $gw; $ClientH = $gh }
+      if ($gw -ge 640 -and $gh -ge 360) {
+        # libx264 refuses an odd height outright ("height not divisible by 2"), which killed run
+        # 51961017417 at the remux after a full take had already been recorded
+        $ClientW = $gw - ($gw % 2); $ClientH = $gh - ($gh % 2)
+      }
       Log ('GEOMETRY-FROM-BEATSET take=' + $ClientW + 'x' + $ClientH + ' file=' + $peekSrc)
     } catch { }
   }
@@ -673,7 +677,26 @@ $script:codeWarm = $true
 try { [void][Win]::ForceForeground($termHwnd) } catch { }
 Start-Sleep -Milliseconds 900
 
-try { [Win]::HideShell(); Start-Sleep -Milliseconds 700; Log 'SHELL=hidden taskbar+icons' } catch { Log ('SHELL-HIDE-FAIL ' + $_.Exception.Message) }
+# The take's geometry is read here too, unconditionally: the GUI take resolves its beatset from
+# out/CUE.txt and out/BEATSET.json is often absent, which is how two runs were cropped to the
+# client size (1920x1009, an odd height libx264 refuses) after the geometry had been declared.
+try {
+  $gSrc = 'out/BEATSET.json'
+  $gCue = ''
+  if (Test-Path 'out/CUE.txt') { $gCue = (Get-Content 'out/CUE.txt' -Raw).Trim() }
+  if ($gCue -match '^GUI-L(\d+)(p\d+)?$') { $gv = if ($matches[2]) { $matches[2].ToUpper() } else { '' }; $gc = 'out/BEATSET-L' + $matches[1] + $gv + '.json'; if (Test-Path $gc) { $gSrc = $gc } }
+  if (Test-Path $gSrc) {
+    $gb = Get-Content $gSrc -Raw | ConvertFrom-Json
+    if ($gb.geometry) {
+      $gw = [int]$gb.geometry.take_w; $gh = [int]$gb.geometry.take_h
+      if ($gw -ge 640 -and $gh -ge 360) {
+        $ClientW = $gw - ($gw % 2); $ClientH = $gh - ($gh % 2)
+        Log ('GEOMETRY-LATE take=' + $ClientW + 'x' + $ClientH + ' file=' + $gSrc)
+      }
+    }
+  }
+} catch { Log ('GEOMETRY-LATE-FAIL ' + $_.Exception.Message) }
+try { [Win]::HideShell(); Start-Sleep -Milliseconds 700; Log 'SHELL=hidden taskbar+icons'; Log 'TASKBAR auto-hide=on hidden-before-recording=true' } catch { Log ('SHELL-HIDE-FAIL ' + $_.Exception.Message); Log 'TASKBAR auto-hide=FAILED' }
 try { [void](Fit-Term $termHwnd); Start-Sleep -Milliseconds 500 } catch { }
 # Resizing the window reflows the line the shell already drew, so the first typed command lands on
 # top of the old prompt (seen on lecture 44 R14 p04: "python --version" printed over "…cture-44 $").
@@ -2364,6 +2387,7 @@ if ($mkvLen -lt 10000) { throw 'RECORDER_EMPTY' }
 
 $take = Join-Path $OutDir ($Id + '.mp4')
 $vfArg = $null
+Log ('CROP-GEOM effective=' + $ClientW + 'x' + $ClientH + ' fullscreen=' + ($ClientW -eq 1920 -and $ClientH -eq 1080))
 if ($ClientW -eq 1920 -and $ClientH -eq 1080) {
   # declared full-screen geometry: the take IS the screen, 1920x1080, and the builder crops each
   # page to the window it was recorded with (lecture five's shape). Cropping here would shrink
