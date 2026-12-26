@@ -531,6 +531,33 @@ $udd = Join-Path $env:TEMP 'vscode-editor-profile'
 New-Item -ItemType Directory -Force (Join-Path $udd 'User') | Out-Null
 $settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.tabSize":2,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
 [System.IO.File]::WriteAllText((Join-Path $udd 'User\settings.json'), $settings, $u)
+# The warm window runs on $udd, but a beat that TYPES `code .` starts Code.exe through the PATH
+# shim, which reads the DEFAULT profile under %APPDATA%\Code\User and never sees $udd. That is
+# the profile that put a "Restricted Mode" banner in frame and merged three typed prints into one
+# line (runs 51946133459 and 51949759461): the settings were written to the profile the typed
+# command does not read. Write the same file to both, then read both back from disk and log what
+# they actually say - not what we believe we set.
+$appdir = Join-Path $env:APPDATA 'Code\User'
+New-Item -ItemType Directory -Force $appdir | Out-Null
+$appset = Join-Path $appdir 'settings.json'
+[System.IO.File]::WriteAllText($appset, $settings, $u)
+Log ('EDITOR-PROFILE-SEED path=' + $appset + ' sha256=' + (Get-FileHash -Algorithm SHA256 -LiteralPath $appset).Hash.ToLower().Substring(0,16) + ' bytes=' + $settings.Length)
+foreach ($sp2 in @($appset, (Join-Path $udd 'User\settings.json'))) {
+  try {
+    if (Test-Path -LiteralPath $sp2) {
+      $raw2 = [System.IO.File]::ReadAllText($sp2)
+      $sha2 = (Get-FileHash -Algorithm SHA256 -LiteralPath $sp2).Hash.ToLower()
+      $trust = 'absent'; $acc = 'absent'; $quick = 'absent'
+      try {
+        $j2 = $raw2 | ConvertFrom-Json
+        if ($null -ne $j2.'security.workspace.trust.enabled') { $trust = [string]$j2.'security.workspace.trust.enabled' }
+        if ($null -ne $j2.'editor.acceptSuggestionOnEnter') { $acc = [string]$j2.'editor.acceptSuggestionOnEnter' }
+        if ($null -ne $j2.'editor.quickSuggestions') { $quick = [string]$j2.'editor.quickSuggestions' }
+      } catch { $trust = 'unreadable' }
+      Log ('EDITOR-PROFILE path=' + $sp2 + ' sha256=' + $sha2.Substring(0,16) + ' bytes=' + $raw2.Length + ' trust=' + $trust + ' acceptSuggestionOnEnter=' + $acc + ' quickSuggestions=' + $quick)
+    } else { Log ('EDITOR-PROFILE path=' + $sp2 + ' MISSING') }
+  } catch { Log ('EDITOR-PROFILE-ERR ' + $sp2) }
+}
   Log ('GUIPROFILE=' + $udd)
 # ---- editor warmed BEFORE the clock: one instance, full screen, asserted (lecture-four path) ----
 $script:codeProc = $null
