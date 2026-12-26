@@ -982,7 +982,20 @@ if (Test-Path $bsFile) {
         if ($c -match '^mkdir\s+(.+)$') { $made += ($matches[1] -split '\s+') }
         elseif ($c -match '^touch\s+(.+)$') { $made += ($matches[1] -split '\s+') }
         elseif ($c -match '>\s*([\w./-]+)\s*$') { $made += $matches[1] }
-        elseif ($c -match '^cp\s+\S+\s+([\w./-]+)\s*$') { $made += $matches[1] }
+        elseif ($c -match '^(cp|mv)\s+(.+)$') {
+          # `cp ../a.py ../b.py .` is how a page moves its two files in: the destination is the
+          # last word, and a destination of '.' or 'dir/' keeps each source's own name.
+          $parts = @($matches[2] -split '\s+' | Where-Object { $_ })
+          if ($parts.Count -ge 2) {
+            $dst = [string]$parts[$parts.Count-1]
+            if ($dst -eq '.' -or $dst -eq './' -or $dst.EndsWith('/')) {
+              for ($ci = 0; $ci -lt $parts.Count-1; $ci++) {
+                $leaf = Split-Path -Leaf ([string]$parts[$ci])
+                if ($dst -eq '.' -or $dst -eq './') { $made += $leaf } else { $made += ($dst + $leaf) }
+              }
+            } else { $made += $dst }
+          }
+        }
         foreach ($mp in $made) {
           if (-not $mp) { continue }
           $ma = $mp
@@ -1043,6 +1056,9 @@ if (Test-Path $bsFile) {
           $checked++
           $key = ($abs -replace '//','/').ToLower()
           $ok = (Test-Path -LiteralPath $abs) -or $willExist.ContainsKey($key)
+          # a folder is not always named on its own line: `save:scripts/read.py` creates scripts/.
+          # Without this, `cd scripts` was refused on a folder the run itself had just made.
+          if (-not $ok) { foreach ($k in @($willExist.Keys)) { if ($k.StartsWith($key + '/')) { $ok = $true; break } } }
           if (-not $ok) { $dryFails += ('beat ' + $b.id + ': missing ' + $abs + '  (from: ' + $c + ')') }
         }
       }
@@ -2122,7 +2138,17 @@ if ($want -eq 'GUI') {
           Copy-Item -LiteralPath $srcAbs -Destination $destWin -Force
           $bytes = (Get-Item -LiteralPath $destWin).Length
           $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $destWin).Hash.ToLower()
-          if ($sv.sha256 -and $sha -ne ([string]$sv.sha256).ToLower()) { Log ('SEED-FAIL sha ' + $dest + ' ' + $sha); throw ('SEED sha mismatch: ' + $dest) }
+          if ($sv.sha256 -and $sha -ne ([string]$sv.sha256).ToLower()) {
+            # actions/checkout on Windows rewrites LF as CRLF, so the bytes that land on the runner
+            # are not always the bytes in the blob. That is a transport fact, not a wrong file, so
+            # it is named in the log instead of being reported as a content mismatch (run 51942830329).
+            $crlf = [string]$sv.sha256_crlf
+            if ($crlf -and $sha -eq $crlf.ToLower()) {
+              Log ('SEED-EOL crlf ' + $dest + ' ' + $sha + ' (checkout converted the line endings; content matches)')
+            } else {
+              Log ('SEED-FAIL sha ' + $dest + ' ' + $sha); throw ('SEED sha mismatch: ' + $dest)
+            }
+          }
           Log ('SEED: ' + $dest + ' ' + $bytes + ' ' + $sha)
         }
       }
