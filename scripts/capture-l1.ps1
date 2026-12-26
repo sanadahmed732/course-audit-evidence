@@ -35,6 +35,24 @@ function LogRaw([string]$m) {
   Add-Content -LiteralPath $script:logFile -Value $m -Encoding UTF8
 }
 
+# Say which harness is running and which gates it really carries, read out of this file at run
+# time, and refuse to run if a second capture harness exists beside it. A gate someone believes
+# they added is not evidence; the file that executed is. This line is the proof.
+try {
+  $hpath = $MyInvocation.MyCommand.Path
+  if (-not $hpath) { $hpath = $PSCommandPath }
+  $hraw = [System.IO.File]::ReadAllText($hpath)
+  $hsha = (Get-FileHash -Algorithm SHA256 -LiteralPath $hpath).Hash.ToLower()
+  Log ('HARNESS path=' + $hpath + ' sha256=' + $hsha + ' bytes=' + $hraw.Length)
+  $sibs = @(Get-ChildItem -Path (Split-Path -Parent $hpath) -Filter 'capture-l1*.ps1' -File -ErrorAction SilentlyContinue)
+  Log ('HARNESS-FILE-UNIQUE count=' + $sibs.Count + ' names=' + (($sibs | ForEach-Object { $_.Name }) -join ','))
+  if ($sibs.Count -gt 1) { throw ('MULTIPLE-HARNESS the capture directory holds ' + $sibs.Count + ' capture-l1 harnesses: ' + (($sibs | ForEach-Object { $_.Name }) -join ', ')) }
+  $vocab = @('CLIENT-ORIGIN-BAD','TERMCLIENT_ORIGIN','CODE-REBIND','GUI=save-path','EDITOR-PROFILE','DRYRUN','SEED','TERMFIT','PRESTAGE','SAVE-FAILED','TAKE-HEALTH','type-verify')
+  $found = @()
+  foreach ($g in $vocab) { if ($hraw.Contains($g)) { $found += $g } }
+  Log ('HARNESS-GATES ' + ($found -join ','))
+} catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('HARNESS-DECL-FAILED ' + $_.Exception.Message) }
+
 # ---------------- ffmpeg ----------------
 $ffmpeg = $null
 $c = Get-Command ffmpeg -ErrorAction SilentlyContinue
@@ -200,6 +218,24 @@ if (Test-Path 'out/BEATSET.json') {
   # Everything the take needs to exist before the first page - the project tree, the fixtures,
   # the settings - is built here, in the harness's own console, so the filmed terminal starts in
   # its directory on a screen that no setup command has ever touched (Main, 25 Dec).
+  # A page that types `mkdir 04` on a machine where 04 already exists prints
+  # "mkdir: cannot create directory '04': File exists" while the narration says nothing about it,
+  # which is what shipped in lecture four. A capture machine must start clean: if the lecture's
+  # own directory is already there, the run fails instead of filming the leftovers.
+  if ($cuePeek -match '^GUI-L(\d+)') {
+    $lecNum = $matches[1]
+    $lecPad = $lecNum.PadLeft(2, '0')
+    $cands = @(('/c/course/' + $lecNum), ('/c/course/' + $lecPad))
+    if ($lecNum.Length -eq 1) { $cands += ('/c/course/0' + $lecNum) }
+    foreach ($cand in $cands) {
+      $candWin = $cand -replace '^/c/','C:/'
+      if (Test-Path -LiteralPath $candWin) {
+        Log ('STALE-LECTURE-DIR path=' + $candWin)
+        throw ('STALE-LECTURE-DIR ' + $candWin + ' already exists before the take started: a page that creates it would film "File exists"')
+      }
+    }
+    Log ('LECTURE-DIR-CLEAN ' + $lecNum)
+  }
   if ($bsPeek -and $bsPeek.prestage -and @($bsPeek.prestage).Count -gt 0) {
     $bashExeP = 'C:\Program Files\Git\bin\bash.exe'
     if (-not (Test-Path $bashExeP)) { $bashExeP = 'C:\Program Files\Git\usr\bin\bash.exe' }
@@ -474,9 +510,17 @@ $cpt.X = 0; $cpt.Y = 0
 [void][Win]::ClientToScreen($termHwnd, [ref]$cpt)
 $cW = $crr.Right - $crr.Left
 $cH = $crr.Bottom - $crr.Top
+$script:clientOriginX = $cpt.X
+$script:clientOriginY = $cpt.Y
+$script:clientW = $cW
+$script:clientH = $cH
 Log ('TERMCLIENT_ORIGIN=' + $cpt.X + ',' + $cpt.Y + ' size=' + $cW + 'x' + $cH + ' take=1680x640')
-if ($cpt.X -ne 0 -or $cpt.Y -ne 0 -or $cW -lt 1680 -or $cH -lt 640) {
-  throw ('CLIENT-ORIGIN-BAD the take is cropped from screen 0,0 but the terminal client area starts at ' + $cpt.X + ',' + $cpt.Y + ' and is ' + $cW + 'x' + $cH)
+# The crop must be the CLIENT area, so what has to hold is that the client area is big enough to
+# fill 1680x640 without any upscaling. Its screen origin is not required to be 0,0: the take is
+# cropped at the client origin by construction, so demanding 0,0 failed a run whose crop was
+# correct (51955313472, client at 0,23 behind a 23 px title bar).
+if ($cW -lt 1680 -or $cH -lt 640) {
+  throw ('CLIENT-ORIGIN-BAD the terminal client area is ' + $cW + 'x' + $cH + ' at ' + $cpt.X + ',' + $cpt.Y + ', too small to fill 1680x640 without scaling')
 }
 
 # ---------------- typing ----------------
@@ -2322,10 +2366,15 @@ if ($script:termRect -and $script:termRect.Count -eq 4) {
     # The window title bar sits above the terminal content, so the crop starts below it and the
     # height comes from the target aspect - that keeps the scale exact and cuts no rows at all
     # when the window is fitted to 1908x727 of content.
-    $tb = 38
     $ch = [int]([math]::Round($cw / (1680.0 / 640.0)))
     $ch = $ch - ($ch % 2)
-    $cy = $cy + $tb
+    # the crop starts at the measured CLIENT origin, never at the rect top plus a guessed title
+    # bar height: a 38 px guess on a 23 px title bar cut 15 px off the terminal's first row
+    if ($null -ne $script:clientOriginX) { $cx = [int]$script:clientOriginX; $cy = [int]$script:clientOriginY }
+    Log ('CROP-CLIENT-ASSERT crop=' + $cx + ',' + $cy + ' client=' + $script:clientOriginX + ',' + $script:clientOriginY)
+    if ($cx -ne [int]$script:clientOriginX -or $cy -ne [int]$script:clientOriginY) {
+      throw ('CROP-CLIENT-MISMATCH crop starts at ' + $cx + ',' + $cy + ' but the client area starts at ' + $script:clientOriginX + ',' + $script:clientOriginY)
+    }
     $vfArg = ('crop=' + $cw + ':' + $ch + ':' + $cx + ':' + $cy + ',scale=1680:640')
   }
 }
