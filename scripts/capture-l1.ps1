@@ -2111,6 +2111,9 @@ if ($script:termRect -and $script:termRect.Count -eq 4) {
   $cx = [int]$script:termRect[0]; $cy = [int]$script:termRect[1]
   $cw = [int]$script:termRect[2] - $cx; $ch = [int]$script:termRect[3] - $cy
   if ($cw -gt 640 -and $ch -gt 360) {
+    # the window's own resize border and the 8 px of desktop the smoke showed at the bottom and
+    # right edge are inside the window rect: trim 12 px from both so no wallpaper is in the frame
+    $cw = [math]::Min($cw, 1920) - 12; $ch = [math]::Min($ch, 1080) - 12
     $cw = $cw - ($cw % 2); $ch = $ch - ($ch % 2)
     if ($cx -lt 0) { $cx = 0 }; if ($cy -lt 0) { $cy = 0 }
     $vfArg = ('crop=' + $cw + ':' + $ch + ':' + $cx + ':' + $cy + ',scale=1920:1080')
@@ -2147,6 +2150,22 @@ foreach ($mk in $marks) {
   if (-not (Test-Path $fin)) { Log ("FRAME_MISSING: " + $fin) }
   Log ("FRAME=" + $mk.name + " AT=" + $at + " FILE=" + $fin)
 }
+
+# the artefact, not the intent: read the edge pixels of the encoded take. A blue wallpaper band or
+# a bright taskbar strip at the bottom or right edge means the frame is not the Git Bash window alone.
+$gateFrame = Join-Path $OutDir ("{0}-t3.png" -f $Id)
+if (Test-Path $gateFrame) {
+  Add-Type -AssemblyName System.Drawing
+  $bmp = [System.Drawing.Bitmap]::FromFile($gateFrame)
+  $bw = $bmp.Width; $bh = $bmp.Height
+  $bad = 0; $tot = 0
+  foreach ($y in @(($bh-1),($bh-2),($bh-3))) { for ($x = 0; $x -lt $bw; $x += 4) { $c = $bmp.GetPixel($x,$y); $tot++; if ((($c.B - $c.R) -gt 40) -and ($c.B -gt 90)) { $bad++ } } }
+  foreach ($x in @(($bw-1),($bw-2),($bw-3))) { for ($y = 0; $y -lt $bh; $y += 4) { $c = $bmp.GetPixel($x,$y); $tot++; if ((($c.B - $c.R) -gt 40) -and ($c.B -gt 90)) { $bad++ } } }
+  $bmp.Dispose()
+  $edgeFrac = [math]::Round($bad / [math]::Max(1,$tot), 4)
+  Log ('FRAME-GATE edge_wallpaper_frac=' + $edgeFrac + ' bottom3=checked right3=checked')
+  if ($edgeFrac -gt 0.02) { throw ('SCREEN-NOT-FULL the frame still shows the desktop at the bottom or right edge: frac=' + $edgeFrac) }
+} else { Log 'FRAME-GATE=skip no t3 frame' }
 
 $probe = & ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 $take
 $status = @()
