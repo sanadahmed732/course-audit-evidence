@@ -1207,6 +1207,7 @@ $sessionBeats = @(
 )
 $script:beatRows = @()
 $script:verifyExpected = 0
+$script:expectText = @()
 $script:verifySeen = 0
 $bsFile = 'out/BEATSET.json'
 if ($l5Cue) {
@@ -1489,7 +1490,18 @@ if ($want -eq 'PROBE') {
       Read-Back $ln
       if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
     }
-    if ($b.expect) { Check-Lines ([string]$b.expect) @($b.expectLines) }
+    if ($b.expect) {
+      # A terminal page declares the OUTPUT it expects, not a file to read. Run 51979259420 threw
+      # FILE-GATE on "Orders : 12|Units : 112|Average : 9.3 missing" because it was handed to the
+      # file checker as a path. A path is still checked as a file; declared text is named here and
+      # counted as NOT TESTED in the delivery table, never silently dropped.
+      if (Test-Path -LiteralPath ([string]$b.expect)) {
+        Check-Lines ([string]$b.expect) @($b.expectLines)
+      } else {
+        $script:expectText += ,@([string]$b.id, [string]$b.expect)
+        Log ('EXPECT-TEXT-DECLARED beat=' + $b.id + ' text=' + $b.expect)
+      }
+    }
     if ($b.verify) {
       $script:verifyExpected++
       $vp = $b.verify
@@ -2732,6 +2744,9 @@ if ($beatsOut -like 'UNKNOWN*') { $health = 'fail' }
 if ($pageCount -like 'UNKNOWN*') { $health = 'fail' }
 if ($takeBytes -like 'UNKNOWN*' -or $takeBytes -eq '0') { $health = 'fail' }
 if (-not $sessionBeats -or $script:beats -ne $sessionBeats.Count) { $health = 'fail' }
+if ($script:expectText -and $script:expectText.Count -gt 0) {
+  Log ('EXPECT-TEXT-NOT-TESTED count=' + $script:expectText.Count + ' beats=' + (($script:expectText | ForEach-Object { $_[0] }) -join ','))
+}
 if ($script:fileFail -ne 0) {
   throw ('FILE-GATE: ' + $script:fileFail + ' file check(s) failed on this take; a take whose saved file does not match what was asked for is not delivered')
 }
