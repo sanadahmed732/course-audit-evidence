@@ -1,6 +1,6 @@
 {
  "lecture": 44,
- "session": "L44-P1-R2",
+ "session": "L44-P1-R3",
  "cwd": "/c/de-course/lecture-44",
  "prestage": [
   "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
@@ -93,7 +93,7 @@
     "wait:150",
     "key:{ENTER}",
     "wait:300",
-    "typeat:return duckdb.connect(path)",
+    "typeat:    return duckdb.connect(path)",
     "wait:400",
     "key:^s",
     "wait:900",
@@ -111,7 +111,9 @@
    ],
    "pad": 0,
    "fixtures": {},
-   "afterSha": {}
+   "afterSha": {
+    "warehouse.py": "d22afa9d48b872b9a4ea33997d3b6d032c656033a8a19ca4d10c2478d75c5603"
+   }
   },
   {
    "id": "P12_LOAD_THE_RAW_TABLE",
@@ -131,15 +133,15 @@
     "wait:150",
     "key:{ENTER}",
     "wait:300",
-    "typeat:sql = \"CREATE OR REPLACE TABLE raw_sales AS SELECT * FROM read_csv('data/sales.csv', header = true)\"",
+    "typeat:    sql = \"CREATE OR REPLACE TABLE raw_sales AS SELECT * FROM read_csv('data/sales.csv', header = true)\"",
     "wait:200",
     "key:{ENTER}",
     "wait:250",
-    "typeat:con.execute(sql)",
+    "typeat:    con.execute(sql)",
     "wait:200",
     "key:{ENTER}",
     "wait:250",
-    "typeat:return con.execute(\"SELECT COUNT(*) FROM raw_sales\").fetchall()[0][0]",
+    "typeat:    return con.execute(\"SELECT COUNT(*) FROM raw_sales\").fetchall()[0][0]",
     "wait:400",
     "key:^s",
     "wait:900",
@@ -157,7 +159,9 @@
    ],
    "pad": 0,
    "fixtures": {},
-   "afterSha": {}
+   "afterSha": {
+    "warehouse.py": "d27d123bf490d3628e25e05ed7c312614921d3e8c54110fb1e207e86b11ca0d7"
+   }
   },
   {
    "id": "P14_BUILD_THE_DIMENSION",
@@ -177,19 +181,19 @@
     "wait:150",
     "key:{ENTER}",
     "wait:300",
-    "typeat:sql = \"CREATE OR REPLACE TABLE dim_customer (customer_id VARCHAR PRIMARY KEY, region VARCHAR, segment VARCHAR)\"",
+    "typeat:    sql = \"CREATE OR REPLACE TABLE dim_customer (customer_id VARCHAR PRIMARY KEY, region VARCHAR, segment VARCHAR)\"",
     "wait:200",
     "key:{ENTER}",
     "wait:250",
-    "typeat:con.execute(sql)",
+    "typeat:    con.execute(sql)",
     "wait:200",
     "key:{ENTER}",
     "wait:250",
-    "typeat:con.execute(\"INSERT INTO dim_customer SELECT * FROM read_csv('data/customers.csv', header = true)\")",
+    "typeat:    con.execute(\"INSERT INTO dim_customer SELECT * FROM read_csv('data/customers.csv', header = true)\")",
     "wait:200",
     "key:{ENTER}",
     "wait:250",
-    "typeat:return con.execute(\"SELECT COUNT(*) FROM dim_customer\").fetchall()[0][0]",
+    "typeat:    return con.execute(\"SELECT COUNT(*) FROM dim_customer\").fetchall()[0][0]",
     "wait:400",
     "key:^s",
     "wait:900",
@@ -207,7 +211,9 @@
    ],
    "pad": 0,
    "fixtures": {},
-   "afterSha": {}
+   "afterSha": {
+    "warehouse.py": "82d82ce2275e69d45c6f4b12b690f2448477610935673737fee091d03ca575d5"
+   }
   },
   {
    "id": "P16_BUILD_THE_FACT",
@@ -227,15 +233,15 @@
     "wait:150",
     "key:{ENTER}",
     "wait:300",
-    "typeat:sql = \"CREATE OR REPLACE TABLE fact_sales AS SELECT s.order_line_id, s.order_date, s.customer_id, c.region, s.product, s.qty, s.amount_cents FROM raw_sales s JOIN dim_customer c ON s.customer_id = c.customer_id\"",
+    "typeat:    sql = \"CREATE OR REPLACE TABLE fact_sales AS SELECT s.order_line_id, s.order_date, s.customer_id, c.region, s.product, s.qty, s.amount_cents FROM raw_sales s JOIN dim_customer c ON s.customer_id = c.customer_id\"",
     "wait:200",
     "key:{ENTER}",
     "wait:250",
-    "typeat:con.execute(sql)",
+    "typeat:    con.execute(sql)",
     "wait:200",
     "key:{ENTER}",
     "wait:250",
-    "typeat:return con.execute(\"SELECT COUNT(*) FROM fact_sales\").fetchall()[0][0]",
+    "typeat:    return con.execute(\"SELECT COUNT(*) FROM fact_sales\").fetchall()[0][0]",
     "wait:400",
     "key:^s",
     "wait:900",
@@ -253,7 +259,9 @@
    ],
    "pad": 0,
    "fixtures": {},
-   "afterSha": {}
+   "afterSha": {
+    "warehouse.py": "3fe71e69732373acde1cbad8d9594856dca51d36fa59313e43f34304bbcc3ef1"
+   }
   },
   {
    "id": "P18_RECONCILE_THE_TOTALS",
@@ -273,15 +281,15 @@
     "wait:150",
     "key:{ENTER}",
     "wait:300",
-    "typeat:raw = con.execute(\"SELECT SUM(amount_cents) FROM raw_sales\").fetchall()[0][0]",
+    "typeat:    raw = con.execute(\"SELECT SUM(amount_cents) FROM raw_sales\").fetchall()[0][0]",
     "wait:200",
     "key:{ENTER}",
     "wait:250",
-    "typeat:fact = con.execute(\"SELECT SUM(amount_cents) FROM fact_sales\").fetchall()[0][0]",
+    "typeat:    fact = con.execute(\"SELECT SUM(amount_cents) FROM fact_sales\").fetchall()[0][0]",
     "wait:200",
     "key:{ENTER}",
     "wait:250",
-    "typeat:return raw == fact",
+    "typeat:    return raw == fact",
     "wait:400",
     "key:^s",
     "wait:900",
@@ -299,7 +307,9 @@
    ],
    "pad": 0,
    "fixtures": {},
-   "afterSha": {}
+   "afterSha": {
+    "warehouse.py": "2b2172ea68f71890898b78a7c205ecd432e8aa6882b6e07ea2fc0c60d57166bb"
+   }
   },
   {
    "id": "P20_ROLL_BACK_A_CHANGE",
@@ -319,19 +329,19 @@
     "wait:150",
     "key:{ENTER}",
     "wait:300",
-    "typeat:con.execute(\"BEGIN TRANSACTION\")",
+    "typeat:    con.execute(\"BEGIN TRANSACTION\")",
     "wait:200",
     "key:{ENTER}",
     "wait:250",
-    "typeat:con.execute(\"INSERT INTO dim_customer VALUES ('C999', 'West', 'Retail')\")",
+    "typeat:    con.execute(\"INSERT INTO dim_customer VALUES ('C999', 'West', 'Retail')\")",
     "wait:200",
     "key:{ENTER}",
     "wait:250",
-    "typeat:con.execute(\"ROLLBACK\")",
+    "typeat:    con.execute(\"ROLLBACK\")",
     "wait:200",
     "key:{ENTER}",
     "wait:250",
-    "typeat:return con.execute(\"SELECT COUNT(*) FROM dim_customer\").fetchall()[0][0]",
+    "typeat:    return con.execute(\"SELECT COUNT(*) FROM dim_customer\").fetchall()[0][0]",
     "wait:400",
     "key:^s",
     "wait:900",
@@ -349,7 +359,9 @@
    ],
    "pad": 0,
    "fixtures": {},
-   "afterSha": {}
+   "afterSha": {
+    "warehouse.py": "516e9e5606091744f98712152391650c4b6701c2a84bdf90e72b91bbf76c3367"
+   }
   },
   {
    "id": "P21_BUILD_THE_WAREHOUSE",
