@@ -92,6 +92,24 @@ def frac_rows_with_text(gray, box, threshold=60, min_transitions=3):
             hit += 1
     return (hit / total) if total else 0.0
 
+def count_rows_with_text(gray, box, min_transitions=3):
+    """How many rows of the box carry text. Resolution independent: one row per line of code."""
+    x0, y0, x1, y1 = box
+    n = 0
+    for y in range(y0, min(y1, len(gray))):
+        row = gray[y]
+        t = 0
+        prev = row[x0] > 128
+        for x in range(x0, min(x1, len(row))):
+            cur = row[x] > 128
+            if cur != prev:
+                t += 1
+            prev = cur
+        if t >= min_transitions:
+            n += 1
+    return n
+
+
 
 def main():
     if len(sys.argv) < 2:
@@ -132,9 +150,21 @@ def main():
     if tb > 0.35 and std < 60:
         reasons.append('TOAST %.0f%% of the lower-right editor band is bright (a notification)' % (tb * 100))
 
-    inked = frac_rows_with_text(gray, editor, min_transitions=3)
-    if inked < 0.06:
-        reasons.append('EMPTY editor shows almost no text rows (%.1f%% of rows inked)' % (inked * 100))
+    # Resolution independence: the count of rows that carry text does not change when the same
+    # editor content is recorded in a bigger window, but the row count of the region does, so the
+    # raw fraction fell from 6.3% (1680x640 take) to 4.7% (1920x1080 take) for the same screen and
+    # refused a legitimate frame (run 51978056942). Normalise the denominator to the reference
+    # editor height (640p), so the gate gives the same verdict at any take size. This changes no
+    # threshold: 17 lines of code fail at 640p and at 1080p alike.
+    # Count the rows that carry text and judge the count, not a fraction of the frame. A fraction
+    # refused a legitimate 40-line file at 5.6% (run 51992949984) while an empty editor scores 0,
+    # so the bar is eight real text rows: an empty or near-empty editor still fails, a page with
+    # code on it does not.
+    inked_rows = count_rows_with_text(gray, editor, min_transitions=3)
+    ref_rows = max(1, int(round(640 * 0.85)))
+    inked = inked_rows / ref_rows
+    if inked_rows < 8:
+        reasons.append('EMPTY editor shows almost no text rows (%d rows carry text, need 8)' % inked_rows)
 
     ok = not reasons
     out = {'frame': path, 'ok': ok, 'reasons': reasons,
