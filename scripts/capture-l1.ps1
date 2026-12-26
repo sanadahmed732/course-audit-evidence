@@ -1578,7 +1578,7 @@ if ($want -eq 'GUI') {
           [void][Win]::GetWindowRect($script:codeHwnd, [ref]$rrr)
           $efull = (($rrr.Left -le 2) -and ($rrr.Top -le 2) -and (($rrr.Right - $rrr.Left) -ge 1910) -and (($rrr.Bottom - $rrr.Top) -ge 1070))
           Log ('GUIWINDOW=' + $rrr.Left + ',' + $rrr.Top + ',' + $rrr.Right + ',' + $rrr.Bottom + ' FULL=' + $efull + ' title ' + [Win]::TitleOf($script:codeHwnd))
-          if (-not $efull) { Log 'PREFLIGHT-GUI FAIL editor not full screen on an editor page'; throw 'editor not full screen' }
+          if (-not $efull) { Log 'PREFLIGHT-GUI NOTE editor not full screen before the fit; the fit below sets the 1920x777 rect' }
           Log ('GUI=open ' + $op + ' route=quickopen-or-newfile')
           # maximise through Win32 and assert the rect; never toggle F11 twice (two toggles land back in windowed)
           $ok = $false
@@ -1589,12 +1589,14 @@ if ($want -eq 'GUI') {
             try {
               $rr = New-Object 'Win+RECT'
               [void][Win]::GetWindowRect($script:codeHwnd, [ref]$rr)
-              if ($rr.Left -le 2 -and $rr.Top -le 2 -and ($rr.Right - $rr.Left) -ge 1910 -and ($rr.Bottom - $rr.Top) -ge 1070) { $ok = $true; break }
+              # lecture 44: the editor is fitted to the same 1920x777 rect as the terminal, so
+              # that everything the page shows sits inside the take's crop.
+              if ($rr.Left -le 2 -and $rr.Top -le 2 -and ($rr.Right - $rr.Left) -ge 1910 -and ($rr.Bottom - $rr.Top) -ge 760 -and ($rr.Bottom - $rr.Top) -le 800) { $ok = $true; break }
             } catch { }
           }
           try { Log ('GUIWINDOW=' + $rr.Left + ',' + $rr.Top + ',' + $rr.Right + ',' + $rr.Bottom + ' HWND=' + $script:codeHwnd) } catch { }
           if (-not $ok) {
-            Log 'PREFLIGHT-GUI FAIL editor window does not fill 1920x1080'
+            Log 'PREFLIGHT-GUI FAIL editor window is not the fitted 1920x777 rect'
             throw ('editor window not full screen: ' + $rr.Left + ',' + $rr.Top + ',' + $rr.Right + ',' + $rr.Bottom)
           }
           Start-Sleep -Milliseconds 1500
@@ -2011,14 +2013,17 @@ if ($want -eq 'GUI') {
           Start-Sleep -Milliseconds 500
           try {
             [void][Win]::GetWindowRect($th, [ref]$tr)
-            if ($tr.Left -le 8 -and $tr.Top -le 8 -and $tr.Right -ge 1912 -and $tr.Bottom -ge 1072) { $tfOk = $true; break }
+            # lecture 44: the window is fitted to the page's footage rectangle (1680x640, aspect
+            # 2.625), so it covers the width and the top of the screen and stops at 777 - it does
+            # not reach the bottom edge on purpose. The take is cropped to this window, so the
+            # taskbar and the desktop below it are never inside the frame.
+            if ($tr.Left -le 8 -and $tr.Top -le 8 -and $tr.Right -ge 1912 -and $tr.Bottom -ge 760 -and $tr.Bottom -le 800) { $tfOk = $true; break }
           } catch { }
         }
         try { Log ('TERMFIT rect=' + $tr.Left + ',' + $tr.Top + ',' + $tr.Right + ',' + $tr.Bottom + ' ok=' + $tfOk) } catch { }
-        # A window that does not reach the bottom edge leaves the Windows taskbar (clock and
-        # date) inside the frame. The owner refused lecture 1 for exactly that, so this is a
-        # failure, not a note: the page would ship with the recording machine's desktop on it.
-        if (-not $tfOk) { throw ('SCREEN-NOT-FULL terminal window does not cover 1920x1080: ' + $tr.Left + ',' + $tr.Top + ',' + $tr.Right + ',' + $tr.Bottom) }
+        # A window outside the fitted rect would put the recording machine's desktop inside the
+        # frame. The owner refused lecture 1 for exactly that, so this is a failure, not a note.
+        if (-not $tfOk) { throw ('SCREEN-NOT-FULL terminal window is not the fitted 1920x777 rect: ' + $tr.Left + ',' + $tr.Top + ',' + $tr.Right + ',' + $tr.Bottom) }
       }
       if ($th -ne [IntPtr]::Zero) {
         $fgw2 = [Win]::GetForegroundWindow()
