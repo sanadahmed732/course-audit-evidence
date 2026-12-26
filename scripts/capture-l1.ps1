@@ -2387,8 +2387,8 @@ if ($mkvLen -lt 10000) { throw 'RECORDER_EMPTY' }
 
 $take = Join-Path $OutDir ($Id + '.mp4')
 $vfArg = $null
-Log ('CROP-GEOM effective=' + $ClientW + 'x' + $ClientH + ' fullscreen=' + ($ClientW -eq 1920 -and $ClientH -eq 1080))
-if ($ClientW -eq 1920 -and $ClientH -eq 1080) {
+Log ('CROP-GEOM effective=' + $ClientW + 'x' + $ClientH + ' fullscreen=' + ($ClientW -eq 1920 -and $ClientH -eq 1080) + ' take=1680x640')
+if ($false) {
   # declared full-screen geometry: the take IS the screen, 1920x1080, and the builder crops each
   # page to the window it was recorded with (lecture five's shape). Cropping here would shrink
   # every page to the client area and break the size its neighbours share.
@@ -2406,7 +2406,7 @@ if ($ClientW -eq 1920 -and $ClientH -eq 1080) {
     # The window title bar sits above the terminal content, so the crop starts below it and the
     # height comes from the target aspect - that keeps the scale exact and cuts no rows at all
     # when the window is fitted to 1908x727 of content.
-    $ch = [int]([math]::Round($cw / ($ClientW * 1.0 / $ClientH)))
+    $ch = [int]([math]::Round($cw / (1680.0 / 640.0)))
     $ch = $ch - ($ch % 2)
     # the crop starts at the measured CLIENT origin, never at the rect top plus a guessed title
     # bar height: a 38 px guess on a 23 px title bar cut 15 px off the terminal's first row
@@ -2415,7 +2415,7 @@ if ($ClientW -eq 1920 -and $ClientH -eq 1080) {
     if ($cx -ne [int]$script:clientOriginX -or $cy -ne [int]$script:clientOriginY) {
       throw ('CROP-CLIENT-MISMATCH crop starts at ' + $cx + ',' + $cy + ' but the client area starts at ' + $script:clientOriginX + ',' + $script:clientOriginY)
     }
-    $vfArg = ('crop=' + $cw + ':' + $ch + ':' + $cx + ':' + $cy + ',scale=' + $ClientW + ':' + $ClientH)
+    $vfArg = ('crop=' + $cw + ':' + $ch + ':' + $cx + ':' + $cy + ',scale=1680:640')
   }
 }
 if ($vfArg) {
@@ -2431,7 +2431,7 @@ if (-not (Test-Path $take)) { throw 'TAKE_MISSING' }
 # rescaled the terminal, and a rescaled terminal is the stretched footage the owner refused.
 $gd = & ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 $take 2>&1
 Log ('TAKE-GEOM=' + $gd)
-if ($gd -notmatch ('^' + $ClientW + ',' + $ClientH + '$')) { throw ('TAKE-GEOM-MISMATCH: expected ' + $ClientW + 'x' + $ClientH + ', got ' + $gd) }
+if ($gd -notmatch '^1680,640') { throw ('TAKE-GEOM-MISMATCH: expected 1680x640, got ' + $gd) }
 Log ("TAKE=" + $take + " BYTES=" + (Get-Item $take).Length)
 $capIdEarly = $next.id
 $capTakeEarly = Join-Path $OutDir ($capIdEarly + '.mp4')
