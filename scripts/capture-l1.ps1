@@ -941,6 +941,7 @@ if (Test-Path $bsFile) {
           $ma = $mp
           if ($ma -notmatch '^/' -and $ma -notmatch '^[A-Za-z]:') { $ma = "$dryCwd/$ma" }
           $ma = ($ma -replace '^/c/','C:/') -replace '//','/'
+          try { $ma = ([System.IO.Path]::GetFullPath($ma)) -replace '\\','/' } catch { }
           $willExist[$ma.ToLower()] = 1
         }
       }
@@ -963,6 +964,7 @@ if (Test-Path $bsFile) {
           $ms = $matches[2]
           if ($ms -notmatch '^/' -and $ms -notmatch '^[A-Za-z]:') { $ms = "$dryCwd/$ms" }
           $ms = ($ms -replace '^/c/','C:/') -replace '//','/'
+          try { $ms = ([System.IO.Path]::GetFullPath($ms)) -replace '\\','/' } catch { }
           $willExist[$ms.ToLower()] = 1
           $written++
         }
@@ -978,6 +980,7 @@ if (Test-Path $bsFile) {
           $ma = $mp
           if ($ma -notmatch '^/' -and $ma -notmatch '^[A-Za-z]:') { $ma = "$dryCwd/$ma" }
           $ma = ($ma -replace '^/c/','C:/') -replace '//','/'
+          try { $ma = ([System.IO.Path]::GetFullPath($ma)) -replace '\\','/' } catch { }
           $willExist[$ma.ToLower()] = 1
           $written++
         }
@@ -991,6 +994,7 @@ if (Test-Path $bsFile) {
             $da = [string]$dp
             if ($da -notmatch '^/' -and $da -notmatch '^[A-Za-z]:') { $da = "$dryCwd/$da" }
             $da = ($da -replace '^/c/','C:/') -replace '//','/'
+          try { $da = ([System.IO.Path]::GetFullPath($da)) -replace '\\','/' } catch { }
             $willExist[$da.ToLower()] = 1
             $written++
           }
@@ -1009,6 +1013,7 @@ if (Test-Path $bsFile) {
           $abs = $rel
           if ($abs -notmatch '^/' -and $abs -notmatch '^[A-Za-z]:') { $abs = "$dryCwd/$abs" }
           $abs = $abs -replace '^/c/','C:/'
+          try { $abs = ([System.IO.Path]::GetFullPath($abs)) -replace '\\','/' } catch { }
           $checked++
           $key = ($abs -replace '//','/').ToLower()
           $ok = (Test-Path -LiteralPath $abs) -or $willExist.ContainsKey($key)
