@@ -760,6 +760,20 @@ function Resolve-Written([string]$p) {
   foreach ($r in $roots) { $c = Join-Path $r ($p -replace '/','\'); if (Test-Path $c) { return $c } }
   return $rp
 }
+function Save-Editor([string]$beat) {
+  # One save per beat, then read the file. Main's call at 18:26: the count of lines in the file
+  # is the measure, so the ENTER loop needs no per-key probe and nothing opens on screen.
+  if (-not $script:codeHwnd -or $script:codeHwnd -eq [IntPtr]::Zero) {
+    $script:codeHwnd = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code')
+  }
+  if (-not $script:codeHwnd -or $script:codeHwnd -eq [IntPtr]::Zero) { Log ('SAVE-NO-EDITOR ' + $beat); return }
+  try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }
+  Start-Sleep -Milliseconds 250
+  [System.Windows.Forms.SendKeys]::SendWait('^s')
+  Start-Sleep -Milliseconds 900
+  Log ('SAVE-EDITOR beat=' + $beat)
+}
+
 function Check-Lines([string]$path, $want) {
   # Byte counts are not evidence. A file that should be five lines and came out as one still has
   # a plausible size, so compare the lines themselves: the count, and each line's text.
@@ -784,6 +798,28 @@ function Check-Lines([string]$path, $want) {
   Log ('LINEOK=' + $path + ' lines=' + $wl.Count)
 }
 
+function Get-CursorLineGoTo {
+  # The take has no status bar in frame (checked on a R15 frame: the editor ends and the frame
+  # ends), so UI Automation has nothing to read. Go to Line is pre-filled with the caret's line:
+  # open it, select, copy, read the clipboard, close it. No save, no visible mark.
+  try {
+    Set-Clipboard -Value ''
+    [System.Windows.Forms.SendKeys]::SendWait('^g')
+    Start-Sleep -Milliseconds 500
+    [System.Windows.Forms.SendKeys]::SendWait('^a')
+    Start-Sleep -Milliseconds 200
+    [System.Windows.Forms.SendKeys]::SendWait('^c')
+    Start-Sleep -Milliseconds 350
+    $txt = [string](Get-Clipboard -Raw)
+    [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+    Start-Sleep -Milliseconds 300
+    $txt = ($txt -replace "`r?`n", '').Trim()
+    Log ('CURSOR-GOTOLINE raw=' + $txt)
+    if ($txt -match '^(\d+)$') { return [int]$matches[1] }
+  } catch { Log ('CURSOR-GOTOLINE-FAIL ' + $_.Exception.Message) }
+  return -1
+}
+
 function Get-CursorLine {
   # The editor's own status bar carries "Ln N, Col M". Reading it is the only signal that says
   # whether Enter actually moved the caret; guessing from the saved file costs a save per key.
@@ -803,7 +839,7 @@ function Get-CursorLine {
       if ($n -match 'Ln\s+(\d+),\s*Col\s+(\d+)') { return [int]$matches[1] }
     }
   } catch { }
-  return -1
+  return (Get-CursorLineGoTo)
 }
 
 function Send-EditorEnter([string]$beat) {
@@ -1142,7 +1178,7 @@ if (Test-Path $bsFile) {
   $sessionBeats = @()
   # fixtures and afterSha used to be dropped here, so no beat in a GUI run was ever checked
   # against its declared hashes: the check ran, found nothing to compare, and stayed silent.
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); pad = [double]$b.pad; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
+  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   if ($l5Cue) {
@@ -2224,14 +2260,9 @@ if ($want -eq 'GUI') {
             continue
           }
           FocusCode
-          if ($matches[1] -eq '{ENTER}') {
-            Send-EditorEnter ([string]$b.id)
-            Log ('GUI=key {ENTER} via=closed-loop')
-          } else {
-            [System.Windows.Forms.SendKeys]::SendWait($matches[1])
-            Start-Sleep -Milliseconds 800
-            Log ('GUI=key ' + $matches[1])
-          }
+          [System.Windows.Forms.SendKeys]::SendWait($matches[1])
+          Start-Sleep -Milliseconds 800
+          Log ('GUI=key ' + $matches[1])
           # a replacement only works if the line is actually selected: measure the selection
           if ($matches[1] -eq '+{END}') {
             $sel = ''
@@ -2432,6 +2463,21 @@ if ($want -eq 'GUI') {
             Log ('PAGE-CLOSED ' + $b.id)
           }
         }
+      }
+    }
+    if ($b.expect -or $b.linesAfter) { Save-Editor ([string]$b.id) }
+    if ($b.linesAfter) {
+      # A count alone still catches a glued line and a repeated one. The text check below is
+      # stronger and runs when the beatset declares it.
+      $n = -1
+      if ($b.expect -and (Test-Path -LiteralPath ([string]$b.expect))) {
+        $n = @((([System.IO.File]::ReadAllText([string]$b.expect)) -replace "`r`n","`n").TrimEnd("`n") -split "`n").Count
+      }
+      $wantN = [int]$b.linesAfter
+      Log ('BEAT-LINES beat=' + $b.id + ' expected=' + $wantN + ' actual=' + $n)
+      if ($n -ge 0 -and $n -ne $wantN) {
+        $script:fileFail++
+        Log ('BEAT-LINES-MISMATCH beat=' + $b.id + ' expected=' + $wantN + ' actual=' + $n)
       }
     }
     if ($b.expect) { Check-Lines ([string]$b.expect) @($b.expectLines) }
