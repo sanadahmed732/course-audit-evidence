@@ -213,6 +213,12 @@ if (Test-Path 'out/BEATSET.json') {
   if (Test-Path 'out/CUE.txt') { $cuePeek = (Get-Content 'out/CUE.txt' -Raw).Trim() }
   if ($cuePeek -match '^GUI-L(\d+)(p\d+)?$') { $v = if ($matches[2]) { $matches[2].ToUpper() } else { '' }; $cand = 'out/BEATSET-L' + $matches[1] + $v + '.json'; if (Test-Path $cand) { $peekSrc = $cand } }
   try { $bsPeek = Get-Content $peekSrc -Raw | ConvertFrom-Json; if ($bsPeek.cwd) { $startDir = [string]$bsPeek.cwd } } catch { }
+# Main at 18:28: a beatset can declare take=full, meaning the take IS the 1920x1080 screen: no
+# crop, no scale, and the geometry gate expects 1920x1080 instead of 1680x640. Read here, before
+# both the pre-recording window fit and the post-recording crop use it.
+$TakeMode = 'crop'
+try { if ($bsPeek.take -eq 'full') { $TakeMode = 'full' } } catch { }
+Log ('TAKE-MODE=' + $TakeMode)
   Log ('STARTDIR=' + $startDir + ' FROM=' + $peekSrc)
   # Capture geometry is a parameter, not a capability (Main, 26 Dec): a lecture declares the
   # footage rectangle its pages were drawn for and every take in that lecture must match it, so
@@ -698,6 +704,24 @@ try {
 } catch { Log ('GEOMETRY-LATE-FAIL ' + $_.Exception.Message) }
 try { [Win]::HideShell(); Start-Sleep -Milliseconds 700; Log 'SHELL=hidden taskbar+icons'; Log 'TASKBAR auto-hide=on hidden-before-recording=true' } catch { Log ('SHELL-HIDE-FAIL ' + $_.Exception.Message); Log 'TASKBAR auto-hide=FAILED' }
 try { [void](Fit-Term $termHwnd); Start-Sleep -Milliseconds 500 } catch { }
+# A full take (take=full) is the whole screen, so the window has to cover the screen BEFORE the
+# recorder starts. Run 51976731579 fitted it to 1920x1080 only inside the beat, so the t3 frame
+# still showed the desktop band at the bottom and the frame gate read frac=0.1142. Fit here.
+if ($TakeMode -eq 'full' -and $termHwnd -ne [IntPtr]::Zero) {
+  for ($pf = 0; $pf -lt 4; $pf++) {
+    try { [void][Win]::ShowWindow($termHwnd, 9) } catch { }
+    Start-Sleep -Milliseconds 250
+    try { [void][Win]::SetWindowPos($termHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
+    Start-Sleep -Milliseconds 400
+    $pr = New-Object 'Win+RECT'
+    try {
+      [void][Win]::GetWindowRect($termHwnd, [ref]$pr)
+      Log ('PREFIT-FULL rect=' + $pr.Left + ',' + $pr.Top + ',' + $pr.Right + ',' + $pr.Bottom)
+      if ($pr.Left -le 2 -and $pr.Top -le 2 -and $pr.Right -ge 1918 -and $pr.Bottom -ge 1076) { break }
+    } catch { }
+  }
+  try { [Keys]::PostChar($termHwnd, [char]12); Start-Sleep -Milliseconds 400; Log 'CLEAR-AFTER-PREFIT ctrl-l' } catch { }
+}
 # Resizing the window reflows the line the shell already drew, so the first typed command lands on
 # top of the old prompt (seen on lecture 44 R14 p04: "python --version" printed over "…cture-44 $").
 # Clear and redraw the prompt once, after the fit and before anything is typed.
@@ -1178,12 +1202,6 @@ if (Test-Path $bsFile) {
   $sessionBeats = @()
   # fixtures and afterSha used to be dropped here, so no beat in a GUI run was ever checked
   # against its declared hashes: the check ran, found nothing to compare, and stayed silent.
-# Main at 18:28: lecture 5's two remaining editor pages need a 1920x1080 take, so the beatset can
-# declare take=full: the take IS the screen, no crop and no scale, and the geometry gate below
-# expects 1920x1080 instead of 1680x640.
-$TakeMode = 'crop'
-try { if ($bs.take -eq 'full') { $TakeMode = 'full' } } catch { }
-Log ('TAKE-MODE=' + $TakeMode)
   foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
