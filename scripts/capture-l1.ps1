@@ -721,6 +721,22 @@ if ($TakeMode -eq 'full' -and $termHwnd -ne [IntPtr]::Zero) {
     } catch { }
   }
   try { [Keys]::PostChar($termHwnd, [char]12); Start-Sleep -Milliseconds 400; Log 'CLEAR-AFTER-PREFIT ctrl-l' } catch { }
+  # An editor page (5-P23, 5-P26b) shows VS Code, so VS Code has to fill the 1920x1080 screen too.
+  # Measured on the old take: 5-P23 is an editor frame (day_total.py open), not a terminal.
+  if ($script:codeHwnd -and $script:codeHwnd -ne [IntPtr]::Zero) {
+    for ($pe = 0; $pe -lt 4; $pe++) {
+      try { [void][Win]::ShowWindow($script:codeHwnd, 9) } catch { }
+      Start-Sleep -Milliseconds 250
+      try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
+      Start-Sleep -Milliseconds 400
+      $er = New-Object 'Win+RECT'
+      try {
+        [void][Win]::GetWindowRect($script:codeHwnd, [ref]$er)
+        Log ('PREFIT-EDITOR rect=' + $er.Left + ',' + $er.Top + ',' + $er.Right + ',' + $er.Bottom)
+        if ($er.Left -le 2 -and $er.Top -le 2 -and $er.Right -ge 1918 -and $er.Bottom -ge 1076) { break }
+      } catch { }
+    }
+  }
 }
 # Resizing the window reflows the line the shell already drew, so the first typed command lands on
 # top of the old prompt (seen on lecture 44 R14 p04: "python --version" printed over "…cture-44 $").
