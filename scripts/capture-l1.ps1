@@ -530,7 +530,7 @@ Log ('TERMCLIENT_ORIGIN=' + $cpt.X + ',' + $cpt.Y + ' size=' + $cW + 'x' + $cH +
 # fill 1680x640 without any upscaling. Its screen origin is not required to be 0,0: the take is
 # cropped at the client origin by construction, so demanding 0,0 failed a run whose crop was
 # correct (51955313472, client at 0,23 behind a 23 px title bar).
-if ($cW -lt $ClientW -or $cH -lt $ClientH) {
+if ($ClientH -lt 1080 -and ($cW -lt $ClientW -or $cH -lt $ClientH)) {
   throw ('CLIENT-ORIGIN-BAD the terminal client area is ' + $cW + 'x' + $cH + ' at ' + $cpt.X + ',' + $cpt.Y + ', too small to fill ' + $ClientW + 'x' + $ClientH + ' without scaling')
 }
 
@@ -2364,7 +2364,12 @@ if ($mkvLen -lt 10000) { throw 'RECORDER_EMPTY' }
 
 $take = Join-Path $OutDir ($Id + '.mp4')
 $vfArg = $null
-if ($script:termRect -and $script:termRect.Count -eq 4) {
+if ($ClientW -eq 1920 -and $ClientH -eq 1080) {
+  # declared full-screen geometry: the take IS the screen, 1920x1080, and the builder crops each
+  # page to the window it was recorded with (lecture five's shape). Cropping here would shrink
+  # every page to the client area and break the size its neighbours share.
+  Log ('CROP=none full-screen geometry declared, take stays 1920x1080')
+} elseif ($script:termRect -and $script:termRect.Count -eq 4) {
   $cx = [int]$script:termRect[0]; $cy = [int]$script:termRect[1]
   $cw = [int]$script:termRect[2] - $cx; $ch = [int]$script:termRect[3] - $cy
   if ($cw -gt 640 -and $ch -gt 360) {
