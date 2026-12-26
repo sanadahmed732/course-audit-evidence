@@ -419,7 +419,7 @@ Log ("MINTTY_CLIENT=" + $cw0 + "x" + $ch0 + " CELL=" + $cellW + "x" + $cellH)
 [void][Win]::ShowWindow($termHwnd, 3)
 Start-Sleep -Milliseconds 900
 for ($tz = 0; $tz -lt 3; $tz++) {
-  [void][Win]::SetWindowPos($termHwnd, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40)
+  [void][Win]::SetWindowPos($termHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40)
   Start-Sleep -Milliseconds 500
 }
 $twr = New-Object 'Win+RECT'
@@ -519,7 +519,7 @@ Start-Sleep -Seconds 3
 try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }
 try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
 Start-Sleep -Milliseconds 800
-for ($wz = 0; $wz -lt 3; $wz++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
+for ($wz = 0; $wz -lt 3; $wz++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
 try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }
 Start-Sleep -Milliseconds 600
 [System.Windows.Forms.SendKeys]::SendWait('{F11}')
@@ -653,13 +653,17 @@ function Fit-Term([IntPtr]$h) {
     # the top of the screen and cuts the first character of every line at the left edge
     try { [void][Win]::ShowWindow($h, 9) } catch { }
     Start-Sleep -Milliseconds 300
-    try { [void][Win]::SetWindowPos($h, [IntPtr]::Zero, 40, 40, 1840, 960, 0x40) } catch { }
+    try { [void][Win]::SetWindowPos($h, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
     Start-Sleep -Milliseconds 500
     try {
       [void][Win]::GetWindowRect($h, [ref]$r)
-      if ($r.Left -ge 20 -and $r.Left -le 60 -and $r.Top -ge 20 -and $r.Top -le 60 -and ($r.Right - $r.Left) -ge 1800 -and ($r.Bottom - $r.Top) -ge 900) {
-        Log ('TERMFIT rect=' + $r.Left + ',' + $r.Top + ',' + $r.Right + ',' + $r.Bottom + ' ok=True')
+      # the window must cover the whole screen: anything short of the bottom edge leaves the
+      # Windows taskbar (clock and date) in the frame, which the owner refused on lecture 1.
+      if ($r.Left -le 8 -and $r.Top -le 8 -and $r.Right -ge 1912 -and $r.Bottom -ge 1072) {
+        Log ('TERMFIT rect=' + $r.Left + ',' + $r.Top + ',' + $r.Right + ',' + $r.Bottom + ' ok=True cover=full')
         return $true
+      } else {
+        Log ('TERMFIT rect=' + $r.Left + ',' + $r.Top + ',' + $r.Right + ',' + $r.Bottom + ' ok=False cover=partial')
       }
     } catch { }
   }
@@ -1215,7 +1219,7 @@ if ($want -eq 'GUI') {
       }
       try { [void][Win]::ShowWindow($fh, 3) } catch { }
       Start-Sleep -Milliseconds 500
-      try { [void][Win]::SetWindowPos($fh, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40) } catch { }
+      try { [void][Win]::SetWindowPos($fh, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
       Start-Sleep -Milliseconds 500
       [void][Win]::FocusOnly($fh)
       Start-Sleep -Milliseconds 400
@@ -1377,7 +1381,7 @@ if ($want -eq 'GUI') {
               }
               Start-Sleep -Seconds 2
               try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
-              for ($wz2 = 0; $wz2 -lt 3; $wz2++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
+              for ($wz2 = 0; $wz2 -lt 3; $wz2++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
               [void][Win]::FocusOnly($script:codeHwnd)
               Start-Sleep -Milliseconds 600
               [System.Windows.Forms.SendKeys]::SendWait('{F11}')
@@ -1484,7 +1488,7 @@ if ($want -eq 'GUI') {
               }
               Start-Sleep -Seconds 4
               try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
-              for ($rz2 = 0; $rz2 -lt 3; $rz2++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr]::Zero, 0, 0, 1920, 1040, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
+              for ($rz2 = 0; $rz2 -lt 3; $rz2++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
               [void][Win]::FocusOnly($script:codeHwnd)
               Start-Sleep -Milliseconds 600
               [System.Windows.Forms.SendKeys]::SendWait('{F11}')
@@ -1535,7 +1539,7 @@ if ($want -eq 'GUI') {
           $ok = $false
           for ($sz = 0; $sz -lt 5; $sz++) {
             try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
-            try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr]::Zero, 0, 0, 1920, 1080, 0x40) } catch { }
+            try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
             Start-Sleep -Milliseconds 1200
             try {
               $rr = New-Object 'Win+RECT'
@@ -1958,15 +1962,18 @@ if ($want -eq 'GUI') {
         for ($tf = 0; $tf -lt 4; $tf++) {
           try { [void][Win]::ShowWindow($th, 9) } catch { }
           Start-Sleep -Milliseconds 300
-          try { [void][Win]::SetWindowPos($th, [IntPtr]::Zero, 40, 40, 1840, 960, 0x40) } catch { }
+          try { [void][Win]::SetWindowPos($th, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
           Start-Sleep -Milliseconds 500
           try {
             [void][Win]::GetWindowRect($th, [ref]$tr)
-            if ($tr.Left -ge 20 -and $tr.Left -le 60 -and $tr.Top -ge 20 -and $tr.Top -le 60 -and ($tr.Right - $tr.Left) -ge 1800 -and ($tr.Bottom - $tr.Top) -ge 900) { $tfOk = $true; break }
+            if ($tr.Left -le 8 -and $tr.Top -le 8 -and $tr.Right -ge 1912 -and $tr.Bottom -ge 1072) { $tfOk = $true; break }
           } catch { }
         }
         try { Log ('TERMFIT rect=' + $tr.Left + ',' + $tr.Top + ',' + $tr.Right + ',' + $tr.Bottom + ' ok=' + $tfOk) } catch { }
-        if (-not $tfOk) { Log 'TERMFIT-FAIL terminal not maximised - its title bar will sit inside the crop' }
+        # A window that does not reach the bottom edge leaves the Windows taskbar (clock and
+        # date) inside the frame. The owner refused lecture 1 for exactly that, so this is a
+        # failure, not a note: the page would ship with the recording machine's desktop on it.
+        if (-not $tfOk) { throw ('SCREEN-NOT-FULL terminal window does not cover 1920x1080: ' + $tr.Left + ',' + $tr.Top + ',' + $tr.Right + ',' + $tr.Bottom) }
       }
       if ($th -ne [IntPtr]::Zero) {
         $fgw2 = [Win]::GetForegroundWindow()
