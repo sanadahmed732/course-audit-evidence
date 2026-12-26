@@ -1916,11 +1916,12 @@ if ($want -eq 'GUI') {
           FocusCode
           $sp = $matches[1]
           $lp = Resolve-RunPath $sp
+          Log ('GUI=save-path ' + $sp + ' -> ' + $lp + ' runCwd=' + $script:runCwd)
           $saved = $false
           for ($attempt = 1; $attempt -le 2; $attempt++) {
             [System.Windows.Forms.SendKeys]::SendWait('^s')
             Start-Sleep -Milliseconds 4000
-            TypeText $sp
+            TypeText $lp
             Start-Sleep -Milliseconds 1200
             [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
             Start-Sleep -Milliseconds 3000
@@ -2146,6 +2147,26 @@ if ($want -eq 'GUI') {
           Start-Sleep -Milliseconds 900
           Log ("KEY=" + $ch)
         } else { Type-Line $ln 26 }
+        if ($ln -match '^\s*code(\.exe)?\s') {
+          # `code .` opens a window on the folder the shell is in. Until this was rebound, the
+          # harness kept driving the warm window of the PREVIOUS lecture, so a page's
+          # save:scripts/day.py went to that lecture's root (run 51945198249).
+          $rebound = $false
+          for ($cr = 0; $cr -lt 16; $cr++) {
+            Start-Sleep -Milliseconds 500
+            $fgc = [Win]::GetForegroundWindow()
+            try {
+              $tfg = [Win]::TitleOf($fgc)
+              if ($tfg -like '*Visual Studio Code*' -and $fgc -ne $script:codeHwnd) {
+                $script:codeHwnd = $fgc
+                Log ('CODE-REBIND hwnd=' + $fgc + ' title=' + $tfg + ' runCwd=' + $script:runCwd)
+                $rebound = $true
+                break
+              }
+            } catch { }
+          }
+          if (-not $rebound) { Log ('CODE-REBIND-NONE kept=' + $script:codeHwnd + ' runCwd=' + $script:runCwd) }
+        }
         if ($ln -match '(^|\|\s*)\s*python(\.exe)?\s') { $script:ranProgram = $true }
         Read-Back $ln
         if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
