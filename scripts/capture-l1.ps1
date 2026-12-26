@@ -557,7 +557,7 @@ Start-Sleep -Seconds 3
 try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }
 try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
 Start-Sleep -Milliseconds 800
-for ($wz = 0; $wz -lt 3; $wz++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 777, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
+for ($wz = 0; $wz -lt 3; $wz++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
 try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }
 Start-Sleep -Milliseconds 600
 [System.Windows.Forms.SendKeys]::SendWait('{F11}')
@@ -1426,7 +1426,7 @@ if ($want -eq 'GUI') {
               }
               Start-Sleep -Seconds 2
               try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
-              for ($wz2 = 0; $wz2 -lt 3; $wz2++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 777, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
+              for ($wz2 = 0; $wz2 -lt 3; $wz2++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
               [void][Win]::FocusOnly($script:codeHwnd)
               Start-Sleep -Milliseconds 600
               [System.Windows.Forms.SendKeys]::SendWait('{F11}')
@@ -1533,7 +1533,7 @@ if ($want -eq 'GUI') {
               }
               Start-Sleep -Seconds 4
               try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
-              for ($rz2 = 0; $rz2 -lt 3; $rz2++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 777, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
+              for ($rz2 = 0; $rz2 -lt 3; $rz2++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
               [void][Win]::FocusOnly($script:codeHwnd)
               Start-Sleep -Milliseconds 600
               [System.Windows.Forms.SendKeys]::SendWait('{F11}')
@@ -1578,25 +1578,25 @@ if ($want -eq 'GUI') {
           [void][Win]::GetWindowRect($script:codeHwnd, [ref]$rrr)
           $efull = (($rrr.Left -le 2) -and ($rrr.Top -le 2) -and (($rrr.Right - $rrr.Left) -ge 1910) -and (($rrr.Bottom - $rrr.Top) -ge 1070))
           Log ('GUIWINDOW=' + $rrr.Left + ',' + $rrr.Top + ',' + $rrr.Right + ',' + $rrr.Bottom + ' FULL=' + $efull + ' title ' + [Win]::TitleOf($script:codeHwnd))
-          if (-not $efull) { Log 'PREFLIGHT-GUI NOTE editor not full screen before the fit; the fit below sets the 1920x777 rect' }
+          if (-not $efull) { Log 'PREFLIGHT-GUI FAIL editor not full screen on an editor page'; throw 'editor not full screen' }
           Log ('GUI=open ' + $op + ' route=quickopen-or-newfile')
           # maximise through Win32 and assert the rect; never toggle F11 twice (two toggles land back in windowed)
           $ok = $false
           for ($sz = 0; $sz -lt 5; $sz++) {
             try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
-            try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 777, 0x40) } catch { }
+            try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
             Start-Sleep -Milliseconds 1200
             try {
               $rr = New-Object 'Win+RECT'
               [void][Win]::GetWindowRect($script:codeHwnd, [ref]$rr)
               # lecture 44: the editor is fitted to the same 1920x777 rect as the terminal, so
               # that everything the page shows sits inside the take's crop.
-              if ($rr.Left -le 2 -and $rr.Top -le 2 -and ($rr.Right - $rr.Left) -ge 1910 -and ($rr.Bottom - $rr.Top) -ge 760 -and ($rr.Bottom - $rr.Top) -le 800) { $ok = $true; break }
+              if ($rr.Left -le 2 -and $rr.Top -le 2 -and ($rr.Right - $rr.Left) -ge 1910 -and ($rr.Bottom - $rr.Top) -ge 1070) { $ok = $true; break }
             } catch { }
           }
           try { Log ('GUIWINDOW=' + $rr.Left + ',' + $rr.Top + ',' + $rr.Right + ',' + $rr.Bottom + ' HWND=' + $script:codeHwnd) } catch { }
           if (-not $ok) {
-            Log 'PREFLIGHT-GUI FAIL editor window is not the fitted 1920x777 rect'
+            Log 'PREFLIGHT-GUI FAIL editor window does not fill 1920x1080'
             throw ('editor window not full screen: ' + $rr.Left + ',' + $rr.Top + ',' + $rr.Right + ',' + $rr.Bottom)
           }
           Start-Sleep -Milliseconds 1500
