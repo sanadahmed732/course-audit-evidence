@@ -956,8 +956,11 @@ if (Test-Path $bsFile) {
       # dry run has to see it or a later beat that runs that file is refused as missing
       # (run 51780616076 died exactly there on scripts/day_total.py and scripts/truth.py).
       foreach ($g in $b.gui) {
-        if ($g -match '^save:(.+)$') {
-          $ms = $matches[1]
+        # save:<path> writes the file, and open:<path> on a missing file writes it too: the
+        # harness opens it with Ctrl+N and saves it to that path. Both have to be visible to the
+        # dry run, or a page that creates a file and a later page that runs it is refused.
+        if ($g -match '^(save|open):(.+)$') {
+          $ms = $matches[2]
           if ($ms -notmatch '^/' -and $ms -notmatch '^[A-Za-z]:') { $ms = "$dryCwd/$ms" }
           $ms = ($ms -replace '^/c/','C:/') -replace '//','/'
           $willExist[$ms.ToLower()] = 1
@@ -977,6 +980,20 @@ if (Test-Path $bsFile) {
           $ma = ($ma -replace '^/c/','C:/') -replace '//','/'
           $willExist[$ma.ToLower()] = 1
           $written++
+        }
+      }
+      # a beat may declare what a setup script it runs creates (page 02 runs start_<lecture>.py,
+      # which writes the data files). The list is measured by running that script, never guessed.
+      if ($bs.declares) {
+        $dv = $bs.declares.PSObject.Properties[$b.id]
+        if ($dv) {
+          foreach ($dp in @($dv.Value)) {
+            $da = [string]$dp
+            if ($da -notmatch '^/' -and $da -notmatch '^[A-Za-z]:') { $da = "$dryCwd/$da" }
+            $da = ($da -replace '^/c/','C:/') -replace '//','/'
+            $willExist[$da.ToLower()] = 1
+            $written++
+          }
         }
       }
       # pass 2: what this beat needs
