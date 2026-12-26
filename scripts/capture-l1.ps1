@@ -949,6 +949,10 @@ if (Test-Path $bsFile) {
     }
     foreach ($b in $sessionBeats) {
       $cmds = @()
+      # the dry run has to follow the beat's own cd commands while it walks them: page 02 does
+      # cd /c/course, mkdir 06, cd 06, cp ... and judging the copy from the beat's first cwd
+      # put check_lists.py in the wrong directory (lecture 7 R2 refused a correct beatset).
+      $beatCwd = $dryCwd
       foreach ($ln in @($b.setup)) { if ($ln) { $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim() } }
       foreach ($ln in $b.lines) { $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim() }
       if ($b.gui) { foreach ($g in $b.gui) { if ($g -match '^open:(.+)$') { $cmds += ('open:' + $matches[1]) } } }
@@ -962,7 +966,7 @@ if (Test-Path $bsFile) {
         # dry run, or a page that creates a file and a later page that runs it is refused.
         if ($g -match '^(save|open):(.+)$') {
           $ms = $matches[2]
-          if ($ms -notmatch '^/' -and $ms -notmatch '^[A-Za-z]:') { $ms = "$dryCwd/$ms" }
+          if ($ms -notmatch '^/' -and $ms -notmatch '^[A-Za-z]:') { $ms = "$beatCwd/$ms" }
           $ms = ($ms -replace '^/c/','C:/') -replace '//','/'
           try { $ms = ([System.IO.Path]::GetFullPath($ms)) -replace '\\','/' } catch { }
           $willExist[$ms.ToLower()] = 1
@@ -970,6 +974,10 @@ if (Test-Path $bsFile) {
         }
       }
       foreach ($c in $cmds) {
+        if ($c -match '^cd\s+([\w./-]+)\s*$') {
+          $t = $matches[1]
+          if ($t -match '^/') { $beatCwd = $t } else { $beatCwd = ($beatCwd.TrimEnd('/') + '/' + $t) }
+        }
         $made = @()
         if ($c -match '^mkdir\s+(.+)$') { $made += ($matches[1] -split '\s+') }
         elseif ($c -match '^touch\s+(.+)$') { $made += ($matches[1] -split '\s+') }
@@ -985,6 +993,17 @@ if (Test-Path $bsFile) {
           $written++
         }
       }
+      # a seeded file is written to disk right after this beat, so it exists from here on
+      if ($bs.seed) {
+        foreach ($sv in @($bs.seed)) {
+          if ([string]$sv.beat -ne $b.id) { continue }
+          $sd = [string]$sv.dest
+          $sd = ($sd -replace '^/c/','C:/') -replace '//','/'
+          try { $sd = ([System.IO.Path]::GetFullPath($sd)) -replace '\\','/' } catch { }
+          $willExist[$sd.ToLower()] = 1
+          $written++
+        }
+      }
       # a beat may declare what a setup script it runs creates (page 02 runs start_<lecture>.py,
       # which writes the data files). The list is measured by running that script, never guessed.
       if ($bs.declares) {
@@ -992,7 +1011,7 @@ if (Test-Path $bsFile) {
         if ($dv) {
           foreach ($dp in @($dv.Value)) {
             $da = [string]$dp
-            if ($da -notmatch '^/' -and $da -notmatch '^[A-Za-z]:') { $da = "$dryCwd/$da" }
+            if ($da -notmatch '^/' -and $da -notmatch '^[A-Za-z]:') { $da = "$beatCwd/$da" }
             $da = ($da -replace '^/c/','C:/') -replace '//','/'
           try { $da = ([System.IO.Path]::GetFullPath($da)) -replace '\\','/' } catch { }
             $willExist[$da.ToLower()] = 1
@@ -1003,6 +1022,10 @@ if (Test-Path $bsFile) {
       # pass 2: what this beat needs
       $ranPython = $false
       foreach ($c in $cmds) {
+        if ($c -match '^cd\s+([\w./-]+)\s*$') {
+          $t = $matches[1]
+          if ($t -match '^/') { $beatCwd = $t } else { $beatCwd = ($beatCwd.TrimEnd('/') + '/' + $t) }
+        }
         $needed = @()
         if ($c -match '^open:(.+)$') { $needed += $matches[1] }
         elseif ($c -match '^cat\s+([\w./-]+)') { $needed += $matches[1] }
@@ -1011,7 +1034,7 @@ if (Test-Path $bsFile) {
         if ($c -match '^python\s') { $ranPython = $true }
         foreach ($rel in $needed) {
           $abs = $rel
-          if ($abs -notmatch '^/' -and $abs -notmatch '^[A-Za-z]:') { $abs = "$dryCwd/$abs" }
+          if ($abs -notmatch '^/' -and $abs -notmatch '^[A-Za-z]:') { $abs = "$beatCwd/$abs" }
           $abs = $abs -replace '^/c/','C:/'
           try { $abs = ([System.IO.Path]::GetFullPath($abs)) -replace '\\','/' } catch { }
           $checked++
@@ -2078,6 +2101,27 @@ if ($want -eq 'GUI') {
         if ($ln -match '(^|\|\s*)\s*python(\.exe)?\s') { $script:ranProgram = $true }
         Read-Back $ln
         if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
+      }
+      # SEED_FILES: a page may need a file the learner already has from an earlier lecture.
+      # Typing a copy through the shell would put a command on screen the narration does not
+      # explain, so the harness writes it to disk here and logs bytes and sha256 as proof.
+      if ($bs.seed) {
+        foreach ($sv in @($bs.seed)) {
+          if ([string]$sv.beat -ne $b.id) { continue }
+          $dest = [string]$sv.dest
+          $asset = [string]$sv.asset
+          $srcAbs = $asset
+          if ($srcAbs -notmatch '^[A-Za-z]:') { $srcAbs = Join-Path (Get-Location) ($srcAbs -replace '/','\') }
+          if (-not (Test-Path -LiteralPath $srcAbs)) { Log ('SEED-FAIL missing asset ' + $srcAbs); throw ('SEED asset missing: ' + $srcAbs) }
+          $destWin = $dest -replace '/','\'
+          $dir = Split-Path -Parent $destWin
+          if ($dir -and -not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
+          Copy-Item -LiteralPath $srcAbs -Destination $destWin -Force
+          $bytes = (Get-Item -LiteralPath $destWin).Length
+          $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $destWin).Hash.ToLower()
+          if ($sv.sha256 -and $sha -ne ([string]$sv.sha256).ToLower()) { Log ('SEED-FAIL sha ' + $dest + ' ' + $sha); throw ('SEED sha mismatch: ' + $dest) }
+          Log ('SEED: ' + $dest + ' ' + $bytes + ' ' + $sha)
+        }
       }
       # A page that starts a program must end with the shell back: a program left waiting for
       # input swallows the next page's first command (5-P19b showed `Quantity: python ...`).
