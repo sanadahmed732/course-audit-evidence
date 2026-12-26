@@ -784,6 +784,30 @@ function Check-Lines([string]$path, $want) {
   Log ('LINEOK=' + $path + ' lines=' + $wl.Count)
 }
 
+function Read-Term-Text([string]$cmd, [string]$beat) {
+  # What the terminal actually printed, read from the clipboard instead of guessed from pixels.
+  # Select-all and copy inside mintty, read the clipboard, then Escape so the selection is gone
+  # before anything else is typed. The screen is never cleared: the output is the footage.
+  $t = Get-Term
+  if ($t -eq [IntPtr]::Zero) { Log ('TERM-TEXT-NOHANDLE beat=' + $beat); return }
+  try { [void][Win]::ForceForeground($t) } catch { }
+  Start-Sleep -Milliseconds 250
+  try { Set-Clipboard -Value '' } catch { }
+  [System.Windows.Forms.SendKeys]::SendWait('^+a')
+  Start-Sleep -Milliseconds 400
+  [System.Windows.Forms.SendKeys]::SendWait('^+c')
+  Start-Sleep -Milliseconds 500
+  $txt = ''
+  try { $txt = [string](Get-Clipboard -Raw) } catch { $txt = '' }
+  [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+  Start-Sleep -Milliseconds 200
+  Log ('TERM-TEXT beat=' + $beat + ' cmd=' + $cmd + ' chars=' + $txt.Length)
+  if ($txt.Length -eq 0) { Log ('TERM-TEXT-EMPTY beat=' + $beat + ' cmd=' + $cmd); return }
+  $flat = ($txt -replace "`r?`n", ' / ')
+  if ($flat.Length -gt 1600) { $flat = $flat.Substring($flat.Length - 1600) }
+  Log ('TERM-BODY beat=' + $beat + ' ' + $flat)
+}
+
 function Read-Back([string]$cmd) {
   $m = [regex]::Match($cmd, "^(?s)\s*printf\s+'((?:[^']|'')*)'\s*>\s*(\S+)\s*$")
   if (-not $m.Success) { return }
@@ -1264,7 +1288,7 @@ if ($want -eq 'PROBE') {
       Log ('PREFLIGHT-GATE raw=' + ($pfRaw -replace "`r?`n", ' | '))
       $pfReasons = @()
       try { $pfReasons = @(($pfRaw | ConvertFrom-Json).reasons) } catch { Log 'PREFLIGHT-GATE-SKIPPED unparsable output' }
-      $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST)' })
+      $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST|EMPTY)' })
       if ($pfBlock.Count -gt 0) {
         foreach ($r in $pfBlock) { Log ('PREFLIGHT-GATE-FAIL ' + $r) }
         throw ('REFUSING TO RECORD: the screen before the first beat is not clean: ' + ($pfBlock -join ' / '))
@@ -1336,7 +1360,7 @@ if ($want -eq 'PROBE') {
         [Keys]::PostChar(([Win]::ByClass('mintty')), [char]$ch)
         Start-Sleep -Milliseconds 900
         Log ("KEY=" + $ch)
-      } else { Type-Line $ln 26 }
+      } else { Type-Line $ln 26; Read-Term-Text $ln ([string]$b.id) }
       Read-Back $ln
       if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
     }
@@ -1350,7 +1374,7 @@ if ($want -eq 'PROBE') {
         $txt = [System.Text.Encoding]::UTF8.GetString($bytes)
         $script:verifySeen++
         Log ('VERIFY=' + $vp + ' BYTES=' + $bytes.Length + ' CR=' + $cr + ' CONTENT=' + ($txt -replace "`r?`n", ' / '))
-      } catch { $script:verifySeen++; Log ('VERIFY=fail ' + $vp + ' ' + $_.Exception.Message) }
+      } catch { Log ('VERIFY=fail ' + $vp + ' ' + $_.Exception.Message); $script:verifyFail++ }
     }
     if ($b.pad -and $b.pad -gt 0) {
       $now = ((Get-Date) - $script:recStart).TotalSeconds
@@ -1529,7 +1553,7 @@ if ($want -eq 'GUI') {
         Log ('PREFLIGHT-GATE raw=' + ($pfRaw -replace "`r?`n", ' | '))
         $pfReasons = @()
         try { $pfReasons = @(($pfRaw | ConvertFrom-Json).reasons) } catch { Log 'PREFLIGHT-GATE-SKIPPED unparsable output' }
-        $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST)' })
+        $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST|EMPTY)' })
         if ($pfBlock.Count -gt 0) {
           foreach ($r in $pfBlock) { Log ('PREFLIGHT-GATE-FAIL ' + $r) }
           throw ('REFUSING TO RECORD: the screen before the first beat is not clean: ' + ($pfBlock -join ' / '))
@@ -2559,6 +2583,9 @@ if ($beatsOut -like 'UNKNOWN*') { $health = 'fail' }
 if ($pageCount -like 'UNKNOWN*') { $health = 'fail' }
 if ($takeBytes -like 'UNKNOWN*' -or $takeBytes -eq '0') { $health = 'fail' }
 if (-not $sessionBeats -or $script:beats -ne $sessionBeats.Count) { $health = 'fail' }
+if ($script:fileFail -ne 0) {
+  throw ('FILE-GATE: ' + $script:fileFail + ' file check(s) failed on this take; a take whose saved file does not match what was asked for is not delivered')
+}
 $hl = 'TAKE-HEALTH=' + $health + ' beats=' + $beatsOut + ' pages=' + $pageCount + ' opened_ok=' + $script:openOk + ' opened_fail=' + $script:openFail + ' verify_fail=' + $script:verifyFail + ' files_checked=' + $script:fileCheck + ' files_fail=' + $script:fileFail + ' clip=' + $capTake + ' bytes=' + $takeBytes + ' inputs=main@' + $env:GITHUB_SHA + ' run=' + $env:GITHUB_RUN_ID
 Log $hl
 Write-Host $hl
