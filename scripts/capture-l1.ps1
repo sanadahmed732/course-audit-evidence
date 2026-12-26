@@ -574,6 +574,10 @@ Start-Sleep -Milliseconds 900
 
 try { [Win]::HideShell(); Start-Sleep -Milliseconds 700; Log 'SHELL=hidden taskbar+icons' } catch { Log ('SHELL-HIDE-FAIL ' + $_.Exception.Message) }
 try { [void](Fit-Term $termHwnd); Start-Sleep -Milliseconds 500 } catch { }
+# Resizing the window reflows the line the shell already drew, so the first typed command lands on
+# top of the old prompt (seen on lecture 44 R14 p04: "python --version" printed over "…cture-44 $").
+# Clear and redraw the prompt once, after the fit and before anything is typed.
+try { [Keys]::PostChar($termHwnd, [char]12); Start-Sleep -Milliseconds 400; Log 'CLEAR-AFTER-FIT ctrl-l' } catch { Log ('CLEAR-AFTER-FIT-FAIL ' + $_.Exception.Message) }
 if (Test-Path $mkv) { Remove-Item $mkv -Force }
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = $ffmpeg
