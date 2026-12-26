@@ -234,6 +234,42 @@ public class Win {
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int ht, uint f);
+  [DllImport("user32.dll")] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr c, string cls, string win);
+  public static IntPtr ByPid(int pid) {
+    IntPtr found = IntPtr.Zero;
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      if (!IsWindowVisible(h)) return true;
+      uint wp; GetWindowThreadProcessId(h, out wp);
+      if ((int)wp == pid) { StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256); if (c.ToString() == "mintty") { found = h; return false; } }
+      return true;
+    }, IntPtr.Zero);
+    return found;
+  }
+  // The taskbar is topmost and draws over any full-screen window, and the desktop icons sit in
+  // the left column: either one in the frame is a refusal (lecture 1). Hide both for the take.
+  public static void HideShell() {
+    IntPtr tb = IntPtr.Zero; IntPtr pm = IntPtr.Zero;
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
+      string n = c.ToString();
+      if (n == "Shell_TrayWnd") { tb = h; }
+      if (n == "Progman") { pm = h; }
+      return true;
+    }, IntPtr.Zero);
+    if (tb != IntPtr.Zero) { ShowWindow(tb, 0); }
+    IntPtr dv = IntPtr.Zero;
+    if (pm != IntPtr.Zero) { dv = FindWindowEx(pm, IntPtr.Zero, "SHELLDLL_DefView", null); }
+    if (dv == IntPtr.Zero) {
+      IntPtr ww = IntPtr.Zero;
+      EnumWindows(delegate(IntPtr h, IntPtr l) {
+        StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
+        if (c.ToString() == "WorkerW") { if (FindWindowEx(h, IntPtr.Zero, "SHELLDLL_DefView", null) != IntPtr.Zero) { ww = h; return false; } }
+        return true;
+      }, IntPtr.Zero);
+      if (ww != IntPtr.Zero) { dv = FindWindowEx(ww, IntPtr.Zero, "SHELLDLL_DefView", null); }
+    }
+    if (dv != IntPtr.Zero) { IntPtr lv = FindWindowEx(dv, IntPtr.Zero, "SysListView32", null); if (lv != IntPtr.Zero) { ShowWindow(lv, 0); } }
+  }
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
@@ -401,10 +437,12 @@ Start-Sleep -Seconds 3
 
 $termHwnd = [IntPtr]::Zero
 for ($i = 0; $i -lt 40; $i++) {
-  $termHwnd = [Win]::ByClass('mintty')
+  $termHwnd = [Win]::ByPid($p.Id)
+  if ($termHwnd -eq [IntPtr]::Zero) { $termHwnd = [Win]::ByClass('mintty') }
   if ($termHwnd -ne [IntPtr]::Zero) { break }
   Start-Sleep -Milliseconds 300
 }
+$script:termPid = $p.Id
 if ($termHwnd -eq [IntPtr]::Zero) { throw 'MINTTY_WINDOW_NOT_FOUND' }
 Log ('TERM_HWND=' + $termHwnd + ' TITLE=' + [Win]::TitleOf($termHwnd))
 $crr = New-Object 'Win+RECT'
@@ -534,6 +572,8 @@ $script:codeWarm = $true
 try { [void][Win]::ForceForeground($termHwnd) } catch { }
 Start-Sleep -Milliseconds 900
 
+try { [Win]::HideShell(); Start-Sleep -Milliseconds 700; Log 'SHELL=hidden taskbar+icons' } catch { Log ('SHELL-HIDE-FAIL ' + $_.Exception.Message) }
+try { [void](Fit-Term $termHwnd); Start-Sleep -Milliseconds 500 } catch { }
 if (Test-Path $mkv) { Remove-Item $mkv -Force }
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = $ffmpeg
@@ -661,6 +701,7 @@ function Fit-Term([IntPtr]$h) {
       # Windows taskbar (clock and date) in the frame, which the owner refused on lecture 1.
       if ($r.Left -le 8 -and $r.Top -le 8 -and $r.Right -ge 1912 -and $r.Bottom -ge 1072) {
         Log ('TERMFIT rect=' + $r.Left + ',' + $r.Top + ',' + $r.Right + ',' + $r.Bottom + ' ok=True cover=full')
+        $script:termRect = @([int]$r.Left, [int]$r.Top, [int]$r.Right, [int]$r.Bottom)
         return $true
       } else {
         Log ('TERMFIT rect=' + $r.Left + ',' + $r.Top + ',' + $r.Right + ',' + $r.Bottom + ' ok=False cover=partial')
@@ -689,7 +730,9 @@ function Send-Key([IntPtr]$h, [string]$name) {
   Log ('KEY=' + $k + ' via=sendkeys')
 }
 function Get-Term {
-  $h = [Win]::ByClass('mintty')
+  $h = [IntPtr]::Zero
+  if ($script:termPid) { $h = [Win]::ByPid($script:termPid) }
+  if ($h -eq [IntPtr]::Zero) { $h = [Win]::ByClass('mintty') }
   if ($h -eq [IntPtr]::Zero) { $h = $script:lastTerm }
   if ($h -ne [IntPtr]::Zero) { $script:lastTerm = $h }
   return $h
@@ -2063,7 +2106,23 @@ Log ("REC_EXITED=" + $rec.HasExited + " MKV_BYTES=" + $mkvLen)
 if ($mkvLen -lt 10000) { throw 'RECORDER_EMPTY' }
 
 $take = Join-Path $OutDir ($Id + '.mp4')
-& $ffmpeg -hide_banner -loglevel error -y -i $mkv -c copy -movflags +faststart $take 2>&1 | ForEach-Object { Log ("REMUX=" + $_) }
+$vfArg = $null
+if ($script:termRect -and $script:termRect.Count -eq 4) {
+  $cx = [int]$script:termRect[0]; $cy = [int]$script:termRect[1]
+  $cw = [int]$script:termRect[2] - $cx; $ch = [int]$script:termRect[3] - $cy
+  if ($cw -gt 640 -and $ch -gt 360) {
+    $cw = $cw - ($cw % 2); $ch = $ch - ($ch % 2)
+    if ($cx -lt 0) { $cx = 0 }; if ($cy -lt 0) { $cy = 0 }
+    $vfArg = ('crop=' + $cw + ':' + $ch + ':' + $cx + ':' + $cy + ',scale=1920:1080')
+  }
+}
+if ($vfArg) {
+  Log ('CROP=' + $vfArg)
+  & $ffmpeg -hide_banner -loglevel error -y -i $mkv -vf $vfArg -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -movflags +faststart $take 2>&1 | ForEach-Object { Log ("REMUX=" + $_) }
+} else {
+  Log 'CROP=none - terminal rect unknown, take is the raw desktop'
+  & $ffmpeg -hide_banner -loglevel error -y -i $mkv -c copy -movflags +faststart $take 2>&1 | ForEach-Object { Log ("REMUX=" + $_) }
+}
 if (-not (Test-Path $take)) { throw 'TAKE_MISSING' }
 Log ("TAKE=" + $take + " BYTES=" + (Get-Item $take).Length)
 $capIdEarly = $next.id
