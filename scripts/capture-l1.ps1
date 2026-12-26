@@ -836,7 +836,14 @@ function Check-Or-Repair([string]$path, $want, [string]$beat) {
           if ($g2.Count -eq $wl.Count) {
             $ok = $true
             for ($j = 0; $j -lt $wl.Count; $j++) { if ($g2[$j] -ne $wl[$j]) { $ok = $false; break } }
-            if ($ok) { Log ('BEAT-REPAIR-OK beat=' + $beat + ' lines=' + $wl.Count); return }
+            if ($ok) {
+              # The repair fixed the file, so the count failure it was caused by is no longer a
+              # failure: leaving it would throw FILE-GATE on a take whose content now matches
+              # (run 51996535449 repaired to 44 lines and still ended in FILE-GATE).
+              if ($script:beatLinesFail) { $script:fileFail = [math]::Max(0, $script:fileFail - 1); $script:beatLinesFail = $false }
+              Log ('BEAT-REPAIR-OK beat=' + $beat + ' lines=' + $wl.Count)
+              return
+            }
           }
           $script:fileFail++
           Log ('BEAT-REPAIR-FAILED beat=' + $beat + ' want-line' + ($i + 1) + '[' + $wl[$i] + '] got[' + $g2[$i] + ']')
@@ -1273,6 +1280,7 @@ $sessionBeats = @(
 $script:beatRows = @()
 $script:verifyExpected = 0
 $script:expectText = @()
+$script:beatLinesFail = $false
 $script:verifySeen = 0
 $bsFile = 'out/BEATSET.json'
 if ($l5Cue) {
@@ -2601,6 +2609,7 @@ if ($want -eq 'GUI') {
       Log ('BEAT-LINES beat=' + $b.id + ' expected=' + $wantN + ' actual=' + $n)
       if ($n -ge 0 -and $n -ne $wantN) {
         $script:fileFail++
+        $script:beatLinesFail = $true
         Log ('BEAT-LINES-MISMATCH beat=' + $b.id + ' expected=' + $wantN + ' actual=' + $n)
       }
     }
