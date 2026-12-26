@@ -600,11 +600,41 @@ $script:timings = @()
 # compared with the intent the beat stated. Any mismatch fails the take.
 $script:fileFail = 0
 $script:fileCheck = 0
+function Set-RunCwd([string]$line) {
+  # The shell's own `cd` moves the run's working directory; every relative path a page names
+  # (save:, open:, a file it cats) is relative to that, not to the harness process. Without this
+  # a page's `save:scripts/day.py` was checked against the repo root and reported SAVE-FAILED
+  # while the editor had already written the file in the right folder (run 51943891415).
+  if ($line -notmatch '^\s*cd\s+(\S+)\s*$') { return }
+  $t = $matches[1]
+  if ($t -match '^/') { $script:runCwd = $t.TrimEnd('/'); return }
+  $parts = New-Object System.Collections.ArrayList
+  foreach ($seg in ($script:runCwd -split '/')) { if ($seg -ne '') { [void]$parts.Add($seg) } }
+  foreach ($seg in ($t -split '/')) {
+    if ($seg -eq '' -or $seg -eq '.') { continue }
+    elseif ($seg -eq '..') { if ($parts.Count -gt 0) { $parts.RemoveAt($parts.Count - 1) } }
+    else { [void]$parts.Add($seg) }
+  }
+  $script:runCwd = '/' + ($parts -join '/')
+}
+
+function Resolve-RunPath([string]$p) {
+  if (-not $script:runCwd) { $script:runCwd = $startDir }
+  $w = $p -replace '/', '\'
+  if ($w -match '^[A-Za-z]:' -or $w -match '^\\\\') { return $w }
+  $base = $script:runCwd
+  if ($base -match '^/([a-zA-Z])/(.*)$') { $base = $matches[1].ToUpper() + ':\' + ($matches[2] -replace '/', '\') }
+  elseif ($base -match '^/([a-zA-Z])$') { $base = $matches[1].ToUpper() + ':\' }
+  return (Join-Path $base $w)
+}
+
 function Resolve-Written([string]$p) {
   if ($p -match '^[A-Za-z]:') { return $p }
+  $rp = Resolve-RunPath $p
+  if (Test-Path -LiteralPath $rp) { return $rp }
   $roots = @('C:\course\05\shop-tools','C:\course\05','C:\course\04\shop-tools','C:\course\04','C:\course\03','C:\course\02','C:\course\01','C:\course')
   foreach ($r in $roots) { $c = Join-Path $r ($p -replace '/','\'); if (Test-Path $c) { return $c } }
-  return (Join-Path 'C:\course' ($p -replace '/','\'))
+  return $rp
 }
 function Check-Lines([string]$path, $want) {
   # Byte counts are not evidence. A file that should be five lines and came out as one still has
@@ -1467,9 +1497,7 @@ if ($want -eq 'GUI') {
           # $startDir is a git-bash path (/c/course/05/shop-tools); joining that raw gave '\c\course\...',
           # which Windows reads as C:\c\course\... -- still wrong, so run 51785695604 kept newfile-ing.
           if ($winPath -notmatch '^[A-Za-z]:' -and $winPath -notmatch '^\\\\') {
-            $sdWin = $startDir
-            if ($sdWin -match '^/([a-zA-Z])/(.*)$') { $sdWin = $matches[1].ToUpper() + ':\' + ($matches[2] -replace '/', '\') }
-            $winPath = Join-Path $sdWin $winPath
+            $winPath = Resolve-RunPath $op
           }
           $script:openPath = $winPath
           $exists = Test-Path -LiteralPath $winPath
@@ -1887,7 +1915,7 @@ if ($want -eq 'GUI') {
         } elseif ($st -match '^save:(.+)$') {
           FocusCode
           $sp = $matches[1]
-          $lp = $sp -replace '/', '\'
+          $lp = Resolve-RunPath $sp
           $saved = $false
           for ($attempt = 1; $attempt -le 2; $attempt++) {
             [System.Windows.Forms.SendKeys]::SendWait('^s')
@@ -2107,6 +2135,7 @@ if ($want -eq 'GUI') {
       foreach ($ln in $b.lines) {
         $dw = 0
         if ($ln -match '^(?s)(.*?)\s*@(\d+)\s*$') { $ln = $matches[1]; $dw = [int]$matches[2] }
+        Set-RunCwd $ln
         if ($ln -match '^\[key:(\w+)\]$') {
           Send-Key $th $matches[1]
           Start-Sleep -Milliseconds 400
