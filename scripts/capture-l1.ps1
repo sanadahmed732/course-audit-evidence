@@ -825,7 +825,11 @@ function Check-Or-Repair([string]$path, $want, [string]$beat) {
           [System.Windows.Forms.SendKeys]::SendWait('^g'); Start-Sleep -Milliseconds 450
           [System.Windows.Forms.SendKeys]::SendWait([string]($i + 1)); Start-Sleep -Milliseconds 300
           [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 450
+          # HOME alone puts the caret before the stray character, so Enter there would create an
+          # empty line (run 51994076675: want-line9[D] got[]). One Right puts the caret after it,
+          # which is the split point: the stray character stays on its own line.
           [System.Windows.Forms.SendKeys]::SendWait('{HOME}'); Start-Sleep -Milliseconds 300
+          [System.Windows.Forms.SendKeys]::SendWait('{RIGHT}'); Start-Sleep -Milliseconds 250
           [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 600
           Save-Editor $beat
           $g2 = (([System.IO.File]::ReadAllText($path)) -replace "`r`n", "`n").TrimEnd("`n") -split "`n"
