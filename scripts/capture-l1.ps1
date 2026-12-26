@@ -1004,6 +1004,22 @@ function Fit-Term([IntPtr]$h) {
     # not to the whole screen. A full-screen window gave 1042 rows of terminal, and squeezing that
     # into the box either distorted it or cut 30% of the rows. The take is cropped to this window
     # rect anyway, so the taskbar and the desktop are never inside the frame.
+    # take=full: the take is the whole 1920x1080 screen, so the window must cover the screen here
+    # too. Run 51980500312 fitted 1920x777 at every beat start, which left the taskbar inside the
+    # frame at t=40 s - refused for lecture 1 for exactly that.
+    if ($TakeMode -eq 'full') {
+      try { [void][Win]::SetWindowPos($h, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
+      Start-Sleep -Milliseconds 500
+      try {
+        [void][Win]::GetWindowRect($h, [ref]$r)
+        if ($r.Left -le 2 -and $r.Top -le 2 -and $r.Right -ge 1918 -and $r.Bottom -ge 1076) {
+          Log ('TERMFIT rect=' + $r.Left + ',' + $r.Top + ',' + $r.Right + ',' + $r.Bottom + ' ok=True mode=full')
+          $script:termRect = @([int]$r.Left, [int]$r.Top, [int]$r.Right, [int]$r.Bottom)
+          return $true
+        }
+      } catch { }
+      continue
+    }
     try { [void][Win]::SetWindowPos($h, [IntPtr](-1), 0, 0, 1920, 777, 0x40) } catch { }
     Start-Sleep -Milliseconds 500
     try {
@@ -2539,7 +2555,14 @@ if ($want -eq 'GUI') {
         Log ('BEAT-LINES-MISMATCH beat=' + $b.id + ' expected=' + $wantN + ' actual=' + $n)
       }
     }
-    if ($b.expect) { Check-Lines ([string]$b.expect) @($b.expectLines) }
+    if ($b.expect) {
+      if (Test-Path -LiteralPath ([string]$b.expect)) {
+        Check-Lines ([string]$b.expect) @($b.expectLines)
+      } else {
+        $script:expectText += ,@([string]$b.id, [string]$b.expect)
+        Log ('EXPECT-TEXT-DECLARED beat=' + $b.id + ' text=' + $b.expect)
+      }
+    }
     if ($b.verify) {
       $vp = $b.verify
       try {
