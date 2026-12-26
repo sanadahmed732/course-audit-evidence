@@ -1178,6 +1178,12 @@ if (Test-Path $bsFile) {
   $sessionBeats = @()
   # fixtures and afterSha used to be dropped here, so no beat in a GUI run was ever checked
   # against its declared hashes: the check ran, found nothing to compare, and stayed silent.
+# Main at 18:28: lecture 5's two remaining editor pages need a 1920x1080 take, so the beatset can
+# declare take=full: the take IS the screen, no crop and no scale, and the geometry gate below
+# expects 1920x1080 instead of 1680x640.
+$TakeMode = 'crop'
+try { if ($bs.take -eq 'full') { $TakeMode = 'full' } } catch { }
+Log ('TAKE-MODE=' + $TakeMode)
   foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
@@ -2339,7 +2345,12 @@ if ($want -eq 'GUI') {
         for ($tf = 0; $tf -lt 4; $tf++) {
           try { [void][Win]::ShowWindow($th, 9) } catch { }
           Start-Sleep -Milliseconds 300
-          try { [void][Win]::SetWindowPos($th, [IntPtr](-1), 0, 0, 1920, 777, 0x40) } catch { }
+          if ($TakeMode -eq 'full') {
+            # full take: the terminal covers the whole screen, taskbar auto-hidden (TASKBAR log line)
+            try { [void][Win]::SetWindowPos($th, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
+          } else {
+            try { [void][Win]::SetWindowPos($th, [IntPtr](-1), 0, 0, 1920, 777, 0x40) } catch { }
+          }
           Start-Sleep -Milliseconds 500
           try {
             [void][Win]::GetWindowRect($th, [ref]$tr)
@@ -2347,13 +2358,15 @@ if ($want -eq 'GUI') {
             # 2.625), so it covers the width and the top of the screen and stops at 777 - it does
             # not reach the bottom edge on purpose. The take is cropped to this window, so the
             # taskbar and the desktop below it are never inside the frame.
-            if ($tr.Left -le 8 -and $tr.Top -le 8 -and $tr.Right -ge 1912 -and $tr.Bottom -ge 760 -and $tr.Bottom -le 800) { $tfOk = $true; break }
+            if ($TakeMode -eq 'full') {
+              if ($tr.Left -le 2 -and $tr.Top -le 2 -and $tr.Right -ge 1918 -and $tr.Bottom -ge 1076) { $tfOk = $true; break }
+            } elseif ($tr.Left -le 8 -and $tr.Top -le 8 -and $tr.Right -ge 1912 -and $tr.Bottom -ge 760 -and $tr.Bottom -le 800) { $tfOk = $true; break }
           } catch { }
         }
         try { Log ('TERMFIT rect=' + $tr.Left + ',' + $tr.Top + ',' + $tr.Right + ',' + $tr.Bottom + ' ok=' + $tfOk) } catch { }
         # A window outside the fitted rect would put the recording machine's desktop inside the
         # frame. The owner refused lecture 1 for exactly that, so this is a failure, not a note.
-        if (-not $tfOk) { throw ('SCREEN-NOT-FULL terminal window is not the fitted 1920x777 rect: ' + $tr.Left + ',' + $tr.Top + ',' + $tr.Right + ',' + $tr.Bottom) }
+        if (-not $tfOk) { throw ('SCREEN-NOT-FULL terminal window is not the fitted rect for take mode ' + $TakeMode + ': ' + $tr.Left + ',' + $tr.Top + ',' + $tr.Right + ',' + $tr.Bottom) }
       }
       if ($th -ne [IntPtr]::Zero) {
         $fgw2 = [Win]::GetForegroundWindow()
@@ -2512,7 +2525,7 @@ if ($mkvLen -lt 10000) { throw 'RECORDER_EMPTY' }
 $take = Join-Path $OutDir ($Id + '.mp4')
 $vfArg = $null
 Log ('CROP-GEOM effective=' + $ClientW + 'x' + $ClientH + ' fullscreen=' + ($ClientW -eq 1920 -and $ClientH -eq 1080) + ' take=1680x640')
-if ($false) {
+if ($TakeMode -eq 'full') {
   # declared full-screen geometry: the take IS the screen, 1920x1080, and the builder crops each
   # page to the window it was recorded with (lecture five's shape). Cropping here would shrink
   # every page to the client area and break the size its neighbours share.
@@ -2555,7 +2568,9 @@ if (-not (Test-Path $take)) { throw 'TAKE_MISSING' }
 # rescaled the terminal, and a rescaled terminal is the stretched footage the owner refused.
 $gd = & ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 $take 2>&1
 Log ('TAKE-GEOM=' + $gd)
-if ($gd -notmatch '^1680,640') { throw ('TAKE-GEOM-MISMATCH: expected 1680x640, got ' + $gd) }
+$wantGeom = '1680,640'
+if ($TakeMode -eq 'full') { $wantGeom = '1920,1080' }
+if ($gd -notmatch ('^' + $wantGeom)) { throw ('TAKE-GEOM-MISMATCH: expected ' + ($wantGeom -replace ',','x') + ', got ' + $gd) }
 Log ("TAKE=" + $take + " BYTES=" + (Get-Item $take).Length)
 $capIdEarly = $next.id
 $capTakeEarly = Join-Path $OutDir ($capIdEarly + '.mp4')
