@@ -986,7 +986,7 @@ if (Test-Path $bsFile) {
         foreach ($mp in $made) {
           if (-not $mp) { continue }
           $ma = $mp
-          if ($ma -notmatch '^/' -and $ma -notmatch '^[A-Za-z]:') { $ma = "$dryCwd/$ma" }
+          if ($ma -notmatch '^/' -and $ma -notmatch '^[A-Za-z]:') { $ma = "$beatCwd/$ma" }
           $ma = ($ma -replace '^/c/','C:/') -replace '//','/'
           try { $ma = ([System.IO.Path]::GetFullPath($ma)) -replace '\\','/' } catch { }
           $willExist[$ma.ToLower()] = 1
@@ -1021,16 +1021,19 @@ if (Test-Path $bsFile) {
       }
       # pass 2: what this beat needs
       $ranPython = $false
+      $beatCwd = $dryCwd
       foreach ($c in $cmds) {
+        $cdTarget = ''
         if ($c -match '^cd\s+([\w./-]+)\s*$') {
           $t = $matches[1]
-          if ($t -match '^/') { $beatCwd = $t } else { $beatCwd = ($beatCwd.TrimEnd('/') + '/' + $t) }
+          if ($t -match '^/') { $cdTarget = $t } else { $cdTarget = ($beatCwd.TrimEnd('/') + '/' + $t) }
+          $beatCwd = $cdTarget
         }
         $needed = @()
         if ($c -match '^open:(.+)$') { $needed += $matches[1] }
         elseif ($c -match '^cat\s+([\w./-]+)') { $needed += $matches[1] }
         elseif ($c -match 'python\s+([\w./-]+\.py)') { $needed += $matches[1] }
-        elseif ($c -match '^cd\s+([\w./-]+)') { if (-not $ranPython) { $needed += $matches[1] } }
+        elseif ($c -match '^cd\s+([\w./-]+)') { if (-not $ranPython) { $needed += $cdTarget } }
         if ($c -match '^python\s') { $ranPython = $true }
         foreach ($rel in $needed) {
           $abs = $rel
