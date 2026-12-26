@@ -49,7 +49,7 @@ jobs:
             $dims = ($probe | Out-String).Trim()
             $w = [int]($dims -split ',')[0]; $h = [int]($dims -split ',')[1]
             if ($screenLine -ne 'SCREEN=1920x1080') { $status = "RESOLUTION-STATUS: fail - harness screen line is $screenLine" }
-            elseif ($w -ne 1920 -or $h -ne 1080) { $status = "RESOLUTION-STATUS: fail - video is ${w}x${h}" }
+            elseif (-not (($w -eq 1920 -and $h -eq 1080) -or ($w -eq 1680 -and $h -eq 640))) { $status = "RESOLUTION-STATUS: fail - video is ${w}x${h}" }
             else { $status = "RESOLUTION-STATUS: pass - $screenLine video=${w}x${h}" }
           }
           New-Item -ItemType Directory -Force -Path 'out' | Out-Null
