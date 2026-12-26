@@ -2064,11 +2064,11 @@ if ($want -eq 'GUI') {
           [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
           Start-Sleep -Milliseconds 700
           $closed = $true
-          try { Wait-Ready $tp2 $true 6000 } catch { $closed = $false }
+          try { Wait-Ready $tp2 $true 25000 } catch { $closed = $false }
           if (-not $closed) {
             [System.Windows.Forms.SendKeys]::SendWait('^c')
             Start-Sleep -Milliseconds 800
-            try { Wait-Ready $tp2 $true 8000 } catch { throw ('PAGE-OPEN ' + $b.id + ': a program is still running at the end of the beat') }
+            try { Wait-Ready $tp2 $true 25000 } catch { throw ('PAGE-OPEN ' + $b.id + ': a program is still running at the end of the beat') }
             Log ('PAGE-CLOSED-WITH-CTRLC ' + $b.id)
           } else {
             Log ('PAGE-CLOSED ' + $b.id)
