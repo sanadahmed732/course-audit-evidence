@@ -465,6 +465,19 @@ $twr = New-Object 'Win+RECT'
 Log ('TERM_RECT=' + $twr.Left + ',' + $twr.Top + ',' + $twr.Right + ',' + $twr.Bottom)
 [void][Win]::GetClientRect($termHwnd, [ref]$crr)
 Log ("MINTTY_CLIENT_MAX=" + ($crr.Right - $crr.Left) + "x" + ($crr.Bottom - $crr.Top))
+# The take is cropped from the screen at (0,0), so what has to sit there is the window's CLIENT
+# area, not its rect: a rect that starts at the title bar puts the title bar and, further down,
+# the taskbar and the desktop inside the frame. Lecture five's film carried exactly that on one
+# page while the old edge gate still said PASS, so the origin is measured and asserted here.
+$cpt = New-Object 'Win+POINT'
+$cpt.X = 0; $cpt.Y = 0
+[void][Win]::ClientToScreen($termHwnd, [ref]$cpt)
+$cW = $crr.Right - $crr.Left
+$cH = $crr.Bottom - $crr.Top
+Log ('TERMCLIENT_ORIGIN=' + $cpt.X + ',' + $cpt.Y + ' size=' + $cW + 'x' + $cH + ' take=1680x640')
+if ($cpt.X -ne 0 -or $cpt.Y -ne 0 -or $cW -lt 1680 -or $cH -lt 640) {
+  throw ('CLIENT-ORIGIN-BAD the take is cropped from screen 0,0 but the terminal client area starts at ' + $cpt.X + ',' + $cpt.Y + ' and is ' + $cW + 'x' + $cH)
+}
 
 # ---------------- typing ----------------
 Add-Type -ErrorAction Stop -TypeDefinition @'
@@ -531,34 +544,40 @@ $udd = Join-Path $env:TEMP 'vscode-editor-profile'
 New-Item -ItemType Directory -Force (Join-Path $udd 'User') | Out-Null
 $settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.tabSize":2,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
 [System.IO.File]::WriteAllText((Join-Path $udd 'User\settings.json'), $settings, $u)
-# The warm window runs on $udd, but a beat that TYPES `code .` starts Code.exe through the PATH
-# shim, which reads the DEFAULT profile under %APPDATA%\Code\User and never sees $udd. That is
-# the profile that put a "Restricted Mode" banner in frame and merged three typed prints into one
-# line (runs 51946133459 and 51949759461): the settings were written to the profile the typed
-# command does not read. Write the same file to both, then read both back from disk and log what
-# they actually say - not what we believe we set.
-$appdir = Join-Path $env:APPDATA 'Code\User'
-New-Item -ItemType Directory -Force $appdir | Out-Null
-$appset = Join-Path $appdir 'settings.json'
-[System.IO.File]::WriteAllText($appset, $settings, $u)
-Log ('EDITOR-PROFILE-SEED path=' + $appset + ' sha256=' + (Get-FileHash -Algorithm SHA256 -LiteralPath $appset).Hash.ToLower().Substring(0,16) + ' bytes=' + $settings.Length)
-foreach ($sp2 in @($appset, (Join-Path $udd 'User\settings.json'))) {
-  try {
-    if (Test-Path -LiteralPath $sp2) {
-      $raw2 = [System.IO.File]::ReadAllText($sp2)
-      $sha2 = (Get-FileHash -Algorithm SHA256 -LiteralPath $sp2).Hash.ToLower()
-      $trust = 'absent'; $acc = 'absent'; $quick = 'absent'
-      try {
-        $j2 = $raw2 | ConvertFrom-Json
-        if ($null -ne $j2.'security.workspace.trust.enabled') { $trust = [string]$j2.'security.workspace.trust.enabled' }
-        if ($null -ne $j2.'editor.acceptSuggestionOnEnter') { $acc = [string]$j2.'editor.acceptSuggestionOnEnter' }
-        if ($null -ne $j2.'editor.quickSuggestions') { $quick = [string]$j2.'editor.quickSuggestions' }
-      } catch { $trust = 'unreadable' }
-      Log ('EDITOR-PROFILE path=' + $sp2 + ' sha256=' + $sha2.Substring(0,16) + ' bytes=' + $raw2.Length + ' trust=' + $trust + ' acceptSuggestionOnEnter=' + $acc + ' quickSuggestions=' + $quick)
-    } else { Log ('EDITOR-PROFILE path=' + $sp2 + ' MISSING') }
-  } catch { Log ('EDITOR-PROFILE-ERR ' + $sp2) }
-}
   Log ('GUIPROFILE=' + $udd)
+  # The warm window runs on $udd, but a beat that TYPES `code .` in the shell starts Code.exe
+  # through the PATH shim, which reads the DEFAULT profile under APPDATA and never sees $udd.
+  # That is the profile that shipped a "Restricted Mode" banner and merged typed lines into one
+  # (runs 51946133459 and 51949759461): the settings were written to the profile the typed
+  # command does not use. Write the same file to both, and say so in the log.
+  $appdir = Join-Path $env:APPDATA 'Code\User'
+  New-Item -ItemType Directory -Force $appdir | Out-Null
+  $appset = Join-Path $appdir 'settings.json'
+  [System.IO.File]::WriteAllText($appset, $settings, $u)
+  Log ('EDITOR-PROFILE-SEED path=' + $appset + ' sha256=' + (Get-FileHash -Algorithm SHA256 -LiteralPath $appset).Hash.ToLower().Substring(0,16) + ' bytes=' + $settings.Length)
+  # Say in the log what the editor will actually do, read back from disk after writing it. Three
+  # times today a setting was believed applied and was not: the profile `code .` opens is the
+  # DEFAULT one under APPDATA, not $udd, and it carried no trust setting and no suggestion rule,
+  # which put a "Restricted Mode" banner in frame and merged two typed lines into one (run 51946133459).
+  foreach ($sp2 in @((Join-Path $env:APPDATA 'Code\User\settings.json'), (Join-Path $udd 'User\settings.json'))) {
+    try {
+      if (Test-Path -LiteralPath $sp2) {
+        $raw2 = [System.IO.File]::ReadAllText($sp2)
+        $sha2 = (Get-FileHash -Algorithm SHA256 -LiteralPath $sp2).Hash.ToLower()
+        $trust = 'absent'; $acc = 'absent'; $quick = 'absent'; $ind = 'absent'
+        try {
+          $j2 = $raw2 | ConvertFrom-Json
+          if ($null -ne $j2.'security.workspace.trust.enabled') { $trust = [string]$j2.'security.workspace.trust.enabled' }
+          if ($null -ne $j2.'editor.acceptSuggestionOnEnter') { $acc = [string]$j2.'editor.acceptSuggestionOnEnter' }
+          if ($null -ne $j2.'editor.quickSuggestions') { $quick = [string]$j2.'editor.quickSuggestions' }
+          if ($null -ne $j2.'editor.autoIndent') { $ind = [string]$j2.'editor.autoIndent' }
+        } catch { $trust = 'unreadable' }
+        Log ('EDITOR-PROFILE path=' + $sp2 + ' sha256=' + $sha2.Substring(0, 16) + ' bytes=' + $raw2.Length + ' trust=' + $trust + ' acceptSuggestionOnEnter=' + $acc + ' quickSuggestions=' + $quick + ' autoIndent=' + $ind)
+      } else {
+        Log ('EDITOR-PROFILE path=' + $sp2 + ' MISSING')
+      }
+    } catch { Log ('EDITOR-PROFILE-ERR ' + $sp2) }
+  }
 # ---- editor warmed BEFORE the clock: one instance, full screen, asserted (lecture-four path) ----
 $script:codeProc = $null
 $script:codeHwnd = [IntPtr]::Zero
