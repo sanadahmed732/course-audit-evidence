@@ -1,0 +1,43 @@
+{
+ "lecture": 6,
+ "session": "SMOKE-LOOP",
+ "cwd": "/c/course/smoke",
+ "prestage": [
+  "mkdir -p /c/course/smoke",
+  "cd /c/course/smoke",
+  "printf 'line1 = 1\\nline2 = 2\\nline3 = 3\\nline4 = 4\\nline5 = 5\\nline6 = 6\\nline7 = 7\\nline8 = 8\\nline9 = 9\\nline10 = 10\\nline11 = 11\\nline12 = 12\\n' > /c/course/smoke/probe.py"
+ ],
+ "beats": [
+  {
+   "id": "SMOKE_LOOP",
+   "page": "smoke_loop",
+   "gui": [
+    "open:probe.py",
+    "wait:900",
+    "key:^g",
+    "wait:300",
+    "typeat:6",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:A",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:B",
+    "wait:300",
+    "key:^s",
+    "wait:1500"
+   ],
+   "lines": [
+    "echo OK"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {}
+  }
+ ]
+}
