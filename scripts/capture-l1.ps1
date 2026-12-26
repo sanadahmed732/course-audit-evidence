@@ -577,7 +577,7 @@ try { [void](Fit-Term $termHwnd); Start-Sleep -Milliseconds 500 } catch { }
 if (Test-Path $mkv) { Remove-Item $mkv -Force }
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = $ffmpeg
-$psi.Arguments = "-hide_banner -y -f gdigrab -framerate 15 -i desktop -fps_mode cfr -r 30 -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 20 `"$mkv`""
+$psi.Arguments = "-hide_banner -y -f gdigrab -framerate 15 -i desktop -fps_mode cfr -r 30 -pix_fmt yuv420p -c:v libx264 -preset ultrafast -crf 20 `"$mkv`""
 $psi.UseShellExecute = $false
 $psi.RedirectStandardInput = $true
 $psi.RedirectStandardError = $false
@@ -2136,7 +2136,7 @@ if ($script:termRect -and $script:termRect.Count -eq 4) {
 }
 if ($vfArg) {
   Log ('CROP=' + $vfArg)
-  & $ffmpeg -hide_banner -loglevel error -y -i $mkv -vf $vfArg -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -movflags +faststart $take 2>&1 | ForEach-Object { Log ("REMUX=" + $_) }
+  & $ffmpeg -hide_banner -loglevel error -y -i $mkv -vf $vfArg -c:v libx264 -preset ultrafast -crf 20 -pix_fmt yuv420p -movflags +faststart $take 2>&1 | ForEach-Object { Log ("REMUX=" + $_) }
 } else {
   Log 'CROP=none - terminal rect unknown, take is the raw desktop'
   & $ffmpeg -hide_banner -loglevel error -y -i $mkv -c copy -movflags +faststart $take 2>&1 | ForEach-Object { Log ("REMUX=" + $_) }
