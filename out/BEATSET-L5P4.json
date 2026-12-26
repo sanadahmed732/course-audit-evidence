@@ -1,0 +1,87 @@
+{
+ "lecture": 5,
+ "session": "L5-P2-RE1",
+ "cwd": "/c/course/05/shop-tools",
+ "prestage": [
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "rm -rf /c/course/05/shop-tools",
+  "mkdir -p /c/course/05",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5/start_practice.py /c/course/05/start_practice.py",
+  "cd /c/course/05 && python start_practice.py",
+  "mkdir -p /c/course/05/shop-tools",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/check_part_two.py /c/course/05/check_part_two.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/day_total_final.py /c/course/05/shop-tools/scripts/day_total.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/delivery_bad.py /c/course/05/shop-tools/scripts/delivery.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/big_orders_final.py /c/course/05/shop-tools/scripts/big_orders.py",
+  "ls /c/course/05/shop-tools/scripts"
+ ],
+ "beats": [
+  {
+   "id": "5-P23_FROM_A_FILE",
+   "page": "5-P23_from_a_file",
+   "gui": [
+    "open:scripts/day_total.py",
+    "key:^{HOME}",
+    "key:{DOWN}{DOWN}{DOWN}",
+    "key:{HOME}",
+    "key:+{END}",
+    "typeat:text = input()",
+    "key:^s",
+    "termfocus"
+   ],
+   "lines": [
+    "cat data/quantities.txt @2000",
+    "cat data/quantities.txt | python scripts/day_total.py @4000"
+   ],
+   "verify": "",
+   "expect": "Orders : 12|Units : 112|Average : 9.3",
+   "expectLines": [
+    "Orders : 12",
+    "Units : 112",
+    "Average : 9.3"
+   ],
+   "pad": 22.0,
+   "fixtures": {
+    "scripts/day_total.py": "2a780545d8d6ebc6dfcd960da9b2c4d7b74511316332e6eabf44eee14c830199"
+   },
+   "afterSha": {
+    "scripts/day_total.py": "62cca8b91b82b0d230da1aa6da814e2134d038cf42e1e8ec5538268dd77e7754"
+   }
+  },
+  {
+   "id": "5-P26_CHECK_DELIVERY_B",
+   "page": "5-P26_check_delivery_b",
+   "gui": [
+    "open:scripts/delivery.py",
+    "key:^{HOME}",
+    "key:{DOWN}{DOWN}",
+    "key:{HOME}",
+    "key:+{END}",
+    "typeat:if pickup or total >= 500:",
+    "key:^s",
+    "termfocus"
+   ],
+   "lines": [
+    "python ../check_part_two.py @3000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 17.0,
+   "fixtures": {
+    "scripts/delivery.py": "266fa9bfa281b307f393a65c79ab391099ac84dddf0e1c8320a8137163d2dad1",
+    "../check_part_two.py": "ad4d1c35b35f1d20227cb18b679bd91d3821ffff5a79c319e43df24a4fb537ca"
+   },
+   "afterSha": {
+    "scripts/delivery.py": "31b7636fc57cc33077c93eef318690d34f8abd3774b7d8e8d615d5635d317c7a"
+   }
+  }
+ ],
+ "geometry": {
+  "take_w": 1920,
+  "take_h": 1080,
+  "why": "5-P23 and 5-P26b are editor pages; every editor page in lecture 5 part two is a 1920x1080 full-screen take, so the re-shoot must be one too"
+ }
+}
