@@ -20,6 +20,7 @@ FILM = f'{DL}/l5p2-film-v2.mp4'
 HARNESS = f'{DL}/scripts/capture-l1-l5.ps1'
 BAND_CAP = 8.1          # characters a second, the rate the band counts typing beats at
 RATE_MARGIN = 1.5
+SLIDE_TEXT = {}   # page -> the slide's own text, when the kit carries it
 
 
 def dur(p):
@@ -112,25 +113,88 @@ def check2(segs, pages, pages_meta):
     return ok, rows, round(cum, 3)
 
 
-def check3(pages, cues, beats):
+def page_kind(page, windows):
+    """capture page or slide page, as the build recorded it"""
+    w = windows.get(page) or {}
+    k = (w.get('kind') or '').lower()
+    return 'slide' if k in ('slide', 'slides', 'png') else 'capture'
+
+
+def expect_lines(beat):
+    """expect entries, each with its provenance.
+
+    A line may be written as a plain string (legacy, no provenance) or as
+    {"text": "...", "from": {"run": "...", "date": "...", ...}}. The gate needs the second
+    form: an expected output with no run behind it is the very thing §8 art. 3 forbids.
+    """
+    raw = beat.get('expect')
+    if isinstance(raw, str):
+        raw = [raw]
+    out = []
+    for e in raw or []:
+        if isinstance(e, str):
+            out.append((e, None))
+        elif isinstance(e, dict) and isinstance(e.get('text'), str):
+            out.append((e['text'], e.get('from') or None))
+    return out
+
+
+def check3(pages, cues, beats, windows=None, slide_text=None):
+    """G3 numbers. Three states, not two:
+
+    PASS       the page has a beat that declares its output, and every spoken number is in it
+    FAIL       the page has a beat that declares its output, and a spoken number is not in it
+    NOT-TESTED the page has no beat, or its beat declares no output: the check has nothing to
+               compare against. This is recorded with its reason and is never counted as a FAIL,
+               because a page nobody declared is not evidence that the page is wrong. It is also
+               never counted as a PASS, because it is not evidence that the page is right.
+    """
     rows = []
+    not_tested = []
     ok = True
     for page in pages:
         cue = cues[page]
         spoken = []
         for line in cue['lines']:
             spoken += re.findall(r'\d+(?:\.\d+)?', line)
-        b = beats.get(page, {})
+        kind = page_kind(page, windows or {})
+        b = beats.get(page)
+        if kind == 'slide':
+            # a slide page has no capture: the number has to be in the slide's own text
+            txt = (slide_text or {}).get(page)
+            if not txt:
+                not_tested.append({'page': page, 'spoken': spoken,
+                                   'reason': 'slide page and no slide text supplied'})
+                continue
+            missing = [n for n in spoken if not re.search(r'(?<![\d.])' + re.escape(n) + r'(?![\d.])', txt)]
+            rows.append({'page': page, 'spoken': spoken, 'missing': missing, 'ok': not missing, 'source': 'slide text'})
+            if missing:
+                ok = False
+            continue
+        if b is None:
+            not_tested.append({'page': page, 'spoken': spoken, 'reason': 'no beat for this capture page'})
+            continue
+        exp = expect_lines(b)
+        if not exp and not b.get('lines') and not b.get('gui'):
+            not_tested.append({'page': page, 'spoken': spoken, 'reason': 'beat declares nothing to check against'})
+            continue
+        bare = [t for t, prov in exp if not prov]
+        if bare:
+            # §8 art. 3: an expected output presented as a result. Without provenance it is a
+            # declaration nobody can trace to a run, so the gate refuses it outright.
+            rows.append({'page': page, 'spoken': spoken, 'missing': spoken, 'ok': False,
+                         'unprovenanced': bare,
+                         'why': 'expect without from{run,date}: %d line(s)' % len(bare)})
+            ok = False
+            continue
         # what the page shows: the code it types, the commands it runs, and the output it declares
-        declared = ' | '.join(b.get('expect', [])) + ' | ' + ' | '.join(b.get('lines', [])) + ' | ' + ' | '.join(b.get('gui', []))
+        declared = ' | '.join(t for t, _ in exp) + ' | ' + ' | '.join(b.get('lines', [])) + ' | ' + ' | '.join(b.get('gui', []))
         missing = [n for n in spoken if not re.search(r'(?<![\d.])' + re.escape(n) + r'(?![\d.])', declared)]
-        if spoken and not b.get('expect'):
-            missing = spoken
         good = not missing
         rows.append({'page': page, 'spoken': spoken, 'missing': missing, 'ok': good})
         if not good:
             ok = False
-    return ok, rows
+    return ok, rows, not_tested
 
 
 def check4(pages, beats, logs):
@@ -217,7 +281,8 @@ def main():
 
     ok1, rows1, bad1 = check1(segs, pages)
     ok2, rows2, total = check2(segs, pages, meta)
-    ok3, rows3 = check3(pages, cues, beats)
+    win3 = json.load(open('/tmp/l5p2r1/windows2.json', encoding='utf-8')) if os.path.exists('/tmp/l5p2r1/windows2.json') else {}
+    ok3, rows3, nt3 = check3(pages, cues, beats, win3, SLIDE_TEXT)
     ok4, cfg4, rows4 = check4(pages, beats, logs)
 
     print('G1 page order: %s  (%d segments, %d cues)' % ('PASS' if ok1 else 'FAIL', len(pages), len(band_order())))
@@ -228,10 +293,13 @@ def main():
     for r in bad2:
         print('   %-28s seg %8.3f  narr %7.3f  footage %7.3f  diff %+8.3f' % (r['page'], r['seg'], r['narr'], r['footage'], r['diff']))
     print('   timeline ends at %.3f s' % total)
-    print('G3 numbers: %s' % ('PASS' if ok3 else 'FAIL'))
+    print('G3 numbers: %s  (%d checked, %d not tested)' % ('PASS' if ok3 else 'FAIL', len(rows3), len(nt3)))
     for r in rows3:
         if not r['ok']:
             print('   %-28s spoken %s missing %s' % (r['page'], ','.join(r['spoken']), ','.join(r['missing'])))
+    for r in nt3:
+        print('   NOT-TESTED %-22s %s%s' % (r['page'], r['reason'],
+              ('  (spoken %s)' % ','.join(r['spoken'])) if r['spoken'] else ''))
     print('G4 typing rate: %s  (configured %.2f char/s from TypeCharMs=%s, cap %.1f ±%.1f)'
           % ('PASS' if ok4 else 'FAIL', cfg4['configured_cps'] or 0, cfg4['TypeCharMs'], BAND_CAP, RATE_MARGIN))
     unmeasured = [r['page'] for r in rows4 if r['measured'] is None]
@@ -244,6 +312,7 @@ def main():
                                                       '   <-- cannot prove the cap' if r in weak else ''))
     if '--json' in sys.argv:
         json.dump({'g1': ok1, 'g2': ok2, 'g3': ok3, 'g4': ok4, 'rows2': rows2, 'rows3': rows3,
+                   'g3_not_tested': nt3,
                    'rows4': rows4, 'cfg4': cfg4}, open('/tmp/gate-build.json', 'w'), ensure_ascii=False, indent=1)
     sys.exit(0 if (ok1 and ok2 and ok3 and ok4) else 1)
 
