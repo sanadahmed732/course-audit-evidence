@@ -784,6 +784,55 @@ function Check-Lines([string]$path, $want) {
   Log ('LINEOK=' + $path + ' lines=' + $wl.Count)
 }
 
+function Get-CursorLine {
+  # The editor's own status bar carries "Ln N, Col M". Reading it is the only signal that says
+  # whether Enter actually moved the caret; guessing from the saved file costs a save per key.
+  try {
+    if (-not ('System.Windows.Automation.AutomationElement' -as [type])) {
+      Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes -ErrorAction Stop
+    }
+    $h = $script:codeHwnd
+    if (-not $h -or $h -eq [IntPtr]::Zero) { return -1 }
+    $root = [System.Windows.Automation.AutomationElement]::FromHandle($h)
+    if (-not $root) { return -1 }
+    $all = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+                         [System.Windows.Automation.Condition]::TrueCondition)
+    foreach ($e in $all) {
+      $n = ''
+      try { $n = [string]$e.Current.Name } catch { continue }
+      if ($n -match 'Ln\s+(\d+),\s*Col\s+(\d+)') { return [int]$matches[1] }
+    }
+  } catch { }
+  return -1
+}
+
+function Send-EditorEnter([string]$beat) {
+  # Closed loop: Enter, read the caret's line, and if it did not move, send it again. Three
+  # attempts, then the take stops. A beat that cannot open a line would otherwise append its text
+  # to the previous one, which is the defect this whole session chased.
+  $before = Get-CursorLine
+  Log ('CURSOR before=' + $before + ' beat=' + $beat)
+  if (-not $script:closedLoopArmed) {
+    if ($before -lt 0) {
+      throw ('CLOSED-LOOP-NOT-ARMED beat=' + $beat + ': the editor status bar did not read a line number, so an Enter that does nothing cannot be told from one that worked. No take is delivered without this.')
+    }
+    $script:closedLoopArmed = $true
+    Log ('CLOSED-LOOP armed=True cursor_line=' + $before)
+  }
+  for ($a = 1; $a -le 3; $a++) {
+    FocusCode
+    $fg = [Win]::GetForegroundWindow()
+    Log ('FOCUS try=' + $a + ' fg=' + $fg + ' editor=' + $script:codeHwnd + ' ok=' + ($fg -eq $script:codeHwnd))
+    [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+    Start-Sleep -Milliseconds 400
+    $after = Get-CursorLine
+    Log ('CURSOR try=' + $a + ' after=' + $after + ' beat=' + $beat)
+    if ($after -lt 0) { Log ('CURSOR-UNREADABLE try=' + $a + ' beat=' + $beat); return }
+    if ($after -ne $before) { return }
+  }
+  throw ('ENTER-NOT-APPLIED beat=' + $beat + ' line-before=' + $before + ' after-3-tries=' + (Get-CursorLine))
+}
+
 function Read-Term-Text([string]$cmd, [string]$beat) {
   # What the terminal actually printed, read from the clipboard instead of guessed from pixels.
   # Select-all and copy inside mintty, read the clipboard, then Escape so the selection is gone
@@ -2175,9 +2224,14 @@ if ($want -eq 'GUI') {
             continue
           }
           FocusCode
-          [System.Windows.Forms.SendKeys]::SendWait($matches[1])
-          Start-Sleep -Milliseconds 800
-          Log ('GUI=key ' + $matches[1])
+          if ($matches[1] -eq '{ENTER}') {
+            Send-EditorEnter ([string]$b.id)
+            Log ('GUI=key {ENTER} via=closed-loop')
+          } else {
+            [System.Windows.Forms.SendKeys]::SendWait($matches[1])
+            Start-Sleep -Milliseconds 800
+            Log ('GUI=key ' + $matches[1])
+          }
           # a replacement only works if the line is actually selected: measure the selection
           if ($matches[1] -eq '+{END}') {
             $sel = ''
