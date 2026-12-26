@@ -800,6 +800,51 @@ function Resolve-Written([string]$p) {
   foreach ($r in $roots) { $c = Join-Path $r ($p -replace '/','\'); if (Test-Path $c) { return $c } }
   return $rp
 }
+function Check-Or-Repair([string]$path, $want, [string]$beat) {
+  # Main, 20:52: the count alone is not the test. If a typed line glues onto the next one the count
+  # comes out one short, and an extra Enter would make the count right while the content stays
+  # wrong. So compare every line's text, and repair only the one shape we have actually seen: a
+  # stray character sitting at the start of the following line, which is the expected line i and
+  # line i+1 joined. Splitting that line with Home then Enter restores the exact expected text.
+  if (-not $path -or -not $want) { return }
+  if (-not (Test-Path -LiteralPath $path)) { $script:fileFail++; Log ('LINEMISMATCH=' + $path + ' missing'); return }
+  $got = ([System.IO.File]::ReadAllText($path)) -replace "`r`n", "`n"
+  $gl = @($got.TrimEnd("`n") -split "`n")
+  $wl = @($want)
+  $firstBad = -1
+  if ($gl.Count -eq $wl.Count) {
+    for ($i = 0; $i -lt $wl.Count; $i++) { if ($gl[$i] -ne $wl[$i]) { $firstBad = $i; break } }
+    if ($firstBad -lt 0) { Log ('LINEOK=' + $path + ' lines=' + $wl.Count); return }
+  }
+  if ($gl.Count -eq ($wl.Count - 1)) {
+    for ($i = 0; $i -lt $gl.Count; $i++) {
+      if ($gl[$i] -ne $wl[$i]) {
+        if ($gl[$i] -ceq ($wl[$i] + $wl[$i + 1])) {
+          Log ('BEAT-REPAIR beat=' + $beat + ' glued-line=' + ($i + 1) + ' splitting with HOME+ENTER')
+          if ($script:codeHwnd -ne [IntPtr]::Zero) { try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }; Start-Sleep -Milliseconds 300 }
+          [System.Windows.Forms.SendKeys]::SendWait('^g'); Start-Sleep -Milliseconds 450
+          [System.Windows.Forms.SendKeys]::SendWait([string]($i + 1)); Start-Sleep -Milliseconds 300
+          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 450
+          [System.Windows.Forms.SendKeys]::SendWait('{HOME}'); Start-Sleep -Milliseconds 300
+          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 600
+          Save-Editor $beat
+          $g2 = (([System.IO.File]::ReadAllText($path)) -replace "`r`n", "`n").TrimEnd("`n") -split "`n"
+          if ($g2.Count -eq $wl.Count) {
+            $ok = $true
+            for ($j = 0; $j -lt $wl.Count; $j++) { if ($g2[$j] -ne $wl[$j]) { $ok = $false; break } }
+            if ($ok) { Log ('BEAT-REPAIR-OK beat=' + $beat + ' lines=' + $wl.Count); return }
+          }
+          $script:fileFail++
+          Log ('BEAT-REPAIR-FAILED beat=' + $beat + ' want-line' + ($i + 1) + '[' + $wl[$i] + '] got[' + $g2[$i] + ']')
+          return
+        }
+        break
+      }
+    }
+  }
+  Check-Lines $path $want
+}
+
 function Save-Editor([string]$beat) {
   # One save per beat, then read the file. Main's call at 18:26: the count of lines in the file
   # is the measure, so the ENTER loop needs no per-key probe and nothing opens on screen.
@@ -2557,7 +2602,11 @@ if ($want -eq 'GUI') {
     }
     if ($b.expect) {
       if (Test-Path -LiteralPath ([string]$b.expect)) {
-        Check-Lines ([string]$b.expect) @($b.expectLines)
+        if ($b.expectLines -and @($b.expectLines).Count -gt 0) {
+          Check-Or-Repair ([string]$b.expect) @($b.expectLines) ([string]$b.id)
+        } else {
+          Check-Lines ([string]$b.expect) @($b.expectLines)
+        }
       } else {
         $script:expectText += ,@([string]$b.id, [string]$b.expect)
         Log ('EXPECT-TEXT-DECLARED beat=' + $b.id + ' text=' + $b.expect)
