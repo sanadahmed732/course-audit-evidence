@@ -120,6 +120,18 @@ def page_kind(page, windows):
     return 'slide' if k in ('slide', 'slides', 'png') else 'capture'
 
 
+def visible_files(beat):
+    """files the frame shows without the page typing them, each with the frame that proves it"""
+    raw = beat.get('visible') or []
+    out, bare = [], []
+    for v in raw:
+        if isinstance(v, dict) and isinstance(v.get('file'), str):
+            (out if v.get('from') else bare).append(v['file'])
+        elif isinstance(v, str):
+            bare.append(v)
+    return out, bare
+
+
 def expect_lines(beat):
     """expect entries, each with its provenance.
 
@@ -133,13 +145,15 @@ def expect_lines(beat):
     out = []
     for e in raw or []:
         if isinstance(e, str):
-            out.append((e, None))
+            if e.strip():
+                out.append((e, None))
         elif isinstance(e, dict) and isinstance(e.get('text'), str):
-            out.append((e['text'], e.get('from') or None))
+            if e['text'].strip():
+                out.append((e['text'], e.get('from') or None))
     return out
 
 
-def check3(pages, cues, beats, windows=None, slide_text=None):
+def check3(pages, cues, beats, windows=None, slide_text=None, files=None):
     """G3 numbers. Three states, not two:
 
     PASS       the page has a beat that declares its output, and every spoken number is in it
@@ -187,8 +201,19 @@ def check3(pages, cues, beats, windows=None, slide_text=None):
                          'why': 'expect without from{run,date}: %d line(s)' % len(bare)})
             ok = False
             continue
-        # what the page shows: the code it types, the commands it runs, and the output it declares
+        # what the page shows: the code it types, the commands it runs, the output it declares,
+        # and any file that is on screen in the frame (an editor left open from the page before).
+        # A visible file needs a frame behind it, same rule as expect: no frame, no claim.
+        vis, bare_vis = visible_files(b)
+        if bare_vis:
+            rows.append({'page': page, 'spoken': spoken, 'missing': spoken, 'ok': False,
+                         'why': 'visible without a frame: %s' % ', '.join(bare_vis)})
+            ok = False
+            continue
+        vis_text = ' | '.join((files or {}).get(f, '') for f in vis)
         declared = ' | '.join(t for t, _ in exp) + ' | ' + ' | '.join(b.get('lines', [])) + ' | ' + ' | '.join(b.get('gui', []))
+        if vis_text:
+            declared += ' | ' + vis_text
         missing = [n for n in spoken if not re.search(r'(?<![\d.])' + re.escape(n) + r'(?![\d.])', declared)]
         good = not missing
         rows.append({'page': page, 'spoken': spoken, 'missing': missing, 'ok': good})
