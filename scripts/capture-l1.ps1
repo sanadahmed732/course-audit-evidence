@@ -457,7 +457,7 @@ Log ("MINTTY_CLIENT=" + $cw0 + "x" + $ch0 + " CELL=" + $cellW + "x" + $cellH)
 [void][Win]::ShowWindow($termHwnd, 3)
 Start-Sleep -Milliseconds 900
 for ($tz = 0; $tz -lt 3; $tz++) {
-  [void][Win]::SetWindowPos($termHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40)
+  [void][Win]::SetWindowPos($termHwnd, [IntPtr](-1), 0, 0, 1920, 777, 0x40)
   Start-Sleep -Milliseconds 500
 }
 $twr = New-Object 'Win+RECT'
@@ -557,7 +557,7 @@ Start-Sleep -Seconds 3
 try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }
 try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
 Start-Sleep -Milliseconds 800
-for ($wz = 0; $wz -lt 3; $wz++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
+for ($wz = 0; $wz -lt 3; $wz++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 777, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
 try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }
 Start-Sleep -Milliseconds 600
 [System.Windows.Forms.SendKeys]::SendWait('{F11}')
@@ -693,14 +693,16 @@ function Fit-Term([IntPtr]$h) {
     # the top of the screen and cuts the first character of every line at the left edge
     try { [void][Win]::ShowWindow($h, 9) } catch { }
     Start-Sleep -Milliseconds 300
-    try { [void][Win]::SetWindowPos($h, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
+    # lecture 44: the window is sized to the page's footage rectangle (1680x640, aspect 2.625),
+    # not to the whole screen. A full-screen window gave 1042 rows of terminal, and squeezing that
+    # into the box either distorted it or cut 30% of the rows. The take is cropped to this window
+    # rect anyway, so the taskbar and the desktop are never inside the frame.
+    try { [void][Win]::SetWindowPos($h, [IntPtr](-1), 0, 0, 1920, 777, 0x40) } catch { }
     Start-Sleep -Milliseconds 500
     try {
       [void][Win]::GetWindowRect($h, [ref]$r)
-      # the window must cover the whole screen: anything short of the bottom edge leaves the
-      # Windows taskbar (clock and date) in the frame, which the owner refused on lecture 1.
-      if ($r.Left -le 8 -and $r.Top -le 8 -and $r.Right -ge 1912 -and $r.Bottom -ge 1072) {
-        Log ('TERMFIT rect=' + $r.Left + ',' + $r.Top + ',' + $r.Right + ',' + $r.Bottom + ' ok=True cover=full')
+      if ($r.Left -le 8 -and $r.Top -le 8 -and $r.Right -ge 1912 -and $r.Bottom -ge 760 -and $r.Bottom -le 800) {
+        Log ('TERMFIT rect=' + $r.Left + ',' + $r.Top + ',' + $r.Right + ',' + $r.Bottom + ' ok=True aspect=2.625')
         $script:termRect = @([int]$r.Left, [int]$r.Top, [int]$r.Right, [int]$r.Bottom)
         return $true
       } else {
@@ -1262,7 +1264,7 @@ if ($want -eq 'GUI') {
       }
       try { [void][Win]::ShowWindow($fh, 3) } catch { }
       Start-Sleep -Milliseconds 500
-      try { [void][Win]::SetWindowPos($fh, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
+      try { [void][Win]::SetWindowPos($fh, [IntPtr](-1), 0, 0, 1920, 777, 0x40) } catch { }
       Start-Sleep -Milliseconds 500
       [void][Win]::FocusOnly($fh)
       Start-Sleep -Milliseconds 400
@@ -1424,7 +1426,7 @@ if ($want -eq 'GUI') {
               }
               Start-Sleep -Seconds 2
               try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
-              for ($wz2 = 0; $wz2 -lt 3; $wz2++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
+              for ($wz2 = 0; $wz2 -lt 3; $wz2++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 777, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
               [void][Win]::FocusOnly($script:codeHwnd)
               Start-Sleep -Milliseconds 600
               [System.Windows.Forms.SendKeys]::SendWait('{F11}')
@@ -1531,7 +1533,7 @@ if ($want -eq 'GUI') {
               }
               Start-Sleep -Seconds 4
               try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
-              for ($rz2 = 0; $rz2 -lt 3; $rz2++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
+              for ($rz2 = 0; $rz2 -lt 3; $rz2++) { try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 777, 0x40) } catch { }; Start-Sleep -Milliseconds 600 }
               [void][Win]::FocusOnly($script:codeHwnd)
               Start-Sleep -Milliseconds 600
               [System.Windows.Forms.SendKeys]::SendWait('{F11}')
@@ -1582,7 +1584,7 @@ if ($want -eq 'GUI') {
           $ok = $false
           for ($sz = 0; $sz -lt 5; $sz++) {
             try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
-            try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
+            try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 777, 0x40) } catch { }
             Start-Sleep -Milliseconds 1200
             try {
               $rr = New-Object 'Win+RECT'
@@ -2005,7 +2007,7 @@ if ($want -eq 'GUI') {
         for ($tf = 0; $tf -lt 4; $tf++) {
           try { [void][Win]::ShowWindow($th, 9) } catch { }
           Start-Sleep -Milliseconds 300
-          try { [void][Win]::SetWindowPos($th, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
+          try { [void][Win]::SetWindowPos($th, [IntPtr](-1), 0, 0, 1920, 777, 0x40) } catch { }
           Start-Sleep -Milliseconds 500
           try {
             [void][Win]::GetWindowRect($th, [ref]$tr)
@@ -2113,10 +2115,18 @@ if ($script:termRect -and $script:termRect.Count -eq 4) {
   if ($cw -gt 640 -and $ch -gt 360) {
     # the window's own resize border and the 8 px of desktop the smoke showed at the bottom and
     # right edge are inside the window rect: trim 12 px from both so no wallpaper is in the frame
-    $cw = [math]::Min($cw, 1920) - 12; $ch = [math]::Min($ch, 1080) - 12
-    $cw = $cw - ($cw % 2); $ch = $ch - ($ch % 2)
+    $cw = [math]::Min($cw, 1920) - 12
+    $cw = $cw - ($cw % 2)
     if ($cx -lt 0) { $cx = 0 }; if ($cy -lt 0) { $cy = 0 }
-    $vfArg = ('crop=' + $cw + ':' + $ch + ':' + $cx + ':' + $cy + ',scale=1920:1080')
+    # lecture 44: the take must be exactly the page's footage rectangle, 1680x640 (aspect 2.625).
+    # The window title bar sits above the terminal content, so the crop starts below it and the
+    # height comes from the target aspect - that keeps the scale exact and cuts no rows at all
+    # when the window is fitted to 1908x727 of content.
+    $tb = 38
+    $ch = [int]([math]::Round($cw / (1680.0 / 640.0)))
+    $ch = $ch - ($ch % 2)
+    $cy = $cy + $tb
+    $vfArg = ('crop=' + $cw + ':' + $ch + ':' + $cx + ':' + $cy + ',scale=1680:640')
   }
 }
 if ($vfArg) {
@@ -2127,6 +2137,12 @@ if ($vfArg) {
   & $ffmpeg -hide_banner -loglevel error -y -i $mkv -c copy -movflags +faststart $take 2>&1 | ForEach-Object { Log ("REMUX=" + $_) }
 }
 if (-not (Test-Path $take)) { throw 'TAKE_MISSING' }
+# 1:1 gate: the take must already be the page's footage rectangle, 1680x640, so the builder
+# pastes it into the box without scaling it at all. A take of any other size means the encode
+# rescaled the terminal, and a rescaled terminal is the stretched footage the owner refused.
+$gd = & ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 $take 2>&1
+Log ('TAKE-GEOM=' + $gd)
+if ($gd -notmatch '^1680,640') { throw ('TAKE-GEOM-MISMATCH: expected 1680x640, got ' + $gd) }
 Log ("TAKE=" + $take + " BYTES=" + (Get-Item $take).Length)
 $capIdEarly = $next.id
 $capTakeEarly = Join-Path $OutDir ($capIdEarly + '.mp4')
