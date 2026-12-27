@@ -1102,6 +1102,16 @@ function Clear-Term([IntPtr]$h) {
       # follows goes through Wait-Ready with wantPrompt, which throws when the prompt never
       # comes back. (Throwing here failed the very first beat, where a fresh terminal has no
       # prompt yet - a guard that fires on a healthy screen is a guard that gets removed.)
+      # The prompt the harness cannot read is exactly the one the stray bytes sit in front of,
+      # so skipping the clear left page 17 filming a corrupted command and "command not found"
+      # where the debugger should start. Ctrl+C removes the line at a shell prompt and prints
+      # only ^C; it is safe here because this only ever runs before a beat's first line, and no
+      # beat opens on a debugger prompt.
+      if ($script:linesThisBeat -eq 0 -and -not $script:noClear) {
+        try { [System.Windows.Forms.SendKeys]::SendWait('^c'); Start-Sleep -Milliseconds 400 } catch { }
+        Log ('STRAY-KILL-C beat=' + $script:beatId + ' line=1')
+        return
+      }
       Log 'CLEAR-BLOCKED no prompt - skipping the clear'
       return
     }
@@ -1347,9 +1357,14 @@ function Type-Line([string]$t, [int]$d = 30) {
   # always as two C1 bytes in front of the command. Stray bytes that arrive during a long wait
   # sit in the input line until something is typed after them; Ctrl+U kills that line and
   # prints nothing.
-  if ($script:promptTimedOut -and -not $script:noClear -and $script:linesThisBeat -eq 0) {
+  # Every typed line gets the input line cleared first. The stray bytes are not tied to a prompt
+  # wait that timed out: page 9-P07 of part two filmed "bash: $'\201\203[Opython scripts/log_error.py'"
+  # and a corrupted `cat config.toml` on a beat whose prompt was read normally, so the clear has
+  # to be unconditional. Ctrl+U prints nothing, unlike Ctrl+C. A beat that runs inside the
+  # debugger sets noClear, because Ctrl+U there types U+0015 into Pdb.
+  if (-not $script:noClear) {
     try { [System.Windows.Forms.SendKeys]::SendWait('^u'); Start-Sleep -Milliseconds 200 } catch { }
-    Log ('STRAY-KILL beat=' + $script:beatId + ' line=1')
+    if ($script:linesThisBeat -eq 0) { Log ('STRAY-KILL beat=' + $script:beatId + ' line=1') }
   }
   $script:linesThisBeat++
   # the pace is the beat's, never a literal: every terminal line in lecture 9's first four takes
