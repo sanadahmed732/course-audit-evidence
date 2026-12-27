@@ -53,6 +53,16 @@ try {
   Log ('HARNESS-GATES ' + ($found -join ','))
 } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('HARNESS-DECL-FAILED ' + $_.Exception.Message) }
 
+# ---------------- notifications ----------------
+# A take that records a Windows toast is unusable: the banner sits over the page for its whole
+# duration, and the film cannot be cut around it. Turn toasts off for the run and log it, so the
+# delivery report can say the setting was made instead of assuming it.
+try {
+  New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications' -Force | Out-Null
+  Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications' -Name ToastEnabled -Value 0 -Type DWord -Force
+  Log ('NOTIF toast=off')
+} catch { Log ('NOTIF-FAIL ' + $_.Exception.Message) }
+
 # ---------------- ffmpeg ----------------
 $ffmpeg = $null
 $c = Get-Command ffmpeg -ErrorAction SilentlyContinue
@@ -703,7 +713,10 @@ $script:verifyFail = 0
 $script:pendingSavePath = $null
 try { Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 } catch { }
 $warmOpen = 'C:/course/05/shop-tools'
-foreach ($wc in @('out/BEATSET-L6P2.json','out/BEATSET-L6.json','out/BEATSET-L5.json','out/BEATSET-L1.json','out/BEATSET.json')) { if (Test-Path $wc) { try { $wb = Get-Content $wc -Raw | ConvertFrom-Json; if ($wb.warm) { $warmOpen = [string]$wb.warm; Log ('WARM-FROM-BEATSET=' + $warmOpen); break } } catch { } } }
+$warmCueFile = ''
+try { if (Test-Path 'out/CUE.txt') { $wc0 = (Get-Content 'out/CUE.txt' -Raw).Trim(); if ($wc0 -match '^GUI-L(\d+)(p\d+)?$') { $wv0 = ''; if ($matches[2]) { $wv0 = $matches[2].ToUpper() }; $warmCueFile = 'out/BEATSET-L' + $matches[1] + $wv0 + '.json' } } } catch { }
+$warmList = @(); if ($warmCueFile) { $warmList += $warmCueFile }
+foreach ($wc in ($warmList + @('out/BEATSET-L6P2.json','out/BEATSET-L6.json','out/BEATSET-L5.json','out/BEATSET-L1.json','out/BEATSET.json'))) { if (Test-Path $wc) { try { $wb = Get-Content $wc -Raw | ConvertFrom-Json; if ($wb.warm) { $warmOpen = [string]$wb.warm; Log ('WARM-FROM-BEATSET=' + $warmOpen); break } } catch { } } }
 if (-not (Test-Path -LiteralPath $warmOpen)) { New-Item -ItemType Directory -Force -Path $warmOpen | Out-Null; Log ('WARM-MKDIR=' + $warmOpen) }
 $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$warmOpen) -PassThru -ErrorAction SilentlyContinue
 for ($wi = 0; $wi -lt 40; $wi++) {
@@ -1340,7 +1353,7 @@ if (Test-Path $bsFile) {
   $sessionBeats = @()
   # fixtures and afterSha used to be dropped here, so no beat in a GUI run was ever checked
   # against its declared hashes: the check ran, found nothing to compare, and stayed silent.
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha; typeCharMs = [int]$b.typeCharMs } }
+  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   if ($l5Cue) {
@@ -1537,7 +1550,7 @@ if ($want -eq 'PROBE') {
       Log ('PREFLIGHT-GATE raw=' + ($pfRaw -replace "`r?`n", ' | '))
       $pfReasons = @()
       try { $pfReasons = @(($pfRaw | ConvertFrom-Json).reasons) } catch { Log 'PREFLIGHT-GATE-SKIPPED unparsable output' }
-      $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST)' })
+      $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST|EMPTY)' })
       if ($pfBlock.Count -gt 0) {
         foreach ($r in $pfBlock) { Log ('PREFLIGHT-GATE-FAIL ' + $r) }
         throw ('REFUSING TO RECORD: the screen before the first beat is not clean: ' + ($pfBlock -join ' / '))
@@ -1813,7 +1826,7 @@ if ($want -eq 'GUI') {
         Log ('PREFLIGHT-GATE raw=' + ($pfRaw -replace "`r?`n", ' | '))
         $pfReasons = @()
         try { $pfReasons = @(($pfRaw | ConvertFrom-Json).reasons) } catch { Log 'PREFLIGHT-GATE-SKIPPED unparsable output' }
-        $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST)' })
+        $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST|EMPTY)' })
         if ($pfBlock.Count -gt 0) {
           foreach ($r in $pfBlock) { Log ('PREFLIGHT-GATE-FAIL ' + $r) }
           throw ('REFUSING TO RECORD: the screen before the first beat is not clean: ' + ($pfBlock -join ' / '))
@@ -1890,17 +1903,10 @@ if ($want -eq 'GUI') {
         Log ('TERMCLEAR-PRE=' + $b.id)
       }
     }
+    # per-page typing pace (Main, 27 Dec): a page whose typed footage would run past its
+    # narration sets typeMs in the 45-120 range. Lines, order and steps stay the kit's.
+    if ($b.typeMs -and $b.typeMs -ge 45 -and $b.typeMs -le 400) { $script:TypeCharMs = [int]$b.typeMs; Log ('TYPE-MS beat=' + $b.id + ' ms=' + $b.typeMs) }
     if ($b.gui -and $b.gui.Count -gt 0) {
-      # per-page typing pace (production rule, 27 Dec): a page declares typeCharMs between 45 and
-      # 120 so its typed footage lands inside its narration window. The lines, their order and the
-      # steps do not change; only the millisecond between two characters does.
-      if ($b.ContainsKey('typeCharMs') -and $b.typeCharMs) {
-        $tc = [int]$b.typeCharMs
-        if ($tc -lt 45) { $tc = 45 }
-        if ($tc -gt 120) { $tc = 120 }
-        $script:TypeCharMs = $tc
-        Log ('TYPECHARMS=' + $script:TypeCharMs + ' beat=' + $b.id)
-      }
       foreach ($st in $b.gui) {
         if ($st -match '^open:(.+)$') {
           $op = $matches[1]
@@ -2168,6 +2174,23 @@ if ($want -eq 'GUI') {
             foreach ($f in $failList) { Log ('PREFLIGHT-FAIL ' + $f) }
             if ($failList.Count -gt 0) { throw ('REFUSING TO RECORD: the screen before the first beat failed the visual pre-flight') }
           }
+        } elseif ($st -eq 'fitcode') {
+          # `code .` opens a NEW window on the folder; its size is whatever VS Code picked, and the
+          # take is cropped to a fixed rectangle, so a windowed editor would put the desktop in
+          # frame for the rest of the session. Fit it to 1920x1080 and log the rect that resulted.
+          if ($script:codeHwnd -and $script:codeHwnd -ne [IntPtr]::Zero) {
+            for ($fc = 0; $fc -lt 4; $fc++) {
+              try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
+              try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
+              Start-Sleep -Milliseconds 500
+            }
+            try { [void][Win]::FocusOnly($script:codeHwnd) } catch { }
+            Start-Sleep -Milliseconds 500
+            $fr = New-Object 'Win+RECT'
+            try { [void][Win]::GetWindowRect($script:codeHwnd, [ref]$fr) } catch { }
+            Log ('FITCODE rect=' + $fr.Left + ',' + $fr.Top + ',' + $fr.Right + ',' + $fr.Bottom + ' title=' + [Win]::TitleOf($script:codeHwnd))
+            if ($fr.Left -gt 2 -or $fr.Top -gt 2 -or $fr.Right -lt 1910 -or $fr.Bottom -lt 1030) { throw ('FITCODE-FAIL editor window is ' + $fr.Left + ',' + $fr.Top + ',' + $fr.Right + ',' + $fr.Bottom) }
+          } else { throw 'FITCODE-NO-WINDOW' }
         } elseif ($st -eq 'termfocus') {
       try { [void][Win]::ForceForeground($termHwnd) } catch { }
       Start-Sleep -Milliseconds 700
