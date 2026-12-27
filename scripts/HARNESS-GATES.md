@@ -93,3 +93,17 @@ to twice its audio. The band a page may use is 45-120 ms per character (Main, 27
 is a production setting: the lines typed, their order and every step stay the kit's. Footage is
 never time-compressed afterwards, no step is dropped and no line is trimmed. The chosen rate is
 logged as `TYPE-MS=<ms> BEAT=<id>`.
+
+## 10. SAVE-OPEN (a file created with `save:` becomes the page's open file)
+`afterSha` and the read-back block hang off `key:^s` and only run when `$script:openPath` is set.
+Only the `open:` branch set it, so every file a page created with `save:` was saved with no content
+check at all: lecture 10's smoke (run 52091839994) declared `afterSha` on `scripts/first.py` and the
+log carried no `EDIT-`, no `GUI=file-text`, no `files_checked`. The `save:` branch now sets
+`$script:openPath = $lp` after the file exists, so the next `^s` verifies it.
+
+## 11. FITCODE-LIFT (an editor frame starts at the tab strip, not mid-menu)
+The take is cropped from the terminal's client origin. A maximised editor draws its title and menu
+rows above that point, so every editor frame began with a half-cut line of menu text (lecture 10
+smoke, t=130 s). `fitcode` now moves the window until the editor's client area starts exactly at the
+crop origin and throws `FITCODE-LIFT-FAIL` if it does not land within 2 px. Logged as
+`FITCODE-LIFT dx= dy= rect= client= crop=`.
