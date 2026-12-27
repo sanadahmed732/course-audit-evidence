@@ -823,6 +823,8 @@ $script:timings = @()
 # A file written through a format string is not evidence of what the file says: printf eats "% s"
 # and leaves a corrupt learner copy. So every line that writes a file is read back from disk and
 # compared with the intent the beat stated. Any mismatch fails the take.
+$script:screenJunk = 0
+$script:needTransition = $false
 $script:fileFail = 0
 $script:fileCheck = 0
 function Set-RunCwd([string]$line) {
@@ -1048,6 +1050,15 @@ function Read-Term-Text([string]$cmd, [string]$beat) {
   $flat = ($txt -replace "`r?`n", ' / ')
   if ($flat.Length -gt 1600) { $flat = $flat.Substring($flat.Length - 1600) }
   Log ('TERM-BODY beat=' + $beat + ' ' + $flat)
+  # SCREEN-JUNK GATE (Main, 27 Dec): the log records what the harness meant to send; this is the
+  # only check that looks at what the window actually received. Lecture 8 part two (run 52108322143)
+  # typed clean ASCII, the log's TYPED line stayed clean, and the shell ran a command prefixed with
+  # eight bytes of 0x81 0x83, so every beat "passed" with no output on screen.
+  if ($flat -match "command not found|syntax error|\`$'") {
+    $script:screenJunk++
+    Log ('SCREEN-JUNK beat=' + $beat + ' cmd=' + $cmd)
+    throw ('SCREEN-JUNK ' + $beat + ': the window received something other than the command')
+  }
 }
 
 function Read-Back([string]$cmd) {
@@ -1078,6 +1089,24 @@ function Read-Back([string]$cmd) {
       Log ('FILEMISMATCH=' + $rel + ' ' + $diff)
     }
   } catch { $script:fileFail++; Log ('FILEMISMATCH=' + $rel + ' unreadable ' + $_.Exception.Message) }
+}
+
+function Transition-Clear([string]$beat) {
+  # TRANSITION-CLEAR (Main, 27 Dec): the junk that broke part two started on the first command
+  # after an editor page plus a sentinel close and never stopped. Ctrl+C drops a half-typed line,
+  # then Ctrl+L gives the next page a clean screen, and the whole thing is logged so the film can
+  # be checked against it.
+  if (-not $script:needTransition) { return }
+  $script:needTransition = $false
+  $h = Get-Term
+  if ($h -eq [IntPtr]::Zero) { Log ('TRANSITION-CLEAR-NOHANDLE ' + $beat); return }
+  try { [void][Win]::ForceForeground($h) } catch { }
+  Start-Sleep -Milliseconds 200
+  try { [System.Windows.Forms.SendKeys]::SendWait('^c') } catch { }
+  Start-Sleep -Milliseconds 300
+  [Keys]::PostChar($h, [char]12)
+  Start-Sleep -Milliseconds 400
+  Log ('TRANSITION-CLEAR ' + $beat)
 }
 
 function Clear-Term([IntPtr]$h) {
@@ -1660,6 +1689,7 @@ if ($want -eq 'PROBE') {
       }
       Log ('FIXTURE-OK ' + $b.id)
     }
+    Transition-Clear ([string]$b.id)
     Clear-Term ([Win]::ByClass('mintty'))
     Start-Sleep -Milliseconds 600
     foreach ($ln in $b.lines) {
@@ -2666,6 +2696,7 @@ if ($want -eq 'GUI') {
           throw 'terminal page has another window in front'
         }
       }
+      Transition-Clear ([string]$b.id)
       Clear-Term $th
       Start-Sleep -Milliseconds 400
       foreach ($ln in $b.lines) {
@@ -2762,9 +2793,9 @@ if ($want -eq 'GUI') {
           for ($k = 0; $k -lt 8; $k++) {
             Start-Sleep -Milliseconds 600
             $txt = Screen-Text $tp2
-            if ($txt -and $txt.Contains($token)) { Log ('PAGECLOSE=sentinel-token ' + $b.id); $seen = $true; break }
+            if ($txt -and $txt.Contains($token)) { Log ('PAGECLOSE=sentinel-token ' + $b.id); $script:needTransition = $true; $seen = $true; break }
             $after = Screen-Signature $tp2
-            if ($after -and $before -and ($after -ne $before)) { Log ('PAGECLOSE=sentinel-screen ' + $b.id); $seen = $true; break }
+            if ($after -and $before -and ($after -ne $before)) { Log ('PAGECLOSE=sentinel-screen ' + $b.id); $script:needTransition = $true; $seen = $true; break }
           }
           if (-not $seen) {
             Log ('PAGECLOSE=no-sentinel ' + $b.id + ' falling back to the empty Enter')
@@ -2779,7 +2810,7 @@ if ($want -eq 'GUI') {
               if ($after2 -and $before -and ($after2 -ne $before)) { Log ('PAGECLOSE=ctrlc-screen ' + $b.id) }
               else { throw ('PAGE-OPEN ' + $b.id + ': a program is still running at the end of the beat') }
             } else {
-              Log ('PAGE-CLOSED ' + $b.id)
+              Log ('PAGE-CLOSED ' + $b.id); $script:needTransition = $true
             }
           }
         }
