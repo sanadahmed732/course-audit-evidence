@@ -1367,6 +1367,15 @@ function Type-Line([string]$t, [int]$d = 30) {
     if ($script:linesThisBeat -eq 0) { Log ('STRAY-KILL beat=' + $script:beatId + ' line=1') }
   }
   $script:linesThisBeat++
+  # a line that starts with KEY: is a keystroke, not text. Ctrl+D at a Pdb prompt leaves the
+  # debugger without the y/n confirmation that q asks, so nothing is left to land at the shell.
+  if ($t -like 'KEY:*') {
+    $chord = $t.Substring(4)
+    [System.Windows.Forms.SendKeys]::SendWait($chord)
+    Log ('KEYED ' + $chord + ' beat=' + $script:beatId)
+    Start-Sleep -Milliseconds 1500
+    return
+  }
   # the pace is the beat's, never a literal: every terminal line in lecture 9's first four takes
   # was typed at the 26 ms default while the log reported TYPE-MS ms=200, because this call used
   # $d and no call site ever passed the beat's value. Same defect the lecture 6 line found.
