@@ -29,8 +29,10 @@ def goto(n):
 
 
 def replace(n, text):
-    return goto(n) + ["key:{HOME}", "wait:150", "key:+{END}", "wait:200",
-                      "typeat:" + text, "wait:300"]
+    # two Homes: VS Code's Home stops at the first non-space character, so one Home leaves an
+    # indented line's leading spaces in place and the typed line keeps them.
+    return goto(n) + ["key:{HOME}", "wait:150", "key:{HOME}", "wait:150", "key:+{END}",
+                      "wait:200", "typeat:" + text, "wait:300"]
 
 
 def insert_after(n, text):
