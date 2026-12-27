@@ -333,7 +333,7 @@ Log ('TAKE-MODE=' + $TakeMode)
 }
 $histFile = '/c/capture-hist.txt'
 Remove-Item -LiteralPath 'C:/capture-hist.txt' -Force -ErrorAction SilentlyContinue
-$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=/c/vscode/bin:`$PATH`nexport HISTFILE=" + $histFile + "`nexport HISTSIZE=10000`nset -o history`nPROMPT_COMMAND='history -a'`ncd $startDir`n"
+$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=/c/vscode/bin:`$PATH`nexport HISTFILE=" + $histFile + "`nexport HISTSIZE=10000`nexport HISTCONTROL=ignorespace`nset -o history`nPROMPT_COMMAND='history -a'`ncd $startDir`n"
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
 Log ("RC=" + ($rc -replace "`n", ' | '))
 
@@ -2813,7 +2813,7 @@ if ($want -eq 'GUI') {
           # because the shell ran the command.
           $token = 'READY9-' + (Get-Random -Minimum 1000 -Maximum 9999)
           $before = Screen-Signature $tp2
-          [Keys]::PostText($tp2, ('echo ' + $token), 26)
+          [Keys]::PostText($tp2, (' echo ' + $token), 26)
           Start-Sleep -Milliseconds 200
           [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
           $seen = $false
@@ -2850,7 +2850,7 @@ if ($want -eq 'GUI') {
         Start-Sleep -Milliseconds 200
         # Ctrl+L does not reach this terminal (run 52121110274 still filmed `echo READY9-9120` on the
         # next page), so the screen is cleared the way a person clears it: by running `clear`.
-        [Keys]::PostText($tp3, 'clear', 26)
+        [Keys]::PostText($tp3, ' clear', 26)
         Start-Sleep -Milliseconds 900
         Log ('TERM-CLEAR-AFTER-CLOSE ' + $b.id)
       }
