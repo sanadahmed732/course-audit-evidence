@@ -1379,10 +1379,10 @@ function Type-Line([string]$t, [int]$d = 30) {
     if ($got -eq $want) { break }
     if ($attempt -eq 0) {
       Log ('HISTORY-MISMATCH retry line=' + $want + ' got=' + $got)
-      [Keys]::PostChar($target, [char]5)
-      Start-Sleep -Milliseconds 120
-      [Keys]::PostChar($target, [char]21)
-      Start-Sleep -Milliseconds 150
+      # Ctrl+C, not Ctrl+U: it discards the input line whatever readline thinks the cursor is doing,
+      # and it cannot eat the prompt (Main, 27 Dec).
+      [Keys]::PostChar($target, [char]3)
+      Start-Sleep -Milliseconds 900
       [Keys]::PostText($target, $t, $d)
       Start-Sleep -Milliseconds 2200
     }
