@@ -1,0 +1,553 @@
+{
+ "lecture": 8,
+ "session": "l8p1-l8p6",
+ "cwd": "/c/course",
+ "warm": "C:/course/start_files.py",
+ "prestage": [
+  "reg add 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings' /v NOC_GLOBAL_SETTING_TOASTS_ENABLED /t REG_DWORD /d 0 /f || true",
+  "reg add 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications' /v ToastEnabled /t REG_DWORD /d 0 /f || true",
+  "powershell -NoProfile -Command \"Get-Service 'WpnUserService*' -ErrorAction SilentlyContinue | Stop-Service -Force -ErrorAction SilentlyContinue; Get-Process ShellExperienceHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue\" || true",
+  "powershell -NoProfile -Command \"(Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings' -ErrorAction SilentlyContinue).NOC_GLOBAL_SETTING_TOASTS_ENABLED\" || true",
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l8/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l8/start_files.py /c/course/start_files.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l8/check_stock.py /c/course/check_stock.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l8/low_stock.py /c/course/low_stock.py",
+  "ls /c/course"
+ ],
+ "beats": [
+  {
+   "id": "P18_CAT",
+   "page": "18_comma_inside",
+   "lines": [
+    "cat data/orders.csv @3000"
+   ],
+   "expectLines": [
+    "2,\"Cheese, white\",3"
+   ],
+   "typeMs": 200,
+   "setup": [
+    "mkdir -p /c/course/08 && cp /c/course/project1/start_files.py /c/course/08/ && cd /c/course/08 && python start_files.py"
+   ]
+  },
+  {
+   "id": "P18_WRITE",
+   "page": "18_comma_inside",
+   "gui": [
+    "key:^n",
+    "wait:800",
+    "save:scripts/comma.py",
+    "wait:2000",
+    "typeat:from pathlib import Path",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:for line in Path(\"data/orders.csv\").read_text(encoding=\"utf-8\").splitlines():",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:    print(line.split(\",\"))",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P18_RUN",
+   "page": "18_comma_inside",
+   "lines": [
+    "python scripts/comma.py @5000"
+   ],
+   "expectLines": [
+    "['2', '\"Cheese', ' white\"', '3']"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P19_WRITE",
+   "page": "19_read_by_name",
+   "gui": [
+    "key:^n",
+    "wait:800",
+    "save:scripts/by_name.py",
+    "wait:2000",
+    "typeat:import csv",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:from pathlib import Path",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:path = Path(\"data/orders.csv\")",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:with path.open(encoding=\"utf-8\", newline=\"\") as file:",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:    rows = list(csv.DictReader(file))",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:print(rows[1])",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P19_RUN",
+   "page": "19_read_by_name",
+   "lines": [
+    "python scripts/by_name.py @5000"
+   ],
+   "expectLines": [
+    "{'order': '2', 'product': 'Cheese, white', 'quantity': '3'}"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P20_SUM",
+   "page": "20_all_text",
+   "gui": [
+    "open:scripts/by_name.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:6",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:print(rows[0][\"quantity\"] + rows[1][\"quantity\"])",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P20_103",
+   "page": "20_all_text",
+   "lines": [
+    "python scripts/by_name.py @5000"
+   ],
+   "expectLines": [
+    "103"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P20_INT",
+   "page": "20_all_text",
+   "gui": [
+    "open:scripts/by_name.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:6",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:print(int(rows[0][\"quantity\"]) + int(rows[1][\"quantity\"]))",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P20_13",
+   "page": "20_all_text",
+   "lines": [
+    "python scripts/by_name.py @4000"
+   ],
+   "expectLines": [
+    "13"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P22_COPY",
+   "page": "22_write_big",
+   "lines": [
+    "cp scripts/by_name.py scripts/big.py @2500"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P22_FILTER",
+   "page": "22_write_big",
+   "gui": [
+    "open:scripts/big.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:6",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:big = [row for row in rows if int(row[\"quantity\"]) >= 10]",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P22_WRITER",
+   "page": "22_write_big",
+   "gui": [
+    "open:scripts/big.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:6",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:with Path(\"out/big.csv\").open(\"w\", encoding=\"utf-8\", newline=\"\") as file:",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:    writer = csv.DictWriter(file, [\"order\", \"product\", \"quantity\"])",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:    writer.writeheader()",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:    writer.writerows(big)",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P22_RUN",
+   "page": "22_write_big",
+   "lines": [
+    "python scripts/big.py @2500",
+    "cat out/big.csv @5000"
+   ],
+   "expectLines": [
+    "1,Rice 5 kg,10",
+    "3,Tea 250 g,19",
+    "4,\"Cheese, white\",12"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P24_COPY",
+   "page": "24_excel_file",
+   "lines": [
+    "cp scripts/by_name.py scripts/excel.py @2500"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P24_PATH",
+   "page": "24_excel_file",
+   "gui": [
+    "open:scripts/excel.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:3",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:path = Path(\"data/excel_orders.csv\")",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P24_KEY",
+   "page": "24_excel_file",
+   "gui": [
+    "open:scripts/excel.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:6",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:print(rows[0][\"order\"])",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P24_FAIL",
+   "page": "24_excel_file",
+   "lines": [
+    "python scripts/excel.py @5000"
+   ],
+   "expectLines": [
+    "KeyError: 'order'"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P24_LIST",
+   "page": "24_excel_file",
+   "gui": [
+    "open:scripts/excel.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:6",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:print(list(rows[0]))",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P24_BOM",
+   "page": "24_excel_file",
+   "lines": [
+    "python scripts/excel.py @5000"
+   ],
+   "expectLines": [
+    "['\\ufefforder', 'product', 'quantity']"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P24_SIG",
+   "page": "24_excel_file",
+   "gui": [
+    "open:scripts/excel.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:4",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:with path.open(encoding=\"utf-8-sig\", newline=\"\") as file:",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P24_OK",
+   "page": "24_excel_file",
+   "lines": [
+    "python scripts/excel.py @4000"
+   ],
+   "expectLines": [
+    "['order', 'product', 'quantity']"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P27_CAT",
+   "page": "27_check_stock",
+   "setup": [
+    "cp /c/course/low_stock.py /c/course/08/shop-files/scripts/low_stock.py"
+   ],
+   "lines": [
+    "cat scripts/low_stock.py @5000"
+   ],
+   "expectLines": [
+    "with Path(\"data/stock.csv\").open(newline=\"\") as file:"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P27_CHECK",
+   "page": "27_check_stock",
+   "lines": [
+    "python ../check_stock.py @6000"
+   ],
+   "expectLines": [
+    "WRONG    low_stock.py",
+    "NOT READY: low_stock.py"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P27_FIX",
+   "page": "27_check_stock",
+   "gui": [
+    "open:scripts/low_stock.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:3",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:with Path(\"data/stock.csv\").open(encoding=\"utf-8\", newline=\"\") as file:",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P27_READY",
+   "page": "27_check_stock",
+   "lines": [
+    "python ../check_stock.py @5000"
+   ],
+   "expectLines": [
+    "OK       low_stock.py",
+    "READY"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P01_OPEN",
+   "page": "01_open_files",
+   "lines": [
+    "cat data/orders.csv @4000",
+    "python scripts/big.py @2000",
+    "cat out/big.csv @5000"
+   ],
+   "expectLines": [
+    "2,\"Cheese, white\",3",
+    "1,Rice 5 kg,10",
+    "3,Tea 250 g,19"
+   ],
+   "typeMs": 200
+  }
+ ],
+ "declares": {
+  "P02_SEED": [
+   "/c/course/08/shop-files/data/orders.txt",
+   "/c/course/08/shop-files/data/orders.csv",
+   "/c/course/08/shop-files/data/excel_orders.csv",
+   "/c/course/08/shop-files/data/name.txt",
+   "/c/course/08/shop-files/data/old_name.txt",
+   "/c/course/08/shop-files/data/stock.csv",
+   "/c/course/08/shop-files/data/shop.json",
+   "/c/course/08/shop-files/data/broken.json",
+   "/c/course/08/shop-files/data/returns.jsonl",
+   "/c/course/08/shop-files/data/prices.json",
+   "/c/course/08/shop-files/data/new_orders.csv",
+   "/c/course/08/shop-files/README.md"
+  ],
+  "P10_RUN": [
+   "/c/course/08/shop-files/out/day.txt"
+  ],
+  "P22_RUN": [
+   "/c/course/08/shop-files/out/big.csv"
+  ],
+  "P27_CAT": [
+   "/c/course/08/shop-files/scripts/low_stock.py"
+  ]
+ },
+ "seed": []
+}
