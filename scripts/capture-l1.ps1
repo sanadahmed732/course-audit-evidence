@@ -1362,7 +1362,7 @@ function Type-Line([string]$t, [int]$d = 30) {
   # and a corrupted `cat config.toml` on a beat whose prompt was read normally, so the clear has
   # to be unconditional. Ctrl+U prints nothing, unlike Ctrl+C. A beat that runs inside the
   # debugger sets noClear, because Ctrl+U there types U+0015 into Pdb.
-  if (-not $script:noClear) {
+  if ((-not $script:noClear) -or ($script:linesThisBeat -eq 0)) {
     try { [System.Windows.Forms.SendKeys]::SendWait('^u'); Start-Sleep -Milliseconds 200 } catch { }
     if ($script:linesThisBeat -eq 0) { Log ('STRAY-KILL beat=' + $script:beatId + ' line=1') }
   }
