@@ -1,0 +1,38 @@
+15:28:19 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=0a3104d089f066e1075232aeeb06daa82ca29de8423b917f8f0330d162b815b8 bytes=180126
+15:28:19 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+15:28:19 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+15:28:19 NOTIF-FAIL Attempted to perform an unauthorized operation.
+15:28:19 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+15:28:24 DISPLAY_SET rc=0
+SCREEN=1920x1080
+15:29:05 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+15:29:05 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+15:29:08 DUCKDB-OK 2.0.1
+15:29:08 STAGE=C:\course\01 with data, scripts, logs
+15:29:08 STAGE-CONTROL=C:\course\01-foundations\hello.py
+15:29:08 STAGE=assets/l2 into 02\scripts (early)
+15:29:08 STAGE=C:\course\02 with inbox, data, scripts, logs
+15:29:14 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+15:29:14 STAGE05-SOURCE=out/BEATSET-L6P2.json stage05=False
+15:29:14 STAGE=files from assets/l1
+15:29:23 PYMANAGER=msstore 0
+15:29:26 LEGACYLAUNCHER=0
+15:30:15 VSCODE=winget 0
+15:30:25 VSCODE=unpacked
+15:30:25 BASH=C:\Program Files\Git\bin\bash.exe
+15:30:25 TAKE-MODE=crop
+15:30:25 STARTDIR=/c/course/06/shop-orders FROM=out/BEATSET-L6P2.json
+15:30:25 LECTURE-DIR-CLEAN 6
+15:30:26 PRESTAGE rc=0 cmd=rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*
+15:30:26 PRESTAGE rc=0 cmd=mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User
+15:30:26 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json
+15:30:26 PRESTAGE rc=0 cmd=rm -rf /c/course/06
+15:30:26 PRESTAGE rc=0 cmd=mkdir -p /c/course
+15:30:26 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/check_lists.py /c/course/check_lists.py
+15:30:27 PRESTAGE rc=0 cmd=powershell.exe -NoProfile -Command "New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications' -Name ToastEnabled -Value 0 -Type DWord; New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings' -Name NOC_GLOBAL_SETTING_TOASTS_ENABLED -Value 0 -Type DWord"
+15:30:27 PRESTAGE rc=0 cmd=mkdir -p /c/course/06
+15:30:27 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/start_orders.py /c/course/06/start_orders.py
+15:30:27 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/check_lists.py /c/course/06/check_lists.py
+15:30:28 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/start_report.py /c/course/06/start_report.py
+15:30:28 PRESTAGE rc=0 cmd=cd /c/course/06 && /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe start_orders.py
+15:30:28 PRESTAGE rc=1 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/start/*.py /c/course/06/shop-orders/scripts/
