@@ -1352,7 +1352,13 @@ function Type-Line([string]$t, [int]$d = 30) {
     Log ('STRAY-KILL beat=' + $script:beatId + ' line=1')
   }
   $script:linesThisBeat++
-  [Keys]::PostText($target, $t, $d)
+  # the pace is the beat's, never a literal: every terminal line in lecture 9's first four takes
+  # was typed at the 26 ms default while the log reported TYPE-MS ms=200, because this call used
+  # $d and no call site ever passed the beat's value. Same defect the lecture 6 line found.
+  $ms = $d
+  if ($script:TypeCharMs -gt 0) { $ms = [int]$script:TypeCharMs }
+  [Keys]::PostText($target, $t, $ms)
+  Log ('TYPE-PACE line="' + $t + '" chars=' + $t.Length + ' ms=' + $ms)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
