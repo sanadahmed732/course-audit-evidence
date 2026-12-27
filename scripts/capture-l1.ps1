@@ -2808,9 +2808,11 @@ if ($want -eq 'GUI') {
           Start-Sleep -Milliseconds 200
           [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
           $seen = $false
+          $lastTxt = ''
           for ($k = 0; $k -lt 8; $k++) {
             Start-Sleep -Milliseconds 600
             $txt = Screen-Text $tp2
+            if ($txt) { $lastTxt = $txt }
             if ($txt -and ($txt -match "command not found|syntax error|\`$'")) {
               $script:screenJunk++
               Log ('SCREEN-JUNK beat=' + $b.id + ' at page close')
@@ -2819,6 +2821,24 @@ if ($want -eq 'GUI') {
             if ($txt -and $txt.Contains($token)) { Log ('PAGECLOSE=sentinel-token ' + $b.id); $script:needTransition = $true; $seen = $true; break }
             $after = Screen-Signature $tp2
             if ($after -and $before -and ($after -ne $before)) { Log ('PAGECLOSE=sentinel-screen ' + $b.id); $script:needTransition = $true; $seen = $true; break }
+          }
+          # PAGE-EXPECT (Main, 27 Dec): a terminal page that prints a traceback where the bitset
+          # expects a dictionary, or prints nothing where it expects two lines, used to pass as
+          # healthy because declared text was only counted, never compared. Compare it here, on the
+          # text already read for the sentinel: no extra selection on camera.
+          $exp = @()
+          if ($b.expectLines) { $exp = @($b.expectLines) }
+          if ($exp.Count -gt 0) {
+            if (-not $lastTxt) {
+              Log ('PAGE-EXPECT-ADVISORY ' + $b.id + ' no readback; declared=' + ($exp -join ' | '))
+            } else {
+              $miss = @($exp | Where-Object { $lastTxt.IndexOf([string]$_, [StringComparison]::OrdinalIgnoreCase) -lt 0 })
+              if ($miss.Count -gt 0) {
+                Log ('PAGE-EXPECT-MISMATCH beat=' + $b.id + ' missing=' + ($miss -join ' | ') + ' actual=' + ($lastTxt -replace "`r?`n", ' / '))
+                throw ('PAGE-EXPECT-MISMATCH ' + $b.id + ': expected ' + ($miss -join ' | '))
+              }
+              Log ('PAGE-EXPECT-OK ' + $b.id + ' lines=' + $exp.Count)
+            }
           }
           if (-not $seen) {
             Log ('PAGECLOSE=no-sentinel ' + $b.id + ' falling back to the empty Enter')
