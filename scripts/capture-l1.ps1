@@ -703,7 +703,10 @@ $script:verifyFail = 0
 $script:pendingSavePath = $null
 try { Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 } catch { }
 $warmOpen = 'C:/course/05/shop-tools'
-foreach ($wc in @('out/BEATSET-L6P2.json','out/BEATSET-L6.json','out/BEATSET-L5.json','out/BEATSET-L1.json','out/BEATSET.json')) { if (Test-Path $wc) { try { $wb = Get-Content $wc -Raw | ConvertFrom-Json; if ($wb.warm) { $warmOpen = [string]$wb.warm; Log ('WARM-FROM-BEATSET=' + $warmOpen); break } } catch { } } }
+$warmCueFile = ''
+try { if (Test-Path 'out/CUE.txt') { $wc0 = (Get-Content 'out/CUE.txt' -Raw).Trim(); if ($wc0 -match '^GUI-L(\d+)(p\d+)?$') { $wv0 = ''; if ($matches[2]) { $wv0 = $matches[2].ToUpper() }; $warmCueFile = 'out/BEATSET-L' + $matches[1] + $wv0 + '.json' } } } catch { }
+$warmList = @(); if ($warmCueFile) { $warmList += $warmCueFile }
+foreach ($wc in ($warmList + @('out/BEATSET-L6P2.json','out/BEATSET-L6.json','out/BEATSET-L5.json','out/BEATSET-L1.json','out/BEATSET.json'))) { if (Test-Path $wc) { try { $wb = Get-Content $wc -Raw | ConvertFrom-Json; if ($wb.warm) { $warmOpen = [string]$wb.warm; Log ('WARM-FROM-BEATSET=' + $warmOpen); break } } catch { } } }
 if (-not (Test-Path -LiteralPath $warmOpen)) { New-Item -ItemType Directory -Force -Path $warmOpen | Out-Null; Log ('WARM-MKDIR=' + $warmOpen) }
 $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$warmOpen) -PassThru -ErrorAction SilentlyContinue
 for ($wi = 0; $wi -lt 40; $wi++) {
