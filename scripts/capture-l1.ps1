@@ -1312,6 +1312,11 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 25000) {
     }
     Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2))
     if ($wantPrompt) { throw ('the shell prompt did not come back within the wait - a program is still running') }
+    # After a long wait the next typed line has arrived with its first character replaced by two
+    # C1 bytes: run 52107072586 typed `code .` and the shell received $'\201\203ode', and run
+    # 52114057367 did the same to `wait:1500`. One empty Enter moves the line on with nothing on
+    # screen, and the line after it types clean.
+    try { [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 450 } catch { }
   } catch {
     Log ('PROMPTWAIT=error ' + $_.Exception.Message)
     # The guards below exist to stop a beat from typing into a running program. Swallowing the
