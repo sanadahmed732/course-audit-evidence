@@ -824,6 +824,7 @@ $script:timings = @()
 # and leaves a corrupt learner copy. So every line that writes a file is read back from disk and
 # compared with the intent the beat stated. Any mismatch fails the take.
 $script:screenJunk = 0
+$script:selfBranch = if ($env:SELF_PUSH_BRANCH) { $env:SELF_PUSH_BRANCH } else { 'capture/l8' }
 $script:needTransition = $false
 $script:fileFail = 0
 $script:fileCheck = 0
@@ -3116,3 +3117,12 @@ Log 'BASH-CAPTURE-DONE'
 # `git pull --rebase` refuses to run on a dirty tree, which lost a completed take on run 52115713360.
 # Staging everything here makes the tree clean before the workflow commits, whatever the take wrote.
 try { & git add -A 2>$null; Log ('STAGE-RESIDUE rc=' + $LASTEXITCODE) } catch { Log ('STAGE-RESIDUE-FAIL ' + $_.Exception.Message) }
+# SELF-PUSH (27 Dec): three takes died in the workflow's evidence step because it rebases onto a
+# moving main. The take pushes itself to its own branch first, so a good take is never lost to a
+# git step that runs after it. Never fatal: a failed push is logged and the run continues.
+try {
+  & git -c user.name=capture-bot -c user.email=capture-bot@users.noreply.github.com commit -q -m ('take ' + $env:GITHUB_RUN_ID + ' ' + $env:GITHUB_SHA)
+  Log ('SELF-COMMIT rc=' + $LASTEXITCODE)
+  & git push -q origin ('HEAD:refs/heads/' + $script:selfBranch) 2>&1 | Out-Null
+  Log ('SELF-PUSH rc=' + $LASTEXITCODE + ' branch=' + $script:selfBranch)
+} catch { Log ('SELF-PUSH-FAIL ' + $_.Exception.Message) }
