@@ -1,0 +1,198 @@
+{
+ "lecture": 49,
+ "session": "L49-P1",
+ "cwd": "/c/course/49/daily-job",
+ "prestage": [
+  "mkdir -p /c/course/49",
+  "rm -rf /c/course/49/daily-job",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l49/start_box.py /c/course/49/start_box.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l49/check_box.py /c/course/49/check_box.py",
+  "cd /c/course/49 && python start_box.py",
+  "ls /c/course/49/daily-job"
+ ],
+ "beats": [
+  {
+   "id": "P01",
+   "page": "49-p01",
+   "gui": [],
+   "lines": [
+    "bash run_day.sh 2026-12-02",
+    "docker ps -a",
+    "cat out/2026-12-02.txt"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P04",
+   "page": "49-p04",
+   "gui": [],
+   "lines": [
+    "python start_box.py",
+    "cd daily-job",
+    "head -n 5 TASK.md"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P06",
+   "page": "49-p06",
+   "gui": [],
+   "lines": [
+    "docker images python",
+    "docker run python:3.14.11-slim python --version"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P08",
+   "page": "49-p08",
+   "gui": [],
+   "lines": [
+    "docker ps",
+    "docker ps -a",
+    "docker container prune -f",
+    "docker ps -a"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P09",
+   "page": "49-p09",
+   "gui": [],
+   "lines": [
+    "docker run --rm python:3.14.11-slim python hello.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P11",
+   "page": "49-p11",
+   "gui": [],
+   "lines": [
+    "export MSYS_NO_PATHCONV=1",
+    "docker run --rm -v ./:/app -w /app python:3.14.11-slim python hello.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P12",
+   "page": "49-p12",
+   "gui": [],
+   "lines": [
+    "docker run --rm -v ./:/app -w /app -e SHOP=Tanta python:3.14.11-slim python hello.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P14",
+   "page": "49-p14",
+   "gui": [],
+   "lines": [
+    "docker run -d --name clock -v ./:/app -w /app python:3.14.11-slim python clock.py",
+    "docker ps",
+    "docker logs clock"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P15",
+   "page": "49-p15",
+   "gui": [],
+   "lines": [
+    "docker stop clock",
+    "docker logs --tail 1 clock",
+    "docker rm clock",
+    "docker ps -a"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P18",
+   "page": "49-p18",
+   "gui": [
+    "open:run_day.sh",
+    "wait:900",
+    "key:^g",
+    "wait:400",
+    "typeat:5",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:  -v ./out:/out \\",
+    "wait:400",
+    "key:^s",
+    "wait:900"
+   ],
+   "lines": [
+    "python ../check_box.py 1",
+    "git commit -qam \"Keep the report on this machine\"",
+    "python ../check_box.py 1"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {}
+  }
+ ]
+}
