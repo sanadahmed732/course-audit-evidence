@@ -1362,16 +1362,14 @@ function Type-Line([string]$t, [int]$d = 200) {
   # start of the prompt line on lecture 6's session, so the command overwrote the prompt and the
   # frame read `/c/course/06/shop-python scripts/unpaid.py`. The 400 ms drain is what keeps queued
   # editor keystrokes out of the line; the kill was the part that varies by session, so it is gone.
-  # STRAY-KILL (Main, 27 Dec, from lecture 9): the C1 bytes arrive from whatever is still on the
-  # input line after an editor beat, and land in front of the command (`bash: $'\201\203cat':
-  # command not found` was on screen in part one take 9 on P03, P04 and P19). Ctrl+E then Ctrl+U,
-  # 120 ms apart: Ctrl+E first puts the cursor at the end of the line so readline's kill counts the
-  # whole line, which is the form that does not mangle the prompt on some sessions.
-  [Keys]::PostChar($target, [char]5)
-  Start-Sleep -Milliseconds 120
-  [Keys]::PostChar($target, [char]21)
-  Start-Sleep -Milliseconds 120
-  Log ('LINECLEAN=stray-kill line=' + $t)
+  # STRAY-KILL (Main, 27 Dec): the C1 bytes arrive from whatever is still on the input line after an
+  # editor beat and land in front of the command (`bash: $'\201\203cat': command not found` was on
+  # screen in part one take 9 on P03, P04 and P19). Ctrl+C discards the line unconditionally and
+  # cannot damage the prompt, unlike Ctrl+U whose effect depends on readline's idea of the cursor.
+  # Sent before every typed command, not only when the ledger complains.
+  [Keys]::PostChar($target, [char]3)
+  Start-Sleep -Milliseconds 300
+  Log ('LINECLEAN=ctrl-c line=' + $t)
   if (-not $script:typedLines) { $script:typedLines = @() }
   $script:typedLines += ,[string]$t
   [Keys]::PostText($target, $t, $d)
