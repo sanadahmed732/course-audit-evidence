@@ -2751,9 +2751,24 @@ if ($want -eq 'GUI') {
           # beat whose last command leaves the prompt unrecognisable. The page is closed when the
           # token comes back in the terminal text, or when the bottom of the terminal changes
           # because the shell ran the command.
-          $token = 'READY9-' + (Get-Random -Minimum 1000 -Maximum 9999)
+          # SILENT CLOSE (Main, 27 Dec): the sentinel echo stays in the scrollback of the next
+          # page, so the film shows the harness talking to itself. An empty Enter moves the
+          # screen without leaving a token; the signature test is the same proof the sentinel
+          # uses. When it changes nothing, the sentinel below still closes the page.
+          $silentOk = $false
+          try {
+            $before0 = Screen-Signature $tp2
+            [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+            Start-Sleep -Milliseconds 700
+            $after0 = Screen-Signature $tp2
+            if ($after0 -and $before0 -and ($after0 -ne $before0)) {
+              $silentOk = $true
+              Log ('PAGECLOSE=silent-enter ' + $b.id)
+            }
+          } catch { }
+          $token = $(if ($silentOk) { '' } else { 'READY9-' + (Get-Random -Minimum 1000 -Maximum 9999) })
           $before = Screen-Signature $tp2
-          [Keys]::PostText($tp2, ('echo ' + $token), 26)
+          [Keys]::PostText($tp2, $(if ($silentOk) { '' } else { 'echo ' + $token }), 26)
           Start-Sleep -Milliseconds 200
           [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
           $seen = $false
