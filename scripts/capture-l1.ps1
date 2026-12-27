@@ -2201,28 +2201,29 @@ if ($want -eq 'GUI') {
             # measure and move by the measured offset: measuring before the restore uses the
             # maximised geometry and lands the window in the wrong place.
             if ($null -ne $script:clientOriginX) {
-              [void][Win]::ShowWindow($script:codeHwnd, 9)
-              Start-Sleep -Milliseconds 500
-              [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40)
-              Start-Sleep -Milliseconds 700
-              $cr2 = New-Object 'Win+RECT'; $cpt2 = New-Object 'Win+POINT'
-              $cpt2.X = 0; $cpt2.Y = 0
-              [void][Win]::GetClientRect($script:codeHwnd, [ref]$cr2)
-              [void][Win]::ClientToScreen($script:codeHwnd, [ref]$cpt2)
-              $fr0 = New-Object 'Win+RECT'
-              [void][Win]::GetWindowRect($script:codeHwnd, [ref]$fr0)
-              $dx = [int]$script:clientOriginX - $cpt2.X
-              $dy = [int]$script:clientOriginY - $cpt2.Y
-              [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), ([int]$fr0.Left + $dx), ([int]$fr0.Top + $dy), 1920, 1080, 0x40)
-              Start-Sleep -Milliseconds 800
+              # VS Code can be in fullscreen here (FocusCode sends F11), so its client area starts at
+              # the window's top edge. Correct twice: measure, move by the delta, measure again. One
+              # pass left the editor 23 px above the crop in lecture 10's first take.
+              for ($lift = 0; $lift -lt 2; $lift++) {
+                $cr2 = New-Object 'Win+RECT'; $cpt2 = New-Object 'Win+POINT'
+                $cpt2.X = 0; $cpt2.Y = 0
+                [void][Win]::GetClientRect($script:codeHwnd, [ref]$cr2)
+                [void][Win]::ClientToScreen($script:codeHwnd, [ref]$cpt2)
+                $dx = [int]$script:clientOriginX - $cpt2.X
+                $dy = [int]$script:clientOriginY - $cpt2.Y
+                if ([math]::Abs($dx) -le 1 -and [math]::Abs($dy) -le 1) { break }
+                $fr0 = New-Object 'Win+RECT'
+                [void][Win]::GetWindowRect($script:codeHwnd, [ref]$fr0)
+                [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), ([int]$fr0.Left + $dx), ([int]$fr0.Top + $dy), ([int]($fr0.Right - $fr0.Left)), ([int]($fr0.Bottom - $fr0.Top)), 0x40)
+                Start-Sleep -Milliseconds 700
+                Log ('FITCODE-LIFT pass=' + $lift + ' dx=' + $dx + ' dy=' + $dy)
+              }
               $cpt3 = New-Object 'Win+POINT'
               $cpt3.X = 0; $cpt3.Y = 0
               [void][Win]::ClientToScreen($script:codeHwnd, [ref]$cpt3)
               $fr1 = New-Object 'Win+RECT'
               [void][Win]::GetWindowRect($script:codeHwnd, [ref]$fr1)
-              Log ('FITCODE-LIFT dx=' + $dx + ' dy=' + $dy + ' rect=' + $fr1.Left + ',' + $fr1.Top + ',' + $fr1.Right + ',' + $fr1.Bottom + ' client=' + $cpt3.X + ',' + $cpt3.Y + ' crop=' + [int]$script:clientOriginX + ',' + [int]$script:clientOriginY)
-              # a lift that misses by a few pixels is a frame to check by eye, not a reason to lose
-              # the take: every editor frame is read before the film is assembled.
+              Log ('FITCODE-LIFT rect=' + $fr1.Left + ',' + $fr1.Top + ',' + $fr1.Right + ',' + $fr1.Bottom + ' client=' + $cpt3.X + ',' + $cpt3.Y + ' crop=' + [int]$script:clientOriginX + ',' + [int]$script:clientOriginY)
               if ([math]::Abs($cpt3.X - [int]$script:clientOriginX) -gt 3 -or [math]::Abs($cpt3.Y - [int]$script:clientOriginY) -gt 3) {
                 Log ('FITCODE-LIFT-OFF by ' + ($cpt3.X - [int]$script:clientOriginX) + ',' + ($cpt3.Y - [int]$script:clientOriginY) + ' - editor frame will be checked by eye')
               }
