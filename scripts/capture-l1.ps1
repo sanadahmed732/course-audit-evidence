@@ -1379,7 +1379,7 @@ function Type-Line([string]$t, [int]$d = 30) {
     # truncated a command.
     [System.Windows.Forms.SendKeys]::SendWait('^c')
     Start-Sleep -Milliseconds 250
-    try { Wait-Ready $target $true 3000 } catch { }
+    try { Wait-Ready $target $true 1500 } catch { }
     Log ('STRAY-KILL ' + $t)
   } catch { Log ('STRAY-KILL-FAIL ' + $_.Exception.Message) }
   Start-Sleep -Milliseconds 250
@@ -1387,7 +1387,7 @@ function Type-Line([string]$t, [int]$d = 30) {
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
-  Start-Sleep -Milliseconds 1800
+  Start-Sleep -Milliseconds 1200
 }
 
 $queue = @(
