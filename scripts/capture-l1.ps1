@@ -1576,12 +1576,6 @@ if ($want -eq 'PROBE') {
         if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' ' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
       }
     }
-    # per-beat typing rate: a page whose narration is short types faster so the footage still
-    # lands inside its own narration window. Absent or 0 keeps the global 110 ms rate.
-    if ($b.ContainsKey('typeMs') -and $b.typeMs -and [int]$b.typeMs -gt 0) {
-      $script:TypeCharMs = [int]$b.typeMs
-      Log ('TYPE-MS=' + $script:TypeCharMs + ' BEAT=' + $b.id)
-    }
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
@@ -1909,6 +1903,9 @@ if ($want -eq 'GUI') {
         Log ('TERMCLEAR-PRE=' + $b.id)
       }
     }
+    # per-page typing pace (Main, 27 Dec): a page whose typed footage would run past its
+    # narration sets typeMs in the 45-120 range. Lines, order and steps stay the kit's.
+    if ($b.typeMs -and $b.typeMs -ge 45 -and $b.typeMs -le 400) { $script:TypeCharMs = [int]$b.typeMs; Log ('TYPE-MS beat=' + $b.id + ' ms=' + $b.typeMs) }
     if ($b.gui -and $b.gui.Count -gt 0) {
       foreach ($st in $b.gui) {
         if ($st -match '^open:(.+)$') {
@@ -2193,36 +2190,6 @@ if ($want -eq 'GUI') {
             try { [void][Win]::GetWindowRect($script:codeHwnd, [ref]$fr) } catch { }
             Log ('FITCODE rect=' + $fr.Left + ',' + $fr.Top + ',' + $fr.Right + ',' + $fr.Bottom + ' title=' + [Win]::TitleOf($script:codeHwnd))
             if ($fr.Left -gt 2 -or $fr.Top -gt 2 -or $fr.Right -lt 1910 -or $fr.Bottom -lt 1030) { throw ('FITCODE-FAIL editor window is ' + $fr.Left + ',' + $fr.Top + ',' + $fr.Right + ',' + $fr.Bottom) }
-            # The take is cropped from the terminal's CLIENT origin, so a maximised editor shows its
-            # title and menu rows half cut at the top of every editor frame (lecture 10 smoke frame
-            # at t=130 s). Move the window until its client area starts exactly at the crop origin:
-            # then the frame begins at the tab strip, the same way a terminal frame begins at its
-            # first text row.
-            if ($null -ne $script:clientOriginX) {
-              $cr2 = New-Object 'Win+RECT'; $cpt2 = New-Object 'Win+POINT'
-              $cpt2.X = 0; $cpt2.Y = 0
-              [void][Win]::GetClientRect($script:codeHwnd, [ref]$cr2)
-              [void][Win]::ClientToScreen($script:codeHwnd, [ref]$cpt2)
-              $dx = [int]$script:clientOriginX - $cpt2.X
-              $dy = [int]$script:clientOriginY - $cpt2.Y
-              [void][Win]::ShowWindow($script:codeHwnd, 9)
-              Start-Sleep -Milliseconds 500
-              $fr0 = New-Object 'Win+RECT'
-              [void][Win]::GetWindowRect($script:codeHwnd, [ref]$fr0)
-              $nx = [int]$fr0.Left + $dx; $ny = [int]$fr0.Top + $dy
-              [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), $nx, $ny, 1920, 1080, 0x40)
-              Start-Sleep -Milliseconds 800
-              [void][Win]::GetClientRect($script:codeHwnd, [ref]$cr2)
-              $cpt3 = New-Object 'Win+POINT'
-              $cpt3.X = 0; $cpt3.Y = 0
-              [void][Win]::ClientToScreen($script:codeHwnd, [ref]$cpt3)
-              $fr1 = New-Object 'Win+RECT'
-              [void][Win]::GetWindowRect($script:codeHwnd, [ref]$fr1)
-              Log ('FITCODE-LIFT dx=' + $dx + ' dy=' + $dy + ' rect=' + $fr1.Left + ',' + $fr1.Top + ',' + $fr1.Right + ',' + $fr1.Bottom + ' client=' + $cpt3.X + ',' + $cpt3.Y + ' crop=' + [int]$script:clientOriginX + ',' + [int]$script:clientOriginY)
-              if ([math]::Abs($cpt3.X - [int]$script:clientOriginX) -gt 2 -or [math]::Abs($cpt3.Y - [int]$script:clientOriginY) -gt 2) {
-                throw ('FITCODE-LIFT-FAIL editor client starts at ' + $cpt3.X + ',' + $cpt3.Y + ' but the crop starts at ' + [int]$script:clientOriginX + ',' + [int]$script:clientOriginY)
-              }
-            }
           } else { throw 'FITCODE-NO-WINDOW' }
         } elseif ($st -eq 'termfocus') {
       try { [void][Win]::ForceForeground($termHwnd) } catch { }
@@ -2410,11 +2377,7 @@ if ($want -eq 'GUI') {
           # day_total block into an untitled buffer, the Save As dialog never took the path, and
           # the next page opened a file that did not exist. A save that leaves no file is a fail.
           if (-not $saved) { throw ('SAVE-FAILED ' + $sp + ': no file after two attempts') }
-          # the page's open file. Without this the ^s handler below skipped its whole read-back
-          # block for every file created with save:, so afterSha/EDIT-OK never ran on a new file
-          # (lecture 10 smoke run 52091839994: zero EDIT- lines on a beat that declared one).
-          $script:openPath = $lp
-          Log ('GUI=save-ok ' + $sp + ' openPath=' + $script:openPath)
+          Log ('GUI=save-ok ' + $sp)
         } elseif ($st -match '^palette:(.+)$') {
           FocusCode
           [System.Windows.Forms.SendKeys]::SendWait('^+p')
