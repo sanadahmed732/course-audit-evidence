@@ -1374,10 +1374,12 @@ function Type-Line([string]$t, [int]$d = 30) {
   try {
     try { [void][Win]::ForceForeground($target) } catch { }
     Start-Sleep -Milliseconds 100
-    [System.Windows.Forms.SendKeys]::SendWait('^e')
-    Start-Sleep -Milliseconds 120
-    [System.Windows.Forms.SendKeys]::SendWait('^u')
-    Start-Sleep -Milliseconds 120
+    # Ctrl+C, then wait for the fresh prompt (Main, 27 Dec). Not Ctrl+E then Ctrl+U: that depends
+    # on where readline thinks the cursor is, and on the lecture 6 line it ate prompt text and
+    # truncated a command.
+    [System.Windows.Forms.SendKeys]::SendWait('^c')
+    Start-Sleep -Milliseconds 250
+    try { Wait-Ready $target $true 3000 } catch { }
     Log ('STRAY-KILL ' + $t)
   } catch { Log ('STRAY-KILL-FAIL ' + $_.Exception.Message) }
   Start-Sleep -Milliseconds 250
