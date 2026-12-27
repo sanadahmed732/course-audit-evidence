@@ -1339,6 +1339,12 @@ function Type-Line([string]$t, [int]$d = 30) {
   # P03 with the shell alive (PAGECLOSE=sentinel-screen on the beat before it).
   try { Wait-Ready $target (Line-Is-Command $t) } catch { Log ('PROMPTWAIT-NONFATAL: ' + $_.Exception.Message) }
   Start-Sleep -Milliseconds 250
+  # STRAY-KILL: every corrupted line in the takes so far came right after a prompt wait that
+  # timed out (`code .`, `wait:1500`, `python scripts/settings.py`, `python scripts/env.py`),
+  # always as two C1 bytes in front of the command. Stray bytes that arrive during a long wait
+  # sit in the input line until something is typed after them; Ctrl+U kills that line and
+  # prints nothing.
+  try { [System.Windows.Forms.SendKeys]::SendWait('^u'); Start-Sleep -Milliseconds 200 } catch { }
   [Keys]::PostText($target, $t, $d)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
