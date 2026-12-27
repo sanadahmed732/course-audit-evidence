@@ -341,7 +341,7 @@ for name, text in {"source.py": p1.SOURCE_V3, "try_source.py": p1.TRY_V3,
 prestage = [
     "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
     "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
-    "cp %s/assets/l5p2/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json" % REPO,
+    "cp %s/assets/l10/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json" % REPO,
     "mkdir -p /c/course/10",
     "cp %s/assets/l10/start_sources.py /c/course/10/start_sources.py" % REPO,
     "cd /c/course/10 && python start_sources.py",
