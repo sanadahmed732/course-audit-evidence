@@ -2443,10 +2443,7 @@ if ($want -eq 'GUI') {
           # for "change line 4" (it left day_total.py as a single line in run 51789207143).
           FocusCode
           $tat = $matches[1]
-          # TypeText's own newline handling is the reliable one at 200 ms; the separate
-          # key:{ENTER} step after a typeat is what got lost and glued the page's lines together.
-          TypeText ($tat + "`n")
-          $script:enterFromTypeat = $true
+          TypeText $tat
           Start-Sleep -Milliseconds 600
           Log ('GUI=typeat len=' + $tat.Length)
         } elseif ($st -match '^type:(?s)(.*)$') {
@@ -2563,13 +2560,6 @@ if ($want -eq 'GUI') {
           Start-Sleep -Milliseconds 1500
           Log ('GUI=pick ' + $matches[1])
         } elseif ($st -match '^key:(.+)$') {
-          if ($matches[1] -eq '{ENTER}' -and $script:enterFromTypeat) {
-            $script:enterFromTypeat = $false
-            Log ('GUI=key-enter-consumed ' + $b.id)
-            $matches[1] = '{RIGHT}'
-          } elseif ($script:enterFromTypeat) {
-            $script:enterFromTypeat = $false
-          }
           if ($matches[1] -eq '^s' -and $script:openPath) {
             FocusCode
             # did the characters reach the editor at all? ask the clipboard, not the file
@@ -2643,6 +2633,10 @@ if ($want -eq 'GUI') {
             continue
           }
           FocusCode
+          # SendKeys delivers to the window that has focus at the moment it runs. FocusCode can
+          # return before the foreground change has landed, and at 200 ms that lost the page's
+          # ENTERs: three print lines landed on one line and the page filmed a SyntaxError.
+          Start-Sleep -Milliseconds 500
           [System.Windows.Forms.SendKeys]::SendWait($matches[1])
           Start-Sleep -Milliseconds 800
           Log ('GUI=key ' + $matches[1])
