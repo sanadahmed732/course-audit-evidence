@@ -1334,7 +1334,8 @@ function Type-Line([string]$t, [int]$d = 200) {
   # the shell is alive at the end of every beat, so a prompt wait that times out here is logged
   # and the line is typed into a screen that has settled. Run 52097014278 died here on beat
   # P03 with the shell alive (PAGECLOSE=sentinel-screen on the beat before it).
-  try { Wait-Ready $target (Line-Is-Command $t) } catch { Log ('PROMPTWAIT-NONFATAL: ' + $_.Exception.Message) }
+  $promptTimedOut = $false
+  try { Wait-Ready $target (Line-Is-Command $t) } catch { $promptTimedOut = $true; Log ('PROMPTWAIT-NONFATAL: ' + $_.Exception.Message) }
   # STRAY-KEYS: keystrokes still queued from the previous editor beat land at the start of this
   # line and break the command (run 52103157252: bash: $'\201\203python': command not found, and
   # eight bytes before `cat`). Wait for the queue to drain, then kill the line before typing.
@@ -1343,13 +1344,20 @@ function Type-Line([string]$t, [int]$d = 200) {
   # part of the prompt itself (run 52121110274 filmed `/c/course/06/shop-python scripts/unpaid.py`).
   # The clear now runs only when the history check has already found a mismatch, so the common path
   # types straight after the drain (Main, 27 Dec).
-  # Ctrl+C before every typed command (Main, 27 Dec): it discards whatever the input line holds
-  # and cannot eat the prompt, so the command starts on a clean line even when the previous beat
-  # left readline's cursor model out of step. 200 ms per character is the pace for every take
-  # dispatched after 16:27, so the film reads at the speed a learner types.
-  [Keys]::PostChar($target, [char]3)
-  Start-Sleep -Milliseconds 700
-  Log ('CTRLC-BEFORE line=' + $t)
+  # Clear the line only when the prompt wait actually failed (Main, 27 Dec): an unconditional
+  # Ctrl+C films a ^C he must never see, and an unconditional Ctrl+L wipes the previous command's
+  # output, so a beat that types two commands films a blank screen where its first result should
+  # be. The stray bytes only arrive during a wait that timed out, so that is the only case that
+  # gets a clear: Ctrl+C, then Ctrl+L, then type.
+  if ($promptTimedOut) {
+    [Keys]::PostChar($target, [char]3)
+    Start-Sleep -Milliseconds 700
+    [Keys]::PostChar($target, [char]12)
+    Start-Sleep -Milliseconds 500
+    Log ('CTRLC-CLEAR-AFTER-TIMEOUT line=' + $t)
+  } else {
+    Log ('PROMPT-CLEAN line=' + $t)
+  }
   Log ('LINECLEAN=ok line=' + $t)
   if (-not $script:typedLines) { $script:typedLines = @() }
   $script:typedLines += ,[string]$t
