@@ -1376,14 +1376,18 @@ function Type-Line([string]$t, [int]$d = 200) {
   # screen in part one take 9 on P03, P04 and P19). Ctrl+C discards the line unconditionally and
   # cannot damage the prompt, unlike Ctrl+U whose effect depends on readline's idea of the cursor.
   # Sent before every typed command, not only when the ledger complains.
+  # STRAY-KILL (Main, 27 Dec): the C1 bytes arrive whether or not the prompt wait timed out - part
+  # one take 14 had zero timed-out waits and still filmed `bash: $'\201\203cat': command not found`
+  # on 11 of its 28 typed lines. Ctrl+U discards whatever is on the line with no mark left on the
+  # screen and no wipe of the output above it, so it goes before every typed line.
+  [Keys]::PostChar($target, [char]21)
+  Start-Sleep -Milliseconds 150
+  Log ('LINECLEAN=ctrl-u line=' + $t)
   if ($waitTimedOut) {
     [Keys]::PostChar($target, [char]3)
     Start-Sleep -Milliseconds 300
-    # Ctrl+L wipes the viewport and repaints the prompt at the top, so the kill never reaches the film.
     try { [Keys]::PostChar($target, [char]12); Start-Sleep -Milliseconds 350 } catch { Log ('LINECLEAN-CLEAR-FAIL ' + $_.Exception.Message) }
     Log ('LINECLEAN=ctrl-c+ctrl-l line=' + $t)
-  } else {
-    Log ('LINECLEAN=clean line=' + $t)
   }
   if (-not $script:typedLines) { $script:typedLines = @() }
   $script:typedLines += ,[string]$t
