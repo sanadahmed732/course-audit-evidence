@@ -1340,7 +1340,7 @@ if (Test-Path $bsFile) {
   $sessionBeats = @()
   # fixtures and afterSha used to be dropped here, so no beat in a GUI run was ever checked
   # against its declared hashes: the check ran, found nothing to compare, and stayed silent.
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
+  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha; typeCharMs = [int]$b.typeCharMs } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   if ($l5Cue) {
@@ -1891,6 +1891,16 @@ if ($want -eq 'GUI') {
       }
     }
     if ($b.gui -and $b.gui.Count -gt 0) {
+      # per-page typing pace (production rule, 27 Dec): a page declares typeCharMs between 45 and
+      # 120 so its typed footage lands inside its narration window. The lines, their order and the
+      # steps do not change; only the millisecond between two characters does.
+      if ($b.ContainsKey('typeCharMs') -and $b.typeCharMs) {
+        $tc = [int]$b.typeCharMs
+        if ($tc -lt 45) { $tc = 45 }
+        if ($tc -gt 120) { $tc = 120 }
+        $script:TypeCharMs = $tc
+        Log ('TYPECHARMS=' + $script:TypeCharMs + ' beat=' + $b.id)
+      }
       foreach ($st in $b.gui) {
         if ($st -match '^open:(.+)$') {
           $op = $matches[1]
