@@ -2865,19 +2865,27 @@ Log ("REC_EXITED=" + $rec.HasExited + " MKV_BYTES=" + $mkvLen)
 # the recorder has stopped, so the check itself never appears in the footage.
 try {
   $thc = [Win]::ByClass('mintty')
-  $screen = ''
+  # READ-BACK FROM THE SHELL'S OWN HISTORY, not from the screen (Main, 27 Dec). The clipboard path
+  # returned 0 characters on this image on every take (screen_chars=0), so the screen read was
+  # never evidence of anything. The shell writes its own history to a file and the harness reads
+  # that file off disk, so the comparison is against what the shell actually holds.
+  $histPath = 'C:\course\10\_typed_lines.txt'
   if ($thc -ne [IntPtr]::Zero) {
     [void][Win]::ForceForeground($thc); Start-Sleep -Milliseconds 300
-    try { Set-Clipboard -Value '' } catch { }
-    [System.Windows.Forms.SendKeys]::SendWait('^+a'); Start-Sleep -Milliseconds 400
-    [System.Windows.Forms.SendKeys]::SendWait('^+c'); Start-Sleep -Milliseconds 700
-    try { $screen = [string](Get-Clipboard -Raw) } catch { $screen = '' }
-    [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Milliseconds 200
+    [Keys]::PostText($thc, ('history -w ' + $histPath), 26)
+    Start-Sleep -Milliseconds 300
+    [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+    Start-Sleep -Milliseconds 2500
+    Log ('LINES-CHECK-HISTW ' + $histPath + ' exists=' + (Test-Path -LiteralPath $histPath))
   }
+  $screen = ''
+  if (Test-Path -LiteralPath $histPath) { $screen = [string](Get-Content -LiteralPath $histPath -Raw) }
   $echo = @{}
   foreach ($sl in ($screen -split "`r?`n")) {
+    $line = $sl.Trim()
+    if (-not $line) { continue }
     $mm = [regex]::Match($sl, '\$\s(.*)$')
-    if ($mm.Success) { $echo[$mm.Groups[1].Value.Trim()] = 1 }
+    if ($mm.Success) { $echo[$mm.Groups[1].Value.Trim()] = 1 } else { $echo[$line] = 1 }
   }
   $typed = @($script:typedLines)
   $bad = @()
