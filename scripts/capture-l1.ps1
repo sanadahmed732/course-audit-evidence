@@ -1313,7 +1313,10 @@ function Get-ScreenRow([IntPtr]$h) {
   return $best
 }
 
-function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 25000) {
+function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
+  # 8 s, not 25 (Main, 27 Dec): a prompt wait that times out is time the input line spends
+  # collecting whatever arrives, and the command is typed onto that line afterwards. The sentinel
+  # close already proves the shell is alive, so a shorter wait costs nothing but the junk window.
   if ($h -eq [IntPtr]::Zero) { return }
   try {
     if ([Win]::GetForegroundWindow() -ne $h) { Log 'PROMPTWAIT=skip not-foreground'; return }
@@ -1362,6 +1365,20 @@ function Type-Line([string]$t, [int]$d = 30) {
   # and the line is typed into a screen that has settled. Run 52097014278 died here on beat
   # P03 with the shell alive (PAGECLOSE=sentinel-screen on the beat before it).
   try { Wait-Ready $target (Line-Is-Command $t) } catch { Log ('PROMPTWAIT-NONFATAL: ' + $_.Exception.Message) }
+  # STRAY-KILL (Main, 27 Dec): whatever arrived while the prompt wait timed out is still sitting on
+  # the input line, and the command is then typed after it, so bash reads one line of stray bytes
+  # plus the command. That is part two run 52108322143, where the log's TYPED stayed clean ASCII and
+  # the shell ran the bytes 0x81 0x83 before 'python'. Ctrl+E then Ctrl+U clears the line; Ctrl+U
+  # alone mangles the prompt on some sessions because readline miscounts it.
+  try {
+    try { [void][Win]::ForceForeground($target) } catch { }
+    Start-Sleep -Milliseconds 100
+    [System.Windows.Forms.SendKeys]::SendWait('^e')
+    Start-Sleep -Milliseconds 120
+    [System.Windows.Forms.SendKeys]::SendWait('^u')
+    Start-Sleep -Milliseconds 120
+    Log ('STRAY-KILL ' + $t)
+  } catch { Log ('STRAY-KILL-FAIL ' + $_.Exception.Message) }
   Start-Sleep -Milliseconds 250
   [Keys]::PostText($target, $t, $d)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
