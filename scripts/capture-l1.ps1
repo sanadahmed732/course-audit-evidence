@@ -1353,7 +1353,11 @@ function Type-Line([string]$t, [int]$d = 200) {
   # the shell is alive at the end of every beat, so a prompt wait that times out here is logged
   # and the line is typed into a screen that has settled. Run 52097014278 died here on beat
   # P03 with the shell alive (PAGECLOSE=sentinel-screen on the beat before it).
-  try { Wait-Ready $target (Line-Is-Command $t) } catch { Log ('PROMPTWAIT-NONFATAL: ' + $_.Exception.Message) }
+  # CLEAN RULE (Main, 27 Dec): stray bytes only exist when a prompt wait timed out, because whatever
+  # arrived in that window is sitting on the line. So the kill and the clear fire only on a timed-out
+  # wait, and a clean transition is typed into directly with nothing wiped.
+  $waitTimedOut = $false
+  try { Wait-Ready $target (Line-Is-Command $t) } catch { $waitTimedOut = $true; Log ('PROMPTWAIT-NONFATAL: ' + $_.Exception.Message) }
   # STRAY-KEYS: keystrokes still queued from the previous editor beat land at the start of this
   # line and break the command (run 52103157252: bash: $'\201\203python': command not found, and
   # eight bytes before `cat`). Wait for the queue to drain, then kill the line before typing.
@@ -1367,14 +1371,15 @@ function Type-Line([string]$t, [int]$d = 200) {
   # screen in part one take 9 on P03, P04 and P19). Ctrl+C discards the line unconditionally and
   # cannot damage the prompt, unlike Ctrl+U whose effect depends on readline's idea of the cursor.
   # Sent before every typed command, not only when the ledger complains.
-  [Keys]::PostChar($target, [char]3)
-  Start-Sleep -Milliseconds 300
-  # CLEAN-SCREEN (Main, 27 Dec): the learner must not see the ^C that the kill leaves on the prompt
-  # line. Ctrl+L wipes the viewport and repaints the prompt at the top, so the page opens on a clean
-  # screen. It is a keystroke, not a typed command, so it never enters the shell history or the
-  # typed-line ledger, and unlike a typed `clear` it cannot land in the middle of the next command.
-  try { [Keys]::PostChar($target, [char]12); Start-Sleep -Milliseconds 350; Log ('LINECLEAN=ctrl-l line=' + $t) } catch { Log ('LINECLEAN-CLEAR-FAIL ' + $_.Exception.Message) }
-  Log ('LINECLEAN=ctrl-c line=' + $t)
+  if ($waitTimedOut) {
+    [Keys]::PostChar($target, [char]3)
+    Start-Sleep -Milliseconds 300
+    # Ctrl+L wipes the viewport and repaints the prompt at the top, so the kill never reaches the film.
+    try { [Keys]::PostChar($target, [char]12); Start-Sleep -Milliseconds 350 } catch { Log ('LINECLEAN-CLEAR-FAIL ' + $_.Exception.Message) }
+    Log ('LINECLEAN=ctrl-c+ctrl-l line=' + $t)
+  } else {
+    Log ('LINECLEAN=clean line=' + $t)
+  }
   if (-not $script:typedLines) { $script:typedLines = @() }
   $script:typedLines += ,[string]$t
   [Keys]::PostText($target, $t, $d)
