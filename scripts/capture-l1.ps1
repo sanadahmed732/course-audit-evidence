@@ -2793,6 +2793,11 @@ if ($want -eq 'GUI') {
           for ($k = 0; $k -lt 8; $k++) {
             Start-Sleep -Milliseconds 600
             $txt = Screen-Text $tp2
+            if ($txt -and ($txt -match "command not found|syntax error|\`$'")) {
+              $script:screenJunk++
+              Log ('SCREEN-JUNK beat=' + $b.id + ' at page close')
+              throw ('SCREEN-JUNK ' + $b.id + ': the window received something other than the command')
+            }
             if ($txt -and $txt.Contains($token)) { Log ('PAGECLOSE=sentinel-token ' + $b.id); $script:needTransition = $true; $seen = $true; break }
             $after = Screen-Signature $tp2
             if ($after -and $before -and ($after -ne $before)) { Log ('PAGECLOSE=sentinel-screen ' + $b.id); $script:needTransition = $true; $seen = $true; break }
@@ -3090,3 +3095,7 @@ $hl = 'TAKE-HEALTH=' + $health + ' beats=' + $beatsOut + ' pages=' + $pageCount 
 Log $hl
 Write-Host $hl
 Log 'BASH-CAPTURE-DONE'
+# STAGE-RESIDUE (27 Dec): the harness leaves files it touched unstaged, and the evidence step's
+# `git pull --rebase` refuses to run on a dirty tree, which lost a completed take on run 52115713360.
+# Staging everything here makes the tree clean before the workflow commits, whatever the take wrote.
+try { & git add -A 2>$null; Log ('STAGE-RESIDUE rc=' + $LASTEXITCODE) } catch { Log ('STAGE-RESIDUE-FAIL ' + $_.Exception.Message) }
