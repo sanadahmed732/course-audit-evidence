@@ -2894,6 +2894,18 @@ $capTakeEarly = Join-Path $OutDir ($capIdEarly + '.mp4')
 Copy-Item $take $capTakeEarly -Force
 Log ("CAPTAKE=" + $capTakeEarly + " EXISTS=" + (Test-Path $capTakeEarly) + " BYTES=" + (Get-Item $capTakeEarly).Length)
 
+# A take that only reaches the repository through the workflow's last step can be lost: run
+# 52103990820 finished clean and its 26 MB take was never in the branch (out/GUI.mp4 still held
+# an older 5 MB file). Push the take the moment it exists, on its own branch, so it can always
+# be fetched by run id.
+try {
+  $ws = $env:GITHUB_WORKSPACE
+  & git -C $ws add -f $take 2>&1 | Out-Null
+  & git -C $ws -c user.name=capture-bot -c user.email=capture-bot@users.noreply.github.com commit -q -m ("take " + $env:GITHUB_RUN_ID) 2>&1 | Out-Null
+  & git -C $ws push -q origin ("HEAD:refs/heads/take-" + $env:GITHUB_RUN_ID) 2>&1 | Out-Null
+  Log ('TAKE-PUSHED branch=take-' + $env:GITHUB_RUN_ID + ' bytes=' + (Get-Item -LiteralPath $take).Length)
+} catch { Log ('TAKE-PUSH-FAIL ' + $_.Exception.Message) }
+
 if ($want -eq 'SESSION' -or $want -eq 'GUI') {
   $bf = Join-Path $OutDir 'BEATS.md'
   $head = "| beat | starts at (s) | lines |`r`n|---|---|---|"
