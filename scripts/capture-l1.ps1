@@ -823,6 +823,8 @@ $script:timings = @()
 # A file written through a format string is not evidence of what the file says: printf eats "% s"
 # and leaves a corrupt learner copy. So every line that writes a file is read back from disk and
 # compared with the intent the beat stated. Any mismatch fails the take.
+$script:screenJunk = 0
+$script:needTransition = $false
 $script:fileFail = 0
 $script:fileCheck = 0
 function Set-RunCwd([string]$line) {
@@ -1048,6 +1050,15 @@ function Read-Term-Text([string]$cmd, [string]$beat) {
   $flat = ($txt -replace "`r?`n", ' / ')
   if ($flat.Length -gt 1600) { $flat = $flat.Substring($flat.Length - 1600) }
   Log ('TERM-BODY beat=' + $beat + ' ' + $flat)
+  # SCREEN-JUNK GATE (Main, 27 Dec): the log records what the harness meant to send; this is the
+  # only check that looks at what the window actually received. Lecture 8 part two (run 52108322143)
+  # typed clean ASCII, the log's TYPED line stayed clean, and the shell ran a command prefixed with
+  # eight bytes of 0x81 0x83, so every beat "passed" with no output on screen.
+  if ($flat -match "command not found|syntax error|\`$'") {
+    $script:screenJunk++
+    Log ('SCREEN-JUNK beat=' + $beat + ' cmd=' + $cmd)
+    throw ('SCREEN-JUNK ' + $beat + ': the window received something other than the command')
+  }
 }
 
 function Read-Back([string]$cmd) {
@@ -1078,6 +1089,24 @@ function Read-Back([string]$cmd) {
       Log ('FILEMISMATCH=' + $rel + ' ' + $diff)
     }
   } catch { $script:fileFail++; Log ('FILEMISMATCH=' + $rel + ' unreadable ' + $_.Exception.Message) }
+}
+
+function Transition-Clear([string]$beat) {
+  # TRANSITION-CLEAR (Main, 27 Dec): the junk that broke part two started on the first command
+  # after an editor page plus a sentinel close and never stopped. Ctrl+C drops a half-typed line,
+  # then Ctrl+L gives the next page a clean screen, and the whole thing is logged so the film can
+  # be checked against it.
+  if (-not $script:needTransition) { return }
+  $script:needTransition = $false
+  $h = Get-Term
+  if ($h -eq [IntPtr]::Zero) { Log ('TRANSITION-CLEAR-NOHANDLE ' + $beat); return }
+  try { [void][Win]::ForceForeground($h) } catch { }
+  Start-Sleep -Milliseconds 200
+  try { [System.Windows.Forms.SendKeys]::SendWait('^c') } catch { }
+  Start-Sleep -Milliseconds 300
+  [Keys]::PostChar($h, [char]12)
+  Start-Sleep -Milliseconds 400
+  Log ('TRANSITION-CLEAR ' + $beat)
 }
 
 function Clear-Term([IntPtr]$h) {
@@ -1284,7 +1313,10 @@ function Get-ScreenRow([IntPtr]$h) {
   return $best
 }
 
-function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 25000) {
+function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
+  # 8 s, not 25 (Main, 27 Dec): a prompt wait that times out is time the input line spends
+  # collecting whatever arrives, and the command is typed onto that line afterwards. The sentinel
+  # close already proves the shell is alive, so a shorter wait costs nothing but the junk window.
   if ($h -eq [IntPtr]::Zero) { return }
   try {
     if ([Win]::GetForegroundWindow() -ne $h) { Log 'PROMPTWAIT=skip not-foreground'; return }
@@ -1333,6 +1365,20 @@ function Type-Line([string]$t, [int]$d = 30) {
   # and the line is typed into a screen that has settled. Run 52097014278 died here on beat
   # P03 with the shell alive (PAGECLOSE=sentinel-screen on the beat before it).
   try { Wait-Ready $target (Line-Is-Command $t) } catch { Log ('PROMPTWAIT-NONFATAL: ' + $_.Exception.Message) }
+  # STRAY-KILL (Main, 27 Dec): whatever arrived while the prompt wait timed out is still sitting on
+  # the input line, and the command is then typed after it, so bash reads one line of stray bytes
+  # plus the command. That is part two run 52108322143, where the log's TYPED stayed clean ASCII and
+  # the shell ran the bytes 0x81 0x83 before 'python'. Ctrl+E then Ctrl+U clears the line; Ctrl+U
+  # alone mangles the prompt on some sessions because readline miscounts it.
+  try {
+    try { [void][Win]::ForceForeground($target) } catch { }
+    Start-Sleep -Milliseconds 100
+    [System.Windows.Forms.SendKeys]::SendWait('^e')
+    Start-Sleep -Milliseconds 120
+    [System.Windows.Forms.SendKeys]::SendWait('^u')
+    Start-Sleep -Milliseconds 120
+    Log ('STRAY-KILL ' + $t)
+  } catch { Log ('STRAY-KILL-FAIL ' + $_.Exception.Message) }
   Start-Sleep -Milliseconds 250
   [Keys]::PostText($target, $t, $d)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
@@ -1660,6 +1706,7 @@ if ($want -eq 'PROBE') {
       }
       Log ('FIXTURE-OK ' + $b.id)
     }
+    Transition-Clear ([string]$b.id)
     Clear-Term ([Win]::ByClass('mintty'))
     Start-Sleep -Milliseconds 600
     foreach ($ln in $b.lines) {
@@ -2666,6 +2713,7 @@ if ($want -eq 'GUI') {
           throw 'terminal page has another window in front'
         }
       }
+      Transition-Clear ([string]$b.id)
       Clear-Term $th
       Start-Sleep -Milliseconds 400
       foreach ($ln in $b.lines) {
@@ -2762,9 +2810,14 @@ if ($want -eq 'GUI') {
           for ($k = 0; $k -lt 8; $k++) {
             Start-Sleep -Milliseconds 600
             $txt = Screen-Text $tp2
-            if ($txt -and $txt.Contains($token)) { Log ('PAGECLOSE=sentinel-token ' + $b.id); $seen = $true; break }
+            if ($txt -and ($txt -match "command not found|syntax error|\`$'")) {
+              $script:screenJunk++
+              Log ('SCREEN-JUNK beat=' + $b.id + ' at page close')
+              throw ('SCREEN-JUNK ' + $b.id + ': the window received something other than the command')
+            }
+            if ($txt -and $txt.Contains($token)) { Log ('PAGECLOSE=sentinel-token ' + $b.id); $script:needTransition = $true; $seen = $true; break }
             $after = Screen-Signature $tp2
-            if ($after -and $before -and ($after -ne $before)) { Log ('PAGECLOSE=sentinel-screen ' + $b.id); $seen = $true; break }
+            if ($after -and $before -and ($after -ne $before)) { Log ('PAGECLOSE=sentinel-screen ' + $b.id); $script:needTransition = $true; $seen = $true; break }
           }
           if (-not $seen) {
             Log ('PAGECLOSE=no-sentinel ' + $b.id + ' falling back to the empty Enter')
@@ -2779,7 +2832,7 @@ if ($want -eq 'GUI') {
               if ($after2 -and $before -and ($after2 -ne $before)) { Log ('PAGECLOSE=ctrlc-screen ' + $b.id) }
               else { throw ('PAGE-OPEN ' + $b.id + ': a program is still running at the end of the beat') }
             } else {
-              Log ('PAGE-CLOSED ' + $b.id)
+              Log ('PAGE-CLOSED ' + $b.id); $script:needTransition = $true
             }
           }
         }
@@ -3059,3 +3112,7 @@ $hl = 'TAKE-HEALTH=' + $health + ' beats=' + $beatsOut + ' pages=' + $pageCount 
 Log $hl
 Write-Host $hl
 Log 'BASH-CAPTURE-DONE'
+# STAGE-RESIDUE (27 Dec): the harness leaves files it touched unstaged, and the evidence step's
+# `git pull --rebase` refuses to run on a dirty tree, which lost a completed take on run 52115713360.
+# Staging everything here makes the tree clean before the workflow commits, whatever the take wrote.
+try { & git add -A 2>$null; Log ('STAGE-RESIDUE rc=' + $LASTEXITCODE) } catch { Log ('STAGE-RESIDUE-FAIL ' + $_.Exception.Message) }
