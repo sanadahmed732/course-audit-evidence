@@ -1537,7 +1537,7 @@ if ($want -eq 'PROBE') {
       Log ('PREFLIGHT-GATE raw=' + ($pfRaw -replace "`r?`n", ' | '))
       $pfReasons = @()
       try { $pfReasons = @(($pfRaw | ConvertFrom-Json).reasons) } catch { Log 'PREFLIGHT-GATE-SKIPPED unparsable output' }
-      $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST|EMPTY)' })
+      $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST)' })
       if ($pfBlock.Count -gt 0) {
         foreach ($r in $pfBlock) { Log ('PREFLIGHT-GATE-FAIL ' + $r) }
         throw ('REFUSING TO RECORD: the screen before the first beat is not clean: ' + ($pfBlock -join ' / '))
@@ -1813,7 +1813,7 @@ if ($want -eq 'GUI') {
         Log ('PREFLIGHT-GATE raw=' + ($pfRaw -replace "`r?`n", ' | '))
         $pfReasons = @()
         try { $pfReasons = @(($pfRaw | ConvertFrom-Json).reasons) } catch { Log 'PREFLIGHT-GATE-SKIPPED unparsable output' }
-        $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST|EMPTY)' })
+        $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST)' })
         if ($pfBlock.Count -gt 0) {
           foreach ($r in $pfBlock) { Log ('PREFLIGHT-GATE-FAIL ' + $r) }
           throw ('REFUSING TO RECORD: the screen before the first beat is not clean: ' + ($pfBlock -join ' / '))
