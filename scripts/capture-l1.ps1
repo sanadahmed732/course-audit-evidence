@@ -1361,6 +1361,9 @@ function Type-Line([string]$t, [int]$d = 30) {
     Log ('HANDLE_STALE=using last known handle ' + $target)
   }
   if ($target -eq [IntPtr]::Zero) { Log ('NO_HANDLE_AT_ALL=' + $t); return }
+  # PACE (Main, 27 Dec): the call sites pass a literal (26), which bypassed the beat's typeMs, so
+  # every take tonight typed its terminal lines at 26 ms while TYPE-MS logged 200. The beat wins.
+  if ($script:TypeCharMs -and $script:TypeCharMs -gt 0) { $d = [int]$script:TypeCharMs }
   # A prompt this image does not render green must not fail a page: the sentinel close proves
   # the shell is alive at the end of every beat, so a prompt wait that times out here is logged
   # and the line is typed into a screen that has settled. Run 52097014278 died here on beat
