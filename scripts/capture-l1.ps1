@@ -1638,7 +1638,7 @@ if (-not $next) { Log 'NO_CAPTURE_SELECTED'; throw 'NO_CAPTURE_SELECTED' }
 Log ('NEXT_CAPTURE=' + $next.id + ' LINES=' + $next.lines.Count)
 
 if ($want -eq 'PROBE') {
-  Type-Line 'sleep 30' 26
+  Type-Line 'sleep 30' $script:TypeCharMs
   Start-Sleep -Seconds 32
 } elseif ($want -eq 'SESSION') {
   # ---- PREFLIGHT GATE: one frame before the first beat, before anything is recorded. ----
@@ -1742,7 +1742,7 @@ if ($want -eq 'PROBE') {
         [Keys]::PostChar(([Win]::ByClass('mintty')), [char]$ch)
         Start-Sleep -Milliseconds 900
         Log ("KEY=" + $ch)
-      } else { Type-Line $ln 26; Read-Term-Text $ln ([string]$b.id) }
+      } else { Type-Line $ln $script:TypeCharMs; Read-Term-Text $ln ([string]$b.id) }
       Read-Back $ln
       if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
     }
@@ -1778,7 +1778,7 @@ if ($want -eq 'PROBE') {
     $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, (($b.lines) -join ' ; '))
     Start-Sleep -Milliseconds 900
   }
-} else { foreach ($ln in $next.lines) { Type-Line $ln 26 } }
+} else { foreach ($ln in $next.lines) { Type-Line $ln $script:TypeCharMs } }
 Start-Sleep -Seconds 3
 
 if ($want -eq 'GUIPROBE') {
@@ -2748,7 +2748,7 @@ if ($want -eq 'GUI') {
           [Keys]::PostChar($th, [char]$ch)
           Start-Sleep -Milliseconds 900
           Log ("KEY=" + $ch)
-        } else { Type-Line $ln 26 }
+        } else { Type-Line $ln $script:TypeCharMs }
         if ($ln -match '^\s*code(\.exe)?\s') {
           # `code .` opens a window on the folder the shell is in. Until this was rebound, the
           # harness kept driving the warm window of the PREVIOUS lecture, so a page's
