@@ -1339,14 +1339,10 @@ function Type-Line([string]$t, [int]$d = 30) {
   # line and break the command (run 52103157252: bash: $'\201\203python': command not found, and
   # eight bytes before `cat`). Wait for the queue to drain, then kill the line before typing.
   Start-Sleep -Milliseconds 400
-  # Queued bytes still land at the start of the line even with the drain (runs 52114930443 and
-  # 52114932966: `bash: $'\201\203code': command not found`). End of line first, then kill the
-  # line: Ctrl+E puts the cursor after whatever is queued, so Ctrl+U removes it without moving
-  # into the prompt (Ctrl+U alone overwrote the prompt in run 52109930088).
-  [Keys]::PostChar($target, [char]5)
-  Start-Sleep -Milliseconds 120
-  [Keys]::PostChar($target, [char]21)
-  Start-Sleep -Milliseconds 150
+  # No line clear here: on a line where readline has lost prompt tracking, Ctrl+E then Ctrl+U eats
+  # part of the prompt itself (run 52121110274 filmed `/c/course/06/shop-python scripts/unpaid.py`).
+  # The clear now runs only when the history check has already found a mismatch, so the common path
+  # types straight after the drain (Main, 27 Dec).
   Log ('LINECLEAN=ok line=' + $t)
   if (-not $script:typedLines) { $script:typedLines = @() }
   $script:typedLines += ,[string]$t
@@ -2845,8 +2841,10 @@ if ($want -eq 'GUI') {
       if ($tp3 -ne [IntPtr]::Zero) {
         try { [void][Win]::ForceForeground($tp3) } catch { }
         Start-Sleep -Milliseconds 200
-        [System.Windows.Forms.SendKeys]::SendWait('^l')
-        Start-Sleep -Milliseconds 400
+        # Ctrl+L does not reach this terminal (run 52121110274 still filmed `echo READY9-9120` on the
+        # next page), so the screen is cleared the way a person clears it: by running `clear`.
+        [Keys]::PostText($tp3, 'clear', 26)
+        Start-Sleep -Milliseconds 900
         Log ('TERM-CLEAR-AFTER-CLOSE ' + $b.id)
       }
     }
