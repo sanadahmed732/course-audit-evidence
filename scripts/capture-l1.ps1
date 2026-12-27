@@ -1285,6 +1285,7 @@ function Get-ScreenRow([IntPtr]$h) {
 }
 
 function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 25000) {
+  $script:promptTimedOut = $false
   if ($h -eq [IntPtr]::Zero) { return }
   try {
     if ([Win]::GetForegroundWindow() -ne $h) { Log 'PROMPTWAIT=skip not-foreground'; return }
@@ -1310,6 +1311,7 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 25000) {
       }
       Start-Sleep -Milliseconds 180
     }
+    $script:promptTimedOut = $true
     Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2))
     if ($wantPrompt) { throw ('the shell prompt did not come back within the wait - a program is still running') }
     # After a long wait the next typed line has arrived with its first character replaced by two
@@ -1318,6 +1320,7 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 25000) {
     # screen, and the line after it types clean.
     try { [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 450 } catch { }
   } catch {
+    $script:promptTimedOut = $true
     Log ('PROMPTWAIT=error ' + $_.Exception.Message)
     # The guards below exist to stop a beat from typing into a running program. Swallowing the
     # throw made them advisory: the log said PROMPTWAIT=error and the beat went on typing
@@ -1344,8 +1347,18 @@ function Type-Line([string]$t, [int]$d = 30) {
   # always as two C1 bytes in front of the command. Stray bytes that arrive during a long wait
   # sit in the input line until something is typed after them; Ctrl+U kills that line and
   # prints nothing.
-  try { [System.Windows.Forms.SendKeys]::SendWait('^u'); Start-Sleep -Milliseconds 200 } catch { }
-  [Keys]::PostText($target, $t, $d)
+  if ($script:promptTimedOut -and -not $script:noClear -and $script:linesThisBeat -eq 0) {
+    try { [System.Windows.Forms.SendKeys]::SendWait('^u'); Start-Sleep -Milliseconds 200 } catch { }
+    Log ('STRAY-KILL beat=' + $script:beatId + ' line=1')
+  }
+  $script:linesThisBeat++
+  # the pace is the beat's, never a literal: every terminal line in lecture 9's first four takes
+  # was typed at the 26 ms default while the log reported TYPE-MS ms=200, because this call used
+  # $d and no call site ever passed the beat's value. Same defect the lecture 6 line found.
+  $ms = $d
+  if ($script:TypeCharMs -gt 0) { $ms = [int]$script:TypeCharMs }
+  [Keys]::PostText($target, $t, $ms)
+  Log ('TYPE-PACE line="' + $t + '" chars=' + $t.Length + ' ms=' + $ms)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
@@ -1410,7 +1423,7 @@ if (Test-Path $bsFile) {
   $sessionBeats = @()
   # fixtures and afterSha used to be dropped here, so no beat in a GUI run was ever checked
   # against its declared hashes: the check ran, found nothing to compare, and stayed silent.
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
+  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha; noClear = [bool]$b.noClear } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   if ($l5Cue) {
@@ -1969,6 +1982,9 @@ if ($want -eq 'GUI') {
     # per-page typing pace (Main, 27 Dec): a page whose typed footage would run past its
     # narration sets typeMs in the 45-120 range. Lines, order and steps stay the kit's.
     if ($b.typeMs -and $b.typeMs -ge 45 -and $b.typeMs -le 400) { $script:TypeCharMs = [int]$b.typeMs; Log ('TYPE-MS beat=' + $b.id + ' ms=' + $b.typeMs) }
+    $script:beatId = [string]$b.id
+    $script:noClear = [bool]$b.noClear
+    $script:linesThisBeat = 0
     if ($b.gui -and $b.gui.Count -gt 0) {
       foreach ($st in $b.gui) {
         if ($st -match '^open:(.+)$') {
