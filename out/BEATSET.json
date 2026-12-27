@@ -1,42 +1,618 @@
 {
- "lecture": "2",
- "session": "L2P-R2",
- "cwd": "/c/course/02",
- "stage02": true,
- "staging": [
-  "02 built by stage02",
-  "prep: make_orders, move csv into data, write logs/answers.txt, write count_cancelled.sh"
- ],
- "prep": [
-  "python scripts/make_orders.py",
-  "mv inbox/*.csv data/",
-  "echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh",
-  "bash /tmp/mk.sh",
-  "echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh",
-  "echo 'grep Cancelled \"$1\" | wc -l' >> scripts/count_cancelled.sh",
-  "chmod +x scripts/count_cancelled.sh"
- ],
- "beats": [
-  {
-   "id": "L2-2P02",
-   "page": "2-P02_find_less",
-   "lines": [
-    "find . -name \"*.txt\" @6000",
-    "less data/orders_2014-11-28.csv @5000",
-    "[space] @2000",
-    "[q] @2000"
-   ],
-   "declare": null
-  },
-  {
-   "id": "L2-2P08",
-   "page": "2-P08_false_success",
-   "lines": [
-    "bash scripts/count_cancelled.sh data/orders_2014-13-01.csv @10000",
-    "echo $? @6000"
-   ],
-   "verify": "C:\\course\\02\\scripts\\count_cancelled.sh",
-   "declare": null
-  }
- ]
+  "lecture": 9,
+  "session": "l9p2-capture",
+  "cwd": "/c/course/09/order-loader",
+  "warm": "C:/course/09/order-loader/load_orders.py",
+  "prestage": [
+    "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+    "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+    "mkdir -p /c/course/09",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/start_loader.py /c/course/09/start_loader.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/check_prices.py /c/course/09/check_prices.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/check_loader.py /c/course/09/check_loader.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/camera_loader.py /c/course/09/camera_loader.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/loader_body.py /c/course/09/loader_body.py",
+    "cd /c/course/09 && /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe start_loader.py",
+    "touch /c/course/09/order-loader/load_orders.py /c/course/09/order-loader/config.toml",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/state/dates.py /c/course/09/order-loader/scripts/dates.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/state/try_it.py /c/course/09/order-loader/scripts/try_it.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/state/open_day.py /c/course/09/order-loader/scripts/open_day.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/state/quantity.py /c/course/09/order-loader/scripts/quantity.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/state/safe.py /c/course/09/order-loader/scripts/safe.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/state/total.py /c/course/09/order-loader/scripts/total.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/prices.py /c/course/09/order-loader/scripts/prices.py",
+    "ls /c/course/09/order-loader/scripts"
+  ],
+  "beats": [
+    {
+      "id": "P02_LOG_IT",
+      "page": "9-p02_first_log",
+      "gui": [
+        "key:^n",
+        "wait:700",
+        "save:scripts/log_it.py",
+        "wait:1500",
+        "typeat:import logging",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:logging.basicConfig(level=logging.INFO, format=\"%(levelname)s %(message)s\")",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:logging.debug(\"Reading row by row\")",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:logging.info(\"Loaded 2 orders\")",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:logging.warning(\"Skipped order 2\")",
+        "wait:250",
+        "key:^s",
+        "wait:900",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/log_it.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "INFO Loaded 2 orders",
+        "WARNING Skipped order 2"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/log_it.py": "94f091da170a01a9e13ff1307ca99bc18b92b47ae60b3df70b359a69375e3513"
+      }
+    },
+    {
+      "id": "P04_LOG_FILE",
+      "page": "9-p04_log_file",
+      "gui": [
+        "open:scripts/log_it.py",
+        "wait:900",
+        "key:^g",
+        "wait:400",
+        "typeat:2",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:logging.basicConfig(filename=\"practice.log\", encoding=\"utf-8\", level=logging.INFO, format=\"%(asctime)s %(levelname)s %(message)s\")",
+        "wait:300",
+        "key:^s",
+        "wait:900",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/log_it.py",
+        "python scripts/log_it.py",
+        "cat practice.log"
+      ],
+      "expect": "",
+      "expectLines": [
+        "WARNING Skipped order 2"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/log_it.py": "7d5bc1016228c9aaf5d064f2496ae434836fd3bda97315e9227c2770991caa3e"
+      }
+    },
+    {
+      "id": "P06_LOG_ERROR",
+      "page": "9-p06_log_traceback",
+      "gui": [
+        "key:^n",
+        "wait:700",
+        "save:scripts/log_error.py",
+        "wait:1500",
+        "typeat:import logging",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:try:",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:    print(int(\"two\"))",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:except ValueError:",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:    logging.exception(\"Order 2 is strange\")",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:print(\"Still running\")",
+        "wait:250",
+        "key:^s",
+        "wait:900",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/log_error.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "ERROR:root:Order 2 is strange",
+        "ValueError: invalid literal for int() with base 10: 'two'",
+        "Still running"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/log_error.py": "e1ab558d55aab45f234ca67a8c5fdb3263dc5feb0dd0c54f981f53547086c652"
+      }
+    },
+    {
+      "id": "P07A_SHOW_CONFIG",
+      "page": "9-p07_config_file",
+      "gui": [
+        "termfocus"
+      ],
+      "lines": [
+        "cat config.toml"
+      ],
+      "expect": "",
+      "expectLines": [
+        "orders_file = \"data/orders.csv\"",
+        "log_file = \"loader.log\"",
+        "max_quantity = 100"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {}
+    },
+    {
+      "id": "P07B_SETTINGS",
+      "page": "9-p07_config_file",
+      "gui": [
+        "key:^n",
+        "wait:700",
+        "save:scripts/settings.py",
+        "wait:1500",
+        "typeat:import tomllib",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:from pathlib import Path",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:config = tomllib.loads(Path(\"config.toml\").read_text(encoding=\"utf-8\"))",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:print(config[\"orders_file\"], config[\"max_quantity\"])",
+        "wait:250",
+        "key:^s",
+        "wait:900",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/settings.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "data/orders.csv 100"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/settings.py": "26a8cac58dfef353463e8fd998e8da2ad231b2dcef764325d89319fb3f7643d0"
+      }
+    },
+    {
+      "id": "P07C_LIMIT",
+      "page": "9-p07_config_file",
+      "gui": [
+        "open:config.toml",
+        "wait:900",
+        "key:^g",
+        "wait:400",
+        "typeat:4",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:max_quantity = 50",
+        "wait:300",
+        "key:^s",
+        "wait:900",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/settings.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "data/orders.csv 50"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "config.toml": "173e75bfa8e7559bb82063cacd30660a2eed84af18ea5bd8a6e9443f2c842d0f"
+      }
+    },
+    {
+      "id": "P09A_BROKEN",
+      "page": "9-p09_broken_config",
+      "gui": [
+        "key:^g",
+        "wait:400",
+        "typeat:2",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:orders_file = data/orders.csv",
+        "wait:300",
+        "key:^s",
+        "wait:900",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/settings.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "tomllib.TOMLDecodeError: Invalid value (at line 2, column 15)"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "config.toml": "6259936db00a4e927a76abb43b1a81ecf9b85a785e6c89ecd8200a6737cd541a"
+      }
+    },
+    {
+      "id": "P09B_RESTORE",
+      "page": "9-p09_broken_config",
+      "gui": [
+        "key:^g",
+        "wait:400",
+        "typeat:2",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:orders_file = \"data/orders.csv\"",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:4",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:max_quantity = 100",
+        "wait:300",
+        "key:^s",
+        "wait:900",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/settings.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "data/orders.csv 100"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "config.toml": "5cc98b3486d1954d77522f01e2671b56511aae6e7c281a76e563c4979b63fa2e"
+      }
+    },
+    {
+      "id": "P10_ENV",
+      "page": "9-p10_environment",
+      "gui": [
+        "key:^n",
+        "wait:700",
+        "save:scripts/env.py",
+        "wait:1500",
+        "typeat:import os",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:print(os.environ.get(\"SHOP_NAME\"))",
+        "wait:250",
+        "key:^s",
+        "wait:900",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/env.py",
+        "export SHOP_NAME=Corner",
+        "python scripts/env.py",
+        "SHOP_NAME=Market python scripts/env.py",
+        "python scripts/env.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "None",
+        "Corner",
+        "Market",
+        "Corner"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/env.py": "60235f4e29ae39c42b749613eb1deacb25c3115327ac4db7d5db1f4820687d11"
+      }
+    },
+    {
+      "id": "P12_SECRET",
+      "page": "9-p12_secret_in_code",
+      "gui": [
+        "termfocus"
+      ],
+      "lines": [
+        "grep -n TOKEN load_orders.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "6:TOKEN = \"fake-token-not-real\"  # for the shop service"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {}
+    },
+    {
+      "id": "P14_NEED_TOKEN",
+      "page": "9-p14_need_token",
+      "gui": [
+        "key:^n",
+        "wait:700",
+        "save:scripts/need_token.py",
+        "wait:1500",
+        "typeat:import os",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:import sys",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:token = os.environ.get(\"SHOP_TOKEN\")",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:if not token:",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:    sys.exit(\"SHOP_TOKEN is not set\")",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:print(\"Token : ready\")",
+        "wait:250",
+        "key:^s",
+        "wait:900",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/need_token.py",
+        "echo $?"
+      ],
+      "expect": "",
+      "expectLines": [
+        "SHOP_TOKEN is not set",
+        "1"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/need_token.py": "c566f4dfca6aea406f557e9e0c083f16a9e8d1da47781ba0fefb07bd99e3eb59"
+      }
+    },
+    {
+      "id": "P15_TOKEN_HIDDEN",
+      "page": "9-p15_token_hidden",
+      "gui": [
+        "termfocus"
+      ],
+      "lines": [
+        "read -rs SHOP_TOKEN",
+        "fake-token-not-real",
+        "export SHOP_TOKEN",
+        "python scripts/need_token.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "Token : ready"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {}
+    },
+    {
+      "id": "P18_OLD_PROGRAM",
+      "page": "9-p18_old_program",
+      "gui": [
+        "termfocus"
+      ],
+      "lines": [
+        "python load_orders.py",
+        "cat README.md"
+      ],
+      "expect": "",
+      "expectLines": [
+        "ValueError: invalid literal for int() with base 10: 'two'",
+        "INFO Loaded 2, skipped 3"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {}
+    },
+    {
+      "id": "P21A_CHECK_LOADER",
+      "page": "9-p21_check_loader",
+      "gui": [
+        "termfocus"
+      ],
+      "lines": [
+        "python ../check_loader.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "OK       good orders",
+        "OK       bad orders",
+        "WRONG    strange error",
+        "WRONG    the secret",
+        "NOT READY: strange error, the secret"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {},
+      "setup": [
+        "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe /c/course/09/camera_loader.py"
+      ]
+    },
+    {
+      "id": "P21B_SECRET_FIX",
+      "page": "9-p21_check_loader",
+      "gui": [
+        "open:load_orders.py",
+        "wait:900",
+        "key:^g",
+        "wait:400",
+        "typeat:42",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:    logging.info(\"Started\")",
+        "wait:300",
+        "key:^s",
+        "wait:900",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python ../check_loader.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "OK       the secret"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "load_orders.py": "8f65fa949c250c72bc80b033bd29353ee13f82bebb956d871882b64884c1537d"
+      }
+    },
+    {
+      "id": "P22A_STRANGE",
+      "page": "9-p22_check_ready",
+      "gui": [
+        "termfocus"
+      ],
+      "lines": [
+        "python ../check_loader.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "WRONG    strange error",
+        "The quantity column is gone. That is not a bad order",
+        "Expected : KeyError comes out",
+        "Found    : exit code 0, and the error was hidden"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {}
+    },
+    {
+      "id": "P22B_NAMED",
+      "page": "9-p22_check_ready",
+      "gui": [
+        "open:load_orders.py",
+        "wait:900",
+        "key:^g",
+        "wait:400",
+        "typeat:28",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:        except ValueError as error:",
+        "wait:300",
+        "key:^s",
+        "wait:900",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python ../check_loader.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "OK       strange error",
+        "OK       the secret",
+        "READY"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "load_orders.py": "e10a0f5b6a9ae3e42151a4e77d8c55aa1c565078e15ab6c38c4ac287aa432624"
+      }
+    },
+    {
+      "id": "P01_FINAL_RUN",
+      "page": "9-p01_open_loader",
+      "gui": [
+        "termfocus"
+      ],
+      "lines": [
+        "python load_orders.py",
+        "cat loader.log",
+        "cat out/loaded.jsonl"
+      ],
+      "expect": "",
+      "expectLines": [
+        "WARNING Order 2 skipped: invalid literal for int() with base 10: 'two'",
+        "WARNING Order 3 skipped: quantity must be 1 to 100, not 0",
+        "WARNING Order 5 skipped: quantity must be 1 to 100, not 500",
+        "INFO Loaded 2, skipped 3",
+        "\"quantity\": 3",
+        "\"quantity\": 4"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {}
+    }
+  ]
 }
