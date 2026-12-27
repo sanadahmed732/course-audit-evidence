@@ -2792,6 +2792,16 @@ if ($want -eq 'GUI') {
           }
         }
       }
+      # the close above typed `echo READY9-<token>` into the shell; wipe it off the screen so the
+      # next page's footage starts clean (Main, 27 Dec: a learner must never see the harness)
+      $tp3 = Get-Term
+      if ($tp3 -ne [IntPtr]::Zero) {
+        try { [void][Win]::ForceForeground($tp3) } catch { }
+        Start-Sleep -Milliseconds 200
+        [System.Windows.Forms.SendKeys]::SendWait('^l')
+        Start-Sleep -Milliseconds 400
+        Log ('TERM-CLEAR-AFTER-CLOSE ' + $b.id)
+      }
     }
     if ($b.expect -or $b.linesAfter) { Save-Editor ([string]$b.id) }
     if ($b.linesAfter) {
