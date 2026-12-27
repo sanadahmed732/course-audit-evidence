@@ -1342,6 +1342,11 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
 }
 
 # 200 ms a character (Main, 27 Dec): mandatory from here on, so a page's typing is readable.
+# PACECHECK (Main, 27 Dec): every terminal line is typed at 200 ms a character. The bitsets carry
+# 45-120 ms typeMs values and the call sites used to pass a literal 26, which is what lecture 6
+# found on its own harness. The pace lives in one variable, is forced to 200, and every typed
+# line logs the ms it actually used so a take's log proves the pace it was filmed at.
+$script:TypeCharMs = 200
 function Type-Line([string]$t, [int]$d = 200) {
   $target = Get-Term
   if ($target -eq [IntPtr]::Zero) {
@@ -1385,7 +1390,7 @@ function Type-Line([string]$t, [int]$d = 200) {
   [Keys]::PostText($target, $t, $d)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
-  Log ("TYPED=" + $t + " T=" + $el)
+  Log ("TYPED=" + $t + " T=" + $el + " MS=" + $d)
   Start-Sleep -Milliseconds 1800
 }
 
@@ -1618,7 +1623,7 @@ if (-not $next) { Log 'NO_CAPTURE_SELECTED'; throw 'NO_CAPTURE_SELECTED' }
 Log ('NEXT_CAPTURE=' + $next.id + ' LINES=' + $next.lines.Count)
 
 if ($want -eq 'PROBE') {
-  Type-Line 'sleep 30' 26
+  Type-Line 'sleep 30' $script:TypeCharMs
   Start-Sleep -Seconds 32
 } elseif ($want -eq 'SESSION') {
   # ---- PREFLIGHT GATE: one frame before the first beat, before anything is recorded. ----
@@ -1673,9 +1678,10 @@ if ($want -eq 'PROBE') {
     # per-beat typing rate: a page whose narration is short types faster so the footage still
     # lands inside its own narration window. Absent or 0 keeps the global 110 ms rate.
     if ($b.ContainsKey('typeMs') -and $b.typeMs -and [int]$b.typeMs -gt 0) {
-      $script:TypeCharMs = [int]$b.typeMs
-      Log ('TYPE-MS=' + $script:TypeCharMs + ' BEAT=' + $b.id)
+      Log ('TYPE-MS-OVERRIDE BEAT=' + $b.id + ' bitset_ms=' + $b.typeMs + ' forced=200')
     }
+    $script:TypeCharMs = 200
+    Log ('TYPE-MS=' + $script:TypeCharMs + ' BEAT=' + $b.id)
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
@@ -1722,7 +1728,7 @@ if ($want -eq 'PROBE') {
         [Keys]::PostChar(([Win]::ByClass('mintty')), [char]$ch)
         Start-Sleep -Milliseconds 900
         Log ("KEY=" + $ch)
-      } else { Type-Line $ln 26; Read-Term-Text $ln ([string]$b.id) }
+      } else { Type-Line $ln $script:TypeCharMs; Read-Term-Text $ln ([string]$b.id) }
       Read-Back $ln
       if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
     }
@@ -1758,7 +1764,7 @@ if ($want -eq 'PROBE') {
     $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, (($b.lines) -join ' ; '))
     Start-Sleep -Milliseconds 900
   }
-} else { foreach ($ln in $next.lines) { Type-Line $ln 26 } }
+} else { foreach ($ln in $next.lines) { Type-Line $ln $script:TypeCharMs } }
 Start-Sleep -Seconds 3
 
 if ($want -eq 'GUIPROBE') {
@@ -2006,7 +2012,8 @@ if ($want -eq 'GUI') {
     }
     # per-page typing pace (Main, 27 Dec): a page whose typed footage would run past its
     # narration sets typeMs in the 45-120 range. Lines, order and steps stay the kit's.
-    if ($b.typeMs -and $b.typeMs -ge 45 -and $b.typeMs -le 400) { $script:TypeCharMs = [int]$b.typeMs; Log ('TYPE-MS beat=' + $b.id + ' ms=' + $b.typeMs) }
+    if ($b.typeMs) { Log ('TYPE-MS-OVERRIDE beat=' + $b.id + ' bitset_ms=' + $b.typeMs + ' forced=200') }
+    $script:TypeCharMs = 200
     if ($b.gui -and $b.gui.Count -gt 0) {
       foreach ($st in $b.gui) {
         if ($st -match '^open:(.+)$') {
@@ -2735,7 +2742,7 @@ if ($want -eq 'GUI') {
           [Keys]::PostChar($th, [char]$ch)
           Start-Sleep -Milliseconds 900
           Log ("KEY=" + $ch)
-        } else { Type-Line $ln 26 }
+        } else { Type-Line $ln $script:TypeCharMs }
         if ($ln -match '^\s*code(\.exe)?\s') {
           # `code .` opens a window on the folder the shell is in. Until this was rebound, the
           # harness kept driving the warm window of the PREVIOUS lecture, so a page's
