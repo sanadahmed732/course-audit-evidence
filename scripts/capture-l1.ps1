@@ -1361,7 +1361,13 @@ function Type-Line([string]$t, [int]$d = 200) {
   Log ('LINECLEAN=ok line=' + $t)
   if (-not $script:typedLines) { $script:typedLines = @() }
   $script:typedLines += ,[string]$t
-  [Keys]::PostText($target, $t, $d)
+  # PostMessage delivers every character to the editor (GUI=typed len=169 at 200 ms proves it) but
+  # the terminal loses the head of the line at that pace: `code .` arrived as `.`, `python
+  # scripts/unpaid.py` as `aid.py`. SendInput presses real keys instead, so the terminal cannot drop
+  # them; PostText stays as the fallback for a window that will not take focus.
+  $typedVia = 'sendinput'
+  try { [Keys]::Type($target, $t, $d) } catch { $typedVia = 'postmessage'; [Keys]::PostText($target, $t, $d) }
+  Log ('TYPE-VIA=' + $typedVia + ' line=' + $t)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
