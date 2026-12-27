@@ -1,0 +1,319 @@
+{
+ "lecture": 9,
+ "session": "l9-capture",
+ "cwd": "/c/course/09/order-loader",
+ "warm": "C:/course/start_loader.py",
+ "prestage": [
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/start_loader.py /c/course/start_loader.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/check_prices.py /c/course/check_prices.py",
+  "ls /c/course",
+  "mkdir -p /c/course/09",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/start_loader.py /c/course/09/start_loader.py",
+  "cd /c/course/09 && /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe start_loader.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/check_prices.py /c/course/09/check_prices.py",
+  "ls /c/course/09/order-loader/scripts"
+ ],
+ "beats": [
+  {
+   "id": "P15_EDIT1",
+   "page": "15_safe_loop",
+   "cue": 15,
+   "gui": [
+    "open:scripts/safe.py",
+    "wait:1200",
+    "key:^g",
+    "wait:600",
+    "typeat:14",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:        try:",
+    "wait:300",
+    "key:^g",
+    "wait:600",
+    "typeat:15",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:            total += get_quantity(row)",
+    "wait:300",
+    "key:^g",
+    "wait:600",
+    "typeat:16",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:        except ValueError as error:",
+    "wait:300",
+    "key:^g",
+    "wait:600",
+    "typeat:17",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:            print(\"Skipped\", row[\"order\"], \":\", error)",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/safe.py": "7663b2cf401502da5d3fd3fd15487a15da2f5671fbac31063e7c49e5e6d01e49"
+   },
+   "typeMs": 200
+  },
+  {
+   "id": "P15_RUN2",
+   "page": "15_safe_loop",
+   "cue": 15,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/safe.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P16_EDIT3",
+   "page": "16_wrong_total",
+   "cue": 16,
+   "gui": [
+    "open:scripts/total.py",
+    "wait:1200",
+    "key:^g",
+    "wait:600",
+    "typeat:4",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    total = quantity",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/total.py": "bb588e27eb4c5e1ab10970236cb233a49090198726375c4ab3aaa271056b7557"
+   },
+   "typeMs": 200
+  },
+  {
+   "id": "P16_RUN4",
+   "page": "16_wrong_total",
+   "cue": 16,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/total.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P17_EDIT5",
+   "page": "17_stop_and_ask",
+   "cue": 17,
+   "gui": [
+    "open:scripts/total.py",
+    "wait:1200",
+    "key:^g",
+    "wait:600",
+    "typeat:4",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    total += quantity",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:400",
+    "typeat:    breakpoint()",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/total.py": "fc6f247c85d2e4f49a73d4d8b476505ba1821dc7e73183504dbe731457503089"
+   },
+   "typeMs": 200
+  },
+  {
+   "id": "P17_RUN6",
+   "page": "17_stop_and_ask",
+   "cue": 17,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/total.py",
+    "p quantity, total",
+    "c",
+    "p quantity, total",
+    "c",
+    "c",
+    "python scripts/total.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200,
+   "noClear": true
+  },
+  {
+   "id": "P21_RUN7",
+   "page": "21_check_prices",
+   "cue": 21,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cat scripts/prices.py",
+    "python ../check_prices.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P21_EDIT8",
+   "page": "21_check_prices",
+   "cue": 21,
+   "gui": [
+    "open:scripts/prices.py",
+    "wait:1200",
+    "key:^g",
+    "wait:600",
+    "typeat:12",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:        except ValueError:",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/prices.py": "3168a437c038724dd975c90444f6043001b039f62fb452cf8c1b292c2cdb5246"
+   },
+   "typeMs": 200
+  },
+  {
+   "id": "P21_RUN9",
+   "page": "21_check_prices",
+   "cue": 21,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_prices.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P1_RUN10",
+   "page": "01_open_safe",
+   "cue": 1,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cat data/orders.csv",
+    "python scripts/safe.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  }
+ ],
+ "declares": {},
+ "typeMs": 200
+}
