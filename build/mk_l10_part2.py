@@ -177,9 +177,13 @@ def beat(bid, page, audio, shell=(), gui=(), setup=(), after=None, expect=None):
 
 
 # P02 — config has sources
-beat("P02_CONFIG_HAS", "10-P02_config_has", AUDIO["P02"],
+# the copy is on camera and the edits are a second beat: a beat runs its gui actions BEFORE its
+# shell lines, so the file has to exist before the editor opens it
+beat("P02_CONFIG_HAS", "10-P02_config_has", 1.0, gui=["termfocus"],
      shell=["cp scripts/try_source.py scripts/compose.py @600"],
-     gui=["termfocus"]
+     expect=["compose.py"])
+beat("P02_CONFIG_HAS_B", "10-P02_config_has", AUDIO["P02"],
+     gui=["open:scripts/compose.py", "wait:900"]
          + insert_before(2, "class PipelineConfig:") + insert_after(2, "    def __init__(self, name, sources):")
          + insert_after(3, "        self.name = name") + insert_after(4, "        self.sources = sources")
          + replace(8, 'day = PipelineConfig("shop day", [orders, returns])')
