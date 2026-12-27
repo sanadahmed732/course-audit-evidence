@@ -265,7 +265,8 @@ beat("P12_SHARED_LIST", "12_shared_list", AUDIO[12] / 2,
      shell=["python scripts/shared.py @600"], after={"scripts/shared.py": SHARED_V2},
      expect=["returns ['5']"])
 beat("P12_SHARED_LIST_B", "12_shared_list", AUDIO[12] / 2,
-     gui=["open:scripts/shared.py", "wait:900"] + delete_line(2) + insert_after(4, "        self.rejected = []")
+     # after deleting line 2, the kit's "new line 4" is a line inserted BEFORE the current line 4
+     gui=["open:scripts/shared.py", "wait:900"] + delete_line(2) + insert_before(4, "        self.rejected = []")
          + save_run("python scripts/shared.py"),
      shell=["python scripts/shared.py @600"], after={"scripts/shared.py": SHARED_V3},
      expect=["returns []"])
