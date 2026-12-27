@@ -1,0 +1,1374 @@
+**********************
+PowerShell transcript start
+Start time: 20261227132943
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\18a60099-d80c-4dfb-a61c-ba07e96d52b3.ps1'
+Process ID: 6556
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+13:29:43 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=b42aafb050c99dfbe1cbe1ef75e4fe020b88981931f7301eb8a0402c42dda6d8 bytes=176718
+13:29:43 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+13:29:43 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+13:29:43 NOTIF-FAIL Attempted to perform an unauthorized operation.
+13:29:43 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+13:29:45 DISPLAY_SET rc=0
+SCREEN=1920x1080
+13:30:14 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+13:30:14 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+13:30:16 DUCKDB-OK 2.0.1
+13:30:16 STAGE=C:\course\01 with data, scripts, logs
+13:30:16 STAGE-CONTROL=C:\course\01-foundations\hello.py
+13:30:16 STAGE=assets/l2 into 02\scripts (early)
+13:30:16 STAGE=C:\course\02 with inbox, data, scripts, logs
+13:30:18 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+13:30:18 STAGE05-SOURCE=out/BEATSET-L8P2.json stage05=False
+13:30:18 STAGE=files from assets/l1
+13:30:27 PYMANAGER=msstore 0
+13:30:30 LEGACYLAUNCHER=0
+13:31:13 VSCODE=winget 0
+13:31:21 VSCODE=unpacked
+13:31:21 BASH=C:\Program Files\Git\bin\bash.exe
+13:31:21 TAKE-MODE=crop
+13:31:21 STARTDIR=/c/course FROM=out/BEATSET-L8P2.json
+13:31:21 LECTURE-DIR-CLEAN 8
+13:31:22 PRESTAGE rc=0 cmd=reg add 'HKCU\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings' /v NOC_GLOBAL_SETTING_TOASTS_ENABLED /t REG_DWORD /d 0 /f || true
+13:31:22 PRESTAGE rc=0 cmd=reg add 'HKCU\Software\Microsoft\Windows\CurrentVersion\PushNotifications' /v ToastEnabled /t REG_DWORD /d 0 /f || true
+13:31:23 PRESTAGE rc=0 cmd=powershell -NoProfile -Command "Get-Service 'WpnUserService*' -ErrorAction SilentlyContinue | Stop-Service -Force -ErrorAction SilentlyContinue; Get-Process ShellExperienceHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue" || true
+13:31:23 PRESTAGE rc=0 cmd=rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*
+13:31:23 PRESTAGE rc=0 cmd=mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User
+13:31:23 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l8/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json
+13:31:23 PRESTAGE rc=0 cmd=mkdir -p /c/course
+13:31:23 PRESTAGE rc=0 cmd=cp -r /d/a/course-audit-evidence/course-audit-evidence/assets/l8/project1 /c/course/project1
+13:31:24 PRESTAGE rc=0 cmd=cp /c/course/project1/start_files.py /c/course/start_files.py
+13:31:24 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l8/check_orders.py /c/course/check_orders.py
+13:31:24 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l8/camera_clean.py /c/course/camera_clean.py
+13:31:24 PRESTAGE rc=0 cmd=ls /c/course
+13:31:24 PRESTAGE-OK startDir=/c/course
+13:31:24 RC=PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/course |
+13:31:24 MINTTYRC=C:\Users\runneradmin\.minttyrc FONT=Consolas HEIGHT=28
+13:31:24 RUNNER=C:\Users\RUNNER~1\AppData\Local\Temp\course-run.cmd
+13:31:26 MINTTY_PID=7056
+13:31:29 TERM_HWND=393858 TITLE=GITBASH-CAPTURE
+13:31:29 MINTTY_CLIENT=1924x776 CELL=17.18x43.11
+13:31:31 TERM_RECT=-8,-8,1928,1040
+13:31:31 MINTTY_CLIENT_MAX=1920x1009
+13:31:31 TERMCLIENT_ORIGIN=0,23 size=1920x1009 take=1920x1009
+13:31:32 CLEARED_LAUNCHER
+13:31:32 GUIPROFILE=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile
+13:31:32 EDITOR-PROFILE-SEED path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=f541b3bfc723e64c bytes=1059
+13:31:32 EDITOR-PROFILE path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=f541b3bfc723e64c bytes=1059 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+13:31:32 EDITOR-PROFILE path=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json sha256=f541b3bfc723e64c bytes=1059 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+13:31:34 WARM-FROM-BEATSET=C:/course/start_files.py
+13:31:46 GUIWARM=hwnd 197270 rect 0,0,1920,1080 FULL=True title start_files.py - Visual Studio Code [Administrator]
+13:31:47 SHELL=hidden taskbar+icons
+13:31:47 TASKBAR auto-hide=on hidden-before-recording=true
+13:31:48 CLEAR-AFTER-FIT ctrl-l
+13:31:51 REC=started
+13:31:52 LECTURE-FROM-BRANCH=capture/l8
+13:31:52 CUE=GUI LECTURE=8 beatsetCue=True
+13:31:52 BEATSET-PROOF file=out/BEATSET-L8P2.json lecture=8 session=l8p2-capture beats=42 first_page=Q02_CAT
+13:31:52 GUARD=pass file=out/BEATSET-L8P2.json lecture=8 cwd=/c/course
+13:31:52 DRYRUN-PRESTAGE paths=7
+13:31:52 DRYRUN file=out/BEATSET-L8P2.json cwd=/c/course paths_checked=37 created_by_beats=32 failures=0
+13:31:52 BEATSET=l8p2-capture BEATS=42
+13:31:52 NEXT_CAPTURE=GUI LINES=0
+13:31:55 PREFLIGHT-GATE-FRAME out\gui-gate.png
+13:31:55 PREFLIGHT-GATE raw={"frame": "out\\gui-gate.png", "ok": true, "reasons": [], "editor_inked": 0.147, "tab_inked": 0.2} |
+13:31:55 PREFLIGHT-GATE pass reasons=0
+13:31:56 SETUP-OFFCAMERA rc=0 cmd=cp -r /c/course/project1 /c/course/08 && rm -rf /c/course/project1
+13:31:56 BEAT_START=Q02_CAT AT=7.849
+13:31:56 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:31:57 PROMPTWAIT=noread blank row - not treated as a running program
+13:31:57 CLEAR-BLOCKED no prompt - skipping the clear
+13:31:57 PROMPTWAIT=noread blank row - not treated as a running program
+13:31:57 CLEAR-BLOCKED no prompt - skipping the clear
+13:31:57 TERMCLEAR-PRE=Q02_CAT
+13:31:57 TYPE-MS beat=Q02_CAT ms=50
+13:31:59 TERMFIT rect=0,0,1920,777 ok=True
+13:31:59 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:32:00 PROMPTWAIT=noread blank row - not treated as a running program
+13:32:00 CLEAR-BLOCKED no prompt - skipping the clear
+13:32:00 PROMPTWAIT=noread blank row - not treated as a running program
+13:32:01 TYPED=cd /c/course/08/shop-files T=13.665
+13:32:06 DWELL=2500 AFTER=cd /c/course/08/shop-files
+13:32:06 PROMPTWAIT=noread blank row - not treated as a running program
+13:32:07 TYPED=cat data/shop.json T=19.066
+13:32:12 DWELL=3500 AFTER=cat data/shop.json
+13:32:13 BEAT_START=Q02_WRITE AT=25.6
+13:32:13 TYPE-MS beat=Q02_WRITE ms=50
+13:32:21 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+13:32:22 GUI=key ^n
+13:32:22 GUI=wait 800
+13:32:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:32:22 GUI=save-path scripts/shop.py -> C:\course\08\shop-files\scripts\shop.py runCwd=/c/course/08/shop-files
+13:32:34 GUI=save scripts/shop.py attempt=1 EXISTS=True
+13:32:34 GUI=save-ok scripts/shop.py openPath=C:\course\08\shop-files\scripts\shop.py
+13:32:36 GUI=wait 2000
+13:32:36 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:32:38 GUI=typeat len=11
+13:32:38 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:32:38 GUI=key {ENTER}
+13:32:39 GUI=wait 300
+13:32:39 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:32:41 GUI=typeat len=24
+13:32:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:32:42 GUI=key {ENTER}
+13:32:42 GUI=wait 300
+13:32:42 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:32:47 GUI=typeat len=69
+13:32:47 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:32:48 GUI=key {ENTER}
+13:32:48 GUI=wait 300
+13:32:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:32:52 GUI=typeat len=48
+13:32:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:32:53 GUI=key {ENTER}
+13:32:53 GUI=wait 300
+13:32:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:32:55 GUI=typeat len=22
+13:32:56 GUI=wait 400
+13:32:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:32:57 GUI=typed len=182 path=C:\course\08\shop-files\scripts\shop.py
+13:32:59 GUI=savecheck path=C:\course\08\shop-files\scripts\shop.py bytes=182
+13:32:59 GUI=file-after path=C:\course\08\shop-files\scripts\shop.py chars=182 sha=8b2108af3d1fcaf9cb907f4b5a5a8e0d3196c8f02b2b96252f745e379c5890af
+13:32:59 GUI=file-text import json | from pathlib import Path | shop = json.loads(Path("data/shop.json").read_text(encoding="utf-8")) | print(shop["name"], shop["open"], shop["phone"]) | print(shop["days"][0])
+13:33:00 GUI=wait 1500
+13:33:00 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:33:01 GUI=key {HOME}
+13:33:01 GUI=wait 150
+13:33:02 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:33:03 GUI=wait 600
+13:33:04 BEAT_START=Q02_RUN AT=76.206
+13:33:05 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:33:05 PROMPTWAIT=noread blank row - not treated as a running program
+13:33:05 CLEAR-BLOCKED no prompt - skipping the clear
+13:33:05 PROMPTWAIT=noread blank row - not treated as a running program
+13:33:05 CLEAR-BLOCKED no prompt - skipping the clear
+13:33:05 TERMCLEAR-PRE=Q02_RUN
+13:33:05 TYPE-MS beat=Q02_RUN ms=50
+13:33:08 TERMFIT rect=0,0,1920,777 ok=True
+13:33:08 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:33:08 PROMPTWAIT=noread blank row - not treated as a running program
+13:33:08 CLEAR-BLOCKED no prompt - skipping the clear
+13:33:08 PROMPTWAIT=noread blank row - not treated as a running program
+13:33:09 TYPED=python scripts/shop.py T=81.739
+13:33:15 DWELL=3500 AFTER=python scripts/shop.py
+13:33:18 PAGECLOSE=sentinel-screen Q02_RUN
+13:33:19 BEAT_START=Q04_CAT AT=91.616
+13:33:20 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:33:23 PROMPTWAIT=prompt waited=2.98
+13:33:23 CLEAR-BLOCKED no prompt - skipping the clear
+13:33:26 PROMPTWAIT=prompt waited=3.12
+13:33:26 CLEAR-BLOCKED no prompt - skipping the clear
+13:33:27 TERMCLEAR-PRE=Q04_CAT
+13:33:27 TYPE-MS beat=Q04_CAT ms=90
+13:33:29 TERMFIT rect=0,0,1920,777 ok=True
+13:33:29 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:33:30 TRANSITION-CLEAR Q04_CAT
+13:33:30 PROMPTWAIT=noread blank row - not treated as a running program
+13:33:30 CLEAR-BLOCKED no prompt - skipping the clear
+13:33:31 PROMPTWAIT=noread blank row - not treated as a running program
+13:33:32 TYPED=cat data/broken.json T=104.061
+13:33:36 DWELL=2500 AFTER=cat data/broken.json
+13:33:37 BEAT_START=Q04_PATH AT=109.579
+13:33:37 TYPE-MS beat=Q04_PATH ms=90
+13:33:37 GUIOPEN target=scripts/shop.py exists=True rel=shop.py
+13:33:45 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+13:33:46 GUI=cli-open target=C:\course\08\shop-files\scripts\shop.py
+13:33:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:33:49 GUI=cli-open shop.py opened=True
+13:33:49 GUIWINDOW=0,0,1920,1080 FULL=True title shop.py - Visual Studio Code [Administrator]
+13:33:49 GUI=open scripts/shop.py route=quickopen-or-newfile
+13:33:51 GUIWINDOW=0,0,1920,1080 HWND=197270
+13:33:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:33:54 GUI=open scripts/shop.py refullscreen=asserted
+13:33:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:33:55 GUI=overlay-dismiss esc=2
+13:33:56 SHOT=out\gui-preflight.png
+13:33:56 PREFLIGHT-VISUAL PASS
+13:33:58 GUI=wait 1400
+13:33:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:33:58 GUI=key ^g
+13:33:59 GUI=wait 500
+13:33:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:34:00 GUI=typeat len=1
+13:34:00 GUI=wait 400
+13:34:00 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:34:01 GUI=key {ENTER}
+13:34:01 GUI=wait 400
+13:34:01 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:34:02 GUI=key {HOME}
+13:34:02 GUI=wait 120
+13:34:02 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:34:03 GUI=key {HOME}
+13:34:03 GUI=wait 200
+13:34:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:34:04 GUI=key +{END}
+13:34:04 GUI=selection len=69 text=shop = json.loads(Path("data/shop.json").read_text(encoding="utf-8"))
+13:34:05 GUI=wait 250
+13:34:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:34:13 GUI=typeat len=71
+13:34:13 GUI=wait 400
+13:34:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:34:14 GUI=typed len=184 path=C:\course\08\shop-files\scripts\shop.py
+13:34:16 GUI=savecheck path=C:\course\08\shop-files\scripts\shop.py bytes=184
+13:34:16 GUI=file-after path=C:\course\08\shop-files\scripts\shop.py chars=184 sha=74c9defd3b465e86b3be758c5a19af1c0c76d255410c13eef7e301d61a439c0a
+13:34:16 GUI=file-text import json | from pathlib import Path | shop = json.loads(Path("data/broken.json").read_text(encoding="utf-8")) | print(shop["name"], shop["open"], shop["phone"]) | print(shop["days"][0])
+13:34:18 GUI=wait 1500
+13:34:18 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:34:19 GUI=key {HOME}
+13:34:19 GUI=wait 150
+13:34:20 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:34:20 GUI=wait 600
+13:34:21 BEAT_START=Q04_FAIL AT=153.691
+13:34:22 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:34:22 PROMPTWAIT=noread blank row - not treated as a running program
+13:34:22 CLEAR-BLOCKED no prompt - skipping the clear
+13:34:22 PROMPTWAIT=noread blank row - not treated as a running program
+13:34:22 CLEAR-BLOCKED no prompt - skipping the clear
+13:34:23 TERMCLEAR-PRE=Q04_FAIL
+13:34:23 TYPE-MS beat=Q04_FAIL ms=90
+13:34:25 TERMFIT rect=0,0,1920,777 ok=True
+13:34:25 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:34:25 PROMPTWAIT=noread blank row - not treated as a running program
+13:34:25 CLEAR-BLOCKED no prompt - skipping the clear
+13:34:26 PROMPTWAIT=noread blank row - not treated as a running program
+13:34:27 TYPED=python scripts/shop.py T=159.269
+13:34:34 DWELL=5000 AFTER=python scripts/shop.py
+13:34:37 PAGECLOSE=sentinel-screen Q04_FAIL
+13:34:38 BEAT_START=Q05_WRITE AT=170.688
+13:34:38 TYPE-MS beat=Q05_WRITE ms=45
+13:34:46 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+13:34:47 GUI=key ^n
+13:34:48 GUI=wait 800
+13:34:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:34:48 GUI=save-path scripts/names.py -> C:\course\08\shop-files\scripts\names.py runCwd=/c/course/08/shop-files
+13:34:59 GUI=save scripts/names.py attempt=1 EXISTS=True
+13:34:59 GUI=save-ok scripts/names.py openPath=C:\course\08\shop-files\scripts\names.py
+13:35:01 GUI=wait 2000
+13:35:01 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:35:02 GUI=typeat len=11
+13:35:02 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:35:03 GUI=key {ENTER}
+13:35:03 GUI=wait 300
+13:35:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:35:05 GUI=typeat len=24
+13:35:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:35:06 GUI=key {ENTER}
+13:35:06 GUI=wait 300
+13:35:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:35:11 GUI=typeat len=72
+13:35:11 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:35:11 GUI=key {ENTER}
+13:35:12 GUI=wait 300
+13:35:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:35:14 GUI=typeat len=34
+13:35:14 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:35:15 GUI=key {ENTER}
+13:35:15 GUI=wait 300
+13:35:15 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:35:20 GUI=typeat len=69
+13:35:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:35:21 GUI=key {ENTER}
+13:35:21 GUI=wait 300
+13:35:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:35:23 GUI=typeat len=32
+13:35:24 GUI=wait 400
+13:35:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:35:24 GUI=typed len=252 path=C:\course\08\shop-files\scripts\names.py
+13:35:27 GUI=savecheck path=C:\course\08\shop-files\scripts\names.py bytes=252
+13:35:27 GUI=file-after path=C:\course\08\shop-files\scripts\names.py chars=252 sha=2389f3ce3e6d8c9fdcea17bfb375357c75175ef52d0f1113e60a30049be72978
+13:35:27 GUI=file-text import json | from pathlib import Path | names = {"Rice 5 kg": Path("data/name.txt").read_text(encoding="utf-8")} | text = json.dumps(names, indent=2) | Path("out/names.json").write_text(text, encoding="utf-8", newline="") | print(json.loads(text) == names)
+13:35:28 GUI=wait 1500
+13:35:28 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:35:29 GUI=key {HOME}
+13:35:29 GUI=wait 150
+13:35:30 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:35:31 GUI=wait 600
+13:35:32 BEAT_START=Q05_RUN AT=224.105
+13:35:33 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:35:33 PROMPTWAIT=noread blank row - not treated as a running program
+13:35:33 CLEAR-BLOCKED no prompt - skipping the clear
+13:35:33 TERMCLEAR-PRE=Q05_RUN
+13:35:33 TYPE-MS beat=Q05_RUN ms=45
+13:35:36 TERMFIT rect=0,0,1920,777 ok=True
+13:35:36 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:35:37 TRANSITION-CLEAR Q05_RUN
+13:35:37 PROMPTWAIT=noread blank row - not treated as a running program
+13:35:37 CLEAR-BLOCKED no prompt - skipping the clear
+13:35:38 PROMPTWAIT=noread blank row - not treated as a running program
+13:35:39 TYPED=python scripts/names.py T=230.942
+13:35:43 DWELL=2500 AFTER=python scripts/names.py
+13:35:43 PROMPTWAIT=noread blank row - not treated as a running program
+13:35:44 TYPED=cat out/names.json T=236.323
+13:35:50 DWELL=4000 AFTER=cat out/names.json
+13:36:08 PAGECLOSE=no-sentinel Q05_RUN falling back to the empty Enter
+13:36:09 PROMPTWAIT=noread blank row - not treated as a running program
+13:36:09 PAGE-CLOSED Q05_RUN
+13:36:10 BEAT_START=Q06_CAT AT=262.162
+13:36:11 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:36:11 PROMPTWAIT=noread blank row - not treated as a running program
+13:36:11 CLEAR-BLOCKED no prompt - skipping the clear
+13:36:11 PROMPTWAIT=noread blank row - not treated as a running program
+13:36:11 CLEAR-BLOCKED no prompt - skipping the clear
+13:36:11 TERMCLEAR-PRE=Q06_CAT
+13:36:11 TYPE-MS beat=Q06_CAT ms=71
+13:36:14 TERMFIT rect=0,0,1920,777 ok=True
+13:36:14 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:36:15 TRANSITION-CLEAR Q06_CAT
+13:36:15 PROMPTWAIT=noread blank row - not treated as a running program
+13:36:15 CLEAR-BLOCKED no prompt - skipping the clear
+13:36:15 PROMPTWAIT=noread blank row - not treated as a running program
+13:36:16 TYPED=cat data/returns.jsonl T=268.654
+13:36:21 DWELL=2500 AFTER=cat data/returns.jsonl
+13:36:22 BEAT_START=Q06_WRITE AT=274.189
+13:36:22 TYPE-MS beat=Q06_WRITE ms=71
+13:36:29 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+13:36:30 GUI=key ^n
+13:36:31 GUI=wait 800
+13:36:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:36:31 GUI=save-path scripts/returns.py -> C:\course\08\shop-files\scripts\returns.py runCwd=/c/course/08/shop-files
+13:36:43 GUI=save scripts/returns.py attempt=1 EXISTS=True
+13:36:43 GUI=save-ok scripts/returns.py openPath=C:\course\08\shop-files\scripts\returns.py
+13:36:45 GUI=wait 2000
+13:36:45 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:36:47 GUI=typeat len=11
+13:36:47 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:36:48 GUI=key {ENTER}
+13:36:48 GUI=wait 300
+13:36:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:36:51 GUI=typeat len=24
+13:36:51 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:36:52 GUI=key {ENTER}
+13:36:52 GUI=wait 300
+13:36:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:36:58 GUI=typeat len=61
+13:36:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:36:59 GUI=key {ENTER}
+13:36:59 GUI=wait 300
+13:36:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:37:02 GUI=typeat len=23
+13:37:03 GUI=wait 400
+13:37:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:37:03 GUI=typed len=125 path=C:\course\08\shop-files\scripts\returns.py
+13:37:06 GUI=savecheck path=C:\course\08\shop-files\scripts\returns.py bytes=125
+13:37:06 GUI=file-after path=C:\course\08\shop-files\scripts\returns.py chars=125 sha=3cbf5add7c21ec10bee9fa01291c81b3d23107e804f9e8ae730e486aeb255c83
+13:37:06 GUI=file-text import json | from pathlib import Path | text = Path("data/returns.jsonl").read_text(encoding="utf-8") | print(json.loads(text))
+13:37:07 GUI=wait 1500
+13:37:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:37:08 GUI=key {HOME}
+13:37:08 GUI=wait 150
+13:37:09 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:37:09 GUI=wait 600
+13:37:11 BEAT_START=Q06_FAIL AT=322.894
+13:37:11 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:37:12 PROMPTWAIT=noread blank row - not treated as a running program
+13:37:12 CLEAR-BLOCKED no prompt - skipping the clear
+13:37:12 PROMPTWAIT=noread blank row - not treated as a running program
+13:37:12 CLEAR-BLOCKED no prompt - skipping the clear
+13:37:12 TERMCLEAR-PRE=Q06_FAIL
+13:37:12 TYPE-MS beat=Q06_FAIL ms=71
+13:37:14 TERMFIT rect=0,0,1920,777 ok=True
+13:37:14 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:37:15 PROMPTWAIT=noread blank row - not treated as a running program
+13:37:15 CLEAR-BLOCKED no prompt - skipping the clear
+13:37:15 PROMPTWAIT=noread blank row - not treated as a running program
+13:37:16 TYPED=python scripts/returns.py T=328.584
+13:37:23 DWELL=5000 AFTER=python scripts/returns.py
+13:37:26 PAGECLOSE=sentinel-screen Q06_FAIL
+13:37:28 BEAT_START=Q07_TOTAL AT=339.975
+13:37:28 TYPE-MS beat=Q07_TOTAL ms=64
+13:37:28 GUIOPEN target=scripts/returns.py exists=True rel=returns.py
+13:37:35 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+13:37:36 GUI=cli-open target=C:\course\08\shop-files\scripts\returns.py
+13:37:39 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:37:40 GUI=cli-open returns.py opened=True
+13:37:40 GUIWINDOW=0,0,1920,1080 FULL=True title returns.py - Visual Studio Code [Administrator]
+13:37:40 GUI=open scripts/returns.py route=quickopen-or-newfile
+13:37:41 GUIWINDOW=0,0,1920,1080 HWND=197270
+13:37:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:37:44 GUI=open scripts/returns.py refullscreen=asserted
+13:37:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:37:45 GUI=overlay-dismiss esc=2
+13:37:47 GUI=wait 1400
+13:37:47 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:37:47 GUI=key ^g
+13:37:48 GUI=wait 500
+13:37:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:37:49 GUI=typeat len=1
+13:37:49 GUI=wait 400
+13:37:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:37:50 GUI=key {ENTER}
+13:37:50 GUI=wait 400
+13:37:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:37:51 GUI=key {HOME}
+13:37:51 GUI=wait 120
+13:37:51 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:37:52 GUI=key {HOME}
+13:37:52 GUI=wait 200
+13:37:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:37:53 GUI=key +{END}
+13:37:53 GUI=selection len=61 text=text = Path("data/returns.jsonl").read_text(encoding="utf-8")
+13:37:54 GUI=wait 250
+13:37:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:37:55 GUI=typeat len=9
+13:37:56 GUI=wait 400
+13:37:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:37:56 GUI=typed len=73 path=C:\course\08\shop-files\scripts\returns.py
+13:37:59 GUI=savecheck path=C:\course\08\shop-files\scripts\returns.py bytes=73
+13:37:59 GUI=file-after path=C:\course\08\shop-files\scripts\returns.py chars=73 sha=f48a6ffac5eda684f46a0214179ee0c101a4ef4dd83cd40f72802edcee4cc48f
+13:37:59 GUI=file-text import json | from pathlib import Path | total = 0 | print(json.loads(text))
+13:38:00 GUI=wait 1500
+13:38:00 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:01 GUI=key {HOME}
+13:38:01 GUI=wait 150
+13:38:02 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:38:02 GUI=wait 600
+13:38:04 BEAT_START=Q07_OPEN AT=375.917
+13:38:04 TYPE-MS beat=Q07_OPEN ms=64
+13:38:04 GUIOPEN target=scripts/returns.py exists=True rel=returns.py
+13:38:04 FOCUSFIT fg=True refit=0 rect 0,0,1920,1080
+13:38:05 GUI=cli-open target=C:\course\08\shop-files\scripts\returns.py
+13:38:08 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:09 GUI=cli-open returns.py opened=True
+13:38:09 GUIWINDOW=0,0,1920,1080 FULL=True title returns.py - Visual Studio Code [Administrator]
+13:38:09 GUI=open scripts/returns.py route=quickopen-or-newfile
+13:38:10 GUIWINDOW=0,0,1920,1080 HWND=197270
+13:38:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:13 GUI=open scripts/returns.py refullscreen=asserted
+13:38:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:14 GUI=overlay-dismiss esc=2
+13:38:16 GUI=wait 1400
+13:38:16 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:16 GUI=key ^g
+13:38:17 GUI=wait 500
+13:38:17 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:18 GUI=typeat len=1
+13:38:18 GUI=wait 400
+13:38:18 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:19 GUI=key {ENTER}
+13:38:19 GUI=wait 400
+13:38:19 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:20 GUI=key {HOME}
+13:38:20 GUI=wait 120
+13:38:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:21 GUI=key {HOME}
+13:38:21 GUI=wait 200
+13:38:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:22 GUI=key +{END}
+13:38:22 GUI=selection len=23 text=print(json.loads(text))
+13:38:23 GUI=wait 250
+13:38:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:29 GUI=typeat len=63
+13:38:29 GUI=wait 400
+13:38:29 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:30 GUI=typed len=113 path=C:\course\08\shop-files\scripts\returns.py
+13:38:32 GUI=savecheck path=C:\course\08\shop-files\scripts\returns.py bytes=113
+13:38:32 GUI=file-after path=C:\course\08\shop-files\scripts\returns.py chars=113 sha=93db78092e8f5676bf92db3876c2a64e8c109a42fad383ff5d4a52e8bcd3710b
+13:38:32 GUI=file-text import json | from pathlib import Path | total = 0 | with Path("data/returns.jsonl").open(encoding="utf-8") as file:
+13:38:34 GUI=wait 1500
+13:38:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:35 GUI=key {HOME}
+13:38:35 GUI=wait 150
+13:38:36 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:38:36 GUI=wait 600
+13:38:37 BEAT_START=Q07_LOOP AT=409.679
+13:38:37 TYPE-MS beat=Q07_LOOP ms=64
+13:38:37 GUIOPEN target=scripts/returns.py exists=True rel=returns.py
+13:38:38 FOCUSFIT fg=True refit=0 rect 0,0,1920,1080
+13:38:39 GUI=cli-open target=C:\course\08\shop-files\scripts\returns.py
+13:38:42 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:43 GUI=cli-open returns.py opened=True
+13:38:43 GUIWINDOW=0,0,1920,1080 FULL=True title returns.py - Visual Studio Code [Administrator]
+13:38:43 GUI=open scripts/returns.py route=quickopen-or-newfile
+13:38:44 GUIWINDOW=0,0,1920,1080 HWND=197270
+13:38:47 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:47 GUI=open scripts/returns.py refullscreen=asserted
+13:38:47 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:48 GUI=overlay-dismiss esc=2
+13:38:49 GUI=wait 1400
+13:38:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:50 GUI=key ^g
+13:38:51 GUI=wait 500
+13:38:51 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:51 GUI=typeat len=1
+13:38:52 GUI=wait 400
+13:38:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:53 GUI=key {ENTER}
+13:38:53 GUI=wait 400
+13:38:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:54 GUI=key {HOME}
+13:38:54 GUI=wait 120
+13:38:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:55 GUI=key {HOME}
+13:38:55 GUI=wait 200
+13:38:55 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:56 GUI=key {END}
+13:38:56 GUI=wait 200
+13:38:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:38:57 GUI=key {ENTER}
+13:38:57 GUI=wait 300
+13:38:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:39:00 GUI=typeat len=21
+13:39:00 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:39:00 GUI=key {ENTER}
+13:39:01 GUI=wait 300
+13:39:01 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:39:05 GUI=typeat len=45
+13:39:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:39:06 GUI=key {ENTER}
+13:39:06 GUI=wait 300
+13:39:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:39:08 GUI=typeat len=12
+13:39:08 GUI=wait 400
+13:39:08 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:39:09 GUI=typed len=197 path=C:\course\08\shop-files\scripts\returns.py
+13:39:12 GUI=savecheck path=C:\course\08\shop-files\scripts\returns.py bytes=197
+13:39:12 GUI=file-after path=C:\course\08\shop-files\scripts\returns.py chars=197 sha=bccc6d59785f705a8d44b30018523cb6e019b06a069f0b49f89a437b0a89af82
+13:39:12 GUI=file-text import json | from pathlib import Path | total = 0 | with Path("data/returns.jsonl").open(encoding="utf-8") as file: |     for line in file: |         total += json.loads(line)["quantity"] | print(total)
+13:39:13 GUI=wait 1500
+13:39:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:39:14 GUI=key {HOME}
+13:39:14 GUI=wait 150
+13:39:15 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:39:15 GUI=wait 600
+13:39:17 BEAT_START=Q07_RUN AT=448.837
+13:39:17 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:39:18 PROMPTWAIT=noread blank row - not treated as a running program
+13:39:18 CLEAR-BLOCKED no prompt - skipping the clear
+13:39:18 TERMCLEAR-PRE=Q07_RUN
+13:39:18 TYPE-MS beat=Q07_RUN ms=64
+13:39:21 TERMFIT rect=0,0,1920,777 ok=True
+13:39:21 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:39:22 TRANSITION-CLEAR Q07_RUN
+13:39:22 PROMPTWAIT=noread blank row - not treated as a running program
+13:39:22 CLEAR-BLOCKED no prompt - skipping the clear
+13:39:22 PROMPTWAIT=noread blank row - not treated as a running program
+13:39:23 TYPED=python scripts/returns.py T=455.644
+13:39:29 DWELL=4000 AFTER=python scripts/returns.py
+13:39:47 PAGECLOSE=no-sentinel Q07_RUN falling back to the empty Enter
+13:39:48 PROMPTWAIT=noread blank row - not treated as a running program
+13:39:48 PAGE-CLOSED Q07_RUN
+13:39:49 BEAT_START=Q09_WRITE AT=481.348
+13:39:49 TYPE-MS beat=Q09_WRITE ms=90
+13:39:57 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+13:39:57 GUI=key ^n
+13:39:58 GUI=wait 800
+13:39:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:39:58 GUI=save-path scripts/dates.py -> C:\course\08\shop-files\scripts\dates.py runCwd=/c/course/08/shop-files
+13:40:11 GUI=save scripts/dates.py attempt=1 EXISTS=True
+13:40:11 GUI=save-ok scripts/dates.py openPath=C:\course\08\shop-files\scripts\dates.py
+13:40:13 GUI=wait 2000
+13:40:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:40:16 GUI=typeat len=19
+13:40:16 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:40:17 GUI=key {ENTER}
+13:40:17 GUI=wait 300
+13:40:17 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:40:20 GUI=typeat len=21
+13:40:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:40:21 GUI=key {ENTER}
+13:40:21 GUI=wait 300
+13:40:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:40:24 GUI=typeat len=21
+13:40:24 GUI=wait 400
+13:40:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:40:25 GUI=typed len=65 path=C:\course\08\shop-files\scripts\dates.py
+13:40:27 GUI=savecheck path=C:\course\08\shop-files\scripts\dates.py bytes=65
+13:40:27 GUI=file-after path=C:\course\08\shop-files\scripts\dates.py chars=65 sha=b751eb2710af0a4cb7723a2c64817d7206350fc687d617a94c85853ffa53e2d2
+13:40:27 GUI=file-text first = "9/12/2026" | second = "10/12/2026" | print(first < second)
+13:40:29 GUI=wait 1500
+13:40:29 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:40:30 GUI=key {HOME}
+13:40:30 GUI=wait 150
+13:40:31 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:40:31 GUI=wait 600
+13:40:32 BEAT_START=Q09_RUN AT=524.648
+13:40:33 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:40:33 PROMPTWAIT=noread blank row - not treated as a running program
+13:40:33 CLEAR-BLOCKED no prompt - skipping the clear
+13:40:33 PROMPTWAIT=noread blank row - not treated as a running program
+13:40:33 CLEAR-BLOCKED no prompt - skipping the clear
+13:40:34 TERMCLEAR-PRE=Q09_RUN
+13:40:34 TYPE-MS beat=Q09_RUN ms=90
+13:40:36 TERMFIT rect=0,0,1920,777 ok=True
+13:40:36 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:40:37 TRANSITION-CLEAR Q09_RUN
+13:40:37 PROMPTWAIT=noread blank row - not treated as a running program
+13:40:37 CLEAR-BLOCKED no prompt - skipping the clear
+13:40:38 PROMPTWAIT=noread blank row - not treated as a running program
+13:40:39 TYPED=python scripts/dates.py T=531.215
+13:40:45 DWELL=4000 AFTER=python scripts/dates.py
+13:41:03 PAGECLOSE=no-sentinel Q09_RUN falling back to the empty Enter
+13:41:04 PROMPTWAIT=noread blank row - not treated as a running program
+13:41:04 PAGE-CLOSED Q09_RUN
+13:41:05 BEAT_START=Q10_IMPORT AT=556.996
+13:41:05 TYPE-MS beat=Q10_IMPORT ms=84
+13:41:05 GUIOPEN target=scripts/dates.py exists=True rel=dates.py
+13:41:12 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+13:41:13 GUI=cli-open target=C:\course\08\shop-files\scripts\dates.py
+13:41:16 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:41:17 GUI=cli-open dates.py opened=True
+13:41:17 GUIWINDOW=0,0,1920,1080 FULL=True title dates.py - Visual Studio Code [Administrator]
+13:41:17 GUI=open scripts/dates.py route=quickopen-or-newfile
+13:41:18 GUIWINDOW=0,0,1920,1080 HWND=197270
+13:41:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:41:21 GUI=open scripts/dates.py refullscreen=asserted
+13:41:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:41:22 GUI=overlay-dismiss esc=2
+13:41:24 GUI=wait 1400
+13:41:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:41:24 GUI=key ^g
+13:41:25 GUI=wait 500
+13:41:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:41:26 GUI=typeat len=1
+13:41:26 GUI=wait 400
+13:41:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:41:27 GUI=key {ENTER}
+13:41:27 GUI=wait 400
+13:41:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:41:28 GUI=key {HOME}
+13:41:28 GUI=wait 120
+13:41:28 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:41:29 GUI=key {HOME}
+13:41:29 GUI=wait 200
+13:41:29 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:41:30 GUI=key {END}
+13:41:30 GUI=wait 200
+13:41:30 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:41:31 GUI=key {ENTER}
+13:41:31 GUI=wait 300
+13:41:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:41:35 GUI=typeat len=29
+13:41:36 GUI=wait 400
+13:41:36 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:41:36 GUI=typed len=96 path=C:\course\08\shop-files\scripts\dates.py
+13:41:39 GUI=savecheck path=C:\course\08\shop-files\scripts\dates.py bytes=96
+13:41:39 GUI=file-after path=C:\course\08\shop-files\scripts\dates.py chars=96 sha=364aaf1bdc62b6cfaf5c752ee33c363d05fef1405102646e2b8fe692ae94b36a
+13:41:39 GUI=file-text first = "9/12/2026" | from datetime import datetime | second = "10/12/2026" | print(first < second)
+13:41:40 GUI=wait 1500
+13:41:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:41:41 GUI=key {HOME}
+13:41:41 GUI=wait 150
+13:41:42 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:41:42 GUI=wait 600
+13:41:44 BEAT_START=Q10_FIRST AT=595.884
+13:41:44 TYPE-MS beat=Q10_FIRST ms=84
+13:41:44 GUIOPEN target=scripts/dates.py exists=True rel=dates.py
+13:41:44 FOCUSFIT fg=True refit=0 rect 0,0,1920,1080
+13:41:45 GUI=cli-open target=C:\course\08\shop-files\scripts\dates.py
+13:41:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:41:49 GUI=cli-open dates.py opened=True
+13:41:49 GUIWINDOW=0,0,1920,1080 FULL=True title dates.py - Visual Studio Code [Administrator]
+13:41:49 GUI=open scripts/dates.py route=quickopen-or-newfile
+13:41:50 GUIWINDOW=0,0,1920,1080 HWND=197270
+13:41:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:41:53 GUI=open scripts/dates.py refullscreen=asserted
+13:41:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:41:54 GUI=overlay-dismiss esc=2
+13:41:56 GUI=wait 1400
+13:41:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:41:56 GUI=key ^g
+13:41:57 GUI=wait 500
+13:41:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:41:58 GUI=typeat len=1
+13:41:58 GUI=wait 400
+13:41:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:41:59 GUI=key {ENTER}
+13:41:59 GUI=wait 400
+13:41:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:42:00 GUI=key {HOME}
+13:42:00 GUI=wait 120
+13:42:00 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:42:01 GUI=key {HOME}
+13:42:01 GUI=wait 200
+13:42:01 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:42:02 GUI=key +{END}
+13:42:02 GUI=selection len=29 text=from datetime import datetime
+13:42:03 GUI=wait 250
+13:42:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:42:09 GUI=typeat len=50
+13:42:09 GUI=wait 400
+13:42:09 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:42:10 GUI=typed len=117 path=C:\course\08\shop-files\scripts\dates.py
+13:42:12 GUI=savecheck path=C:\course\08\shop-files\scripts\dates.py bytes=117
+13:42:12 GUI=file-after path=C:\course\08\shop-files\scripts\dates.py chars=117 sha=b839ae0329f47e8c6f6f861bc93c9b649acdb023e6607d31fd9e02e5ef14f372
+13:42:12 GUI=file-text first = "9/12/2026" | first = datetime.strptime("9/12/2026", "%d/%m/%Y") | second = "10/12/2026" | print(first < second)
+13:42:14 GUI=wait 1500
+13:42:14 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:42:15 GUI=key {HOME}
+13:42:15 GUI=wait 150
+13:42:15 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:42:16 GUI=wait 600
+13:42:17 BEAT_START=Q10_SECOND AT=629.449
+13:42:17 TYPE-MS beat=Q10_SECOND ms=84
+13:42:17 GUIOPEN target=scripts/dates.py exists=True rel=dates.py
+13:42:18 FOCUSFIT fg=True refit=0 rect 0,0,1920,1080
+13:42:19 GUI=cli-open target=C:\course\08\shop-files\scripts\dates.py
+13:42:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:42:22 GUI=cli-open dates.py opened=True
+13:42:22 GUIWINDOW=0,0,1920,1080 FULL=True title dates.py - Visual Studio Code [Administrator]
+13:42:22 GUI=open scripts/dates.py route=quickopen-or-newfile
+13:42:24 GUIWINDOW=0,0,1920,1080 HWND=197270
+13:42:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:42:27 GUI=open scripts/dates.py refullscreen=asserted
+13:42:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:42:28 GUI=overlay-dismiss esc=2
+13:42:29 GUI=wait 1400
+13:42:29 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:42:30 GUI=key ^g
+13:42:30 GUI=wait 500
+13:42:30 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:42:31 GUI=typeat len=1
+13:42:32 GUI=wait 400
+13:42:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:42:32 GUI=key {ENTER}
+13:42:33 GUI=wait 400
+13:42:33 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:42:34 GUI=key {HOME}
+13:42:34 GUI=wait 120
+13:42:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:42:35 GUI=key {HOME}
+13:42:35 GUI=wait 200
+13:42:35 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:42:36 GUI=key +{END}
+13:42:36 GUI=selection len=21 text=second = "10/12/2026"
+13:42:36 GUI=wait 250
+13:42:36 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:42:42 GUI=typeat len=52
+13:42:43 GUI=wait 400
+13:42:43 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:42:44 GUI=typed len=148 path=C:\course\08\shop-files\scripts\dates.py
+13:42:46 GUI=savecheck path=C:\course\08\shop-files\scripts\dates.py bytes=148
+13:42:46 GUI=file-after path=C:\course\08\shop-files\scripts\dates.py chars=148 sha=a2ae221e71f57bc1c2de09fe23a21915322b26295334b2732ef6833ca7c27d24
+13:42:46 GUI=file-text first = "9/12/2026" | first = datetime.strptime("9/12/2026", "%d/%m/%Y") | second = datetime.strptime("10/12/2026", "%d/%m/%Y") | print(first < second)
+13:42:48 GUI=wait 1500
+13:42:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:42:48 GUI=key {HOME}
+13:42:48 GUI=wait 150
+13:42:49 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:42:50 GUI=wait 600
+13:42:51 BEAT_START=Q10_DAYS AT=663.277
+13:42:51 TYPE-MS beat=Q10_DAYS ms=84
+13:42:51 GUIOPEN target=scripts/dates.py exists=True rel=dates.py
+13:42:52 FOCUSFIT fg=True refit=0 rect 0,0,1920,1080
+13:42:53 GUI=cli-open target=C:\course\08\shop-files\scripts\dates.py
+13:42:55 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:42:56 GUI=cli-open dates.py opened=True
+13:42:56 GUIWINDOW=0,0,1920,1080 FULL=True title dates.py - Visual Studio Code [Administrator]
+13:42:56 GUI=open scripts/dates.py route=quickopen-or-newfile
+13:42:57 GUIWINDOW=0,0,1920,1080 HWND=197270
+13:43:01 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:43:01 GUI=open scripts/dates.py refullscreen=asserted
+13:43:01 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:43:01 GUI=overlay-dismiss esc=2
+13:43:03 GUI=wait 1400
+13:43:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:43:04 GUI=key ^g
+13:43:04 GUI=wait 500
+13:43:04 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:43:05 GUI=typeat len=1
+13:43:05 GUI=wait 400
+13:43:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:43:06 GUI=key {ENTER}
+13:43:07 GUI=wait 400
+13:43:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:43:07 GUI=key {HOME}
+13:43:08 GUI=wait 120
+13:43:08 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:43:08 GUI=key {HOME}
+13:43:09 GUI=wait 200
+13:43:09 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:43:09 GUI=key {END}
+13:43:10 GUI=wait 200
+13:43:10 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:43:10 GUI=key {ENTER}
+13:43:11 GUI=wait 300
+13:43:11 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:43:14 GUI=typeat len=28
+13:43:15 GUI=wait 400
+13:43:15 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:43:15 GUI=typed len=178 path=C:\course\08\shop-files\scripts\dates.py
+13:43:18 GUI=savecheck path=C:\course\08\shop-files\scripts\dates.py bytes=178
+13:43:18 GUI=file-after path=C:\course\08\shop-files\scripts\dates.py chars=178 sha=f36e0c830c38616d8bc0c0b62c53efe2e9dfe26fe03ee11bb2e57e6675768df8
+13:43:18 GUI=file-text first = "9/12/2026" | first = datetime.strptime("9/12/2026", "%d/%m/%Y") | second = datetime.strptime("10/12/2026", "%d/%m/%Y") | print(first < second) | print((second - first).days)
+13:43:19 GUI=wait 1500
+13:43:19 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:43:20 GUI=key {HOME}
+13:43:20 GUI=wait 150
+13:43:21 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:43:22 GUI=wait 600
+13:43:23 BEAT_START=Q10_RUN AT=695.142
+13:43:24 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:43:24 PROMPTWAIT=noread blank row - not treated as a running program
+13:43:24 CLEAR-BLOCKED no prompt - skipping the clear
+13:43:24 PROMPTWAIT=noread blank row - not treated as a running program
+13:43:24 CLEAR-BLOCKED no prompt - skipping the clear
+13:43:24 TERMCLEAR-PRE=Q10_RUN
+13:43:24 TYPE-MS beat=Q10_RUN ms=84
+13:43:27 TERMFIT rect=0,0,1920,777 ok=True
+13:43:27 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:43:28 TRANSITION-CLEAR Q10_RUN
+13:43:28 PROMPTWAIT=noread blank row - not treated as a running program
+13:43:28 CLEAR-BLOCKED no prompt - skipping the clear
+13:43:28 PROMPTWAIT=noread blank row - not treated as a running program
+13:43:30 TYPED=python scripts/dates.py T=701.771
+13:43:35 DWELL=4000 AFTER=python scripts/dates.py
+13:43:53 PAGECLOSE=no-sentinel Q10_RUN falling back to the empty Enter
+13:43:54 PROMPTWAIT=noread blank row - not treated as a running program
+13:43:54 PAGE-CLOSED Q10_RUN
+13:43:55 BEAT_START=Q12_WRITE AT=727.588
+13:43:55 TYPE-MS beat=Q12_WRITE ms=68
+13:44:03 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+13:44:04 GUI=key ^n
+13:44:04 GUI=wait 800
+13:44:04 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:44:04 GUI=save-path scripts/which_day.py -> C:\course\08\shop-files\scripts\which_day.py runCwd=/c/course/08/shop-files
+13:44:17 GUI=save scripts/which_day.py attempt=1 EXISTS=True
+13:44:17 GUI=save-ok scripts/which_day.py openPath=C:\course\08\shop-files\scripts\which_day.py
+13:44:19 GUI=wait 2000
+13:44:19 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:44:22 GUI=typeat len=29
+13:44:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:44:23 GUI=key {ENTER}
+13:44:24 GUI=wait 300
+13:44:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:44:26 GUI=typeat len=17
+13:44:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:44:27 GUI=key {ENTER}
+13:44:27 GUI=wait 300
+13:44:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:44:32 GUI=typeat len=49
+13:44:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:44:33 GUI=key {ENTER}
+13:44:33 GUI=wait 300
+13:44:33 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:44:38 GUI=typeat len=49
+13:44:38 GUI=wait 400
+13:44:38 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:44:39 GUI=typed len=150 path=C:\course\08\shop-files\scripts\which_day.py
+13:44:41 GUI=savecheck path=C:\course\08\shop-files\scripts\which_day.py bytes=150
+13:44:41 GUI=file-after path=C:\course\08\shop-files\scripts\which_day.py chars=150 sha=d17caa5f8023f4cfab51ae8e09b13ae0b3cf7edd29022af5ac08e916f5158817
+13:44:41 GUI=file-text from datetime import datetime | text = "3/4/2026" | print(datetime.strptime(text, "%d/%m/%Y").date()) | print(datetime.strptime(text, "%m/%d/%Y").date())
+13:44:43 GUI=wait 1500
+13:44:43 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:44:44 GUI=key {HOME}
+13:44:44 GUI=wait 150
+13:44:45 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:44:45 GUI=wait 600
+13:44:46 BEAT_START=Q12_RUN AT=778.577
+13:44:47 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:44:47 PROMPTWAIT=noread blank row - not treated as a running program
+13:44:47 CLEAR-BLOCKED no prompt - skipping the clear
+13:44:47 PROMPTWAIT=noread blank row - not treated as a running program
+13:44:47 CLEAR-BLOCKED no prompt - skipping the clear
+13:44:48 TERMCLEAR-PRE=Q12_RUN
+13:44:48 TYPE-MS beat=Q12_RUN ms=68
+13:44:50 TERMFIT rect=0,0,1920,777 ok=True
+13:44:50 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:44:51 TRANSITION-CLEAR Q12_RUN
+13:44:51 PROMPTWAIT=noread blank row - not treated as a running program
+13:44:51 CLEAR-BLOCKED no prompt - skipping the clear
+13:44:52 PROMPTWAIT=noread blank row - not treated as a running program
+13:44:53 TYPED=python scripts/which_day.py T=785.369
+13:44:59 DWELL=4000 AFTER=python scripts/which_day.py
+13:45:17 PAGECLOSE=no-sentinel Q12_RUN falling back to the empty Enter
+13:45:18 PROMPTWAIT=noread blank row - not treated as a running program
+13:45:18 PAGE-CLOSED Q12_RUN
+13:45:19 BEAT_START=Q13_WRITE AT=811.205
+13:45:19 TYPE-MS beat=Q13_WRITE ms=65
+13:45:26 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+13:45:27 GUI=key ^n
+13:45:28 GUI=wait 800
+13:45:28 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:45:28 GUI=save-path scripts/iso.py -> C:\course\08\shop-files\scripts\iso.py runCwd=/c/course/08/shop-files
+13:45:40 GUI=save scripts/iso.py attempt=1 EXISTS=True
+13:45:40 GUI=save-ok scripts/iso.py openPath=C:\course\08\shop-files\scripts\iso.py
+13:45:42 GUI=wait 2000
+13:45:42 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:45:45 GUI=typeat len=29
+13:45:45 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:45:46 GUI=key {ENTER}
+13:45:46 GUI=wait 300
+13:45:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:45:51 GUI=typeat len=49
+13:45:51 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:45:52 GUI=key {ENTER}
+13:45:53 GUI=wait 300
+13:45:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:45:56 GUI=typeat len=29
+13:45:56 GUI=wait 400
+13:45:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:45:57 GUI=typed len=111 path=C:\course\08\shop-files\scripts\iso.py
+13:45:59 GUI=savecheck path=C:\course\08\shop-files\scripts\iso.py bytes=111
+13:45:59 GUI=file-after path=C:\course\08\shop-files\scripts\iso.py chars=111 sha=9a3099fdfe0f7bdcbae6e4f34b758fc6d49e557339920ff9a5ce1348c6ec6268
+13:45:59 GUI=file-text from datetime import datetime | day = datetime.strptime("2026-04-03", "%d/%m/%Y") | print(day.date().isoformat())
+13:46:01 GUI=wait 1500
+13:46:01 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:46:02 GUI=key {HOME}
+13:46:02 GUI=wait 150
+13:46:02 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:46:03 GUI=wait 600
+13:46:04 BEAT_START=Q13_FAIL AT=856.478
+13:46:05 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:46:05 PROMPTWAIT=noread blank row - not treated as a running program
+13:46:05 CLEAR-BLOCKED no prompt - skipping the clear
+13:46:05 PROMPTWAIT=noread blank row - not treated as a running program
+13:46:05 CLEAR-BLOCKED no prompt - skipping the clear
+13:46:06 TERMCLEAR-PRE=Q13_FAIL
+13:46:06 TYPE-MS beat=Q13_FAIL ms=65
+13:46:08 TERMFIT rect=0,0,1920,777 ok=True
+13:46:08 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:46:09 TRANSITION-CLEAR Q13_FAIL
+13:46:09 PROMPTWAIT=noread blank row - not treated as a running program
+13:46:09 CLEAR-BLOCKED no prompt - skipping the clear
+13:46:10 PROMPTWAIT=noread blank row - not treated as a running program
+13:46:11 TYPED=python scripts/iso.py T=862.94
+13:46:17 DWELL=5000 AFTER=python scripts/iso.py
+13:46:21 PAGECLOSE=sentinel-screen Q13_FAIL
+13:46:22 BEAT_START=Q13_FIX AT=874.31
+13:46:22 TYPE-MS beat=Q13_FIX ms=65
+13:46:22 GUIOPEN target=scripts/iso.py exists=True rel=iso.py
+13:46:30 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+13:46:31 GUI=cli-open target=C:\course\08\shop-files\scripts\iso.py
+13:46:33 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:46:34 GUI=cli-open iso.py opened=True
+13:46:34 GUIWINDOW=0,0,1920,1080 FULL=True title iso.py - Visual Studio Code [Administrator]
+13:46:34 GUI=open scripts/iso.py route=quickopen-or-newfile
+13:46:35 GUIWINDOW=0,0,1920,1080 HWND=197270
+13:46:39 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:46:39 GUI=open scripts/iso.py refullscreen=asserted
+13:46:39 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:46:40 GUI=overlay-dismiss esc=2
+13:46:41 GUI=wait 1400
+13:46:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:46:42 GUI=key ^g
+13:46:42 GUI=wait 500
+13:46:42 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:46:43 GUI=typeat len=1
+13:46:43 GUI=wait 400
+13:46:43 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:46:44 GUI=key {ENTER}
+13:46:45 GUI=wait 400
+13:46:45 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:46:45 GUI=key {HOME}
+13:46:46 GUI=wait 120
+13:46:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:46:46 GUI=key {HOME}
+13:46:47 GUI=wait 200
+13:46:47 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:46:47 GUI=key +{END}
+13:46:48 GUI=selection len=49 text=day = datetime.strptime("2026-04-03", "%d/%m/%Y")
+13:46:48 GUI=wait 250
+13:46:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:46:53 GUI=typeat len=49
+13:46:53 GUI=wait 400
+13:46:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:46:54 GUI=typed len=111 path=C:\course\08\shop-files\scripts\iso.py
+13:46:57 GUI=savecheck path=C:\course\08\shop-files\scripts\iso.py bytes=111
+13:46:57 GUI=file-after path=C:\course\08\shop-files\scripts\iso.py chars=111 sha=910542ee11227ce9a91225d684968fcf7d207185edfd6ed6af531c54b4972010
+13:46:57 GUI=file-text from datetime import datetime | day = datetime.strptime("2026-04-03", "%Y-%m-%d") | print(day.date().isoformat())
+13:46:58 GUI=wait 1500
+13:46:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:46:59 GUI=key {HOME}
+13:46:59 GUI=wait 150
+13:47:00 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:47:00 GUI=wait 600
+13:47:02 BEAT_START=Q13_RUN AT=913.855
+13:47:02 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:47:03 PROMPTWAIT=noread blank row - not treated as a running program
+13:47:03 CLEAR-BLOCKED no prompt - skipping the clear
+13:47:03 TERMCLEAR-PRE=Q13_RUN
+13:47:03 TYPE-MS beat=Q13_RUN ms=65
+13:47:06 TERMFIT rect=0,0,1920,777 ok=True
+13:47:06 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:47:07 TRANSITION-CLEAR Q13_RUN
+13:47:07 PROMPTWAIT=noread blank row - not treated as a running program
+13:47:07 CLEAR-BLOCKED no prompt - skipping the clear
+13:47:07 PROMPTWAIT=noread blank row - not treated as a running program
+13:47:08 TYPED=python scripts/iso.py T=920.636
+13:47:13 DWELL=3000 AFTER=python scripts/iso.py
+13:47:31 PAGECLOSE=no-sentinel Q13_RUN falling back to the empty Enter
+13:47:32 PROMPTWAIT=noread blank row - not treated as a running program
+13:47:32 PAGE-CLOSED Q13_RUN
+13:47:33 BEAT_START=Q15_COPY AT=945.525
+13:47:34 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:47:34 PROMPTWAIT=noread blank row - not treated as a running program
+13:47:34 CLEAR-BLOCKED no prompt - skipping the clear
+13:47:34 PROMPTWAIT=noread blank row - not treated as a running program
+13:47:34 CLEAR-BLOCKED no prompt - skipping the clear
+13:47:35 TERMCLEAR-PRE=Q15_COPY
+13:47:35 TYPE-MS beat=Q15_COPY ms=90
+13:47:37 TERMFIT rect=0,0,1920,777 ok=True
+13:47:37 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:47:38 TRANSITION-CLEAR Q15_COPY
+13:47:38 PROMPTWAIT=noread blank row - not treated as a running program
+13:47:38 CLEAR-BLOCKED no prompt - skipping the clear
+13:47:39 PROMPTWAIT=noread blank row - not treated as a running program
+13:47:39 TYPED=ls .. T=951.455
+13:47:44 DWELL=3000 AFTER=ls ..
+13:47:45 BEAT_START=Q15_RUN AT=957.486
+13:47:46 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:47:46 PROMPTWAIT=noread blank row - not treated as a running program
+13:47:46 CLEAR-BLOCKED no prompt - skipping the clear
+13:47:46 PROMPTWAIT=noread blank row - not treated as a running program
+13:47:47 CLEAR-BLOCKED no prompt - skipping the clear
+13:47:47 TERMCLEAR-PRE=Q15_RUN
+13:47:47 TYPE-MS beat=Q15_RUN ms=90
+13:47:49 TERMFIT rect=0,0,1920,777 ok=True
+13:47:49 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:47:49 PROMPTWAIT=noread blank row - not treated as a running program
+13:47:49 CLEAR-BLOCKED no prompt - skipping the clear
+13:47:50 PROMPTWAIT=noread blank row - not treated as a running program
+13:47:51 TYPED=python ../measure_memory.py T=963.284
+13:47:59 DWELL=6000 AFTER=python ../measure_memory.py
+13:48:02 PAGECLOSE=sentinel-screen Q15_RUN
+13:48:03 BEAT_START=Q17_WRITE AT=975.63
+13:48:03 TYPE-MS beat=Q17_WRITE ms=47
+13:48:11 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+13:48:12 GUI=key ^n
+13:48:12 GUI=wait 800
+13:48:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:48:12 GUI=save-path scripts/problems.py -> C:\course\08\shop-files\scripts\problems.py runCwd=/c/course/08/shop-files
+13:48:24 GUI=save scripts/problems.py attempt=1 EXISTS=True
+13:48:24 GUI=save-ok scripts/problems.py openPath=C:\course\08\shop-files\scripts\problems.py
+13:48:26 GUI=wait 2000
+13:48:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:48:29 GUI=typeat len=36
+13:48:29 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:48:30 GUI=key {ENTER}
+13:48:30 GUI=wait 300
+13:48:30 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:48:32 GUI=typeat len=21
+13:48:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:48:33 GUI=key {ENTER}
+13:48:33 GUI=wait 300
+13:48:33 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:48:35 GUI=typeat len=24
+13:48:35 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:48:36 GUI=key {ENTER}
+13:48:36 GUI=wait 300
+13:48:36 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:48:38 GUI=typeat len=30
+13:48:38 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:48:39 GUI=key {ENTER}
+13:48:40 GUI=wait 300
+13:48:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:48:42 GUI=typeat len=25
+13:48:42 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:48:42 GUI=key {ENTER}
+13:48:43 GUI=wait 300
+13:48:43 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:48:44 GUI=typeat len=13
+13:48:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:48:45 GUI=key {ENTER}
+13:48:45 GUI=wait 300
+13:48:45 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:48:48 GUI=typeat len=30
+13:48:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:48:48 GUI=key {ENTER}
+13:48:49 GUI=wait 300
+13:48:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:48:52 GUI=typeat len=41
+13:48:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:48:52 GUI=key {ENTER}
+13:48:53 GUI=wait 300
+13:48:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:48:56 GUI=typeat len=39
+13:48:56 GUI=wait 400
+13:48:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:48:57 GUI=typed len=275 path=C:\course\08\shop-files\scripts\problems.py
+13:48:59 GUI=savecheck path=C:\course\08\shop-files\scripts\problems.py bytes=275
+13:48:59 GUI=file-after path=C:\course\08\shop-files\scripts\problems.py chars=275 sha=05f9b5ddc5e07dbdea1185203c791649beb042a4e384f8e6f09021643d320130
+13:48:59 GUI=file-text def find_problem(product, quantity): |     if product == "": |         return "missing" |     if not quantity.isdigit(): |         return "quantity" |     return "" | print([find_problem("", "3")]) | print([find_problem("Tea 250 g", "two")]) | print([find_problem("Tea 250 g", "3")])
+13:49:01 GUI=wait 1500
+13:49:01 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:49:01 GUI=key {HOME}
+13:49:02 GUI=wait 150
+13:49:02 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:49:03 GUI=wait 600
+13:49:04 BEAT_START=Q17_RUN AT=1036.352
+13:49:05 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:49:05 PROMPTWAIT=noread blank row - not treated as a running program
+13:49:05 CLEAR-BLOCKED no prompt - skipping the clear
+13:49:06 TERMCLEAR-PRE=Q17_RUN
+13:49:06 TYPE-MS beat=Q17_RUN ms=47
+13:49:08 TERMFIT rect=0,0,1920,777 ok=True
+13:49:08 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:49:09 TRANSITION-CLEAR Q17_RUN
+13:49:09 PROMPTWAIT=noread blank row - not treated as a running program
+13:49:09 CLEAR-BLOCKED no prompt - skipping the clear
+13:49:10 PROMPTWAIT=noread blank row - not treated as a running program
+13:49:11 TYPED=python scripts/problems.py T=1043.258
+13:49:18 DWELL=5000 AFTER=python scripts/problems.py
+13:49:36 PAGECLOSE=no-sentinel Q17_RUN falling back to the empty Enter
+13:49:37 PROMPTWAIT=noread blank row - not treated as a running program
+13:49:37 PAGE-CLOSED Q17_RUN
+13:49:38 BEAT_START=Q21_README AT=1070.064
+13:49:39 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:49:39 PROMPTWAIT=noread blank row - not treated as a running program
+13:49:39 CLEAR-BLOCKED no prompt - skipping the clear
+13:49:39 PROMPTWAIT=noread blank row - not treated as a running program
+13:49:39 CLEAR-BLOCKED no prompt - skipping the clear
+13:49:39 TERMCLEAR-PRE=Q21_README
+13:49:39 TYPE-MS beat=Q21_README ms=90
+13:49:42 TERMFIT rect=0,0,1920,777 ok=True
+13:49:42 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:49:43 TRANSITION-CLEAR Q21_README
+13:49:43 PROMPTWAIT=noread blank row - not treated as a running program
+13:49:43 CLEAR-BLOCKED no prompt - skipping the clear
+13:49:43 PROMPTWAIT=noread blank row - not treated as a running program
+13:49:44 TYPED=cat README.md T=1076.299
+13:49:50 DWELL=4500 AFTER=cat README.md
+13:49:52 BEAT_START=Q21_DATA AT=1083.843
+13:49:52 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:49:53 PROMPTWAIT=noread blank row - not treated as a running program
+13:49:53 CLEAR-BLOCKED no prompt - skipping the clear
+13:49:53 TERMCLEAR-PRE=Q21_DATA
+13:49:53 TYPE-MS beat=Q21_DATA ms=90
+13:49:56 TERMFIT rect=0,0,1920,777 ok=True
+13:49:56 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:49:56 PROMPTWAIT=noread blank row - not treated as a running program
+13:49:56 CLEAR-BLOCKED no prompt - skipping the clear
+13:49:56 PROMPTWAIT=noread blank row - not treated as a running program
+13:49:57 TYPED=cat data/new_orders.csv T=1089.696
+13:50:04 DWELL=4500 AFTER=cat data/new_orders.csv
+13:50:05 BEAT_START=Q23_COPY AT=1097.247
+13:50:06 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:50:06 PROMPTWAIT=noread blank row - not treated as a running program
+13:50:06 CLEAR-BLOCKED no prompt - skipping the clear
+13:50:06 PROMPTWAIT=noread blank row - not treated as a running program
+13:50:06 CLEAR-BLOCKED no prompt - skipping the clear
+13:50:06 TERMCLEAR-PRE=Q23_COPY
+13:50:06 TYPE-MS beat=Q23_COPY ms=90
+13:50:09 TERMFIT rect=0,0,1920,777 ok=True
+13:50:09 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:50:09 PROMPTWAIT=noread blank row - not treated as a running program
+13:50:09 CLEAR-BLOCKED no prompt - skipping the clear
+13:50:09 PROMPTWAIT=noread blank row - not treated as a running program
+13:50:11 TYPED=cp ../../check_orders.py .. T=1103.002
+13:50:15 DWELL=2500 AFTER=cp ../../check_orders.py ..
+13:50:15 PROMPTWAIT=noread blank row - not treated as a running program
+13:50:16 TYPED=ls .. T=1107.99
+13:50:21 DWELL=3000 AFTER=ls ..
+13:50:22 BEAT_START=Q23_CHECK AT=1114.008
+13:50:23 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:50:26 PROMPTWAIT=prompt waited=3.8
+13:50:27 PROMPTWAIT=noread blank row - not treated as a running program
+13:50:27 CLEAR-BLOCKED no prompt - skipping the clear
+13:50:27 TERMCLEAR-PRE=Q23_CHECK
+13:50:27 TYPE-MS beat=Q23_CHECK ms=90
+13:50:30 TERMFIT rect=0,0,1920,777 ok=True
+13:50:30 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:50:30 PROMPTWAIT=noread blank row - not treated as a running program
+13:50:30 CLEAR-BLOCKED no prompt - skipping the clear
+13:50:30 PROMPTWAIT=noread blank row - not treated as a running program
+13:50:31 TYPED=python ../check_orders.py T=1123.609
+13:50:38 DWELL=5000 AFTER=python ../check_orders.py
+13:50:41 PAGECLOSE=sentinel-screen Q23_CHECK
+13:50:43 BEAT_START=Q23_FIX AT=1134.955
+13:50:43 TYPE-MS beat=Q23_FIX ms=90
+13:50:43 GUIOPEN target=scripts/clean_orders.py exists=True rel=clean_orders.py
+13:50:50 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+13:50:51 GUI=cli-open target=C:\course\08\shop-files\scripts\clean_orders.py
+13:50:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:50:55 GUI=cli-open clean_orders.py opened=True
+13:50:55 GUIWINDOW=0,0,1920,1080 FULL=True title clean_orders.py - Visual Studio Code [Administrator]
+13:50:55 GUI=open scripts/clean_orders.py route=quickopen-or-newfile
+13:50:56 GUIWINDOW=0,0,1920,1080 HWND=197270
+13:50:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:50:59 GUI=open scripts/clean_orders.py refullscreen=asserted
+13:50:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:51:00 GUI=overlay-dismiss esc=2
+13:51:02 GUI=wait 1400
+13:51:02 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:51:02 GUI=key ^g
+13:51:03 GUI=wait 500
+13:51:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:51:04 GUI=typeat len=2
+13:51:04 GUI=wait 400
+13:51:04 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:51:05 GUI=key {ENTER}
+13:51:05 GUI=wait 400
+13:51:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:51:06 GUI=key {HOME}
+13:51:06 GUI=wait 120
+13:51:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:51:07 GUI=key {HOME}
+13:51:07 GUI=wait 200
+13:51:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:51:08 GUI=key +{END}
+13:51:09 GUI=selection len=51 text=    if row["date"] > LAST_DAY.strftime("%d/%m/%Y"):
+13:51:09 GUI=wait 250
+13:51:09 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:51:13 GUI=typeat len=37
+13:51:14 GUI=wait 400
+13:51:14 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:51:15 GUI=typed len=1593 path=C:\course\08\shop-files\scripts\clean_orders.py
+13:51:17 GUI=savecheck path=C:\course\08\shop-files\scripts\clean_orders.py bytes=1543
+13:51:17 GUI=file-after path=C:\course\08\shop-files\scripts\clean_orders.py chars=1543 sha=80f8cb09eda2fbe954add756c0bf0427b0b0bfc9f7ece008afec88fb47529dd0
+13:51:17 GUI=file-text import csv | import json | from datetime import datetime | from pathlib import Path |  | PRICES = json.loads(Path("data/prices.json").read_text(encoding="utf-8")) | LAST_DAY = datetime.strptime("20/12/2026", "%d/%m/%Y") |  | def read_date(text): |     return datetime.strptime(text, "%d/%m/%Y") |  | def find_problem(row): |     if "" in row.values(): |         return "missing" |     if not row["quantity"].isdigit() or int(row["quantity"]) < 1: |         return "quantity" |     if row["product"] not in PRICES: |         return "product" |  | if read_date(row["date"]) > LAST_DAY: |         return "date" |     return "" |  | good = [] | bad = [] | rows = list(csv.DictReader(Path("data/new_orders.csv").open(encoding="utf-8", newline=""))) | for row in rows: |     quantity = row["quantity"] |     record = { |         "quantity": str(quantity), |         "order": row["order"], |         "product": row["product"], |         "date": read_date(row["date"]).date().isoformat(), |         "total": int(quantity) * PRICES.get(row["product"], 0) if quantity.isdigit() else 0, |     } |     reason = find_problem(row) |     if reason: |         bad.append(dict(row, reason=reason)) |         continue |     good.append(record) |  | Path("out").mkdir(exist_ok=True) | with Path("out/clean.jsonl").open("w", encoding="utf-8", newline="") as out: |     for record in good: |         out.write(json.dumps(record) + "\n") |  | with Path("out/rejected.csv").open("w", encoding="utf-8", newline="") as out: |     writer = csv.DictWriter(out, ["order", "product", "quantity", "date", "reason"]) |     writer.writeheader() |     writer.writerows(bad) |
+13:51:19 GUI=wait 1500
+13:51:19 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:51:19 GUI=key {HOME}
+13:51:20 GUI=wait 150
+13:51:20 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:51:21 GUI=wait 600
+13:51:22 BEAT_START=Q23_AFTER AT=1174.352
+13:51:23 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:51:23 PROMPTWAIT=noread blank row - not treated as a running program
+13:51:23 CLEAR-BLOCKED no prompt - skipping the clear
+13:51:24 TERMCLEAR-PRE=Q23_AFTER
+13:51:24 TYPE-MS beat=Q23_AFTER ms=90
+13:51:26 TERMFIT rect=0,0,1920,777 ok=True
+13:51:26 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:51:27 TRANSITION-CLEAR Q23_AFTER
+13:51:27 PROMPTWAIT=noread blank row - not treated as a running program
+13:51:27 CLEAR-BLOCKED no prompt - skipping the clear
+13:51:28 PROMPTWAIT=noread blank row - not treated as a running program
+13:51:29 TYPED=python ../check_orders.py T=1181.096
+13:51:35 DWELL=4500 AFTER=python ../check_orders.py
+13:51:53 PAGECLOSE=no-sentinel Q23_AFTER falling back to the empty Enter
+13:51:54 PROMPTWAIT=noread blank row - not treated as a running program
+13:51:54 PAGE-CLOSED Q23_AFTER
+13:51:55 BEAT_START=Q24_CHECK AT=1207.359
+13:51:56 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:51:56 PROMPTWAIT=noread blank row - not treated as a running program
+13:51:56 CLEAR-BLOCKED no prompt - skipping the clear
+13:51:56 PROMPTWAIT=noread blank row - not treated as a running program
+13:51:56 CLEAR-BLOCKED no prompt - skipping the clear
+13:51:57 TERMCLEAR-PRE=Q24_CHECK
+13:51:57 TYPE-MS beat=Q24_CHECK ms=90
+13:51:59 TERMFIT rect=0,0,1920,777 ok=True
+13:51:59 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:52:00 TRANSITION-CLEAR Q24_CHECK
+13:52:00 PROMPTWAIT=noread blank row - not treated as a running program
+13:52:00 CLEAR-BLOCKED no prompt - skipping the clear
+13:52:00 PROMPTWAIT=noread blank row - not treated as a running program
+13:52:02 TYPED=python ../check_orders.py T=1214
+13:52:08 DWELL=4000 AFTER=python ../check_orders.py
+13:52:26 PAGECLOSE=no-sentinel Q24_CHECK falling back to the empty Enter
+13:52:26 PROMPTWAIT=noread blank row - not treated as a running program
+13:52:26 PAGE-CLOSED Q24_CHECK
+13:52:28 BEAT_START=Q24_FIX AT=1239.864
+13:52:28 TYPE-MS beat=Q24_FIX ms=90
+13:52:28 GUIOPEN target=scripts/clean_orders.py exists=True rel=clean_orders.py
+13:52:35 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+13:52:36 GUI=cli-open target=C:\course\08\shop-files\scripts\clean_orders.py
+13:52:39 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:52:40 GUI=cli-open clean_orders.py opened=True
+13:52:40 GUIWINDOW=0,0,1920,1080 FULL=True title clean_orders.py - Visual Studio Code [Administrator]
+13:52:40 GUI=open scripts/clean_orders.py route=quickopen-or-newfile
+13:52:41 GUIWINDOW=0,0,1920,1080 HWND=197270
+13:52:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:52:44 GUI=open scripts/clean_orders.py refullscreen=asserted
+13:52:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:52:45 GUI=overlay-dismiss esc=2
+13:52:46 GUI=wait 1400
+13:52:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:52:47 GUI=key ^g
+13:52:48 GUI=wait 500
+13:52:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:52:49 GUI=typeat len=2
+13:52:49 GUI=wait 400
+13:52:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:52:50 GUI=key {ENTER}
+13:52:50 GUI=wait 400
+13:52:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:52:51 GUI=key {HOME}
+13:52:51 GUI=wait 120
+13:52:51 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:52:52 GUI=key {HOME}
+13:52:52 GUI=wait 200
+13:52:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:52:53 GUI=key +{END}
+13:52:53 GUI=selection len=34 text=        "quantity": str(quantity),
+13:52:54 GUI=wait 250
+13:52:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:52:57 GUI=typeat len=21
+13:52:57 GUI=wait 400
+13:52:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:52:58 GUI=typed len=1581 path=C:\course\08\shop-files\scripts\clean_orders.py
+13:53:00 GUI=savecheck path=C:\course\08\shop-files\scripts\clean_orders.py bytes=1531
+13:53:00 GUI=file-after path=C:\course\08\shop-files\scripts\clean_orders.py chars=1531 sha=a22df36cd35ec0d180e43c537c8f42bc1b421db76bc51cdd6052025c31637486
+13:53:00 GUI=file-text import csv | import json | from datetime import datetime | from pathlib import Path |  | PRICES = json.loads(Path("data/prices.json").read_text(encoding="utf-8")) | LAST_DAY = datetime.strptime("20/12/2026", "%d/%m/%Y") |  | def read_date(text): |     return datetime.strptime(text, "%d/%m/%Y") |  | def find_problem(row): |     if "" in row.values(): |         return "missing" |     if not row["quantity"].isdigit() or int(row["quantity"]) < 1: |         return "quantity" |     if row["product"] not in PRICES: |         return "product" |  | if read_date(row["date"]) > LAST_DAY: |         return "date" |     return "" |  | good = [] | bad = [] | rows = list(csv.DictReader(Path("data/new_orders.csv").open(encoding="utf-8", newline=""))) | for row in rows: |     quantity = row["quantity"] |     record = { | "quantity": quantity," |         "order": row["order"], |         "product": row["product"], |         "date": read_date(row["date"]).date().isoformat(), |         "total": int(quantity) * PRICES.get(row["product"], 0) if quantity.isdigit() else 0, |     } |     reason = find_problem(row) |     if reason: |         bad.append(dict(row, reason=reason)) |         continue |     good.append(record) |  | Path("out").mkdir(exist_ok=True) | with Path("out/clean.jsonl").open("w", encoding="utf-8", newline="") as out: |     for record in good: |         out.write(json.dumps(record) + "\n") |  | with Path("out/rejected.csv").open("w", encoding="utf-8", newline="") as out: |     writer = csv.DictWriter(out, ["order", "product", "quantity", "date", "reason"]) |     writer.writeheader() |     writer.writerows(bad) |
+13:53:02 GUI=wait 1500
+13:53:02 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:53:02 GUI=key {HOME}
+13:53:03 GUI=wait 150
+13:53:03 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:53:04 GUI=wait 600
+13:53:05 BEAT_START=Q24_READY AT=1277.448
+13:53:06 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:53:06 PROMPTWAIT=noread blank row - not treated as a running program
+13:53:06 CLEAR-BLOCKED no prompt - skipping the clear
+13:53:06 PROMPTWAIT=noread blank row - not treated as a running program
+13:53:06 CLEAR-BLOCKED no prompt - skipping the clear
+13:53:07 TERMCLEAR-PRE=Q24_READY
+13:53:07 TYPE-MS beat=Q24_READY ms=90
+13:53:09 TERMFIT rect=0,0,1920,777 ok=True
+13:53:09 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:53:10 TRANSITION-CLEAR Q24_READY
+13:53:10 PROMPTWAIT=noread blank row - not treated as a running program
+13:53:10 CLEAR-BLOCKED no prompt - skipping the clear
+13:53:11 PROMPTWAIT=noread blank row - not treated as a running program
+13:53:12 TYPED=python ../check_orders.py T=1284.119
+13:53:18 DWELL=4500 AFTER=python ../check_orders.py
+13:53:36 PAGECLOSE=no-sentinel Q24_READY falling back to the empty Enter
+13:53:37 PROMPTWAIT=noread blank row - not treated as a running program
+13:53:37 PAGE-CLOSED Q24_READY
+13:53:38 BEAT_START=Q01_RUN AT=1310.368
+13:53:39 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+13:53:39 PROMPTWAIT=noread blank row - not treated as a running program
+13:53:39 CLEAR-BLOCKED no prompt - skipping the clear
+13:53:39 PROMPTWAIT=noread blank row - not treated as a running program
+13:53:39 CLEAR-BLOCKED no prompt - skipping the clear
+13:53:40 TERMCLEAR-PRE=Q01_RUN
+13:53:40 TYPE-MS beat=Q01_RUN ms=90
+13:53:42 TERMFIT rect=0,0,1920,777 ok=True
+13:53:42 TERMFOCUS=True fg=393858 term=393858 editor=197270
+13:53:43 TRANSITION-CLEAR Q01_RUN
+13:53:43 PROMPTWAIT=noread blank row - not treated as a running program
+13:53:43 CLEAR-BLOCKED no prompt - skipping the clear
+13:53:43 PROMPTWAIT=noread blank row - not treated as a running program
+13:53:45 TYPED=python scripts/clean_orders.py T=1317.157
+13:53:49 DWELL=2000 AFTER=python scripts/clean_orders.py
+13:53:49 PROMPTWAIT=noread blank row - not treated as a running program
+13:53:50 TYPED=cat out/clean.jsonl T=1322.148
+13:53:56 DWELL=4500 AFTER=cat out/clean.jsonl
+13:53:56 PROMPTWAIT=noread blank row - not treated as a running program
+13:53:57 TYPED=cat out/rejected.csv T=1329.597
+13:54:04 DWELL=4500 AFTER=cat out/rejected.csv
+13:54:07 PAGECLOSE=sentinel-screen Q01_RUN
+13:54:08 VERIFY-COUNT expected=0 got=0
+13:54:08 REC_EXITED=True MKV_BYTES=31529981
+13:54:08 CROP-GEOM effective=1920x1009 fullscreen=False take=1680x640
+13:54:08 CROP-CLIENT-ASSERT crop=0,23 client=0,23
+13:54:08 CROP=crop=1908:726:0:23,scale=1680:640
+13:55:55 TAKE-GEOM=1680,640
+13:55:55 TAKE=out\L1-REHEARSAL.mp4 BYTES=31159636
+13:55:55 CAPTAKE=out\GUI.mp4 EXISTS=True BYTES=31159636
+13:55:55 FRAME=t3 AT=3 FILE=out\L1-REHEARSAL-t3.png
+13:55:56 FRAME=t15 AT=8 FILE=out\L1-REHEARSAL-t15.png
+13:55:56 FRAME=t30 AT=1338.9 FILE=out\L1-REHEARSAL-t30.png
+13:55:56 FRAME-GATE edge_wallpaper_frac=0 bottom3=checked right3=checked
+13:55:56 FRAME-BOTTOM-EDGE none in the last 60 rows
+13:55:56 BASH-CAPTURE: harness ran | screen=1920x1080 | terminal=mintty Consolas 28px from .minttyrc | take=1680,640 duration=1340.433008 | python=Python 3.14.11
+13:55:56 EVIDENCE=out\direct-python-52115713360.txt out\resolution-52115713360.txt
+13:55:56 CAPTURE_COMMITTED=GUI | cue GUI | run 52115713360 | command appears at 13.665s | 2026-12-27 13:55:56 |  |
+**********************
+PowerShell transcript end
+End time: 20261227135556
+**********************
