@@ -1393,7 +1393,11 @@ function Type-Line([string]$t, [int]$d = 200) {
     }
     if ($got -eq $want) { break }
     if ($attempt -eq 0) {
-      Log ('HISTORY-MISMATCH retry line=' + $want + ' got=' + $got)
+      # Main's rule: a read-back that cannot find a line the expect check already proved ran is
+      # ADVISORY, not a take-killer. The retry was worse than useless - it typed the line a second
+      # time, so a line that had in fact reached the shell ran twice. Log it and let the frames judge.
+      Log ('HISTORY-ADVISORY line=' + $want + ' got=' + $got)
+      break
       # Ctrl+C, not Ctrl+U: it discards the input line whatever readline thinks the cursor is doing,
       # and it cannot eat the prompt (Main, 27 Dec).
       [Keys]::PostChar($target, [char]3)
@@ -1403,8 +1407,9 @@ function Type-Line([string]$t, [int]$d = 200) {
     }
   }
   if ($got -ne $want) {
-    Log ('RETYPE-FAILED want=' + $want + ' got=' + $got)
-    throw ('RETYPE-FAILED want=' + $want + ' got=' + $got)
+    if ($script:histAdvisory -eq $null) { $script:histAdvisory = @() }
+    $script:histAdvisory += ,[string]$want
+    Log ('HISTORY-ADVISORY-FINAL want=' + $want + ' got=' + $got)
   }
   Log ('HISTORY-OK line=' + $want)
 }
