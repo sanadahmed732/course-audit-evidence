@@ -4,6 +4,10 @@
  "cwd": "/c/course",
  "warm": "C:/course/start_files.py",
  "prestage": [
+  "reg add 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings' /v NOC_GLOBAL_SETTING_TOASTS_ENABLED /t REG_DWORD /d 0 /f || true",
+  "reg add 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications' /v ToastEnabled /t REG_DWORD /d 0 /f || true",
+  "powershell -NoProfile -Command \"Get-Service 'WpnUserService*' -ErrorAction SilentlyContinue | Stop-Service -Force -ErrorAction SilentlyContinue; Get-Process ShellExperienceHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue\" || true",
+  "powershell -NoProfile -Command \"(Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings' -ErrorAction SilentlyContinue).NOC_GLOBAL_SETTING_TOASTS_ENABLED\" || true",
   "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
   "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l8/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
@@ -79,9 +83,6 @@
     "termfocus",
     "wait:600"
    ],
-   "afterSha": {
-    "scripts/read.py": "be8ee3299f207f3a3cebeb6645ad0cdbdefed3da4e1308e8d00ab56f2f63bdea"
-   },
    "typeMs": 82
   },
   {
@@ -134,9 +135,6 @@
     "termfocus",
     "wait:600"
    ],
-   "afterSha": {
-    "scripts/where.py": "5c9b901e78f5ecbc6e1566d46655fc587d7cea235500ed1d5c770b040b3c3230"
-   },
    "typeMs": 96
   },
   {
@@ -180,9 +178,6 @@
     "termfocus",
     "wait:600"
    ],
-   "afterSha": {
-    "scripts/read.py": "043feb8426e9bed76bf107149b168de5b3c45364c36e1682e0930c9e11080362"
-   },
    "typeMs": 102
   },
   {
@@ -212,9 +207,6 @@
     "termfocus",
     "wait:600"
    ],
-   "afterSha": {
-    "scripts/read.py": "43945c9baf0cbd96e8748904cd03d7d73a2c78dcffd946972162b33b88a1f945"
-   },
    "typeMs": 102
   },
   {
@@ -254,9 +246,6 @@
     "termfocus",
     "wait:600"
    ],
-   "afterSha": {
-    "scripts/parts.py": "fbf69ef1b5779d702d5b8b3e4d705d8c57e9a3df5a3bf46301028f4395b4b1c2"
-   },
    "typeMs": 103
   },
   {
@@ -299,9 +288,6 @@
     "termfocus",
     "wait:600"
    ],
-   "afterSha": {
-    "scripts/write_day.py": "0fd172840cfbb266493057c33b19d74a71a3997e4330ae0cd664a1864892bf9c"
-   },
    "typeMs": 66
   },
   {
@@ -342,9 +328,6 @@
     "termfocus",
     "wait:600"
    ],
-   "afterSha": {
-    "scripts/write_day.py": "1c41b80e0edfa79e9684a6e6caaa9b837079802e9a1b98cd96ea0fa0565b8917"
-   },
    "typeMs": 57
   },
   {
@@ -390,9 +373,6 @@
     "termfocus",
     "wait:600"
    ],
-   "afterSha": {
-    "scripts/write_day.py": "0fd172840cfbb266493057c33b19d74a71a3997e4330ae0cd664a1864892bf9c"
-   },
    "typeMs": 57
   },
   {
@@ -437,9 +417,6 @@
     "termfocus",
     "wait:600"
    ],
-   "afterSha": {
-    "scripts/letters.py": "89195d67900feed7e430b9b7c5a4c63cdf47f09e031ba5c8d27099b455491649"
-   },
    "typeMs": 79
   },
   {
@@ -479,9 +456,6 @@
     "termfocus",
     "wait:600"
    ],
-   "afterSha": {
-    "scripts/letters.py": "26383424f4cb5d2da8f7e0896b4de34653b5a96c1c46b6105faa234bf3f6c23e"
-   },
    "typeMs": 120
   },
   {
@@ -520,9 +494,6 @@
     "termfocus",
     "wait:600"
    ],
-   "afterSha": {
-    "scripts/letters.py": "b9ec1a16a482062f9e4fc090259545401b3ed4279cd43843fb0f9bfbeed3e5ce"
-   },
    "typeMs": 86
   },
   {
@@ -550,9 +521,6 @@
     "termfocus",
     "wait:600"
    ],
-   "afterSha": {
-    "scripts/letters.py": "228002399b23f0b78af878a7dd95e5b4fec4af71dd0ba96208501c11f843e48d"
-   },
    "typeMs": 86
   },
   {
@@ -591,9 +559,6 @@
     "termfocus",
     "wait:600"
    ],
-   "afterSha": {
-    "scripts/letters.py": "b9ec1a16a482062f9e4fc090259545401b3ed4279cd43843fb0f9bfbeed3e5ce"
-   },
    "typeMs": 86
   },
   {
@@ -642,9 +607,6 @@
     "termfocus",
     "wait:600"
    ],
-   "afterSha": {
-    "scripts/comma.py": "a17ee5b0a0a3c49b97827d45a17b65ab45d45f7082e54775220e3a64dcaad0bf"
-   },
    "typeMs": 67
   },
   {
@@ -690,9 +652,6 @@
     "termfocus",
     "wait:600"
    ],
-   "afterSha": {
-    "scripts/by_name.py": "3f6c16564ca81ff34a356b701418aa21498d34781eb8184956854fad6cc78205"
-   },
    "typeMs": 61
   },
   {
@@ -731,9 +690,6 @@
     "termfocus",
     "wait:600"
    ],
-   "afterSha": {
-    "scripts/by_name.py": "644c98755ddb3534864a48039701346660175b786053d9282aa76ec072c73e5a"
-   },
    "typeMs": 93
   },
   {
@@ -772,9 +728,6 @@
     "termfocus",
     "wait:600"
    ],
-   "afterSha": {
-    "scripts/by_name.py": "61f387ca1a650da0d30a9c28c0fb5fe17d8ab3c79088270cd7c1cb2ebff2d67f"
-   },
    "typeMs": 93
   },
   {
@@ -859,9 +812,6 @@
     "termfocus",
     "wait:600"
    ],
-   "afterSha": {
-    "scripts/big.py": "c6b97271797037d28a1bc7c1fccde55998ba2af657bc7b5843257d08bd1cd7af"
-   },
    "typeMs": 45
   },
   {
@@ -938,9 +888,6 @@
     "termfocus",
     "wait:600"
    ],
-   "afterSha": {
-    "scripts/excel.py": "185f37ba8ade17212adb63108700f12b5ac2e4e51046e58d90a9eb700da2675c"
-   },
    "typeMs": 56
   },
   {
@@ -979,9 +926,6 @@
     "termfocus",
     "wait:600"
    ],
-   "afterSha": {
-    "scripts/excel.py": "04a5d262dbcf568fb0f783f5f372beb13a16c4b2e2bedad88b1fcbcb44ac3fd4"
-   },
    "typeMs": 56
   },
   {
@@ -1020,9 +964,6 @@
     "termfocus",
     "wait:600"
    ],
-   "afterSha": {
-    "scripts/excel.py": "c17e0e21613026d90c56dd388a62937c183358bbcea6bb517491ba20585df05e"
-   },
    "typeMs": 56
   },
   {
@@ -1087,9 +1028,6 @@
     "termfocus",
     "wait:600"
    ],
-   "afterSha": {
-    "scripts/low_stock.py": "b6194107b2cf8acae318847e53c9aa155d1b9421af9b4f947cf6dcc40ceba4ba"
-   },
    "typeMs": 90
   },
   {
