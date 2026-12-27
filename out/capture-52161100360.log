@@ -1,0 +1,455 @@
+19:39:58 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=49b87789f6c45f1724e190890e3405f31c58691088d6cd830c8972d27850674e bytes=183410
+19:39:58 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+19:39:58 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+19:39:58 NOTIF-FAIL Attempted to perform an unauthorized operation.
+19:39:58 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+19:40:03 DISPLAY_SET rc=0
+SCREEN=1920x1080
+19:40:40 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+19:40:40 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+19:40:43 DUCKDB-OK 2.0.1
+19:40:43 STAGE=C:\course\01 with data, scripts, logs
+19:40:43 STAGE-CONTROL=C:\course\01-foundations\hello.py
+19:40:43 STAGE=assets/l2 into 02\scripts (early)
+19:40:43 STAGE=C:\course\02 with inbox, data, scripts, logs
+19:40:46 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+19:40:46 STAGE05-SOURCE=out/BEATSET-L6P2.json stage05=False
+19:40:46 STAGE=files from assets/l1
+19:41:01 PYMANAGER=msstore 0
+19:41:04 LEGACYLAUNCHER=0
+19:42:00 VSCODE=winget 0
+19:42:24 VSCODE=unpacked
+19:42:24 BASH=C:\Program Files\Git\bin\bash.exe
+19:42:24 TAKE-MODE=crop
+19:42:24 STARTDIR=/c/course/06/shop-orders FROM=out/BEATSET-L6P2.json
+19:42:24 LECTURE-DIR-CLEAN 6
+19:42:25 PRESTAGE rc=0 cmd=rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*
+19:42:25 PRESTAGE rc=0 cmd=mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User
+19:42:25 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json
+19:42:25 PRESTAGE rc=0 cmd=rm -rf /c/course/06
+19:42:25 PRESTAGE rc=0 cmd=mkdir -p /c/course
+19:42:25 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/check_lists.py /c/course/check_lists.py
+19:42:26 PRESTAGE rc=0 cmd=powershell.exe -NoProfile -Command "New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications' -Name ToastEnabled -Value 0 -Type DWord; New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings' -Name NOC_GLOBAL_SETTING_TOASTS_ENABLED -Value 0 -Type DWord"
+19:42:26 PRESTAGE rc=0 cmd=mkdir -p /c/course/06
+19:42:26 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/start_orders.py /c/course/06/start_orders.py
+19:42:26 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/check_lists.py /c/course/06/check_lists.py
+19:42:26 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/start_report.py /c/course/06/start_report.py
+19:42:27 PRESTAGE rc=0 cmd=cd /c/course/06 && /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe start_orders.py
+19:42:27 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/start/*.py /c/course/06/shop-orders/scripts/
+19:42:27 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/duplicates.py /c/course/06/shop-orders/scripts/duplicates.py
+19:42:27 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/best.py /c/course/06/shop-orders/scripts/best.py
+19:42:27 PRESTAGE rc=0 cmd=cd /c/course/06 && /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe start_report.py
+19:42:27 PRESTAGE rc=0 cmd=ls /c/course/06
+19:42:28 PRESTAGE rc=0 cmd=ls /c/course/06/shop-orders/scripts
+19:42:28 PRESTAGE-OK startDir=/c/course/06/shop-orders
+19:42:28 RC=PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ ' | export PATH=/c/vscode/bin:$PATH | export HISTFILE=/c/capture-hist.txt | export HISTSIZE=10000 | export HISTCONTROL=ignorespace | set -o history | PROMPT_COMMAND='history -a' | trap 'history -a' DEBUG | cd /c/course/06/shop-orders | 
+19:42:28 MINTTYRC=C:\Users\runneradmin\.minttyrc FONT=Consolas HEIGHT=28
+19:42:28 RUNNER=C:\Users\RUNNER~1\AppData\Local\Temp\course-run.cmd
+19:42:29 MINTTY_PID=2548
+19:42:32 TERM_HWND=393868 TITLE=GITBASH-CAPTURE                                                  
+19:42:32 MINTTY_CLIENT=1924x776 CELL=17.18x43.11
+19:42:34 TERM_RECT=-8,-8,1928,1040
+19:42:34 MINTTY_CLIENT_MAX=1920x1009
+19:42:34 TERMCLIENT_ORIGIN=0,23 size=1920x1009 take=1920x1009
+19:42:35 CLEARED_LAUNCHER
+19:42:35 GUIPROFILE=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile
+19:42:35 EDITOR-PROFILE-SEED path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=f541b3bfc723e64c bytes=1059
+19:42:35 EDITOR-PROFILE path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=f541b3bfc723e64c bytes=1059 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+19:42:35 EDITOR-PROFILE path=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json sha256=f541b3bfc723e64c bytes=1059 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+19:42:37 WARM-FROM-BEATSET=C:/course/06/shop-orders
+19:42:49 GUIWARM=hwnd 197276 rect 0,0,1920,1080 FULL=True title shop-orders - Visual Studio Code [Administrator]
+19:42:50 SHELL=hidden taskbar+icons
+19:42:50 TASKBAR auto-hide=on hidden-before-recording=true
+19:42:51 CLEAR-AFTER-FIT ctrl-l
+19:42:54 REC=started
+19:42:55 LECTURE-FROM-BRANCH=capture/l6p2
+19:42:55 CUE=GUI LECTURE=6 beatsetCue=True
+19:42:55 BEATSET-PROOF file=out/BEATSET-L6P2.json lecture=6 session=l6-p2-full beats=26 first_page=P02_FIRST_SET
+19:42:55 GUARD=pass file=out/BEATSET-L6P2.json lecture=6 cwd=/c/course/06/shop-orders
+19:42:55 DRYRUN-PRESTAGE paths=12
+19:42:55 DRYRUN file=out/BEATSET-L6P2.json cwd=/c/course/06/shop-orders paths_checked=51 created_by_beats=34 failures=0
+19:42:55 BEATSET=l6-p2-full BEATS=26
+19:42:55 NEXT_CAPTURE=GUI LINES=0
+19:42:58 PREFLIGHT-GATE-FRAME out\gui-gate.png
+19:42:59 PREFLIGHT-GATE raw={"frame": "out\\gui-gate.png", "ok": true, "reasons": [], "editor_inked": 0.097, "tab_inked": 0.3} | 
+19:42:59 PREFLIGHT-GATE pass reasons=0
+19:42:59 BEAT_START=P02_FIRST_SET AT=7.837
+19:42:59 FIXTURE-OK P02_FIRST_SET
+19:43:00 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+19:43:00 PROMPTWAIT=noread blank row - not treated as a running program
+19:43:00 CLEAR-BLOCKED no prompt - skipping the clear
+19:43:00 PROMPTWAIT=noread blank row - not treated as a running program
+19:43:00 CLEAR-BLOCKED no prompt - skipping the clear
+19:43:00 TERMCLEAR-PRE=P02_FIRST_SET
+19:43:00 TYPE-MS beat=P02_FIRST_SET ms=200
+19:43:00 GUIOPEN target=scripts/names.py exists=True rel=names.py
+19:43:01 FOCUSFIT fg=True refit=0 rect 0,0,1920,1080
+19:43:02 GUI=cli-open target=C:\course\06\shop-orders\scripts\names.py
+19:43:04 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:05 GUI=cli-open names.py opened=True
+19:43:05 GUIWINDOW=0,0,1920,1080 FULL=True title names.py - shop-orders - Visual Studio Code [Administrator]
+19:43:05 GUI=open scripts/names.py route=quickopen-or-newfile
+19:43:07 GUIWINDOW=0,0,1920,1080 HWND=197276
+19:43:10 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:10 GUI=open scripts/names.py refullscreen=asserted
+19:43:10 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:11 GUI=overlay-dismiss esc=2
+19:43:12 SHOT=out\gui-preflight.png
+19:43:12 PREFLIGHT-VISUAL PASS
+19:43:13 GUI=wait 900
+19:43:13 GUIOPEN target=scripts/names.py exists=True rel=names.py
+19:43:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:14 GUI=cli-open target=C:\course\06\shop-orders\scripts\names.py
+19:43:17 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:18 GUI=cli-open names.py opened=True
+19:43:18 GUIWINDOW=0,0,1920,1080 FULL=True title names.py - shop-orders - Visual Studio Code [Administrator]
+19:43:18 GUI=open scripts/names.py route=quickopen-or-newfile
+19:43:19 GUIWINDOW=0,0,1920,1080 HWND=197276
+19:43:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:22 GUI=open scripts/names.py refullscreen=asserted
+19:43:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:23 GUI=overlay-dismiss esc=2
+19:43:24 GUI=wait 900
+19:43:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:25 GUI=key ^g
+19:43:26 GUI=wait 400
+19:43:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:27 GUI=typeat len=1
+19:43:27 GUI=wait 300
+19:43:27 GUI=key-enter-consumed P02_FIRST_SET
+19:43:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:28 GUI=key {RIGHT}
+19:43:29 GUI=wait 300
+19:43:29 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:29 GUI=key {END}
+19:43:30 GUI=wait 150
+19:43:30 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:30 GUI=key {ENTER}
+19:43:31 GUI=wait 200
+19:43:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:37 GUI=typeat len=21
+19:43:37 GUI=wait 250
+19:43:37 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:38 GUI=key ^g
+19:43:38 GUI=wait 400
+19:43:38 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:40 GUI=typeat len=1
+19:43:40 GUI=wait 300
+19:43:40 GUI=key-enter-consumed P02_FIRST_SET
+19:43:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:41 GUI=key {RIGHT}
+19:43:41 GUI=wait 300
+19:43:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:42 GUI=key {END}
+19:43:42 GUI=wait 150
+19:43:42 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:43 GUI=key {ENTER}
+19:43:43 GUI=wait 200
+19:43:43 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:52 GUI=typeat len=32
+19:43:52 GUI=wait 250
+19:43:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:53 GUI=key ^g
+19:43:53 GUI=wait 400
+19:43:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:55 GUI=typeat len=1
+19:43:55 GUI=wait 300
+19:43:55 GUI=key-enter-consumed P02_FIRST_SET
+19:43:55 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:56 GUI=key {RIGHT}
+19:43:56 GUI=wait 300
+19:43:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:57 GUI=key {END}
+19:43:57 GUI=wait 150
+19:43:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:43:58 GUI=key {ENTER}
+19:43:58 GUI=wait 200
+19:43:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:44:02 GUI=typeat len=12
+19:44:03 GUI=wait 250
+19:44:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:44:03 GUI=key ^g
+19:44:04 GUI=wait 400
+19:44:04 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:44:05 GUI=typeat len=1
+19:44:06 GUI=wait 300
+19:44:06 GUI=key-enter-consumed P02_FIRST_SET
+19:44:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:44:07 GUI=key {RIGHT}
+19:44:07 GUI=wait 300
+19:44:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:44:08 GUI=key {END}
+19:44:08 GUI=wait 150
+19:44:08 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:44:09 GUI=key {ENTER}
+19:44:09 GUI=wait 200
+19:44:09 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:44:15 GUI=typeat len=20
+19:44:15 GUI=wait 250
+19:44:15 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:44:16 GUI=typed len=177 path=C:\course\06\shop-orders\scripts\names.py
+19:44:18 GUI=savecheck path=C:\course\06\shop-orders\scripts\names.py bytes=177
+19:44:18 GUI=file-after path=C:\course\06\shop-orders\scripts\names.py chars=177 sha=c39f6e1a86d25dcff2a324390141dadd7039a941662971d6eae3040956ab1c29
+19:44:18 GUI=file-text products = ["Rice 5 kg", "Tea 250 g", "Oil 1 L", "Rice 5 kg", "Tea 250 g"] | kinds = set(products) | print(len(products), len(kinds)) | print(kinds) | print(sorted(kinds)) |  |  |  |  | 
+19:44:19 GUI=wait 900
+19:44:19 GUI=wait 150
+19:44:19 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:44:20 GUI=key {HOME}
+19:44:20 GUI=wait 150
+19:44:21 TERMFOCUS=True fg=393868 term=393868 editor=197276
+19:44:21 GUI=wait 500
+19:44:24 TERMFIT rect=0,0,1920,777 ok=True
+19:44:24 TERMFOCUS=True fg=393868 term=393868 editor=197276
+19:44:24 PROMPTWAIT=noread blank row - not treated as a running program
+19:44:24 CLEAR-BLOCKED no prompt - skipping the clear
+19:44:24 PROMPTWAIT=noread blank row - not treated as a running program
+19:44:25 PROMPT-CLEAN line=python scripts/names.py
+19:44:25 LINECLEAN=ok line=python scripts/names.py
+19:44:30 TYPE-VIA=sendinput line=python scripts/names.py
+19:44:30 TYPED=python scripts/names.py T=98.798
+19:44:32 HISTORY-OK line=python scripts/names.py
+19:44:32 DWELL=600 AFTER=python scripts/names.py
+19:44:50 PAGECLOSE=no-sentinel P02_FIRST_SET falling back to the empty Enter
+19:44:51 PROMPTWAIT=noread blank row - not treated as a running program
+19:44:51 PAGE-CLOSED P02_FIRST_SET
+19:44:54 TERM-CLEAR-AFTER-CLOSE P02_FIRST_SET
+19:44:55 BEAT_START=P04_UNPAID_EDIT AT=124.102
+19:44:55 FIXTURE-OK P04_UNPAID_EDIT
+19:44:56 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+19:44:56 PROMPTWAIT=noread blank row - not treated as a running program
+19:44:56 CLEAR-BLOCKED no prompt - skipping the clear
+19:44:56 PROMPTWAIT=noread blank row - not treated as a running program
+19:44:56 CLEAR-BLOCKED no prompt - skipping the clear
+19:44:56 TERMCLEAR-PRE=P04_UNPAID_EDIT
+19:44:56 TYPE-MS beat=P04_UNPAID_EDIT ms=200
+19:44:56 GUIOPEN target=scripts/unpaid.py exists=True rel=unpaid.py
+19:45:04 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+19:45:05 GUI=cli-open target=C:\course\06\shop-orders\scripts\unpaid.py
+19:45:08 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:09 GUI=cli-open unpaid.py opened=True
+19:45:09 GUIWINDOW=0,0,1920,1080 FULL=True title unpaid.py - shop-orders - Visual Studio Code [Administrator]
+19:45:09 GUI=open scripts/unpaid.py route=quickopen-or-newfile
+19:45:10 GUIWINDOW=0,0,1920,1080 HWND=197276
+19:45:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:13 GUI=open scripts/unpaid.py refullscreen=asserted
+19:45:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:14 GUI=overlay-dismiss esc=2
+19:45:15 GUI=wait 900
+19:45:15 GUIOPEN target=scripts/unpaid.py exists=True rel=unpaid.py
+19:45:15 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:16 GUI=cli-open target=C:\course\06\shop-orders\scripts\unpaid.py
+19:45:18 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:19 GUI=cli-open unpaid.py opened=True
+19:45:19 GUIWINDOW=0,0,1920,1080 FULL=True title unpaid.py - shop-orders - Visual Studio Code [Administrator]
+19:45:19 GUI=open scripts/unpaid.py route=quickopen-or-newfile
+19:45:21 GUIWINDOW=0,0,1920,1080 HWND=197276
+19:45:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:24 GUI=open scripts/unpaid.py refullscreen=asserted
+19:45:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:25 GUI=overlay-dismiss esc=2
+19:45:26 GUI=wait 900
+19:45:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:27 GUI=key ^g
+19:45:27 GUI=wait 400
+19:45:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:29 GUI=typeat len=1
+19:45:29 GUI=wait 300
+19:45:29 GUI=key-enter-consumed P04_UNPAID_EDIT
+19:45:29 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:30 GUI=key {RIGHT}
+19:45:30 GUI=wait 300
+19:45:30 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:31 GUI=key {END}
+19:45:31 GUI=wait 150
+19:45:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:32 GUI=key {ENTER}
+19:45:32 GUI=wait 200
+19:45:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:37 GUI=typeat len=16
+19:45:37 GUI=wait 250
+19:45:37 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:38 GUI=key ^g
+19:45:39 GUI=wait 400
+19:45:39 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:40 GUI=typeat len=1
+19:45:41 GUI=wait 300
+19:45:41 GUI=key-enter-consumed P04_UNPAID_EDIT
+19:45:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:41 GUI=key {RIGHT}
+19:45:42 GUI=wait 300
+19:45:42 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:42 GUI=key {END}
+19:45:43 GUI=wait 150
+19:45:43 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:43 GUI=key {ENTER}
+19:45:44 GUI=wait 200
+19:45:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:52 GUI=typeat len=32
+19:45:52 GUI=wait 250
+19:45:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:53 GUI=key ^g
+19:45:54 GUI=wait 400
+19:45:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:55 GUI=typeat len=1
+19:45:56 GUI=wait 300
+19:45:56 GUI=key-enter-consumed P04_UNPAID_EDIT
+19:45:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:56 GUI=key {RIGHT}
+19:45:57 GUI=wait 300
+19:45:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:57 GUI=key {END}
+19:45:58 GUI=wait 150
+19:45:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:58 GUI=key {ENTER}
+19:45:59 GUI=wait 200
+19:45:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:05 GUI=typeat len=22
+19:46:05 GUI=wait 250
+19:46:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:06 GUI=key ^g
+19:46:06 GUI=wait 400
+19:46:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:08 GUI=typeat len=1
+19:46:08 GUI=wait 300
+19:46:08 GUI=key-enter-consumed P04_UNPAID_EDIT
+19:46:08 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:09 GUI=key {RIGHT}
+19:46:09 GUI=wait 300
+19:46:09 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:10 GUI=key {END}
+19:46:10 GUI=wait 150
+19:46:10 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:11 GUI=key {ENTER}
+19:46:11 GUI=wait 200
+19:46:11 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:16 GUI=typeat len=17
+19:46:17 GUI=wait 250
+19:46:17 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:18 GUI=key ^g
+19:46:18 GUI=wait 400
+19:46:18 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:20 GUI=typeat len=1
+19:46:20 GUI=wait 300
+19:46:20 GUI=key-enter-consumed P04_UNPAID_EDIT
+19:46:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:21 GUI=key {RIGHT}
+19:46:21 GUI=wait 300
+19:46:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:22 GUI=key {END}
+19:46:22 GUI=wait 150
+19:46:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:23 GUI=key {ENTER}
+19:46:23 GUI=wait 200
+19:46:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:26 GUI=typeat len=5
+19:46:26 GUI=wait 250
+19:46:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:27 GUI=key ^g
+19:46:27 GUI=wait 400
+19:46:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:29 GUI=typeat len=1
+19:46:29 GUI=wait 300
+19:46:29 GUI=key-enter-consumed P04_UNPAID_EDIT
+19:46:29 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:30 GUI=key {RIGHT}
+19:46:30 GUI=wait 300
+19:46:30 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:31 GUI=key {END}
+19:46:31 GUI=wait 150
+19:46:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:32 GUI=key {ENTER}
+19:46:32 GUI=wait 200
+19:46:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:38 GUI=typeat len=20
+19:46:38 GUI=wait 250
+19:46:38 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:39 GUI=typed len=152 path=C:\course\06\shop-orders\scripts\unpaid.py
+19:46:41 GUI=savecheck path=C:\course\06\shop-orders\scripts\unpaid.py bytes=152
+19:46:41 GUI=file-after path=C:\course\06\shop-orders\scripts\unpaid.py chars=152 sha=127541504e902b9615b7c179bd7e16de53905218831de28b8f0f658e8f44b270
+19:46:41 GUI=file-text unpaid = set() | unpaid.add(1007) | order_id = int(input("Order: ")) | if order_id in unpaid: |     print("Wait") | else: |     print("Send it") |  |  |  |  |  |  | 
+19:46:42 GUI=wait 900
+19:46:42 GUI=wait 150
+19:46:42 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:43 GUI=key {HOME}
+19:46:43 GUI=wait 150
+19:46:44 TERMFOCUS=True fg=393868 term=393868 editor=197276
+19:46:44 GUI=wait 500
+19:46:47 TERMFIT rect=0,0,1920,777 ok=True
+19:46:47 TERMFOCUS=True fg=393868 term=393868 editor=197276
+19:46:47 PROMPTWAIT=noread blank row - not treated as a running program
+19:46:47 CLEAR-BLOCKED no prompt - skipping the clear
+19:46:47 PROMPTWAIT=noread blank row - not treated as a running program
+19:46:48 PROMPT-CLEAN line=python scripts/unpaid.py
+19:46:48 LINECLEAN=ok line=python scripts/unpaid.py
+19:46:53 TYPE-VIA=sendinput line=python scripts/unpaid.py
+19:46:53 TYPED=python scripts/unpaid.py T=242.146
+19:46:55 HISTORY-ADVISORY line=python scripts/unpaid.py got=aid.py
+19:46:55 HISTORY-ADVISORY-FINAL want=python scripts/unpaid.py got=aid.py
+19:46:55 HISTORY-OK line=python scripts/unpaid.py
+19:46:55 DWELL=600 AFTER=python scripts/unpaid.py
+19:46:56 PROMPTWAIT=noread blank row - not treated as a running program
+19:46:56 PROMPT-CLEAN line=1007
+19:46:56 LINECLEAN=ok line=1007
+19:46:57 TYPE-VIA=sendinput line=1007
+19:46:57 TYPED=1007 T=246.115
+19:46:59 HISTORY-ADVISORY line=1007 got=aid.py
+19:46:59 HISTORY-ADVISORY-FINAL want=1007 got=aid.py
+19:46:59 HISTORY-OK line=1007
+19:46:59 DWELL=600 AFTER=1007
+19:47:18 PAGECLOSE=no-sentinel P04_UNPAID_EDIT falling back to the empty Enter
+19:47:18 PROMPTWAIT=noread blank row - not treated as a running program
+19:47:18 PAGE-CLOSED P04_UNPAID_EDIT
+19:47:21 TERM-CLEAR-AFTER-CLOSE P04_UNPAID_EDIT
+19:47:22 BEAT_START=P04_UNPAID_SECOND AT=271.453
+19:47:22 FIXTURE-OK P04_UNPAID_SECOND
+19:47:23 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+19:47:23 PROMPTWAIT=noread blank row - not treated as a running program
+19:47:23 CLEAR-BLOCKED no prompt - skipping the clear
+19:47:23 PROMPTWAIT=noread blank row - not treated as a running program
+19:47:24 CLEAR-BLOCKED no prompt - skipping the clear
+19:47:24 TERMCLEAR-PRE=P04_UNPAID_SECOND
+19:47:24 TYPE-MS beat=P04_UNPAID_SECOND ms=200
+19:47:26 TERMFIT rect=0,0,1920,777 ok=True
+19:47:26 TERMFOCUS=True fg=393868 term=393868 editor=197276
+19:47:26 PROMPTWAIT=noread blank row - not treated as a running program
+19:47:26 CLEAR-BLOCKED no prompt - skipping the clear
+19:47:27 PROMPTWAIT=noread blank row - not treated as a running program
+19:47:27 PROMPT-CLEAN line=python scripts/unpaid.py
+19:47:27 LINECLEAN=ok line=python scripts/unpaid.py
+19:47:32 TYPE-VIA=sendinput line=python scripts/unpaid.py
+19:47:32 TYPED=python scripts/unpaid.py T=281.477
+19:47:39 HISTORY-ADVISORY line=python scripts/unpaid.py got=
+19:47:39 HISTORY-ADVISORY-FINAL want=python scripts/unpaid.py got=
+19:47:39 HISTORY-OK line=python scripts/unpaid.py
+19:47:40 DWELL=600 AFTER=python scripts/unpaid.py
+19:47:40 PROMPTWAIT=noread blank row - not treated as a running program
+19:47:40 PROMPT-CLEAN line=1003
+19:47:40 LINECLEAN=ok line=1003
+19:47:41 TYPE-VIA=sendinput line=1003
+19:47:41 TYPED=1003 T=290.193
+19:47:48 HISTORY-ADVISORY line=1003 got=
+19:47:48 HISTORY-ADVISORY-FINAL want=1003 got=
+19:47:48 HISTORY-OK line=1003
+19:47:48 DWELL=600 AFTER=1003
+19:48:06 PAGECLOSE=no-sentinel P04_UNPAID_SECOND falling back to the empty Enter
+19:48:07 PROMPTWAIT=noread blank row - not treated as a running program
+19:48:07 PAGE-CLOSED P04_UNPAID_SECOND
+19:48:10 TERM-CLEAR-AFTER-CLOSE P04_UNPAID_SECOND
+19:48:11 BEAT_START=P05_TWO_SETS AT=320.363
+19:48:11 FIXTURE-OK P05_TWO_SETS
+19:48:12 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+19:48:12 PROMPTWAIT=noread blank row - not treated as a running program
+19:48:12 CLEAR-BLOCKED no prompt - skipping the clear
+19:48:12 PROMPTWAIT=noread blank row - not treated as a running program
+19:48:12 CLEAR-BLOCKED no prompt - skipping the clear
+19:48:13 TERMCLEAR-PRE=P05_TWO_SETS
+19:48:13 TYPE-MS beat=P05_TWO_SETS ms=200
+19:48:20 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+19:48:21 GUI=key ^n
+19:48:22 GUI=wait 700
+19:48:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:48:22 GUI=save-path scripts/sent.py -> C:\course\06\shop-orders\scripts\sent.py runCwd=/c/course/06/shop-orders
+19:48:39 GUI=save scripts/sent.py attempt=1 EXISTS=False
+19:48:40 FOCUSFIT fg=True refit=0 rect 0,0,1920,1080
+19:48:58 GUI=save scripts/sent.py attempt=2 EXISTS=False
+19:48:58 FOCUSFIT fast=1 rect 0,0,1920,1080
