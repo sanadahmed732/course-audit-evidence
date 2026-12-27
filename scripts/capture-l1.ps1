@@ -1337,8 +1337,10 @@ function Type-Line([string]$t, [int]$d = 30) {
   # line and break the command (run 52103157252: bash: $'\201\203python': command not found, and
   # eight bytes before `cat`). Wait for the queue to drain, then kill the line before typing.
   Start-Sleep -Milliseconds 400
-  [Keys]::PostChar($target, [char]21)
-  Start-Sleep -Milliseconds 150
+  # No Ctrl+U here: on this session readline miscounts the prompt, so Ctrl+U leaves the cursor at
+  # the start of the prompt line and the typed command overwrites it ("/c/course/06/shop-python
+  # scripts/unpaid.py" in run 52109930088). The drain alone is what keeps the queued editor
+  # keystrokes out.
   Log ('LINECLEAN=ok line=' + $t)
   if (-not $script:typedLines) { $script:typedLines = @() }
   $script:typedLines += ,[string]$t
