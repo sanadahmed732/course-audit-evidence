@@ -1903,6 +1903,9 @@ if ($want -eq 'GUI') {
         Log ('TERMCLEAR-PRE=' + $b.id)
       }
     }
+    # per-page typing rate (Main, 27 Dec): a page declares typeMs so its typed footage lands
+    # inside its narration window without compressing the take afterwards. Unset keeps 110.
+    if ($b.typeMs) { $script:TypeCharMs = [int]$b.typeMs; Log ('TYPEMS=' + $script:TypeCharMs + ' beat=' + $b.id) }
     if ($b.gui -and $b.gui.Count -gt 0) {
       foreach ($st in $b.gui) {
         if ($st -match '^open:(.+)$') {
