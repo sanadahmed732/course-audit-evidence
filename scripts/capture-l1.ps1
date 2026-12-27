@@ -2541,7 +2541,12 @@ if ($want -eq 'GUI') {
                   if ($shaN -ne $script:expectAfter[$akey]) {
                     Log ('EDIT-MISMATCH ' + $b.id + ' ' + $akey + ' chars=' + $raw.Length + ' sha=' + $shaN.Substring(0,12) + ' want=' + $script:expectAfter[$akey].Substring(0,12))
                     Log ('GUI=file-hex ' + ([System.BitConverter]::ToString([System.Text.Encoding]::UTF8.GetBytes($raw))).Replace('-',''))
-                    throw ('EDIT-MISMATCH ' + $b.id + ': ' + $akey + ' is not the content the page declared')
+                    # Collect instead of aborting: the take is already lost, and one run should
+                    # name every wrong expectation rather than one per run. The run still fails,
+                    # before TAKE-HEALTH, with the count.
+                    if (-not $script:editMismatch) { $script:editMismatch = @() }
+                    $script:editMismatch += ($b.id + ' ' + $akey + ' chars=' + $raw.Length + ' sha=' + $shaN.Substring(0,12) + ' want=' + $script:expectAfter[$akey].Substring(0,12))
+                    Log ('EDIT-MISMATCH-COLLECTED ' + $b.id + ' ' + $akey + ' total=' + $script:editMismatch.Count)
                   }
                   Log ('EDIT-OK ' + $b.id + ' ' + $akey)
                 }
@@ -3094,6 +3099,9 @@ if ($script:expectText -and $script:expectText.Count -gt 0) {
 }
 if ($script:fileFail -ne 0) {
   throw ('FILE-GATE: ' + $script:fileFail + ' file check(s) failed on this take; a take whose saved file does not match what was asked for is not delivered')
+}
+if ($script:editMismatch -and $script:editMismatch.Count -gt 0) {
+  throw ('EDIT-MISMATCH-ANY ' + $script:editMismatch.Count + ': ' + ($script:editMismatch -join ' | '))
 }
 $hl = 'TAKE-HEALTH=' + $health + ' beats=' + $beatsOut + ' pages=' + $pageCount + ' opened_ok=' + $script:openOk + ' opened_fail=' + $script:openFail + ' verify_fail=' + $script:verifyFail + ' files_checked=' + $script:fileCheck + ' files_fail=' + $script:fileFail + ' clip=' + $capTake + ' bytes=' + $takeBytes + ' inputs=main@' + $env:GITHUB_SHA + ' run=' + $env:GITHUB_RUN_ID
 Log $hl
