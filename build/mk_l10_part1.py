@@ -166,7 +166,20 @@ SHELF_FIX = SHELF_FIX.replace("        self._quantity = quantity\n",
 
 beats = []
 
-def beat(bid, page, audio, shell=(), gui=(), setup=(), after=None, expect=None, type_ms=110):
+def rate(gui):
+    """Typing rate for this page: fast enough that the typed footage lands inside its narration."""
+    typed = sum(len(g[7:]) for g in gui if g.startswith('typeat:'))
+    if not typed:
+        return 110
+    lines = sum(1 for g in gui if g.startswith('typeat:'))
+    if typed >= 120:
+        return 50
+    if typed >= 60:
+        return 70
+    return 90
+
+
+def beat(bid, page, audio, shell=(), gui=(), setup=(), after=None, expect=None, type_ms=None):
     beats.append({
         "id": bid, "page": page,
         "gui": list(gui), "lines": list(shell),
@@ -174,7 +187,7 @@ def beat(bid, page, audio, shell=(), gui=(), setup=(), after=None, expect=None, 
         "verify": "", "expect": "",
         "expectLines": expect or [],
         "pad": round(audio + 0.6, 2),
-        "typeMs": type_ms,
+        "typeMs": type_ms if type_ms else rate(gui),
         "fixtures": {},
         "afterSha": {k: sha(v) for k, v in (after or {}).items()},
     })
