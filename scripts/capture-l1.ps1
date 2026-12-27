@@ -1369,6 +1369,11 @@ function Type-Line([string]$t, [int]$d = 200) {
   # Sent before every typed command, not only when the ledger complains.
   [Keys]::PostChar($target, [char]3)
   Start-Sleep -Milliseconds 300
+  # CLEAN-SCREEN (Main, 27 Dec): the learner must not see the ^C that the kill leaves on the prompt
+  # line. Ctrl+L wipes the viewport and repaints the prompt at the top, so the page opens on a clean
+  # screen. It is a keystroke, not a typed command, so it never enters the shell history or the
+  # typed-line ledger, and unlike a typed `clear` it cannot land in the middle of the next command.
+  try { [Keys]::PostChar($target, [char]12); Start-Sleep -Milliseconds 350; Log ('LINECLEAN=ctrl-l line=' + $t) } catch { Log ('LINECLEAN-CLEAR-FAIL ' + $_.Exception.Message) }
   Log ('LINECLEAN=ctrl-c line=' + $t)
   if (-not $script:typedLines) { $script:typedLines = @() }
   $script:typedLines += ,[string]$t
