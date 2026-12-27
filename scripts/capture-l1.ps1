@@ -1328,7 +1328,12 @@ function Type-Line([string]$t, [int]$d = 30) {
     Log ('HANDLE_STALE=using last known handle ' + $target)
   }
   if ($target -eq [IntPtr]::Zero) { Log ('NO_HANDLE_AT_ALL=' + $t); return }
-  Wait-Ready $target (Line-Is-Command $t)
+  # A prompt this image does not render green must not fail a page: the sentinel close proves
+  # the shell is alive at the end of every beat, so a prompt wait that times out here is logged
+  # and the line is typed into a screen that has settled. Run 52097014278 died here on beat
+  # P03 with the shell alive (PAGECLOSE=sentinel-screen on the beat before it).
+  try { Wait-Ready $target (Line-Is-Command $t) } catch { Log ('PROMPTWAIT-NONFATAL: ' + $_.Exception.Message) }
+  Start-Sleep -Milliseconds 250
   [Keys]::PostText($target, $t, $d)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
