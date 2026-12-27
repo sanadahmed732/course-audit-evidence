@@ -1284,7 +1284,11 @@ function Get-ScreenRow([IntPtr]$h) {
   return $best
 }
 
-function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 25000) {
+# 8000, not 25000 (Main, 27 Dec, from lecture 9): every corrupted line followed a prompt wait that
+# timed out at 25 s, and whatever arrived during those 25 seconds was still on the input line when
+# the command was typed. Eight seconds decides the prompt is not coming; the sentinel close already
+# proves the shell is alive at the end of the beat.
+function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
   if ($h -eq [IntPtr]::Zero) { return }
   try {
     if ([Win]::GetForegroundWindow() -ne $h) { Log 'PROMPTWAIT=skip not-foreground'; return }
