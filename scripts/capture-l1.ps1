@@ -331,7 +331,9 @@ Log ('TAKE-MODE=' + $TakeMode)
     Log ('PRESTAGE-OK startDir=' + $startDir)
   }
 }
-$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=/c/vscode/bin:`$PATH`ncd $startDir`n"
+$histFile = '/c/capture-hist.txt'
+Remove-Item -LiteralPath 'C:/capture-hist.txt' -Force -ErrorAction SilentlyContinue
+$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=/c/vscode/bin:`$PATH`nexport HISTFILE=" + $histFile + "`nexport HISTSIZE=10000`nset -o history`nPROMPT_COMMAND='history -a'`ncd $startDir`n"
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
 Log ("RC=" + ($rc -replace "`n", ' | '))
 
@@ -1353,6 +1355,35 @@ function Type-Line([string]$t, [int]$d = 30) {
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
   Start-Sleep -Milliseconds 1800
+  # HISTORY-CHECK: what the shell received, read off its own history file. Nothing is typed on
+  # screen for this. A junk prefix or a mangled line shows up here as a mismatch; one retry with
+  # Ctrl+E, Ctrl+U and the line again; a second mismatch fails the beat.
+  $want = $t.Trim()
+  $got = ''
+  for ($attempt = 0; $attempt -lt 2; $attempt++) {
+    $got = ''
+    try {
+      if (Test-Path -LiteralPath 'C:/capture-hist.txt') {
+        $tail = @(Get-Content -LiteralPath 'C:/capture-hist.txt' -Tail 1 -ErrorAction SilentlyContinue)
+        if ($tail.Count -gt 0) { $got = ([string]$tail[0]).Trim() }
+      }
+    } catch { $got = '' }
+    if ($got -eq $want) { break }
+    if ($attempt -eq 0) {
+      Log ('HISTORY-MISMATCH retry line=' + $want + ' got=' + $got)
+      [Keys]::PostChar($target, [char]5)
+      Start-Sleep -Milliseconds 120
+      [Keys]::PostChar($target, [char]21)
+      Start-Sleep -Milliseconds 150
+      [Keys]::PostText($target, $t, $d)
+      Start-Sleep -Milliseconds 2200
+    }
+  }
+  if ($got -ne $want) {
+    Log ('RETYPE-FAILED want=' + $want + ' got=' + $got)
+    throw ('RETYPE-FAILED want=' + $want + ' got=' + $got)
+  }
+  Log ('HISTORY-OK line=' + $want)
 }
 
 $queue = @(
