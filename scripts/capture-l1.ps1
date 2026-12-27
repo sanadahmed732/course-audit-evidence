@@ -1312,6 +1312,11 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 25000) {
     }
     Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2))
     if ($wantPrompt) { throw ('the shell prompt did not come back within the wait - a program is still running') }
+    # After a long wait the next typed line has arrived with its first character replaced by two
+    # C1 bytes: run 52107072586 typed `code .` and the shell received $'\201\203ode', and run
+    # 52114057367 did the same to `wait:1500`. One empty Enter moves the line on with nothing on
+    # screen, and the line after it types clean.
+    try { [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 450 } catch { }
   } catch {
     Log ('PROMPTWAIT=error ' + $_.Exception.Message)
     # The guards below exist to stop a beat from typing into a running program. Swallowing the
@@ -1334,6 +1339,12 @@ function Type-Line([string]$t, [int]$d = 30) {
   # P03 with the shell alive (PAGECLOSE=sentinel-screen on the beat before it).
   try { Wait-Ready $target (Line-Is-Command $t) } catch { Log ('PROMPTWAIT-NONFATAL: ' + $_.Exception.Message) }
   Start-Sleep -Milliseconds 250
+  # STRAY-KILL: every corrupted line in the takes so far came right after a prompt wait that
+  # timed out (`code .`, `wait:1500`, `python scripts/settings.py`, `python scripts/env.py`),
+  # always as two C1 bytes in front of the command. Stray bytes that arrive during a long wait
+  # sit in the input line until something is typed after them; Ctrl+U kills that line and
+  # prints nothing.
+  try { [System.Windows.Forms.SendKeys]::SendWait('^u'); Start-Sleep -Milliseconds 200 } catch { }
   [Keys]::PostText($target, $t, $d)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
