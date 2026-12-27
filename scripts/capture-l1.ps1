@@ -333,7 +333,7 @@ Log ('TAKE-MODE=' + $TakeMode)
 }
 $histFile = '/c/capture-hist.txt'
 Remove-Item -LiteralPath 'C:/capture-hist.txt' -Force -ErrorAction SilentlyContinue
-$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=/c/vscode/bin:`$PATH`nexport HISTFILE=" + $histFile + "`nexport HISTSIZE=10000`nset -o history`nPROMPT_COMMAND='history -a'`ncd $startDir`n"
+$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=/c/vscode/bin:`$PATH`nexport HISTFILE=" + $histFile + "`nexport HISTSIZE=10000`nexport HISTCONTROL=ignorespace`nset -o history`nPROMPT_COMMAND='history -a'`ntrap 'history -a' DEBUG`ncd $startDir`n"
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
 Log ("RC=" + ($rc -replace "`n", ' | '))
 
@@ -1323,7 +1323,7 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 25000) {
   }
 }
 
-function Type-Line([string]$t, [int]$d = 30) {
+function Type-Line([string]$t, [int]$d = 200) {
   $target = Get-Term
   if ($target -eq [IntPtr]::Zero) {
     $target = $script:lastTerm
@@ -1339,14 +1339,17 @@ function Type-Line([string]$t, [int]$d = 30) {
   # line and break the command (run 52103157252: bash: $'\201\203python': command not found, and
   # eight bytes before `cat`). Wait for the queue to drain, then kill the line before typing.
   Start-Sleep -Milliseconds 400
-  # Queued bytes still land at the start of the line even with the drain (runs 52114930443 and
-  # 52114932966: `bash: $'\201\203code': command not found`). End of line first, then kill the
-  # line: Ctrl+E puts the cursor after whatever is queued, so Ctrl+U removes it without moving
-  # into the prompt (Ctrl+U alone overwrote the prompt in run 52109930088).
-  [Keys]::PostChar($target, [char]5)
-  Start-Sleep -Milliseconds 120
-  [Keys]::PostChar($target, [char]21)
-  Start-Sleep -Milliseconds 150
+  # No line clear here: on a line where readline has lost prompt tracking, Ctrl+E then Ctrl+U eats
+  # part of the prompt itself (run 52121110274 filmed `/c/course/06/shop-python scripts/unpaid.py`).
+  # The clear now runs only when the history check has already found a mismatch, so the common path
+  # types straight after the drain (Main, 27 Dec).
+  # Ctrl+C before every typed command (Main, 27 Dec): it discards whatever the input line holds
+  # and cannot eat the prompt, so the command starts on a clean line even when the previous beat
+  # left readline's cursor model out of step. 200 ms per character is the pace for every take
+  # dispatched after 16:27, so the film reads at the speed a learner types.
+  [Keys]::PostChar($target, [char]3)
+  Start-Sleep -Milliseconds 700
+  Log ('CTRLC-BEFORE line=' + $t)
   Log ('LINECLEAN=ok line=' + $t)
   if (-not $script:typedLines) { $script:typedLines = @() }
   $script:typedLines += ,[string]$t
@@ -1383,10 +1386,10 @@ function Type-Line([string]$t, [int]$d = 30) {
     if ($got -eq $want) { break }
     if ($attempt -eq 0) {
       Log ('HISTORY-MISMATCH retry line=' + $want + ' got=' + $got)
-      [Keys]::PostChar($target, [char]5)
-      Start-Sleep -Milliseconds 120
-      [Keys]::PostChar($target, [char]21)
-      Start-Sleep -Milliseconds 150
+      # Ctrl+C, not Ctrl+U: it discards the input line whatever readline thinks the cursor is doing,
+      # and it cannot eat the prompt (Main, 27 Dec).
+      [Keys]::PostChar($target, [char]3)
+      Start-Sleep -Milliseconds 900
       [Keys]::PostText($target, $t, $d)
       Start-Sleep -Milliseconds 2200
     }
@@ -2810,7 +2813,7 @@ if ($want -eq 'GUI') {
           # because the shell ran the command.
           $token = 'READY9-' + (Get-Random -Minimum 1000 -Maximum 9999)
           $before = Screen-Signature $tp2
-          [Keys]::PostText($tp2, ('echo ' + $token), 26)
+          [Keys]::PostText($tp2, (' echo ' + $token), 26)
           Start-Sleep -Milliseconds 200
           [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
           $seen = $false
@@ -2845,8 +2848,10 @@ if ($want -eq 'GUI') {
       if ($tp3 -ne [IntPtr]::Zero) {
         try { [void][Win]::ForceForeground($tp3) } catch { }
         Start-Sleep -Milliseconds 200
-        [System.Windows.Forms.SendKeys]::SendWait('^l')
-        Start-Sleep -Milliseconds 400
+        # Ctrl+L does not reach this terminal (run 52121110274 still filmed `echo READY9-9120` on the
+        # next page), so the screen is cleared the way a person clears it: by running `clear`.
+        [Keys]::PostText($tp3, ' clear', 26)
+        Start-Sleep -Milliseconds 900
         Log ('TERM-CLEAR-AFTER-CLOSE ' + $b.id)
       }
     }
@@ -3155,4 +3160,15 @@ if ($script:fileFail -ne 0) {
 $hl = 'TAKE-HEALTH=' + $health + ' beats=' + $beatsOut + ' pages=' + $pageCount + ' opened_ok=' + $script:openOk + ' opened_fail=' + $script:openFail + ' verify_fail=' + $script:verifyFail + ' files_checked=' + $script:fileCheck + ' files_fail=' + $script:fileFail + ' clip=' + $capTake + ' bytes=' + $takeBytes + ' inputs=main@' + $env:GITHUB_SHA + ' run=' + $env:GITHUB_RUN_ID
 Log $hl
 Write-Host $hl
+# The rehearsal intermediate is re-created by every take, so committing it makes the next take's
+# evidence push collide on a binary and the workflow's rebase fallback throws the whole take away
+# while still logging PUSH=OK (run 52132374367 was lost this way). The deliverable is GUI.mp4;
+# the raw is not evidence. Remove it here, before the commit step can see it.
+foreach ($stale in @('out/L1-REHEARSAL-raw.mkv')) {
+  $staleAbs = Join-Path (Get-Location) ($stale -replace '/','\')
+  if (Test-Path -LiteralPath $staleAbs) {
+    Remove-Item -LiteralPath $staleAbs -Force -ErrorAction SilentlyContinue
+    Log ('RAW-REMOVED ' + $stale)
+  }
+}
 Log 'BASH-CAPTURE-DONE'
