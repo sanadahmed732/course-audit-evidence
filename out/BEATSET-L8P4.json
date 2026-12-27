@@ -1,0 +1,273 @@
+{
+ "lecture": 8,
+ "session": "l8p2-l8p4",
+ "cwd": "/c/course",
+ "warm": "C:/course/start_files.py",
+ "prestage": [
+  "reg add 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings' /v NOC_GLOBAL_SETTING_TOASTS_ENABLED /t REG_DWORD /d 0 /f || true",
+  "reg add 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications' /v ToastEnabled /t REG_DWORD /d 0 /f || true",
+  "powershell -NoProfile -Command \"Get-Service 'WpnUserService*' -ErrorAction SilentlyContinue | Stop-Service -Force -ErrorAction SilentlyContinue; Get-Process ShellExperienceHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue\" || true",
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l8/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course",
+  "cp -r /d/a/course-audit-evidence/course-audit-evidence/assets/l8/project1 /c/course/project1",
+  "cp /c/course/project1/start_files.py /c/course/start_files.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l8/check_orders.py /c/course/check_orders.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l8/camera_clean.py /c/course/camera_clean.py",
+  "ls /c/course"
+ ],
+ "beats": [
+  {
+   "id": "Q15_COPY",
+   "page": "8-P15_big_file",
+   "lines": [
+    "ls .. @3000"
+   ],
+   "typeMs": 200,
+   "setup": [
+    "cp -r /c/course/project1 /c/course/08 && rm -rf /c/course/project1"
+   ]
+  },
+  {
+   "id": "Q15_RUN",
+   "page": "8-P15_big_file",
+   "lines": [
+    "python ../measure_memory.py @6000"
+   ],
+   "expectLines": [
+    "Lines        : 200000",
+    "Same answer  : yes"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q17_WRITE",
+   "page": "8-P17_find_problem",
+   "gui": [
+    "key:^n",
+    "wait:800",
+    "save:scripts/problems.py",
+    "wait:2000",
+    "typeat:def find_problem(product, quantity):",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:    if product == \"\":",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:        return \"missing\"",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:    if not quantity.isdigit():",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:        return \"quantity\"",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:    return \"\"",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:print([find_problem(\"\", \"3\")])",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:print([find_problem(\"Tea 250 g\", \"two\")])",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:print([find_problem(\"Tea 250 g\", \"3\")])",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q17_RUN",
+   "page": "8-P17_find_problem",
+   "lines": [
+    "python scripts/problems.py @5000"
+   ],
+   "expectLines": [
+    "['missing']",
+    "['quantity']",
+    "['']"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q21_README",
+   "page": "8-P21_read_task",
+   "lines": [
+    "cat README.md @4500"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q21_DATA",
+   "page": "8-P21_read_task",
+   "lines": [
+    "cat data/new_orders.csv @4500"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q23_COPY",
+   "page": "8-P23_check_orders",
+   "lines": [
+    "cp ../../check_orders.py .. @2500",
+    "ls .. @3000"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q23_CHECK",
+   "page": "8-P23_check_orders",
+   "lines": [
+    "python ../check_orders.py @5000"
+   ],
+   "expectLines": [
+    "WRONG    clean.jsonl",
+    "WRONG    rejected.csv",
+    "NOT READY"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q23_FIX",
+   "page": "8-P23_check_orders",
+   "gui": [
+    "open:scripts/clean_orders.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:20",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:if read_date(row[\"date\"]) > LAST_DAY:",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q23_AFTER",
+   "page": "8-P23_check_orders",
+   "lines": [
+    "python ../check_orders.py @4500"
+   ],
+   "expectLines": [
+    "OK       rejected.csv",
+    "WRONG    clean.jsonl"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q24_CHECK",
+   "page": "8-P24_check_ready",
+   "lines": [
+    "python ../check_orders.py @4000"
+   ],
+   "expectLines": [
+    "Key      : quantity",
+    "Expected : 3",
+    "Found    : \"3\""
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q24_FIX",
+   "page": "8-P24_check_ready",
+   "gui": [
+    "open:scripts/clean_orders.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:30",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:\"quantity\": quantity,",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q24_READY",
+   "page": "8-P24_check_ready",
+   "lines": [
+    "python ../check_orders.py @4500"
+   ],
+   "expectLines": [
+    "OK       clean.jsonl",
+    "OK       rejected.csv",
+    "READY"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q01_RUN",
+   "page": "8-P01_open_clean",
+   "lines": [
+    "python scripts/clean_orders.py @2500",
+    "cat out/clean.jsonl @4500",
+    "cat out/rejected.csv @4500"
+   ],
+   "expectLines": [
+    "2026-12-09",
+    "missing",
+    "quantity"
+   ],
+   "typeMs": 200
+  }
+ ],
+ "declares": {
+  "Q02_CAT": [
+   "/c/course/08/shop-files/data/shop.json",
+   "/c/course/08/shop-files/data/broken.json",
+   "/c/course/08/shop-files/data/returns.jsonl",
+   "/c/course/08/shop-files/data/new_orders.csv",
+   "/c/course/08/shop-files/README.md",
+   "/c/course/08/shop-files/scripts/clean_orders.py",
+   "/c/course/08/shop-files/out/clean.jsonl",
+   "/c/course/08/shop-files/out/rejected.csv",
+   "/c/course/08/shop-files/scripts/read.py"
+  ],
+  "Q15_COPY": [
+   "/c/course/08/measure_memory.py"
+  ],
+  "Q23_COPY": [
+   "/c/course/08/check_orders.py"
+  ],
+  "Q05_RUN": [
+   "/c/course/08/shop-files/out/names.json"
+  ]
+ },
+ "seed": []
+}

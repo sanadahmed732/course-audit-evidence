@@ -1,0 +1,632 @@
+{
+ "lecture": 8,
+ "session": "l8p2-l8p3",
+ "cwd": "/c/course",
+ "warm": "C:/course/start_files.py",
+ "prestage": [
+  "reg add 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings' /v NOC_GLOBAL_SETTING_TOASTS_ENABLED /t REG_DWORD /d 0 /f || true",
+  "reg add 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications' /v ToastEnabled /t REG_DWORD /d 0 /f || true",
+  "powershell -NoProfile -Command \"Get-Service 'WpnUserService*' -ErrorAction SilentlyContinue | Stop-Service -Force -ErrorAction SilentlyContinue; Get-Process ShellExperienceHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue\" || true",
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l8/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course",
+  "cp -r /d/a/course-audit-evidence/course-audit-evidence/assets/l8/project1 /c/course/project1",
+  "cp /c/course/project1/start_files.py /c/course/start_files.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l8/check_orders.py /c/course/check_orders.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l8/camera_clean.py /c/course/camera_clean.py",
+  "ls /c/course"
+ ],
+ "beats": [
+  {
+   "id": "Q02_CAT",
+   "page": "8-P02_first_json",
+   "setup": [
+    "cp -r /c/course/project1 /c/course/08 && rm -rf /c/course/project1"
+   ],
+   "lines": [
+    "cd /c/course/08/shop-files @2500",
+    "cat data/shop.json @3500"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q02_WRITE",
+   "page": "8-P02_first_json",
+   "gui": [
+    "key:^n",
+    "wait:800",
+    "save:scripts/shop.py",
+    "wait:2000",
+    "typeat:import json",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:from pathlib import Path",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:shop = json.loads(Path(\"data/shop.json\").read_text(encoding=\"utf-8\"))",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:print(shop[\"name\"], shop[\"open\"], shop[\"phone\"])",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:print(shop[\"days\"][0])",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q02_RUN",
+   "page": "8-P02_first_json",
+   "lines": [
+    "python scripts/shop.py @3500"
+   ],
+   "expectLines": [
+    "Corner shop True None",
+    "Sat"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q04_CAT",
+   "page": "8-P04_broken_json",
+   "lines": [
+    "cat data/broken.json @2500"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q04_PATH",
+   "page": "8-P04_broken_json",
+   "gui": [
+    "open:scripts/shop.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:3",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:shop = json.loads(Path(\"data/broken.json\").read_text(encoding=\"utf-8\"))",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q04_FAIL",
+   "page": "8-P04_broken_json",
+   "lines": [
+    "python scripts/shop.py @5000"
+   ],
+   "expectLines": [
+    "JSONDecodeError"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q05_WRITE",
+   "page": "8-P05_write_json",
+   "gui": [
+    "key:^n",
+    "wait:800",
+    "save:scripts/names.py",
+    "wait:2000",
+    "typeat:import json",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:from pathlib import Path",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:names = {\"Rice 5 kg\": Path(\"data/name.txt\").read_text(encoding=\"utf-8\")}",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:text = json.dumps(names, indent=2)",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:Path(\"out/names.json\").write_text(text, encoding=\"utf-8\", newline=\"\")",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:print(json.loads(text) == names)",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q05_RUN",
+   "page": "8-P05_write_json",
+   "lines": [
+    "python scripts/names.py @2500",
+    "cat out/names.json @4000"
+   ],
+   "expectLines": [
+    "True",
+    "\\u0623\\u0631\\u0632"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q06_CAT",
+   "page": "8-P06_one_per_line",
+   "lines": [
+    "cat data/returns.jsonl @2500"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q06_WRITE",
+   "page": "8-P06_one_per_line",
+   "gui": [
+    "key:^n",
+    "wait:800",
+    "save:scripts/returns.py",
+    "wait:2000",
+    "typeat:import json",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:from pathlib import Path",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:text = Path(\"data/returns.jsonl\").read_text(encoding=\"utf-8\")",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:print(json.loads(text))",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q06_FAIL",
+   "page": "8-P06_one_per_line",
+   "lines": [
+    "python scripts/returns.py @5000"
+   ],
+   "expectLines": [
+    "Extra data"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q07_TOTAL",
+   "page": "8-P07_line_by_line",
+   "gui": [
+    "open:scripts/returns.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:3",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:total = 0",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q07_OPEN",
+   "page": "8-P07_line_by_line",
+   "gui": [
+    "open:scripts/returns.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:4",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:with Path(\"data/returns.jsonl\").open(encoding=\"utf-8\") as file:",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q07_LOOP",
+   "page": "8-P07_line_by_line",
+   "gui": [
+    "open:scripts/returns.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:4",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:    for line in file:",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:        total += json.loads(line)[\"quantity\"]",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:print(total)",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q07_RUN",
+   "page": "8-P07_line_by_line",
+   "lines": [
+    "python scripts/returns.py @4000"
+   ],
+   "expectLines": [
+    "7"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q09_WRITE",
+   "page": "8-P09_text_dates",
+   "gui": [
+    "key:^n",
+    "wait:800",
+    "save:scripts/dates.py",
+    "wait:2000",
+    "typeat:first = \"9/12/2026\"",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:second = \"10/12/2026\"",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:print(first < second)",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q09_RUN",
+   "page": "8-P09_text_dates",
+   "lines": [
+    "python scripts/dates.py @4000"
+   ],
+   "expectLines": [
+    "False"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q10_IMPORT",
+   "page": "8-P10_real_dates",
+   "gui": [
+    "open:scripts/dates.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:1",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:from datetime import datetime",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q10_FIRST",
+   "page": "8-P10_real_dates",
+   "gui": [
+    "open:scripts/dates.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:2",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:first = datetime.strptime(\"9/12/2026\", \"%d/%m/%Y\")",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q10_SECOND",
+   "page": "8-P10_real_dates",
+   "gui": [
+    "open:scripts/dates.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:3",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:second = datetime.strptime(\"10/12/2026\", \"%d/%m/%Y\")",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q10_DAYS",
+   "page": "8-P10_real_dates",
+   "gui": [
+    "open:scripts/dates.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:4",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:print((second - first).days)",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q10_RUN",
+   "page": "8-P10_real_dates",
+   "lines": [
+    "python scripts/dates.py @4000"
+   ],
+   "expectLines": [
+    "True",
+    "1"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q12_WRITE",
+   "page": "8-P12_day_or_month",
+   "gui": [
+    "key:^n",
+    "wait:800",
+    "save:scripts/which_day.py",
+    "wait:2000",
+    "typeat:from datetime import datetime",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:text = \"3/4/2026\"",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:print(datetime.strptime(text, \"%d/%m/%Y\").date())",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:print(datetime.strptime(text, \"%m/%d/%Y\").date())",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q12_RUN",
+   "page": "8-P12_day_or_month",
+   "lines": [
+    "python scripts/which_day.py @4000"
+   ],
+   "expectLines": [
+    "2026-04-03",
+    "2026-03-04"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q13_WRITE",
+   "page": "8-P13_wrong_shape",
+   "gui": [
+    "key:^n",
+    "wait:800",
+    "save:scripts/iso.py",
+    "wait:2000",
+    "typeat:from datetime import datetime",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:day = datetime.strptime(\"2026-04-03\", \"%d/%m/%Y\")",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:print(day.date().isoformat())",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q13_FAIL",
+   "page": "8-P13_wrong_shape",
+   "lines": [
+    "python scripts/iso.py @5000"
+   ],
+   "expectLines": [
+    "ValueError"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q13_FIX",
+   "page": "8-P13_wrong_shape",
+   "gui": [
+    "open:scripts/iso.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:2",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:day = datetime.strptime(\"2026-04-03\", \"%Y-%m-%d\")",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "Q13_RUN",
+   "page": "8-P13_wrong_shape",
+   "lines": [
+    "python scripts/iso.py @3000"
+   ],
+   "expectLines": [
+    "2026-04-03"
+   ],
+   "typeMs": 200
+  }
+ ],
+ "declares": {
+  "Q02_CAT": [
+   "/c/course/08/shop-files/data/shop.json",
+   "/c/course/08/shop-files/data/broken.json",
+   "/c/course/08/shop-files/data/returns.jsonl",
+   "/c/course/08/shop-files/data/new_orders.csv",
+   "/c/course/08/shop-files/README.md",
+   "/c/course/08/shop-files/scripts/clean_orders.py",
+   "/c/course/08/shop-files/out/clean.jsonl",
+   "/c/course/08/shop-files/out/rejected.csv",
+   "/c/course/08/shop-files/scripts/read.py"
+  ],
+  "Q15_COPY": [
+   "/c/course/08/measure_memory.py"
+  ],
+  "Q23_COPY": [
+   "/c/course/08/check_orders.py"
+  ],
+  "Q05_RUN": [
+   "/c/course/08/shop-files/out/names.json"
+  ]
+ },
+ "seed": []
+}
