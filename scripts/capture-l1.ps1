@@ -1422,7 +1422,9 @@ if (Test-Path $bsFile) {
         $needed = @()
         if ($c -match '^open:(.+)$') { $needed += $matches[1] }
         elseif ($c -match '^cat\s+([\w./-]+)') { $needed += $matches[1] }
-        elseif ($c -match 'python\s+([\w./-]+\.py)') { $needed += $matches[1] }
+        # `docker run ... python hello.py` runs python INSIDE the image: hello.py is not a file on
+        # this machine, so checking it here refused a good beatset (lecture 49, run 52058900565).
+        elseif ($c -notmatch '^\s*docker\s' -and $c -match 'python\s+([\w./-]+\.py)') { $needed += $matches[1] }
         elseif ($c -match '^cd\s+([\w./-]+)') { if (-not $ranPython) { $needed += $cdTarget } }
         if ($c -match '^python\s') { $ranPython = $true }
         foreach ($rel in $needed) {
