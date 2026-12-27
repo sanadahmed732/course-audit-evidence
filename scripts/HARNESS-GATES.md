@@ -84,3 +84,12 @@ The warm list now starts with the lecture's own bitsets (`out/BEATSET-L6P2.json`
 field, for example `"warm": "C:/course/06/shop-orders/scripts/day_list.py"`. Point it at a file
 with content, not at an empty folder: the gate measures inked rows. The chosen path is logged as
 `WARM-FROM-BEATSET=<path>`.
+
+## 9. TYPE-MS (a page may set its own typing rate)
+`$script:TypeCharMs` is the global 110 ms per character. A beat may now carry `typeMs` to set the
+rate for that page only; absent or 0 keeps 110, so no existing bitset changes behaviour. It exists
+because a page whose narration is 14 s cannot hold 8 typed lines at 110 ms: the footage would run
+to twice its audio. The band a page may use is 45-120 ms per character (Main, 27 Dec 2026). The rate
+is a production setting: the lines typed, their order and every step stay the kit's. Footage is
+never time-compressed afterwards, no step is dropped and no line is trimmed. The chosen rate is
+logged as `TYPE-MS=<ms> BEAT=<id>`.
