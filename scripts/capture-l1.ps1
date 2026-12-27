@@ -2870,9 +2870,13 @@ try {
   # never evidence of anything. The shell writes its own history to a file and the harness reads
   # that file off disk, so the comparison is against what the shell actually holds.
   $histPath = 'C:\course\10\_typed_lines.txt'
+  # bash eats backslashes, so the command carries the MSYS path and PowerShell reads the Windows
+  # one: take 4 typed `history -w C:\course\10\...`, bash turned it into C:course10... and no
+  # file appeared (LINES-CHECK-HISTW exists=False).
+  $histCmd = '/c/course/10/_typed_lines.txt'
   if ($thc -ne [IntPtr]::Zero) {
     [void][Win]::ForceForeground($thc); Start-Sleep -Milliseconds 300
-    [Keys]::PostText($thc, ('history -w ' + $histPath), 26)
+    [Keys]::PostText($thc, ('history -w ' + $histCmd), 26)
     Start-Sleep -Milliseconds 300
     [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
     Start-Sleep -Milliseconds 2500
