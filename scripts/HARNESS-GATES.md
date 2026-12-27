@@ -59,3 +59,28 @@ The harness now pins `duckdb==2.0.1`, installs it before the camera opens when i
 and reads the version back through the interpreter. A different version throws
 `DUCKDB-MISMATCH` and the run fails; a good one logs `DUCKDB-OK 2.0.1`. `CAPTURE_DUCKDB_VERSION`
 overrides the pin for a single run, which is how the gate itself is tested.
+
+## 7. DISPLAY (the take is 1920x1080, set by the harness itself)
+The runner boots at 1024x768. Until 2026-12-27 the harness read the screen and threw
+`SCREEN_NOT_1080P` if it was not 1080p, and the only workflow that fixed the mode first was
+`l1-rehearsal.yml`. A dispatch through `l1-timed.yml` therefore died 40 s in, before any page:
+run 52086680059, `SCREEN=1024x768`.
+
+The harness now sets the mode itself, before its own check, and logs `DISPLAY_SET rc=<code>`
+followed by `SCREEN=<w>x<h>`. Any workflow that runs it gets a 1080p screen, and the old check
+stays as the proof: if the mode did not take, the run still fails with `SCREEN_NOT_1080P`, now
+carrying the `DISPLAY_SET` value in the message. Verified on run 52087011705: `DISPLAY_SET rc=0`,
+`SCREEN=1920x1080`.
+
+## 8. WARM (the editor the take opens on is not empty)
+The preflight gate refuses to record a screen whose editor shows almost no text rows. The warm
+step opens VS Code on a path before the clock starts, but it read that path only from
+`out/BEATSET-L5.json`, `out/BEATSET-L1.json` or `out/BEATSET.json`. Any other lecture opened an
+empty editor and died at the gate: run 52087011705 for lecture 6,
+`PREFLIGHT-GATE-FAIL EMPTY editor shows almost no text rows (5.6% of rows inked)`.
+
+The warm list now starts with the lecture's own bitsets (`out/BEATSET-L6P2.json`,
+`out/BEATSET-L6.json`) before the older names, and a bitset declares its warm path in a `warm`
+field, for example `"warm": "C:/course/06/shop-orders/scripts/day_list.py"`. Point it at a file
+with content, not at an empty folder: the gate measures inked rows. The chosen path is logged as
+`WARM-FROM-BEATSET=<path>`.
