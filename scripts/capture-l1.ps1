@@ -2171,6 +2171,23 @@ if ($want -eq 'GUI') {
             foreach ($f in $failList) { Log ('PREFLIGHT-FAIL ' + $f) }
             if ($failList.Count -gt 0) { throw ('REFUSING TO RECORD: the screen before the first beat failed the visual pre-flight') }
           }
+        } elseif ($st -eq 'fitcode') {
+          # `code .` opens a NEW window on the folder; its size is whatever VS Code picked, and the
+          # take is cropped to a fixed rectangle, so a windowed editor would put the desktop in
+          # frame for the rest of the session. Fit it to 1920x1080 and log the rect that resulted.
+          if ($script:codeHwnd -and $script:codeHwnd -ne [IntPtr]::Zero) {
+            for ($fc = 0; $fc -lt 4; $fc++) {
+              try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
+              try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
+              Start-Sleep -Milliseconds 500
+            }
+            try { [void][Win]::FocusOnly($script:codeHwnd) } catch { }
+            Start-Sleep -Milliseconds 500
+            $fr = New-Object 'Win+RECT'
+            try { [void][Win]::GetWindowRect($script:codeHwnd, [ref]$fr) } catch { }
+            Log ('FITCODE rect=' + $fr.Left + ',' + $fr.Top + ',' + $fr.Right + ',' + $fr.Bottom + ' title=' + [Win]::TitleOf($script:codeHwnd))
+            if ($fr.Left -gt 2 -or $fr.Top -gt 2 -or ($fr.Right - $fr.Left) -lt 1910 -or ($fr.Bottom - $fr.Top) -lt 1070) { throw ('FITCODE-FAIL editor window is ' + $fr.Left + ',' + $fr.Top + ',' + $fr.Right + ',' + $fr.Bottom) }
+          } else { throw 'FITCODE-NO-WINDOW' }
         } elseif ($st -eq 'termfocus') {
       try { [void][Win]::ForceForeground($termHwnd) } catch { }
       Start-Sleep -Milliseconds 700
