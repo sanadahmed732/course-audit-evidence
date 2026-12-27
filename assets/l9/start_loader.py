@@ -72,6 +72,16 @@ Each log line has the time, the level and the message. The last one ends with:
 INFO Loaded 2, skipped 3
 """
 
+STAGED = {
+    'dates.py': 'from datetime import datetime\ndef read_day(text):\n    return datetime.strptime(text, "%d/%m/%Y")\nprint(read_day("45/12/2026"))',
+    'try_it.py': 'for text in ["3", "two", "4"]:\n\n        print(int(text))\n\n        print("Not a number :", text)',
+    'open_day.py': 'from pathlib import Path\ntry:\n    text = Path("data/orders.cvs").read_text(encoding="utf-8")\n\n\n\n    print("Lines :", len(text.splitlines()))\n\n',
+    'quantity.py': 'def read_quantity(text):\n    quantity = int(text)\n\n\n    return quantity\nprint(read_quantity("3"))\n',
+    'safe.py': 'import csv\nfrom pathlib import Path\ndef read_rows():\n    with Path("data/orders.csv").open(encoding="utf-8", newline="") as file:\n        return list(csv.DictReader(file))\ndef get_quantity(row):\n    quantity = int(row["quantity"])\n    if quantity < 1:\n        raise ValueError(f"quantity must be 1 or more, not {quantity}")\n    return quantity\ndef add_up(rows):\n    total = 0\n    for row in rows:\n\n\n\n\n    return total\nprint("Units :", add_up(read_rows()))',
+    'total.py': 'quantities = [3, 4, 2]\ntotal = 0\nfor quantity in quantities:\n\nprint("Total :", total)',
+    'prices.py': 'def read_price(text):\n    price = float(text)\n    if price <= 0:\n        raise ValueError(f"price must be more than 0, not {price}")\n    return price\ndef add_prices(texts):\n    total = 0\n    skipped = 0\n    for text in texts:\n        try:\n            total += read_price(text)\n\n            skipped += 1\n    return total, skipped',
+}
+
 if PROJECT.exists():
     print("STOPPED: order-loader is already here. Nothing was changed.")
     sys.exit(1)
@@ -87,6 +97,11 @@ for name, text in files.items():
     path = PROJECT / name
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="ascii", newline="\n")
+
+for _name, _text in STAGED.items():
+    _path = PROJECT / "scripts" / _name
+    _path.parent.mkdir(parents=True, exist_ok=True)
+    _path.write_text(_text, encoding="ascii", newline="\n")
 
 print("Made : order-loader")
 print("Data : made up, and the token is fake")
