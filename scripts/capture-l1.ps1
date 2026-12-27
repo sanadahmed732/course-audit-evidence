@@ -35,6 +35,24 @@ function LogRaw([string]$m) {
   Add-Content -LiteralPath $script:logFile -Value $m -Encoding UTF8
 }
 
+# Say which harness is running and which gates it really carries, read out of this file at run
+# time, and refuse to run if a second capture harness exists beside it. A gate someone believes
+# they added is not evidence; the file that executed is. This line is the proof.
+try {
+  $hpath = $MyInvocation.MyCommand.Path
+  if (-not $hpath) { $hpath = $PSCommandPath }
+  $hraw = [System.IO.File]::ReadAllText($hpath)
+  $hsha = (Get-FileHash -Algorithm SHA256 -LiteralPath $hpath).Hash.ToLower()
+  Log ('HARNESS path=' + $hpath + ' sha256=' + $hsha + ' bytes=' + $hraw.Length)
+  $sibs = @(Get-ChildItem -Path (Split-Path -Parent $hpath) -Filter 'capture-l1*.ps1' -File -ErrorAction SilentlyContinue)
+  Log ('HARNESS-FILE-UNIQUE count=' + $sibs.Count + ' names=' + (($sibs | ForEach-Object { $_.Name }) -join ','))
+  if ($sibs.Count -gt 1) { throw ('MULTIPLE-HARNESS the capture directory holds ' + $sibs.Count + ' capture-l1 harnesses: ' + (($sibs | ForEach-Object { $_.Name }) -join ', ')) }
+  $vocab = @('CLIENT-ORIGIN-BAD','TERMCLIENT_ORIGIN','CODE-REBIND','GUI=save-path','EDITOR-PROFILE','DRYRUN','SEED','TERMFIT','PRESTAGE','SAVE-FAILED','TAKE-HEALTH','type-verify')
+  $found = @()
+  foreach ($g in $vocab) { if ($hraw.Contains($g)) { $found += $g } }
+  Log ('HARNESS-GATES ' + ($found -join ','))
+} catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('HARNESS-DECL-FAILED ' + $_.Exception.Message) }
+
 # ---------------- ffmpeg ----------------
 $ffmpeg = $null
 $c = Get-Command ffmpeg -ErrorAction SilentlyContinue
@@ -44,10 +62,58 @@ if (-not $ffmpeg) { throw 'FFMPEG_MISSING' }
 Log ("FFMPEG=" + $ffmpeg)
 
 # ---------------- display ----------------
+# The runner boots at 1024x768. A take cropped from a 1024x768 desktop is not the course's
+# 1920x1080 frame, and the harness used to depend on the calling workflow to fix the mode first:
+# a dispatch through a workflow without that step died here with SCREEN_NOT_1080P (2026-12-27,
+# run 52086680059). The harness now sets the mode itself and then verifies it, so any workflow
+# that runs it gets a 1080p screen.
 Add-Type -AssemblyName System.Windows.Forms
+$dispCs = @'
+using System;
+using System.Runtime.InteropServices;
+public class Disp {
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
+  public struct DEVMODE {
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmDeviceName;
+    public short dmSpecVersion; public short dmDriverVersion; public short dmSize; public short dmDriverExtra;
+    public int dmFields; public int dmPositionX; public int dmPositionY; public int dmDisplayOrientation;
+    public int dmDisplayFixedOutput; public short dmColor; public short dmDuplex; public short dmYResolution;
+    public short dmTTOption; public short dmCollate;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmFormName;
+    public short dmLogPixels; public int dmBitsPerPel; public int dmPelsWidth; public int dmPelsHeight;
+    public int dmDisplayFlags; public int dmDisplayFrequency;
+    public int dmICMMethod; public int dmICMIntent; public int dmMediaType; public int dmDitherType;
+    public int dmReserved1; public int dmReserved2; public int dmPanningWidth; public int dmPanningHeight;
+  }
+  [DllImport("user32.dll", CharSet = CharSet.Ansi)] public static extern bool EnumDisplaySettings(string dev, int mode, ref DEVMODE dm);
+  [DllImport("user32.dll", CharSet = CharSet.Ansi)] public static extern int ChangeDisplaySettings(ref DEVMODE dm, int flags);
+  public static string Modes() {
+    System.Text.StringBuilder sb = new System.Text.StringBuilder();
+    DEVMODE dm = new DEVMODE(); dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
+    int i = 0;
+    while (EnumDisplaySettings(null, i, ref dm)) { sb.Append(dm.dmPelsWidth + "x" + dm.dmPelsHeight + " "); i++; if (i > 400) break; }
+    return sb.ToString();
+  }
+  public static int SetMode(int w, int h) {
+    DEVMODE dm = new DEVMODE(); dm.dmSize = (short)Marshal.SizeOf(typeof(DEVMODE));
+    if (!EnumDisplaySettings(null, -1, ref dm)) return -1;
+    dm.dmPelsWidth = w; dm.dmPelsHeight = h;
+    dm.dmFields = 0x80000 | 0x100000;
+    return ChangeDisplaySettings(ref dm, 0);
+  }
+}
+'@
+$dispSet = 'skipped'
+try {
+  Add-Type -TypeDefinition $dispCs -ErrorAction Stop
+  $rc = [Disp]::SetMode(1920,1080)
+  Start-Sleep -Milliseconds 900
+  $dispSet = 'rc=' + $rc
+} catch { $dispSet = 'failed: ' + $_.Exception.Message }
+Log ('DISPLAY_SET ' + $dispSet)
 $scr = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
 LogRaw ("SCREEN=" + $scr.Width + "x" + $scr.Height)
-if ($scr.Width -ne 1920 -or $scr.Height -ne 1080) { throw ("SCREEN_NOT_1080P: " + $scr.Width + "x" + $scr.Height) }
+if ($scr.Width -ne 1920 -or $scr.Height -ne 1080) { throw ("SCREEN_NOT_1080P: " + $scr.Width + "x" + $scr.Height + " (DISPLAY_SET " + $dispSet + ")") }
 
 # ---------------- pinned python 3.14.11 ----------------
 $target = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python31411-Capture'
@@ -195,11 +261,50 @@ if (Test-Path 'out/BEATSET.json') {
   if (Test-Path 'out/CUE.txt') { $cuePeek = (Get-Content 'out/CUE.txt' -Raw).Trim() }
   if ($cuePeek -match '^GUI-L(\d+)(p\d+)?$') { $v = if ($matches[2]) { $matches[2].ToUpper() } else { '' }; $cand = 'out/BEATSET-L' + $matches[1] + $v + '.json'; if (Test-Path $cand) { $peekSrc = $cand } }
   try { $bsPeek = Get-Content $peekSrc -Raw | ConvertFrom-Json; if ($bsPeek.cwd) { $startDir = [string]$bsPeek.cwd } } catch { }
+# Main at 18:28: a beatset can declare take=full, meaning the take IS the 1920x1080 screen: no
+# crop, no scale, and the geometry gate expects 1920x1080 instead of 1680x640. Read here, before
+# both the pre-recording window fit and the post-recording crop use it.
+$TakeMode = 'crop'
+try { if ($bsPeek.take -eq 'full') { $TakeMode = 'full' } } catch { }
+Log ('TAKE-MODE=' + $TakeMode)
   Log ('STARTDIR=' + $startDir + ' FROM=' + $peekSrc)
+  # Capture geometry is a parameter, not a capability (Main, 26 Dec): a lecture declares the
+  # footage rectangle its pages were drawn for and every take in that lecture must match it, so
+  # one page can never come out a different size from its neighbours. The default stays
+  # 1680x640 so no lecture that does not declare one changes.
+  if ($bsPeek -and $bsPeek.geometry) {
+    try {
+      $gw = [int]$bsPeek.geometry.take_w; $gh = [int]$bsPeek.geometry.take_h
+      if ($gw -ge 640 -and $gh -ge 360) {
+        # libx264 refuses an odd height outright ("height not divisible by 2"), which killed run
+        # 51961017417 at the remux after a full take had already been recorded
+        $ClientW = $gw - ($gw % 2); $ClientH = $gh - ($gh % 2)
+      }
+      Log ('GEOMETRY-FROM-BEATSET take=' + $ClientW + 'x' + $ClientH + ' file=' + $peekSrc)
+    } catch { }
+  }
   # ---- PRESTAGE (off camera, before the shell opens) ----
   # Everything the take needs to exist before the first page - the project tree, the fixtures,
   # the settings - is built here, in the harness's own console, so the filmed terminal starts in
   # its directory on a screen that no setup command has ever touched (Main, 25 Dec).
+  # A page that types `mkdir 04` on a machine where 04 already exists prints
+  # "mkdir: cannot create directory '04': File exists" while the narration says nothing about it,
+  # which is what shipped in lecture four. A capture machine must start clean: if the lecture's
+  # own directory is already there, the run fails instead of filming the leftovers.
+  if ($cuePeek -match '^GUI-L(\d+)') {
+    $lecNum = $matches[1]
+    $lecPad = $lecNum.PadLeft(2, '0')
+    $cands = @(('/c/course/' + $lecNum), ('/c/course/' + $lecPad))
+    if ($lecNum.Length -eq 1) { $cands += ('/c/course/0' + $lecNum) }
+    foreach ($cand in $cands) {
+      $candWin = $cand -replace '^/c/','C:/'
+      if (Test-Path -LiteralPath $candWin) {
+        Log ('STALE-LECTURE-DIR path=' + $candWin)
+        throw ('STALE-LECTURE-DIR ' + $candWin + ' already exists before the take started: a page that creates it would film "File exists"')
+      }
+    }
+    Log ('LECTURE-DIR-CLEAN ' + $lecNum)
+  }
   if ($bsPeek -and $bsPeek.prestage -and @($bsPeek.prestage).Count -gt 0) {
     $bashExeP = 'C:\Program Files\Git\bin\bash.exe'
     if (-not (Test-Path $bashExeP)) { $bashExeP = 'C:\Program Files\Git\usr\bin\bash.exe' }
@@ -465,6 +570,27 @@ $twr = New-Object 'Win+RECT'
 Log ('TERM_RECT=' + $twr.Left + ',' + $twr.Top + ',' + $twr.Right + ',' + $twr.Bottom)
 [void][Win]::GetClientRect($termHwnd, [ref]$crr)
 Log ("MINTTY_CLIENT_MAX=" + ($crr.Right - $crr.Left) + "x" + ($crr.Bottom - $crr.Top))
+# The take is cropped from the screen at (0,0), so what has to sit there is the window's CLIENT
+# area, not its rect: a rect that starts at the title bar puts the title bar and, further down,
+# the taskbar and the desktop inside the frame. Lecture five's film carried exactly that on one
+# page while the old edge gate still said PASS, so the origin is measured and asserted here.
+$cpt = New-Object 'Win+POINT'
+$cpt.X = 0; $cpt.Y = 0
+[void][Win]::ClientToScreen($termHwnd, [ref]$cpt)
+$cW = $crr.Right - $crr.Left
+$cH = $crr.Bottom - $crr.Top
+$script:clientOriginX = $cpt.X
+$script:clientOriginY = $cpt.Y
+$script:clientW = $cW
+$script:clientH = $cH
+Log ('TERMCLIENT_ORIGIN=' + $cpt.X + ',' + $cpt.Y + ' size=' + $cW + 'x' + $cH + ' take=' + $ClientW + 'x' + $ClientH)
+# The crop must be the CLIENT area, so what has to hold is that the client area is big enough to
+# fill 1680x640 without any upscaling. Its screen origin is not required to be 0,0: the take is
+# cropped at the client origin by construction, so demanding 0,0 failed a run whose crop was
+# correct (51955313472, client at 0,23 behind a 23 px title bar).
+if ($ClientH -lt 1080 -and ($cW -lt $ClientW -or $cH -lt $ClientH)) {
+  throw ('CLIENT-ORIGIN-BAD the terminal client area is ' + $cW + 'x' + $cH + ' at ' + $cpt.X + ',' + $cpt.Y + ', too small to fill ' + $ClientW + 'x' + $ClientH + ' without scaling')
+}
 
 # ---------------- typing ----------------
 Add-Type -ErrorAction Stop -TypeDefinition @'
@@ -532,6 +658,39 @@ New-Item -ItemType Directory -Force (Join-Path $udd 'User') | Out-Null
 $settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.tabSize":2,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
 [System.IO.File]::WriteAllText((Join-Path $udd 'User\settings.json'), $settings, $u)
   Log ('GUIPROFILE=' + $udd)
+  # The warm window runs on $udd, but a beat that TYPES `code .` in the shell starts Code.exe
+  # through the PATH shim, which reads the DEFAULT profile under APPDATA and never sees $udd.
+  # That is the profile that shipped a "Restricted Mode" banner and merged typed lines into one
+  # (runs 51946133459 and 51949759461): the settings were written to the profile the typed
+  # command does not use. Write the same file to both, and say so in the log.
+  $appdir = Join-Path $env:APPDATA 'Code\User'
+  New-Item -ItemType Directory -Force $appdir | Out-Null
+  $appset = Join-Path $appdir 'settings.json'
+  [System.IO.File]::WriteAllText($appset, $settings, $u)
+  Log ('EDITOR-PROFILE-SEED path=' + $appset + ' sha256=' + (Get-FileHash -Algorithm SHA256 -LiteralPath $appset).Hash.ToLower().Substring(0,16) + ' bytes=' + $settings.Length)
+  # Say in the log what the editor will actually do, read back from disk after writing it. Three
+  # times today a setting was believed applied and was not: the profile `code .` opens is the
+  # DEFAULT one under APPDATA, not $udd, and it carried no trust setting and no suggestion rule,
+  # which put a "Restricted Mode" banner in frame and merged two typed lines into one (run 51946133459).
+  foreach ($sp2 in @((Join-Path $env:APPDATA 'Code\User\settings.json'), (Join-Path $udd 'User\settings.json'))) {
+    try {
+      if (Test-Path -LiteralPath $sp2) {
+        $raw2 = [System.IO.File]::ReadAllText($sp2)
+        $sha2 = (Get-FileHash -Algorithm SHA256 -LiteralPath $sp2).Hash.ToLower()
+        $trust = 'absent'; $acc = 'absent'; $quick = 'absent'; $ind = 'absent'
+        try {
+          $j2 = $raw2 | ConvertFrom-Json
+          if ($null -ne $j2.'security.workspace.trust.enabled') { $trust = [string]$j2.'security.workspace.trust.enabled' }
+          if ($null -ne $j2.'editor.acceptSuggestionOnEnter') { $acc = [string]$j2.'editor.acceptSuggestionOnEnter' }
+          if ($null -ne $j2.'editor.quickSuggestions') { $quick = [string]$j2.'editor.quickSuggestions' }
+          if ($null -ne $j2.'editor.autoIndent') { $ind = [string]$j2.'editor.autoIndent' }
+        } catch { $trust = 'unreadable' }
+        Log ('EDITOR-PROFILE path=' + $sp2 + ' sha256=' + $sha2.Substring(0, 16) + ' bytes=' + $raw2.Length + ' trust=' + $trust + ' acceptSuggestionOnEnter=' + $acc + ' quickSuggestions=' + $quick + ' autoIndent=' + $ind)
+      } else {
+        Log ('EDITOR-PROFILE path=' + $sp2 + ' MISSING')
+      }
+    } catch { Log ('EDITOR-PROFILE-ERR ' + $sp2) }
+  }
 # ---- editor warmed BEFORE the clock: one instance, full screen, asserted (lecture-four path) ----
 $script:codeProc = $null
 $script:codeHwnd = [IntPtr]::Zero
@@ -544,7 +703,10 @@ $script:verifyFail = 0
 $script:pendingSavePath = $null
 try { Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 } catch { }
 $warmOpen = 'C:/course/05/shop-tools'
-foreach ($wc in @('out/BEATSET-L5.json','out/BEATSET-L1.json','out/BEATSET.json')) { if (Test-Path $wc) { try { $wb = Get-Content $wc -Raw | ConvertFrom-Json; if ($wb.warm) { $warmOpen = [string]$wb.warm; Log ('WARM-FROM-BEATSET=' + $warmOpen); break } } catch { } } }
+$warmCueFile = ''
+try { if (Test-Path 'out/CUE.txt') { $wc0 = (Get-Content 'out/CUE.txt' -Raw).Trim(); if ($wc0 -match '^GUI-L(\d+)(p\d+)?$') { $wv0 = ''; if ($matches[2]) { $wv0 = $matches[2].ToUpper() }; $warmCueFile = 'out/BEATSET-L' + $matches[1] + $wv0 + '.json' } } } catch { }
+$warmList = @(); if ($warmCueFile) { $warmList += $warmCueFile }
+foreach ($wc in ($warmList + @('out/BEATSET-L6P2.json','out/BEATSET-L6.json','out/BEATSET-L5.json','out/BEATSET-L1.json','out/BEATSET.json'))) { if (Test-Path $wc) { try { $wb = Get-Content $wc -Raw | ConvertFrom-Json; if ($wb.warm) { $warmOpen = [string]$wb.warm; Log ('WARM-FROM-BEATSET=' + $warmOpen); break } } catch { } } }
 if (-not (Test-Path -LiteralPath $warmOpen)) { New-Item -ItemType Directory -Force -Path $warmOpen | Out-Null; Log ('WARM-MKDIR=' + $warmOpen) }
 $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$warmOpen) -PassThru -ErrorAction SilentlyContinue
 for ($wi = 0; $wi -lt 40; $wi++) {
@@ -572,8 +734,61 @@ $script:codeWarm = $true
 try { [void][Win]::ForceForeground($termHwnd) } catch { }
 Start-Sleep -Milliseconds 900
 
-try { [Win]::HideShell(); Start-Sleep -Milliseconds 700; Log 'SHELL=hidden taskbar+icons' } catch { Log ('SHELL-HIDE-FAIL ' + $_.Exception.Message) }
+# The take's geometry is read here too, unconditionally: the GUI take resolves its beatset from
+# out/CUE.txt and out/BEATSET.json is often absent, which is how two runs were cropped to the
+# client size (1920x1009, an odd height libx264 refuses) after the geometry had been declared.
+try {
+  $gSrc = 'out/BEATSET.json'
+  $gCue = ''
+  if (Test-Path 'out/CUE.txt') { $gCue = (Get-Content 'out/CUE.txt' -Raw).Trim() }
+  if ($gCue -match '^GUI-L(\d+)(p\d+)?$') { $gv = if ($matches[2]) { $matches[2].ToUpper() } else { '' }; $gc = 'out/BEATSET-L' + $matches[1] + $gv + '.json'; if (Test-Path $gc) { $gSrc = $gc } }
+  if (Test-Path $gSrc) {
+    $gb = Get-Content $gSrc -Raw | ConvertFrom-Json
+    if ($gb.geometry) {
+      $gw = [int]$gb.geometry.take_w; $gh = [int]$gb.geometry.take_h
+      if ($gw -ge 640 -and $gh -ge 360) {
+        $ClientW = $gw - ($gw % 2); $ClientH = $gh - ($gh % 2)
+        Log ('GEOMETRY-LATE take=' + $ClientW + 'x' + $ClientH + ' file=' + $gSrc)
+      }
+    }
+  }
+} catch { Log ('GEOMETRY-LATE-FAIL ' + $_.Exception.Message) }
+try { [Win]::HideShell(); Start-Sleep -Milliseconds 700; Log 'SHELL=hidden taskbar+icons'; Log 'TASKBAR auto-hide=on hidden-before-recording=true' } catch { Log ('SHELL-HIDE-FAIL ' + $_.Exception.Message); Log 'TASKBAR auto-hide=FAILED' }
 try { [void](Fit-Term $termHwnd); Start-Sleep -Milliseconds 500 } catch { }
+# A full take (take=full) is the whole screen, so the window has to cover the screen BEFORE the
+# recorder starts. Run 51976731579 fitted it to 1920x1080 only inside the beat, so the t3 frame
+# still showed the desktop band at the bottom and the frame gate read frac=0.1142. Fit here.
+if ($TakeMode -eq 'full' -and $termHwnd -ne [IntPtr]::Zero) {
+  for ($pf = 0; $pf -lt 4; $pf++) {
+    try { [void][Win]::ShowWindow($termHwnd, 9) } catch { }
+    Start-Sleep -Milliseconds 250
+    try { [void][Win]::SetWindowPos($termHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
+    Start-Sleep -Milliseconds 400
+    $pr = New-Object 'Win+RECT'
+    try {
+      [void][Win]::GetWindowRect($termHwnd, [ref]$pr)
+      Log ('PREFIT-FULL rect=' + $pr.Left + ',' + $pr.Top + ',' + $pr.Right + ',' + $pr.Bottom)
+      if ($pr.Left -le 2 -and $pr.Top -le 2 -and $pr.Right -ge 1918 -and $pr.Bottom -ge 1076) { break }
+    } catch { }
+  }
+  try { [Keys]::PostChar($termHwnd, [char]12); Start-Sleep -Milliseconds 400; Log 'CLEAR-AFTER-PREFIT ctrl-l' } catch { }
+  # An editor page (5-P23, 5-P26b) shows VS Code, so VS Code has to fill the 1920x1080 screen too.
+  # Measured on the old take: 5-P23 is an editor frame (day_total.py open), not a terminal.
+  if ($script:codeHwnd -and $script:codeHwnd -ne [IntPtr]::Zero) {
+    for ($pe = 0; $pe -lt 4; $pe++) {
+      try { [void][Win]::ShowWindow($script:codeHwnd, 9) } catch { }
+      Start-Sleep -Milliseconds 250
+      try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
+      Start-Sleep -Milliseconds 400
+      $er = New-Object 'Win+RECT'
+      try {
+        [void][Win]::GetWindowRect($script:codeHwnd, [ref]$er)
+        Log ('PREFIT-EDITOR rect=' + $er.Left + ',' + $er.Top + ',' + $er.Right + ',' + $er.Bottom)
+        if ($er.Left -le 2 -and $er.Top -le 2 -and $er.Right -ge 1918 -and $er.Bottom -ge 1076) { break }
+      } catch { }
+    }
+  }
+}
 # Resizing the window reflows the line the shell already drew, so the first typed command lands on
 # top of the old prompt (seen on lecture 44 R14 p04: "python --version" printed over "…cture-44 $").
 # Clear and redraw the prompt once, after the fit and before anything is typed.
@@ -636,6 +851,76 @@ function Resolve-Written([string]$p) {
   foreach ($r in $roots) { $c = Join-Path $r ($p -replace '/','\'); if (Test-Path $c) { return $c } }
   return $rp
 }
+function Check-Or-Repair([string]$path, $want, [string]$beat) {
+  # Main, 20:52: the count alone is not the test. If a typed line glues onto the next one the count
+  # comes out one short, and an extra Enter would make the count right while the content stays
+  # wrong. So compare every line's text, and repair only the one shape we have actually seen: a
+  # stray character sitting at the start of the following line, which is the expected line i and
+  # line i+1 joined. Splitting that line with Home then Enter restores the exact expected text.
+  if (-not $path -or -not $want) { return }
+  if (-not (Test-Path -LiteralPath $path)) { $script:fileFail++; Log ('LINEMISMATCH=' + $path + ' missing'); return }
+  $got = ([System.IO.File]::ReadAllText($path)) -replace "`r`n", "`n"
+  $gl = @($got.TrimEnd("`n") -split "`n")
+  $wl = @($want)
+  $firstBad = -1
+  if ($gl.Count -eq $wl.Count) {
+    for ($i = 0; $i -lt $wl.Count; $i++) { if ($gl[$i] -ne $wl[$i]) { $firstBad = $i; break } }
+    if ($firstBad -lt 0) { Log ('LINEOK=' + $path + ' lines=' + $wl.Count); return }
+  }
+  if ($gl.Count -eq ($wl.Count - 1)) {
+    for ($i = 0; $i -lt $gl.Count; $i++) {
+      if ($gl[$i] -ne $wl[$i]) {
+        if ($gl[$i] -ceq ($wl[$i] + $wl[$i + 1])) {
+          Log ('BEAT-REPAIR beat=' + $beat + ' glued-line=' + ($i + 1) + ' splitting with HOME+ENTER')
+          if ($script:codeHwnd -ne [IntPtr]::Zero) { try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }; Start-Sleep -Milliseconds 300 }
+          [System.Windows.Forms.SendKeys]::SendWait('^g'); Start-Sleep -Milliseconds 450
+          [System.Windows.Forms.SendKeys]::SendWait([string]($i + 1)); Start-Sleep -Milliseconds 300
+          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 450
+          # HOME alone puts the caret before the stray character, so Enter there would create an
+          # empty line (run 51994076675: want-line9[D] got[]). One Right puts the caret after it,
+          # which is the split point: the stray character stays on its own line.
+          [System.Windows.Forms.SendKeys]::SendWait('{HOME}'); Start-Sleep -Milliseconds 300
+          [System.Windows.Forms.SendKeys]::SendWait('{RIGHT}'); Start-Sleep -Milliseconds 250
+          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 600
+          Save-Editor $beat
+          $g2 = (([System.IO.File]::ReadAllText($path)) -replace "`r`n", "`n").TrimEnd("`n") -split "`n"
+          if ($g2.Count -eq $wl.Count) {
+            $ok = $true
+            for ($j = 0; $j -lt $wl.Count; $j++) { if ($g2[$j] -ne $wl[$j]) { $ok = $false; break } }
+            if ($ok) {
+              # The repair fixed the file, so the count failure it was caused by is no longer a
+              # failure: leaving it would throw FILE-GATE on a take whose content now matches
+              # (run 51996535449 repaired to 44 lines and still ended in FILE-GATE).
+              if ($script:beatLinesFail) { $script:fileFail = [math]::Max(0, $script:fileFail - 1); $script:beatLinesFail = $false }
+              Log ('BEAT-REPAIR-OK beat=' + $beat + ' lines=' + $wl.Count)
+              return
+            }
+          }
+          $script:fileFail++
+          Log ('BEAT-REPAIR-FAILED beat=' + $beat + ' want-line' + ($i + 1) + '[' + $wl[$i] + '] got[' + $g2[$i] + ']')
+          return
+        }
+        break
+      }
+    }
+  }
+  Check-Lines $path $want
+}
+
+function Save-Editor([string]$beat) {
+  # One save per beat, then read the file. Main's call at 18:26: the count of lines in the file
+  # is the measure, so the ENTER loop needs no per-key probe and nothing opens on screen.
+  if (-not $script:codeHwnd -or $script:codeHwnd -eq [IntPtr]::Zero) {
+    $script:codeHwnd = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code')
+  }
+  if (-not $script:codeHwnd -or $script:codeHwnd -eq [IntPtr]::Zero) { Log ('SAVE-NO-EDITOR ' + $beat); return }
+  try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }
+  Start-Sleep -Milliseconds 250
+  [System.Windows.Forms.SendKeys]::SendWait('^s')
+  Start-Sleep -Milliseconds 900
+  Log ('SAVE-EDITOR beat=' + $beat)
+}
+
 function Check-Lines([string]$path, $want) {
   # Byte counts are not evidence. A file that should be five lines and came out as one still has
   # a plausible size, so compare the lines themselves: the count, and each line's text.
@@ -658,6 +943,101 @@ function Check-Lines([string]$path, $want) {
     }
   }
   Log ('LINEOK=' + $path + ' lines=' + $wl.Count)
+}
+
+function Get-CursorLineGoTo {
+  # The take has no status bar in frame (checked on a R15 frame: the editor ends and the frame
+  # ends), so UI Automation has nothing to read. Go to Line is pre-filled with the caret's line:
+  # open it, select, copy, read the clipboard, close it. No save, no visible mark.
+  try {
+    Set-Clipboard -Value ''
+    [System.Windows.Forms.SendKeys]::SendWait('^g')
+    Start-Sleep -Milliseconds 500
+    [System.Windows.Forms.SendKeys]::SendWait('^a')
+    Start-Sleep -Milliseconds 200
+    [System.Windows.Forms.SendKeys]::SendWait('^c')
+    Start-Sleep -Milliseconds 350
+    $txt = [string](Get-Clipboard -Raw)
+    [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+    Start-Sleep -Milliseconds 300
+    $txt = ($txt -replace "`r?`n", '').Trim()
+    Log ('CURSOR-GOTOLINE raw=' + $txt)
+    if ($txt -match '^(\d+)$') { return [int]$matches[1] }
+  } catch { Log ('CURSOR-GOTOLINE-FAIL ' + $_.Exception.Message) }
+  return -1
+}
+
+function Get-CursorLine {
+  # The editor's own status bar carries "Ln N, Col M". Reading it is the only signal that says
+  # whether Enter actually moved the caret; guessing from the saved file costs a save per key.
+  try {
+    if (-not ('System.Windows.Automation.AutomationElement' -as [type])) {
+      Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes -ErrorAction Stop
+    }
+    $h = $script:codeHwnd
+    if (-not $h -or $h -eq [IntPtr]::Zero) { return -1 }
+    $root = [System.Windows.Automation.AutomationElement]::FromHandle($h)
+    if (-not $root) { return -1 }
+    $all = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+                         [System.Windows.Automation.Condition]::TrueCondition)
+    foreach ($e in $all) {
+      $n = ''
+      try { $n = [string]$e.Current.Name } catch { continue }
+      if ($n -match 'Ln\s+(\d+),\s*Col\s+(\d+)') { return [int]$matches[1] }
+    }
+  } catch { }
+  return (Get-CursorLineGoTo)
+}
+
+function Send-EditorEnter([string]$beat) {
+  # Closed loop: Enter, read the caret's line, and if it did not move, send it again. Three
+  # attempts, then the take stops. A beat that cannot open a line would otherwise append its text
+  # to the previous one, which is the defect this whole session chased.
+  $before = Get-CursorLine
+  Log ('CURSOR before=' + $before + ' beat=' + $beat)
+  if (-not $script:closedLoopArmed) {
+    if ($before -lt 0) {
+      throw ('CLOSED-LOOP-NOT-ARMED beat=' + $beat + ': the editor status bar did not read a line number, so an Enter that does nothing cannot be told from one that worked. No take is delivered without this.')
+    }
+    $script:closedLoopArmed = $true
+    Log ('CLOSED-LOOP armed=True cursor_line=' + $before)
+  }
+  for ($a = 1; $a -le 3; $a++) {
+    FocusCode
+    $fg = [Win]::GetForegroundWindow()
+    Log ('FOCUS try=' + $a + ' fg=' + $fg + ' editor=' + $script:codeHwnd + ' ok=' + ($fg -eq $script:codeHwnd))
+    [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+    Start-Sleep -Milliseconds 400
+    $after = Get-CursorLine
+    Log ('CURSOR try=' + $a + ' after=' + $after + ' beat=' + $beat)
+    if ($after -lt 0) { Log ('CURSOR-UNREADABLE try=' + $a + ' beat=' + $beat); return }
+    if ($after -ne $before) { return }
+  }
+  throw ('ENTER-NOT-APPLIED beat=' + $beat + ' line-before=' + $before + ' after-3-tries=' + (Get-CursorLine))
+}
+
+function Read-Term-Text([string]$cmd, [string]$beat) {
+  # What the terminal actually printed, read from the clipboard instead of guessed from pixels.
+  # Select-all and copy inside mintty, read the clipboard, then Escape so the selection is gone
+  # before anything else is typed. The screen is never cleared: the output is the footage.
+  $t = Get-Term
+  if ($t -eq [IntPtr]::Zero) { Log ('TERM-TEXT-NOHANDLE beat=' + $beat); return }
+  try { [void][Win]::ForceForeground($t) } catch { }
+  Start-Sleep -Milliseconds 250
+  try { Set-Clipboard -Value '' } catch { }
+  [System.Windows.Forms.SendKeys]::SendWait('^+a')
+  Start-Sleep -Milliseconds 400
+  [System.Windows.Forms.SendKeys]::SendWait('^+c')
+  Start-Sleep -Milliseconds 500
+  $txt = ''
+  try { $txt = [string](Get-Clipboard -Raw) } catch { $txt = '' }
+  [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+  Start-Sleep -Milliseconds 200
+  Log ('TERM-TEXT beat=' + $beat + ' cmd=' + $cmd + ' chars=' + $txt.Length)
+  if ($txt.Length -eq 0) { Log ('TERM-TEXT-EMPTY beat=' + $beat + ' cmd=' + $cmd); return }
+  $flat = ($txt -replace "`r?`n", ' / ')
+  if ($flat.Length -gt 1600) { $flat = $flat.Substring($flat.Length - 1600) }
+  Log ('TERM-BODY beat=' + $beat + ' ' + $flat)
 }
 
 function Read-Back([string]$cmd) {
@@ -731,6 +1111,22 @@ function Fit-Term([IntPtr]$h) {
     # not to the whole screen. A full-screen window gave 1042 rows of terminal, and squeezing that
     # into the box either distorted it or cut 30% of the rows. The take is cropped to this window
     # rect anyway, so the taskbar and the desktop are never inside the frame.
+    # take=full: the take is the whole 1920x1080 screen, so the window must cover the screen here
+    # too. Run 51980500312 fitted 1920x777 at every beat start, which left the taskbar inside the
+    # frame at t=40 s - refused for lecture 1 for exactly that.
+    if ($TakeMode -eq 'full') {
+      try { [void][Win]::SetWindowPos($h, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
+      Start-Sleep -Milliseconds 500
+      try {
+        [void][Win]::GetWindowRect($h, [ref]$r)
+        if ($r.Left -le 2 -and $r.Top -le 2 -and $r.Right -ge 1918 -and $r.Bottom -ge 1076) {
+          Log ('TERMFIT rect=' + $r.Left + ',' + $r.Top + ',' + $r.Right + ',' + $r.Bottom + ' ok=True mode=full')
+          $script:termRect = @([int]$r.Left, [int]$r.Top, [int]$r.Right, [int]$r.Bottom)
+          return $true
+        }
+      } catch { }
+      continue
+    }
     try { [void][Win]::SetWindowPos($h, [IntPtr](-1), 0, 0, 1920, 777, 0x40) } catch { }
     Start-Sleep -Milliseconds 500
     try {
@@ -934,6 +1330,8 @@ $sessionBeats = @(
 )
 $script:beatRows = @()
 $script:verifyExpected = 0
+$script:expectText = @()
+$script:beatLinesFail = $false
 $script:verifySeen = 0
 $bsFile = 'out/BEATSET.json'
 if ($l5Cue) {
@@ -945,7 +1343,7 @@ if (Test-Path $bsFile) {
   $sessionBeats = @()
   # fixtures and afterSha used to be dropped here, so no beat in a GUI run was ever checked
   # against its declared hashes: the check ran, found nothing to compare, and stayed silent.
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); pad = [double]$b.pad; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
+  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   if ($l5Cue) {
@@ -1075,7 +1473,9 @@ if (Test-Path $bsFile) {
         $needed = @()
         if ($c -match '^open:(.+)$') { $needed += $matches[1] }
         elseif ($c -match '^cat\s+([\w./-]+)') { $needed += $matches[1] }
-        elseif ($c -match 'python\s+([\w./-]+\.py)') { $needed += $matches[1] }
+        # `docker run ... python hello.py` runs python INSIDE the image: hello.py is not a file on
+        # this machine, so checking it here refused a good beatset (lecture 49, run 52058900565).
+        elseif ($c -notmatch '^\s*docker\s' -and $c -match 'python\s+([\w./-]+\.py)') { $needed += $matches[1] }
         elseif ($c -match '^cd\s+([\w./-]+)') { if (-not $ranPython) { $needed += $cdTarget } }
         if ($c -match '^python\s') { $ranPython = $true }
         foreach ($rel in $needed) {
@@ -1140,7 +1540,7 @@ if ($want -eq 'PROBE') {
       Log ('PREFLIGHT-GATE raw=' + ($pfRaw -replace "`r?`n", ' | '))
       $pfReasons = @()
       try { $pfReasons = @(($pfRaw | ConvertFrom-Json).reasons) } catch { Log 'PREFLIGHT-GATE-SKIPPED unparsable output' }
-      $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST)' })
+      $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST|EMPTY)' })
       if ($pfBlock.Count -gt 0) {
         foreach ($r in $pfBlock) { Log ('PREFLIGHT-GATE-FAIL ' + $r) }
         throw ('REFUSING TO RECORD: the screen before the first beat is not clean: ' + ($pfBlock -join ' / '))
@@ -1212,11 +1612,22 @@ if ($want -eq 'PROBE') {
         [Keys]::PostChar(([Win]::ByClass('mintty')), [char]$ch)
         Start-Sleep -Milliseconds 900
         Log ("KEY=" + $ch)
-      } else { Type-Line $ln 26 }
+      } else { Type-Line $ln 26; Read-Term-Text $ln ([string]$b.id) }
       Read-Back $ln
       if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
     }
-    if ($b.expect) { Check-Lines ([string]$b.expect) @($b.expectLines) }
+    if ($b.expect) {
+      # A terminal page declares the OUTPUT it expects, not a file to read. Run 51979259420 threw
+      # FILE-GATE on "Orders : 12|Units : 112|Average : 9.3 missing" because it was handed to the
+      # file checker as a path. A path is still checked as a file; declared text is named here and
+      # counted as NOT TESTED in the delivery table, never silently dropped.
+      if (Test-Path -LiteralPath ([string]$b.expect)) {
+        Check-Lines ([string]$b.expect) @($b.expectLines)
+      } else {
+        $script:expectText += ,@([string]$b.id, [string]$b.expect)
+        Log ('EXPECT-TEXT-DECLARED beat=' + $b.id + ' text=' + $b.expect)
+      }
+    }
     if ($b.verify) {
       $script:verifyExpected++
       $vp = $b.verify
@@ -1226,7 +1637,7 @@ if ($want -eq 'PROBE') {
         $txt = [System.Text.Encoding]::UTF8.GetString($bytes)
         $script:verifySeen++
         Log ('VERIFY=' + $vp + ' BYTES=' + $bytes.Length + ' CR=' + $cr + ' CONTENT=' + ($txt -replace "`r?`n", ' / '))
-      } catch { $script:verifySeen++; Log ('VERIFY=fail ' + $vp + ' ' + $_.Exception.Message) }
+      } catch { Log ('VERIFY=fail ' + $vp + ' ' + $_.Exception.Message); $script:verifyFail++ }
     }
     if ($b.pad -and $b.pad -gt 0) {
       $now = ((Get-Date) - $script:recStart).TotalSeconds
@@ -1405,7 +1816,7 @@ if ($want -eq 'GUI') {
         Log ('PREFLIGHT-GATE raw=' + ($pfRaw -replace "`r?`n", ' | '))
         $pfReasons = @()
         try { $pfReasons = @(($pfRaw | ConvertFrom-Json).reasons) } catch { Log 'PREFLIGHT-GATE-SKIPPED unparsable output' }
-        $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST)' })
+        $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST|EMPTY)' })
         if ($pfBlock.Count -gt 0) {
           foreach ($r in $pfBlock) { Log ('PREFLIGHT-GATE-FAIL ' + $r) }
           throw ('REFUSING TO RECORD: the screen before the first beat is not clean: ' + ($pfBlock -join ' / '))
@@ -2106,7 +2517,12 @@ if ($want -eq 'GUI') {
         for ($tf = 0; $tf -lt 4; $tf++) {
           try { [void][Win]::ShowWindow($th, 9) } catch { }
           Start-Sleep -Milliseconds 300
-          try { [void][Win]::SetWindowPos($th, [IntPtr](-1), 0, 0, 1920, 777, 0x40) } catch { }
+          if ($TakeMode -eq 'full') {
+            # full take: the terminal covers the whole screen, taskbar auto-hidden (TASKBAR log line)
+            try { [void][Win]::SetWindowPos($th, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
+          } else {
+            try { [void][Win]::SetWindowPos($th, [IntPtr](-1), 0, 0, 1920, 777, 0x40) } catch { }
+          }
           Start-Sleep -Milliseconds 500
           try {
             [void][Win]::GetWindowRect($th, [ref]$tr)
@@ -2114,13 +2530,15 @@ if ($want -eq 'GUI') {
             # 2.625), so it covers the width and the top of the screen and stops at 777 - it does
             # not reach the bottom edge on purpose. The take is cropped to this window, so the
             # taskbar and the desktop below it are never inside the frame.
-            if ($tr.Left -le 8 -and $tr.Top -le 8 -and $tr.Right -ge 1912 -and $tr.Bottom -ge 760 -and $tr.Bottom -le 800) { $tfOk = $true; break }
+            if ($TakeMode -eq 'full') {
+              if ($tr.Left -le 2 -and $tr.Top -le 2 -and $tr.Right -ge 1918 -and $tr.Bottom -ge 1076) { $tfOk = $true; break }
+            } elseif ($tr.Left -le 8 -and $tr.Top -le 8 -and $tr.Right -ge 1912 -and $tr.Bottom -ge 760 -and $tr.Bottom -le 800) { $tfOk = $true; break }
           } catch { }
         }
         try { Log ('TERMFIT rect=' + $tr.Left + ',' + $tr.Top + ',' + $tr.Right + ',' + $tr.Bottom + ' ok=' + $tfOk) } catch { }
         # A window outside the fitted rect would put the recording machine's desktop inside the
         # frame. The owner refused lecture 1 for exactly that, so this is a failure, not a note.
-        if (-not $tfOk) { throw ('SCREEN-NOT-FULL terminal window is not the fitted 1920x777 rect: ' + $tr.Left + ',' + $tr.Top + ',' + $tr.Right + ',' + $tr.Bottom) }
+        if (-not $tfOk) { throw ('SCREEN-NOT-FULL terminal window is not the fitted rect for take mode ' + $TakeMode + ': ' + $tr.Left + ',' + $tr.Top + ',' + $tr.Right + ',' + $tr.Bottom) }
       }
       if ($th -ne [IntPtr]::Zero) {
         $fgw2 = [Win]::GetForegroundWindow()
@@ -2232,7 +2650,34 @@ if ($want -eq 'GUI') {
         }
       }
     }
-    if ($b.expect) { Check-Lines ([string]$b.expect) @($b.expectLines) }
+    if ($b.expect -or $b.linesAfter) { Save-Editor ([string]$b.id) }
+    if ($b.linesAfter) {
+      # A count alone still catches a glued line and a repeated one. The text check below is
+      # stronger and runs when the beatset declares it.
+      $n = -1
+      if ($b.expect -and (Test-Path -LiteralPath ([string]$b.expect))) {
+        $n = @((([System.IO.File]::ReadAllText([string]$b.expect)) -replace "`r`n","`n").TrimEnd("`n") -split "`n").Count
+      }
+      $wantN = [int]$b.linesAfter
+      Log ('BEAT-LINES beat=' + $b.id + ' expected=' + $wantN + ' actual=' + $n)
+      if ($n -ge 0 -and $n -ne $wantN) {
+        $script:fileFail++
+        $script:beatLinesFail = $true
+        Log ('BEAT-LINES-MISMATCH beat=' + $b.id + ' expected=' + $wantN + ' actual=' + $n)
+      }
+    }
+    if ($b.expect) {
+      if (Test-Path -LiteralPath ([string]$b.expect)) {
+        if ($b.expectLines -and @($b.expectLines).Count -gt 0) {
+          Check-Or-Repair ([string]$b.expect) @($b.expectLines) ([string]$b.id)
+        } else {
+          Check-Lines ([string]$b.expect) @($b.expectLines)
+        }
+      } else {
+        $script:expectText += ,@([string]$b.id, [string]$b.expect)
+        Log ('EXPECT-TEXT-DECLARED beat=' + $b.id + ' text=' + $b.expect)
+      }
+    }
     if ($b.verify) {
       $vp = $b.verify
       try {
@@ -2263,7 +2708,13 @@ if ($mkvLen -lt 10000) { throw 'RECORDER_EMPTY' }
 
 $take = Join-Path $OutDir ($Id + '.mp4')
 $vfArg = $null
-if ($script:termRect -and $script:termRect.Count -eq 4) {
+Log ('CROP-GEOM effective=' + $ClientW + 'x' + $ClientH + ' fullscreen=' + ($ClientW -eq 1920 -and $ClientH -eq 1080) + ' take=1680x640')
+if ($TakeMode -eq 'full') {
+  # declared full-screen geometry: the take IS the screen, 1920x1080, and the builder crops each
+  # page to the window it was recorded with (lecture five's shape). Cropping here would shrink
+  # every page to the client area and break the size its neighbours share.
+  Log ('CROP=none full-screen geometry declared, take stays 1920x1080')
+} elseif ($script:termRect -and $script:termRect.Count -eq 4) {
   $cx = [int]$script:termRect[0]; $cy = [int]$script:termRect[1]
   $cw = [int]$script:termRect[2] - $cx; $ch = [int]$script:termRect[3] - $cy
   if ($cw -gt 640 -and $ch -gt 360) {
@@ -2276,10 +2727,15 @@ if ($script:termRect -and $script:termRect.Count -eq 4) {
     # The window title bar sits above the terminal content, so the crop starts below it and the
     # height comes from the target aspect - that keeps the scale exact and cuts no rows at all
     # when the window is fitted to 1908x727 of content.
-    $tb = 38
     $ch = [int]([math]::Round($cw / (1680.0 / 640.0)))
     $ch = $ch - ($ch % 2)
-    $cy = $cy + $tb
+    # the crop starts at the measured CLIENT origin, never at the rect top plus a guessed title
+    # bar height: a 38 px guess on a 23 px title bar cut 15 px off the terminal's first row
+    if ($null -ne $script:clientOriginX) { $cx = [int]$script:clientOriginX; $cy = [int]$script:clientOriginY }
+    Log ('CROP-CLIENT-ASSERT crop=' + $cx + ',' + $cy + ' client=' + $script:clientOriginX + ',' + $script:clientOriginY)
+    if ($cx -ne [int]$script:clientOriginX -or $cy -ne [int]$script:clientOriginY) {
+      throw ('CROP-CLIENT-MISMATCH crop starts at ' + $cx + ',' + $cy + ' but the client area starts at ' + $script:clientOriginX + ',' + $script:clientOriginY)
+    }
     $vfArg = ('crop=' + $cw + ':' + $ch + ':' + $cx + ':' + $cy + ',scale=1680:640')
   }
 }
@@ -2296,7 +2752,9 @@ if (-not (Test-Path $take)) { throw 'TAKE_MISSING' }
 # rescaled the terminal, and a rescaled terminal is the stretched footage the owner refused.
 $gd = & ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 $take 2>&1
 Log ('TAKE-GEOM=' + $gd)
-if ($gd -notmatch '^1680,640') { throw ('TAKE-GEOM-MISMATCH: expected 1680x640, got ' + $gd) }
+$wantGeom = '1680,640'
+if ($TakeMode -eq 'full') { $wantGeom = '1920,1080' }
+if ($gd -notmatch ('^' + $wantGeom)) { throw ('TAKE-GEOM-MISMATCH: expected ' + ($wantGeom -replace ',','x') + ', got ' + $gd) }
 Log ("TAKE=" + $take + " BYTES=" + (Get-Item $take).Length)
 $capIdEarly = $next.id
 $capTakeEarly = Join-Path $OutDir ($capIdEarly + '.mp4')
@@ -2335,6 +2793,38 @@ if (Test-Path $gateFrame) {
   $edgeFrac = [math]::Round($bad / [math]::Max(1,$tot), 4)
   Log ('FRAME-GATE edge_wallpaper_frac=' + $edgeFrac + ' bottom3=checked right3=checked')
   if ($edgeFrac -gt 0.02) { throw ('SCREEN-NOT-FULL the frame still shows the desktop at the bottom or right edge: frac=' + $edgeFrac) }
+  # The blue-wallpaper test above reads the bottom three rows only, so a dark taskbar slipped past
+  # it: run 51980500312 scored frac=0 with the taskbar plainly in the frame (found by eye at t=40).
+  # A capture take has no subtitles and no UI of its own at the bottom, so a sharp horizontal edge
+  # in the last 60 rows means something other than the recorded window is in the frame.
+  try {
+    $bmpE = [System.Drawing.Bitmap]::FromFile($gateFrame)
+    $bw = $bmpE.Width; $bh = $bmpE.Height
+    $edgeRow = -1; $m1s = 0.0; $m2s = 0.0
+    $rows = @{}
+    for ($y = [math]::Max(0, $bh - 62); $y -lt $bh; $y++) {
+      $sum = 0.0; $n = 0
+      for ($x = 0; $x -lt $bw; $x += 8) {
+        $c = $bmpE.GetPixel($x, $y); $sum += ($c.R + $c.G + $c.B) / 3.0; $n++
+      }
+      $rows[$y] = $sum / [math]::Max(1, $n)
+    }
+    foreach ($y in ($rows.Keys | Sort-Object)) {
+      if ($rows.ContainsKey($y + 1)) {
+        $d = [math]::Abs($rows[$y + 1] - $rows[$y])
+        if ($d -gt 12) { $edgeRow = $y; $m1s = $rows[$y]; $m2s = $rows[$y + 1] }
+      }
+    }
+    if ($edgeRow -ge 0) {
+      Log ('FRAME-BOTTOM-EDGE row=' + $edgeRow + ' above=' + [math]::Round($m1s, 1) + ' below=' + [math]::Round($m2s, 1) + ' of ' + $bh)
+      throw ('SCREEN-NOT-FULL: a hard horizontal edge sits ' + ($bh - $edgeRow) + ' px above the bottom of the frame (' + [math]::Round($m1s,1) + ' -> ' + [math]::Round($m2s,1) + '). A capture take ends at the window, so this is a taskbar or a second window in the frame.')
+    }
+    Log ('FRAME-BOTTOM-EDGE none in the last 60 rows')
+    $bmpE.Dispose()
+  } catch {
+    if ($_.Exception.Message -like 'SCREEN-NOT-FULL*') { throw }
+    Log ('FRAME-BOTTOM-EDGE-FAIL ' + $_.Exception.Message)
+  }
 } else { Log 'FRAME-GATE=skip no t3 frame' }
 
 $probe = & ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 $take
@@ -2424,6 +2914,12 @@ if ($beatsOut -like 'UNKNOWN*') { $health = 'fail' }
 if ($pageCount -like 'UNKNOWN*') { $health = 'fail' }
 if ($takeBytes -like 'UNKNOWN*' -or $takeBytes -eq '0') { $health = 'fail' }
 if (-not $sessionBeats -or $script:beats -ne $sessionBeats.Count) { $health = 'fail' }
+if ($script:expectText -and $script:expectText.Count -gt 0) {
+  Log ('EXPECT-TEXT-NOT-TESTED count=' + $script:expectText.Count + ' beats=' + (($script:expectText | ForEach-Object { $_[0] }) -join ','))
+}
+if ($script:fileFail -ne 0) {
+  throw ('FILE-GATE: ' + $script:fileFail + ' file check(s) failed on this take; a take whose saved file does not match what was asked for is not delivered')
+}
 $hl = 'TAKE-HEALTH=' + $health + ' beats=' + $beatsOut + ' pages=' + $pageCount + ' opened_ok=' + $script:openOk + ' opened_fail=' + $script:openFail + ' verify_fail=' + $script:verifyFail + ' files_checked=' + $script:fileCheck + ' files_fail=' + $script:fileFail + ' clip=' + $capTake + ' bytes=' + $takeBytes + ' inputs=main@' + $env:GITHUB_SHA + ' run=' + $env:GITHUB_RUN_ID
 Log $hl
 Write-Host $hl
