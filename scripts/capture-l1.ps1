@@ -2896,6 +2896,14 @@ try {
   }
   $screen = ''
   if (Test-Path -LiteralPath $histPath) { $screen = [string](Get-Content -LiteralPath $histPath -Raw) }
+  # Dump every line the shell recorded, so a mismatch can be read instead of guessed at.
+  $li = 0
+  foreach ($sl in ($screen -split "`r?`n")) {
+    $line = $sl.Trim()
+    if (-not $line) { continue }
+    $li++
+    Log ('LEDGER-LINE ' + $li + ' ' + $line)
+  }
   $echo = @{}
   foreach ($sl in ($screen -split "`r?`n")) {
     $line = $sl.Trim()
