@@ -84,3 +84,26 @@ The warm list now starts with the lecture's own bitsets (`out/BEATSET-L6P2.json`
 field, for example `"warm": "C:/course/06/shop-orders/scripts/day_list.py"`. Point it at a file
 with content, not at an empty folder: the gate measures inked rows. The chosen path is logged as
 `WARM-FROM-BEATSET=<path>`.
+
+## 9. TYPE-MS (a page may set its own typing rate)
+`$script:TypeCharMs` is the global 110 ms per character. A beat may now carry `typeMs` to set the
+rate for that page only; absent or 0 keeps 110, so no existing bitset changes behaviour. It exists
+because a page whose narration is 14 s cannot hold 8 typed lines at 110 ms: the footage would run
+to twice its audio. The band a page may use is 45-120 ms per character (Main, 27 Dec 2026). The rate
+is a production setting: the lines typed, their order and every step stay the kit's. Footage is
+never time-compressed afterwards, no step is dropped and no line is trimmed. The chosen rate is
+logged as `TYPE-MS=<ms> BEAT=<id>`.
+
+## 10. SAVE-OPEN (a file created with `save:` becomes the page's open file)
+`afterSha` and the read-back block hang off `key:^s` and only run when `$script:openPath` is set.
+Only the `open:` branch set it, so every file a page created with `save:` was saved with no content
+check at all: lecture 10's smoke (run 52091839994) declared `afterSha` on `scripts/first.py` and the
+log carried no `EDIT-`, no `GUI=file-text`, no `files_checked`. The `save:` branch now sets
+`$script:openPath = $lp` after the file exists, so the next `^s` verifies it.
+
+## 11. FITCODE-LIFT (an editor frame starts at the tab strip, not mid-menu)
+The take is cropped from the terminal's client origin. A maximised editor draws its title and menu
+rows above that point, so every editor frame began with a half-cut line of menu text (lecture 10
+smoke, t=130 s). `fitcode` now moves the window until the editor's client area starts exactly at the
+crop origin and throws `FITCODE-LIFT-FAIL` if it does not land within 2 px. Logged as
+`FITCODE-LIFT dx= dy= rect= client= crop=`.
