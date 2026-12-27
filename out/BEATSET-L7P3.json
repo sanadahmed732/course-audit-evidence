@@ -1,0 +1,156 @@
+{
+ "lecture": 7,
+ "session": "l7p3-split-tail",
+ "cwd": "/c/course/07/old-report",
+ "warm": "C:/course/07/old-report",
+ "prestage": [
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course/07/old-report/data",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l7/p2state/old-report/data/orders.txt /c/course/07/old-report/data/orders.txt",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l7/p2state/old-report/old_report.py /c/course/07/old-report/old_report.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l7/split/camera_split.py /c/course/07/camera_split.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l7/split/check_split.py /c/course/07/check_split.py",
+  "cd /c/course/07/old-report && (python ../camera_split.py || py ../camera_split.py)"
+ ],
+ "beats": [
+  {
+   "id": "P25A_LS",
+   "page": "7-P25_check_split",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "ls .. @3500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P25B_CHECK",
+   "page": "7-P25_check_split",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python ../check_split.py @5500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P25C_FIX",
+   "page": "7-P25_check_split",
+   "gui": [
+    "open:C:/course/07/old-report/report/utils.py",
+    "wait:1300",
+    "key:^g",
+    "wait:400",
+    "typeat:30",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    if total >= BIG_DAY:",
+    "wait:300",
+    "key:^s",
+    "wait:1000",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python ../check_split.py @5500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P26A_MV",
+   "page": "7-P26_check_ready",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "mv report/utils.py report/totals.py @2500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P26B_IMPORT",
+   "page": "7-P26_check_ready",
+   "gui": [
+    "open:C:/course/07/old-report/main.py",
+    "wait:1300",
+    "key:^g",
+    "wait:400",
+    "typeat:3",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:from report.totals import add_up, count_units, find_best, name_day",
+    "wait:300",
+    "key:^s",
+    "wait:1000",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python ../check_split.py @5500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P01_FINAL",
+   "page": "7-P01_open_split",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "ls report @3000",
+    "cat data/orders.txt | python main.py @4500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {}
+  }
+ ]
+}
