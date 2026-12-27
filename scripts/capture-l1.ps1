@@ -1360,6 +1360,12 @@ function Type-Line([string]$t, [int]$d = 30) {
   # Ctrl+E, Ctrl+U and the line again; a second mismatch fails the beat.
   $want = $t.Trim()
   $got = ''
+  # `!!` is history expansion: bash stores the command it expanded to, not the two characters, so
+  # the history check cannot compare it (run 52119491591 failed here: want=!! got=echo READY9-6300).
+  if ($want -match '^!!') {
+    Log ('HISTORY-SKIP expansion line=' + $want)
+    return
+  }
   for ($attempt = 0; $attempt -lt 2; $attempt++) {
     # read the history file up to four times before judging: an empty or stale file means bash has
     # not appended yet, and retyping on that would run the command twice.
