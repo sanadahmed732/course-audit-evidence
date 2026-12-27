@@ -1347,11 +1347,18 @@ function Type-Line([string]$t, [int]$d = 30) {
   # always as two C1 bytes in front of the command. Stray bytes that arrive during a long wait
   # sit in the input line until something is typed after them; Ctrl+U kills that line and
   # prints nothing.
-  if ($script:promptTimedOut -and -not $script:noClear) {
+  if ($script:promptTimedOut -and -not $script:noClear -and $script:linesThisBeat -eq 0) {
     try { [System.Windows.Forms.SendKeys]::SendWait('^u'); Start-Sleep -Milliseconds 200 } catch { }
-    Log ('STRAY-KILL beat=' + $script:beatId)
+    Log ('STRAY-KILL beat=' + $script:beatId + ' line=1')
   }
-  [Keys]::PostText($target, $t, $d)
+  $script:linesThisBeat++
+  # the pace is the beat's, never a literal: every terminal line in lecture 9's first four takes
+  # was typed at the 26 ms default while the log reported TYPE-MS ms=200, because this call used
+  # $d and no call site ever passed the beat's value. Same defect the lecture 6 line found.
+  $ms = $d
+  if ($script:TypeCharMs -gt 0) { $ms = [int]$script:TypeCharMs }
+  [Keys]::PostText($target, $t, $ms)
+  Log ('TYPE-PACE line="' + $t + '" chars=' + $t.Length + ' ms=' + $ms)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
@@ -1977,6 +1984,7 @@ if ($want -eq 'GUI') {
     if ($b.typeMs -and $b.typeMs -ge 45 -and $b.typeMs -le 400) { $script:TypeCharMs = [int]$b.typeMs; Log ('TYPE-MS beat=' + $b.id + ' ms=' + $b.typeMs) }
     $script:beatId = [string]$b.id
     $script:noClear = [bool]$b.noClear
+    $script:linesThisBeat = 0
     if ($b.gui -and $b.gui.Count -gt 0) {
       foreach ($st in $b.gui) {
         if ($st -match '^open:(.+)$') {
