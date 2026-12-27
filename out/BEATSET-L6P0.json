@@ -1,0 +1,177 @@
+{
+ "lecture": 6,
+ "session": "l6-p0-probe",
+ "cwd": "/c/course",
+ "prestage": [
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/start_orders.py /c/course/start_orders.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/check_lists.py /c/course/check_lists.py",
+  "ls /c/course",
+  "mkdir -p /c/course/learner",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/day_list.py /c/course/learner/day_list.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/search.py /c/course/learner/search.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/find.py /c/course/learner/find.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/big_list.py /c/course/learner/big_list.py",
+  "powershell.exe -NoProfile -Command \"New-Item -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications' -Name ToastEnabled -Value 0 -Type DWord; New-Item -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings' -Name NOC_GLOBAL_SETTING_TOASTS_ENABLED -Value 0 -Type DWord\"",
+  "powershell.exe -NoProfile -Command \"Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name ShowTaskViewButton -Value 0 -ErrorAction SilentlyContinue; Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Search' -Name SearchboxTaskbarMode -Value 0 -ErrorAction SilentlyContinue\"",
+  "powershell.exe -NoProfile -Command \"New-Item -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.WindowsUpdate.Notification' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.WindowsUpdate.Notification' -Name Enabled -Value 0 -Type DWord\""
+ ],
+ "declares": {
+  "P02_MAKE_PROJECT": [
+   "/c/course/06/shop-orders/data/quantities.txt",
+   "/c/course/06/shop-orders/data/products.txt",
+   "/c/course/06/shop-orders/data/orders.txt",
+   "/c/course/06/shop-orders/scripts/day_list.py",
+   "/c/course/06/shop-orders/scripts/search.py",
+   "/c/course/06/shop-orders/scripts/find.py",
+   "/c/course/06/shop-orders/scripts/big_list.py"
+  ]
+ },
+ "seed": [
+  {
+   "beat": "P02_MAKE_PROJECT",
+   "dest": "C:/course/06/shop-orders/scripts/day_list.py",
+   "asset": "assets/l6/day_list.py",
+   "sha256": "dbcf129cbc34b8065946f91d804e54ad5f85702b0640b1b51d9c218e7fd6fe00",
+   "sha256_crlf": "729190ef1a3f91ca32878ada41e06f938726aa54ab5b4f007325f360725b731c"
+  },
+  {
+   "beat": "P02_MAKE_PROJECT",
+   "dest": "C:/course/06/shop-orders/scripts/search.py",
+   "asset": "assets/l6/search.py",
+   "sha256": "e3c9386b6a91408c85f87061cead0a945685bb6c2e5bd8b81436b3e264734fde",
+   "sha256_crlf": "8f1dea0908adb90345728763602bef4ae0e0de8ae3cd9fe0ef002b392000147e"
+  },
+  {
+   "beat": "P02_MAKE_PROJECT",
+   "dest": "C:/course/06/shop-orders/scripts/find.py",
+   "asset": "assets/l6/find.py",
+   "sha256": "679aad75c3f67a28c7b9e366ad442ccc0ac93493f9e927dffc35d7a7c8734234",
+   "sha256_crlf": "96e394cd36ed4548c78dc1a704f9acadb054a24f85f2b1fa2763258a10c61d61"
+  },
+  {
+   "beat": "P02_MAKE_PROJECT",
+   "dest": "C:/course/06/shop-orders/scripts/big_list.py",
+   "asset": "assets/l6/big_list.py",
+   "sha256": "2e381723985661f407579e8c06852f2d41ed24a2b908a3b658f2f65515c3557e",
+   "sha256_crlf": "06f05ea537123cec005aafbe7b74952b79f8d6e4cdb4aa80b37521389cc19655"
+  }
+ ],
+ "warm": "C:/course/learner",
+ "beats": [
+  {
+   "id": "P03_FIRST_LIST_B",
+   "page": "6-p03_first_list",
+   "gui": [
+    "key:^n",
+    "wait:700",
+    "save:scripts/day.py",
+    "wait:1500",
+    "typeat:quantities = [10, 9, 4, 14]",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(quantities)",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(len(quantities))",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/day.py @2431"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "[10, 9, 4, 14]",
+    "4"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P05_BY_NUMBER_1",
+   "page": "6-p05_by_number",
+   "gui": [
+    "key:^g",
+    "wait:400",
+    "typeat:4",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:{HOME}",
+    "wait:120",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:print(quantities[0])",
+    "wait:300"
+   ],
+   "lines": [
+    "python scripts/day.py @600"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "[10, 9, 4, 14]",
+    "4",
+    "10",
+    "4",
+    "14"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P05_BY_NUMBER_2",
+   "page": "6-p05_by_number",
+   "gui": [
+    "key:^g",
+    "wait:400",
+    "typeat:5",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:{HOME}",
+    "wait:120",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:print(quantities[2])",
+    "wait:300"
+   ],
+   "lines": [
+    "python scripts/day.py @600"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "[10, 9, 4, 14]",
+    "4",
+    "10",
+    "4",
+    "14"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  }
+ ]
+}
