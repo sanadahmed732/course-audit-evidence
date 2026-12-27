@@ -2637,7 +2637,19 @@ if ($want -eq 'GUI') {
           # return before the foreground change has landed, and at 200 ms that lost the page's
           # ENTERs: three print lines landed on one line and the page filmed a SyntaxError.
           Start-Sleep -Milliseconds 500
-          [System.Windows.Forms.SendKeys]::SendWait($matches[1])
+          # At 200 ms a single ENTER after an in-place edit is sometimes swallowed, and the page's
+          # lines pile onto one line (search.py filmed three prints glued together, count.py filmed
+          # `counts = {}while True:`). Send it twice, 350 ms apart: if the first lands the second
+          # only adds a blank line, which Python ignores; if the first is swallowed the second is
+          # what saves the page.
+          if ($matches[1] -eq '{ENTER}' -and $script:openPath) {
+            [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+            Start-Sleep -Milliseconds 350
+            [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+            Log ('GUI=enter-double ' + $b.id)
+          } else {
+            [System.Windows.Forms.SendKeys]::SendWait($matches[1])
+          }
           Start-Sleep -Milliseconds 800
           Log ('GUI=key ' + $matches[1])
           # a replacement only works if the line is actually selected: measure the selection
