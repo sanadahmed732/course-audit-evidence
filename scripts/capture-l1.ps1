@@ -53,6 +53,16 @@ try {
   Log ('HARNESS-GATES ' + ($found -join ','))
 } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('HARNESS-DECL-FAILED ' + $_.Exception.Message) }
 
+# ---------------- notifications ----------------
+# A take that records a Windows toast is unusable: the banner sits over the page for its whole
+# duration, and the film cannot be cut around it. Turn toasts off for the run and log it, so the
+# delivery report can say the setting was made instead of assuming it.
+try {
+  New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications' -Force | Out-Null
+  Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications' -Name ToastEnabled -Value 0 -Type DWord -Force
+  Log ('NOTIF toast=off')
+} catch { Log ('NOTIF-FAIL ' + $_.Exception.Message) }
+
 # ---------------- ffmpeg ----------------
 $ffmpeg = $null
 $c = Get-Command ffmpeg -ErrorAction SilentlyContinue
