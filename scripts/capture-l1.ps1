@@ -803,6 +803,22 @@ if ($TakeMode -eq 'full' -and $termHwnd -ne [IntPtr]::Zero) {
 # top of the old prompt (seen on lecture 44 R14 p04: "python --version" printed over "…cture-44 $").
 # Clear and redraw the prompt once, after the fit and before anything is typed.
 try { [Keys]::PostChar($termHwnd, [char]12); Start-Sleep -Milliseconds 400; Log 'CLEAR-AFTER-FIT ctrl-l' } catch { Log ('CLEAR-AFTER-FIT-FAIL ' + $_.Exception.Message) }
+# LINE-LEDGER (Main, 27 Dec): the clipboard screen read came back empty on every take and a
+# `history -w` typed at the end never produced a file, so the harness now asks the SHELL to record
+# what it actually executes. A DEBUG trap appends $BASH_COMMAND to a file before each command runs;
+# the harness reads that file off disk at the end and compares it line for line with what it typed.
+# No focus, no clipboard, no keystroke at the end: the shell writes its own evidence.
+try {
+  $ledgerCmd = 'rm -f /c/course/_l10_lines.txt; trap ''printf "%s\n" "$BASH_COMMAND" >> /c/course/_l10_lines.txt'' DEBUG'
+  [void][Win]::ForceForeground($termHwnd); Start-Sleep -Milliseconds 300
+  [Keys]::PostText($termHwnd, $ledgerCmd, 18)
+  Start-Sleep -Milliseconds 300
+  [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+  Start-Sleep -Milliseconds 900
+  Log ('LINE-LEDGER=armed file=C:\course\_l10_lines.txt exists=' + (Test-Path -LiteralPath 'C:\course\_l10_lines.txt'))
+  # the arming line is harness machinery; clear it off the screen before the first page
+  try { [Keys]::PostChar($termHwnd, [char]12); Start-Sleep -Milliseconds 350; Log 'CLEAR-AFTER-LEDGER ctrl-l' } catch { }
+} catch { Log ('LINE-LEDGER-FAIL ' + $_.Exception.Message) }
 if (Test-Path $mkv) { Remove-Item $mkv -Force }
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = $ffmpeg
@@ -2873,18 +2889,10 @@ try {
   # returned 0 characters on this image on every take (screen_chars=0), so the screen read was
   # never evidence of anything. The shell writes its own history to a file and the harness reads
   # that file off disk, so the comparison is against what the shell actually holds.
-  $histPath = 'C:\course\10\_typed_lines.txt'
-  # bash eats backslashes, so the command carries the MSYS path and PowerShell reads the Windows
-  # one: take 4 typed `history -w C:\course\10\...`, bash turned it into C:course10... and no
-  # file appeared (LINES-CHECK-HISTW exists=False).
-  $histCmd = '/c/course/10/_typed_lines.txt'
+  $histPath = 'C:\course\_l10_lines.txt'
   if ($thc -ne [IntPtr]::Zero) {
-    [void][Win]::ForceForeground($thc); Start-Sleep -Milliseconds 300
-    [Keys]::PostText($thc, ('history -w ' + $histCmd), 26)
-    Start-Sleep -Milliseconds 300
-    [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-    Start-Sleep -Milliseconds 2500
-    Log ('LINES-CHECK-HISTW ' + $histPath + ' exists=' + (Test-Path -LiteralPath $histPath))
+    [void][Win]::ForceForeground($thc); Start-Sleep -Milliseconds 400
+    Log ('LINES-CHECK-LEDGER ' + $histPath + ' exists=' + (Test-Path -LiteralPath $histPath))
   }
   $screen = ''
   if (Test-Path -LiteralPath $histPath) { $screen = [string](Get-Content -LiteralPath $histPath -Raw) }
