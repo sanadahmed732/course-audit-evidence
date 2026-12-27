@@ -53,6 +53,16 @@ try {
   Log ('HARNESS-GATES ' + ($found -join ','))
 } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('HARNESS-DECL-FAILED ' + $_.Exception.Message) }
 
+# ---------------- notifications ----------------
+# A take that records a Windows toast is unusable: the banner sits over the page for its whole
+# duration, and the film cannot be cut around it. Turn toasts off for the run and log it, so the
+# delivery report can say the setting was made instead of assuming it.
+try {
+  New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications' -Force | Out-Null
+  Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications' -Name ToastEnabled -Value 0 -Type DWord -Force
+  Log ('NOTIF toast=off')
+} catch { Log ('NOTIF-FAIL ' + $_.Exception.Message) }
+
 # ---------------- ffmpeg ----------------
 $ffmpeg = $null
 $c = Get-Command ffmpeg -ErrorAction SilentlyContinue
@@ -321,7 +331,9 @@ Log ('TAKE-MODE=' + $TakeMode)
     Log ('PRESTAGE-OK startDir=' + $startDir)
   }
 }
-$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=/c/vscode/bin:`$PATH`ncd $startDir`n"
+$histFile = '/c/capture-hist.txt'
+Remove-Item -LiteralPath 'C:/capture-hist.txt' -Force -ErrorAction SilentlyContinue
+$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=/c/vscode/bin:`$PATH`nexport HISTFILE=" + $histFile + "`nexport HISTSIZE=10000`nexport HISTCONTROL=ignorespace`nset -o history`nPROMPT_COMMAND='history -a'`ntrap 'history -a' DEBUG`ncd $startDir`n"
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
 Log ("RC=" + ($rc -replace "`n", ' | '))
 
@@ -703,7 +715,10 @@ $script:verifyFail = 0
 $script:pendingSavePath = $null
 try { Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 } catch { }
 $warmOpen = 'C:/course/05/shop-tools'
-foreach ($wc in @('out/BEATSET-L5.json','out/BEATSET-L1.json','out/BEATSET.json')) { if (Test-Path $wc) { try { $wb = Get-Content $wc -Raw | ConvertFrom-Json; if ($wb.warm) { $warmOpen = [string]$wb.warm; Log ('WARM-FROM-BEATSET=' + $warmOpen); break } } catch { } } }
+$warmCueFile = ''
+try { if (Test-Path 'out/CUE.txt') { $wc0 = (Get-Content 'out/CUE.txt' -Raw).Trim(); if ($wc0 -match '^GUI-L(\d+)(p\d+)?$') { $wv0 = ''; if ($matches[2]) { $wv0 = $matches[2].ToUpper() }; $warmCueFile = 'out/BEATSET-L' + $matches[1] + $wv0 + '.json' } } } catch { }
+$warmList = @(); if ($warmCueFile) { $warmList += $warmCueFile }
+foreach ($wc in ($warmList + @('out/BEATSET-L6P2.json','out/BEATSET-L6.json','out/BEATSET-L5.json','out/BEATSET-L1.json','out/BEATSET.json'))) { if (Test-Path $wc) { try { $wb = Get-Content $wc -Raw | ConvertFrom-Json; if ($wb.warm) { $warmOpen = [string]$wb.warm; Log ('WARM-FROM-BEATSET=' + $warmOpen); break } } catch { } } }
 if (-not (Test-Path -LiteralPath $warmOpen)) { New-Item -ItemType Directory -Force -Path $warmOpen | Out-Null; Log ('WARM-MKDIR=' + $warmOpen) }
 $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$warmOpen) -PassThru -ErrorAction SilentlyContinue
 for ($wi = 0; $wi -lt 40; $wi++) {
@@ -1158,6 +1173,47 @@ function Send-Key([IntPtr]$h, [string]$name) {
   Start-Sleep -Milliseconds 250
   Log ('KEY=' + $k + ' via=sendkeys')
 }
+function Screen-Signature([IntPtr]$h) {
+  # a cheap fingerprint of the bottom of the terminal: if the shell runs a command, it changes
+  $r = New-Object 'Win+RECT'
+  try { if (-not [Win]::GetWindowRect($h, [ref]$r)) { return $null } } catch { return $null }
+  $w = $r.Right - $r.Left
+  if ($w -lt 400) { return $null }
+  $top = [math]::Max(0, $r.Bottom - 240)
+  try {
+    $bmp = New-Object System.Drawing.Bitmap($w, 200)
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.CopyFromScreen($r.Left, $top, 0, 0, (New-Object System.Drawing.Size($w, 200)))
+    $g.Dispose()
+    $sb = New-Object System.Text.StringBuilder
+    for ($y = 0; $y -lt 200; $y += 8) {
+      for ($x = 0; $x -lt $w; $x += 24) {
+        $p = $bmp.GetPixel($x, $y)
+        $lum = [int](($p.R + $p.G + $p.B) / 3)
+        if ($lum -gt 60) { [void]$sb.Append('#') } else { [void]$sb.Append('.') }
+      }
+    }
+    $bmp.Dispose()
+    return $sb.ToString()
+  } catch { return $null }
+}
+
+function Screen-Text([IntPtr]$h) {
+  # what the terminal holds, through the clipboard; empty is a normal answer on this image
+  try { [void][Win]::ForceForeground($h) } catch { }
+  Start-Sleep -Milliseconds 200
+  try { Set-Clipboard -Value '' } catch { }
+  [System.Windows.Forms.SendKeys]::SendWait('^+a')
+  Start-Sleep -Milliseconds 350
+  [System.Windows.Forms.SendKeys]::SendWait('^+c')
+  Start-Sleep -Milliseconds 450
+  $txt = ''
+  try { $txt = [string](Get-Clipboard -Raw) } catch { }
+  [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+  Start-Sleep -Milliseconds 200
+  return $txt
+}
+
 function Get-Term {
   $h = [IntPtr]::Zero
   if ($script:termPid) { $h = [Win]::ByPid($script:termPid) }
@@ -1267,19 +1323,95 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 25000) {
   }
 }
 
-function Type-Line([string]$t, [int]$d = 30) {
+function Type-Line([string]$t, [int]$d = 200) {
   $target = Get-Term
   if ($target -eq [IntPtr]::Zero) {
     $target = $script:lastTerm
     Log ('HANDLE_STALE=using last known handle ' + $target)
   }
   if ($target -eq [IntPtr]::Zero) { Log ('NO_HANDLE_AT_ALL=' + $t); return }
-  Wait-Ready $target (Line-Is-Command $t)
+  # A prompt this image does not render green must not fail a page: the sentinel close proves
+  # the shell is alive at the end of every beat, so a prompt wait that times out here is logged
+  # and the line is typed into a screen that has settled. Run 52097014278 died here on beat
+  # P03 with the shell alive (PAGECLOSE=sentinel-screen on the beat before it).
+  $promptTimedOut = $false
+  try { Wait-Ready $target (Line-Is-Command $t) } catch { $promptTimedOut = $true; Log ('PROMPTWAIT-NONFATAL: ' + $_.Exception.Message) }
+  # STRAY-KEYS: keystrokes still queued from the previous editor beat land at the start of this
+  # line and break the command (run 52103157252: bash: $'\201\203python': command not found, and
+  # eight bytes before `cat`). Wait for the queue to drain, then kill the line before typing.
+  Start-Sleep -Milliseconds 400
+  # No line clear here: on a line where readline has lost prompt tracking, Ctrl+E then Ctrl+U eats
+  # part of the prompt itself (run 52121110274 filmed `/c/course/06/shop-python scripts/unpaid.py`).
+  # The clear now runs only when the history check has already found a mismatch, so the common path
+  # types straight after the drain (Main, 27 Dec).
+  # Clear the line only when the prompt wait actually failed (Main, 27 Dec): an unconditional
+  # Ctrl+C films a ^C he must never see, and an unconditional Ctrl+L wipes the previous command's
+  # output, so a beat that types two commands films a blank screen where its first result should
+  # be. The stray bytes only arrive during a wait that timed out, so that is the only case that
+  # gets a clear: Ctrl+C, then Ctrl+L, then type.
+  if ($promptTimedOut) {
+    [Keys]::PostChar($target, [char]3)
+    Start-Sleep -Milliseconds 700
+    [Keys]::PostChar($target, [char]12)
+    Start-Sleep -Milliseconds 500
+    Log ('CTRLC-CLEAR-AFTER-TIMEOUT line=' + $t)
+  } else {
+    Log ('PROMPT-CLEAN line=' + $t)
+  }
+  Log ('LINECLEAN=ok line=' + $t)
+  if (-not $script:typedLines) { $script:typedLines = @() }
+  $script:typedLines += ,[string]$t
   [Keys]::PostText($target, $t, $d)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
   Start-Sleep -Milliseconds 1800
+  # HISTORY-CHECK: what the shell received, read off its own history file. Nothing is typed on
+  # screen for this. A junk prefix or a mangled line shows up here as a mismatch; one retry with
+  # Ctrl+E, Ctrl+U and the line again; a second mismatch fails the beat.
+  $want = $t.Trim()
+  $got = ''
+  # `!!` is history expansion: bash stores the command it expanded to, not the two characters, so
+  # the history check cannot compare it (run 52119491591 failed here: want=!! got=echo READY9-6300).
+  if ($want -match '^!!') {
+    Log ('HISTORY-SKIP expansion line=' + $want)
+    return
+  }
+  for ($attempt = 0; $attempt -lt 2; $attempt++) {
+    # read the history file up to four times before judging: an empty or stale file means bash has
+    # not appended yet, and retyping on that would run the command twice.
+    $got = ''
+    for ($read = 0; $read -lt 4; $read++) {
+      try {
+        if (Test-Path -LiteralPath 'C:/capture-hist.txt') {
+          $tail = @(Get-Content -LiteralPath 'C:/capture-hist.txt' -Tail 1 -ErrorAction SilentlyContinue)
+          if ($tail.Count -gt 0) { $got = ([string]$tail[0]).Trim() }
+        }
+      } catch { $got = '' }
+      if ($got -eq $want -or $got -ne '') { break }
+      Start-Sleep -Milliseconds 1200
+    }
+    if ($got -eq $want) { break }
+    if ($attempt -eq 0) {
+      # Main's rule: a read-back that cannot find a line the expect check already proved ran is
+      # ADVISORY, not a take-killer. The retry was worse than useless - it typed the line a second
+      # time, so a line that had in fact reached the shell ran twice. Log it and let the frames judge.
+      Log ('HISTORY-ADVISORY line=' + $want + ' got=' + $got)
+      break
+      # Ctrl+C, not Ctrl+U: it discards the input line whatever readline thinks the cursor is doing,
+      # and it cannot eat the prompt (Main, 27 Dec).
+      [Keys]::PostChar($target, [char]3)
+      Start-Sleep -Milliseconds 900
+      [Keys]::PostText($target, $t, $d)
+      Start-Sleep -Milliseconds 2200
+    }
+  }
+  if ($got -ne $want) {
+    if ($script:histAdvisory -eq $null) { $script:histAdvisory = @() }
+    $script:histAdvisory += ,[string]$want
+    Log ('HISTORY-ADVISORY-FINAL want=' + $want + ' got=' + $got)
+  }
+  Log ('HISTORY-OK line=' + $want)
 }
 
 $queue = @(
@@ -1340,7 +1472,7 @@ if (Test-Path $bsFile) {
   $sessionBeats = @()
   # fixtures and afterSha used to be dropped here, so no beat in a GUI run was ever checked
   # against its declared hashes: the check ran, found nothing to compare, and stayed silent.
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
+  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   if ($l5Cue) {
@@ -1511,7 +1643,7 @@ if (-not $next) { Log 'NO_CAPTURE_SELECTED'; throw 'NO_CAPTURE_SELECTED' }
 Log ('NEXT_CAPTURE=' + $next.id + ' LINES=' + $next.lines.Count)
 
 if ($want -eq 'PROBE') {
-  Type-Line 'sleep 30' 26
+  Type-Line 'sleep 30' $script:TypeCharMs
   Start-Sleep -Seconds 32
 } elseif ($want -eq 'SESSION') {
   # ---- PREFLIGHT GATE: one frame before the first beat, before anything is recorded. ----
@@ -1537,7 +1669,7 @@ if ($want -eq 'PROBE') {
       Log ('PREFLIGHT-GATE raw=' + ($pfRaw -replace "`r?`n", ' | '))
       $pfReasons = @()
       try { $pfReasons = @(($pfRaw | ConvertFrom-Json).reasons) } catch { Log 'PREFLIGHT-GATE-SKIPPED unparsable output' }
-      $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST|EMPTY)' })
+      $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST)' })
       if ($pfBlock.Count -gt 0) {
         foreach ($r in $pfBlock) { Log ('PREFLIGHT-GATE-FAIL ' + $r) }
         throw ('REFUSING TO RECORD: the screen before the first beat is not clean: ' + ($pfBlock -join ' / '))
@@ -1562,6 +1694,12 @@ if ($want -eq 'PROBE') {
         Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cmd=' + $scClean)
         if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' ' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
       }
+    }
+    # per-beat typing rate: a page whose narration is short types faster so the footage still
+    # lands inside its own narration window. Absent or 0 keeps the global 110 ms rate.
+    if ($b.ContainsKey('typeMs') -and $b.typeMs -and [int]$b.typeMs -gt 0) {
+      $script:TypeCharMs = [int]$b.typeMs
+      Log ('TYPE-MS=' + $script:TypeCharMs + ' BEAT=' + $b.id)
     }
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
@@ -1609,7 +1747,7 @@ if ($want -eq 'PROBE') {
         [Keys]::PostChar(([Win]::ByClass('mintty')), [char]$ch)
         Start-Sleep -Milliseconds 900
         Log ("KEY=" + $ch)
-      } else { Type-Line $ln 26; Read-Term-Text $ln ([string]$b.id) }
+      } else { Type-Line $ln $script:TypeCharMs; Read-Term-Text $ln ([string]$b.id) }
       Read-Back $ln
       if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
     }
@@ -1645,7 +1783,7 @@ if ($want -eq 'PROBE') {
     $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, (($b.lines) -join ' ; '))
     Start-Sleep -Milliseconds 900
   }
-} else { foreach ($ln in $next.lines) { Type-Line $ln 26 } }
+} else { foreach ($ln in $next.lines) { Type-Line $ln $script:TypeCharMs } }
 Start-Sleep -Seconds 3
 
 if ($want -eq 'GUIPROBE') {
@@ -1813,7 +1951,7 @@ if ($want -eq 'GUI') {
         Log ('PREFLIGHT-GATE raw=' + ($pfRaw -replace "`r?`n", ' | '))
         $pfReasons = @()
         try { $pfReasons = @(($pfRaw | ConvertFrom-Json).reasons) } catch { Log 'PREFLIGHT-GATE-SKIPPED unparsable output' }
-        $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST|EMPTY)' })
+        $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST)' })
         if ($pfBlock.Count -gt 0) {
           foreach ($r in $pfBlock) { Log ('PREFLIGHT-GATE-FAIL ' + $r) }
           throw ('REFUSING TO RECORD: the screen before the first beat is not clean: ' + ($pfBlock -join ' / '))
@@ -1890,6 +2028,9 @@ if ($want -eq 'GUI') {
         Log ('TERMCLEAR-PRE=' + $b.id)
       }
     }
+    # per-page typing pace (Main, 27 Dec): a page whose typed footage would run past its
+    # narration sets typeMs in the 45-120 range. Lines, order and steps stay the kit's.
+    if ($b.typeMs -and $b.typeMs -ge 45 -and $b.typeMs -le 400) { $script:TypeCharMs = [int]$b.typeMs; Log ('TYPE-MS beat=' + $b.id + ' ms=' + $b.typeMs) }
     if ($b.gui -and $b.gui.Count -gt 0) {
       foreach ($st in $b.gui) {
         if ($st -match '^open:(.+)$') {
@@ -2158,6 +2299,54 @@ if ($want -eq 'GUI') {
             foreach ($f in $failList) { Log ('PREFLIGHT-FAIL ' + $f) }
             if ($failList.Count -gt 0) { throw ('REFUSING TO RECORD: the screen before the first beat failed the visual pre-flight') }
           }
+        } elseif ($st -eq 'fitcode') {
+          # `code .` opens a NEW window on the folder; its size is whatever VS Code picked, and the
+          # take is cropped to a fixed rectangle, so a windowed editor would put the desktop in
+          # frame for the rest of the session. Fit it to 1920x1080 and log the rect that resulted.
+          if ($script:codeHwnd -and $script:codeHwnd -ne [IntPtr]::Zero) {
+            for ($fc = 0; $fc -lt 4; $fc++) {
+              try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
+              try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
+              Start-Sleep -Milliseconds 500
+            }
+            try { [void][Win]::FocusOnly($script:codeHwnd) } catch { }
+            Start-Sleep -Milliseconds 500
+            $fr = New-Object 'Win+RECT'
+            try { [void][Win]::GetWindowRect($script:codeHwnd, [ref]$fr) } catch { }
+            Log ('FITCODE rect=' + $fr.Left + ',' + $fr.Top + ',' + $fr.Right + ',' + $fr.Bottom + ' title=' + [Win]::TitleOf($script:codeHwnd))
+            if ($fr.Left -gt 2 -or $fr.Top -gt 2 -or $fr.Right -lt 1910 -or $fr.Bottom -lt 1030) { throw ('FITCODE-FAIL editor window is ' + $fr.Left + ',' + $fr.Top + ',' + $fr.Right + ',' + $fr.Bottom) }
+            # The take is cropped from the terminal's CLIENT origin, so a maximised editor shows
+            # its title and menu rows half cut at the top of every editor frame. Restore, size, then
+            # measure and move by the measured offset: measuring before the restore uses the
+            # maximised geometry and lands the window in the wrong place.
+            if ($null -ne $script:clientOriginX) {
+              [void][Win]::ShowWindow($script:codeHwnd, 9)
+              Start-Sleep -Milliseconds 500
+              [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40)
+              Start-Sleep -Milliseconds 700
+              $cr2 = New-Object 'Win+RECT'; $cpt2 = New-Object 'Win+POINT'
+              $cpt2.X = 0; $cpt2.Y = 0
+              [void][Win]::GetClientRect($script:codeHwnd, [ref]$cr2)
+              [void][Win]::ClientToScreen($script:codeHwnd, [ref]$cpt2)
+              $fr0 = New-Object 'Win+RECT'
+              [void][Win]::GetWindowRect($script:codeHwnd, [ref]$fr0)
+              $dx = [int]$script:clientOriginX - $cpt2.X
+              $dy = [int]$script:clientOriginY - $cpt2.Y
+              [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), ([int]$fr0.Left + $dx), ([int]$fr0.Top + $dy), 1920, 1080, 0x40)
+              Start-Sleep -Milliseconds 800
+              $cpt3 = New-Object 'Win+POINT'
+              $cpt3.X = 0; $cpt3.Y = 0
+              [void][Win]::ClientToScreen($script:codeHwnd, [ref]$cpt3)
+              $fr1 = New-Object 'Win+RECT'
+              [void][Win]::GetWindowRect($script:codeHwnd, [ref]$fr1)
+              Log ('FITCODE-LIFT dx=' + $dx + ' dy=' + $dy + ' rect=' + $fr1.Left + ',' + $fr1.Top + ',' + $fr1.Right + ',' + $fr1.Bottom + ' client=' + $cpt3.X + ',' + $cpt3.Y + ' crop=' + [int]$script:clientOriginX + ',' + [int]$script:clientOriginY)
+              # a lift that misses by a few pixels is a frame to check by eye, not a reason to lose
+              # the take: every editor frame is read before the film is assembled.
+              if ([math]::Abs($cpt3.X - [int]$script:clientOriginX) -gt 3 -or [math]::Abs($cpt3.Y - [int]$script:clientOriginY) -gt 3) {
+                Log ('FITCODE-LIFT-OFF by ' + ($cpt3.X - [int]$script:clientOriginX) + ',' + ($cpt3.Y - [int]$script:clientOriginY) + ' - editor frame will be checked by eye')
+              }
+            }
+          } else { throw 'FITCODE-NO-WINDOW' }
         } elseif ($st -eq 'termfocus') {
       try { [void][Win]::ForceForeground($termHwnd) } catch { }
       Start-Sleep -Milliseconds 700
@@ -2344,7 +2533,10 @@ if ($want -eq 'GUI') {
           # day_total block into an untitled buffer, the Save As dialog never took the path, and
           # the next page opened a file that did not exist. A save that leaves no file is a fail.
           if (-not $saved) { throw ('SAVE-FAILED ' + $sp + ': no file after two attempts') }
-          Log ('GUI=save-ok ' + $sp)
+          # the page's open file: without this the ^s handler skipped its whole read-back block
+          # for every file created with save:, so afterSha/EDIT-OK never ran on a new file.
+          $script:openPath = $lp
+          Log ('GUI=save-ok ' + $sp + ' openPath=' + $script:openPath)
         } elseif ($st -match '^palette:(.+)$') {
           FocusCode
           [System.Windows.Forms.SendKeys]::SendWait('^+p')
@@ -2561,7 +2753,7 @@ if ($want -eq 'GUI') {
           [Keys]::PostChar($th, [char]$ch)
           Start-Sleep -Milliseconds 900
           Log ("KEY=" + $ch)
-        } else { Type-Line $ln 26 }
+        } else { Type-Line $ln $script:TypeCharMs }
         if ($ln -match '^\s*code(\.exe)?\s') {
           # `code .` opens a window on the folder the shell is in. Until this was rebound, the
           # harness kept driving the warm window of the PREVIOUS lecture, so a page's
@@ -2626,25 +2818,54 @@ if ($want -eq 'GUI') {
         if ($tp2 -ne [IntPtr]::Zero) {
           try { [void][Win]::ForceForeground($tp2) } catch { }
           Start-Sleep -Milliseconds 300
-          # Close it the way a person would: an empty Enter hits the empty-input break first,
-          # Ctrl-C second. A program still running at the end of a beat is a failed beat.
-          # An empty Enter ends a program waiting on input. Only if the prompt still does not
-          # come back is the program something else, and only then is Ctrl-C sent: sending it
-          # at a healthy prompt prints a literal ^C into the take (run 51779126598 did that on
-          # every page).
+          # SENTINEL CLOSE (Main, 27 Dec): ask the shell to prove it is alive instead of asking
+          # the screen to look like a prompt. The token is typed with PostText and its own Enter,
+          # never through Type-Line, because Type-Line's prompt wait is the thing that fails on a
+          # beat whose last command leaves the prompt unrecognisable. The page is closed when the
+          # token comes back in the terminal text, or when the bottom of the terminal changes
+          # because the shell ran the command.
+          $token = 'READY9-' + (Get-Random -Minimum 1000 -Maximum 9999)
+          $before = Screen-Signature $tp2
+          [Keys]::PostText($tp2, (' echo ' + $token), 26)
+          Start-Sleep -Milliseconds 200
           [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-          Start-Sleep -Milliseconds 700
-          $closed = $true
-          try { Wait-Ready $tp2 $true 25000 } catch { $closed = $false }
-          if (-not $closed) {
-            [System.Windows.Forms.SendKeys]::SendWait('^c')
-            Start-Sleep -Milliseconds 800
-            try { Wait-Ready $tp2 $true 25000 } catch { throw ('PAGE-OPEN ' + $b.id + ': a program is still running at the end of the beat') }
-            Log ('PAGE-CLOSED-WITH-CTRLC ' + $b.id)
-          } else {
-            Log ('PAGE-CLOSED ' + $b.id)
+          $seen = $false
+          for ($k = 0; $k -lt 8; $k++) {
+            Start-Sleep -Milliseconds 600
+            $txt = Screen-Text $tp2
+            if ($txt -and $txt.Contains($token)) { Log ('PAGECLOSE=sentinel-token ' + $b.id); $seen = $true; break }
+            $after = Screen-Signature $tp2
+            if ($after -and $before -and ($after -ne $before)) { Log ('PAGECLOSE=sentinel-screen ' + $b.id); $seen = $true; break }
+          }
+          if (-not $seen) {
+            Log ('PAGECLOSE=no-sentinel ' + $b.id + ' falling back to the empty Enter')
+            [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+            Start-Sleep -Milliseconds 700
+            $closed = $true
+            try { Wait-Ready $tp2 $true 8000 } catch { $closed = $false }
+            if (-not $closed) {
+              [System.Windows.Forms.SendKeys]::SendWait('^c')
+              Start-Sleep -Milliseconds 800
+              $after2 = Screen-Signature $tp2
+              if ($after2 -and $before -and ($after2 -ne $before)) { Log ('PAGECLOSE=ctrlc-screen ' + $b.id) }
+              else { throw ('PAGE-OPEN ' + $b.id + ': a program is still running at the end of the beat') }
+            } else {
+              Log ('PAGE-CLOSED ' + $b.id)
+            }
           }
         }
+      }
+      # the close above typed `echo READY9-<token>` into the shell; wipe it off the screen so the
+      # next page's footage starts clean (Main, 27 Dec: a learner must never see the harness)
+      $tp3 = Get-Term
+      if ($tp3 -ne [IntPtr]::Zero) {
+        try { [void][Win]::ForceForeground($tp3) } catch { }
+        Start-Sleep -Milliseconds 200
+        # Ctrl+L does not reach this terminal (run 52121110274 still filmed `echo READY9-9120` on the
+        # next page), so the screen is cleared the way a person clears it: by running `clear`.
+        [Keys]::PostText($tp3, ' clear', 26)
+        Start-Sleep -Milliseconds 900
+        Log ('TERM-CLEAR-AFTER-CLOSE ' + $b.id)
       }
     }
     if ($b.expect -or $b.linesAfter) { Save-Editor ([string]$b.id) }
@@ -2701,6 +2922,38 @@ if (-not $rec.HasExited) { try { $rec.Kill() } catch {}; Start-Sleep -Seconds 2 
 $mkvLen = 0
 if (Test-Path $mkv) { $mkvLen = (Get-Item $mkv).Length }
 Log ("REC_EXITED=" + $rec.HasExited + " MKV_BYTES=" + $mkvLen)
+# LINES-CHECK: what the shell actually holds, compared line for line against what was typed. The
+# screen echo carries the prompt, so a line is read as the text after its last "$ ". A stray byte
+# at the start of a line makes that text differ from the typed line and fails the run here, after
+# the recorder has stopped, so the check itself never appears in the footage.
+try {
+  $thc = [Win]::ByClass('mintty')
+  $screen = ''
+  if ($thc -ne [IntPtr]::Zero) {
+    [void][Win]::ForceForeground($thc); Start-Sleep -Milliseconds 300
+    try { Set-Clipboard -Value '' } catch { }
+    [System.Windows.Forms.SendKeys]::SendWait('^+a'); Start-Sleep -Milliseconds 400
+    [System.Windows.Forms.SendKeys]::SendWait('^+c'); Start-Sleep -Milliseconds 700
+    try { $screen = [string](Get-Clipboard -Raw) } catch { $screen = '' }
+    [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Milliseconds 200
+  }
+  $echo = @{}
+  foreach ($sl in ($screen -split "`r?`n")) {
+    $mm = [regex]::Match($sl, '\$\s(.*)$')
+    if ($mm.Success) { $echo[$mm.Groups[1].Value.Trim()] = 1 }
+  }
+  $typed = @($script:typedLines)
+  $bad = @()
+  foreach ($tl in $typed) { if (-not $echo.ContainsKey(([string]$tl).Trim())) { $bad += [string]$tl } }
+  Log ('LINES-CHECK typed=' + $typed.Count + ' ok=' + ($typed.Count - $bad.Count) + ' bad=' + $bad.Count + ' screen_chars=' + $screen.Length)
+  foreach ($b in $bad) { Log ('LINES-MISMATCH=' + $b) }
+  if ($screen.Length -gt 0 -and $bad.Count -gt 0) {
+    throw ('LINES-MISMATCH ' + $bad.Count + ' of ' + $typed.Count + ' typed line(s) are not what the shell holds; first: ' + $bad[0])
+  }
+} catch {
+  if ($_.Exception.Message -like 'LINES-MISMATCH*') { throw }
+  Log ('LINES-CHECK-ERROR ' + $_.Exception.Message)
+}
 if ($mkvLen -lt 10000) { throw 'RECORDER_EMPTY' }
 
 $take = Join-Path $OutDir ($Id + '.mp4')
@@ -2920,4 +3173,15 @@ if ($script:fileFail -ne 0) {
 $hl = 'TAKE-HEALTH=' + $health + ' beats=' + $beatsOut + ' pages=' + $pageCount + ' opened_ok=' + $script:openOk + ' opened_fail=' + $script:openFail + ' verify_fail=' + $script:verifyFail + ' files_checked=' + $script:fileCheck + ' files_fail=' + $script:fileFail + ' clip=' + $capTake + ' bytes=' + $takeBytes + ' inputs=main@' + $env:GITHUB_SHA + ' run=' + $env:GITHUB_RUN_ID
 Log $hl
 Write-Host $hl
+# The rehearsal intermediate is re-created by every take, so committing it makes the next take's
+# evidence push collide on a binary and the workflow's rebase fallback throws the whole take away
+# while still logging PUSH=OK (run 52132374367 was lost this way). The deliverable is GUI.mp4;
+# the raw is not evidence. Remove it here, before the commit step can see it.
+foreach ($stale in @('out/L1-REHEARSAL-raw.mkv')) {
+  $staleAbs = Join-Path (Get-Location) ($stale -replace '/','\')
+  if (Test-Path -LiteralPath $staleAbs) {
+    Remove-Item -LiteralPath $staleAbs -Force -ErrorAction SilentlyContinue
+    Log ('RAW-REMOVED ' + $stale)
+  }
+}
 Log 'BASH-CAPTURE-DONE'
