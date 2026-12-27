@@ -1381,9 +1381,28 @@ function Type-Line([string]$t, [int]$d = 200) {
   # prompt and the output intact. Ctrl+L then goes before a beat's FIRST typed line only, so a page
   # opens on a clean screen and a beat that types twice keeps the first command's output on screen
   # for its narration. A ^C shows mid-page on those multi-command beats, which Main accepted.
+  # STDIN LINE (Main, 27 Dec, 21:44): a line typed straight after a `read` is that command's input,
+  # not a command. Ctrl+C kills the waiting read and the token lands on the shell instead, which is
+  # what filmed as `fake-token-not-real: command not found` on page 10-P16_set_token - the page whose
+  # whole lesson is that the cursor waits and the typing stays invisible. Such a line is typed with
+  # no keystroke before it and no clear.
+  if (-not $script:beatTyped) { $script:beatTyped = 0 }
+  $prevLine = ''
+  if ($script:beatTyped -ge 1 -and $script:typedLines -and $script:typedLines.Count -gt 0) { $prevLine = [string]$script:typedLines[-1] }
+  if ($prevLine -match '^\s*read\s') {
+    $script:beatTyped++
+    Log ('LINECLEAN=none-stdin line=' + $t + ' after=' + $prevLine)
+    if (-not $script:typedLines) { $script:typedLines = @() }
+    $script:typedLines += ,[string]$t
+    [Keys]::PostText($target, $t, $d)
+    $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
+    $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
+    Log ("TYPED=" + $t + " T=" + $el + " MS=" + $d)
+    Start-Sleep -Milliseconds 1800
+    return
+  }
   [Keys]::PostChar($target, [char]3)
   Start-Sleep -Milliseconds 300
-  if (-not $script:beatTyped) { $script:beatTyped = 0 }
   $script:beatTyped++
   if ($script:beatTyped -eq 1) {
     try { [Keys]::PostChar($target, [char]12); Start-Sleep -Milliseconds 350; Log ('LINECLEAN=ctrl-c+ctrl-l line=' + $t) } catch { Log ('LINECLEAN-CLEAR-FAIL ' + $_.Exception.Message) }
@@ -2821,21 +2840,13 @@ if ($want -eq 'GUI') {
           # the token comes back in the terminal text, or when the bottom of the terminal changes
           # because the shell ran the command. Proven on lecture 9 run 52097014278:
           # PAGECLOSE=sentinel-screen P02_MAKE_PROJECT, the beat that had failed two takes.
-          $token = 'READY9-' + (Get-Random -Minimum 1000 -Maximum 9999)
+          # NO SENTINEL (Main, 27 Dec, 21:44): no page types a READY9 echo any more. On part one's
+          # page 19 the echo landed 1.5 s after the output the page exists to show, and a page's
+          # footage is one continuous slice, so no window could take it out without taking out the
+          # output. Every page closes on the empty Enter instead, and the clear after it stays.
           $before = Screen-Signature $tp2
-          [Keys]::PostText($tp2, ('echo ' + $token), 26)
-          Start-Sleep -Milliseconds 200
-          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-          $seen = $false
-          for ($k = 0; $k -lt 8; $k++) {
-            Start-Sleep -Milliseconds 600
-            $txt = Screen-Text $tp2
-            if ($txt -and $txt.Contains($token)) { Log ('PAGECLOSE=sentinel-token ' + $b.id); $seen = $true; break }
-            $after = Screen-Signature $tp2
-            if ($after -and $before -and ($after -ne $before)) { Log ('PAGECLOSE=sentinel-screen ' + $b.id); $seen = $true; break }
-          }
-          if (-not $seen) {
-            Log ('PAGECLOSE=no-sentinel ' + $b.id + ' falling back to the empty Enter')
+          if ($true) {
+            Log ('PAGECLOSE=no-sentinel ' + $b.id + ' empty Enter close')
             [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
             Start-Sleep -Milliseconds 700
             $closed = $true
