@@ -1337,9 +1337,11 @@ function Type-Line([string]$t, [int]$d = 30) {
   # line and break the command (run 52103157252: bash: $'\201\203python': command not found, and
   # eight bytes before `cat`). Wait for the queue to drain, then kill the line before typing.
   Start-Sleep -Milliseconds 400
-  [Keys]::PostChar($target, [char]21)
-  Start-Sleep -Milliseconds 150
-  Log ('LINECLEAN=ok line=' + $t)
+  # DRAIN-ONLY (Main, 27 Dec): the Ctrl+U that used to follow this sleep left the cursor at the
+  # start of the prompt line on lecture 6's session, so the command overwrote the prompt and the
+  # frame read `/c/course/06/shop-python scripts/unpaid.py`. The 400 ms drain is what keeps queued
+  # editor keystrokes out of the line; the kill was the part that varies by session, so it is gone.
+  Log ('LINECLEAN=drain-only line=' + $t)
   if (-not $script:typedLines) { $script:typedLines = @() }
   $script:typedLines += ,[string]$t
   [Keys]::PostText($target, $t, $d)
@@ -2541,7 +2543,12 @@ if ($want -eq 'GUI') {
                   if ($shaN -ne $script:expectAfter[$akey]) {
                     Log ('EDIT-MISMATCH ' + $b.id + ' ' + $akey + ' chars=' + $raw.Length + ' sha=' + $shaN.Substring(0,12) + ' want=' + $script:expectAfter[$akey].Substring(0,12))
                     Log ('GUI=file-hex ' + ([System.BitConverter]::ToString([System.Text.Encoding]::UTF8.GetBytes($raw))).Replace('-',''))
-                    throw ('EDIT-MISMATCH ' + $b.id + ': ' + $akey + ' is not the content the page declared')
+                    # Collect instead of aborting: the take is already lost, and one run should
+                    # name every wrong expectation rather than one per run. The run still fails,
+                    # before TAKE-HEALTH, with the count.
+                    if (-not $script:editMismatch) { $script:editMismatch = @() }
+                    $script:editMismatch += ($b.id + ' ' + $akey + ' chars=' + $raw.Length + ' sha=' + $shaN.Substring(0,12) + ' want=' + $script:expectAfter[$akey].Substring(0,12))
+                    Log ('EDIT-MISMATCH-COLLECTED ' + $b.id + ' ' + $akey + ' total=' + $script:editMismatch.Count)
                   }
                   Log ('EDIT-OK ' + $b.id + ' ' + $akey)
                 }
@@ -2790,6 +2797,11 @@ if ($want -eq 'GUI') {
               Log ('PAGE-CLOSED ' + $b.id)
             }
           }
+          # CLEAR-AFTER-CLOSE (Main, 27 Dec, from lecture 6): a Ctrl+L right after the close means
+          # the next page starts on an empty screen, so neither the sentinel echo nor the previous
+          # page's output can land in the next page's first frames. Kills the class, not the
+          # instance. The clear happens after the close, outside every page's window.
+          try { [Keys]::PostChar($tp2, [char]12); Start-Sleep -Milliseconds 350; Log ('CLEAR-AFTER-CLOSE ctrl-l ' + $b.id) } catch { Log ('CLEAR-AFTER-CLOSE-FAIL ' + $_.Exception.Message) }
         }
       }
     }
@@ -2872,11 +2884,17 @@ try {
   foreach ($tl in $typed) { if (-not $echo.ContainsKey(([string]$tl).Trim())) { $bad += [string]$tl } }
   Log ('LINES-CHECK typed=' + $typed.Count + ' ok=' + ($typed.Count - $bad.Count) + ' bad=' + $bad.Count + ' screen_chars=' + $screen.Length)
   foreach ($b in $bad) { Log ('LINES-MISMATCH=' + $b) }
-  if ($screen.Length -gt 0 -and $bad.Count -gt 0) {
+  if ($screen.Length -eq 0) {
+    # A dead read-back is not evidence of anything: with an empty screen every typed line counts
+    # as bad, and passing that as a check is how a silent pass gets into a delivered film.
+    throw ('LINES-CHECK-UNREAD: the screen read came back empty (typed=' + $typed.Count + '), so no line was compared')
+  }
+  if ($bad.Count -gt 0) {
     throw ('LINES-MISMATCH ' + $bad.Count + ' of ' + $typed.Count + ' typed line(s) are not what the shell holds; first: ' + $bad[0])
   }
 } catch {
   if ($_.Exception.Message -like 'LINES-MISMATCH*') { throw }
+  if ($_.Exception.Message -like 'LINES-CHECK-UNREAD*') { throw }
   Log ('LINES-CHECK-ERROR ' + $_.Exception.Message)
 }
 if ($mkvLen -lt 10000) { throw 'RECORDER_EMPTY' }
@@ -3094,6 +3112,9 @@ if ($script:expectText -and $script:expectText.Count -gt 0) {
 }
 if ($script:fileFail -ne 0) {
   throw ('FILE-GATE: ' + $script:fileFail + ' file check(s) failed on this take; a take whose saved file does not match what was asked for is not delivered')
+}
+if ($script:editMismatch -and $script:editMismatch.Count -gt 0) {
+  throw ('EDIT-MISMATCH-ANY ' + $script:editMismatch.Count + ': ' + ($script:editMismatch -join ' | '))
 }
 $hl = 'TAKE-HEALTH=' + $health + ' beats=' + $beatsOut + ' pages=' + $pageCount + ' opened_ok=' + $script:openOk + ' opened_fail=' + $script:openFail + ' verify_fail=' + $script:verifyFail + ' files_checked=' + $script:fileCheck + ' files_fail=' + $script:fileFail + ' clip=' + $capTake + ' bytes=' + $takeBytes + ' inputs=main@' + $env:GITHUB_SHA + ' run=' + $env:GITHUB_RUN_ID
 Log $hl
