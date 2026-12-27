@@ -1,0 +1,619 @@
+{
+ "lecture": 8,
+ "session": "l8p1-l8p5",
+ "cwd": "/c/course",
+ "warm": "C:/course/start_files.py",
+ "prestage": [
+  "reg add 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings' /v NOC_GLOBAL_SETTING_TOASTS_ENABLED /t REG_DWORD /d 0 /f || true",
+  "reg add 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications' /v ToastEnabled /t REG_DWORD /d 0 /f || true",
+  "powershell -NoProfile -Command \"Get-Service 'WpnUserService*' -ErrorAction SilentlyContinue | Stop-Service -Force -ErrorAction SilentlyContinue; Get-Process ShellExperienceHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue\" || true",
+  "powershell -NoProfile -Command \"(Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings' -ErrorAction SilentlyContinue).NOC_GLOBAL_SETTING_TOASTS_ENABLED\" || true",
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l8/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l8/start_files.py /c/course/start_files.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l8/check_stock.py /c/course/check_stock.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l8/low_stock.py /c/course/low_stock.py",
+  "ls /c/course"
+ ],
+ "beats": [
+  {
+   "id": "P02_MAKE",
+   "page": "02_make_project",
+   "lines": [
+    "cd /c/course @2000",
+    "mkdir 08 @1500",
+    "cd 08 @1500",
+    "cp ../start_files.py . @1500",
+    "cp ../check_stock.py . @1500",
+    "ls @3000"
+   ],
+   "expectLines": [
+    "check_stock.py",
+    "start_files.py"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P02_SEED",
+   "page": "02_make_project",
+   "lines": [
+    "python start_files.py @3000",
+    "cd shop-files @2500",
+    "ls data @4000"
+   ],
+   "expectLines": [
+    "Made : shop-files",
+    "Data : made up",
+    "broken.json",
+    "orders.csv",
+    "returns.jsonl"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P03_WRITE",
+   "page": "03_first_read",
+   "lines": [
+    "code . @4000"
+   ],
+   "gui": [
+    "fitcode",
+    "wait:1000",
+    "key:^n",
+    "wait:800",
+    "save:scripts/read.py",
+    "wait:2000",
+    "typeat:from pathlib import Path",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:path = Path(\"data/orders.txt\")",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:lines = path.read_text(encoding=\"utf-8\").splitlines()",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:print(len(lines), lines[0])",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P03_RUN",
+   "page": "03_first_read",
+   "lines": [
+    "python scripts/read.py @4000"
+   ],
+   "expectLines": [
+    "12 Rice 5 kg,10"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P05_PLACE",
+   "page": "05_wrong_place",
+   "lines": [
+    "cd scripts @2000",
+    "python read.py @6000",
+    "cd .. @2000"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P06_WRITE",
+   "page": "06_where_am_i",
+   "gui": [
+    "key:^n",
+    "wait:800",
+    "save:scripts/where.py",
+    "wait:2000",
+    "typeat:from pathlib import Path",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:path = Path(\"data/orders.txt\")",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:print(Path.cwd())",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:print(path.resolve())",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:print(path.exists())",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P06_RUN",
+   "page": "06_where_am_i",
+   "lines": [
+    "python scripts/where.py @5000",
+    "cd scripts @2000",
+    "python where.py @6000",
+    "cd .. @2000"
+   ],
+   "expectLines": [
+    "C:\\course\\08\\shop-files",
+    "True",
+    "False"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P08_ROOT",
+   "page": "08_from_the_script",
+   "gui": [
+    "open:scripts/read.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:2",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:root = Path(__file__).resolve().parent.parent",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P08_PATH",
+   "page": "08_from_the_script",
+   "gui": [
+    "open:scripts/read.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:2",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:path = root / \"data\" / \"orders.txt\"",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P08_RUN",
+   "page": "08_from_the_script",
+   "lines": [
+    "cd scripts @2000",
+    "python read.py @4000",
+    "cd .. @2000",
+    "python scripts/read.py @4000"
+   ],
+   "expectLines": [
+    "12 Rice 5 kg,10"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P09_WRITE",
+   "page": "09_path_parts",
+   "gui": [
+    "key:^n",
+    "wait:800",
+    "save:scripts/parts.py",
+    "wait:2000",
+    "typeat:from pathlib import Path",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:for path in sorted(Path(\"data\").glob(\"*.csv\")):",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:    print(path.name, path.stem, path.suffix, path.parent)",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P09_RUN",
+   "page": "09_path_parts",
+   "lines": [
+    "python scripts/parts.py @5000"
+   ],
+   "expectLines": [
+    "excel_orders.csv excel_orders .csv data"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P10_WRITE",
+   "page": "10_write_day",
+   "gui": [
+    "key:^n",
+    "wait:800",
+    "save:scripts/write_day.py",
+    "wait:2000",
+    "typeat:from pathlib import Path",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:Path(\"out\").mkdir(exist_ok=True)",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:with Path(\"out/day.txt\").open(\"w\", encoding=\"utf-8\") as file:",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:    file.write(\"Orders : 12\\n\")",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:    file.write(\"Units : 112\\n\")",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P10_RUN",
+   "page": "10_write_day",
+   "lines": [
+    "python scripts/write_day.py @2000",
+    "cat out/day.txt @4000"
+   ],
+   "expectLines": [
+    "Orders : 12",
+    "Units : 112"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P11_APPEND",
+   "page": "11_add_or_replace",
+   "gui": [
+    "open:scripts/write_day.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:3",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:with Path(\"out/day.txt\").open(\"a\", encoding=\"utf-8\") as file:",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P11_TWICE",
+   "page": "11_add_or_replace",
+   "lines": [
+    "python scripts/write_day.py @1500",
+    "python scripts/write_day.py @1500",
+    "cat out/day.txt @5000"
+   ],
+   "expectLines": [
+    "Orders : 12",
+    "Units : 112",
+    "Orders : 12",
+    "Units : 112",
+    "Orders : 12",
+    "Units : 112"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P11_BACK",
+   "page": "11_add_or_replace",
+   "gui": [
+    "open:scripts/write_day.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:3",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:with Path(\"out/day.txt\").open(\"w\", encoding=\"utf-8\") as file:",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P11_ONE",
+   "page": "11_add_or_replace",
+   "lines": [
+    "python scripts/write_day.py @2000",
+    "cat out/day.txt @4000"
+   ],
+   "expectLines": [
+    "Orders : 12",
+    "Units : 112"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P13_WRITE",
+   "page": "13_letters_bytes",
+   "gui": [
+    "key:^n",
+    "wait:800",
+    "save:scripts/letters.py",
+    "wait:2000",
+    "typeat:from pathlib import Path",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:path = Path(\"data/name.txt\")",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:text = path.read_text(encoding=\"utf-8\")",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:print(len(text), len(path.read_bytes()))",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:print(ascii(text))",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P13_RUN",
+   "page": "13_letters_bytes",
+   "lines": [
+    "python scripts/letters.py @5000"
+   ],
+   "expectLines": [
+    "3 6",
+    "\\u0623\\u0631\\u0632"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P15_CP",
+   "page": "15_wrong_table",
+   "gui": [
+    "open:scripts/letters.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:3",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:text = path.read_text(encoding=\"cp1256\")",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P15_RUN",
+   "page": "15_wrong_table",
+   "lines": [
+    "python scripts/letters.py @6000"
+   ],
+   "expectLines": [
+    "6 6"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P16_OLD",
+   "page": "16_old_file",
+   "gui": [
+    "open:scripts/letters.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:2",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:path = Path(\"data/old_name.txt\")",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P16_UTF",
+   "page": "16_old_file",
+   "gui": [
+    "open:scripts/letters.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:3",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:text = path.read_text(encoding=\"utf-8\")",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P16_FAIL",
+   "page": "16_old_file",
+   "lines": [
+    "python scripts/letters.py @6000"
+   ],
+   "expectLines": [
+    "UnicodeDecodeError"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P16_CP",
+   "page": "16_old_file",
+   "gui": [
+    "open:scripts/letters.py",
+    "wait:1400",
+    "key:^g",
+    "wait:500",
+    "typeat:3",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:text = path.read_text(encoding=\"cp1256\")",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P16_RUN",
+   "page": "16_old_file",
+   "lines": [
+    "python scripts/letters.py @5000"
+   ],
+   "expectLines": [
+    "3 3",
+    "\\u0623\\u0631\\u0632"
+   ],
+   "typeMs": 200
+  }
+ ],
+ "declares": {
+  "P02_SEED": [
+   "/c/course/08/shop-files/data/orders.txt",
+   "/c/course/08/shop-files/data/orders.csv",
+   "/c/course/08/shop-files/data/excel_orders.csv",
+   "/c/course/08/shop-files/data/name.txt",
+   "/c/course/08/shop-files/data/old_name.txt",
+   "/c/course/08/shop-files/data/stock.csv",
+   "/c/course/08/shop-files/data/shop.json",
+   "/c/course/08/shop-files/data/broken.json",
+   "/c/course/08/shop-files/data/returns.jsonl",
+   "/c/course/08/shop-files/data/prices.json",
+   "/c/course/08/shop-files/data/new_orders.csv",
+   "/c/course/08/shop-files/README.md"
+  ],
+  "P10_RUN": [
+   "/c/course/08/shop-files/out/day.txt"
+  ],
+  "P22_RUN": [
+   "/c/course/08/shop-files/out/big.csv"
+  ],
+  "P27_CAT": [
+   "/c/course/08/shop-files/scripts/low_stock.py"
+  ]
+ },
+ "seed": []
+}
