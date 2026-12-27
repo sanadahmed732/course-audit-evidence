@@ -265,7 +265,8 @@ beat("P12_SHARED_LIST", "12_shared_list", AUDIO[12] / 2,
      shell=["python scripts/shared.py @600"], after={"scripts/shared.py": SHARED_V2},
      expect=["returns ['5']"])
 beat("P12_SHARED_LIST_B", "12_shared_list", AUDIO[12] / 2,
-     gui=["open:scripts/shared.py", "wait:900"] + delete_line(2) + insert_after(4, "        self.rejected = []")
+     # after deleting line 2, the kit's "new line 4" is a line inserted BEFORE the current line 4
+     gui=["open:scripts/shared.py", "wait:900"] + delete_line(2) + insert_before(4, "        self.rejected = []")
          + save_run("python scripts/shared.py"),
      shell=["python scripts/shared.py @600"], after={"scripts/shared.py": SHARED_V3},
      expect=["returns []"])
@@ -312,7 +313,7 @@ bs = {
     "prestage": [
         "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
         "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
-        "cp %s/assets/l5p2/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json" % REPO,
+        "cp %s/assets/l10/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json" % REPO,
         "mkdir -p /c/course",
         "cp %s/assets/l10/start_sources.py /c/course/start_sources.py" % REPO,
         "cp %s/assets/l10/check_shelf.py /c/course/check_shelf.py" % REPO,
