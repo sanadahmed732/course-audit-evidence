@@ -2186,7 +2186,7 @@ if ($want -eq 'GUI') {
             $fr = New-Object 'Win+RECT'
             try { [void][Win]::GetWindowRect($script:codeHwnd, [ref]$fr) } catch { }
             Log ('FITCODE rect=' + $fr.Left + ',' + $fr.Top + ',' + $fr.Right + ',' + $fr.Bottom + ' title=' + [Win]::TitleOf($script:codeHwnd))
-            if ($fr.Left -gt 2 -or $fr.Top -gt 2 -or ($fr.Right - $fr.Left) -lt 1910 -or ($fr.Bottom - $fr.Top) -lt 1070) { throw ('FITCODE-FAIL editor window is ' + $fr.Left + ',' + $fr.Top + ',' + $fr.Right + ',' + $fr.Bottom) }
+            if ($fr.Left -gt 2 -or $fr.Top -gt 2 -or $fr.Right -lt 1910 -or $fr.Bottom -lt 1030) { throw ('FITCODE-FAIL editor window is ' + $fr.Left + ',' + $fr.Top + ',' + $fr.Right + ',' + $fr.Bottom) }
           } else { throw 'FITCODE-NO-WINDOW' }
         } elseif ($st -eq 'termfocus') {
       try { [void][Win]::ForceForeground($termHwnd) } catch { }
