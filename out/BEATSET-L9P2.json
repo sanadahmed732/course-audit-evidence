@@ -1,0 +1,566 @@
+{
+ "lecture": 9,
+ "session": "l9-capture",
+ "cwd": "/c/course",
+ "warm": "C:/course/start_loader.py",
+ "prestage": [
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/start_loader.py /c/course/start_loader.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/check_prices.py /c/course/check_prices.py",
+  "ls /c/course"
+ ],
+ "beats": [
+  {
+   "id": "P2_RUN1",
+   "page": "02_make_project",
+   "cue": 2,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cd /c/course",
+    "mkdir 09",
+    "cd 09",
+    "cp ../start_loader.py start_loader.py",
+    "python start_loader.py",
+    "cd order-loader",
+    "ls"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P3_RUN2",
+   "page": "03_it_dies",
+   "cue": 3,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cat scripts/units.py",
+    "python scripts/units.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P5_RUN3",
+   "page": "05_not_your_file",
+   "cue": 5,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "code .",
+    "python scripts/dates.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P6_EDIT4",
+   "page": "06_first_try",
+   "cue": 6,
+   "gui": [
+    "open:scripts/try_it.py",
+    "wait:1200",
+    "key:^g",
+    "wait:600",
+    "typeat:2",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    try:",
+    "wait:300",
+    "key:^g",
+    "wait:600",
+    "typeat:4",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    except ValueError:",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/try_it.py": "7cb2f2873145551c004e4d03157aa878b8ee7aff5e69cef6bd1c5436a853829d"
+   },
+   "typeMs": 200
+  },
+  {
+   "id": "P6_RUN5",
+   "page": "06_first_try",
+   "cue": 6,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/try_it.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P8_EDIT6",
+   "page": "08_hidden_typo",
+   "cue": 8,
+   "gui": [
+    "open:scripts/try_it.py",
+    "wait:1200",
+    "key:^g",
+    "wait:600",
+    "typeat:3",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:        print(int(txt))",
+    "wait:300",
+    "key:^g",
+    "wait:600",
+    "typeat:4",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    except Exception:",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/try_it.py": "fd8cd0d5ae31eb8eb20ae5a3ef03705221d66586e57204199a393624ce44bd23"
+   },
+   "typeMs": 200
+  },
+  {
+   "id": "P8_RUN7",
+   "page": "08_hidden_typo",
+   "cue": 8,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/try_it.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P8_EDIT8",
+   "page": "08_hidden_typo",
+   "cue": 8,
+   "gui": [
+    "key:^g",
+    "wait:600",
+    "typeat:4",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    except ValueError:",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/try_it.py": "017a6256a5c7f472bba3a6fdf629358b97d8adbb2d058966374b09140dc86bfa"
+   },
+   "typeMs": 200
+  },
+  {
+   "id": "P8_RUN9",
+   "page": "08_hidden_typo",
+   "cue": 8,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/try_it.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P8_EDIT10",
+   "page": "08_hidden_typo",
+   "cue": 8,
+   "gui": [
+    "key:^g",
+    "wait:600",
+    "typeat:3",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:        print(int(text))",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/try_it.py": "7cb2f2873145551c004e4d03157aa878b8ee7aff5e69cef6bd1c5436a853829d"
+   },
+   "typeMs": 200
+  },
+  {
+   "id": "P10_EDIT11",
+   "page": "10_not_found",
+   "cue": 10,
+   "gui": [
+    "open:scripts/open_day.py",
+    "wait:1200",
+    "key:^g",
+    "wait:600",
+    "typeat:4",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:except FileNotFoundError as error:",
+    "wait:300",
+    "key:^g",
+    "wait:600",
+    "typeat:5",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    print(\"No file :\", error.filename)",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/open_day.py": "dee285cd19f483c1e7577fcf8659b5cc1f56888181fc263964f67baf8a448ff7"
+   },
+   "typeMs": 200
+  },
+  {
+   "id": "P10_RUN12",
+   "page": "10_not_found",
+   "cue": 10,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/open_day.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P11_EDIT13",
+   "page": "11_found_it",
+   "cue": 11,
+   "gui": [
+    "open:scripts/open_day.py",
+    "wait:1200",
+    "key:^g",
+    "wait:600",
+    "typeat:6",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:else:",
+    "wait:300",
+    "key:^g",
+    "wait:600",
+    "typeat:8",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:finally:",
+    "wait:300",
+    "key:^g",
+    "wait:600",
+    "typeat:9",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    print(\"Done\")",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/open_day.py": "14583d687427d7848f3a040dfe94d774cbd602333a7785336943328a16a0db86"
+   },
+   "typeMs": 200
+  },
+  {
+   "id": "P11_RUN14",
+   "page": "11_found_it",
+   "cue": 11,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/open_day.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P11_EDIT15",
+   "page": "11_found_it",
+   "cue": 11,
+   "gui": [
+    "key:^g",
+    "wait:600",
+    "typeat:3",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    text = Path(\"data/orders.csv\").read_text(encoding=\"utf-8\")",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/open_day.py": "a2cf01fb7d3bd4e0db5cf4961632a876325eceb771a86ba05de47c0f3e6896c6"
+   },
+   "typeMs": 200
+  },
+  {
+   "id": "P11_RUN16",
+   "page": "11_found_it",
+   "cue": 11,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/open_day.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P13_EDIT17",
+   "page": "13_raise_it",
+   "cue": 13,
+   "gui": [
+    "open:scripts/quantity.py",
+    "wait:1200",
+    "key:^g",
+    "wait:600",
+    "typeat:3",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    if quantity < 1:",
+    "wait:300",
+    "key:^g",
+    "wait:600",
+    "typeat:4",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:        raise ValueError(f\"quantity must be 1 or more, not {quantity}\")",
+    "wait:300",
+    "key:^g",
+    "wait:600",
+    "typeat:7",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:print(read_quantity(\"0\"))",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/quantity.py": "07bec064ad255bb3f952847b438da1b199ff533c0127e2341f690fcca52eabae"
+   },
+   "typeMs": 200
+  },
+  {
+   "id": "P13_RUN18",
+   "page": "13_raise_it",
+   "cue": 13,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/quantity.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  }
+ ],
+ "declares": {
+  "P2_RUN1": [
+   "C:/course/09/order-loader/scripts/units.py",
+   "C:/course/09/order-loader/data/orders.csv",
+   "C:/course/09/order-loader/scripts/dates.py",
+   "C:/course/09/order-loader/scripts/try_it.py",
+   "C:/course/09/order-loader/scripts/open_day.py",
+   "C:/course/09/order-loader/scripts/quantity.py"
+  ]
+ },
+ "typeMs": 200
+}
