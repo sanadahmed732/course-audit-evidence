@@ -195,30 +195,30 @@ def beat(bid, page, audio, shell=(), gui=(), setup=(), after=None, expect=None, 
 
 # cue 2 — make the project
 beat("P02_MAKE_PROJECT", "02_make_project", AUDIO[2], gui=["termfocus"], shell=[
-    "cd /c/course @2500", "mkdir 10 @1500", "cd 10 @1500",
-    "cp ../start_sources.py start_sources.py @1500",
-    "cp ../check_shelf.py check_shelf.py @1500",
-    "python start_sources.py @2500", "cd shop-day @1500", "ls @2500"],
+    "cd /c/course @600", "mkdir 10 @500", "cd 10 @500",
+    "cp ../start_sources.py start_sources.py @500",
+    "cp ../check_shelf.py check_shelf.py @500",
+    "python start_sources.py @600", "cd shop-day @500", "ls @600"],
     expect=["/c/course", "/c/course/10", "Made : shop-day", "Data : made up",
             "/c/course/10/shop-day", "README.md", "config.toml", "data", "run_day.py", "scripts"])
 
 # cue 3 — loose values
 beat("P03_LOOSE_VALUES", "03_loose_values", AUDIO[3], gui=["termfocus"], shell=[
-    "cat data/returns.csv @1500", "cat scripts/loose.py @2500", "python scripts/loose.py @2500"],
+    "cat data/returns.csv @500", "cat scripts/loose.py @600", "python scripts/loose.py @600"],
     expect=["order;product;quantity", "order;product;quantity': '1;Rice 5 kg;1"])
 
 # cue 4 — first class
-beat("P04_FIRST_CLASS", "04_first_class", AUDIO[4] / 2, gui=["termfocus"], shell=["code . @2500"])
+beat("P04_FIRST_CLASS", "04_first_class", AUDIO[4] / 2, gui=["termfocus"], shell=["code . @600"])
 gui, body = new_file("scripts/first.py", [
     "class Source:", "    pass", "orders = Source()", "returns = Source()",
     "orders.name = \"orders\"", "returns.name = \"returns\"",
     "print(orders.name, returns.name)", "print(orders is returns)"], 110)
 beat("P04_FIRST_CLASS_B", "04_first_class", AUDIO[4] / 2,
-     gui=["fitcode", "wait:900"] + gui, shell=["python scripts/first.py @2500"],
+     gui=["fitcode", "wait:900"] + gui, shell=["python scripts/first.py @600"],
      after={"scripts/first.py": body}, expect=["orders returns", "False"])
 
 # cue 6 — write __init__
-beat("P06_WRITE_INIT", "06_write_init", AUDIO[6] / 2, gui=["termfocus"], shell=["code . @2500"])
+beat("P06_WRITE_INIT", "06_write_init", AUDIO[6] / 2, gui=["termfocus"], shell=["code . @600"])
 gui, body = new_file("scripts/source.py", SOURCE_V1.rstrip("\n").split("\n"), 110)
 beat("P06_WRITE_INIT_B", "06_write_init", AUDIO[6] / 2, gui=["fitcode", "wait:800"] + gui,
      after={"scripts/source.py": body})
@@ -226,12 +226,12 @@ beat("P06_WRITE_INIT_B", "06_write_init", AUDIO[6] / 2, gui=["fitcode", "wait:80
 # cue 7 — born ready
 gui, body = new_file("scripts/try_source.py", TRY_V1.rstrip("\n").split("\n"), 110)
 beat("P07_BORN_READY", "07_born_ready", AUDIO[7] / 2, gui=["open:scripts/source.py", "wait:900"] + gui,
-     shell=["python scripts/try_source.py @2500"], after={"scripts/try_source.py": body},
+     shell=["python scripts/try_source.py @600"], after={"scripts/try_source.py": body},
      expect=["TypeError: Source.__init__() missing 1 required positional argument: 'path'"])
 beat("P07_BORN_READY_B", "07_born_ready", AUDIO[7] / 2,
      gui=["open:scripts/try_source.py", "wait:900"] + replace(3, 'returns = Source("returns", "data/returns.csv", ";")')
          + save_run("python scripts/try_source.py"),
-     shell=["python scripts/try_source.py @2500"], after={"scripts/try_source.py": TRY_V2},
+     shell=["python scripts/try_source.py @600"], after={"scripts/try_source.py": TRY_V2},
      expect=["orders ;"])
 
 # cue 9 — first method
@@ -245,14 +245,14 @@ beat("P09_FIRST_METHOD", "09_first_method", AUDIO[9],
          + replace(4, "print(orders.name, len(orders.read()))")
          + insert_after(4, "print(returns.name, len(returns.read()))")
          + save_run("python scripts/try_source.py"),
-     shell=["python scripts/try_source.py @2500"],
+     shell=["python scripts/try_source.py @600"],
      after={"scripts/source.py": SOURCE_V3, "scripts/try_source.py": TRY_V3},
      expect=["orders 5", "returns 2"])
 
 # cue 11 — one for all
 gui, body = new_file("scripts/shared.py", SHARED_V1.rstrip("\n").split("\n"), 110)
 beat("P11_ONE_FOR_ALL", "11_one_for_all", AUDIO[11], gui=["fitcode", "wait:800"] + gui,
-     shell=["python scripts/shared.py @2500"], after={"scripts/shared.py": body},
+     shell=["python scripts/shared.py @600"], after={"scripts/shared.py": body},
      expect=["utf-8 cp1256 utf-8"])
 
 # cue 12 — shared list
@@ -260,18 +260,18 @@ beat("P12_SHARED_LIST", "12_shared_list", AUDIO[12] / 2,
      gui=["open:scripts/shared.py", "wait:900"] + replace(2, "    rejected = []")
          + replace(7, 'orders.rejected.append("5")') + replace(8, "print(returns.name, returns.rejected)")
          + save_run("python scripts/shared.py"),
-     shell=["python scripts/shared.py @2500"], after={"scripts/shared.py": SHARED_V2},
+     shell=["python scripts/shared.py @600"], after={"scripts/shared.py": SHARED_V2},
      expect=["returns ['5']"])
 beat("P12_SHARED_LIST_B", "12_shared_list", AUDIO[12] / 2,
      gui=["open:scripts/shared.py", "wait:900"] + delete_line(2) + insert_after(4, "        self.rejected = []")
          + save_run("python scripts/shared.py"),
-     shell=["python scripts/shared.py @2500"], after={"scripts/shared.py": SHARED_V3},
+     shell=["python scripts/shared.py @600"], after={"scripts/shared.py": SHARED_V3},
      expect=["returns []"])
 
 # cue 14 — changed from outside
 gui, body = new_file("scripts/guard.py", GUARD_V1.rstrip("\n").split("\n"), 110)
 beat("P14_FROM_OUTSIDE", "14_from_outside", AUDIO[14], gui=["fitcode", "wait:800"] + gui,
-     shell=["python scripts/guard.py @2500"], after={"scripts/guard.py": body}, expect=["0"])
+     shell=["python scripts/guard.py @600"], after={"scripts/guard.py": body}, expect=["0"])
 
 # cue 15 — one door
 beat("P15_ONE_DOOR", "15_one_door", AUDIO[15],
@@ -280,27 +280,27 @@ beat("P15_ONE_DOOR", "15_one_door", AUDIO[15],
          + insert_after(6, "    @property") + insert_after(7, "    def skipped(self):")
          + insert_after(8, "        return self._skipped")
          + save_run("python scripts/guard.py"),
-     shell=["python scripts/guard.py @2500"], after={"scripts/guard.py": GUARD_V2},
+     shell=["python scripts/guard.py @600"], after={"scripts/guard.py": GUARD_V2},
      expect=["AttributeError: property 'skipped' of 'Source' object has no setter"])
 beat("P15_ONE_DOOR_B", "15_one_door", AUDIO[15] / 2,
      gui=["open:scripts/guard.py", "wait:900"] + delete_line(12) + save_run("python scripts/guard.py"),
-     shell=["python scripts/guard.py @2500"], after={"scripts/guard.py": GUARD_V3}, expect=["1"])
+     shell=["python scripts/guard.py @600"], after={"scripts/guard.py": GUARD_V3}, expect=["1"])
 
 # cue 19 — check the shelf (shelf.py is staged off camera, as the kit says)
 beat("P19_CHECK_SHELF", "19_check_shelf", AUDIO[19] / 2,
      setup=["cp %s/assets/l10/shelf.py /c/course/10/shop-day/scripts/shelf.py" % REPO,
             "ls -l /c/course/10/shop-day/scripts/shelf.py"],
-     gui=["termfocus"], shell=["cat scripts/shelf.py @2500", "python ../check_shelf.py @3000"],
+     gui=["termfocus"], shell=["cat scripts/shelf.py @600", "python ../check_shelf.py @700"],
      expect=["moves = []", "WRONG    shelf.py", "NOT READY: shelf.py"])
 beat("P19_CHECK_SHELF_B", "19_check_shelf", AUDIO[19] / 2,
      gui=["open:scripts/shelf.py", "wait:900"] + delete_line(2) + insert_after(4, "        self.moves = []")
          + save_run("python ../check_shelf.py"),
-     shell=["python ../check_shelf.py @3000"], after={"scripts/shelf.py": SHELF_FIX},
+     shell=["python ../check_shelf.py @700"], after={"scripts/shelf.py": SHELF_FIX},
      expect=["OK       shelf.py", "READY"])
 
 # cue 1 — the shot on the finished project (kit: record this last, before part two)
 beat("P01_OPEN_OBJECTS", "01_open_objects", AUDIO[1], gui=["termfocus"],
-     shell=["cat scripts/try_source.py @2500", "python scripts/try_source.py @2500"],
+     shell=["cat scripts/try_source.py @600", "python scripts/try_source.py @600"],
      expect=["from source import Source", "orders 5", "returns 2"])
 
 bs = {

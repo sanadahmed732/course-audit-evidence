@@ -178,7 +178,7 @@ def beat(bid, page, audio, shell=(), gui=(), setup=(), after=None, expect=None):
 
 # P02 — config has sources
 beat("P02_CONFIG_HAS", "10-P02_config_has", AUDIO["P02"],
-     shell=["cp scripts/try_source.py scripts/compose.py @2500"],
+     shell=["cp scripts/try_source.py scripts/compose.py @600"],
      gui=["termfocus"]
          + insert_before(2, "class PipelineConfig:") + insert_after(2, "    def __init__(self, name, sources):")
          + insert_after(3, "        self.name = name") + insert_after(4, "        self.sources = sources")
@@ -200,35 +200,35 @@ beat("P05_SAME_LOOP", "10-P05_same_loop", AUDIO["P05"],
          + replace(9, 'web = JsonlSource("web", "data/web.jsonl")')
          + insert_after(9, 'day = PipelineConfig("shop day", [orders, returns, web])')
          + SAVE,
-     shell=["python scripts/compose.py @2500"], after={"scripts/compose.py": COMPOSE_V2},
+     shell=["python scripts/compose.py @600"], after={"scripts/compose.py": COMPOSE_V2},
      expect=["orders 5", "returns 2", "web 3"])
 
 # P07 — the wrong parent
 gui, body = new_file("scripts/wrong.py", WRONG.rstrip("\n").split("\n"))
 beat("P07_WRONG_PARENT", "10-P07_wrong_parent", AUDIO["P07"], gui=["fitcode", "wait:800"] + gui,
-     shell=["python scripts/wrong.py @2500"], after={"scripts/wrong.py": body}, expect=["5", "True"])
+     shell=["python scripts/wrong.py @600"], after={"scripts/wrong.py": body}, expect=["5", "True"])
 
 # P10 — a plain config
 gui, body = new_file("scripts/plain.py", PLAIN.rstrip("\n").split("\n"))
 beat("P10_PLAIN_CONFIG", "10-P10_plain_config", AUDIO["P10"], gui=["fitcode", "wait:800"] + gui,
-     shell=["python scripts/plain.py @2500"], after={"scripts/plain.py": body},
+     shell=["python scripts/plain.py @600"], after={"scripts/plain.py": body},
      expect=["<__main__.Config object at 0x", "False"])
 
 # P11 — the short config
 gui, body = new_file("scripts/short.py", SHORT.rstrip("\n").split("\n"))
 beat("P11_SHORT_CONFIG", "10-P11_short_config", AUDIO["P11"], gui=["fitcode", "wait:800"] + gui,
-     shell=["python scripts/short.py @2500"], after={"scripts/short.py": body},
+     shell=["python scripts/short.py @600"], after={"scripts/short.py": body},
      expect=["Config(path='data/orders.csv', limit=100)", "True"])
 
 # P13 — frozen
 beat("P13_FROZEN", "10-P13_frozen", AUDIO["P13"] / 2,
      gui=["open:scripts/short.py", "wait:900"] + insert_after(9, "one.limit = 5")
          + insert_after(10, "print(one)") + SAVE,
-     shell=["python scripts/short.py @2500"], after={"scripts/short.py": SHORT_MUT},
+     shell=["python scripts/short.py @600"], after={"scripts/short.py": SHORT_MUT},
      expect=["Config(path='data/orders.csv', limit=5)"])
 beat("P13_FROZEN_B", "10-P13_frozen", AUDIO["P13"] / 2,
      gui=["open:scripts/short.py", "wait:900"] + replace(2, "@dataclass(frozen=True)") + SAVE,
-     shell=["python scripts/short.py @2500"], after={"scripts/short.py": SHORT_FROZEN},
+     shell=["python scripts/short.py @600"], after={"scripts/short.py": SHORT_FROZEN},
      expect=["dataclasses.FrozenInstanceError: cannot assign to field 'limit'"])
 beat("P13_FROZEN_C", "10-P13_frozen", 0.1,
      gui=["open:scripts/short.py", "wait:900"] + delete_line(11) + delete_line(10) + SAVE,
@@ -238,7 +238,7 @@ beat("P13_FROZEN_C", "10-P13_frozen", 0.1,
 beat("P14_GUARD", "10-P14_guard", AUDIO["P14"] / 2,
      gui=["open:scripts/short.py", "wait:900"] + replace(7, 'two = Config("data/orders.csv", 0)')
          + replace(8, "print(two)") + SAVE,
-     shell=["python scripts/short.py @2500"], after={"scripts/short.py": SHORT_FROZEN.replace(
+     shell=["python scripts/short.py @600"], after={"scripts/short.py": SHORT_FROZEN.replace(
          'two = Config("data/orders.csv")', 'two = Config("data/orders.csv", 0)').replace(
          "print(one == two)", "print(two)")},
      expect=["Config(path='data/orders.csv', limit=0)", "False"])
@@ -247,39 +247,39 @@ beat("P14_GUARD_B", "10-P14_guard", AUDIO["P14"] / 2,
          + insert_after(6, "        if self.limit < 1:")
          + insert_after(7, '            raise ValueError(f"limit must be 1 or more, not {self.limit}")')
          + SAVE,
-     shell=["python scripts/short.py @2500"], after={"scripts/short.py": SHORT_GUARD},
+     shell=["python scripts/short.py @600"], after={"scripts/short.py": SHORT_GUARD},
      expect=["ValueError: limit must be 1 or more, not 0"])
 
 # P15 — a list of its own
 gui, body = new_file("scripts/lists.py", LISTS.rstrip("\n").split("\n"))
 beat("P15_OWN_LIST", "10-P15_own_list", AUDIO["P15"] / 2, gui=["fitcode", "wait:800"] + gui,
-     shell=["python scripts/lists.py @2500"], after={"scripts/lists.py": body},
+     shell=["python scripts/lists.py @600"], after={"scripts/lists.py": body},
      expect=["ValueError: mutable default <class 'list'> for field sources is not allowed: use default_factory"])
 beat("P15_OWN_LIST_B", "10-P15_own_list", AUDIO["P15"] / 2,
      gui=["open:scripts/lists.py", "wait:900"]
          + replace(4, "    sources: list = field(default_factory=list)") + SAVE,
-     shell=["python scripts/lists.py @2500"], after={"scripts/lists.py": LISTS_FIX},
+     shell=["python scripts/lists.py @600"], after={"scripts/lists.py": LISTS_FIX},
      expect=["['orders'] []"])
 
 # P16 — the token in the environment
 beat("P16_SET_TOKEN", "10-P16_set_token", AUDIO["P16"], gui=["termfocus"],
-     shell=["read -rs SHOP_TOKEN @2500", "fake-token-not-real @800", "export SHOP_TOKEN @1500"],
+     shell=["read -rs SHOP_TOKEN @600", "fake-token-not-real @800", "export SHOP_TOKEN @500"],
      expect=[])
 
 # P17 — the token shown, then hidden
 gui, body = new_file("scripts/show_config.py", SHOW.rstrip("\n").split("\n"))
 beat("P17_TOKEN_SHOWN", "10-P17_token_shown", AUDIO["P17"] / 2, gui=["fitcode", "wait:800"] + gui,
-     shell=["python scripts/show_config.py @2500"], after={"scripts/show_config.py": body},
+     shell=["python scripts/show_config.py @600"], after={"scripts/show_config.py": body},
      expect=["token='fake-token-not-real'"])
 beat("P17_TOKEN_SHOWN_B", "10-P17_token_shown", AUDIO["P17"] / 2,
      gui=["open:scripts/show_config.py", "wait:900"]
          + replace(6, "    token: str = field(repr=False)") + SAVE,
-     shell=["python scripts/show_config.py @2500"], after={"scripts/show_config.py": SHOW_FIX},
+     shell=["python scripts/show_config.py @600"], after={"scripts/show_config.py": SHOW_FIX},
      expect=["Config(name='shop day')"])
 
 # P20 — the task
 beat("P20_THE_TASK", "10-P20_the_task", AUDIO["P20"], gui=["termfocus"],
-     shell=["python run_day.py @2500", "cat run_day.py @3000", "cat README.md @3000"],
+     shell=["python run_day.py @600", "cat run_day.py @700", "cat README.md @700"],
      expect=["ModuleNotFoundError: No module named 'pipeline'"])
 
 # P23 — check the pipeline (pipeline.py staged off camera by camera_pipeline.py)
@@ -289,8 +289,8 @@ beat("P23_CHECK_PIPELINE", "10-P23_check_pipeline", AUDIO["P23"],
             "cd /c/course/10/shop-day && python ../camera_pipeline.py",
             "ls -l /c/course/10/shop-day/pipeline.py"],
      gui=["termfocus"],
-     shell=["cp ../check_pipeline.py check_pipeline.py @2500", "python run_day.py @3000",
-            "python ../check_pipeline.py @3500"],
+     shell=["cp ../check_pipeline.py check_pipeline.py @600", "python run_day.py @700",
+            "python ../check_pipeline.py @600"],
      expect=["token='fake-token-not-real'", "WRONG    no changes", "WRONG    the token",
              "NOT READY: no changes, the token"])
 
@@ -299,12 +299,12 @@ beat("P24_CHECK_READY", "10-P24_check_ready", AUDIO["P24"],
      gui=["open:scripts/../pipeline.py", "wait:900"]
          + replace(22, "    token: str = field(repr=False)")
          + replace(18, "@dataclass(frozen=True)") + SAVE,
-     shell=["python ../check_pipeline.py @3500", "python run_day.py @3000"],
+     shell=["python ../check_pipeline.py @600", "python run_day.py @700"],
      expect=["READY", "orders : 5 rows, 4 good", "returns : 2 rows, 2 good"])
 
 # P01 — the shot on the finished project (kit: record this last)
 beat("P01_OPEN_DAY", "10-P01_open_day", AUDIO["P01"], gui=["termfocus"],
-     shell=["cat config.toml @2500", "python run_day.py @3500"],
+     shell=["cat config.toml @600", "python run_day.py @600"],
      expect=["[[sources]]", "PipelineConfig(name='shop day'", "orders : 5 rows, 4 good"])
 
 state = Path('assets/l10/part1_state')
