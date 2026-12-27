@@ -1376,18 +1376,19 @@ function Type-Line([string]$t, [int]$d = 200) {
   # screen in part one take 9 on P03, P04 and P19). Ctrl+C discards the line unconditionally and
   # cannot damage the prompt, unlike Ctrl+U whose effect depends on readline's idea of the cursor.
   # Sent before every typed command, not only when the ledger complains.
-  # STRAY-KILL (Main, 27 Dec): the C1 bytes arrive whether or not the prompt wait timed out - part
-  # one take 14 had zero timed-out waits and still filmed `bash: $'\201\203cat': command not found`
-  # on 11 of its 28 typed lines. Ctrl+U discards whatever is on the line with no mark left on the
-  # screen and no wipe of the output above it, so it goes before every typed line.
-  [Keys]::PostChar($target, [char]21)
-  Start-Sleep -Milliseconds 150
-  Log ('LINECLEAN=ctrl-u line=' + $t)
-  if ($waitTimedOut) {
-    [Keys]::PostChar($target, [char]3)
-    Start-Sleep -Milliseconds 300
-    try { [Keys]::PostChar($target, [char]12); Start-Sleep -Milliseconds 350 } catch { Log ('LINECLEAN-CLEAR-FAIL ' + $_.Exception.Message) }
-    Log ('LINECLEAN=ctrl-c+ctrl-l line=' + $t)
+  # KILL AND CLEAR (Main, 27 Dec, option a): the C1 bytes arrive whether or not the prompt wait timed
+  # out, so every typed line is killed with Ctrl+C first - it is the only key that has left both the
+  # prompt and the output intact. Ctrl+L then goes before a beat's FIRST typed line only, so a page
+  # opens on a clean screen and a beat that types twice keeps the first command's output on screen
+  # for its narration. A ^C shows mid-page on those multi-command beats, which Main accepted.
+  [Keys]::PostChar($target, [char]3)
+  Start-Sleep -Milliseconds 300
+  if (-not $script:beatTyped) { $script:beatTyped = 0 }
+  $script:beatTyped++
+  if ($script:beatTyped -eq 1) {
+    try { [Keys]::PostChar($target, [char]12); Start-Sleep -Milliseconds 350; Log ('LINECLEAN=ctrl-c+ctrl-l line=' + $t) } catch { Log ('LINECLEAN-CLEAR-FAIL ' + $_.Exception.Message) }
+  } else {
+    Log ('LINECLEAN=ctrl-c line=' + $t)
   }
   if (-not $script:typedLines) { $script:typedLines = @() }
   $script:typedLines += ,[string]$t
@@ -1688,6 +1689,7 @@ if ($want -eq 'PROBE') {
     Log ('TYPE-MS=' + $script:TypeCharMs + ' BEAT=' + $b.id)
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
+    $script:beatTyped = 0
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
     # FIXTURE-STALE: a page declares the state of the files it reads, and the harness checks it
     # before anything is filmed. Three defects came from this family: 5-P01 ran a day_total.py
@@ -1965,6 +1967,7 @@ if ($want -eq 'GUI') {
     }
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
+    $script:beatTyped = 0
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
     # FIXTURE-STALE: a page declares the state of the files it reads, and the harness checks it
     # before anything is filmed. Three defects came from this family: 5-P01 ran a day_total.py
