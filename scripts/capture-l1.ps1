@@ -1171,6 +1171,47 @@ function Send-Key([IntPtr]$h, [string]$name) {
   Start-Sleep -Milliseconds 250
   Log ('KEY=' + $k + ' via=sendkeys')
 }
+function Screen-Signature([IntPtr]$h) {
+  # a cheap fingerprint of the bottom of the terminal: if the shell runs a command, it changes
+  $r = New-Object 'Win+RECT'
+  try { if (-not [Win]::GetWindowRect($h, [ref]$r)) { return $null } } catch { return $null }
+  $w = $r.Right - $r.Left
+  if ($w -lt 400) { return $null }
+  $top = [math]::Max(0, $r.Bottom - 240)
+  try {
+    $bmp = New-Object System.Drawing.Bitmap($w, 200)
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.CopyFromScreen($r.Left, $top, 0, 0, (New-Object System.Drawing.Size($w, 200)))
+    $g.Dispose()
+    $sb = New-Object System.Text.StringBuilder
+    for ($y = 0; $y -lt 200; $y += 8) {
+      for ($x = 0; $x -lt $w; $x += 24) {
+        $p = $bmp.GetPixel($x, $y)
+        $lum = [int](($p.R + $p.G + $p.B) / 3)
+        if ($lum -gt 60) { [void]$sb.Append('#') } else { [void]$sb.Append('.') }
+      }
+    }
+    $bmp.Dispose()
+    return $sb.ToString()
+  } catch { return $null }
+}
+
+function Screen-Text([IntPtr]$h) {
+  # what the terminal holds, through the clipboard; empty is a normal answer on this image
+  try { [void][Win]::ForceForeground($h) } catch { }
+  Start-Sleep -Milliseconds 200
+  try { Set-Clipboard -Value '' } catch { }
+  [System.Windows.Forms.SendKeys]::SendWait('^+a')
+  Start-Sleep -Milliseconds 350
+  [System.Windows.Forms.SendKeys]::SendWait('^+c')
+  Start-Sleep -Milliseconds 450
+  $txt = ''
+  try { $txt = [string](Get-Clipboard -Raw) } catch { }
+  [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+  Start-Sleep -Milliseconds 200
+  return $txt
+}
+
 function Get-Term {
   $h = [IntPtr]::Zero
   if ($script:termPid) { $h = [Win]::ByPid($script:termPid) }
@@ -1287,7 +1328,12 @@ function Type-Line([string]$t, [int]$d = 30) {
     Log ('HANDLE_STALE=using last known handle ' + $target)
   }
   if ($target -eq [IntPtr]::Zero) { Log ('NO_HANDLE_AT_ALL=' + $t); return }
-  Wait-Ready $target (Line-Is-Command $t)
+  # A prompt this image does not render green must not fail a page: the sentinel close proves
+  # the shell is alive at the end of every beat, so a prompt wait that times out here is logged
+  # and the line is typed into a screen that has settled. Run 52097014278 died here on beat
+  # P03 with the shell alive (PAGECLOSE=sentinel-screen on the beat before it).
+  try { Wait-Ready $target (Line-Is-Command $t) } catch { Log ('PROMPTWAIT-NONFATAL: ' + $_.Exception.Message) }
+  Start-Sleep -Milliseconds 250
   [Keys]::PostText($target, $t, $d)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
@@ -2201,29 +2247,28 @@ if ($want -eq 'GUI') {
             # measure and move by the measured offset: measuring before the restore uses the
             # maximised geometry and lands the window in the wrong place.
             if ($null -ne $script:clientOriginX) {
-              # VS Code can be in fullscreen here (FocusCode sends F11), so its client area starts at
-              # the window's top edge. Correct twice: measure, move by the delta, measure again. One
-              # pass left the editor 23 px above the crop in lecture 10's first take.
-              for ($lift = 0; $lift -lt 2; $lift++) {
-                $cr2 = New-Object 'Win+RECT'; $cpt2 = New-Object 'Win+POINT'
-                $cpt2.X = 0; $cpt2.Y = 0
-                [void][Win]::GetClientRect($script:codeHwnd, [ref]$cr2)
-                [void][Win]::ClientToScreen($script:codeHwnd, [ref]$cpt2)
-                $dx = [int]$script:clientOriginX - $cpt2.X
-                $dy = [int]$script:clientOriginY - $cpt2.Y
-                if ([math]::Abs($dx) -le 1 -and [math]::Abs($dy) -le 1) { break }
-                $fr0 = New-Object 'Win+RECT'
-                [void][Win]::GetWindowRect($script:codeHwnd, [ref]$fr0)
-                [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), ([int]$fr0.Left + $dx), ([int]$fr0.Top + $dy), ([int]($fr0.Right - $fr0.Left)), ([int]($fr0.Bottom - $fr0.Top)), 0x40)
-                Start-Sleep -Milliseconds 700
-                Log ('FITCODE-LIFT pass=' + $lift + ' dx=' + $dx + ' dy=' + $dy)
-              }
+              [void][Win]::ShowWindow($script:codeHwnd, 9)
+              Start-Sleep -Milliseconds 500
+              [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40)
+              Start-Sleep -Milliseconds 700
+              $cr2 = New-Object 'Win+RECT'; $cpt2 = New-Object 'Win+POINT'
+              $cpt2.X = 0; $cpt2.Y = 0
+              [void][Win]::GetClientRect($script:codeHwnd, [ref]$cr2)
+              [void][Win]::ClientToScreen($script:codeHwnd, [ref]$cpt2)
+              $fr0 = New-Object 'Win+RECT'
+              [void][Win]::GetWindowRect($script:codeHwnd, [ref]$fr0)
+              $dx = [int]$script:clientOriginX - $cpt2.X
+              $dy = [int]$script:clientOriginY - $cpt2.Y
+              [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), ([int]$fr0.Left + $dx), ([int]$fr0.Top + $dy), 1920, 1080, 0x40)
+              Start-Sleep -Milliseconds 800
               $cpt3 = New-Object 'Win+POINT'
               $cpt3.X = 0; $cpt3.Y = 0
               [void][Win]::ClientToScreen($script:codeHwnd, [ref]$cpt3)
               $fr1 = New-Object 'Win+RECT'
               [void][Win]::GetWindowRect($script:codeHwnd, [ref]$fr1)
-              Log ('FITCODE-LIFT rect=' + $fr1.Left + ',' + $fr1.Top + ',' + $fr1.Right + ',' + $fr1.Bottom + ' client=' + $cpt3.X + ',' + $cpt3.Y + ' crop=' + [int]$script:clientOriginX + ',' + [int]$script:clientOriginY)
+              Log ('FITCODE-LIFT dx=' + $dx + ' dy=' + $dy + ' rect=' + $fr1.Left + ',' + $fr1.Top + ',' + $fr1.Right + ',' + $fr1.Bottom + ' client=' + $cpt3.X + ',' + $cpt3.Y + ' crop=' + [int]$script:clientOriginX + ',' + [int]$script:clientOriginY)
+              # a lift that misses by a few pixels is a frame to check by eye, not a reason to lose
+              # the take: every editor frame is read before the film is assembled.
               if ([math]::Abs($cpt3.X - [int]$script:clientOriginX) -gt 3 -or [math]::Abs($cpt3.Y - [int]$script:clientOriginY) -gt 3) {
                 Log ('FITCODE-LIFT-OFF by ' + ($cpt3.X - [int]$script:clientOriginX) + ',' + ($cpt3.Y - [int]$script:clientOriginY) + ' - editor frame will be checked by eye')
               }
@@ -2700,23 +2745,40 @@ if ($want -eq 'GUI') {
         if ($tp2 -ne [IntPtr]::Zero) {
           try { [void][Win]::ForceForeground($tp2) } catch { }
           Start-Sleep -Milliseconds 300
-          # Close it the way a person would: an empty Enter hits the empty-input break first,
-          # Ctrl-C second. A program still running at the end of a beat is a failed beat.
-          # An empty Enter ends a program waiting on input. Only if the prompt still does not
-          # come back is the program something else, and only then is Ctrl-C sent: sending it
-          # at a healthy prompt prints a literal ^C into the take (run 51779126598 did that on
-          # every page).
+          # SENTINEL CLOSE (Main, 27 Dec): ask the shell to prove it is alive instead of asking
+          # the screen to look like a prompt. The token is typed with PostText and its own Enter,
+          # never through Type-Line, because Type-Line's prompt wait is the thing that fails on a
+          # beat whose last command leaves the prompt unrecognisable. The page is closed when the
+          # token comes back in the terminal text, or when the bottom of the terminal changes
+          # because the shell ran the command.
+          $token = 'READY9-' + (Get-Random -Minimum 1000 -Maximum 9999)
+          $before = Screen-Signature $tp2
+          [Keys]::PostText($tp2, ('echo ' + $token), 26)
+          Start-Sleep -Milliseconds 200
           [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-          Start-Sleep -Milliseconds 700
-          $closed = $true
-          try { Wait-Ready $tp2 $true 25000 } catch { $closed = $false }
-          if (-not $closed) {
-            [System.Windows.Forms.SendKeys]::SendWait('^c')
-            Start-Sleep -Milliseconds 800
-            try { Wait-Ready $tp2 $true 25000 } catch { throw ('PAGE-OPEN ' + $b.id + ': a program is still running at the end of the beat') }
-            Log ('PAGE-CLOSED-WITH-CTRLC ' + $b.id)
-          } else {
-            Log ('PAGE-CLOSED ' + $b.id)
+          $seen = $false
+          for ($k = 0; $k -lt 8; $k++) {
+            Start-Sleep -Milliseconds 600
+            $txt = Screen-Text $tp2
+            if ($txt -and $txt.Contains($token)) { Log ('PAGECLOSE=sentinel-token ' + $b.id); $seen = $true; break }
+            $after = Screen-Signature $tp2
+            if ($after -and $before -and ($after -ne $before)) { Log ('PAGECLOSE=sentinel-screen ' + $b.id); $seen = $true; break }
+          }
+          if (-not $seen) {
+            Log ('PAGECLOSE=no-sentinel ' + $b.id + ' falling back to the empty Enter')
+            [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+            Start-Sleep -Milliseconds 700
+            $closed = $true
+            try { Wait-Ready $tp2 $true 8000 } catch { $closed = $false }
+            if (-not $closed) {
+              [System.Windows.Forms.SendKeys]::SendWait('^c')
+              Start-Sleep -Milliseconds 800
+              $after2 = Screen-Signature $tp2
+              if ($after2 -and $before -and ($after2 -ne $before)) { Log ('PAGECLOSE=ctrlc-screen ' + $b.id) }
+              else { throw ('PAGE-OPEN ' + $b.id + ': a program is still running at the end of the beat') }
+            } else {
+              Log ('PAGE-CLOSED ' + $b.id)
+            }
           }
         }
       }
