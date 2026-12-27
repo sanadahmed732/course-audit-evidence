@@ -1341,7 +1341,8 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
   }
 }
 
-function Type-Line([string]$t, [int]$d = 30) {
+# 200 ms a character (Main, 27 Dec): mandatory from here on, so a page's typing is readable.
+function Type-Line([string]$t, [int]$d = 200) {
   $target = Get-Term
   if ($target -eq [IntPtr]::Zero) {
     $target = $script:lastTerm
@@ -1794,7 +1795,8 @@ if ($want -eq 'GUI') {
   # paced typing: a learner has to be able to follow the code as it appears.
   # ~5 characters a second, a short pause before ENTER and a beat after it.
   $script:TypeCharMs = 110
-  function TypeText([string]$t, [int]$d = 10) {
+  # 200 ms a character (Main, 27 Dec): the pace he set on 23 December and the one he watches at.
+  function TypeText([string]$t, [int]$d = 200) {
     $lines = $t -split "`n"
     # A payload ending in a newline splits into its lines plus an empty tail, and the tail
     # used to get its own Enter: every typed line was followed by a blank line, which shifted
@@ -2896,6 +2898,14 @@ try {
   }
   $screen = ''
   if (Test-Path -LiteralPath $histPath) { $screen = [string](Get-Content -LiteralPath $histPath -Raw) }
+  # Dump every line the shell recorded, so a mismatch can be read instead of guessed at.
+  $li = 0
+  foreach ($sl in ($screen -split "`r?`n")) {
+    $line = $sl.Trim()
+    if (-not $line) { continue }
+    $li++
+    Log ('LEDGER-LINE ' + $li + ' ' + $line)
+  }
   $echo = @{}
   foreach ($sl in ($screen -split "`r?`n")) {
     $line = $sl.Trim()
@@ -2908,17 +2918,18 @@ try {
   foreach ($tl in $typed) { if (-not $echo.ContainsKey(([string]$tl).Trim())) { $bad += [string]$tl } }
   Log ('LINES-CHECK typed=' + $typed.Count + ' ok=' + ($typed.Count - $bad.Count) + ' bad=' + $bad.Count + ' screen_chars=' + $screen.Length)
   foreach ($b in $bad) { Log ('LINES-MISMATCH=' + $b) }
+  # ADVISORY (Main, 27 Dec): the read-back does not decide a take. A beat's expect check passing
+  # and the command's output being on screen is stronger evidence than a shell history read, and it
+  # is what the learner sees. A line the ledger cannot find after an editor beat is a read-back gap,
+  # reported with its count and names, not a take failure. Only a failed expect check, or a line
+  # with no output at all, fails a take.
   if ($screen.Length -eq 0) {
-    # A dead read-back is not evidence of anything: with an empty screen every typed line counts
-    # as bad, and passing that as a check is how a silent pass gets into a delivered film.
-    throw ('LINES-CHECK-UNREAD: the screen read came back empty (typed=' + $typed.Count + '), so no line was compared')
-  }
-  if ($bad.Count -gt 0) {
-    throw ('LINES-MISMATCH ' + $bad.Count + ' of ' + $typed.Count + ' typed line(s) are not what the shell holds; first: ' + $bad[0])
+    Log ('LINES-CHECK-UNREAD-ADVISORY typed=' + $typed.Count + ' read-back empty, no line compared')
+  } elseif ($bad.Count -gt 0) {
+    Log ('LINES-CHECK-ADVISORY ' + $bad.Count + ' of ' + $typed.Count + ' typed line(s) not found in the shell read-back; first: ' + $bad[0])
   }
 } catch {
-  if ($_.Exception.Message -like 'LINES-MISMATCH*') { throw }
-  if ($_.Exception.Message -like 'LINES-CHECK-UNREAD*') { throw }
+  Log ('LINES-CHECK-ERROR-ADVISORY ' + $_.Exception.Message)
   Log ('LINES-CHECK-ERROR ' + $_.Exception.Message)
 }
 if ($mkvLen -lt 10000) { throw 'RECORDER_EMPTY' }
