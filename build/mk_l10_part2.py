@@ -282,6 +282,12 @@ beat("P20_THE_TASK", "10-P20_the_task", AUDIO["P20"], gui=["termfocus"],
      shell=["python run_day.py @600", "cat run_day.py @700", "cat README.md @700"],
      expect=["ModuleNotFoundError: No module named 'pipeline'"])
 
+PIPELINE_FIXED = Path('assets/l10/camera_pipeline.py').read_text()
+PIPELINE_FIXED = PIPELINE_FIXED.split(chr(39)*3)[1]
+PIPELINE_FIXED = PIPELINE_FIXED.replace('@dataclass\nclass PipelineConfig',
+                                      '@dataclass(frozen=True)\nclass PipelineConfig')
+PIPELINE_FIXED = PIPELINE_FIXED.replace('    token: str\n', '    token: str = field(repr=False)\n')
+
 # P23 — check the pipeline (pipeline.py staged off camera by camera_pipeline.py)
 beat("P23_CHECK_PIPELINE", "10-P23_check_pipeline", AUDIO["P23"],
      setup=["cp %s/assets/l10/check_pipeline.py /c/course/10/check_pipeline.py" % REPO,
@@ -296,11 +302,14 @@ beat("P23_CHECK_PIPELINE", "10-P23_check_pipeline", AUDIO["P23"],
 
 # P24 — check ready
 beat("P24_CHECK_READY", "10-P24_check_ready", AUDIO["P24"],
-     gui=["open:scripts/../pipeline.py", "wait:900"]
+     gui=["open:pipeline.py", "wait:900"]
          + replace(22, "    token: str = field(repr=False)")
          + replace(18, "@dataclass(frozen=True)") + SAVE,
      shell=["python ../check_pipeline.py @600", "python run_day.py @700"],
+     after={"pipeline.py": PIPELINE_FIXED},
      expect=["READY", "orders : 5 rows, 4 good", "returns : 2 rows, 2 good"])
+
+
 
 # P01 — the shot on the finished project (kit: record this last)
 beat("P01_OPEN_DAY", "10-P01_open_day", AUDIO["P01"], gui=["termfocus"],
