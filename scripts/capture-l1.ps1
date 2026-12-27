@@ -1333,7 +1333,15 @@ function Type-Line([string]$t, [int]$d = 30) {
   # and the line is typed into a screen that has settled. Run 52097014278 died here on beat
   # P03 with the shell alive (PAGECLOSE=sentinel-screen on the beat before it).
   try { Wait-Ready $target (Line-Is-Command $t) } catch { Log ('PROMPTWAIT-NONFATAL: ' + $_.Exception.Message) }
-  Start-Sleep -Milliseconds 250
+  # STRAY-KEYS: keystrokes still queued from the previous editor beat land at the start of this
+  # line and break the command (run 52103157252: bash: $'\201\203python': command not found, and
+  # eight bytes before `cat`). Wait for the queue to drain, then kill the line before typing.
+  Start-Sleep -Milliseconds 400
+  [Keys]::PostChar($target, [char]21)
+  Start-Sleep -Milliseconds 150
+  Log ('LINECLEAN=ok line=' + $t)
+  if (-not $script:typedLines) { $script:typedLines = @() }
+  $script:typedLines += ,[string]$t
   [Keys]::PostText($target, $t, $d)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
@@ -2837,6 +2845,38 @@ if (-not $rec.HasExited) { try { $rec.Kill() } catch {}; Start-Sleep -Seconds 2 
 $mkvLen = 0
 if (Test-Path $mkv) { $mkvLen = (Get-Item $mkv).Length }
 Log ("REC_EXITED=" + $rec.HasExited + " MKV_BYTES=" + $mkvLen)
+# LINES-CHECK: what the shell actually holds, compared line for line against what was typed. The
+# screen echo carries the prompt, so a line is read as the text after its last "$ ". A stray byte
+# at the start of a line makes that text differ from the typed line and fails the run here, after
+# the recorder has stopped, so the check itself never appears in the footage.
+try {
+  $thc = [Win]::ByClass('mintty')
+  $screen = ''
+  if ($thc -ne [IntPtr]::Zero) {
+    [void][Win]::ForceForeground($thc); Start-Sleep -Milliseconds 300
+    try { Set-Clipboard -Value '' } catch { }
+    [System.Windows.Forms.SendKeys]::SendWait('^+a'); Start-Sleep -Milliseconds 400
+    [System.Windows.Forms.SendKeys]::SendWait('^+c'); Start-Sleep -Milliseconds 700
+    try { $screen = [string](Get-Clipboard -Raw) } catch { $screen = '' }
+    [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Milliseconds 200
+  }
+  $echo = @{}
+  foreach ($sl in ($screen -split "`r?`n")) {
+    $mm = [regex]::Match($sl, '\$\s(.*)$')
+    if ($mm.Success) { $echo[$mm.Groups[1].Value.Trim()] = 1 }
+  }
+  $typed = @($script:typedLines)
+  $bad = @()
+  foreach ($tl in $typed) { if (-not $echo.ContainsKey(([string]$tl).Trim())) { $bad += [string]$tl } }
+  Log ('LINES-CHECK typed=' + $typed.Count + ' ok=' + ($typed.Count - $bad.Count) + ' bad=' + $bad.Count + ' screen_chars=' + $screen.Length)
+  foreach ($b in $bad) { Log ('LINES-MISMATCH=' + $b) }
+  if ($screen.Length -gt 0 -and $bad.Count -gt 0) {
+    throw ('LINES-MISMATCH ' + $bad.Count + ' of ' + $typed.Count + ' typed line(s) are not what the shell holds; first: ' + $bad[0])
+  }
+} catch {
+  if ($_.Exception.Message -like 'LINES-MISMATCH*') { throw }
+  Log ('LINES-CHECK-ERROR ' + $_.Exception.Message)
+}
 if ($mkvLen -lt 10000) { throw 'RECORDER_EMPTY' }
 
 $take = Join-Path $OutDir ($Id + '.mp4')
