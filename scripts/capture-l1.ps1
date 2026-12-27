@@ -1323,7 +1323,7 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 25000) {
   }
 }
 
-function Type-Line([string]$t, [int]$d = 30) {
+function Type-Line([string]$t, [int]$d = 200) {
   $target = Get-Term
   if ($target -eq [IntPtr]::Zero) {
     $target = $script:lastTerm
@@ -1343,6 +1343,13 @@ function Type-Line([string]$t, [int]$d = 30) {
   # part of the prompt itself (run 52121110274 filmed `/c/course/06/shop-python scripts/unpaid.py`).
   # The clear now runs only when the history check has already found a mismatch, so the common path
   # types straight after the drain (Main, 27 Dec).
+  # Ctrl+C before every typed command (Main, 27 Dec): it discards whatever the input line holds
+  # and cannot eat the prompt, so the command starts on a clean line even when the previous beat
+  # left readline's cursor model out of step. 200 ms per character is the pace for every take
+  # dispatched after 16:27, so the film reads at the speed a learner types.
+  [Keys]::PostChar($target, [char]3)
+  Start-Sleep -Milliseconds 700
+  Log ('CTRLC-BEFORE line=' + $t)
   Log ('LINECLEAN=ok line=' + $t)
   if (-not $script:typedLines) { $script:typedLines = @() }
   $script:typedLines += ,[string]$t
