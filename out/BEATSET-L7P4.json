@@ -1,0 +1,194 @@
+{
+ "lecture": 7,
+ "session": "l7-probe-editor",
+ "cwd": "/c/course/probe",
+ "warm": "C:/course/probe",
+ "prestage": [
+  "mkdir -p /c/course/probe",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l7/probe/base.py /c/course/probe/base.py"
+ ],
+ "beats": [
+  {
+   "id": "R1_REP",
+   "page": "probe",
+   "gui": [
+    "open:C:/course/probe/base.py",
+    "wait:1300",
+    "key:^g",
+    "wait:400",
+    "typeat:3",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    gamma = 33",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus"
+   ],
+   "lines": [
+    "cat base.py @3000"
+   ],
+   "verify": "",
+   "expect": "C:/course/probe/base.py",
+   "expectLines": [
+    "alpha = 1",
+    "beta = 2",
+    "    gamma = 33",
+    "delta = 4",
+    "epsilon = 5"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "R2_INS",
+   "page": "probe",
+   "gui": [
+    "open:C:/course/probe/base.py",
+    "wait:1300",
+    "key:^g",
+    "wait:400",
+    "typeat:2",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:    inserted = 9",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus"
+   ],
+   "lines": [
+    "cat base.py @3000"
+   ],
+   "verify": "",
+   "expect": "C:/course/probe/base.py",
+   "expectLines": [
+    "alpha = 1",
+    "    inserted = 9",
+    "beta = 2",
+    "    gamma = 33",
+    "delta = 4",
+    "epsilon = 5"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "R3_APP",
+   "page": "probe",
+   "gui": [
+    "open:C:/course/probe/base.py",
+    "wait:1300",
+    "key:^g",
+    "wait:400",
+    "typeat:2",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:150",
+    "key:{ENTER}",
+    "wait:200",
+    "key:{HOME}",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "typeat:    appended = 7",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus"
+   ],
+   "lines": [
+    "cat base.py @3000"
+   ],
+   "verify": "",
+   "expect": "C:/course/probe/base.py",
+   "expectLines": [
+    "alpha = 1",
+    "    inserted = 9",
+    "    appended = 7",
+    "beta = 2",
+    "    gamma = 33",
+    "delta = 4",
+    "epsilon = 5"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "R4_BLOCK",
+   "page": "probe",
+   "gui": [
+    "key:^n",
+    "wait:900",
+    "save:block.py",
+    "wait:1400",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:120",
+    "typeat:def one():",
+    "wait:250",
+    "key:{ENTER}",
+    "wait:250",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:120",
+    "typeat:    return 1",
+    "wait:250",
+    "key:{ENTER}",
+    "wait:250",
+    "key:{HOME}",
+    "wait:120",
+    "key:{HOME}",
+    "wait:120",
+    "typeat:print(one())",
+    "wait:250",
+    "key:^s",
+    "wait:900",
+    "termfocus"
+   ],
+   "lines": [
+    "cat block.py @3000"
+   ],
+   "verify": "",
+   "expect": "C:/course/probe/block.py",
+   "expectLines": [
+    "def one():",
+    "    return 1",
+    "print(one())"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {}
+  }
+ ]
+}
