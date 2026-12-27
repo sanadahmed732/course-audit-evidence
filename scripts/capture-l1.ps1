@@ -824,7 +824,9 @@ $script:timings = @()
 # and leaves a corrupt learner copy. So every line that writes a file is read back from disk and
 # compared with the intent the beat stated. Any mismatch fails the take.
 $script:screenJunk = 0
-$script:selfBranch = if ($env:SELF_PUSH_BRANCH) { $env:SELF_PUSH_BRANCH } else { 'capture/l8' }
+# Self-push goes to its own branch per cue (takes/<cue>). Pushing to the branch the run checked
+# out fails whenever anything else committed there meanwhile, which lost two takes today.
+$script:selfBranch = if ($env:SELF_PUSH_BRANCH) { $env:SELF_PUSH_BRANCH } else { 'takes/' + $(if (Test-Path 'out/CUE.txt') { (Get-Content 'out/CUE.txt' -Raw).Trim() } else { 'unknown' }) }
 $script:needTransition = $false
 $script:fileFail = 0
 $script:fileCheck = 0
