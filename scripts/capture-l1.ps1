@@ -1102,6 +1102,16 @@ function Clear-Term([IntPtr]$h) {
       # follows goes through Wait-Ready with wantPrompt, which throws when the prompt never
       # comes back. (Throwing here failed the very first beat, where a fresh terminal has no
       # prompt yet - a guard that fires on a healthy screen is a guard that gets removed.)
+      # The prompt the harness cannot read is exactly the one the stray bytes sit in front of,
+      # so skipping the clear left page 17 filming a corrupted command and "command not found"
+      # where the debugger should start. Ctrl+C removes the line at a shell prompt and prints
+      # only ^C; it is safe here because this only ever runs before a beat's first line, and no
+      # beat opens on a debugger prompt.
+      if ($script:linesThisBeat -eq 0 -and -not $script:noClear) {
+        try { [System.Windows.Forms.SendKeys]::SendWait('^c'); Start-Sleep -Milliseconds 400 } catch { }
+        Log ('STRAY-KILL-C beat=' + $script:beatId + ' line=1')
+        return
+      }
       Log 'CLEAR-BLOCKED no prompt - skipping the clear'
       return
     }
