@@ -1361,13 +1361,19 @@ function Type-Line([string]$t, [int]$d = 30) {
   $want = $t.Trim()
   $got = ''
   for ($attempt = 0; $attempt -lt 2; $attempt++) {
+    # read the history file up to four times before judging: an empty or stale file means bash has
+    # not appended yet, and retyping on that would run the command twice.
     $got = ''
-    try {
-      if (Test-Path -LiteralPath 'C:/capture-hist.txt') {
-        $tail = @(Get-Content -LiteralPath 'C:/capture-hist.txt' -Tail 1 -ErrorAction SilentlyContinue)
-        if ($tail.Count -gt 0) { $got = ([string]$tail[0]).Trim() }
-      }
-    } catch { $got = '' }
+    for ($read = 0; $read -lt 4; $read++) {
+      try {
+        if (Test-Path -LiteralPath 'C:/capture-hist.txt') {
+          $tail = @(Get-Content -LiteralPath 'C:/capture-hist.txt' -Tail 1 -ErrorAction SilentlyContinue)
+          if ($tail.Count -gt 0) { $got = ([string]$tail[0]).Trim() }
+        }
+      } catch { $got = '' }
+      if ($got -eq $want -or $got -ne '') { break }
+      Start-Sleep -Milliseconds 1200
+    }
     if ($got -eq $want) { break }
     if ($attempt -eq 0) {
       Log ('HISTORY-MISMATCH retry line=' + $want + ' got=' + $got)
