@@ -333,7 +333,7 @@ Log ('TAKE-MODE=' + $TakeMode)
 }
 $histFile = '/c/capture-hist.txt'
 Remove-Item -LiteralPath 'C:/capture-hist.txt' -Force -ErrorAction SilentlyContinue
-$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=/c/vscode/bin:`$PATH`nexport HISTFILE=" + $histFile + "`nexport HISTSIZE=10000`nexport HISTCONTROL=ignorespace`nset -o history`nPROMPT_COMMAND='history -a'`ncd $startDir`n"
+$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=/c/vscode/bin:`$PATH`nexport HISTFILE=" + $histFile + "`nexport HISTSIZE=10000`nexport HISTCONTROL=ignorespace`nset -o history`nPROMPT_COMMAND='history -a'`ntrap 'history -a' DEBUG`ncd $startDir`n"
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
 Log ("RC=" + ($rc -replace "`n", ' | '))
 
@@ -3160,4 +3160,15 @@ if ($script:fileFail -ne 0) {
 $hl = 'TAKE-HEALTH=' + $health + ' beats=' + $beatsOut + ' pages=' + $pageCount + ' opened_ok=' + $script:openOk + ' opened_fail=' + $script:openFail + ' verify_fail=' + $script:verifyFail + ' files_checked=' + $script:fileCheck + ' files_fail=' + $script:fileFail + ' clip=' + $capTake + ' bytes=' + $takeBytes + ' inputs=main@' + $env:GITHUB_SHA + ' run=' + $env:GITHUB_RUN_ID
 Log $hl
 Write-Host $hl
+# The rehearsal intermediate is re-created by every take, so committing it makes the next take's
+# evidence push collide on a binary and the workflow's rebase fallback throws the whole take away
+# while still logging PUSH=OK (run 52132374367 was lost this way). The deliverable is GUI.mp4;
+# the raw is not evidence. Remove it here, before the commit step can see it.
+foreach ($stale in @('out/L1-REHEARSAL-raw.mkv')) {
+  $staleAbs = Join-Path (Get-Location) ($stale -replace '/','\')
+  if (Test-Path -LiteralPath $staleAbs) {
+    Remove-Item -LiteralPath $staleAbs -Force -ErrorAction SilentlyContinue
+    Log ('RAW-REMOVED ' + $stale)
+  }
+}
 Log 'BASH-CAPTURE-DONE'
