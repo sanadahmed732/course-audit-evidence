@@ -1,0 +1,843 @@
+{
+  "lecture": 9,
+  "session": "l9-capture",
+  "cwd": "/c/course",
+  "warm": "C:/course/start_loader.py",
+  "prestage": [
+    "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+    "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+    "mkdir -p /c/course",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/start_loader.py /c/course/start_loader.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/check_prices.py /c/course/check_prices.py",
+    "ls /c/course"
+  ],
+  "beats": [
+    {
+      "id": "P02_MAKE_PROJECT",
+      "page": "9-p02_make_project",
+      "gui": [
+        "termfocus"
+      ],
+      "lines": [
+        "cd /c/course",
+        "mkdir 09",
+        "cd 09",
+        "cp ../start_loader.py start_loader.py",
+        "cp ../check_prices.py check_prices.py",
+        "python start_loader.py",
+        "cd order-loader",
+        "ls"
+      ],
+      "expect": "",
+      "expectLines": [
+        "Made : order-loader",
+        "Data : made up, and the token is fake",
+        "README.md",
+        "config.toml",
+        "data",
+        "load_orders.py",
+        "scripts"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {}
+    },
+    {
+      "id": "P03_IT_DIES",
+      "page": "9-p03_it_dies",
+      "gui": [
+        "termfocus"
+      ],
+      "lines": [
+        "cat scripts/units.py",
+        "python scripts/units.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "ValueError: invalid literal for int() with base 10: 'two'",
+        "line 13",
+        "line 11",
+        "line 7"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {}
+    },
+    {
+      "id": "P05A_CODE_DOT",
+      "page": "9-p05_not_your_file",
+      "gui": [
+        "termfocus"
+      ],
+      "lines": [
+        "code ."
+      ],
+      "expect": "",
+      "expectLines": [],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {}
+    },
+    {
+      "id": "P05B_DATES",
+      "page": "9-p05_not_your_file",
+      "gui": [
+        "fitcode",
+        "key:^n",
+        "wait:700",
+        "save:scripts/dates.py",
+        "wait:1500",
+        "typeat:from datetime import datetime",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:def read_day(text):",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:    return datetime.strptime(text, \"%d/%m/%Y\")",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:print(read_day(\"45/12/2026\"))",
+        "wait:250",
+        "key:^s",
+        "wait:900",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/dates.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "ValueError: time data '45/12/2026' does not match format '%d/%m/%Y'"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/dates.py": "5ed0085dbe96cd23beb5b81f127ea67cd2e8e77a7f485e98ce5d5df7d9c5b8bb"
+      }
+    },
+    {
+      "id": "P06_FIRST_TRY",
+      "page": "9-p06_first_try",
+      "gui": [
+        "key:^n",
+        "wait:700",
+        "save:scripts/try_it.py",
+        "wait:1500",
+        "typeat:for text in [\"3\", \"two\", \"4\"]:",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:    try:",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:        print(int(text))",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:    except ValueError:",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:        print(\"Not a number :\", text)",
+        "wait:250",
+        "key:^s",
+        "wait:900",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/try_it.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "3",
+        "Not a number : two",
+        "4"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/try_it.py": "7cb2f2873145551c004e4d03157aa878b8ee7aff5e69cef6bd1c5436a853829d"
+      }
+    },
+    {
+      "id": "P08A_BROAD",
+      "page": "9-p08_hidden_typo",
+      "gui": [
+        "open:scripts/try_it.py",
+        "wait:900",
+        "key:^g",
+        "wait:400",
+        "typeat:3",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:        print(int(txt))",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:4",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:    except Exception:",
+        "wait:300",
+        "key:^s",
+        "wait:900",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/try_it.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "Not a number : 3",
+        "Not a number : two",
+        "Not a number : 4"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/try_it.py": "fd8cd0d5ae31eb8eb20ae5a3ef03705221d66586e57204199a393624ce44bd23"
+      }
+    },
+    {
+      "id": "P08B_NAMED",
+      "page": "9-p08_hidden_typo",
+      "gui": [
+        "key:^g",
+        "wait:400",
+        "typeat:4",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:    except ValueError:",
+        "wait:300",
+        "key:^s",
+        "wait:900",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/try_it.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "NameError: name 'txt' is not defined. Did you mean: 'text'?"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/try_it.py": "017a6256a5c7f472bba3a6fdf629358b97d8adbb2d058966374b09140dc86bfa"
+      }
+    },
+    {
+      "id": "P08C_RESTORE",
+      "page": "9-p08_hidden_typo",
+      "gui": [
+        "key:^g",
+        "wait:400",
+        "typeat:3",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:        print(int(text))",
+        "wait:300",
+        "key:^s",
+        "wait:900",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [],
+      "expect": "",
+      "expectLines": [],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/try_it.py": "7cb2f2873145551c004e4d03157aa878b8ee7aff5e69cef6bd1c5436a853829d"
+      }
+    },
+    {
+      "id": "P10_NOT_FOUND",
+      "page": "9-p10_not_found",
+      "gui": [
+        "key:^n",
+        "wait:700",
+        "save:scripts/open_day.py",
+        "wait:1500",
+        "typeat:from pathlib import Path",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:try:",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:    text = Path(\"data/orders.cvs\").read_text(encoding=\"utf-8\")",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:except FileNotFoundError as error:",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:    print(\"No file :\", error.filename)",
+        "wait:250",
+        "key:^s",
+        "wait:900",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/open_day.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "No file : data\\orders.cvs"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/open_day.py": "146303e278faad409e7f7540c0de59a06b6005b3634a5b3fedf6d4a82f4d822c"
+      }
+    },
+    {
+      "id": "P11A_DOORS",
+      "page": "9-p11_found_it",
+      "gui": [
+        "open:scripts/open_day.py",
+        "wait:900",
+        "key:^g",
+        "wait:400",
+        "typeat:999",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{END}",
+        "wait:150",
+        "key:{ENTER}",
+        "wait:200",
+        "typeat:else:",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:999",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{END}",
+        "wait:150",
+        "key:{ENTER}",
+        "wait:200",
+        "typeat:    print(\"Lines :\", len(text.splitlines()))",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:999",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{END}",
+        "wait:150",
+        "key:{ENTER}",
+        "wait:200",
+        "typeat:finally:",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:999",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{END}",
+        "wait:150",
+        "key:{ENTER}",
+        "wait:200",
+        "typeat:    print(\"Done\")",
+        "wait:300",
+        "key:^s",
+        "wait:900",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/open_day.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "No file : data\\orders.cvs",
+        "Done"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/open_day.py": "14583d687427d7848f3a040dfe94d774cbd602333a7785336943328a16a0db86"
+      }
+    },
+    {
+      "id": "P11B_FIXNAME",
+      "page": "9-p11_found_it",
+      "gui": [
+        "key:^g",
+        "wait:400",
+        "typeat:3",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:    text = Path(\"data/orders.csv\").read_text(encoding=\"utf-8\")",
+        "wait:300",
+        "key:^s",
+        "wait:900",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/open_day.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "Lines : 6",
+        "Done"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/open_day.py": "a2cf01fb7d3bd4e0db5cf4961632a876325eceb771a86ba05de47c0f3e6896c6"
+      }
+    },
+    {
+      "id": "P13_RAISE",
+      "page": "9-p13_raise_it",
+      "gui": [
+        "key:^n",
+        "wait:700",
+        "save:scripts/quantity.py",
+        "wait:1500",
+        "typeat:def read_quantity(text):",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:    quantity = int(text)",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:    if quantity < 1:",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:        raise ValueError(f\"quantity must be 1 or more, not {quantity}\")",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:    return quantity",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:print(read_quantity(\"3\"))",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:print(read_quantity(\"0\"))",
+        "wait:250",
+        "key:^s",
+        "wait:900",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/quantity.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "3",
+        "ValueError: quantity must be 1 or more, not 0"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/quantity.py": "07bec064ad255bb3f952847b438da1b199ff533c0127e2341f690fcca52eabae"
+      }
+    },
+    {
+      "id": "P15A_COPY",
+      "page": "9-p15_safe_loop",
+      "gui": [
+        "termfocus"
+      ],
+      "lines": [
+        "cp scripts/units.py scripts/safe.py"
+      ],
+      "expect": "",
+      "expectLines": [],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {}
+    },
+    {
+      "id": "P15B_SAFE",
+      "page": "9-p15_safe_loop",
+      "gui": [
+        "open:scripts/safe.py",
+        "wait:900",
+        "key:^g",
+        "wait:400",
+        "typeat:7",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:    quantity = int(row[\"quantity\"])",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:8",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:{ENTER}",
+        "wait:200",
+        "typeat:    if quantity < 1:",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:9",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:{ENTER}",
+        "wait:200",
+        "typeat:        raise ValueError(f\"quantity must be 1 or more, not {quantity}\")",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:10",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:{ENTER}",
+        "wait:200",
+        "typeat:    return quantity",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:14",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:        try:",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:15",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:{ENTER}",
+        "wait:200",
+        "typeat:            total += get_quantity(row)",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:16",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:{ENTER}",
+        "wait:200",
+        "typeat:        except ValueError as error:",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:17",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:{ENTER}",
+        "wait:200",
+        "typeat:            print(\"Skipped\", row[\"order\"], \":\", error)",
+        "wait:300",
+        "key:^s",
+        "wait:900",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/safe.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "Skipped 2 : invalid literal for int() with base 10: 'two'",
+        "Skipped 3 : quantity must be 1 or more, not 0",
+        "Units : 507"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/safe.py": "7663b2cf401502da5d3fd3fd15487a15da2f5671fbac31063e7c49e5e6d01e49"
+      }
+    },
+    {
+      "id": "P16_TOTAL",
+      "page": "9-p16_wrong_total",
+      "gui": [
+        "key:^n",
+        "wait:700",
+        "save:scripts/total.py",
+        "wait:1500",
+        "typeat:quantities = [3, 4, 2]",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:total = 0",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:for quantity in quantities:",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:    total = quantity",
+        "wait:250",
+        "key:{ENTER}",
+        "typeat:print(\"Total :\", total)",
+        "wait:250",
+        "key:^s",
+        "wait:900",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/total.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "Total : 2"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/total.py": "bb588e27eb4c5e1ab10970236cb233a49090198726375c4ab3aaa271056b7557"
+      }
+    },
+    {
+      "id": "P17A_BREAK",
+      "page": "9-p17_stop_and_ask",
+      "gui": [
+        "open:scripts/total.py",
+        "wait:900",
+        "key:^g",
+        "wait:400",
+        "typeat:5",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:{ENTER}",
+        "wait:200",
+        "typeat:    breakpoint()",
+        "wait:300",
+        "key:^s",
+        "wait:900",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/total.py",
+        "p quantity, total",
+        "c",
+        "p quantity, total",
+        "c",
+        "c"
+      ],
+      "expect": "",
+      "expectLines": [
+        "(3, 3)",
+        "(4, 4)",
+        "Total : 2"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/total.py": "9cbe63a4245ba596b402bde07c2625054cf9ae32006ee20c773d16fe162c8540"
+      }
+    },
+    {
+      "id": "P17B_FIX",
+      "page": "9-p17_stop_and_ask",
+      "gui": [
+        "key:^g",
+        "wait:400",
+        "typeat:5",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:^+{K}",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:4",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:    total += quantity",
+        "wait:300",
+        "key:^s",
+        "wait:900",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/total.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "Total : 9"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/total.py": "77e7b83f3213934a1db9c621aabbb7c22fd49688a62fc7f8479a7b898edaa0af"
+      }
+    },
+    {
+      "id": "P21A_CHECK",
+      "page": "9-p21_check_prices",
+      "gui": [
+        "termfocus"
+      ],
+      "lines": [
+        "cat scripts/prices.py",
+        "python ../check_prices.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "except Exception:",
+        "Called   : add_prices(['10', None])",
+        "Expected : TypeError comes out",
+        "Found    : returned (10.0, 1)",
+        "None is a bug in the program, not a bad price. You hid it",
+        "NOT READY: prices.py"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {},
+      "setup": [
+        "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/prices.py /c/course/09/order-loader/scripts/prices.py"
+      ]
+    },
+    {
+      "id": "P21B_NAMED",
+      "page": "9-p21_check_prices",
+      "gui": [
+        "open:scripts/prices.py",
+        "wait:900",
+        "key:^g",
+        "wait:400",
+        "typeat:12",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:        except ValueError:",
+        "wait:300",
+        "key:^s",
+        "wait:900",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python ../check_prices.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "OK       prices.py",
+        "READY"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/prices.py": "3168a437c038724dd975c90444f6043001b039f62fb452cf8c1b292c2cdb5246"
+      }
+    },
+    {
+      "id": "P01_OPEN_SAFE",
+      "page": "9-p01_open_safe",
+      "gui": [
+        "termfocus"
+      ],
+      "lines": [
+        "cat data/orders.csv",
+        "python scripts/safe.py"
+      ],
+      "expect": "",
+      "expectLines": [
+        "1,Rice 5 kg,3",
+        "5,Pasta 400 g,500",
+        "Units : 507"
+      ],
+      "pad": 0,
+      "fixtures": {},
+      "afterSha": {}
+    }
+  ],
+  "declares": {
+    "P02_MAKE_PROJECT": [
+      "C:/course/09/order-loader/scripts/units.py",
+      "C:/course/09/order-loader/data/orders.csv"
+    ]
+  }
+}

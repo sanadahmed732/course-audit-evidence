@@ -9,6 +9,6 @@ def add_prices(texts):
     for text in texts:
         try:
             total += read_price(text)
-    except Exception:
+        except Exception:
             skipped += 1
     return total, skipped
