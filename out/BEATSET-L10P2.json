@@ -19,10 +19,32 @@
   ],
   "beats": [
     {
-      "id": "P02_CONFIG_HAS",
+      "id": "P02_COPY",
       "page": "10-P02_config_has",
       "gui": [
         "termfocus",
+        "wait:300"
+      ],
+      "lines": [
+        "cp scripts/try_source.py scripts/compose.py @600"
+      ],
+      "setup": [],
+      "verify": "",
+      "expect": "",
+      "expectLines": [],
+      "pad": 2.6,
+      "typeMs": 110,
+      "fixtures": {},
+      "afterSha": {}
+    },
+    {
+      "id": "P02_CONFIG_HAS",
+      "page": "10-P02_config_has",
+      "gui": [
+        "open:scripts/compose.py",
+        "wait:900",
+        "fitcode",
+        "wait:800",
         "key:^g",
         "wait:400",
         "typeat:2",
@@ -121,7 +143,7 @@
         "wait:500"
       ],
       "lines": [
-        "cp scripts/try_source.py scripts/compose.py @600"
+        "python scripts/compose.py @600"
       ],
       "setup": [],
       "verify": "",
