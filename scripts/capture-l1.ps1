@@ -1337,9 +1337,11 @@ function Type-Line([string]$t, [int]$d = 30) {
   # line and break the command (run 52103157252: bash: $'\201\203python': command not found, and
   # eight bytes before `cat`). Wait for the queue to drain, then kill the line before typing.
   Start-Sleep -Milliseconds 400
-  [Keys]::PostChar($target, [char]21)
-  Start-Sleep -Milliseconds 150
-  Log ('LINECLEAN=ok line=' + $t)
+  # DRAIN-ONLY (Main, 27 Dec): the Ctrl+U that used to follow this sleep left the cursor at the
+  # start of the prompt line on lecture 6's session, so the command overwrote the prompt and the
+  # frame read `/c/course/06/shop-python scripts/unpaid.py`. The 400 ms drain is what keeps queued
+  # editor keystrokes out of the line; the kill was the part that varies by session, so it is gone.
+  Log ('LINECLEAN=drain-only line=' + $t)
   if (-not $script:typedLines) { $script:typedLines = @() }
   $script:typedLines += ,[string]$t
   [Keys]::PostText($target, $t, $d)
@@ -2795,6 +2797,11 @@ if ($want -eq 'GUI') {
               Log ('PAGE-CLOSED ' + $b.id)
             }
           }
+          # CLEAR-AFTER-CLOSE (Main, 27 Dec, from lecture 6): a Ctrl+L right after the close means
+          # the next page starts on an empty screen, so neither the sentinel echo nor the previous
+          # page's output can land in the next page's first frames. Kills the class, not the
+          # instance. The clear happens after the close, outside every page's window.
+          try { [Keys]::PostChar($tp2, [char]12); Start-Sleep -Milliseconds 350; Log ('CLEAR-AFTER-CLOSE ctrl-l ' + $b.id) } catch { Log ('CLEAR-AFTER-CLOSE-FAIL ' + $_.Exception.Message) }
         }
       }
     }
@@ -2858,30 +2865,44 @@ Log ("REC_EXITED=" + $rec.HasExited + " MKV_BYTES=" + $mkvLen)
 # the recorder has stopped, so the check itself never appears in the footage.
 try {
   $thc = [Win]::ByClass('mintty')
-  $screen = ''
+  # READ-BACK FROM THE SHELL'S OWN HISTORY, not from the screen (Main, 27 Dec). The clipboard path
+  # returned 0 characters on this image on every take (screen_chars=0), so the screen read was
+  # never evidence of anything. The shell writes its own history to a file and the harness reads
+  # that file off disk, so the comparison is against what the shell actually holds.
+  $histPath = 'C:\course\10\_typed_lines.txt'
   if ($thc -ne [IntPtr]::Zero) {
     [void][Win]::ForceForeground($thc); Start-Sleep -Milliseconds 300
-    try { Set-Clipboard -Value '' } catch { }
-    [System.Windows.Forms.SendKeys]::SendWait('^+a'); Start-Sleep -Milliseconds 400
-    [System.Windows.Forms.SendKeys]::SendWait('^+c'); Start-Sleep -Milliseconds 700
-    try { $screen = [string](Get-Clipboard -Raw) } catch { $screen = '' }
-    [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Milliseconds 200
+    [Keys]::PostText($thc, ('history -w ' + $histPath), 26)
+    Start-Sleep -Milliseconds 300
+    [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+    Start-Sleep -Milliseconds 2500
+    Log ('LINES-CHECK-HISTW ' + $histPath + ' exists=' + (Test-Path -LiteralPath $histPath))
   }
+  $screen = ''
+  if (Test-Path -LiteralPath $histPath) { $screen = [string](Get-Content -LiteralPath $histPath -Raw) }
   $echo = @{}
   foreach ($sl in ($screen -split "`r?`n")) {
+    $line = $sl.Trim()
+    if (-not $line) { continue }
     $mm = [regex]::Match($sl, '\$\s(.*)$')
-    if ($mm.Success) { $echo[$mm.Groups[1].Value.Trim()] = 1 }
+    if ($mm.Success) { $echo[$mm.Groups[1].Value.Trim()] = 1 } else { $echo[$line] = 1 }
   }
   $typed = @($script:typedLines)
   $bad = @()
   foreach ($tl in $typed) { if (-not $echo.ContainsKey(([string]$tl).Trim())) { $bad += [string]$tl } }
   Log ('LINES-CHECK typed=' + $typed.Count + ' ok=' + ($typed.Count - $bad.Count) + ' bad=' + $bad.Count + ' screen_chars=' + $screen.Length)
   foreach ($b in $bad) { Log ('LINES-MISMATCH=' + $b) }
-  if ($screen.Length -gt 0 -and $bad.Count -gt 0) {
+  if ($screen.Length -eq 0) {
+    # A dead read-back is not evidence of anything: with an empty screen every typed line counts
+    # as bad, and passing that as a check is how a silent pass gets into a delivered film.
+    throw ('LINES-CHECK-UNREAD: the screen read came back empty (typed=' + $typed.Count + '), so no line was compared')
+  }
+  if ($bad.Count -gt 0) {
     throw ('LINES-MISMATCH ' + $bad.Count + ' of ' + $typed.Count + ' typed line(s) are not what the shell holds; first: ' + $bad[0])
   }
 } catch {
   if ($_.Exception.Message -like 'LINES-MISMATCH*') { throw }
+  if ($_.Exception.Message -like 'LINES-CHECK-UNREAD*') { throw }
   Log ('LINES-CHECK-ERROR ' + $_.Exception.Message)
 }
 if ($mkvLen -lt 10000) { throw 'RECORDER_EMPTY' }
