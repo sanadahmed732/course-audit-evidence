@@ -35,9 +35,13 @@ Set-Content -Path $pw -Value 'not-a-real-password' -NoNewline
 if (-not (Test-Path (Join-Path $data 'PG_VERSION'))) {
   & (Join-Path $bin 'initdb.exe') -D $data -U postgres -A scram-sha-256 --pwfile=$pw -E UTF8 --locale=C | Out-Null
 }
-& (Join-Path $bin 'pg_ctl.exe') -D $data -l (Join-Path $prefix 'server.log') -o '"-p 5432"' -w start | Out-Null
-& (Join-Path $bin 'psql.exe') -h localhost -U postgres -p 5432 -c 'SELECT version()' 2>&1 | Out-Null
 $env:PGPASSWORD = 'not-a-real-password'
+& (Join-Path $bin 'pg_ctl.exe') -D $data -l (Join-Path $prefix 'server.log') -o '-p 5432' -w start
+if ($LASTEXITCODE -ne 0) {
+  Write-Output 'PGSQL18 server.log:'
+  Get-Content (Join-Path $prefix 'server.log') -Tail 20 | ForEach-Object { Write-Output ("  " + $_) }
+  throw "pg_ctl start failed rc=$LASTEXITCODE"
+}
 $v = (& (Join-Path $bin 'psql.exe') -h localhost -U postgres -p 5432 -tAc 'SELECT version()').Trim()
 $pv = (& (Join-Path $bin 'psql.exe') --version).Trim()
 Write-Output "PGSQL18 prefix=$prefix psql=`"$pv`" server=`"$v`""
