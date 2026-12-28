@@ -1,0 +1,577 @@
+{
+ "lecture": 13,
+ "session": "l13-capture",
+ "cwd": "/c/course",
+ "prestage": [
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "rm -rf /c/course/13",
+  "mkdir -p /c/course",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l13/start_tests.py /c/course/start_tests.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l13/check_tests.py /c/course/check_tests.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l13/camera_tests.py /c/course/camera_tests.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l13/state.py /c/course/state.py",
+  "ls /c/course"
+ ],
+ "beats": [
+  {
+   "id": "P02_MAKE_PROJECT",
+   "page": "13-02_make_project",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cd /c/course @3500",
+    "mkdir 13 @3500",
+    "cd 13 @3500",
+    "cp ../start_tests.py ../check_tests.py . @3000",
+    "python start_tests.py @3500",
+    "cd shop-tests @3500",
+    "ls @3000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "Made : shop-tests, parcel-tests",
+    "Data : made up",
+    "README.md",
+    "demo.py",
+    "demo_rate.py",
+    "pyproject.toml",
+    "src",
+    "tests"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P03_INSTALL",
+   "page": "13-03_install_pytest",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python -m venv .venv @4000",
+    "source .venv/Scripts/activate @2000",
+    "python -m pip install -e . pytest @9000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "Successfully installed",
+    "shop-tests"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P04_QUIET_A",
+   "page": "13-04_quiet_mistake",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "code . @5000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P04_QUIET_B",
+   "page": "13-04_quiet_mistake",
+   "gui": [
+    "open:src/shop_convert/convert.py",
+    "wait:1500",
+    "wait:1500",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python demo.py @3000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "45.50 EGP -> 45.5",
+    "1,250 EGP -> 1.25"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P05_FIRST_TEST",
+   "page": "13-05_first_test",
+   "gui": [
+    "key:^n",
+    "wait:800",
+    "save:tests/test_convert.py",
+    "wait:1500",
+    "typeat:from shop_convert.convert import to_number",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:def test_plain_price():",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:    assert to_number(\"45.50 EGP\") == 45.5",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python -m pytest @6000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "1 passed",
+    "tests/test_convert.py"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P08_THOUSANDS",
+   "page": "13-08_thousands",
+   "gui": [
+    "open:tests/test_convert.py",
+    "wait:1500",
+    "key:^g",
+    "wait:400",
+    "typeat:3",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:def test_thousands():",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:    assert to_number(\"1,250 EGP\") == 1250",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python -m pytest @6000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "assert 1.25 == 1250",
+    "1 failed, 1 passed"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P10_README",
+   "page": "13-10_code_is_wrong",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cat README.md @5000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "A comma separates the thousands"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P10_FIX",
+   "page": "13-10_code_is_wrong",
+   "gui": [
+    "open:src/shop_convert/convert.py",
+    "wait:1500",
+    "key:^g",
+    "wait:400",
+    "typeat:4",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    number = float(text.replace(\"EGP\", \"\").replace(\",\", \"\"))",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python -m pytest @6000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "2 passed"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P11_BIG_ORDER",
+   "page": "13-11_test_is_wrong",
+   "gui": [
+    "open:tests/test_convert.py",
+    "wait:1500",
+    "key:^g",
+    "wait:400",
+    "typeat:5",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:def test_big_order():",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:    assert to_number(\"12,000 EGP\") == 1200",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python -m pytest @6000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "assert 12000.0 == 1200",
+    "1 failed, 2 passed"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P11_FIX_TEST",
+   "page": "13-11_test_is_wrong",
+   "gui": [
+    "open:tests/test_convert.py",
+    "wait:1500",
+    "key:^g",
+    "wait:400",
+    "typeat:7",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    assert to_number(\"12,000 EGP\") == 12000",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python -m pytest @5000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "3 passed"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P13_PARAMETRIZE",
+   "page": "13-13_parametrize",
+   "gui": [
+    "open:tests/test_prices.py",
+    "wait:1500",
+    "key:^g",
+    "wait:400",
+    "typeat:3",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:    (\"45.50 EGP\", 45.5),",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:    (\"1,250 EGP\", 1250),",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:    (\"1,250.50 EGP\", 1250.5),",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:    (\"0 EGP\", 0)])",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python -m pytest tests/test_prices.py -v @7000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "test_good_prices",
+    "PASSED",
+    "4 passed"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200,
+   "setup": [
+    "cd /c/course/13/shop-tests && printf '%s\\n' 'import pytest' 'from shop_convert.convert import to_number' '@pytest.mark.parametrize(\"text, number\", [' '])' 'def test_good_prices(text, number):' '    assert to_number(text) == number' > tests/test_prices.py && cat tests/test_prices.py"
+   ]
+  },
+  {
+   "id": "P15_BAD_PRICES",
+   "page": "13-15_bad_prices",
+   "gui": [
+    "open:tests/test_prices.py",
+    "wait:1500",
+    "key:^g",
+    "wait:400",
+    "typeat:9",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:@pytest.mark.parametrize(\"text\", [\"\", \"free\", \"-5 EGP\"])",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:def test_bad_prices(text):",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:    with pytest.raises(ValueError):",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:        to_number(text)",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python -m pytest @9000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "DID NOT RAISE ValueError",
+    "-5 EGP",
+    "1 failed, 9 passed"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P17_REFUSE",
+   "page": "13-17_refuse",
+   "gui": [
+    "open:src/shop_convert/convert.py",
+    "wait:1500",
+    "key:^g",
+    "wait:400",
+    "typeat:4",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:    if number < 0:",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:        raise ValueError(f\"Not a price: {text}\")",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python -m pytest @7000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "10 passed"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P01_ONE_DOT_A",
+   "page": "13-01_one_dot",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python -m pytest -q @5000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "10 passed"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P01_ONE_DOT_B",
+   "page": "13-01_one_dot",
+   "gui": [
+    "open:src/shop_convert/convert.py",
+    "wait:1500",
+    "key:^g",
+    "wait:400",
+    "typeat:4",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    number = float(text.replace(\"EGP\", \"\").replace(\",\", \".\"))",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python -m pytest -q --tb=no @9000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "4 failed, 6 passed",
+    "FAILED"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P01_ONE_DOT_C",
+   "page": "13-01_one_dot",
+   "gui": [
+    "open:src/shop_convert/convert.py",
+    "wait:1500",
+    "key:^g",
+    "wait:400",
+    "typeat:4",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    number = float(text.replace(\"EGP\", \"\").replace(\",\", \"\"))",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python -m pytest -q @5000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "10 passed"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  }
+ ],
+ "declares": {
+  "P02_MAKE_PROJECT": [
+   "C:/course/13/parcel-tests/",
+   "C:/course/13/parcel-tests/.gitignore",
+   "C:/course/13/parcel-tests/TASK.md",
+   "C:/course/13/parcel-tests/pyproject.toml",
+   "C:/course/13/parcel-tests/src/",
+   "C:/course/13/parcel-tests/src/parcel/",
+   "C:/course/13/parcel-tests/src/parcel/__init__.py",
+   "C:/course/13/parcel-tests/src/parcel/cost.py",
+   "C:/course/13/parcel-tests/src/parcel/prices.py",
+   "C:/course/13/parcel-tests/src/parcel/weight.py",
+   "C:/course/13/parcel-tests/tests/",
+   "C:/course/13/shop-tests/",
+   "C:/course/13/shop-tests/.gitignore",
+   "C:/course/13/shop-tests/README.md",
+   "C:/course/13/shop-tests/data/",
+   "C:/course/13/shop-tests/data/prices.csv",
+   "C:/course/13/shop-tests/demo.py",
+   "C:/course/13/shop-tests/demo_rate.py",
+   "C:/course/13/shop-tests/pyproject.toml",
+   "C:/course/13/shop-tests/src/",
+   "C:/course/13/shop-tests/src/shop_convert/",
+   "C:/course/13/shop-tests/src/shop_convert/__init__.py",
+   "C:/course/13/shop-tests/src/shop_convert/convert.py",
+   "C:/course/13/shop-tests/src/shop_convert/money.py",
+   "C:/course/13/shop-tests/src/shop_convert/rates.py",
+   "C:/course/13/shop-tests/src/shop_convert/table.py",
+   "C:/course/13/shop-tests/tests/"
+  ]
+ },
+ "warm": "C:/course"
+}
