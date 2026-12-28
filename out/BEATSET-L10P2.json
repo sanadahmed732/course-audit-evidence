@@ -1,0 +1,952 @@
+{
+  "lecture": 10,
+  "session": "l10-p2",
+  "cwd": "/c/course/10/shop-day",
+  "prestage": [
+    "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+    "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l10/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+    "mkdir -p /c/course/10",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l10/start_sources.py /c/course/10/start_sources.py",
+    "cd /c/course/10 && python start_sources.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l10/part1_state/first.py /c/course/10/shop-day/scripts/first.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l10/part1_state/source.py /c/course/10/shop-day/scripts/source.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l10/part1_state/try_source.py /c/course/10/shop-day/scripts/try_source.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l10/part1_state/shared.py /c/course/10/shop-day/scripts/shared.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l10/part1_state/guard.py /c/course/10/shop-day/scripts/guard.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l10/part1_state/shelf.py /c/course/10/shop-day/scripts/shelf.py",
+    "ls /c/course/10/shop-day/scripts"
+  ],
+  "beats": [
+    {
+      "id": "P02_COPY",
+      "page": "10-P02_config_has",
+      "gui": [
+        "termfocus",
+        "wait:300"
+      ],
+      "lines": [
+        "cp scripts/try_source.py scripts/compose.py @600"
+      ],
+      "setup": [],
+      "verify": "",
+      "expect": "",
+      "expectLines": [],
+      "pad": 2.6,
+      "typeMs": 110,
+      "fixtures": {},
+      "afterSha": {}
+    },
+    {
+      "id": "P02_CONFIG_HAS",
+      "page": "10-P02_config_has",
+      "gui": [
+        "open:scripts/compose.py",
+        "wait:900",
+        "fitcode",
+        "wait:800",
+        "key:^g",
+        "wait:400",
+        "typeat:2",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:200",
+        "key:{ENTER}",
+        "wait:400",
+        "key:{UP}",
+        "wait:150",
+        "typeat:class PipelineConfig:",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:2",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{END}",
+        "wait:200",
+        "key:{ENTER}",
+        "wait:400",
+        "typeat:    def __init__(self, name, sources):",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:3",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{END}",
+        "wait:200",
+        "key:{ENTER}",
+        "wait:400",
+        "typeat:        self.name = name",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:4",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{END}",
+        "wait:200",
+        "key:{ENTER}",
+        "wait:400",
+        "typeat:        self.sources = sources",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:8",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:day = PipelineConfig(\"shop day\", [orders, returns])",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:9",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:for source in day.sources:",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:9",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{END}",
+        "wait:200",
+        "key:{ENTER}",
+        "wait:400",
+        "typeat:    print(source.name, len(source.read()))",
+        "wait:300",
+        "key:^s",
+        "wait:1300",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/compose.py @600"
+      ],
+      "setup": [],
+      "verify": "",
+      "expect": "",
+      "expectLines": [
+        "orders 5",
+        "returns 2"
+      ],
+      "pad": 14.6,
+      "typeMs": 50,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/compose.py": "ff6174194a6ae19a46c9d6956eaffb689361bcab95eee661ecbaeb2f01b12e4a"
+      }
+    },
+    {
+      "id": "P04_NEW_KIND",
+      "page": "10-P04_new_kind",
+      "gui": [
+        "fitcode",
+        "wait:800",
+        "key:^n",
+        "wait:700",
+        "save:scripts/jsonl_source.py",
+        "wait:1600",
+        "typeat:import json\nfrom pathlib import Path\nfrom source import Source\nclass JsonlSource(Source):\n    def read(self):\n        with Path(self.path).open(encoding=\"utf-8\") as file:\n            return [json.loads(line) for line in file]\n",
+        "key:^s",
+        "wait:1400",
+        "wait:150",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [],
+      "setup": [],
+      "verify": "",
+      "expect": "",
+      "expectLines": [],
+      "pad": 17.04,
+      "typeMs": 50,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/jsonl_source.py": "b011634d0e008bb36abb335c99f67fcb88fadaf16779b63259d1a8874a9628a6"
+      }
+    },
+    {
+      "id": "P05_SAME_LOOP",
+      "page": "10-P05_same_loop",
+      "gui": [
+        "open:scripts/compose.py",
+        "wait:900",
+        "key:^g",
+        "wait:400",
+        "typeat:2",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:200",
+        "key:{ENTER}",
+        "wait:400",
+        "key:{UP}",
+        "wait:150",
+        "typeat:from jsonl_source import JsonlSource",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:9",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:web = JsonlSource(\"web\", \"data/web.jsonl\")",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:9",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{END}",
+        "wait:200",
+        "key:{ENTER}",
+        "wait:400",
+        "typeat:day = PipelineConfig(\"shop day\", [orders, returns, web])",
+        "wait:300",
+        "key:^s",
+        "wait:1300",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/compose.py @600"
+      ],
+      "setup": [],
+      "verify": "",
+      "expect": "",
+      "expectLines": [
+        "orders 5",
+        "returns 2",
+        "web 3"
+      ],
+      "pad": 16.08,
+      "typeMs": 50,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/compose.py": "9c40af2a5b5901dcce4224323de3010db874e45ffd71e4f44890165eeea1701a"
+      }
+    },
+    {
+      "id": "P07_WRONG_PARENT",
+      "page": "10-P07_wrong_parent",
+      "gui": [
+        "fitcode",
+        "wait:800",
+        "key:^n",
+        "wait:700",
+        "save:scripts/wrong.py",
+        "wait:1600",
+        "typeat:from source import Source\nclass PipelineConfig(Source):\n    def __init__(self, name, path, limit):\n        super().__init__(name, path)\n        self.limit = limit\nconfig = PipelineConfig(\"shop day\", \"data/orders.csv\", 100)\nprint(len(config.read()))\nprint(isinstance(config, Source))\n",
+        "key:^s",
+        "wait:1400",
+        "wait:150",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/wrong.py @600"
+      ],
+      "setup": [],
+      "verify": "",
+      "expect": "",
+      "expectLines": [
+        "5",
+        "True"
+      ],
+      "pad": 20.16,
+      "typeMs": 50,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/wrong.py": "8c1dbb1a94ac3cf985d3d15055c65c2fe9a4a68a91a2dcb0c28ed6f42e8ee3d7"
+      }
+    },
+    {
+      "id": "P10_PLAIN_CONFIG",
+      "page": "10-P10_plain_config",
+      "gui": [
+        "fitcode",
+        "wait:800",
+        "key:^n",
+        "wait:700",
+        "save:scripts/plain.py",
+        "wait:1600",
+        "typeat:class Config:\n    def __init__(self, path, limit):\n        self.path = path\n        self.limit = limit\none = Config(\"data/orders.csv\", 100)\ntwo = Config(\"data/orders.csv\", 100)\nprint(one)\nprint(one == two)\n",
+        "key:^s",
+        "wait:1400",
+        "wait:150",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/plain.py @600"
+      ],
+      "setup": [],
+      "verify": "",
+      "expect": "",
+      "expectLines": [
+        "<__main__.Config object at 0x",
+        "False"
+      ],
+      "pad": 16.8,
+      "typeMs": 50,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/plain.py": "8498b75568e634b486305ea673b822a0293eb1969a3a4f81db4176cb0dde76d7"
+      }
+    },
+    {
+      "id": "P11_SHORT_CONFIG",
+      "page": "10-P11_short_config",
+      "gui": [
+        "fitcode",
+        "wait:800",
+        "key:^n",
+        "wait:700",
+        "save:scripts/short.py",
+        "wait:1600",
+        "typeat:from dataclasses import dataclass\n@dataclass\nclass Config:\n    path: str\n    limit: int = 100\none = Config(\"data/orders.csv\")\ntwo = Config(\"data/orders.csv\")\nprint(one)\nprint(one == two)\n",
+        "key:^s",
+        "wait:1400",
+        "wait:150",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/short.py @600"
+      ],
+      "setup": [],
+      "verify": "",
+      "expect": "",
+      "expectLines": [
+        "Config(path='data/orders.csv', limit=100)",
+        "True"
+      ],
+      "pad": 16.8,
+      "typeMs": 50,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/short.py": "5092eba1075ca5e1c57bf4eadf02547ea0df26822246248c21197e3b23b8a266"
+      }
+    },
+    {
+      "id": "P13_FROZEN",
+      "page": "10-P13_frozen",
+      "gui": [
+        "open:scripts/short.py",
+        "wait:900",
+        "key:^g",
+        "wait:400",
+        "typeat:9",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{END}",
+        "wait:200",
+        "key:{ENTER}",
+        "wait:400",
+        "typeat:one.limit = 5",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:10",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{END}",
+        "wait:200",
+        "key:{ENTER}",
+        "wait:400",
+        "typeat:print(one)",
+        "wait:300",
+        "key:^s",
+        "wait:1300",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/short.py @600"
+      ],
+      "setup": [],
+      "verify": "",
+      "expect": "",
+      "expectLines": [
+        "Config(path='data/orders.csv', limit=5)"
+      ],
+      "pad": 8.98,
+      "typeMs": 90,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/short.py": "300896ee8a704e7291a2f5ec706a8e222c024ff299c2ca5bc962e42a15b23c7e"
+      }
+    },
+    {
+      "id": "P13_FROZEN_B",
+      "page": "10-P13_frozen",
+      "gui": [
+        "open:scripts/short.py",
+        "wait:900",
+        "key:^g",
+        "wait:400",
+        "typeat:2",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:@dataclass(frozen=True)",
+        "wait:300",
+        "key:^s",
+        "wait:1300",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/short.py @600"
+      ],
+      "setup": [],
+      "verify": "",
+      "expect": "",
+      "expectLines": [
+        "dataclasses.FrozenInstanceError: cannot assign to field 'limit'"
+      ],
+      "pad": 8.98,
+      "typeMs": 90,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/short.py": "a08c6dc00d7a27e5edf9a7ac6b9b2ed8168fe46bfa1ff0369274286a639544e7"
+      }
+    },
+    {
+      "id": "P13_FROZEN_C",
+      "page": "10-P13_frozen",
+      "gui": [
+        "open:scripts/short.py",
+        "wait:900",
+        "key:^g",
+        "wait:400",
+        "typeat:11",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:^+k",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:10",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:^+k",
+        "wait:300",
+        "key:^s",
+        "wait:1300",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [],
+      "setup": [],
+      "verify": "",
+      "expect": "",
+      "expectLines": [],
+      "pad": 0.7,
+      "typeMs": 90,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/short.py": "e4795653480a4afb03ac7932a0907401437b678e26816396ae820f5b5bd7fa7a"
+      }
+    },
+    {
+      "id": "P14_GUARD",
+      "page": "10-P14_guard",
+      "gui": [
+        "open:scripts/short.py",
+        "wait:900",
+        "key:^g",
+        "wait:400",
+        "typeat:7",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:two = Config(\"data/orders.csv\", 0)",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:8",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:print(two)",
+        "wait:300",
+        "key:^s",
+        "wait:1300",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/short.py @600"
+      ],
+      "setup": [],
+      "verify": "",
+      "expect": "",
+      "expectLines": [
+        "Config(path='data/orders.csv', limit=0)",
+        "False"
+      ],
+      "pad": 10.18,
+      "typeMs": 90,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/short.py": "79c01c9d3f9a4a42bc82994500873b7ada53599366c97528af4e1fd70abbcfeb"
+      }
+    },
+    {
+      "id": "P14_GUARD_B",
+      "page": "10-P14_guard",
+      "gui": [
+        "open:scripts/short.py",
+        "wait:900",
+        "key:^g",
+        "wait:400",
+        "typeat:5",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{END}",
+        "wait:200",
+        "key:{ENTER}",
+        "wait:400",
+        "typeat:    def __post_init__(self):",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:6",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{END}",
+        "wait:200",
+        "key:{ENTER}",
+        "wait:400",
+        "typeat:        if self.limit < 1:",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:7",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{END}",
+        "wait:200",
+        "key:{ENTER}",
+        "wait:400",
+        "typeat:            raise ValueError(f\"limit must be 1 or more, not {self.limit}\")",
+        "wait:300",
+        "key:^s",
+        "wait:1300",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/short.py @600"
+      ],
+      "setup": [],
+      "verify": "",
+      "expect": "",
+      "expectLines": [
+        "ValueError: limit must be 1 or more, not 0"
+      ],
+      "pad": 10.18,
+      "typeMs": 50,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/short.py": "184cfe0df64d66a6d422177b22e342888c1a347be8bcee7614ac0f7f10e5ee87"
+      }
+    },
+    {
+      "id": "P15_OWN_LIST",
+      "page": "10-P15_own_list",
+      "gui": [
+        "fitcode",
+        "wait:800",
+        "key:^n",
+        "wait:700",
+        "save:scripts/lists.py",
+        "wait:1600",
+        "typeat:from dataclasses import dataclass, field\n@dataclass\nclass Config:\n    sources: list = []\nday = Config()\nnight = Config()\nday.sources.append(\"orders\")\nprint(day.sources, night.sources)\n",
+        "key:^s",
+        "wait:1400",
+        "wait:150",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/lists.py @600"
+      ],
+      "setup": [],
+      "verify": "",
+      "expect": "",
+      "expectLines": [
+        "ValueError: mutable default <class 'list'> for field sources is not allowed: use default_factory"
+      ],
+      "pad": 8.7,
+      "typeMs": 50,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/lists.py": "3beac287e62358eb39e8efda9583e48945a46c28b29e80e4a2ae835efbd5b6b1"
+      }
+    },
+    {
+      "id": "P15_OWN_LIST_B",
+      "page": "10-P15_own_list",
+      "gui": [
+        "open:scripts/lists.py",
+        "wait:900",
+        "key:^g",
+        "wait:400",
+        "typeat:4",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:    sources: list = field(default_factory=list)",
+        "wait:300",
+        "key:^s",
+        "wait:1300",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/lists.py @600"
+      ],
+      "setup": [],
+      "verify": "",
+      "expect": "",
+      "expectLines": [
+        "['orders'] []"
+      ],
+      "pad": 8.7,
+      "typeMs": 90,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/lists.py": "b2c51b8dc1d30e718369ee89a07c4ce991da4c82584a2f9c47abe4f14bfa8a73"
+      }
+    },
+    {
+      "id": "P16_SET_TOKEN",
+      "page": "10-P16_set_token",
+      "gui": [
+        "termfocus"
+      ],
+      "lines": [
+        "read -rs SHOP_TOKEN @600",
+        "fake-token-not-real @800",
+        "export SHOP_TOKEN @500"
+      ],
+      "setup": [],
+      "verify": "",
+      "expect": "",
+      "expectLines": [],
+      "pad": 14.52,
+      "typeMs": 110,
+      "fixtures": {},
+      "afterSha": {}
+    },
+    {
+      "id": "P17_TOKEN_SHOWN",
+      "page": "10-P17_token_shown",
+      "gui": [
+        "fitcode",
+        "wait:800",
+        "key:^n",
+        "wait:700",
+        "save:scripts/show_config.py",
+        "wait:1600",
+        "typeat:import os\nfrom dataclasses import dataclass, field\n@dataclass\nclass Config:\n    name: str\n    token: str\nprint(Config(\"shop day\", os.environ[\"SHOP_TOKEN\"]))\n",
+        "key:^s",
+        "wait:1400",
+        "wait:150",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/show_config.py @600"
+      ],
+      "setup": [],
+      "verify": "",
+      "expect": "",
+      "expectLines": [
+        "token='fake-token-not-real'"
+      ],
+      "pad": 8.4,
+      "typeMs": 50,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/show_config.py": "5ed1f1ec54e229bd907d4f8231e66ce6a1f679b428ebfe16dff2258d0934621d"
+      }
+    },
+    {
+      "id": "P17_TOKEN_SHOWN_B",
+      "page": "10-P17_token_shown",
+      "gui": [
+        "open:scripts/show_config.py",
+        "wait:900",
+        "key:^g",
+        "wait:400",
+        "typeat:6",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:    token: str = field(repr=False)",
+        "wait:300",
+        "key:^s",
+        "wait:1300",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python scripts/show_config.py @600"
+      ],
+      "setup": [],
+      "verify": "",
+      "expect": "",
+      "expectLines": [
+        "Config(name='shop day')"
+      ],
+      "pad": 8.4,
+      "typeMs": 90,
+      "fixtures": {},
+      "afterSha": {
+        "scripts/show_config.py": "2d590b248decb18b00953d704e7c47d27ec4cfd5be7c5f2ee5f5d916d2521599"
+      }
+    },
+    {
+      "id": "P20_THE_TASK",
+      "page": "10-P20_the_task",
+      "gui": [
+        "termfocus"
+      ],
+      "lines": [
+        "python run_day.py @600",
+        "cat run_day.py @700",
+        "cat README.md @700"
+      ],
+      "setup": [],
+      "verify": "",
+      "expect": "",
+      "expectLines": [
+        "ModuleNotFoundError: No module named 'pipeline'"
+      ],
+      "pad": 16.12,
+      "typeMs": 110,
+      "fixtures": {},
+      "afterSha": {}
+    },
+    {
+      "id": "P23_CHECK_PIPELINE",
+      "page": "10-P23_check_pipeline",
+      "gui": [
+        "termfocus"
+      ],
+      "lines": [
+        "cp ../check_pipeline.py check_pipeline.py @600",
+        "python run_day.py @700",
+        "python ../check_pipeline.py @600"
+      ],
+      "setup": [
+        "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l10/check_pipeline.py /c/course/10/check_pipeline.py",
+        "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l10/camera_pipeline.py /c/course/10/camera_pipeline.py",
+        "cd /c/course/10/shop-day && python ../camera_pipeline.py",
+        "ls -l /c/course/10/shop-day/pipeline.py"
+      ],
+      "verify": "",
+      "expect": "",
+      "expectLines": [
+        "token='fake-token-not-real'",
+        "WRONG    no changes",
+        "WRONG    the token",
+        "NOT READY: no changes, the token"
+      ],
+      "pad": 18.96,
+      "typeMs": 110,
+      "fixtures": {},
+      "afterSha": {}
+    },
+    {
+      "id": "P24_CHECK_READY",
+      "page": "10-P24_check_ready",
+      "gui": [
+        "open:pipeline.py",
+        "wait:900",
+        "key:^g",
+        "wait:400",
+        "typeat:22",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:    token: str = field(repr=False)",
+        "wait:300",
+        "key:^g",
+        "wait:400",
+        "typeat:18",
+        "wait:300",
+        "key:{ENTER}",
+        "wait:300",
+        "key:{HOME}",
+        "wait:150",
+        "key:{HOME}",
+        "wait:150",
+        "key:+{END}",
+        "wait:200",
+        "typeat:@dataclass(frozen=True)",
+        "wait:300",
+        "key:^s",
+        "wait:1300",
+        "key:{HOME}",
+        "wait:150",
+        "termfocus",
+        "wait:500"
+      ],
+      "lines": [
+        "python ../check_pipeline.py @600",
+        "python run_day.py @700"
+      ],
+      "setup": [],
+      "verify": "",
+      "expect": "",
+      "expectLines": [
+        "READY",
+        "orders : 5 rows, 4 good",
+        "returns : 2 rows, 2 good"
+      ],
+      "pad": 16.72,
+      "typeMs": 70,
+      "fixtures": {},
+      "afterSha": {
+        "pipeline.py": "008e725146c5dcd915616851181a87a1b13353f2a18753225fd8bf02aee400b7"
+      }
+    },
+    {
+      "id": "P01_OPEN_DAY",
+      "page": "10-P01_open_day",
+      "gui": [
+        "termfocus"
+      ],
+      "lines": [
+        "cat config.toml @600",
+        "python run_day.py @600"
+      ],
+      "setup": [],
+      "verify": "",
+      "expect": "",
+      "expectLines": [
+        "[[sources]]",
+        "PipelineConfig(name='shop day'",
+        "orders : 5 rows, 4 good"
+      ],
+      "pad": 15.28,
+      "typeMs": 110,
+      "fixtures": {},
+      "afterSha": {}
+    }
+  ],
+  "declares": {
+    "P02_CONFIG_HAS": [
+      "/c/course/10/shop-day/scripts/compose.py"
+    ],
+    "P23_CHECK_PIPELINE": [
+      "/c/course/10/shop-day/pipeline.py"
+    ]
+  }
+}
