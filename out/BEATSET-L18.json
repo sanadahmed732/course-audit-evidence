@@ -1,0 +1,103 @@
+{
+ "lecture": 18,
+ "session": "l18-probe",
+ "cwd": "/c/course",
+ "warm": "C:/course",
+ "prestage": [
+  "mkdir -p /c/pgsql",
+  "[ -f /c/pgsql/bin/psql.exe ] || curl -L --fail -o /c/pg18.zip \"https://sbp.enterprisedb.com/getfile.jsp?fileid=1260725\"",
+  "[ -f /c/pgsql/bin/psql.exe ] || ls -l /c/pg18.zip",
+  "[ -f /c/pgsql/bin/psql.exe ] || rm -rf /c/pgx",
+  "[ -f /c/pgsql/bin/psql.exe ] || mkdir -p /c/pgx",
+  "[ -f /c/pgsql/bin/psql.exe ] || /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe -c \"import zipfile;zipfile.ZipFile('C:/pg18.zip').extractall('C:/pgx')\"",
+  "[ -f /c/pgsql/bin/psql.exe ] || cp -r /c/pgx/pgsql/. /c/pgsql/",
+  "ls -l /c/pgsql/bin/psql.exe",
+  "printf \"write-your-password-here\" > /tmp/pgpw.txt",
+  "[ -f /c/pgdata/PG_VERSION ] || /c/pgsql/bin/initdb.exe -D /c/pgdata -U postgres --pwfile=/tmp/pgpw.txt --auth-host=scram-sha-256 --auth-local=trust -E UTF8",
+  "/c/pgsql/bin/pg_ctl.exe -D /c/pgdata -l /c/pgdata/server.log -o \"-p 5432\" start",
+  "sleep 4",
+  "export PGPASSWORD='write-your-password-here'",
+  "/c/pgsql/bin/createdb.exe -h localhost -U postgres shop",
+  "mkdir -p /c/course",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "rm -rf /c/course/18 /c/course/17",
+  "mkdir -p /c/course/17",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l17/start_db.py /c/course/17/",
+  "cd /c/course/17 && /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe start_db.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l18/start_queries.py /d/a/course-audit-evidence/course-audit-evidence/assets/l18/check_queries.py /d/a/course-audit-evidence/course-audit-evidence/assets/l18/camera_queries.py /c/course/",
+  "export PATH=\"/c/pgsql/bin:$PATH\"; export PGPASSWORD='write-your-password-here'; psql -h localhost -U postgres -d shop -v ON_ERROR_STOP=1 -c \"DROP SCHEMA IF EXISTS sales CASCADE\" && psql -h localhost -U postgres -d shop -v ON_ERROR_STOP=1 -c \"CREATE SCHEMA sales\" && psql -h localhost -U postgres -d shop -v ON_ERROR_STOP=1 -c \"CREATE TABLE sales.customers (customer_id integer PRIMARY KEY, name text NOT NULL, card text UNIQUE, joined_on date NOT NULL)\" && psql -h localhost -U postgres -d shop -v ON_ERROR_STOP=1 -c \"CREATE TABLE sales.orders (order_id integer PRIMARY KEY, customer_id integer NOT NULL REFERENCES sales.customers, ordered_on date NOT NULL, amount numeric(10,2) NOT NULL CHECK (amount > 0), paid boolean NOT NULL DEFAULT false)\"",
+  "export PATH=\"/c/pgsql/bin:$PATH\"; psql -h localhost -U postgres -d shop -c \"SELECT count(*) FROM sales.customers\"",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/settings.json /c/course/settings.json",
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /c/course/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "git config --global user.name \"Ahmed Sanad\"",
+  "git config --global user.email \"sanadahmed732@users.noreply.github.com\"",
+  "git config --global core.autocrlf false",
+  "ls /c/course"
+ ],
+ "seed": [],
+ "beats": [
+  {
+   "id": "C03_MAKE_PROJECT",
+   "page": "03_make_project",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cd /c/course @2500",
+    "mkdir 18 @2500",
+    "cd 18 @2500",
+    "cp ../start_queries.py ../check_queries.py . @2500",
+    "ls @3000",
+    "python start_queries.py @3500",
+    "cd shop-queries @2500",
+    "source ../../17/shop-db/pg.env @2500",
+    "psql -c \"SELECT current_database()\" @3500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "start_queries.py",
+    "check_queries.py",
+    "Made : shop-queries",
+    "Data : made up",
+    "/c/course/18/shop-queries",
+    "shop",
+    "(1 row)"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C04_MORE_ROWS",
+   "page": "04_more_rows",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -f fill.sql @4000",
+    "psql -c \"SELECT * FROM sales.customers\" @5000",
+    "psql -c \"SELECT * FROM sales.orders\" @5500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "DELETE",
+    "INSERT 0 8",
+    "INSERT 0 12",
+    "Salma",
+    "nour",
+    "00064",
+    "(12 rows)"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  }
+ ],
+ "declares": {}
+}
