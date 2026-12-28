@@ -1,86 +1,44 @@
-#!/usr/bin/env python3
-"""Off-camera readiness check before a lecture-13 take.
-
-usage: python ../camera_tests.py 1     (from parcel-tests, before part one)
-       python ../camera_tests.py 2     (from parcel-tests, before part two)
-
-It prints "Ready to record" only when the folders are in the state the pages
-expect. Anything else prints NOT READY with the reason, so a take never starts
-on the wrong state.
-"""
-import os
-import subprocess
+# FOR THE RECORDING ONLY. Do not give this file to learners.
+# Puts unfinished tests in parcel-tests:
+#   python ../camera_tests.py 1   for cues 20 and 21
+#   python ../camera_tests.py 2   for cues 13-P17 and 13-P18
+# Screen output is ASCII only.
 import sys
+from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parent / "parcel-tests"
+
+WEIGHT = '''import pytest
+from parcel.weight import to_grams
+@pytest.mark.parametrize("text, grams", [
+    ("2 kg", 2000),
+    ("10 kg", 10000),
+    ("250 g", 250),
+    ("1 KG", 1000)])
+def test_good_weights(text, grams):
+    assert to_grams(text) == grams
+@pytest.mark.parametrize("text", ["", "heavy", "3 boxes", "-2 kg"])
+def test_bad_weights(text):
+    with pytest.raises(ValueError):
+        to_grams(text)
+'''
+
+COST = '''from unittest.mock import patch
+from parcel.cost import ship_cost
+def test_cost_of_one_parcel():
+    with patch("parcel.prices.fetch_price", return_value=40.0) as fake:
+        assert ship_cost("2.5 kg", "Tanta") == 100
+'''
 
 
-def read(path):
-    try:
-        with open(path, encoding="utf-8") as handle:
-            return handle.read()
-    except OSError:
-        return ""
+files = {"1": ("test_weight.py", WEIGHT), "2": ("test_cost.py", COST)}
+if len(sys.argv) != 2 or sys.argv[1] not in files:
+    print("STOPPED: type 1 or 2 after the name of this file.")
+    sys.exit(1)
+if not (PROJECT / "tests").is_dir():
+    print("STOPPED: parcel-tests is not here. Run start_tests.py first.")
+    sys.exit(1)
 
-
-def count_tests(project):
-    result = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "--tb=no"],
-                            cwd=project, capture_output=True, text=True)
-    return sum(1 for line in result.stdout.splitlines() if "::" in line)
-
-
-def fail(reason):
-    print("NOT READY: " + reason)
-    raise SystemExit(1)
-
-
-def part_one(parcel, shop):
-    if not os.path.isdir(shop):
-        fail("shop-tests is missing")
-    if os.path.isdir(os.path.join(shop, "tests")) and os.listdir(os.path.join(shop, "tests")):
-        fail("shop-tests already has tests")
-    tests = count_tests(parcel)
-    if tests != 8:
-        fail("parcel-tests collects {} tests, not 8".format(tests))
-    weight = read(os.path.join(parcel, "src", "parcel", "weight.py"))
-    if "return int(number) * 1000" not in weight:
-        fail("weight.py is not the version with the mistake in it")
-    if "2.5" in read(os.path.join(parcel, "tests", "test_weight.py")):
-        fail("test_weight.py already has the 2.5 kg row")
-
-
-def part_two(parcel, shop):
-    if count_tests(shop) != 10:
-        fail("shop-tests collects {} tests, not 10".format(count_tests(shop)))
-    if not os.path.isfile(os.path.join(shop, "data", "prices.csv")):
-        fail("data/prices.csv is missing")
-    rows = [line for line in read(os.path.join(shop, "data", "prices.csv")).splitlines() if line.strip()]
-    if len(rows) != 4:
-        fail("data/prices.csv has {} lines, not 4".format(len(rows)))
-    for name in ("table.py", "money.py", "rates.py"):
-        if not os.path.isfile(os.path.join(shop, "src", "shop_convert", name)):
-            fail("src/shop_convert/{} is missing".format(name))
-    if os.path.isfile(os.path.join(shop, "tests", "test_table.py")):
-        fail("tests/test_table.py already exists")
-    cost_test = read(os.path.join(parcel, "tests", "test_cost.py"))
-    if not cost_test:
-        fail("tests/test_cost.py is missing")
-    if 'patch("parcel.rates.fetch_price"' not in cost_test:
-        fail("test_cost.py is not the first attempt (the patch is already right)")
-    if "assert_called_once_with" in cost_test:
-        fail("test_cost.py already asks about the city")
-    if "return round(number * 1000)" not in read(os.path.join(parcel, "src", "parcel", "weight.py")):
-        fail("part one of the exercise is not finished in weight.py")
-
-
-def main():
-    part = sys.argv[1] if len(sys.argv) > 1 else "1"
-    parcel = os.getcwd()
-    shop = os.path.join(os.path.dirname(parcel), "shop-tests")
-    if part == "1":
-        part_one(parcel, shop)
-    else:
-        part_two(parcel, shop)
-    print("Ready to record")
-
-
-if __name__ == "__main__":
-    main()
+name, text = files[sys.argv[1]]
+(PROJECT / "tests" / name).write_text(text, encoding="ascii", newline="\n")
+print("Ready to record")
