@@ -1,0 +1,79 @@
+**********************
+PowerShell transcript start
+Start time: 20261228223047
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\7c614e35-bbdd-45e6-b7b0-547c9b67401a.ps1'
+Process ID: 828
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+22:30:47 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=4f2e5cf539f0086d83e19779ddcb7eb5d67cbbc17eb52aea75c1528f463b7d01 bytes=189032
+22:30:47 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+22:30:47 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+22:30:47 NOTIF-FAIL Attempted to perform an unauthorized operation.
+22:30:47 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+22:30:52 DISPLAY_SET rc=0
+SCREEN=1920x1080
+22:31:33 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+22:31:33 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+22:31:36 DUCKDB-OK 2.0.1
+22:31:36 STAGE=C:\course\01 with data, scripts, logs
+22:31:36 STAGE-CONTROL=C:\course\01-foundations\hello.py
+22:31:36 STAGE=assets/l2 into 02\scripts (early)
+22:31:36 STAGE=C:\course\02 with inbox, data, scripts, logs
+22:31:38 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+22:31:38 STAGE05-SOURCE=out/BEATSET-L19.json stage05=False
+22:31:38 STAGE=files from assets/l1
+22:31:49 PYMANAGER=msstore 0
+22:31:52 LEGACYLAUNCHER=0
+22:32:43 VSCODE=winget 0
+22:32:54 VSCODE=unpacked
+22:32:54 BASH=C:\Program Files\Git\bin\bash.exe
+22:32:54 TAKE-MODE=crop
+22:32:54 STARTDIR=/c/course FROM=out/BEATSET-L19.json
+22:32:54 LECTURE-DIR-CLEAN 19
+22:32:54 PRESTAGE rc=0 cmd=git config --global user.name 'Ahmed Sanad' || true
+22:32:54 PRESTAGE rc=0 cmd=git config --global user.email 'ahmed@example.com' || true
+22:32:54 PRESTAGE rc=0 cmd=reg add 'HKCU\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings' /v NOC_GLOBAL_SETTING_TOASTS_ENABLED /t REG_DWORD /d 0 /f || true
+22:32:54 PRESTAGE rc=0 cmd=rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-* || true
+22:32:55 PRESTAGE rc=0 cmd=mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User
+22:32:55 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l19/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json
+22:32:55 PRESTAGE rc=0 cmd=mkdir -p /c/course
+22:32:55 PRESTAGE rc=0 cmd=rm -rf /c/course/19 /c/course/17
+22:32:55 PRESTAGE rc=0 cmd=mkdir -p /c/course/17/shop-db
+22:32:56 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l19/pg.env /c/course/17/shop-db/pg.env
+22:32:56 PRESTAGE rc=0 cmd=printf 'pg.env\n' > /c/course/17/shop-db/.gitignore
+22:33:03 PRESTAGE rc=0 cmd=export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; net start postgresql-x64-17 || true; sleep 3; psql -U postgres -h 127.0.0.1 -w -c "SELECT 1" || true
+22:33:03 PRESTAGE rc=1 cmd=export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; cp "/c/Program Files/PostgreSQL/17/data/pg_hba.conf" /c/Users/runneradmin/pg_hba.bak; printf "host all all 127.0.0.1/32 trust\nhost all all ::1/128 trust\n" | cat - /c/Users/runneradmin/pg_hba.bak > "/c/Program Files/PostgreSQL/17/data/pg_hba.conf"
+PS>TerminatingError(): "PRESTAGE-FAIL rc=1 export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; cp "/c/Program Files/PostgreSQL/17/data/pg_hba.conf" /c/Users/runneradmin/pg_hba.bak; printf "host all all 127.0.0.1/32 trust\nhost all all ::1/128 trust\n" | cat - /c/Users/runneradmin/pg_hba.bak > "/c/Program Files/PostgreSQL/17/data/pg_hba.conf" :: cp: cannot stat '/c/Program Files/PostgreSQL/17/data/pg_hba.conf': No such file or directory | /usr/bin/bash: line 1: /c/Program Files/PostgreSQL/17/data/pg_hba.conf: No such file or directory |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=1 export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; cp "/c/Program Files/PostgreSQL/17/data/pg_hba.conf" /c/Users/runneradmin/pg_hba.bak; printf "host all all 127.0.0.1/32 trust\nhost all all ::1/128 trust\n" | cat - /c/Users/runneradmin/pg_hba.bak > "/c/Program Files/PostgreSQL/17/data/pg_hba.conf" :: cp: cannot stat '/c/Program Files/PostgreSQL/17/data/pg_hba.conf': No such file or directory | /usr/bin/bash: line 1: /c/Program Files/PostgreSQL/17/data/pg_hba.conf: No such file or directory |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=1 export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; cp "/c/Program Files/PostgreSQL/17/data/pg_hba.conf" /c/Users/runneradmin/pg_hba.bak; printf "host all all 127.0.0.1/32 trust\nhost all all ::1/128 trust\n" | cat - /c/Users/runneradmin/pg_hba.bak > "/c/Program Files/PostgreSQL/17/data/pg_hba.conf" :: cp: cannot stat '/c/Program Files/PostgreSQL/17/data/pg_hba.conf': No such file or directory | /usr/bin/bash: line 1: /c/Program Files/PostgreSQL/17/data/pg_hba.conf: No such file or directory |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=1 export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; cp "/c/Program Files/PostgreSQL/17/data/pg_hba.conf" /c/Users/runneradmin/pg_hba.bak; printf "host all all 127.0.0.1/32 trust\nhost all all ::1/128 trust\n" | cat - /c/Users/runneradmin/pg_hba.bak > "/c/Program Files/PostgreSQL/17/data/pg_hba.conf" :: cp: cannot stat '/c/Program Files/PostgreSQL/17/data/pg_hba.conf': No such file or directory | /usr/bin/bash: line 1: /c/Program Files/PostgreSQL/17/data/pg_hba.conf: No such file or directory |"
+Exception: D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1:327
+Line |
+ 327 |  … Rc -ne 0) { throw ('PRESTAGE-FAIL rc=' + $pcRc + ' ' + $pcClean + ' : …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | PRESTAGE-FAIL rc=1 export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; cp "/c/Program
+     | Files/PostgreSQL/17/data/pg_hba.conf" /c/Users/runneradmin/pg_hba.bak; printf "host all all 127.0.0.1/32
+     | trust\nhost all all ::1/128 trust\n" | cat - /c/Users/runneradmin/pg_hba.bak > "/c/Program
+     | Files/PostgreSQL/17/data/pg_hba.conf" :: cp: cannot stat '/c/Program Files/PostgreSQL/17/data/pg_hba.conf': No
+     | such file or directory | /usr/bin/bash: line 1: /c/Program Files/PostgreSQL/17/data/pg_hba.conf: No such file or
+     | directory |
+
+PS>$global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261228223303
+**********************
