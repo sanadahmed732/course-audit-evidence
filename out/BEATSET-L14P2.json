@@ -1,0 +1,758 @@
+{
+ "lecture": 14,
+ "session": "l14-p2-full",
+ "cwd": "/c/course/14/shop-orders",
+ "warm": "C:/course/14/shop-orders",
+ "prestage": [
+  "mkdir -p /c/course/14",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l14/bundle.py /c/course/bundle.py",
+  "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe /c/course/bundle.py two",
+  "cp /c/course/start_pandas.py /c/course/14/start_pandas.py",
+  "cp /c/course/check_pandas.py /c/course/14/check_pandas.py",
+  "cp /c/course/camera_pandas.py /c/course/14/camera_pandas.py",
+  "cd /c/course/14 && /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe start_pandas.py",
+  "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe /c/course/bundle.py twofiles",
+  "cd /c/course/14/shop-orders && /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe -m venv .venv && .venv/Scripts/python.exe -m pip install -q -r needs.txt",
+  "cd /c/course/14/stock-clean && /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe ../camera_pandas.py 2",
+  "ls /c/course/14/shop-orders",
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /c/course/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json"
+ ],
+ "seed": [],
+ "beats": [
+  {
+   "id": "P02_MISSING",
+   "page": "14-P02_find_missing",
+   "gui": [
+    "termfocus",
+    "wait:500",
+    "key:^n",
+    "wait:700",
+    "save:missing.py",
+    "wait:1600",
+    "typeat:import pandas as pd",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:orders = pd.read_csv(\"data/orders.csv\")",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(orders.isna().sum())",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(orders[orders[\"city\"].isna()])",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python missing.py @5500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "city",
+    "1005"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P04_OWNROWS",
+   "page": "14-P04_own_rows",
+   "gui": [
+    "key:^n",
+    "wait:700",
+    "save:own_rows.py",
+    "wait:1600",
+    "typeat:import pandas as pd",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:orders = pd.read_csv(\"data/orders.csv\")",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:tanta = orders[orders[\"city\"] == \"Tanta\"]",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:tanta[\"quantity\"] = 0",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(tanta[\"quantity\"].tolist())",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(orders[\"quantity\"].head(4).tolist())",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python own_rows.py @5000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "[0, 0, 0]",
+    "[3.0, 2.0, 1.0, 1.0]"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P05_CHAIN",
+   "page": "14-P05_lost_change",
+   "gui": [
+    "key:^n",
+    "wait:700",
+    "save:fix_city.py",
+    "wait:1600",
+    "typeat:import pandas as pd",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:orders = pd.read_csv(\"data/orders.csv\")",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:missing = orders[\"city\"].isna()",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:orders[missing][\"city\"] = \"Unknown\"",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(orders[\"city\"].isna().sum())",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python fix_city.py @5500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "ChainedAssignmentError",
+    "copy"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P05_LOC",
+   "page": "14-P05_lost_change",
+   "gui": [
+    "open:fix_city.py",
+    "wait:1000",
+    "key:^g",
+    "wait:400",
+    "typeat:4",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:orders.loc[missing, \"city\"] = \"Unknown\"",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python fix_city.py @4500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "0"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P07_PARSE",
+   "page": "14-P07_to_numbers",
+   "gui": [
+    "key:^n",
+    "wait:700",
+    "save:clean_orders.py",
+    "wait:1600",
+    "typeat:import pandas as pd",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:orders = pd.read_csv(\"data/orders.csv\")",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:orders[\"price\"] = pd.to_numeric(orders[\"price\"])",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(orders[\"price\"].max())",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python clean_orders.py @5000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "ValueError: Unable to parse string",
+    "12,500"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P07_REPLACE",
+   "page": "14-P07_to_numbers",
+   "gui": [
+    "open:clean_orders.py",
+    "wait:1000",
+    "key:^g",
+    "wait:400",
+    "typeat:3",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:prices = orders[\"price\"].str.replace(\",\", \"\")",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:3",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:orders[\"price\"] = pd.to_numeric(prices)",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python clean_orders.py @5000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "ValueError: Unable to parse string",
+    "position 9"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P08_COERCE",
+   "page": "14-P08_hidden_found",
+   "gui": [
+    "open:clean_orders.py",
+    "wait:1000",
+    "key:^g",
+    "wait:400",
+    "typeat:4",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:orders[\"price\"] = pd.to_numeric(prices, errors=\"coerce\")",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:5",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(orders[\"price\"].isna().sum())",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python clean_orders.py @4500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "12500.0",
+    "1"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P10_FILL",
+   "page": "14-P10_decide",
+   "gui": [
+    "open:clean_orders.py",
+    "wait:1000",
+    "key:^g",
+    "wait:400",
+    "typeat:5",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:orders[\"city\"] = orders[\"city\"].fillna(\"Unknown\")",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:6",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:orders = orders.dropna(subset=[\"quantity\", \"price\"])",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:6",
+     
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(orders)",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python clean_orders.py @5500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "Unknown",
+    "1005"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P12_DUP",
+   "page": "14-P12_duplicates",
+   "gui": [
+    "open:clean_orders.py",
+    "wait:1000",
+    "key:^g",
+    "wait:400",
+    "typeat:7",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:print(orders[orders.duplicated(keep=False)])",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python clean_orders.py @4500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "1007"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P12_DROP",
+   "page": "14-P12_duplicates",
+   "gui": [
+    "open:clean_orders.py",
+    "wait:1000",
+    "key:^g",
+    "wait:400",
+    "typeat:7",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:orders = orders.drop_duplicates()",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:7",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(\"Rows :\", len(orders))",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python clean_orders.py @4500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "Rows : 7"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P14_SAVE",
+   "page": "14-P14_save_copy",
+   "gui": [
+    "open:clean_orders.py",
+    "wait:1000",
+    "key:^g",
+    "wait:400",
+    "typeat:8",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:orders.to_csv(\"data/clean_orders.csv\")",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python clean_orders.py @4000",
+    "head -n 3 data/clean_orders.csv @4500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "Rows : 7"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P14_INDEX",
+   "page": "14-P14_save_copy",
+   "gui": [
+    "open:clean_orders.py",
+    "wait:1000",
+    "key:^g",
+    "wait:400",
+    "typeat:9",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:orders.to_csv(\"data/clean_orders.csv\", index=False)",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python clean_orders.py @4000",
+    "head -n 3 data/clean_orders.csv @4500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "order,day,city,product,quantity,price",
+    "1001,2026-12-01,Tanta"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P16_TASK",
+   "page": "14-P16_the_task",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cd ../stock-clean @2500",
+    "code . @3500",
+    "cat data/stock.csv @4500",
+    "cat TASK.md @5000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "Fridge",
+    "Part two"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P19_CHECK",
+   "page": "14-P19_check_copy",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python ../check_pandas.py --part 2 @4000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "WRONG    no lost change",
+    "Line 8 of clean.py changes a copy"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P19_FIX",
+   "page": "14-P19_check_copy",
+   "gui": [
+    "open:clean.py",
+    "wait:1000",
+    "key:^g",
+    "wait:400",
+    "typeat:8",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    table.loc[table[\"units\"].isna(), \"units\"] = 0",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python ../check_pandas.py --part 2 @4000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "WRONG    clean copy"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P20_READY",
+   "page": "14-P20_check_ready",
+   "gui": [
+    "open:clean.py",
+    "wait:1000",
+    "key:^g",
+    "wait:400",
+    "typeat:4",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "key:{DELETE}",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:7",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:    table = table.drop_duplicates()",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python ../check_pandas.py --part 2 @4000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "READY"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P01_TEN",
+   "page": "14-P01_ten_to_seven",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cd ../shop-orders @2500",
+    "cat data/orders.csv @4500",
+    "python clean_orders.py @4000",
+    "cat data/clean_orders.csv @4500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "Rows : 7",
+    "1007"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  }
+ ],
+ "declares": {
+  "P02_MISSING": [
+   "/c/course/14/shop-orders/data/orders.csv",
+   "/c/course/14/shop-orders/data/cities.json",
+   "/c/course/14/shop-orders/needs.txt",
+   "/c/course/14/shop-orders/look.py",
+   "/c/course/14/shop-orders/max_price.py",
+   "/c/course/14/shop-orders/cities.py",
+   "/c/course/14/shop-orders/filter_orders.py",
+   "/c/course/14/stock-clean/data/stock.csv",
+   "/c/course/14/stock-clean/needs.txt",
+   "/c/course/14/stock-clean/TASK.md",
+   "/c/course/14/stock-clean/clean.py"
+  ],
+  "P14_SAVE": [
+   "/c/course/14/shop-orders/data/clean_orders.csv"
+  ]
+ }
+}
