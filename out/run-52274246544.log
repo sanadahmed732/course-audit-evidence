@@ -1,0 +1,203 @@
+**********************
+PowerShell transcript start
+Start time: 20261228101825
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\5cd51790-ae3b-4c75-b481-586031d504c1.ps1'
+Process ID: 5816
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+10:18:25 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=e1365270bb11faf3d69ff1367efc24120aba1bca7ed182a032b4b2e21bf2b9a8 bytes=183339
+10:18:25 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+10:18:25 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+10:18:25 NOTIF-FAIL Attempted to perform an unauthorized operation.
+10:18:25 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+10:18:29 DISPLAY_SET rc=0
+SCREEN=1920x1080
+10:19:13 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+10:19:13 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+10:19:15 DUCKDB-OK 2.0.1
+10:19:15 STAGE=C:\course\01 with data, scripts, logs
+10:19:15 STAGE-CONTROL=C:\course\01-foundations\hello.py
+10:19:16 STAGE=assets/l2 into 02\scripts (early)
+10:19:16 STAGE=C:\course\02 with inbox, data, scripts, logs
+10:19:17 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+10:19:17 STAGE05-SOURCE=out/BEATSET-L8P7.json stage05=False
+10:19:17 STAGE=files from assets/l1
+10:19:28 PYMANAGER=msstore 0
+10:19:32 LEGACYLAUNCHER=0
+10:20:26 VSCODE=winget 0
+10:20:37 VSCODE=unpacked
+10:20:37 BASH=C:\Program Files\Git\bin\bash.exe
+10:20:37 TAKE-MODE=crop
+10:20:37 STARTDIR=/c/course/08/shop-files FROM=out/BEATSET-L8P7.json
+10:20:37 LECTURE-DIR-CLEAN 8
+10:20:37 PRESTAGE rc=0 cmd=reg add 'HKCU\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings' /v NOC_GLOBAL_SETTING_TOASTS_ENABLED /t REG_DWORD /d 0 /f || true
+10:20:38 PRESTAGE rc=0 cmd=reg add 'HKCU\Software\Microsoft\Windows\CurrentVersion\PushNotifications' /v ToastEnabled /t REG_DWORD /d 0 /f || true
+10:20:39 PRESTAGE rc=0 cmd=powershell -NoProfile -Command "Get-Service 'WpnUserService*' -ErrorAction SilentlyContinue | Stop-Service -Force -ErrorAction SilentlyContinue; Get-Process ShellExperienceHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue" || true
+10:20:39 PRESTAGE rc=0 cmd=powershell -NoProfile -Command "(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings' -ErrorAction SilentlyContinue).NOC_GLOBAL_SETTING_TOASTS_ENABLED" || true
+10:20:39 PRESTAGE rc=0 cmd=rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*
+10:20:39 PRESTAGE rc=0 cmd=mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User
+10:20:40 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l8/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json
+10:20:40 PRESTAGE rc=0 cmd=mkdir -p /c/course/08
+10:20:40 PRESTAGE rc=0 cmd=cp -r /d/a/course-audit-evidence/course-audit-evidence/assets/l8/project1/shop-files /c/course/08/shop-files
+10:20:40 PRESTAGE rc=0 cmd=rm -f /c/course/08/shop-files/scripts/read.py
+10:20:40 PRESTAGE rc=0 cmd=ls /c/course/08/shop-files/data
+10:20:40 PRESTAGE-OK startDir=/c/course/08/shop-files
+10:20:40 RC=PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/course/08/shop-files |
+10:20:41 MINTTYRC=C:\Users\runneradmin\.minttyrc FONT=Consolas HEIGHT=28
+10:20:41 RUNNER=C:\Users\RUNNER~1\AppData\Local\Temp\course-run.cmd
+10:20:42 MINTTY_PID=8180
+10:20:45 TERM_HWND=524622 TITLE=GITBASH-CAPTURE
+10:20:45 MINTTY_CLIENT=1924x776 CELL=17.18x43.11
+10:20:47 TERM_RECT=-8,-8,1928,1040
+10:20:47 MINTTY_CLIENT_MAX=1920x1009
+10:20:47 TERMCLIENT_ORIGIN=0,23 size=1920x1009 take=1920x1009
+10:20:47 CLEARED_LAUNCHER
+10:20:48 GUIPROFILE=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile
+10:20:48 EDITOR-PROFILE-SEED path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=f541b3bfc723e64c bytes=1059
+10:20:48 EDITOR-PROFILE path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=f541b3bfc723e64c bytes=1059 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+10:20:48 EDITOR-PROFILE path=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json sha256=f541b3bfc723e64c bytes=1059 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+10:20:50 WARM-FROM-BEATSET=C:/course/05
+10:20:50 WARM-MKDIR=C:/course/05
+10:21:01 GUIWARM=hwnd 393238 rect 0,0,1920,1080 FULL=True title 05 - Visual Studio Code [Administrator]
+10:21:03 SHELL=hidden taskbar+icons
+10:21:03 TASKBAR auto-hide=on hidden-before-recording=true
+10:21:03 CLEAR-AFTER-FIT ctrl-l
+10:21:06 REC=started
+10:21:07 LECTURE-FROM-BRANCH=capture/l8p7
+10:21:07 CUE=GUI LECTURE=8 beatsetCue=True
+10:21:07 BEATSET-PROOF file=out/BEATSET-L8P7.json lecture=8 session=l8p7-onepage beats=2 first_page=P03_WRITE
+10:21:07 GUARD=pass file=out/BEATSET-L8P7.json lecture=8 cwd=/c/course/08/shop-files
+10:21:07 DRYRUN-PRESTAGE paths=4
+10:21:07 DRYRUN file=out/BEATSET-L8P7.json cwd=/c/course/08/shop-files paths_checked=1 created_by_beats=2 failures=0
+10:21:07 BEATSET=l8p7-onepage BEATS=2
+10:21:07 NEXT_CAPTURE=GUI LINES=0
+10:21:10 PREFLIGHT-GATE-FRAME out\gui-gate.png
+10:21:11 PREFLIGHT-GATE raw={"frame": "out\\gui-gate.png", "ok": true, "reasons": [], "editor_inked": 0.085, "tab_inked": 0.62} |
+10:21:11 PREFLIGHT-GATE pass reasons=0
+10:21:11 BEAT_START=P03_WRITE AT=7.933
+10:21:12 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+10:21:12 PROMPTWAIT=noread blank row - not treated as a running program
+10:21:12 PROMPTWAIT=noread blank row - not treated as a running program
+10:21:13 CLEAR-FALLBACK ctrl-l ink 329->333 noread=2
+10:21:13 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+10:21:13 PROMPTWAIT=noread blank row - not treated as a running program
+10:21:13 PROMPTWAIT=noread blank row - not treated as a running program
+10:21:14 CLEAR-FALLBACK ctrl-l ink 329->333 noread=2
+10:21:14 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+10:21:14 TERMCLEAR-PRE=P03_WRITE
+10:21:14 TYPE-MS beat=P03_WRITE ms=200
+10:21:17 FITCODE rect=0,0,1920,1080 title=05 - Visual Studio Code [Administrator]
+10:21:17 FITCODE-LIFT pass=0 dx=0 dy=23
+10:21:18 FITCODE-LIFT pass=1 dx=0 dy=23
+10:21:18 FITCODE-LIFT rect=0,0,1920,1080 client=0,0 crop=0,23
+10:21:18 FITCODE-LIFT-OFF by 0,-23 - editor frame will be checked by eye
+10:21:19 GUI=wait 1000
+10:21:19 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:21:20 GUI=key ^n
+10:21:21 GUI=wait 800
+10:21:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:21:21 GUI=save-path scripts/read.py -> C:\course\08\shop-files\scripts\read.py runCwd=/c/course/08/shop-files
+10:21:38 GUI=save scripts/read.py attempt=1 EXISTS=True
+10:21:38 GUI=save-ok scripts/read.py openPath=C:\course\08\shop-files\scripts\read.py
+10:21:40 GUI=wait 2000
+10:21:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:21:46 GUI=typeat len=24
+10:21:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:21:47 GUI=key {ENTER}
+10:21:47 GUI=wait 300
+10:21:47 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:21:54 GUI=typeat len=30
+10:21:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:21:55 GUI=key {ENTER}
+10:21:55 GUI=wait 300
+10:21:55 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:22:07 GUI=typeat len=53
+10:22:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:22:08 GUI=key {ENTER}
+10:22:08 GUI=wait 300
+10:22:08 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:22:15 GUI=typeat len=27
+10:22:16 GUI=wait 400
+10:22:16 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:22:16 GUI=typed len=140 path=C:\course\08\shop-files\scripts\read.py
+10:22:19 GUI=savecheck path=C:\course\08\shop-files\scripts\read.py bytes=140
+10:22:19 GUI=file-after path=C:\course\08\shop-files\scripts\read.py chars=140 sha=5f199579f393225b0fd841cd988a9d9fa1e52f1b93ac581c9e73438fc00b113b
+10:22:19 GUI=file-text from pathlib import Path | path = Path("data/orders.txt") | lines = path.read_text(encoding="utf-8").splitlines() | print(len(lines), lines[0])
+10:22:20 GUI=wait 1500
+10:22:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:22:21 GUI=key {HOME}
+10:22:21 GUI=wait 150
+10:22:22 TERMFOCUS=True fg=524622 term=524622 editor=393238
+10:22:23 GUI=wait 600
+10:22:25 TERMFIT rect=0,0,1920,777 ok=True
+10:22:25 TERMFOCUS=True fg=524622 term=524622 editor=393238
+10:22:25 PROMPTWAIT=noread blank row - not treated as a running program
+10:22:25 PROMPTWAIT=noread blank row - not treated as a running program
+10:22:26 CLEAR-FALLBACK ctrl-l ink 553->557 noread=2
+10:22:26 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+10:22:26 PROMPTWAIT=noread blank row - not treated as a running program
+10:22:27 PROMPTWAIT=noread blank row - not treated as a running program
+10:22:27 STRAY-KILL code .
+10:22:29 TYPED=code . T=85.366
+10:22:30 CODE-REBIND hwnd=655376 title=Visual Studio Code runCwd=/c/course/08/shop-files
+10:22:34 DWELL=4000 AFTER=code .
+10:22:36 BEAT_START=P03_RUN AT=92.358
+10:22:36 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+10:22:36 PROMPTWAIT=skip not-foreground
+10:22:36 PROMPTWAIT=skip not-foreground
+10:22:37 CLEAR-FALLBACK ctrl-l ink 592->553 noread=2
+10:22:37 PROMPTWAIT=skip not-foreground
+10:22:37 PROMPTWAIT=skip not-foreground
+10:22:38 CLEAR-FALLBACK ctrl-l ink 553->553 noread=2
+10:22:38 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+10:22:38 TERMCLEAR-PRE=P03_RUN
+10:22:38 TYPE-MS beat=P03_RUN ms=200
+10:22:40 TERMFIT rect=0,0,1920,777 ok=True
+10:22:40 TERMFOCUS=True fg=524622 term=524622 editor=655376
+10:22:40 PROMPTWAIT=noread blank row - not treated as a running program
+10:22:41 PROMPTWAIT=noread blank row - not treated as a running program
+10:22:41 CLEAR-FALLBACK ctrl-l ink 553->557 noread=2
+10:22:41 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+10:22:42 PROMPTWAIT=noread blank row - not treated as a running program
+10:22:42 PROMPTWAIT=noread blank row - not treated as a running program
+10:22:42 STRAY-KILL python scripts/read.py
+10:22:47 TYPED=python scripts/read.py T=103.882
+10:22:52 DWELL=4000 AFTER=python scripts/read.py
+10:23:10 PAGE-EXPECT-ADVISORY P03_RUN no readback; declared=12 Rice 5 kg,10
+10:23:10 PAGECLOSE=no-sentinel P03_RUN falling back to the empty Enter
+10:23:11 PROMPTWAIT=noread blank row - not treated as a running program
+10:23:11 PAGE-CLOSED P03_RUN
+10:23:12 VERIFY-COUNT expected=0 got=0
+10:23:13 REC_EXITED=True MKV_BYTES=1982740
+10:23:13 CROP-GEOM effective=1920x1009 fullscreen=False take=1680x640
+10:23:13 CROP-CLIENT-ASSERT crop=0,23 client=0,23
+10:23:13 CROP=crop=1908:726:0:23,scale=1680:640
+10:23:29 TAKE-GEOM=1680,640
+10:23:29 TAKE=out\L1-REHEARSAL.mp4 BYTES=1724938
+10:23:29 CAPTAKE=out\GUI.mp4 EXISTS=True BYTES=1724938
+10:23:29 BEATS_WRITTEN
+10:23:29 FRAME=t3 AT=3 FILE=out\L1-REHEARSAL-t3.png
+10:23:29 FRAME=t15 AT=8 FILE=out\L1-REHEARSAL-t15.png
+10:23:29 FRAME=t30 AT=128 FILE=out\L1-REHEARSAL-t30.png
+10:23:30 FRAME-GATE edge_wallpaper_frac=0 bottom3=checked right3=checked
+10:23:30 FRAME-BOTTOM-EDGE none in the last 60 rows
+10:23:30 BASH-CAPTURE: harness ran | screen=1920x1080 | terminal=mintty Consolas 28px from .minttyrc | take=1680,640 duration=129.466667 | python=Python 3.14.11
+10:23:30 EVIDENCE=out\direct-python-52274246544.txt out\resolution-52274246544.txt
+10:23:30 CAPTURE_COMMITTED=GUI | cue GUI | run 52274246544 | command appears at 85.366s | 2026-12-28 10:23:30 |  |
+**********************
+PowerShell transcript end
+End time: 20261228102330
+**********************
