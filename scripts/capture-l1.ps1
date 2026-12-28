@@ -1424,9 +1424,12 @@ function Type-Line([string]$t, [int]$d = 30) {
     # Ctrl+C, then wait for the fresh prompt (Main, 27 Dec). Not Ctrl+E then Ctrl+U: that depends
     # on where readline thinks the cursor is, and on the lecture 6 line it ate prompt text and
     # truncated a command.
-    [System.Windows.Forms.SendKeys]::SendWait('^c')
-    Start-Sleep -Milliseconds 250
-    try { Wait-Ready $target $true 1500 } catch { }
+    # Ctrl+U, not Ctrl+C (Main, 28 Dec): the Ctrl+C printed a ^C line at the prompt before
+    # every command, because the prompt detector returns noread on this runner image so the
+    # kill never got skipped. Ctrl+U clears the input line and prints nothing.
+    [System.Windows.Forms.SendKeys]::SendWait('^u')
+    Start-Sleep -Milliseconds 200
+    try { Wait-Ready $target $true 400 } catch { }
     Log ('STRAY-KILL ' + $t)
   } catch { Log ('STRAY-KILL-FAIL ' + $_.Exception.Message) }
   Start-Sleep -Milliseconds 250
