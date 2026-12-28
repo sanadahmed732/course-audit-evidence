@@ -1397,6 +1397,24 @@ function Get-ScreenRow([IntPtr]$h) {
   return $best
 }
 
+function Dump-Shot([IntPtr]$h, [string]$name) {
+  # DIAGNOSTIC (28 Dec): save what the terminal window actually shows so a failed prompt wait can
+  # be looked at instead of guessed at. Never fatal.
+  try {
+    $r = New-Object 'Win+RECT'
+    if (-not [Win]::GetWindowRect($h, [ref]$r)) { return }
+    $w = $r.Right - $r.Left; $ht = $r.Bottom - $r.Top
+    if ($w -lt 100 -or $ht -lt 100) { return }
+    $bmp = New-Object System.Drawing.Bitmap($w, $ht)
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.CopyFromScreen($r.Left, $r.Top, 0, 0, (New-Object System.Drawing.Size($w, $ht)))
+    $g.Dispose()
+    $bmp.Save((Join-Path $OutDir ($name + '.png')), [System.Drawing.Imaging.ImageFormat]::Png)
+    $bmp.Dispose()
+    Log ('DUMP ' + $name + ' fg=' + [Win]::GetForegroundWindow() + ' term=' + $h)
+  } catch { Log ('DUMP-FAIL ' + $name + ' ' + $_.Exception.Message) }
+}
+
 function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
   # 8 s, not 25 (Main, 27 Dec): a prompt wait that times out is time the input line spends
   # collecting whatever arrives, and the command is typed onto that line afterwards. The sentinel
@@ -1419,6 +1437,7 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
       if ((-not $wantPrompt) -and ($stable -ge 700)) { Log ('PROMPTWAIT=settled waited=' + $waited); return }
       if ($wantPrompt -and ($stable -ge 3500)) {
         Log ('PROMPTWAIT=settled-no-prompt waited=' + $waited + ' green=' + $row.green)
+        Dump-Shot $h 'promptwait-fail'
         # The next line is a shell command and the prompt never came back: a program is still
         # running. Typing now puts the command inside that program (5-P19b did exactly that,
         # into a while True loop). Stop instead of filming it.
@@ -1427,6 +1446,7 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
       Start-Sleep -Milliseconds 180
     }
     Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2))
+    Dump-Shot $h 'promptwait-timeout'
     if ($wantPrompt) { throw ('the shell prompt did not come back within the wait - a program is still running') }
   } catch {
     Log ('PROMPTWAIT=error ' + $_.Exception.Message)
@@ -1477,6 +1497,7 @@ function Type-Line([string]$t, [int]$d = 30) {
   } catch { Log ('STRAY-KILL-FAIL ' + $_.Exception.Message) }
   Start-Sleep -Milliseconds 250
   [Keys]::PostText($target, $t, $d)
+  if ($env:CAPTURE_DUMP_TYPED -eq '1') { Dump-Shot $target ('typed-' + ($t -replace '[^A-Za-z0-9]','_')) }
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
@@ -2917,13 +2938,30 @@ if ($want -eq 'GUI') {
             if ($stable -ge 3) { break }
           }
           Log ('OUTPUT-SETTLE ' + $b.id + ' ticks=' + $settleTicks + ' stable=' + $stable + ' changed=' + ($sigW -ne $sigW0))
-          $token = 'READY9-' + (Get-Random -Minimum 1000 -Maximum 9999)
-          $before = Screen-Signature $tp2
-          [Keys]::PostText($tp2, ('echo ' + $token), 26)
-          Start-Sleep -Milliseconds 200
-          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+          # FOCUS-REASSERT + SENTINEL-RETRY (Main, 28 Dec): after a long program the terminal can
+          # stop taking the keyboard even while it is the front window, so the sentinel's echo never
+          # comes back and a page that had finished printing is failed as "a program is still
+          # running". Focus is re-asserted before every attempt, and the sentinel is tried twice.
           $seen = $false
           $lastTxt = ''
+          # CLOSE-BUDGET (Main, 28 Dec): check_tests.py runs seven pytest passes and can hold the
+          # input line for a hundred seconds - longer than any dwell a page can hold. A sentinel
+          # typed while a program owns the line never echoes, so the page was failed as "a program
+          # is still running" while the program was in fact working. The sentinel is retried on a
+          # budget instead of twice, and it is typed after the page's window has already closed,
+          # so waiting costs runner minutes, not film seconds.
+          $closeBudget = 300
+          $closeDeadline = (Get-Date).AddSeconds($closeBudget)
+          for ($attempt = 1; -not $seen -and ((Get-Date) -lt $closeDeadline); $attempt++) {
+            try { [void][Win]::ForceForeground($tp2) } catch { }
+            try { [void][Win]::FocusOnly($tp2) } catch { }
+            Start-Sleep -Milliseconds 250
+            try { Log ('PAGECLOSE-FOCUS try=' + $attempt + ' fg=' + [Win]::GetForegroundWindow() + ' term=' + $tp2) } catch { }
+            $token = 'READY9-' + (Get-Random -Minimum 1000 -Maximum 9999)
+            $before = Screen-Signature $tp2
+            [Keys]::PostText($tp2, ('echo ' + $token), 26)
+            Start-Sleep -Milliseconds 200
+            [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
           for ($k = 0; $k -lt 8; $k++) {
             Start-Sleep -Milliseconds 600
             $txt = Screen-Text $tp2
@@ -2937,6 +2975,9 @@ if ($want -eq 'GUI') {
             $after = Screen-Signature $tp2
             if ($after -and $before -and ($after -ne $before)) { Log ('PAGECLOSE=sentinel-screen ' + $b.id); $script:needTransition = $true; $seen = $true; break }
           }
+          if (-not $seen) { Start-Sleep -Seconds 6 }
+          }
+          if (-not $seen) { Log ('PAGECLOSE-NO-ECHO ' + $b.id + ' attempts=' + ($attempt - 1) + ' budget=' + $closeBudget) }
           # PAGE-EXPECT (Main, 27 Dec): a terminal page that prints a traceback where the bitset
           # expects a dictionary, or prints nothing where it expects two lines, used to pass as
           # healthy because declared text was only counted, never compared. Compare it here, on the
