@@ -1,0 +1,74 @@
+**********************
+PowerShell transcript start
+Start time: 20261228213101
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\e2667f51-7736-4231-b51d-2ea303d91d43.ps1'
+Process ID: 1360
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+21:31:01 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=4f2e5cf539f0086d83e19779ddcb7eb5d67cbbc17eb52aea75c1528f463b7d01 bytes=189032
+21:31:01 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+21:31:01 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+21:31:01 NOTIF-FAIL Attempted to perform an unauthorized operation.
+21:31:01 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+21:31:05 DISPLAY_SET rc=0
+SCREEN=1920x1080
+21:31:33 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+21:31:33 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+21:31:35 DUCKDB-OK 2.0.1
+21:31:35 STAGE=C:\course\01 with data, scripts, logs
+21:31:35 STAGE-CONTROL=C:\course\01-foundations\hello.py
+21:31:35 STAGE=assets/l2 into 02\scripts (early)
+21:31:35 STAGE=C:\course\02 with inbox, data, scripts, logs
+21:31:37 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+21:31:37 STAGE05-SOURCE=out/BEATSET-L16P2.json stage05=False
+21:31:37 STAGE=files from assets/l1
+21:31:48 PYMANAGER=msstore 0
+21:31:51 LEGACYLAUNCHER=0
+21:32:31 VSCODE=winget 0
+21:32:47 VSCODE=unpacked
+21:32:47 BASH=C:\Program Files\Git\bin\bash.exe
+21:32:47 TAKE-MODE=crop
+21:32:47 STARTDIR=/c/course/16/day-report FROM=out/BEATSET-L16P2.json
+21:32:47 LECTURE-DIR-CLEAN 16
+21:32:47 PRESTAGE rc=0 cmd=rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*
+21:32:47 PRESTAGE rc=0 cmd=mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User
+21:32:48 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l16/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json
+21:32:48 PRESTAGE rc=0 cmd=git config --global user.name 'Ahmed Sanad'; git config --global user.email 'sanadahmed732@users.noreply.github.com'
+21:32:48 PRESTAGE rc=0 cmd=export PIP_PROGRESS_BAR=off PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_INPUT=1
+21:32:48 PRESTAGE rc=0 cmd=rm -rf /c/course/16; mkdir -p /c/course/16
+21:32:48 PRESTAGE rc=0 cmd=cp -r /d/a/course-audit-evidence/course-audit-evidence/assets/l16/p2/day-report /c/course/16/day-report
+21:32:48 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l16/camera_app.py /d/a/course-audit-evidence/course-audit-evidence/assets/l16/check_app.py /c/course/16/
+21:32:49 PRESTAGE rc=0 cmd=cd /c/course/16/day-report && git init -b main -q && git add . && git commit -q -m 'Finish the command'
+21:32:58 PRESTAGE rc=1 cmd=cd /c/course/16/day-report && python -m venv .venv && source .venv/Scripts/activate && python -m pip install -q -r requirements.txt -e . && python -m pip install -q pytest
+PS>TerminatingError(): "PRESTAGE-FAIL rc=1 cd /c/course/16/day-report && python -m venv .venv && source .venv/Scripts/activate && python -m pip install -q -r requirements.txt -e . && python -m pip install -q pytest :: | [notice] A new release of pip is available: 25.0.1 -> 26.3.1 | [notice] To update, run: python.exe -m pip install --upgrade pip | ERROR: Package 'day-report' requires a different Python: 3.12.10 not in '>=3.14' |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=1 cd /c/course/16/day-report && python -m venv .venv && source .venv/Scripts/activate && python -m pip install -q -r requirements.txt -e . && python -m pip install -q pytest :: | [notice] A new release of pip is available: 25.0.1 -> 26.3.1 | [notice] To update, run: python.exe -m pip install --upgrade pip | ERROR: Package 'day-report' requires a different Python: 3.12.10 not in '>=3.14' |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=1 cd /c/course/16/day-report && python -m venv .venv && source .venv/Scripts/activate && python -m pip install -q -r requirements.txt -e . && python -m pip install -q pytest :: | [notice] A new release of pip is available: 25.0.1 -> 26.3.1 | [notice] To update, run: python.exe -m pip install --upgrade pip | ERROR: Package 'day-report' requires a different Python: 3.12.10 not in '>=3.14' |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=1 cd /c/course/16/day-report && python -m venv .venv && source .venv/Scripts/activate && python -m pip install -q -r requirements.txt -e . && python -m pip install -q pytest :: | [notice] A new release of pip is available: 25.0.1 -> 26.3.1 | [notice] To update, run: python.exe -m pip install --upgrade pip | ERROR: Package 'day-report' requires a different Python: 3.12.10 not in '>=3.14' |"
+Exception: D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1:327
+Line |
+ 327 |  … Rc -ne 0) { throw ('PRESTAGE-FAIL rc=' + $pcRc + ' ' + $pcClean + ' : …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | PRESTAGE-FAIL rc=1 cd /c/course/16/day-report && python -m venv .venv && source .venv/Scripts/activate && python
+     | -m pip install -q -r requirements.txt -e . && python -m pip install -q pytest :: | [notice] A new release of pip
+     | is available: 25.0.1 -> 26.3.1 | [notice] To update, run: python.exe -m pip install --upgrade pip | ERROR:
+     | Package 'day-report' requires a different Python: 3.12.10 not in '>=3.14' |
+
+PS>$global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261228213258
+**********************
