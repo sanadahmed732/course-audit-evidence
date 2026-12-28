@@ -1,23 +1,649 @@
 {
  "lecture": 14,
- "session": "l14p1-smoke",
+ "session": "l14-p1-full",
  "cwd": "/c/course",
- "warm": "C:/course/smoke.py",
+ "warm": "C:/course",
  "prestage": [
   "mkdir -p /c/course",
-  "for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do echo \"print($i)\" >> /c/course/smoke.py; done"
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l14/bundle.py /c/course/bundle.py",
+  "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe /c/course/bundle.py one",
+  "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe -m pip download -q -d /c/course/wheels \"pandas>=3.1,<4\"",
+  "ls /c/course",
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json"
  ],
  "seed": [],
  "beats": [
   {
-   "id": "T01_ECHO",
-   "page": "harness_test",
+   "id": "P02_MAKE_PROJECT",
+   "page": "02_make_project",
+   "gui": [
+    "termfocus"
+   ],
    "lines": [
-    "echo TEST-OK-9001 @2500"
+    "cd /c/course @2500",
+    "mkdir 14 @2500",
+    "cd 14 @2500",
+    "cp ../start_pandas.py ../check_pandas.py . @2500",
+    "ls @3000",
+    "python start_pandas.py @3500",
+    "cd shop-orders @2500",
+    "ls @3500"
    ],
+   "verify": "",
+   "expect": "",
    "expectLines": [
-    "TEST-OK-9001"
+    "/c/course",
+    "/c/course/14",
+    "start_pandas.py",
+    "check_pandas.py",
+    "Made : shop-orders, stock-clean",
+    "Data : made up",
+    "/c/course/14/shop-orders",
+    "needs.txt"
    ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P03_INSTALL",
+   "page": "03_install_pandas",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python -m venv .venv @2500",
+    "source .venv/Scripts/activate @2500",
+    "python -m pip install -r needs.txt @4000",
+    "python -m pip freeze > requirements.txt @2500",
+    "cat requirements.txt @4000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "(.venv)",
+    "Successfully installed",
+    "pandas=="
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P04_OPEN",
+   "page": "04_first_table",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "code . @3500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P04_WRITE",
+   "page": "04_first_table",
+   "gui": [
+    "key:^n",
+    "wait:700",
+    "save:look.py",
+    "wait:1600",
+    "typeat:import pandas as pd",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:orders = pd.read_csv(\"data/orders.csv\")",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(orders)",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python look.py @5000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "NaN",
+    "1004",
+    "product"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P06_PRICE",
+   "page": "06_one_column",
+   "gui": [
+    "open:look.py",
+    "wait:1000",
+    "key:^g",
+    "wait:400",
+    "typeat:3",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:print(orders[\"price\"])",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python look.py @4500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "Name: price",
+    "dtype: str"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P06_TWOCOLS",
+   "page": "06_one_column",
+   "gui": [
+    "open:look.py",
+    "wait:1000",
+    "key:^g",
+    "wait:400",
+    "typeat:3",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:print(orders[[\"product\", \"price\"]])",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python look.py @4500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "product",
+    "price"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P08_INFO",
+   "page": "08_info",
+   "gui": [
+    "open:look.py",
+    "wait:1000",
+    "key:^g",
+    "wait:400",
+    "typeat:3",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:print(orders.head(3))",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:3",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(orders.shape)",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:4",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:orders.info()",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python look.py @5500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "(10, 6)",
+    "non-null",
+    "dtype: str"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P09_DESCRIBE",
+   "page": "09_describe",
+   "gui": [
+    "open:look.py",
+    "wait:1000",
+    "key:^g",
+    "wait:400",
+    "typeat:5",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "key:{DELETE}",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:4",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "key:{DELETE}",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:3",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:print(orders.describe())",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python look.py @5500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "count",
+    "mean",
+    "std",
+    "max"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P11_MAXPRICE",
+   "page": "11_max_price",
+   "gui": [
+    "key:^n",
+    "wait:700",
+    "save:max_price.py",
+    "wait:1600",
+    "typeat:import pandas as pd",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:orders = pd.read_csv(\"data/orders.csv\")",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(orders[\"price\"].max())",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(orders[\"price\"].dtype)",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python max_price.py @4500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "80",
+    "str"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P13_CATJSON",
+   "page": "13_read_json",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cat data/cities.json @4500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "\"city\"",
+    "Tanta",
+    "fee",
+    "open"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P13_READJSON",
+   "page": "13_read_json",
+   "gui": [
+    "key:^n",
+    "wait:700",
+    "save:cities.py",
+    "wait:1600",
+    "typeat:import pandas as pd",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:cities = pd.read_json(\"data/cities.json\")",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(cities)",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(cities.dtypes)",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python cities.py @4500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "float64",
+    "bool",
+    "Tanta"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P15_MASK",
+   "page": "15_mask",
+   "gui": [
+    "key:^n",
+    "wait:700",
+    "save:filter_orders.py",
+    "wait:1600",
+    "typeat:import pandas as pd",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:orders = pd.read_csv(\"data/orders.csv\")",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:tanta = orders[\"city\"] == \"Tanta\"",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(tanta)",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(orders[tanta])",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python filter_orders.py @5500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "True",
+    "Tanta"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P16_LOC",
+   "page": "16_rows_and_columns",
+   "gui": [
+    "open:filter_orders.py",
+    "wait:1000",
+    "key:^g",
+    "wait:400",
+    "typeat:4",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:big = orders[\"quantity\"] > 2",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:5",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:print(orders.loc[tanta & big, [\"product\", \"quantity\"]])",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python filter_orders.py @5000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "Rice 5 kg",
+    "Pasta 400 g"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P20_OPEN",
+   "page": "20_check_look",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cd ../stock-clean @2500",
+    "code . @3500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P20_CHECK",
+   "page": "20_check_look",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python ../check_pandas.py --part 1 @4000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "WRONG    low, limit 12",
+    "Expected columns : product, units"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P20_FIX",
+   "page": "20_check_look",
+   "gui": [
+    "open:look.py",
+    "wait:1000",
+    "key:^g",
+    "wait:400",
+    "typeat:8",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    return table.loc[table[\"units\"] < limit, [\"product\", \"units\"]]",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python ../check_pandas.py --part 1 @4000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "READY"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P01_DEAREST",
+   "page": "01_dearest",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cd ../shop-orders @2500",
+    "cat data/orders.csv @4500",
+    "python max_price.py @4500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "12,500",
+    "80",
+    "str"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
    "typeMs": 200
   }
  ],
