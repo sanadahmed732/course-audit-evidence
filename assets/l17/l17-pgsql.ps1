@@ -15,7 +15,11 @@ try { $h = [System.Security.Cryptography.SHA256]::Create().ComputeHash($fs) } fi
 $sha = (($h | ForEach-Object { $_.ToString('x2') }) -join '')
 $expected = (((Invoke-WebRequest -Uri $shaUrl -UseBasicParsing).Content) -split '\s+')[0].Trim().ToLower()
 if ($expected -ne $sha) { throw "checksum mismatch: page says $expected, file is $sha" }
-Expand-Archive -Path $zip -DestinationPath $prefix -Force
+Write-Output ("PGSQL18 zip bytes=" + (Get-Item $zip).Length)
+# Expand-Archive throws MethodException on this archive under Windows PowerShell 5.1;
+# the bsdtar that ships with Windows handles the same zip.
+& tar.exe -xf $zip -C $prefix
+if ($LASTEXITCODE -ne 0) { throw "tar failed extracting $zip (rc=$LASTEXITCODE)" }
 $bin = Join-Path $prefix 'pgsql\bin'
 if (-not (Test-Path (Join-Path $bin 'psql.exe'))) { throw "psql.exe not found under $bin" }
 # the archive expands to <prefix>\pgsql\*; the lecture's PATH expects <prefix>\bin
