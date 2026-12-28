@@ -2851,26 +2851,6 @@ if ($want -eq 'GUI') {
           # the token comes back in the terminal text, or when the bottom of the terminal changes
           # because the shell ran the command. Proven on lecture 9 run 52097014278:
           # PAGECLOSE=sentinel-screen P02_MAKE_PROJECT, the beat that had failed two takes.
-          # OUTPUT-SETTLE (Main, 28 Dec): a page must not close before the program it started has
-          # printed what the narration names. The close used to fire one dwell after the last
-          # keystroke, so a program that prints a traceback a second later had its output wiped by
-          # the clear that follows, and the page closed on an empty screen (lecture 10 part one
-          # page 04 and part two page 13). Wait here, with pixels only and no keystrokes, until the
-          # bottom of the terminal has stopped changing; the text check below (PAGE-EXPECT) then
-          # decides whether the declared lines are really there and fails the page if they are not.
-          $sigW0 = Screen-Signature $tp2
-          $sigPrev = $sigW0
-          $stable = 0
-          $settleTicks = 0
-          for ($w = 0; $w -lt 30; $w++) {
-            Start-Sleep -Milliseconds 400
-            $settleTicks = $w + 1
-            $sigW = Screen-Signature $tp2
-            if ($sigW -and $sigPrev -and ($sigW -eq $sigPrev)) { $stable++ } else { $stable = 0 }
-            $sigPrev = $sigW
-            if ($stable -ge 3) { break }
-          }
-          Log ('OUTPUT-SETTLE ' + $b.id + ' ticks=' + $settleTicks + ' stable=' + $stable + ' changed=' + ($sigW -ne $sigW0))
           $token = 'READY9-' + (Get-Random -Minimum 1000 -Maximum 9999)
           $before = Screen-Signature $tp2
           [Keys]::PostText($tp2, ('echo ' + $token), 26)
