@@ -1,0 +1,334 @@
+**********************
+PowerShell transcript start
+Start time: 20261228040305
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\feb18f03-6a74-44dc-98c0-bef33434be48.ps1'
+Process ID: 8660
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+04:03:05 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=691b73d6d812809c70acaf621ade051cdf6e60b7e8d79af6e3efa62ba0cd46db bytes=183614
+04:03:05 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+04:03:05 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+04:03:05 NOTIF-FAIL Attempted to perform an unauthorized operation.
+04:03:05 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+04:03:10 DISPLAY_SET rc=0
+SCREEN=1920x1080
+04:03:58 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+04:03:59 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+04:04:02 DUCKDB-OK 2.0.1
+04:04:02 STAGE=C:\course\01 with data, scripts, logs
+04:04:02 STAGE-CONTROL=C:\course\01-foundations\hello.py
+04:04:02 STAGE=assets/l2 into 02\scripts (early)
+04:04:02 STAGE=C:\course\02 with inbox, data, scripts, logs
+04:04:04 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+04:04:04 STAGE05-SOURCE=out/BEATSET-L6P0.json stage05=False
+04:04:04 STAGE=files from assets/l1
+04:04:15 PYMANAGER=msstore 0
+04:04:19 LEGACYLAUNCHER=0
+04:05:18 VSCODE=winget 0
+04:05:30 VSCODE=unpacked
+04:05:30 BASH=C:\Program Files\Git\bin\bash.exe
+04:05:30 TAKE-MODE=crop
+04:05:30 STARTDIR=/c/course FROM=out/BEATSET-L6P0.json
+04:05:30 LECTURE-DIR-CLEAN 6
+04:05:30 PRESTAGE rc=0 cmd=rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*
+04:05:31 PRESTAGE rc=0 cmd=mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User
+04:05:31 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json
+04:05:31 PRESTAGE rc=0 cmd=mkdir -p /c/course
+04:05:31 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/start_orders.py /c/course/start_orders.py
+04:05:31 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/check_lists.py /c/course/check_lists.py
+04:05:32 PRESTAGE rc=0 cmd=ls /c/course
+04:05:32 PRESTAGE rc=0 cmd=mkdir -p /c/course/learner
+04:05:32 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/day_list.py /c/course/learner/day_list.py
+04:05:32 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/search.py /c/course/learner/search.py
+04:05:33 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/find.py /c/course/learner/find.py
+04:05:33 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l6/big_list.py /c/course/learner/big_list.py
+04:05:34 PRESTAGE rc=0 cmd=powershell.exe -NoProfile -Command "New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications' -Name ToastEnabled -Value 0 -Type DWord; New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings' -Name NOC_GLOBAL_SETTING_TOASTS_ENABLED -Value 0 -Type DWord"
+04:05:34 PRESTAGE rc=0 cmd=powershell.exe -NoProfile -Command "Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name ShowTaskViewButton -Value 0 -ErrorAction SilentlyContinue; Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Search' -Name SearchboxTaskbarMode -Value 0 -ErrorAction SilentlyContinue"
+04:05:34 PRESTAGE rc=0 cmd=powershell.exe -NoProfile -Command "New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.WindowsUpdate.Notification' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.WindowsUpdate.Notification' -Name Enabled -Value 0 -Type DWord"
+04:05:34 PRESTAGE-OK startDir=/c/course
+04:05:34 RC=PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ ' | export PATH=/c/vscode/bin:$PATH | export HISTFILE=/c/capture-hist.txt | export HISTSIZE=10000 | export HISTCONTROL=ignorespace | set -o history | PROMPT_COMMAND='history -a' | trap 'history -a' DEBUG | cd /c/course |
+04:05:35 MINTTYRC=C:\Users\runneradmin\.minttyrc FONT=Consolas HEIGHT=28
+04:05:35 RUNNER=C:\Users\RUNNER~1\AppData\Local\Temp\course-run.cmd
+04:05:36 MINTTY_PID=5852
+04:05:39 TERM_HWND=524890 TITLE=GITBASH-CAPTURE
+04:05:39 MINTTY_CLIENT=1924x776 CELL=17.18x43.11
+04:05:41 TERM_RECT=-8,-8,1928,1040
+04:05:41 MINTTY_CLIENT_MAX=1920x1009
+04:05:41 TERMCLIENT_ORIGIN=0,23 size=1920x1009 take=1920x1009
+04:05:42 CLEARED_LAUNCHER
+04:05:42 GUIPROFILE=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile
+04:05:42 EDITOR-PROFILE-SEED path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=f541b3bfc723e64c bytes=1059
+04:05:42 EDITOR-PROFILE path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=f541b3bfc723e64c bytes=1059 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+04:05:42 EDITOR-PROFILE path=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json sha256=f541b3bfc723e64c bytes=1059 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+04:05:44 WARM-FROM-BEATSET=C:/course/learner
+04:06:00 GUIWARM=hwnd 197244 rect 0,0,1920,1080 FULL=True title learner - Visual Studio Code [Administrator]
+04:06:01 SHELL=hidden taskbar+icons
+04:06:01 TASKBAR auto-hide=on hidden-before-recording=true
+04:06:02 CLEAR-AFTER-FIT ctrl-l
+04:06:05 REC=started
+04:06:06 LECTURE-FROM-BRANCH=capture/l6p0
+04:06:06 CUE=GUI LECTURE=6 beatsetCue=True
+04:06:06 BEATSET-PROOF file=out/BEATSET-L6P0.json lecture=6 session=l6-p0-probe6 beats=4 first_page=P02_MAKE_PROJECT
+04:06:06 GUARD=pass file=out/BEATSET-L6P0.json lecture=6 cwd=/c/course
+04:06:06 DRYRUN-PRESTAGE paths=11
+04:06:06 DRYRUN file=out/BEATSET-L6P0.json cwd=/c/course paths_checked=5 created_by_beats=15 failures=0
+04:06:06 BEATSET=l6-p0-probe6 BEATS=4
+04:06:06 NEXT_CAPTURE=GUI LINES=0
+04:06:09 PREFLIGHT-GATE-FRAME out\gui-gate.png
+04:06:10 PREFLIGHT-GATE raw={"frame": "out\\gui-gate.png", "ok": true, "reasons": [], "editor_inked": 0.079, "tab_inked": 0.62} |
+04:06:10 PREFLIGHT-GATE pass reasons=0
+04:06:10 BEAT_START=P02_MAKE_PROJECT AT=8.367
+04:06:10 FIXTURE-OK P02_MAKE_PROJECT
+04:06:11 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+04:06:11 PROMPTWAIT=noread blank row - not treated as a running program
+04:06:11 CLEAR-BLOCKED no prompt - skipping the clear
+04:06:12 PROMPTWAIT=noread blank row - not treated as a running program
+04:06:12 CLEAR-BLOCKED no prompt - skipping the clear
+04:06:12 TERMCLEAR-PRE=P02_MAKE_PROJECT
+04:06:12 TYPE-MS beat=P02_MAKE_PROJECT ms=200
+04:06:13 TERMFOCUS=True fg=524890 term=524890 editor=197244
+04:06:15 TERMFIT rect=0,0,1920,777 ok=True
+04:06:15 TERMFOCUS=True fg=524890 term=524890 editor=197244
+04:06:15 PROMPTWAIT=noread blank row - not treated as a running program
+04:06:15 CLEAR-BLOCKED no prompt - skipping the clear
+04:06:16 PROMPTWAIT=noread blank row - not treated as a running program
+04:06:16 PROMPT-CLEAN line=cd /c/course
+04:06:16 LINECLEAN=ok line=cd /c/course
+04:06:19 TYPE-VIA=sendinput line=cd /c/course
+04:06:19 TYPED=cd /c/course T=17.078
+04:06:21 HISTORY-OK line=cd /c/course
+04:06:21 DWELL=708 AFTER=cd /c/course
+04:06:21 PROMPTWAIT=noread blank row - not treated as a running program
+04:06:22 PROMPT-CLEAN line=mkdir 06
+04:06:22 LINECLEAN=ok line=mkdir 06
+04:06:24 TYPE-VIA=sendinput line=mkdir 06
+04:06:24 TYPED=mkdir 06 T=21.973
+04:06:26 HISTORY-OK line=mkdir 06
+04:06:26 DWELL=708 AFTER=mkdir 06
+04:06:26 PROMPTWAIT=noread blank row - not treated as a running program
+04:06:27 PROMPT-CLEAN line=cd 06
+04:06:27 LINECLEAN=ok line=cd 06
+04:06:28 TYPE-VIA=sendinput line=cd 06
+04:06:28 TYPED=cd 06 T=26.237
+04:06:30 HISTORY-OK line=cd 06
+04:06:31 DWELL=708 AFTER=cd 06
+04:06:31 PROMPTWAIT=noread blank row - not treated as a running program
+04:06:31 PROMPT-CLEAN line=cp ../start_orders.py start_orders.py
+04:06:31 LINECLEAN=ok line=cp ../start_orders.py start_orders.py
+04:06:39 TYPE-VIA=sendinput line=cp ../start_orders.py start_orders.py
+04:06:39 TYPED=cp ../start_orders.py start_orders.py T=37.096
+04:06:41 HISTORY-OK line=cp ../start_orders.py start_orders.py
+04:06:41 DWELL=708 AFTER=cp ../start_orders.py start_orders.py
+04:06:41 PROMPTWAIT=noread blank row - not treated as a running program
+04:06:42 PROMPT-CLEAN line=cp ../check_lists.py check_lists.py
+04:06:42 LINECLEAN=ok line=cp ../check_lists.py check_lists.py
+04:06:49 TYPE-VIA=sendinput line=cp ../check_lists.py check_lists.py
+04:06:49 TYPED=cp ../check_lists.py check_lists.py T=47.503
+04:06:51 HISTORY-OK line=cp ../check_lists.py check_lists.py
+04:06:52 DWELL=708 AFTER=cp ../check_lists.py check_lists.py
+04:06:52 PROMPTWAIT=noread blank row - not treated as a running program
+04:06:52 PROMPT-CLEAN line=python start_orders.py
+04:06:52 LINECLEAN=ok line=python start_orders.py
+04:06:57 TYPE-VIA=sendinput line=python start_orders.py
+04:06:57 TYPED=python start_orders.py T=55.244
+04:06:59 HISTORY-OK line=python start_orders.py
+04:07:00 DWELL=708 AFTER=python start_orders.py
+04:07:00 PROMPTWAIT=noread blank row - not treated as a running program
+04:07:00 PROMPT-CLEAN line=cd shop-orders
+04:07:00 LINECLEAN=ok line=cd shop-orders
+04:07:03 TYPE-VIA=sendinput line=cd shop-orders
+04:07:03 TYPED=cd shop-orders T=61.344
+04:07:05 HISTORY-OK line=cd shop-orders
+04:07:06 DWELL=708 AFTER=cd shop-orders
+04:07:06 PROMPTWAIT=noread blank row - not treated as a running program
+04:07:06 PROMPT-CLEAN line=ls
+04:07:06 LINECLEAN=ok line=ls
+04:07:07 TYPE-VIA=sendinput line=ls
+04:07:07 TYPED=ls T=64.965
+04:07:09 HISTORY-OK line=ls
+04:07:09 DWELL=708 AFTER=ls
+04:07:09 SEED: C:/course/06/shop-orders/scripts/day_list.py 78 dbcf129cbc34b8065946f91d804e54ad5f85702b0640b1b51d9c218e7fd6fe00
+04:07:09 SEED: C:/course/06/shop-orders/scripts/search.py 35 e3c9386b6a91408c85f87061cead0a945685bb6c2e5bd8b81436b3e264734fde
+04:07:09 SEED: C:/course/06/shop-orders/scripts/find.py 272 679aad75c3f67a28c7b9e366ad442ccc0ac93493f9e927dffc35d7a7c8734234
+04:07:09 SEED: C:/course/06/shop-orders/scripts/big_list.py 226 2e381723985661f407579e8c06852f2d41ed24a2b908a3b658f2f65515c3557e
+04:07:13 PAGECLOSE=sentinel-screen P02_MAKE_PROJECT
+04:07:16 TERM-CLEAR-AFTER-CLOSE P02_MAKE_PROJECT
+04:07:17 BEAT_START=P03_FIRST_LIST AT=75.078
+04:07:17 FIXTURE-OK P03_FIRST_LIST
+04:07:18 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+04:07:18 PROMPTWAIT=noread blank row - not treated as a running program
+04:07:18 CLEAR-BLOCKED no prompt - skipping the clear
+04:07:18 PROMPTWAIT=noread blank row - not treated as a running program
+04:07:18 CLEAR-BLOCKED no prompt - skipping the clear
+04:07:18 TERMCLEAR-PRE=P03_FIRST_LIST
+04:07:18 TYPE-MS beat=P03_FIRST_LIST ms=200
+04:07:19 TERMFOCUS=True fg=524890 term=524890 editor=197244
+04:07:21 TERMFIT rect=0,0,1920,777 ok=True
+04:07:21 TERMFOCUS=True fg=524890 term=524890 editor=197244
+04:07:22 PROMPTWAIT=noread blank row - not treated as a running program
+04:07:22 CLEAR-BLOCKED no prompt - skipping the clear
+04:07:22 PROMPTWAIT=noread blank row - not treated as a running program
+04:07:22 PROMPT-CLEAN line=code .
+04:07:22 LINECLEAN=ok line=code .
+04:07:24 TYPE-VIA=sendinput line=code .
+04:07:24 TYPED=code . T=82.158
+04:07:26 HISTORY-ADVISORY line=code . got=.
+04:07:26 HISTORY-ADVISORY-FINAL want=code . got=.
+04:07:26 HISTORY-OK line=code .
+04:07:26 CODE-REBIND hwnd=131624 title=Visual Studio Code runCwd=/c/course/06/shop-orders
+04:07:29 DWELL=2431 AFTER=code .
+04:07:32 TERM-CLEAR-AFTER-CLOSE P03_FIRST_LIST
+04:07:33 BEAT_START=P03_FIRST_LIST_B AT=91.121
+04:07:33 FIXTURE-OK P03_FIRST_LIST_B
+04:07:34 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+04:07:34 PROMPTWAIT=noread blank row - not treated as a running program
+04:07:34 CLEAR-BLOCKED no prompt - skipping the clear
+04:07:34 PROMPTWAIT=noread blank row - not treated as a running program
+04:07:34 CLEAR-BLOCKED no prompt - skipping the clear
+04:07:34 TERMCLEAR-PRE=P03_FIRST_LIST_B
+04:07:34 TYPE-MS beat=P03_FIRST_LIST_B ms=200
+04:07:38 FOCUSFIT fg=True refit=1 rect 0,0,1920,1080
+04:07:40 GUI=key ^n
+04:07:41 GUI=wait 700
+04:07:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:07:41 GUI=save-path scripts/day.py -> C:\course\06\shop-orders\scripts\day.py runCwd=/c/course/06/shop-orders
+04:07:58 GUI=save scripts/day.py attempt=1 EXISTS=True
+04:07:58 GUI=save-ok scripts/day.py openPath=C:\course\06\shop-orders\scripts\day.py
+04:07:59 GUI=wait 1500
+04:07:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:08:06 GUI=typeat len=27
+04:08:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:08:07 GUI=key {ENTER}
+04:08:07 GUI=wait 250
+04:08:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:08:12 GUI=typeat len=17
+04:08:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:08:13 GUI=key {ENTER}
+04:08:13 GUI=wait 250
+04:08:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:08:19 GUI=typeat len=22
+04:08:19 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:08:20 GUI=key {ENTER}
+04:08:20 GUI=wait 250
+04:08:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:08:21 GUI=typed len=72 path=C:\course\06\shop-orders\scripts\day.py
+04:08:23 GUI=savecheck path=C:\course\06\shop-orders\scripts\day.py bytes=72
+04:08:23 GUI=file-after path=C:\course\06\shop-orders\scripts\day.py chars=72 sha=31ffec352fb48dbaeda7c42462fbca75aeb33d2f6e3f0ea87ef0796db82f3233
+04:08:23 GUI=file-text quantities = [10, 9, 4, 14] | print(quantities) | print(len(quantities)) |
+04:08:24 GUI=wait 900
+04:08:24 GUI=wait 150
+04:08:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:08:26 GUI=key {HOME}
+04:08:26 GUI=wait 150
+04:08:27 TERMFOCUS=True fg=524890 term=524890 editor=131624
+04:08:27 GUI=wait 500
+04:08:29 TERMFIT rect=0,0,1920,777 ok=True
+04:08:29 TERMFOCUS=True fg=524890 term=524890 editor=131624
+04:08:30 PROMPTWAIT=noread blank row - not treated as a running program
+04:08:30 CLEAR-BLOCKED no prompt - skipping the clear
+04:08:30 PROMPTWAIT=noread blank row - not treated as a running program
+04:08:30 PROMPT-CLEAN line=python scripts/day.py
+04:08:30 LINECLEAN=ok line=python scripts/day.py
+04:08:35 TYPE-VIA=sendinput line=python scripts/day.py
+04:08:35 TYPED=python scripts/day.py T=153.225
+04:08:37 HISTORY-ADVISORY line=python scripts/day.py got=on scripts/day.py
+04:08:37 HISTORY-ADVISORY-FINAL want=python scripts/day.py got=on scripts/day.py
+04:08:37 HISTORY-OK line=python scripts/day.py
+04:08:39 DWELL=2431 AFTER=python scripts/day.py
+04:08:58 PAGECLOSE=no-sentinel P03_FIRST_LIST_B falling back to the empty Enter
+04:08:58 PROMPTWAIT=noread blank row - not treated as a running program
+04:08:58 PAGE-CLOSED P03_FIRST_LIST_B
+04:09:01 TERM-CLEAR-AFTER-CLOSE P03_FIRST_LIST_B
+04:09:02 BEAT_START=P05_BY_NUMBER_1 AT=180.554
+04:09:02 FIXTURE-OK P05_BY_NUMBER_1
+04:09:03 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+04:09:03 PROMPTWAIT=noread blank row - not treated as a running program
+04:09:03 CLEAR-BLOCKED no prompt - skipping the clear
+04:09:03 PROMPTWAIT=noread blank row - not treated as a running program
+04:09:03 CLEAR-BLOCKED no prompt - skipping the clear
+04:09:04 TERMCLEAR-PRE=P05_BY_NUMBER_1
+04:09:04 TYPE-MS beat=P05_BY_NUMBER_1 ms=200
+04:09:11 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+04:09:13 GUI=key ^{END}
+04:09:13 GUI=wait 300
+04:09:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:09:14 GUI=key {ENTER}
+04:09:15 GUI=wait 300
+04:09:15 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:09:19 GUI=typeat len=20
+04:09:20 GUI=wait 250
+04:09:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:09:20 GUI=typed len=94 path=C:\course\06\shop-orders\scripts\day.py
+04:09:23 GUI=savecheck path=C:\course\06\shop-orders\scripts\day.py bytes=94
+04:09:23 GUI=file-after path=C:\course\06\shop-orders\scripts\day.py chars=94 sha=bb4ddc86b69410d479fecb2343b6cd5b129ad5981a551d9541092f220f96a891
+04:09:23 GUI=file-text quantities = [10, 9, 4, 14] | print(quantities) | print(len(quantities)) |  | print(quantities[0])
+04:09:24 GUI=wait 900
+04:09:24 GUI=wait 150
+04:09:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:09:25 GUI=key {HOME}
+04:09:25 GUI=wait 150
+04:09:26 TERMFOCUS=True fg=524890 term=524890 editor=131624
+04:09:27 GUI=wait 500
+04:09:29 TERMFIT rect=0,0,1920,777 ok=True
+04:09:29 TERMFOCUS=True fg=524890 term=524890 editor=131624
+04:09:29 PROMPTWAIT=noread blank row - not treated as a running program
+04:09:29 CLEAR-BLOCKED no prompt - skipping the clear
+04:09:30 PROMPTWAIT=noread blank row - not treated as a running program
+04:09:30 PROMPT-CLEAN line=python scripts/day.py
+04:09:30 LINECLEAN=ok line=python scripts/day.py
+04:09:35 TYPE-VIA=sendinput line=python scripts/day.py
+04:09:35 TYPED=python scripts/day.py T=212.794
+04:09:41 HISTORY-ADVISORY line=python scripts/day.py got=
+04:09:41 HISTORY-ADVISORY-FINAL want=python scripts/day.py got=
+04:09:41 HISTORY-OK line=python scripts/day.py
+04:09:42 DWELL=600 AFTER=python scripts/day.py
+04:10:00 PAGECLOSE=no-sentinel P05_BY_NUMBER_1 falling back to the empty Enter
+04:10:01 PROMPTWAIT=noread blank row - not treated as a running program
+04:10:01 PAGE-CLOSED P05_BY_NUMBER_1
+04:10:03 TERM-CLEAR-AFTER-CLOSE P05_BY_NUMBER_1
+04:10:05 VERIFY-COUNT expected=0 got=0
+04:10:05 REC_EXITED=True MKV_BYTES=4152203
+04:10:07 LINES-CHECK typed=11 ok=0 bad=11 screen_chars=0
+04:10:07 LINES-MISMATCH=cd /c/course
+04:10:07 LINES-MISMATCH=mkdir 06
+04:10:07 LINES-MISMATCH=cd 06
+04:10:07 LINES-MISMATCH=cp ../start_orders.py start_orders.py
+04:10:07 LINES-MISMATCH=cp ../check_lists.py check_lists.py
+04:10:07 LINES-MISMATCH=python start_orders.py
+04:10:07 LINES-MISMATCH=cd shop-orders
+04:10:07 LINES-MISMATCH=ls
+04:10:07 LINES-MISMATCH=code .
+04:10:07 LINES-MISMATCH=python scripts/day.py
+04:10:07 LINES-MISMATCH=python scripts/day.py
+04:10:07 CROP-GEOM effective=1920x1009 fullscreen=False take=1680x640
+04:10:07 CROP-CLIENT-ASSERT crop=0,23 client=0,23
+04:10:07 CROP=crop=1908:726:0:23,scale=1680:640
+04:10:33 TAKE-GEOM=1680,640
+04:10:33 TAKE=out\L1-REHEARSAL.mp4 BYTES=3385851
+04:10:33 CAPTAKE=out\GUI.mp4 EXISTS=True BYTES=3385851
+04:10:33 BEATS_WRITTEN
+04:10:33 FRAME=t3 AT=3 FILE=out\L1-REHEARSAL-t3.png
+04:10:33 FRAME=t15 AT=8 FILE=out\L1-REHEARSAL-t15.png
+04:10:34 FRAME=t30 AT=241.3 FILE=out\L1-REHEARSAL-t30.png
+04:10:34 FRAME-GATE edge_wallpaper_frac=0 bottom3=checked right3=checked
+04:10:34 FRAME-BOTTOM-EDGE none in the last 60 rows
+04:10:34 BASH-CAPTURE: harness ran | screen=1920x1080 | terminal=mintty Consolas 28px from .minttyrc | take=1680,640 duration=242.8 | python=Python 3.14.11
+04:10:34 EVIDENCE=out\direct-python-52221174796.txt out\resolution-52221174796.txt
+04:10:34 CAPTURE_COMMITTED=GUI | cue GUI | run 52221174796 | command appears at 17.078s | 2026-12-28 04:10:34 |  |
+**********************
+PowerShell transcript end
+End time: 20261228041034
+**********************
