@@ -1460,24 +1460,19 @@ function Type-Line([string]$t, [int]$d = 30) {
   try {
     try { [void][Win]::ForceForeground($target) } catch { }
     Start-Sleep -Milliseconds 100
-    # Ctrl+C, then wait for the fresh prompt (Main, 27 Dec). Not Ctrl+E then Ctrl+U: that depends
-    # on where readline thinks the cursor is, and on the lecture 6 line it ate prompt text and
-    # truncated a command.
-    # CTRL-C-CONDITIONAL (Main, 28 Dec): kill the line only when the read is empty or something is
-    # already sitting after the prompt. A row that reads as a clean prompt needs no kill, and the
-    # kill is what puts ^C on screen.
+    # CTRL-U, not Ctrl+C (Main, 28 Dec): Ctrl+U wipes the input line and echoes nothing, so no
+    # ^C ever reaches the frame. Ctrl+L is NOT used after it: landing after a command printed its
+    # output would wipe the very thing the page exists to show. The prompt row is read by
+    # Get-ScreenRow (top-band pass), so a clean prompt is recognised and the line is left alone.
     $rowNow = Get-ScreenRow $target
-    $clean = $false
-    if ($null -ne $rowNow -and $rowNow.green -ge 6) { $clean = $true }
-    if ($clean) { Log 'STRAY-KILL-SKIP clean prompt' } else {
-    [System.Windows.Forms.SendKeys]::SendWait('^c')
-    Start-Sleep -Milliseconds 250
-    try { Wait-Ready $target $true 1500 } catch { }
-    Log ('STRAY-KILL ' + $t)
-    # CLEAR-AFTER-STRAYKILL (28 Dec): the ^C is echoed on the shell and would sit in the scrollback
-    # for the rest of the page - harness residue on screen. One Ctrl+L wipes it, and only runs when
-    # a kill actually happened: on a clean prompt nothing is cleared and no output is lost.
-    try { [System.Windows.Forms.SendKeys]::SendWait('^l'); Start-Sleep -Milliseconds 350; Log 'CLEAR-AFTER-STRAYKILL' } catch { Log ('CLEAR-AFTER-STRAYKILL-FAIL ' + $_.Exception.Message) }
+    if ($null -ne $rowNow -and $rowNow.green -ge 6) {
+      Log 'LINE-CLEAR skip clean prompt'
+    } else {
+      try {
+        [System.Windows.Forms.SendKeys]::SendWait('^u')
+        Start-Sleep -Milliseconds 400
+        Log ('LINE-CLEAR ctrl-u ' + $t)
+      } catch { Log ('LINE-CLEAR-FAIL ' + $_.Exception.Message) }
     }
   } catch { Log ('STRAY-KILL-FAIL ' + $_.Exception.Message) }
   Start-Sleep -Milliseconds 250
