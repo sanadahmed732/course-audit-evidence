@@ -2917,13 +2917,30 @@ if ($want -eq 'GUI') {
             if ($stable -ge 3) { break }
           }
           Log ('OUTPUT-SETTLE ' + $b.id + ' ticks=' + $settleTicks + ' stable=' + $stable + ' changed=' + ($sigW -ne $sigW0))
-          $token = 'READY9-' + (Get-Random -Minimum 1000 -Maximum 9999)
-          $before = Screen-Signature $tp2
-          [Keys]::PostText($tp2, ('echo ' + $token), 26)
-          Start-Sleep -Milliseconds 200
-          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+          # FOCUS-REASSERT + SENTINEL-RETRY (Main, 28 Dec): after a long program the terminal can
+          # stop taking the keyboard even while it is the front window, so the sentinel's echo never
+          # comes back and a page that had finished printing is failed as "a program is still
+          # running". Focus is re-asserted before every attempt, and the sentinel is tried twice.
           $seen = $false
           $lastTxt = ''
+          # CLOSE-BUDGET (Main, 28 Dec): check_tests.py runs seven pytest passes and can hold the
+          # input line for a hundred seconds - longer than any dwell a page can hold. A sentinel
+          # typed while a program owns the line never echoes, so the page was failed as "a program
+          # is still running" while the program was in fact working. The sentinel is retried on a
+          # budget instead of twice, and it is typed after the page's window has already closed,
+          # so waiting costs runner minutes, not film seconds.
+          $closeBudget = 300
+          $closeDeadline = (Get-Date).AddSeconds($closeBudget)
+          for ($attempt = 1; -not $seen -and ((Get-Date) -lt $closeDeadline); $attempt++) {
+            try { [void][Win]::ForceForeground($tp2) } catch { }
+            try { [void][Win]::FocusOnly($tp2) } catch { }
+            Start-Sleep -Milliseconds 250
+            try { Log ('PAGECLOSE-FOCUS try=' + $attempt + ' fg=' + [Win]::GetForegroundWindow() + ' term=' + $tp2) } catch { }
+            $token = 'READY9-' + (Get-Random -Minimum 1000 -Maximum 9999)
+            $before = Screen-Signature $tp2
+            [Keys]::PostText($tp2, ('echo ' + $token), 26)
+            Start-Sleep -Milliseconds 200
+            [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
           for ($k = 0; $k -lt 8; $k++) {
             Start-Sleep -Milliseconds 600
             $txt = Screen-Text $tp2
@@ -2937,6 +2954,9 @@ if ($want -eq 'GUI') {
             $after = Screen-Signature $tp2
             if ($after -and $before -and ($after -ne $before)) { Log ('PAGECLOSE=sentinel-screen ' + $b.id); $script:needTransition = $true; $seen = $true; break }
           }
+          if (-not $seen) { Start-Sleep -Seconds 6 }
+          }
+          if (-not $seen) { Log ('PAGECLOSE-NO-ECHO ' + $b.id + ' attempts=' + ($attempt - 1) + ' budget=' + $closeBudget) }
           # PAGE-EXPECT (Main, 27 Dec): a terminal page that prints a traceback where the bitset
           # expects a dictionary, or prints nothing where it expects two lines, used to pass as
           # healthy because declared text was only counted, never compared. Compare it here, on the
