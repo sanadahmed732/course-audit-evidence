@@ -1,0 +1,27 @@
+21:45:31 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=4f2e5cf539f0086d83e19779ddcb7eb5d67cbbc17eb52aea75c1528f463b7d01 bytes=189032
+21:45:31 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+21:45:31 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+21:45:31 NOTIF-FAIL Attempted to perform an unauthorized operation.
+21:45:31 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+21:45:36 DISPLAY_SET rc=0
+SCREEN=1920x1080
+21:46:17 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+21:46:17 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+21:46:21 DUCKDB-OK 2.0.1
+21:46:21 STAGE=C:\course\01 with data, scripts, logs
+21:46:21 STAGE-CONTROL=C:\course\01-foundations\hello.py
+21:46:21 STAGE=assets/l2 into 02\scripts (early)
+21:46:21 STAGE=C:\course\02 with inbox, data, scripts, logs
+21:46:23 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+21:46:23 STAGE05-SOURCE=out/BEATSET-L18P1.json stage05=False
+21:46:23 STAGE=files from assets/l1
+21:46:37 PYMANAGER=msstore 0
+21:46:42 LEGACYLAUNCHER=0
+21:47:55 VSCODE=winget 0
+21:48:12 VSCODE=unpacked
+21:48:12 BASH=C:\Program Files\Git\bin\bash.exe
+21:48:12 TAKE-MODE=crop
+21:48:12 STARTDIR=/c/course FROM=out/BEATSET-L18P1.json
+21:48:12 LECTURE-DIR-CLEAN 18
+21:48:12 PRESTAGE rc=0 cmd=mkdir -p /c/pgsql
+21:48:14 PRESTAGE rc=127 cmd=[ -f /c/pgsql/bin/psql.exe ] || ( curl -sL -o /tmp/pg18.zip "https://sbp.enterprisedb.com/getfile.jsp?fileid=1260725" && rm -rf /tmp/pgx && mkdir -p /tmp/pgx && cd /tmp/pgx && unzip -q /tmp/pg18.zip && cp -r pgsql/* /c/pgsql/ )
