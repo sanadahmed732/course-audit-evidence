@@ -1,6 +1,6 @@
 {
  "lecture": 6,
- "session": "l6-p0-probe7",
+ "session": "l6-p0-probe8",
  "cwd": "/c/course",
  "prestage": [
   "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
@@ -95,37 +95,13 @@
    "typeMs": 200
   },
   {
-   "id": "P03_FIRST_LIST",
-   "page": "6-p03_first_list",
+   "id": "P05_BY_NUMBER_1",
+   "page": "6-p05_by_number",
    "gui": [
-    "termfocus"
-   ],
-   "lines": [
-    "code . @2431"
-   ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 0,
-   "fixtures": {},
-   "afterSha": {},
-   "typeMs": 200
-  },
-  {
-   "id": "P03_FIRST_LIST_B",
-   "page": "6-p03_first_list",
-   "gui": [
-    "key:^n",
-    "wait:700",
-    "save:scripts/day.py",
-    "wait:1500",
-    "typeat:quantities = [10, 9, 4, 14]",
-    "key:{ENTER}",
+    "key:^{END}",
+    "wait:300",
+    "typeat:print(quantities[0])",
     "wait:250",
-    "typeat:print(quantities)",
-    "key:{ENTER}",
-    "wait:250",
-    "typeat:print(len(quantities))",
     "key:{ENTER}",
     "wait:250",
     "key:^s",
@@ -137,13 +113,16 @@
     "wait:500"
    ],
    "lines": [
-    "python scripts/day.py @2431"
+    "python scripts/day.py @600"
    ],
    "verify": "",
    "expect": "",
    "expectLines": [
     "[10, 9, 4, 14]",
-    "4"
+    "4",
+    "10",
+    "4",
+    "14"
    ],
    "pad": 0,
    "fixtures": {},
@@ -151,12 +130,49 @@
    "typeMs": 200
   },
   {
-   "id": "P05_BY_NUMBER_1",
+   "id": "P05_BY_NUMBER_2",
    "page": "6-p05_by_number",
    "gui": [
     "key:^{END}",
     "wait:300",
-    "typeat:print(quantities[0])",
+    "typeat:print(quantities[2])",
+    "wait:250",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/day.py @600"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "[10, 9, 4, 14]",
+    "4",
+    "10",
+    "4",
+    "14"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P05_BY_NUMBER_3",
+   "page": "6-p05_by_number",
+   "gui": [
+    "key:^{END}",
+    "wait:300",
+    "typeat:print(quantities[-1])",
+    "wait:250",
+    "key:{ENTER}",
     "wait:250",
     "key:^s",
     "wait:900",
