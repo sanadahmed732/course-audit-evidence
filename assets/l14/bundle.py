@@ -15,7 +15,10 @@ FILES = {
 
 PART_ONE = ["look.py", "max_price.py", "cities.py", "filter_orders.py"]
 
+
 def write(dest, names):
+    if dest.startswith("/c/"):
+        dest = "C:/" + dest[3:]
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
     for name in names:
@@ -24,8 +27,8 @@ def write(dest, names):
 
 stage = sys.argv[1] if len(sys.argv) > 1 else "one"
 if stage == "one":
-    write("/c/course", ["start_pandas.py", "check_pandas.py", "camera_pandas.py"])
+    write("C:/course", ["start_pandas.py", "check_pandas.py", "camera_pandas.py"])
 else:
-    write("/c/course", ["start_pandas.py", "check_pandas.py", "camera_pandas.py"])
-    write("/c/course/14/shop-orders", PART_ONE)
+    write("C:/course", ["start_pandas.py", "check_pandas.py", "camera_pandas.py"])
+    write("C:/course/14/shop-orders", PART_ONE)
 print("BUNDLE-OK stage=" + stage)
