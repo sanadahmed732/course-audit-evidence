@@ -2642,14 +2642,7 @@ if ($want -eq 'GUI') {
           # `counts = {}while True:`). Send it twice, 350 ms apart: if the first lands the second
           # only adds a blank line, which Python ignores; if the first is swallowed the second is
           # what saves the page.
-          if ($matches[1] -eq '{ENTER}' -and $script:openPath) {
-            [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-            Start-Sleep -Milliseconds 350
-            [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-            Log ('GUI=enter-double ' + $b.id)
-          } else {
-            [System.Windows.Forms.SendKeys]::SendWait($matches[1])
-          }
+          [System.Windows.Forms.SendKeys]::SendWait($matches[1])
           Start-Sleep -Milliseconds 800
           Log ('GUI=key ' + $matches[1])
           # a replacement only works if the line is actually selected: measure the selection
