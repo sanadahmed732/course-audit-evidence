@@ -1,0 +1,722 @@
+{
+ "lecture": 15,
+ "session": "l15p1-capture",
+ "cwd": "/c/course",
+ "prestage": [
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l15/../l5p2/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l15/start_transform.py /c/course/start_transform.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l15/check_transform.py /c/course/check_transform.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l15/camera_transform.py /c/course/camera_transform.py",
+  "python -m pip install --quiet --disable-pip-version-check pandas"
+ ],
+ "warm": "C:/course/start_transform.py",
+ "beats": [
+  {
+   "id": "P02_MAKE_PROJECT",
+   "page": "02_make_project",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cd /c/course @3500",
+    "mkdir 15 @3500",
+    "cd 15 @3500",
+    "cp ../start_transform.py ../check_transform.py . @3000",
+    "python start_transform.py @3500",
+    "cd city-sales @3500",
+    "ls @3000"
+   ],
+   "expect": "",
+   "expectLines": [
+    "Made : city-sales, branch-report",
+    "Data : made up",
+    "make_big.py",
+    "needs.txt"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P03_INSTALL",
+   "page": "03_install_pandas",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python -m venv .venv @6000",
+    "source .venv/Scripts/activate @3000",
+    "python -m pip install -r needs.txt @20000",
+    "python -m pip freeze > requirements.txt @2500",
+    "cat requirements.txt @3000"
+   ],
+   "expect": "",
+   "expectLines": [
+    "Successfully installed",
+    "pandas==",
+    "numpy=="
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P04_TWO_TABLES_A",
+   "page": "04_two_tables",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "code . @6000"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P04_TWO_TABLES_B",
+   "page": "04_two_tables",
+   "gui": [
+    "termfocus",
+    "wait:900"
+   ],
+   "lines": [
+    "cat data/december.csv @3000",
+    "cat data/cities.csv @3000"
+   ],
+   "expect": "",
+   "expectLines": [
+    "2001,01/12/2026,Tanta,300",
+    "city,region",
+    "Aswan,South"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P06_FIRST_MERGE",
+   "page": "06_first_merge",
+   "gui": [
+    "key:^n",
+    "wait:900",
+    "save:first_join.py",
+    "wait:1600",
+    "typeat:import pandas as pd",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:orders = pd.read_csv(\"data/december.csv\")",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:cities = pd.read_csv(\"data/cities.csv\")",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:table = orders.merge(cities, on=\"city\")",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(table)",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(len(orders), len(table))",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:1000",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python first_join.py @5000"
+   ],
+   "expect": "",
+   "expectLines": [
+    "7 6",
+    "Capital"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P07_LEFT_A",
+   "page": "07_left_outer",
+   "gui": [
+    "open:first_join.py",
+    "wait:1600",
+    "key:^g",
+    "wait:400",
+    "typeat:4",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:200",
+    "typeat:table = orders.merge(cities, on=\"city\", how=\"left\")",
+    "wait:300",
+    "key:^s",
+    "wait:1000",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python first_join.py @5000"
+   ],
+   "expect": "",
+   "expectLines": [
+    "7 7"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P07_LEFT_B",
+   "page": "07_left_outer",
+   "gui": [
+    "open:first_join.py",
+    "wait:1600",
+    "key:^g",
+    "wait:400",
+    "typeat:4",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:200",
+    "typeat:table = orders.merge(cities, on=\"city\", how=\"outer\", indicator=True)",
+    "wait:300",
+    "key:^s",
+    "wait:1000",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python first_join.py @5000"
+   ],
+   "expect": "",
+   "expectLines": [
+    "right_only",
+    "left_only",
+    "7 8"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P08_JOIN_INDEX",
+   "page": "08_join_index",
+   "gui": [
+    "key:^n",
+    "wait:900",
+    "save:by_index.py",
+    "wait:1600",
+    "typeat:import pandas as pd",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:orders = pd.read_csv(\"data/december.csv\")",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:cities = pd.read_csv(\"data/cities.csv\")",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:by_city = cities.set_index(\"city\")",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(orders.join(by_city, on=\"city\"))",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:1000",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python by_index.py @5000"
+   ],
+   "expect": "",
+   "expectLines": [
+    "Mansoura",
+    "Capital"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P10_ROWS_A",
+   "page": "10_rows_grow",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cat data/cities_new.csv @3000"
+   ],
+   "expect": "",
+   "expectLines": [
+    "Tanta,Delta"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P10_ROWS_B",
+   "page": "10_rows_grow",
+   "gui": [
+    "key:^n",
+    "wait:900",
+    "save:grow.py",
+    "wait:1600",
+    "typeat:import pandas as pd",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:orders = pd.read_csv(\"data/december.csv\")",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:cities = pd.read_csv(\"data/cities_new.csv\")",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:table = orders.merge(cities, on=\"city\", how=\"left\")",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(len(orders), orders[\"amount\"].sum())",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(len(table), table[\"amount\"].sum())",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:1000",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python grow.py @5000"
+   ],
+   "expect": "",
+   "expectLines": [
+    "7 1500",
+    "10 2130"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P12_GUARD_A",
+   "page": "12_guard",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cp grow.py guard.py @2500"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P12_GUARD_B",
+   "page": "12_guard",
+   "gui": [
+    "open:guard.py",
+    "wait:1600",
+    "key:^g",
+    "wait:400",
+    "typeat:4",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:200",
+    "typeat:table = orders.merge(cities, on=\"city\", how=\"left\", validate=\"many_to_one\")",
+    "wait:300",
+    "key:^s",
+    "wait:1000",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python guard.py @5000"
+   ],
+   "expect": "",
+   "expectLines": [
+    "MergeError",
+    "many-to-one"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P12_GUARD_C",
+   "page": "12_guard",
+   "gui": [
+    "open:guard.py",
+    "wait:1600",
+    "key:^g",
+    "wait:400",
+    "typeat:3",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:200",
+    "typeat:cities = pd.read_csv(\"data/cities_new.csv\").drop_duplicates()",
+    "wait:300",
+    "key:^s",
+    "wait:1000",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python guard.py @4000"
+   ],
+   "expect": "",
+   "expectLines": [
+    "7 1500"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P14_GROUP_A",
+   "page": "14_group",
+   "gui": [
+    "key:^n",
+    "wait:900",
+    "save:by_region.py",
+    "wait:1600",
+    "typeat:import pandas as pd",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:orders = pd.read_csv(\"data/december.csv\")",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:cities = pd.read_csv(\"data/cities.csv\")",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:table = orders.merge(cities, on=\"city\", how=\"left\")",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(table.groupby(\"region\")[\"amount\"].sum())",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(table[\"amount\"].sum())",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:1000",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python by_region.py @5000"
+   ],
+   "expect": "",
+   "expectLines": [
+    "Capital",
+    "Delta",
+    "1500"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P14_GROUP_B",
+   "page": "14_group",
+   "gui": [
+    "open:by_region.py",
+    "wait:1600",
+    "key:^g",
+    "wait:400",
+    "typeat:5",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:200",
+    "typeat:print(table.groupby(\"region\", dropna=False)[\"amount\"].sum())",
+    "wait:300",
+    "key:^s",
+    "wait:1000",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python by_region.py @4000"
+   ],
+   "expect": "",
+   "expectLines": [
+    "NaN"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P15_AGGREGATE",
+   "page": "15_aggregate",
+   "gui": [
+    "key:^n",
+    "wait:900",
+    "save:by_city.py",
+    "wait:1600",
+    "typeat:import pandas as pd",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:orders = pd.read_csv(\"data/december.csv\")",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:groups = orders.groupby(\"city\", as_index=False)",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:result = groups.agg(orders=(\"order\", \"count\"), total=(\"amount\", \"sum\"), average=(\"amount\", \"mean\"))",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(result)",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:1000",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python by_city.py @5000"
+   ],
+   "expect": "",
+   "expectLines": [
+    "Cairo",
+    "Mansoura",
+    "210.0"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P17_TOTALS_A",
+   "page": "17_double_total",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cat data/last_report.csv @3000"
+   ],
+   "expect": "",
+   "expectLines": [
+    "All,7,1500,214.29"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P17_TOTALS_B",
+   "page": "17_double_total",
+   "gui": [
+    "key:^n",
+    "wait:900",
+    "save:totals.py",
+    "wait:1600",
+    "typeat:import pandas as pd",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:report = pd.read_csv(\"data/last_report.csv\")",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(report[\"total\"].sum())",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:1000",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python totals.py @4000"
+   ],
+   "expect": "",
+   "expectLines": [
+    "3000"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P17_TOTALS_C",
+   "page": "17_double_total",
+   "gui": [
+    "open:totals.py",
+    "wait:1600",
+    "key:^g",
+    "wait:400",
+    "typeat:3",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:200",
+    "typeat:cities = report[report[\"city\"] != \"All\"]",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:3",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(cities[\"total\"].sum())",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(cities[\"average\"].mean())",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(cities[\"total\"].sum() / cities[\"orders\"].sum())",
+    "wait:300",
+    "key:^s",
+    "wait:1000",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python totals.py @5000"
+   ],
+   "expect": "",
+   "expectLines": [
+    "195.0",
+    "214.28571428571428"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P21_CHECK_A",
+   "page": "21_check_regions",
+   "gui": [
+    "open:../branch-report/regions.py",
+    "wait:1800",
+    "termfocus",
+    "wait:700"
+   ],
+   "lines": [
+    "cd ../branch-report @3000",
+    "python ../check_transform.py --part 1 @6000"
+   ],
+   "expect": "",
+   "expectLines": [
+    "WRONG    by_region, second file",
+    "NOT READY"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200,
+   "setup": [
+    "cd /c/course/15/branch-report && python -m venv .venv",
+    "cd /c/course/15/branch-report && .venv/Scripts/python.exe -m pip install --quiet -r needs.txt",
+    "cd /c/course/15/branch-report && .venv/Scripts/python.exe -m pip freeze > requirements.txt",
+    "cp /c/course/camera_transform.py /c/course/15/camera_transform.py",
+    "cd /c/course/15 && python camera_transform.py 1"
+   ]
+  },
+  {
+   "id": "P21_CHECK_B",
+   "page": "21_check_regions",
+   "gui": [
+    "open:../branch-report/regions.py",
+    "wait:1600",
+    "key:^g",
+    "wait:400",
+    "typeat:4",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    branches = pd.read_csv(branches).drop_duplicates()",
+    "wait:300",
+    "key:^s",
+    "wait:1000",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python ../check_transform.py --part 1 @6000"
+   ],
+   "expect": "",
+   "expectLines": [
+    "OK       by_region, second file",
+    "OK       joined, second file"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P01_BIGGER_TOTAL",
+   "page": "01_bigger_total",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cd ../city-sales @2500",
+    "cat data/december.csv @2500",
+    "python grow.py @4000"
+   ],
+   "expect": "",
+   "expectLines": [
+    "2007,12/12/2026,Tanta,130",
+    "10 2130"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  }
+ ]
+}
