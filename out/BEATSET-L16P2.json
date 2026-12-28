@@ -13,8 +13,8 @@
   "cp -r /d/a/course-audit-evidence/course-audit-evidence/assets/l16/p2/day-report /c/course/16/day-report",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l16/camera_app.py /d/a/course-audit-evidence/course-audit-evidence/assets/l16/check_app.py /c/course/16/",
   "cd /c/course/16/day-report && git init -b main -q && git add . && git commit -q -m 'Finish the command'",
-  "cd /c/course/16/day-report && PY=/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe; [ -x \"$PY\" ] || PY=python; \"$PY\" -m venv .venv && source .venv/Scripts/activate && python -m pip install -q -r requirements.txt -e . && python -m pip install -q pytest",
-  "cd /c/course/16/day-report && ls .venv/Scripts/python.exe"
+  "cd /c/course/16/day-report && python -m venv .venv && source .venv/Scripts/activate && python -m pip install -q -r requirements.txt -e . && python -m pip install -q pytest",
+  "cd /c/course/16/day-report && source .venv/Scripts/activate"
  ],
  "beats": [
   {
@@ -418,7 +418,8 @@
     "python -m pip install -r requirements.txt -e . @60000"
    ],
    "setup": [
-    "deactivate 2>/dev/null; cd /c/course/16"
+    "cd /c/course/16",
+    "deactivate"
    ],
    "verify": "",
    "expect": "",
@@ -457,7 +458,8 @@
     "python measure.py @15000"
    ],
    "setup": [
-    "deactivate 2>/dev/null; cd /c/course/16/day-report; source .venv/Scripts/activate"
+    "cd /c/course/16/day-report",
+    "source .venv/Scripts/activate"
    ],
    "verify": "",
    "expect": "",
@@ -805,7 +807,8 @@
     "python -m pytest -q @9000"
    ],
    "setup": [
-    "deactivate 2>/dev/null; cd /c/course/16/stranger; source .venv/Scripts/activate"
+    "cd /c/course/16/stranger",
+    "source .venv/Scripts/activate"
    ],
    "verify": "",
    "expect": "",
@@ -818,10 +821,17 @@
  ],
  "declares": {
   "P09A_STRANGER": [
-   "C:/course/16/stranger"
+   "C:/course/16/stranger",
+   "C:/course/16/stranger/README.md",
+   "C:/course/16/stranger/measure.py",
+   "C:/course/16/stranger/src/day_report/cli.py",
+   "C:/course/16/stranger/requirements.txt"
   ],
   "P18A_CHECK2": [
    "C:/course/16/camera_app.py",
+   "C:/course/16/day-report/camera_app.py",
+   "C:/course/16/day-report/check_app.py",
+   "C:/course/16/check_app.py",
    "C:/course/16/day-report/tests/test_report.py",
    "C:/course/16/day-report/README.md",
    "C:/course/16/day-report/src/day_report/report.py",
