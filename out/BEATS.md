@@ -1,3 +1,3 @@
 | beat | starts at (s) | lines |
 |---|---|---|
-| DOCKER_CHECK | 7.793 | wait:500 ; docker --version @1500 ; docker run --rm hello-world @4000 |
+| S01_SMOKE | 7.94 | termfocus ; pwd @2500 ; python --version @2500 ; ls @2500 |
