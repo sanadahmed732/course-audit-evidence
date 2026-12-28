@@ -2923,7 +2923,15 @@ if ($want -eq 'GUI') {
           # running". Focus is re-asserted before every attempt, and the sentinel is tried twice.
           $seen = $false
           $lastTxt = ''
-          for ($attempt = 1; $attempt -le 2 -and -not $seen; $attempt++) {
+          # CLOSE-BUDGET (Main, 28 Dec): check_tests.py runs seven pytest passes and can hold the
+          # input line for a hundred seconds - longer than any dwell a page can hold. A sentinel
+          # typed while a program owns the line never echoes, so the page was failed as "a program
+          # is still running" while the program was in fact working. The sentinel is retried on a
+          # budget instead of twice, and it is typed after the page's window has already closed,
+          # so waiting costs runner minutes, not film seconds.
+          $closeBudget = 300
+          $closeDeadline = (Get-Date).AddSeconds($closeBudget)
+          for ($attempt = 1; -not $seen -and ((Get-Date) -lt $closeDeadline); $attempt++) {
             try { [void][Win]::ForceForeground($tp2) } catch { }
             try { [void][Win]::FocusOnly($tp2) } catch { }
             Start-Sleep -Milliseconds 250
@@ -2946,8 +2954,9 @@ if ($want -eq 'GUI') {
             $after = Screen-Signature $tp2
             if ($after -and $before -and ($after -ne $before)) { Log ('PAGECLOSE=sentinel-screen ' + $b.id); $script:needTransition = $true; $seen = $true; break }
           }
+          if (-not $seen) { Start-Sleep -Seconds 6 }
           }
-          if (-not $seen) { Log ('PAGECLOSE-SECOND-TRY-FAILED ' + $b.id) }
+          if (-not $seen) { Log ('PAGECLOSE-NO-ECHO ' + $b.id + ' attempts=' + ($attempt - 1) + ' budget=' + $closeBudget) }
           # PAGE-EXPECT (Main, 27 Dec): a terminal page that prints a traceback where the bitset
           # expects a dictionary, or prints nothing where it expects two lines, used to pass as
           # healthy because declared text was only counted, never compared. Compare it here, on the
