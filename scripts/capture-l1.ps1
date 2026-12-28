@@ -1428,6 +1428,10 @@ function Type-Line([string]$t, [int]$d = 30) {
     Start-Sleep -Milliseconds 250
     try { Wait-Ready $target $true 1500 } catch { }
     Log ('STRAY-KILL ' + $t)
+    # CLEAR-AFTER-STRAYKILL (28 Dec): the ^C that kills a stray line is echoed on the shell, and
+    # the echo stays in the scrollback for the rest of the page - harness residue on screen.
+    # The window is already in front here, so one Ctrl+L wipes it before the command is typed.
+    try { [System.Windows.Forms.SendKeys]::SendWait('^l'); Start-Sleep -Milliseconds 350; Log 'CLEAR-AFTER-STRAYKILL' } catch { Log ('CLEAR-AFTER-STRAYKILL-FAIL ' + $_.Exception.Message) }
   } catch { Log ('STRAY-KILL-FAIL ' + $_.Exception.Message) }
   Start-Sleep -Milliseconds 250
   [Keys]::PostText($target, $t, $d)
