@@ -1,0 +1,65 @@
+**********************
+PowerShell transcript start
+Start time: 20261228132317
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\61c4cb28-e8aa-42c1-9373-d76b3357ba68.ps1'
+Process ID: 9532
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+13:23:17 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=7534cc820adc654397b43af2e3c3f9fc94ca97e85b76088cb46890436c15bfbf bytes=186985
+13:23:17 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+13:23:17 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+13:23:17 NOTIF-FAIL Attempted to perform an unauthorized operation.
+13:23:17 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+13:23:21 DISPLAY_SET rc=0
+SCREEN=1920x1080
+13:24:07 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+13:24:07 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+13:24:09 DUCKDB-OK 2.0.1
+13:24:09 STAGE=C:\course\01 with data, scripts, logs
+13:24:09 STAGE-CONTROL=C:\course\01-foundations\hello.py
+13:24:09 STAGE=assets/l2 into 02\scripts (early)
+13:24:09 STAGE=C:\course\02 with inbox, data, scripts, logs
+13:24:12 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+13:24:12 STAGE05-SOURCE=out/BEATSET-L14P2.json stage05=False
+13:24:12 STAGE=files from assets/l1
+13:24:23 PYMANAGER=msstore 0
+13:24:27 LEGACYLAUNCHER=0
+13:25:21 VSCODE=winget 0
+13:25:34 VSCODE=unpacked
+13:25:34 BASH=C:\Program Files\Git\bin\bash.exe
+13:25:34 TAKE-MODE=crop
+13:25:34 STARTDIR=/c/course/14/shop-orders FROM=out/BEATSET-L14P2.json
+13:25:34 LECTURE-DIR-CLEAN 14
+13:25:34 PRESTAGE rc=0 cmd=mkdir -p /c/course/14
+13:25:34 PRESTAGE rc=0 cmd=mkdir -p /c/vscode/bin && printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version
+13:25:35 PRESTAGE rc=1 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l14/bundle.py /c/course/bundle.py
+PS>TerminatingError(): "PRESTAGE-FAIL rc=1 cp /d/a/course-audit-evidence/course-audit-evidence/assets/l14/bundle.py /c/course/bundle.py :: cp: cannot stat '/d/a/course-audit-evidence/course-audit-evidence/assets/l14/bundle.py': No such file or directory |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=1 cp /d/a/course-audit-evidence/course-audit-evidence/assets/l14/bundle.py /c/course/bundle.py :: cp: cannot stat '/d/a/course-audit-evidence/course-audit-evidence/assets/l14/bundle.py': No such file or directory |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=1 cp /d/a/course-audit-evidence/course-audit-evidence/assets/l14/bundle.py /c/course/bundle.py :: cp: cannot stat '/d/a/course-audit-evidence/course-audit-evidence/assets/l14/bundle.py': No such file or directory |"
+Exception: D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1:327
+Line |
+ 327 |  … Rc -ne 0) { throw ('PRESTAGE-FAIL rc=' + $pcRc + ' ' + $pcClean + ' : …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | PRESTAGE-FAIL rc=1 cp /d/a/course-audit-evidence/course-audit-evidence/assets/l14/bundle.py /c/course/bundle.py
+     | :: cp: cannot stat '/d/a/course-audit-evidence/course-audit-evidence/assets/l14/bundle.py': No such file or
+     | directory |
+
+PS>$global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261228132535
+**********************
