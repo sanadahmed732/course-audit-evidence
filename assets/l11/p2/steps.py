@@ -1,0 +1,8 @@
+from contextlib import contextmanager
+@contextmanager
+def step(name):
+    print("Start :", name)
+    try:
+        yield
+    finally:
+        print("End   :", name)
