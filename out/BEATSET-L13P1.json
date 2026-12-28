@@ -1,0 +1,121 @@
+{
+ "lecture": 13,
+ "session": "l13p1-capture",
+ "cwd": "/c/course/13/parcel-tests",
+ "warm": "C:/course/13/parcel-tests",
+ "prestage": [
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "rm -rf /c/course/13",
+  "mkdir -p /c/course/13",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l13/start_tests.py /d/a/course-audit-evidence/course-audit-evidence/assets/l13/check_tests.py /d/a/course-audit-evidence/course-audit-evidence/assets/l13/camera_tests.py /d/a/course-audit-evidence/course-audit-evidence/assets/l13/state.py /c/course/13/",
+  "cd /c/course/13 && /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe start_tests.py",
+  "cd /c/course/13 && /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe camera_tests.py 1",
+  "cd /c/course/13/parcel-tests && /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe -m venv .venv",
+  "cd /c/course/13/parcel-tests && .venv/Scripts/python.exe -m pip install -e . pytest",
+  "cd /c/course/13/parcel-tests && .venv/Scripts/python.exe -m pytest -q",
+  "printf 'source .venv/Scripts/activate\\n' >> ~/.bashrc"
+ ],
+ "beats": [
+  {
+   "id": "P20_GREEN",
+   "page": "13-20_green_is_not_enough",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python -m pytest -q @6000",
+    "python ../check_tests.py --part 1 @15000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "8 passed",
+    "OK       your tests",
+    "OK       rows",
+    "WRONG    broken copies",
+    "There, 2.5 kg gives 2000",
+    "NOT READY: broken copies"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P21_ADD_ROW",
+   "page": "13-21_check_ready",
+   "gui": [
+    "open:tests/test_weight.py",
+    "wait:1500",
+    "key:^g",
+    "wait:400",
+    "typeat:4",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:    (\"2.5 kg\", 2500),",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python -m pytest -q @7000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "assert 2000 == 2500",
+    "1 failed, 8 passed"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P21_FIX_CODE",
+   "page": "13-21_check_ready",
+   "gui": [
+    "open:src/parcel/weight.py",
+    "wait:1500",
+    "key:^g",
+    "wait:400",
+    "typeat:11",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:200",
+    "typeat:        return round(number * 1000)",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python ../check_tests.py --part 1 @15000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "OK       broken copies",
+    "OK       your code",
+    "READY"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  }
+ ]
+}
