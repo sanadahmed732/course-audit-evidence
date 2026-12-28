@@ -5,7 +5,7 @@
  "warm": "C:/course",
  "prestage": [
   "mkdir -p /c/pgsql",
-  "[ -f /c/pgsql/bin/psql.exe ] || curl -L --fail -o /c/pg18.zip \"https://sbp.enterprisedb.com/getfile.jsp?fileid=1260725\"",
+  "[ -f /c/pgsql/bin/psql.exe ] || curl -L --fail --max-time 600 -o /c/pg18.zip \"https://sbp.enterprisedb.com/getfile.jsp?fileid=1260725\"",
   "[ -f /c/pgsql/bin/psql.exe ] || ls -l /c/pg18.zip",
   "[ -f /c/pgsql/bin/psql.exe ] || rm -rf /c/pgx",
   "[ -f /c/pgsql/bin/psql.exe ] || mkdir -p /c/pgx",
@@ -14,7 +14,7 @@
   "ls -l /c/pgsql/bin/psql.exe",
   "printf \"write-your-password-here\" > /tmp/pgpw.txt",
   "[ -f /c/pgdata/PG_VERSION ] || /c/pgsql/bin/initdb.exe -D /c/pgdata -U postgres --pwfile=/tmp/pgpw.txt --auth-host=scram-sha-256 --auth-local=trust -E UTF8",
-  "/c/pgsql/bin/pg_ctl.exe -D /c/pgdata -l /c/pgdata/server.log -o \"-p 5432\" start",
+  "/c/pgsql/bin/pg_ctl.exe -D /c/pgdata -l /c/pgdata/server.log -o \"-p 5432\" -w -t 60 start > /dev/null 2>&1 < /dev/null",
   "sleep 4",
   "export PGPASSWORD='write-your-password-here'",
   "/c/pgsql/bin/createdb.exe -h localhost -U postgres shop",
