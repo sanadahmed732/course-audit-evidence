@@ -10,7 +10,9 @@ $zip = Join-Path $env:TEMP 'pg18.zip'
 
 New-Item -ItemType Directory -Force -Path $prefix | Out-Null
 Invoke-WebRequest -Uri $zipUrl -OutFile $zip -UseBasicParsing
-$sha = (Get-FileHash -Algorithm SHA256 -Path $zip).Hash.ToLower()
+$fs = [System.IO.File]::OpenRead($zip)
+try { $h = [System.Security.Cryptography.SHA256]::Create().ComputeHash($fs) } finally { $fs.Close() }
+$sha = (($h | ForEach-Object { $_.ToString('x2') }) -join '')
 $expected = (((Invoke-WebRequest -Uri $shaUrl -UseBasicParsing).Content) -split '\s+')[0].Trim().ToLower()
 if ($expected -ne $sha) { throw "checksum mismatch: page says $expected, file is $sha" }
 Expand-Archive -Path $zip -DestinationPath $prefix -Force
