@@ -1355,6 +1355,35 @@ function Get-ScreenRow([IntPtr]$h) {
     }
   }
   $bmp.Dispose()
+  if ($null -ne $best) { return $best }
+  # PROMPT-ROW-TOP (28 Dec): on this runner image the shell's text sits at the TOP of the window,
+  # so the bottom 150 px are empty on a fresh terminal and every read came back 'noread'. That made
+  # the clear guard skip and the stray-kill Ctrl+C fire before every line, leaving ^C on screen.
+  # Read the top band instead, coarsely, and return the lowest inked row there.
+  try {
+    $bmp2 = New-Object System.Drawing.Bitmap($w, 420)
+    $g2 = [System.Drawing.Graphics]::FromImage($bmp2)
+    $g2.CopyFromScreen($r.Left, ($r.Top + 30), 0, 0, (New-Object System.Drawing.Size($w, 420)))
+    $g2.Dispose()
+    for ($y = 419; $y -ge 0; $y -= 2) {
+      $ink = 0
+      for ($x = 0; $x -lt $w; $x += 16) {
+        $p2 = $bmp2.GetPixel($x, $y)
+        if ((([int](($p2.R + $p2.G + $p2.B) / 3)) -gt 60)) { $ink++ }
+      }
+      if ($ink -gt 2) {
+        $green = 0
+        for ($x = 0; $x -lt [Math]::Min($w, 900); $x += 6) {
+          $p2 = $bmp2.GetPixel($x, $y)
+          if (($p2.G -gt 70) -and (($p2.G - $p2.R) -gt 25) -and (($p2.G - $p2.B) -gt 15)) { $green++ }
+        }
+        $bmp2.Dispose()
+        Log ('PROMPT-ROW-TOP y=' + $y + ' green=' + $green)
+        return @{ ink = $ink; green = $green; sig = ('top' + $y) }
+      }
+    }
+    $bmp2.Dispose()
+  } catch { Log ('PROMPT-ROW-TOP-FAIL ' + $_.Exception.Message) }
   return $best
 }
 
@@ -1424,10 +1453,18 @@ function Type-Line([string]$t, [int]$d = 30) {
     # Ctrl+C, then wait for the fresh prompt (Main, 27 Dec). Not Ctrl+E then Ctrl+U: that depends
     # on where readline thinks the cursor is, and on the lecture 6 line it ate prompt text and
     # truncated a command.
+    # CTRL-C-CONDITIONAL (Main, 28 Dec): kill the line only when the read is empty or something is
+    # already sitting after the prompt. A row that reads as a clean prompt needs no kill, and the
+    # kill is what puts ^C on screen.
+    $rowNow = Get-ScreenRow $target
+    $clean = $false
+    if ($null -ne $rowNow -and $rowNow.green -ge 6) { $clean = $true }
+    if ($clean) { Log 'STRAY-KILL-SKIP clean prompt' } else {
     [System.Windows.Forms.SendKeys]::SendWait('^c')
     Start-Sleep -Milliseconds 250
     try { Wait-Ready $target $true 1500 } catch { }
     Log ('STRAY-KILL ' + $t)
+    }
     # CLEAR-AFTER-STRAYKILL (28 Dec): the ^C that kills a stray line is echoed on the shell, and
     # the echo stays in the scrollback for the rest of the page - harness residue on screen.
     # The window is already in front here, so one Ctrl+L wipes it before the command is typed.
