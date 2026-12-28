@@ -17,7 +17,7 @@
   "printf 'pg.env\\n' > /c/course/17/shop-db/.gitignore",
   "export PATH=\"$PATH:/c/Program Files/PostgreSQL/17/bin\"; sc qc postgresql-x64-17 | tr -d \"\\r\" || true",
   "export PATH=\"$PATH:/c/Program Files/PostgreSQL/17/bin\"; D=$(sc qc postgresql-x64-17 | tr -d \"\\r\" | sed -n 's/.*-D *\"\\([^\"]*\\)\".*/\\1/p'); [ -z \"$D\" ] && D=$(ls -d \"/c/Program Files/PostgreSQL/\"*/data 2>/dev/null | head -1); H=\"$(cygpath -u \"$D\")/pg_hba.conf\"; echo \"HBA=$H\"; cp \"$H\" /c/Users/runneradmin/pg_hba.bak; { printf \"host all all 127.0.0.1/32 trust\\nhost all all ::1/128 trust\\n\"; cat /c/Users/runneradmin/pg_hba.bak; } > \"$H\"; grep -n \"^host all all 127\" \"$H\"",
-  "export PATH=\"$PATH:/c/Program Files/PostgreSQL/17/bin\"; net stop postgresql-x64-17 || true; sleep 2; net start postgresql-x64-17; sleep 4; psql -U postgres -h 127.0.0.1 -w -c \"SELECT version()\"",
+  "export PATH=\"$PATH:/c/Program Files/PostgreSQL/17/bin\"; sc config postgresql-x64-17 start= auto; sc qc postgresql-x64-17 | tr -d \"\\r\" | grep -i start_type; net start postgresql-x64-17; sleep 5; psql -U postgres -h 127.0.0.1 -w -c \"SELECT version()\"",
   "export PATH=\"$PATH:/c/Program Files/PostgreSQL/17/bin\"; psql -U postgres -h 127.0.0.1 -w -v ON_ERROR_STOP=1 -f /d/a/course-audit-evidence/course-audit-evidence/assets/l19/00_password.sql",
   "export PATH=\"$PATH:/c/Program Files/PostgreSQL/17/bin\"; psql -U postgres -h 127.0.0.1 -w -v ON_ERROR_STOP=1 -f /d/a/course-audit-evidence/course-audit-evidence/assets/l19/01_shop.sql",
   "export PATH=\"$PATH:/c/Program Files/PostgreSQL/17/bin\"; psql -U postgres -h 127.0.0.1 -w -d shop -v ON_ERROR_STOP=1 -f /d/a/course-audit-evidence/course-audit-evidence/assets/l19/schema.sql",
