@@ -1,0 +1,141 @@
+{
+ "lecture": 13,
+ "session": "l13p3-capture",
+ "cwd": "/c/course/13/parcel-tests",
+ "warm": "C:/course/13/parcel-tests",
+ "prestage": [
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "rm -rf /c/course/13",
+  "mkdir -p /c/course/13",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l13/start_tests.py /d/a/course-audit-evidence/course-audit-evidence/assets/l13/check_tests.py /d/a/course-audit-evidence/course-audit-evidence/assets/l13/camera_tests.py /d/a/course-audit-evidence/course-audit-evidence/assets/l13/state.py /c/course/13/",
+  "cd /c/course/13 && /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe start_tests.py",
+  "cd /c/course/13 && /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe state.py --to part2parcel",
+  "cd /c/course/13/parcel-tests && /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe -m venv .venv",
+  "cd /c/course/13/parcel-tests && .venv/Scripts/python.exe -m pip install -e . pytest",
+  "cd /c/course/13/parcel-tests && .venv/Scripts/python.exe -m pytest -q",
+  "printf 'source .venv/Scripts/activate\\n' >> ~/.bashrc"
+ ],
+ "beats": [
+  {
+   "id": "P14_THE_TASK",
+   "page": "13-P14_the_task",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cat src/parcel/cost.py @6000",
+    "cat TASK.md @9000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "from parcel.prices import fetch_price",
+    "def ship_cost",
+    "Part two"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P17_CHECK_OUTSIDE",
+   "page": "13-P17_caught_outside",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python ../check_tests.py --part 2 @20000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "WRONG    off the network",
+    "Tried to go out : tests/test_cost.py::test_cost_of_one_parcel",
+    "NOT READY: off the network"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P17_FIX_PATCH",
+   "page": "13-P17_caught_outside",
+   "gui": [
+    "open:tests/test_cost.py",
+    "wait:1500",
+    "key:^g",
+    "wait:400",
+    "typeat:4",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    with patch(\"parcel.cost.fetch_price\", return_value=40.0) as fake:",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python ../check_tests.py --part 2 @20000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "OK       off the network",
+    "WRONG    broken copies",
+    "There, the source is asked about another city",
+    "NOT READY: broken copies"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P18_CHECK_READY",
+   "page": "13-P18_check_ready",
+   "gui": [
+    "open:tests/test_cost.py",
+    "wait:1500",
+    "key:^g",
+    "wait:400",
+    "typeat:5",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:    fake.assert_called_once_with(\"Tanta\")",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python ../check_tests.py --part 2 @20000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "OK       broken copies",
+    "OK       your code",
+    "READY"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  }
+ ]
+}
