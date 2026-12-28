@@ -332,6 +332,16 @@ Log ('TAKE-MODE=' + $TakeMode)
   }
 }
 $rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=/c/vscode/bin:`$PATH`ncd $startDir`n"
+if (Test-Path 'out/rc-extra.sh') {
+  $extra = [System.IO.File]::ReadAllText((Resolve-Path 'out/rc-extra.sh').Path)
+  $extra = ($extra -replace "`r`n", "`n")
+  if ($extra -and $extra.Trim().Length -gt 0) {
+    if (-not $extra.EndsWith("`n")) { $extra = $extra + "`n" }
+    $rc = $rc + $extra
+    Log ('RC-EXTRA lines=' + (@(($extra -split "`n") | Where-Object { $_.Trim() -ne '' }).Count))
+  }
+}
+
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
 Log ("RC=" + ($rc -replace "`n", ' | '))
 
