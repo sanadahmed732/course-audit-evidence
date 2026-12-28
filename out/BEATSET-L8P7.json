@@ -1,0 +1,71 @@
+{
+ "lecture": 8,
+ "session": "l8p7-onepage",
+ "cwd": "/c/course/08/shop-files",
+ "warm": "",
+ "prestage": [
+  "reg add 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings' /v NOC_GLOBAL_SETTING_TOASTS_ENABLED /t REG_DWORD /d 0 /f || true",
+  "reg add 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications' /v ToastEnabled /t REG_DWORD /d 0 /f || true",
+  "powershell -NoProfile -Command \"Get-Service 'WpnUserService*' -ErrorAction SilentlyContinue | Stop-Service -Force -ErrorAction SilentlyContinue; Get-Process ShellExperienceHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue\" || true",
+  "powershell -NoProfile -Command \"(Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings' -ErrorAction SilentlyContinue).NOC_GLOBAL_SETTING_TOASTS_ENABLED\" || true",
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l8/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course/08",
+  "cp -r /d/a/course-audit-evidence/course-audit-evidence/assets/l8/project1/shop-files /c/course/08/shop-files",
+  "rm -f /c/course/08/shop-files/scripts/read.py",
+  "ls /c/course/08/shop-files/data"
+ ],
+ "seed": [],
+ "beats": [
+  {
+   "id": "P03_WRITE",
+   "page": "03_first_read",
+   "lines": [
+    "code . @4000"
+   ],
+   "gui": [
+    "fitcode",
+    "wait:1000",
+    "key:^n",
+    "wait:800",
+    "save:scripts/read.py",
+    "wait:2000",
+    "typeat:from pathlib import Path",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:path = Path(\"data/orders.txt\")",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:lines = path.read_text(encoding=\"utf-8\").splitlines()",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:print(len(lines), lines[0])",
+    "wait:400",
+    "key:^s",
+    "wait:1500",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "typeMs": 200
+  },
+  {
+   "id": "P03_RUN",
+   "page": "03_first_read",
+   "lines": [
+    "python scripts/read.py @4000"
+   ],
+   "expectLines": [
+    "12 Rice 5 kg,10"
+   ],
+   "typeMs": 200
+  }
+ ],
+ "declares": {
+  "P03_RUN": [
+   "/c/course/08/shop-files/scripts/read.py"
+  ]
+ }
+}

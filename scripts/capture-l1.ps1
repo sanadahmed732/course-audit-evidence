@@ -1112,6 +1112,33 @@ function Transition-Clear([string]$beat) {
   Log ('TRANSITION-CLEAR ' + $beat)
 }
 
+function Get-ScreenInk([IntPtr]$h) {
+  # How much of the terminal client area is lit, sampled on a 12 px grid. Used to prove that a
+  # fallback clear actually cleared: Ctrl+L drops the ink hard when the screen had content, and
+  # leaves it alone when the input line belonged to a running program (the ^L prints as text).
+  if ($h -eq [IntPtr]::Zero) { return -1 }
+  $r = New-Object 'Win+RECT'
+  $ok = $false
+  try { $ok = [Win]::GetWindowRect($h, [ref]$r) } catch { $ok = $false }
+  if ((-not $ok) -or (($r.Right - $r.Left) -lt 400)) { return -1 }
+  $w = $r.Right - $r.Left; $ht = $r.Bottom - $r.Top
+  if ($ht -lt 100) { return -1 }
+  $bmp = New-Object System.Drawing.Bitmap($w, $ht)
+  $gfx = [System.Drawing.Graphics]::FromImage($bmp)
+  try { $gfx.CopyFromScreen($r.Left, $r.Top, 0, 0, (New-Object System.Drawing.Size($w, $ht))) }
+  catch { $gfx.Dispose(); $bmp.Dispose(); return -1 }
+  $gfx.Dispose()
+  $ink = 0
+  for ($y = 0; $y -lt $ht; $y += 12) {
+    for ($x = 0; $x -lt $w; $x += 12) {
+      $p = $bmp.GetPixel($x, $y)
+      if (((([int]$p.R) + ([int]$p.G) + ([int]$p.B)) / 3) -gt 60) { $ink++ }
+    }
+  }
+  $bmp.Dispose()
+  return $ink
+}
+
 function Clear-Term([IntPtr]$h) {
   # Ctrl+L: readline clears the screen and redraws the prompt. Nothing appears on camera,
   # unlike typing "clear", which a page's first frames would show being typed.
@@ -1130,12 +1157,27 @@ function Clear-Term([IntPtr]$h) {
     try { Wait-Ready $h $true 8000 } catch { }
     $row2 = Get-ScreenRow $h
     if ($null -eq $row2 -or $row2.green -lt 6) {
-      # Do not send Ctrl+L into a running program. The beat still fails: the command that
-      # follows goes through Wait-Ready with wantPrompt, which throws when the prompt never
-      # comes back. (Throwing here failed the very first beat, where a fresh terminal has no
-      # prompt yet - a guard that fires on a healthy screen is a guard that gets removed.)
-      Log 'CLEAR-BLOCKED no prompt - skipping the clear'
-      return
+      # CLEAR-FALLBACK (Main, 28 Dec). On this runner image the prompt is often not rendered the
+      # way the detector expects: PROMPTWAIT comes back 'noread' on a perfectly idle shell, so the
+      # clear was skipped (CLEAR-BLOCKED) and the previous page's scrollback - including the
+      # page-close sentinel typed for it - stayed inside the next page's footage. That is lecture
+      # 8 page 03_first_read, where `echo READY9-3973` is on screen while the page types.
+      # Retry the wait once, longer, then clear anyway and say so in the log.
+      try { Wait-Ready $h $true 12000 } catch { }
+      $row3 = Get-ScreenRow $h
+      if ($null -ne $row3 -and $row3.green -ge 6) {
+        Log 'CLEAR-FALLBACK prompt-seen-on-retry'
+      } else {
+        $ink0 = Get-ScreenInk $h
+        [Keys]::PostChar($h, [char]12)
+        Start-Sleep -Milliseconds 400
+        $ink1 = Get-ScreenInk $h
+        Log ('CLEAR-FALLBACK ctrl-l ink ' + $ink0 + '->' + $ink1 + ' noread=2')
+        if (($ink0 -ge 0) -and ($ink1 -ge 0) -and ($ink1 -ge $ink0)) {
+          Log 'CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L'
+        }
+        return
+      }
     }
   }
   [Keys]::PostChar($h, [char]12)
