@@ -10,9 +10,13 @@
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l15/start_transform.py /c/course/start_transform.py",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l15/check_transform.py /c/course/check_transform.py",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l15/camera_transform.py /c/course/camera_transform.py",
-  "python -m pip install --quiet --disable-pip-version-check pandas",
-  "mkdir -p /c/course/15",
-  "cd /c/course/15 && python start_transform.py"
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l15/l15_setup_p1.sh /c/course/l15_setup_p1.sh",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l15/l15_setup_p2.sh /c/course/l15_setup_p2.sh",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe -m pip install --quiet --disable-pip-version-check pandas",
+  "cp /c/course/start_transform.py /c/course/15/start_transform.py",
+  "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe /c/course/15/start_transform.py",
+  "cp /c/course/check_transform.py /c/course/15/check_transform.py"
  ],
  "warm": "C:/course/15/city-sales/needs.txt",
  "beats": [
@@ -735,8 +739,7 @@
    "afterSha": {},
    "typeMs": 200,
    "setup": [
-    "cp /c/course/camera_transform.py /c/course/15/camera_transform.py",
-    "cd /c/course/15 && python camera_transform.py 2"
+    "bash /c/course/l15_setup_p2.sh"
    ]
   },
   {
@@ -827,5 +830,21 @@
    "afterSha": {},
    "typeMs": 200
   }
- ]
+ ],
+ "declares": {
+  "Q02_TWO_FILES_A": [
+   "data/november.csv",
+   "data/december.csv",
+   "data/cities.csv",
+   "data/cities_new.csv",
+   "data/last_report.csv",
+   "make_big.py",
+   "needs.txt",
+   "../branch-report/TASK.md",
+   "../branch-report/needs.txt",
+   "../branch-report/data/branches.csv",
+   "../branch-report/data/sales_november.csv",
+   "../branch-report/data/sales_october.csv"
+  ]
+ }
 }
