@@ -1,3 +1,3 @@
 | beat | starts at (s) | lines |
 |---|---|---|
-| DOCKER_CHECK | 7.793 | wait:500 ; docker --version @1500 ; docker run --rm hello-world @4000 |
+| S01_TWO_LINES | 7.522 | termfocus ; mkdir 12 @700 ; cd 12 @700 |
