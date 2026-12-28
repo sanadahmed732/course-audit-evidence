@@ -1365,6 +1365,10 @@ function Get-ScreenRow([IntPtr]$h) {
     $g2 = [System.Drawing.Graphics]::FromImage($bmp2)
     $g2.CopyFromScreen($r.Left, ($r.Top + 30), 0, 0, (New-Object System.Drawing.Size($w, 420)))
     $g2.Dispose()
+    # The lowest inked row is often the descender row of the prompt line (green 3), not the
+    # prompt row itself (green 19). Keep the four lowest inked rows and return the greenest, so a
+    # clean prompt reads clean and no Ctrl+C is sent.
+    $cand = @()
     for ($y = 419; $y -ge 0; $y -= 2) {
       $ink = 0
       for ($x = 0; $x -lt $w; $x += 16) {
@@ -1377,10 +1381,16 @@ function Get-ScreenRow([IntPtr]$h) {
           $p2 = $bmp2.GetPixel($x, $y)
           if (($p2.G -gt 70) -and (($p2.G - $p2.R) -gt 25) -and (($p2.G - $p2.B) -gt 15)) { $green++ }
         }
-        $bmp2.Dispose()
-        Log ('PROMPT-ROW-TOP y=' + $y + ' green=' + $green)
-        return @{ ink = $ink; green = $green; sig = ('top' + $y) }
+        $cand += @{ ink = $ink; green = $green; y = $y }
+        if ($cand.Count -ge 4) { break }
       }
+    }
+    $bmp2.Dispose()
+    if ($cand.Count -gt 0) {
+      $pick = $cand[0]
+      foreach ($c in $cand) { if ($c.green -gt $pick.green) { $pick = $c } }
+      Log ('PROMPT-ROW-TOP y=' + $pick.y + ' green=' + $pick.green + ' cand=' + (($cand | ForEach-Object { $_.green }) -join ','))
+      return @{ ink = $pick.ink; green = $pick.green; sig = ('top' + $pick.y + '-' + $pick.green) }
     }
     $bmp2.Dispose()
   } catch { Log ('PROMPT-ROW-TOP-FAIL ' + $_.Exception.Message) }
