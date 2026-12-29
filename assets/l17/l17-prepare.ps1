@@ -149,5 +149,6 @@ if (-not (Test-Path (Join-Path $data 'PG_VERSION'))) {
 }
 if (Test-Path (Join-Path $data 'PG_VERSION')) { Say ("DATA-OK " + $data) } else { Say 'FAIL no data dir'; exit 1 }
 
+Set-Content -Path 'C:\pg-bin.txt' -Value $bin -Encoding ASCII
 Say ("PREP-OK bin=$bin")
 exit 0
