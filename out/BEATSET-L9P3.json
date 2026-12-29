@@ -1,0 +1,39 @@
+{
+ "lecture": 9,
+ "session": "l9rs-l9p3",
+ "cwd": "/c/course/09/order-loader",
+ "warm": "C:/course/09/order-loader",
+ "prestage": [
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course/09",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/start_loader.py /c/course/09/start_loader.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/check_prices.py /c/course/09/check_prices.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/prices.py /c/course/09/prices.py",
+  "cd /c/course/09 && python start_loader.py",
+  "mkdir -p $(dirname /c/course/09/order-loader/scripts/safe.py) && printf 'import csv\\nfrom pathlib import Path\\n\\n\\ndef read_rows():\\n    with Path(\"data/orders.csv\").open(encoding=\"utf-8\", newline=\"\") as file:\\n        return list(csv.DictReader(file))\\n\\n\\ntotal = 0\\nfor row in read_rows():\\n    try:\\n        quantity = int(row[\"quantity\"])\\n    except ValueError as error:\\n        print(\"Skipped\", row[\"order\"], \":\", error)\\n        continue\\n    if quantity < 1:\\n        print(\"Skipped\", row[\"order\"], \": quantity must be 1 or more, not\", quantity)\\n        continue\\n    total += quantity\\nprint(\"Units :\", total)\\n' > /c/course/09/order-loader/scripts/safe.py",
+  "ls /c/course/09/order-loader"
+ ],
+ "beats": [
+  {
+   "id": "P1_RUN10",
+   "page": "01_open_safe",
+   "cue": 1,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cat data/orders.csv",
+    "python scripts/safe.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  }
+ ]
+}
