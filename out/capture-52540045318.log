@@ -1,0 +1,54 @@
+14:21:19 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=9a9260a792ffc8f95c50fdef2a5b0ee570011dc3a03d1f966c712e359aa9eba2 bytes=189248
+14:21:19 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+14:21:19 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+14:21:19 NOTIF-FAIL Attempted to perform an unauthorized operation.
+14:21:19 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+14:21:23 DISPLAY_SET rc=0
+SCREEN=1920x1080
+14:22:15 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+14:22:15 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+14:22:18 DUCKDB-OK 2.0.1
+14:22:18 STAGE=C:\course\01 with data, scripts, logs
+14:22:18 STAGE-CONTROL=C:\course\01-foundations\hello.py
+14:22:18 STAGE=assets/l2 into 02\scripts (early)
+14:22:18 STAGE=C:\course\02 with inbox, data, scripts, logs
+14:22:24 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+14:22:24 STAGE05-SOURCE=out/BEATSET-L17P1.json stage05=False
+14:22:24 STAGE=files from assets/l1
+14:22:33 PYMANAGER=msstore 0
+14:22:37 LEGACYLAUNCHER=0
+14:23:32 VSCODE=winget 0
+14:23:44 VSCODE=unpacked
+14:23:44 BASH=C:\Program Files\Git\bin\bash.exe
+14:23:44 TAKE-MODE=crop
+14:23:44 STARTDIR=/c/course/17 FROM=out/BEATSET-L17P1.json
+14:23:44 LECTURE-DIR-CLEAN 17
+14:24:39 PRESTAGE rc=0 cmd=bash /d/a/course-audit-evidence/course-audit-evidence/assets/l17/pg-up.sh
+14:24:39 PRESTAGE rc=0 cmd=bash /d/a/course-audit-evidence/course-audit-evidence/assets/l17/log-push.sh capture/l17p1a
+14:24:42 PRESTAGE rc=0 cmd=cd /d/a/course-audit-evidence/course-audit-evidence && git add -f out/pg-prestage.log && git -c user.name=capture-bot -c user.email=capture-bot@users.noreply.github.com commit -qm 'prestage heartbeat' ; git push origin HEAD:refs/heads/capture/l17p1a
+14:24:42 PRESTAGE rc=0 cmd=mkdir -p /c/course/17
+14:24:42 PRESTAGE rc=0 cmd=cd /c/course && git init -q && git config user.name capture-bot && git config user.email capture-bot@users.noreply.github.com && git commit -qm init --allow-empty
+14:24:42 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l17/start_db.py /d/a/course-audit-evidence/course-audit-evidence/assets/l17/check_db.py /c/course/
+14:24:42 PRESTAGE-OK startDir=/c/course/17
+14:24:42 RC-EXTRA lines=14
+14:24:42 RC=PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/course/17 | # Added to the filmed terminal's rc (harness reads out/rc-extra.sh). | # psql must work on every page, including pages before `source pg.env` runs, so the connection | # variables are set here from the start. PGDATABASE is deliberately NOT set: the film adds that | # line to pg.env on camera (cue 13), and psql then connects to the shop database from that point. | export PATH="$PATH:/c/Program Files/PostgreSQL/18/bin" | export PGHOST=localhost | export PGPORT=5432 | export PGUSER=postgres | export PGPASSWORD=not-a-real-password | if [ -f /c/course/17/shop-db/pg.env ]; then |   set -a |   . /c/course/17/shop-db/pg.env |   set +a | fi | 
+14:24:43 MINTTYRC=C:\Users\runneradmin\.minttyrc FONT=Consolas HEIGHT=28
+14:24:43 RUNNER=C:\Users\RUNNER~1\AppData\Local\Temp\course-run.cmd
+14:24:44 MINTTY_PID=7624
+14:24:47 TERM_HWND=459360 TITLE=GITBASH-CAPTURE                                                  
+14:24:47 MINTTY_CLIENT=1924x776 CELL=17.18x43.11
+14:24:49 TERM_RECT=-8,-8,1928,1040
+14:24:49 MINTTY_CLIENT_MAX=1920x1009
+14:24:49 TERMCLIENT_ORIGIN=0,23 size=1920x1009 take=1920x1009
+14:24:50 CLEARED_LAUNCHER
+14:24:50 GUIPROFILE=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile
+14:24:50 EDITOR-PROFILE-SEED path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=fc886022394ac271 bytes=1198
+14:24:50 EDITOR-PROFILE path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=fc886022394ac271 bytes=1198 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+14:24:50 EDITOR-PROFILE path=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json sha256=fc886022394ac271 bytes=1198 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+14:24:52 WARM-FROM-BEATSET=C:/course/05
+14:24:52 WARM-MKDIR=C:/course/05
+14:25:03 GUIWARM=hwnd 197232 rect 0,0,1920,1080 FULL=True title 05 - Visual Studio Code [Administrator]
+14:25:05 SHELL=hidden taskbar+icons
+14:25:05 TASKBAR auto-hide=on hidden-before-recording=true
+14:25:05 CLEAR-AFTER-FIT ctrl-l
+14:25:08 REC=started
