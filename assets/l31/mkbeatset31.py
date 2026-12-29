@@ -143,6 +143,7 @@ beats.append(beat('P01_WHOLE', '01_one_page', 1,
     lines=['source ../../17/shop-db/pg.env', 'cat design.md', 'python plan.py loads.csv'],
     expectLines=['Design:', 'nights']))
 
-out = {'lecture': 31, 'part': 1, 'beats': beats, 'prestage': PRESTAGE}
+out = {'lecture': 31, 'session': 'l31-p1', 'cwd': '/c/course', 'warm': 'C:/course',
+       'prestage': PRESTAGE, 'beats': beats, 'declares': {}}
 json.dump(out, open('out/BEATSET-L31.json', 'w'), indent=1, ensure_ascii=False)
 print('beats', len(beats), 'pages', sorted({b['page'] for b in beats}))

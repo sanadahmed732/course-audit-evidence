@@ -22,7 +22,6 @@ source ../../17/shop-db/pg.env
 "$PSQL" -d tanta -f sheet.sql >/dev/null 2>"$PWD/.sheet.err" || { echo "PRESTAGE-P2 sheet.sql failed"; tail -5 "$PWD/.sheet.err"; exit 1; }
 "$PSQL" -d tanta -f tables.sql >/dev/null 2>&1 || { echo "PRESTAGE-P2 tables.sql failed"; exit 1; }
 "$PSQL" -d tanta -f buying.sql >/dev/null 2>&1 || { echo "PRESTAGE-P2 buying.sql failed"; exit 1; }
-python ../camera_model.py 2 || exit 1
 git init -q -b main || exit 1
 git add . || exit 1
 git commit -q -m "Answer part one" || exit 1
