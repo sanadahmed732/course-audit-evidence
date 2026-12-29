@@ -5,10 +5,9 @@
  "warm": "C:/course",
  "prestage": [
   "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l34/prestage-pg.sh",
-  "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
   "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
   "mkdir -p /c/course/17/shop-db",
-  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=payments_app\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
   "mkdir -p /c/course/34/",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l34/camera_payments.py /c/course/34/camera_payments.py",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l34/check_payments.py /c/course/34/check_payments.py",
@@ -63,7 +62,7 @@
    "expect": "",
    "expectLines": [],
    "linesAfter": 0,
-   "pad": 9.14,
+   "pad": 8.61,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -83,7 +82,7 @@
     "key:{ENTER}",
     "typeat:with source.connect() as connection:",
     "key:{ENTER}",
-    "typeat:print(connection.execute(COUNT).scalar())",
+    "typeat:    print(connection.execute(COUNT).scalar())",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -95,10 +94,11 @@
    ],
    "expect": "C:/course/34/shop-payments/first.py",
    "expectLines": [
-    "3000"
+    "with source.connect() as connection:",
+    "    print(connection.execute(COUNT).scalar())"
    ],
    "linesAfter": 0,
-   "pad": 10.6,
+   "pad": 10.43,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -114,9 +114,12 @@
     "wait:600",
     "open:C:/course/34/shop-payments/engines.py",
     "wait:1500",
-    "key:^{END}",
+    "key:^g",
+    "key:12",
     "key:{ENTER}",
-    "typeat:connect_args=READ_ONLY,",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:    connect_args=READ_ONLY,",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -129,11 +132,10 @@
    ],
    "expect": "C:/course/34/shop-payments/engines.py",
    "expectLines": [
-    "DELETED  3000 payments of the source, and nobody stopped me",
-    "STOPPED  cannot execute DELETE in a read-only transaction"
+    "    connect_args=READ_ONLY,"
    ],
    "linesAfter": 0,
-   "pad": 16.28,
+   "pad": 16.1,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -198,7 +200,10 @@
     "!!"
    ],
    "expect": "C:/course/34/shop-payments/ask.py",
-   "expectLines": [],
+   "expectLines": [
+    "values = {\"method\": method}",
+    "WHERE method = :method"
+   ],
    "linesAfter": 0,
    "pad": 13.83,
    "fixtures": {},
@@ -242,9 +247,12 @@
     "wait:600",
     "open:C:/course/34/shop-payments/move.py",
     "wait:1500",
-    "key:^{END}",
+    "key:^g",
+    "key:17",
     "key:{ENTER}",
-    "typeat:writing.execute(WRITE, rows)",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:        writing.execute(WRITE, rows)",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -257,17 +265,10 @@
    ],
    "expect": "C:/course/34/shop-payments/move.py",
    "expectLines": [
-    "read      3000",
-    "written   3000",
-    "read      3000",
-    "written   3000",
-    "source   3000 payments     658650.00 pounds",
-    "target      0 payments             0 pounds",
-    "DIFFERENT",
-    "source   3000 payments     658650.00 pounds"
+    "        writing.execute(WRITE, rows)"
    ],
    "linesAfter": 0,
-   "pad": 10.34,
+   "pad": 9.97,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -283,9 +284,12 @@
     "wait:600",
     "open:C:/course/34/shop-payments/move.py",
     "wait:1500",
-    "key:^{END}",
+    "key:^g",
+    "key:18",
     "key:{ENTER}",
-    "typeat:writing.commit()",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:        writing.commit()",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -298,17 +302,10 @@
    ],
    "expect": "C:/course/34/shop-payments/move.py",
    "expectLines": [
-    "read      3000",
-    "written   3000",
-    "read      3000",
-    "written   3000",
-    "source   3000 payments     658650.00 pounds",
-    "target      0 payments             0 pounds",
-    "DIFFERENT",
-    "source   3000 payments     658650.00 pounds"
+    "        writing.commit()"
    ],
    "linesAfter": 0,
-   "pad": 5.47,
+   "pad": 5.12,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -319,7 +316,7 @@
    "cue": 17,
    "setup": [
     "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/transfers.py, written by camera_payments.py 1. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. To get it there, before recording, off camera, copy camera_payments.py to /c/course/34/camera_payments.py and type python ../camera_payments.py 1. It says Ready to record. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/34/shop-payments, and no dialog is on the screen. This page creates no file: transfers.py already exists, and each save writes to the same path: /c/course/34/shop-payments/transfers.py.",
-    "cd /c/course/34 && python /c/course/34/camera_payments.py 1"
+    "cp /c/course/camera_payments.py /c/course/34/camera_payments.py && cd /c/course/34/shop-payments && (git rev-parse --git-dir >/dev/null 2>&1 || (git init -q -b main && git add . && git commit -q -m \"Start the project of the payments\")) && python /c/course/34/camera_payments.py 1"
    ],
    "gui": [
     "wait:600",
@@ -330,7 +327,7 @@
     "key:{ENTER}",
     "key:{HOME}",
     "key:+{END}",
-    "typeat:rows = [dict(row) for row in found.all()]",
+    "typeat:        rows = [dict(row) for row in found.all()]",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -345,14 +342,10 @@
    ],
    "expect": "C:/course/34/shop-payments/transfers.py",
    "expectLines": [
-    "WRONG    transfers.py",
-    "2600 new transfers, and an empty target",
-    "Expected 2600 rows in house.transfers. Found 1000",
-    "OK       Git",
-    "1 file changed, 1 insertion(+), 1 deletion(-)"
+    "        rows = [dict(row) for row in found.all()]"
    ],
    "linesAfter": 0,
-   "pad": 11.01,
+   "pad": 10.66,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
