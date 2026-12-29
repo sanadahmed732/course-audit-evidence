@@ -1645,6 +1645,17 @@ function Send-Key([IntPtr]$h, [string]$name) {
   Start-Sleep -Milliseconds 250
   Log ('KEY=' + $k + ' via=sendkeys')
 }
+function Signatures-Close([string]$a, [string]$b) {
+  # READBACK (Main, 30 Dec): the mintty cursor blinks inside the sampled grid, so two identical
+  # screens differ by a cell or two. Comparing the strings exactly made OUTPUT-SETTLE never see a
+  # stable screen and burn its full 30 x 400 ms on every beat. Counting the cells that differ
+  # separates a blink (a few) from a line being printed (dozens).
+  if (-not $a -or -not $b -or ($a.Length -ne $b.Length)) { return $false }
+  $d = 0
+  for ($i = 0; $i -lt $a.Length; $i++) { if ($a[$i] -ne $b[$i]) { $d++; if ($d -gt 6) { return $false } } }
+  return $true
+}
+
 function Screen-Signature([IntPtr]$h) {
   # a cheap fingerprint of the bottom of the terminal: if the shell runs a command, it changes
   $r = New-Object 'Win+RECT'
@@ -1817,8 +1828,12 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
       if ($null -eq $row) { Log 'PROMPTWAIT=noread blank row - not treated as a running program'; return }
       if ($row.sig -eq $prev) { $stable += 180 } else { $stable = 0; $prev = $row.sig }
       $waited = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
-      if (($row.green -ge 6) -and ($stable -ge 360)) { Log ('PROMPTWAIT=prompt waited=' + $waited); return }
-      if ((-not $wantPrompt) -and ($stable -ge 700)) { Log ('PROMPTWAIT=settled waited=' + $waited); return }
+      if (($row.green -ge 6) -and ($stable -ge 360)) { Log ('PROMPTWAIT=prompt waited=' + $waited); $script:beatReadyOk = $true; return }
+      # PROMPT-INK (Main, 30 Dec): the green test is a colour assumption about this image's prompt,
+      # and when it misses, every line of every beat burns the whole timeout. A row that holds ink
+      # and has not changed for 1.2 s is an idle shell whatever colour it is painted.
+      if (($row.ink -ge 3) -and ($stable -ge 900)) { Log ('PROMPTWAIT=settled-ink waited=' + $waited + ' green=' + $row.green + ' ink=' + $row.ink); $script:beatReadyOk = $true; return }
+      if ((-not $wantPrompt) -and ($stable -ge 700)) { Log ('PROMPTWAIT=settled waited=' + $waited); $script:beatReadyOk = $true; return }
       if ($wantPrompt -and ($stable -ge 3500)) {
         Log ('PROMPTWAIT=settled-no-prompt waited=' + $waited + ' green=' + $row.green)
         # The next line is a shell command and the prompt never came back: a program is still
@@ -1828,8 +1843,10 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
       }
       Start-Sleep -Milliseconds 180
     }
-    Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2))
-    if ($wantPrompt) { throw ('the shell prompt did not come back within the wait - a program is still running') }
+    Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' budget=' + $timeoutMs)
+    # READBACK (Main, 30 Dec): a 2 s budget is the short wait after this beat already read the
+    # window, so running out of it says nothing about a program. Only the full first wait does.
+    if ($wantPrompt -and $timeoutMs -ge 4000) { throw ('the shell prompt did not come back within the wait - a program is still running') }
   } catch {
     Log ('PROMPTWAIT=error ' + $_.Exception.Message)
     # The guards below exist to stop a beat from typing into a running program. Swallowing the
@@ -1853,7 +1870,11 @@ function Type-Line([string]$t, [int]$d = 30) {
   # the shell is alive at the end of every beat, so a prompt wait that times out here is logged
   # and the line is typed into a screen that has settled. Run 52097014278 died here on beat
   # P03 with the shell alive (PAGECLOSE=sentinel-screen on the beat before it).
-  try { Wait-Ready $target (Line-Is-Command $t) } catch { Log ('PROMPTWAIT-NONFATAL: ' + $_.Exception.Message) }
+  # READBACK (Main, 30 Dec): the window has already been read in this beat, so a later line needs a
+  # short wait - the 8 s is for the first read on an unknown screen, not for every command.
+  $wd = 8000
+  if ($script:beatReadyOk) { $wd = 2000 }
+  try { Wait-Ready $target (Line-Is-Command $t) $wd } catch { Log ('PROMPTWAIT-NONFATAL: ' + $_.Exception.Message) }
   # STRAY-KILL (Main, 27 Dec): whatever arrived while the prompt wait timed out is still sitting on
   # the input line, and the command is then typed after it, so bash reads one line of stray bytes
   # plus the command. That is part two run 52108322143, where the log's TYPED stayed clean ASCII and
@@ -1882,6 +1903,12 @@ function Type-Line([string]$t, [int]$d = 30) {
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
+  # TYPE-COUNTER (Main, 30 Dec): this is the path a real take types its terminal lines on, and it
+  # never added to the beat's counters. TYPE-FILL then read typedSec=0 while the line was on the
+  # screen and refused a good page with TYPE-UNDERFILL (run 12/2, beat 12-P04). PostText types at a
+  # fixed delay per character, so the typed time is the delay times the length.
+  $script:beatTypedMs = [int]$script:beatTypedMs + ([int]$d * [int]$t.Length)
+  $script:beatTypedChars = [int]$script:beatTypedChars + [int]$t.Length
   Start-Sleep -Milliseconds 1200
 }
 
@@ -1943,7 +1970,7 @@ if (Test-Path $bsFile) {
   $sessionBeats = @()
   # fixtures and afterSha used to be dropped here, so no beat in a GUI run was ever checked
   # against its declared hashes: the check ran, found nothing to compare, and stayed silent.
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; front = [string]$b.front; frontHold = [double]$b.frontHold; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
+  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; cwd = [string]$b.cwd; narrWindow = [double]$b.narrWindow; chars = [int]$b.chars; front = [string]$b.front; frontHold = [double]$b.frontHold; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   if ($l5Cue) {
@@ -1951,6 +1978,8 @@ if (Test-Path $bsFile) {
     if (([string]$bs.lecture) -ne $lec) { throw ('REFUSING TO RUN: ' + $bsFile + ' declares lecture ' + $bs.lecture + ', not ' + $lec) }
     if ($startDir -ne [string]$bs.cwd) { throw ('REFUSING TO RUN: terminal would start in ' + $startDir + ' but the beatset declares ' + $bs.cwd) }
     Log ('GUARD=pass file=' + $bsFile + ' lecture=' + $bs.lecture + ' cwd=' + $startDir)
+    # BEAT-CWD: the terminal starts here; a beat that declares another folder is moved before it starts.
+    $script:termCwd = [string]$startDir
 
     # ---- dry run: walk the beats in order; a file may be missing only if an earlier beat creates it ----
     $dryCwd = $startDir -replace '^/c/', 'C:/'
@@ -1982,8 +2011,23 @@ if (Test-Path $bsFile) {
       # cd /c/course, mkdir 06, cd 06, cp ... and judging the copy from the beat's first cwd
       # put check_lists.py in the wrong directory (lecture 7 R2 refused a correct beatset).
       $beatCwd = $dryCwd
-      foreach ($ln in @($b.setup)) { if ($ln) { $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim() } }
-      foreach ($ln in $b.lines) { $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim() }
+      # BEAT-CWD (Main, 30 Dec): a page can open in another folder (12-P16 opens a window in
+      # /c/course/12/stranger after the previous page left one). The dry run judges its paths from
+      # the folder the beat declares, not from wherever the previous page happened to end.
+      if ($b.cwd) { $beatCwd = [string]$b.cwd }
+      # COMMENT-NOT-COMMAND (Main, 30 Dec): `# capture.start: ...` is an instruction to the operator,
+      # not a command. The dry run read it as one and looked for files named inside the prose, which
+      # refused good beatsets on paths nobody ever types (12-P22 and the camera_tool.py line).
+      foreach ($ln in @($b.setup)) {
+        if (-not $ln) { continue }
+        if (([string]$ln).TrimStart().StartsWith('#')) { continue }
+        $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim()
+      }
+      foreach ($ln in $b.lines) {
+        if (-not $ln) { continue }
+        if (([string]$ln).TrimStart().StartsWith('#')) { continue }
+        $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim()
+      }
       if ($b.gui) { foreach ($g in $b.gui) { if ($g -match '^open:(.+)$') { $cmds += ('open:' + $matches[1]) } } }
       # pass 1: what this beat creates
       # an editor save creates the file too: gui save:<path> is a Ctrl+S + Save As, and the
@@ -2070,6 +2114,10 @@ if (Test-Path $bsFile) {
       # pass 2: what this beat needs
       $ranPython = $false
       $beatCwd = $dryCwd
+      # BEAT-CWD (Main, 30 Dec): a page can open in another folder (12-P16 opens a window in
+      # /c/course/12/stranger after the previous page left one). The dry run judges its paths from
+      # the folder the beat declares, not from wherever the previous page happened to end.
+      if ($b.cwd) { $beatCwd = [string]$b.cwd }
       foreach ($c in $cmds) {
         $cdTarget = ''
         # CD-AND (Main, 29 Dec): `cd X && python camera.py 2` is one line, and the cd applies to the
@@ -2176,6 +2224,7 @@ if ($want -eq 'PROBE') {
       if (-not (Test-Path $bashExe)) { $bashExe = 'C:\Program Files\Git\usr\bin\bash.exe' }
       foreach ($sc in @($b.setup)) {
         if (-not $sc) { continue }
+        if (([string]$sc).TrimStart().StartsWith('#')) { continue }
         $scClean = (([string]$sc) -replace '\s*@\d+\s*$','').Trim()
         $scOut = (& $bashExe -lc $scClean 2>&1 | Out-String)
         $scRc = $LASTEXITCODE
@@ -2191,6 +2240,23 @@ if ($want -eq 'PROBE') {
       $script:beatTypedMs = 0; $script:beatTypedChars = 0
       $script:curBeat = [string]$b.id; $script:narrWindow = [double]$b.narrWindow
     }
+    # BEAT-CWD (Main, 30 Dec): the filmed terminal only changes folder by being typed at, and a page
+    # that opens elsewhere has no line that says so. The cd is typed in the gap before BEAT_START, so
+    # its echo falls in the tail of the previous segment that normalize_seg trims to the narration.
+    if ($b.cwd) {
+      $wantCwd = [string]$b.cwd
+      if ($wantCwd -ne $script:termCwd) {
+        foreach ($ch in ('cd ' + $wantCwd).ToCharArray()) {
+          [Keys]::PostChar($termHwnd, [char]$ch)
+          Start-Sleep -Milliseconds 25
+        }
+        [Keys]::PostChar($termHwnd, [char]13)
+        Start-Sleep -Milliseconds 350
+        Log ('BEAT-CWD ' + $b.id + ' from=' + $script:termCwd + ' to=' + $wantCwd)
+        $script:termCwd = $wantCwd
+      }
+    }
+    $script:beatReadyOk = $false
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
@@ -2525,6 +2591,7 @@ if ($want -eq 'GUI') {
       if (-not (Test-Path $bashExe)) { $bashExe = 'C:\Program Files\Git\usr\bin\bash.exe' }
       foreach ($sc in @($b.setup)) {
         if (-not $sc) { continue }
+        if (([string]$sc).TrimStart().StartsWith('#')) { continue }
         $scClean = (([string]$sc) -replace '\s*@\d+\s*$','').Trim()
         $scOut = (& $bashExe -lc $scClean 2>&1 | Out-String)
         $scRc = $LASTEXITCODE
@@ -2532,6 +2599,23 @@ if ($want -eq 'GUI') {
         if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' ' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
       }
     }
+    # BEAT-CWD (Main, 30 Dec): the filmed terminal only changes folder by being typed at, and a page
+    # that opens elsewhere has no line that says so. The cd is typed in the gap before BEAT_START, so
+    # its echo falls in the tail of the previous segment that normalize_seg trims to the narration.
+    if ($b.cwd) {
+      $wantCwd = [string]$b.cwd
+      if ($wantCwd -ne $script:termCwd) {
+        foreach ($ch in ('cd ' + $wantCwd).ToCharArray()) {
+          [Keys]::PostChar($termHwnd, [char]$ch)
+          Start-Sleep -Milliseconds 25
+        }
+        [Keys]::PostChar($termHwnd, [char]13)
+        Start-Sleep -Milliseconds 350
+        Log ('BEAT-CWD ' + $b.id + ' from=' + $script:termCwd + ' to=' + $wantCwd)
+        $script:termCwd = $wantCwd
+      }
+    }
+    $script:beatReadyOk = $false
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
@@ -3486,7 +3570,7 @@ if ($want -eq 'GUI') {
             Start-Sleep -Milliseconds 400
             $settleTicks = $w + 1
             $sigW = Screen-Signature $tp2
-            if ($sigW -and $sigPrev -and ($sigW -eq $sigPrev)) { $stable++ } else { $stable = 0 }
+            if (Signatures-Close $sigW $sigPrev) { $stable++ } else { $stable = 0 }
             $sigPrev = $sigW
             if ($stable -ge 3) { break }
           }
