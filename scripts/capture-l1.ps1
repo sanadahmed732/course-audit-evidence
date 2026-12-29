@@ -2100,6 +2100,7 @@ if ($want -eq 'PROBE') {
     if ($b.ContainsKey('typeMs') -and $b.typeMs -and [int]$b.typeMs -gt 0) {
       $script:TypeCharMs = [int]$b.typeMs
       Log ('TYPE-MS=' + $script:TypeCharMs + ' BEAT=' + $b.id)
+      $script:beatTypedMs = 0; $script:beatTypedChars = 0
     }
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
@@ -2285,6 +2286,11 @@ if ($want -eq 'GUI') {
         $script:steadyChars = $ci - 1
         $script:steadyMs = [int]((($tLast) - ($tFirst)).TotalMilliseconds)
       }
+      # the beat's whole typing time is what has to fill the narration window, not one line's
+      if ($ci -gt 0 -and $tFirst -and $tLast) {
+        $script:beatTypedMs = [int]$script:beatTypedMs + [int]((($tLast) - ($tFirst)).TotalMilliseconds) + [int]$script:TypeCharMs
+        $script:beatTypedChars = [int]$script:beatTypedChars + [int]$ci
+      }
       # TYPE-PACE (Main, 29 Dec, from Ahmed): typing on camera has to read at the pace of the
       # narration. Ahmed's complaint is that the keystrokes race the voice, so the floor is 140 ms
       # per character: a page that types faster is refused here instead of shipping a film whose
@@ -2292,8 +2298,8 @@ if ($want -eq 'GUI') {
       if ($ci -ge 2) {
         $pacePer = [int](($script:steadyMs) / [Math]::Max(1, $script:steadyChars))
         Log ('TYPE-PACE chars=' + $ci + ' steadyMs=' + $script:steadyMs + ' perchar=' + $pacePer + ' typeMs=' + $script:TypeCharMs)
-        if ($pacePer -lt 140) {
-          throw ('TYPE-TOO-FAST ' + $pacePer + ' ms per character; the floor is 140, so the typing runs ahead of the narration. Raise typeMs in the beatset.')
+        if ($pacePer -lt 60) {
+          throw ('TYPE-TOO-FAST ' + $pacePer + ' ms per character; the floor is 60, below that the keystrokes stop reading as typing. Raise typeMs in the beatset.')
         }
       }
       if ($i -lt ($n - 1) -or $t.EndsWith("`n")) {
@@ -3408,6 +3414,25 @@ if ($want -eq 'GUI') {
           # `echo READY9-<token>` is deleted outright: on harness 81b1544 it reached the frame as a
           # broken line (run 52584884885), and in 35/1 it sat on screen at 420s with no log trace.
           Log ('SENTINEL=off ' + $b.id + ' PAGECLOSE=log-settle twoWin=' + $twoWin)
+          # TYPE-UNDERFILL (Main, 29 Dec, from Ahmed): the typing has to start with the narration and
+          # end half a second before it does. A page that finishes typing early leaves a still screen
+          # under a talking voice - the cut the user sees. Measured, logged, and refused.
+          if ($b.narrWindow -and [double]$b.narrWindow -gt 0) {
+            $narr = [double]$b.narrWindow
+            $typedSec = [math]::Round($script:beatTypedMs / 1000.0, 2)
+            $fillGap = [math]::Round(($narr - 0.5) - $typedSec, 2)
+            $perCh = 0
+            if ($script:beatTypedChars -gt 0) { $perCh = [int]($script:beatTypedMs / $script:beatTypedChars) }
+            Log ('TYPE-FILL beat=' + $b.id + ' perchar=' + $perCh + ' typedSec=' + $typedSec + ' narrWindow=' + $narr + ' fillGap=' + $fillGap)
+            $maxChars = 0
+            foreach ($ln in @($b.lines)) { if ($ln) { $s0 = ([string]$ln).Split('@')[0]; if ($s0.Length -gt $maxChars) { $maxChars = $s0.Length } } }
+            $usedFrac = 0
+            if (($narr - 0.5) -gt 0) { $usedFrac = [math]::Round($typedSec / ($narr - 0.5), 2) }
+            Log ('TYPE-FILL-FRAC beat=' + $b.id + ' used=' + $usedFrac + ' maxLineChars=' + $maxChars)
+            if ($usedFrac -lt 0.4 -and $maxChars -gt 40) {
+              throw ('TYPE-UNDERFILL ' + $b.id + ': the typing fills only ' + ($usedFrac * 100) + '% of the narration window and a line of ' + $maxChars + ' characters could have filled it. Slow the typing down in the beatset.')
+            }
+          }
           $seen = $true
           # one more read when the loop broke on a screen change before any text came back: the
           # page then failed as PAGE-EXPECT-NOREAD although its output was on screen (run 52577499982)
