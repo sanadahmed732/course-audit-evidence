@@ -1,0 +1,309 @@
+{
+ "lecture": 30,
+ "session": "l30p1-capture",
+ "cwd": "/c/course/30/shop-profile",
+ "warm": "C:/course",
+ "prestage": [
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/vscode/bin && for d in /c/Users/runneradmin/pgsql/bin /c/tools/pgsql/bin; do if [ -x \"$d/psql.exe\" ]; then printf '#!/bin/bash\\nexec \"%s/psql.exe\" \"$@\"\\n' \"$d\" > /c/vscode/bin/psql; fi; done; chmod +x /c/vscode/bin/psql && /c/vscode/bin/psql --version",
+  "mkdir -p /c/course/30",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l30/camera_profile.py /d/a/course-audit-evidence/course-audit-evidence/assets/l30/check_profile.py /d/a/course-audit-evidence/course-audit-evidence/assets/l30/start_profile.py /c/course/30/",
+  "cd /c/course/30",
+  "python start_profile.py",
+  "grep -q PGDATABASE /c/course/17/shop-db/pg.env || echo 'export PGDATABASE=shop' >> /c/course/17/shop-db/pg.env; cat /c/course/17/shop-db/pg.env"
+ ],
+ "beats": [
+  {
+   "id": "01_OLD_MAP_C1",
+   "page": "01_old_map",
+   "cue": 1,
+   "setup": [
+    "# capture.start: Record this shot last, after cue 16 and before part two is recorded. A new Git Bash window, in /c/course/30/shop-profile. On disk before recording, off camera: /c/course/30/shop-profile/before.sql, made by start_profile.py at cue 3. The database profile is there too, made by tables.sql at cue 3.",
+    "cd /c/course/30 && python camera_profile.py 01_old_map"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "source ../../17/shop-db/pg.env",
+    "psql -d profile -f before.sql"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 9.49,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "03_MAKE_PROJECT_C3",
+   "page": "03_make_project",
+   "cue": 3,
+   "setup": [
+    "# capture.start: A new Git Bash window, in /c/course. On disk before recording, off camera: /c/course/start_profile.py and /c/course/check_profile.py, copied there from the files of this lecture. /c/course/17/shop-db/pg.env, made in lecture seventeen. /c/course/29/shop-spec, made by start_spec.py in lecture twenty-nine, with spec.md, map.csv, refunds.md and refundmap.csv as its recording left them. PostgreSQL still has the fake password not-a-real-password, and Git still has the name and the noreply address from lecture four. There is no /c/course/30, and there is no database named profile.",
+    "cd /c/course/30 && python camera_profile.py 03_make_project"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "mkdir 30",
+    "mv start_profile.py check_profile.py 30/",
+    "cd 30",
+    "python start_profile.py",
+    "cd shop-profile",
+    "git init -b main",
+    "git add .",
+    "git commit -m \"Start with the map of lecture 29\"",
+    "git tag lecture29",
+    "source ../../17/shop-db/pg.env",
+    "psql -c \"CREATE DATABASE profile\"",
+    "psql -d profile -f tables.sql",
+    "cat map.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "05_INSIDE_AMOUNT_C5",
+   "page": "05_inside_amount",
+   "cue": 5,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/30/shop-profile, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/30/shop-profile/fields.sql, made by start_profile.py at cue 3. /c/course/30/shop-profile/meaning.sql, made by start_profile.py at cue 3. The database profile is there too, made by tables.sql at cue 3. Use a wide window, so that each row stays on one line.",
+    "cd /c/course/30 && python camera_profile.py 05_inside_amount"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d profile -v table=orders -f fields.sql",
+    "psql -d profile -f meaning.sql"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 10.45,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "06_FIRST_FIX_C6",
+   "page": "06_first_fix",
+   "cue": 6,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/30/shop-profile, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/30/shop-profile/map.csv, copied from lecture twenty-nine by start_profile.py at cue 3. /c/course/30/shop-profile/sources.py, made by start_profile.py at cue 3. The database profile is there too, made by tables.sql at cue 3. Also before recording, off camera, open VS Code on that folder once, and close its question about trusting the authors and its welcome page. One VS Code window is open on /c/course/30/shop-profile, and no dialog is on the screen. This page creates no file: map.csv already exists, and each save writes to the same path: /c/course/30/shop-profile/map.csv.",
+    "cd /c/course/30 && python camera_profile.py 06_first_fix"
+   ],
+   "gui": [
+    "wait:600",
+    "open:map.csv",
+    "typeat:: target,source,rule,known,seen",
+    "typeat:: sales,shop.orders.items_amount,add up the orders that are not cancelled,yes,amount holds the delivery fee in all 1969 lines",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 5.28,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "08_COUNT_IT_C8",
+   "page": "08_count_it",
+   "cue": 8,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/30/shop-profile, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/30/shop-profile/size.sql, made by start_profile.py at cue 3. The database profile is there too, made by tables.sql at cue 3. One VS Code window is open on /c/course/30/shop-profile, and no dialog is on the screen. This page creates no file: size.sql already exists, and each save writes to the same path: /c/course/30/shop-profile/size.sql.",
+    "cd /c/course/30 && python camera_profile.py 08_count_it"
+   ],
+   "gui": [
+    "wait:600",
+    "open:size.sql",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 10.46,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "09_TWO_NIGHTS_C9",
+   "page": "09_two_nights",
+   "cue": 9,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/30/shop-profile, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/30/shop-profile/nights.sql, made by start_profile.py at cue 3. The database profile is there too, made by tables.sql at cue 3. Use a wide window, so that each row stays on one line.",
+    "cd /c/course/30 && python camera_profile.py 09_two_nights"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d profile -v feed=orders -f nights.sql",
+    "psql -d profile -c \"SELECT ordered_at::date AS day, count(*) AS lines FROM shop.orders WHERE ordered_at::date IN ('2026-11-17', '2026-12-08') GROUP BY 1 ORDER BY 1\""
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 5.94,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "11_NINE_OR_ELEVEN_C11",
+   "page": "11_nine_or_eleven",
+   "cue": 11,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/30/shop-profile, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/30/shop-profile/spec.md, copied from lecture twenty-nine by start_profile.py at cue 3. /c/course/30/shop-profile/fresh.sql, made by start_profile.py at cue 3. The database profile is there too, made by tables.sql at cue 3.",
+    "cd /c/course/30 && python camera_profile.py 11_nine_or_eleven"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "grep max_age spec.md",
+    "psql -d profile -v now='2026-12-19 09:00' -f fresh.sql"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 8.49,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "12_WHICH_CLOCK_C12",
+   "page": "12_which_clock",
+   "cue": 12,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/30/shop-profile, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/30/shop-profile/hours.sql, made by start_profile.py at cue 3. The database profile is there too, made by tables.sql at cue 3. The window is tall enough for 20 lines.",
+    "cd /c/course/30 && python camera_profile.py 12_which_clock"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d profile -f hours.sql"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 10.7,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "13_SECOND_FIX_C13",
+   "page": "13_second_fix",
+   "cue": 13,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/30/shop-profile, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/30/shop-profile/map.csv, made by start_profile.py at cue 3, and then written in at cue 6. /c/course/30/shop-profile/sources.py, made by start_profile.py at cue 3. The database profile is there too, made by tables.sql at cue 3. One VS Code window is open on /c/course/30/shop-profile, and no dialog is on the screen. This page creates no file: map.csv already exists, and each save writes to the same path: /c/course/30/shop-profile/map.csv.",
+    "cd /c/course/30 && python camera_profile.py 13_second_fix"
+   ],
+   "gui": [
+    "wait:600",
+    "open:map.csv",
+    "open:at",
+    "typeat:: week_start,shop.orders.ordered_at,the Saturday on or before the day in Cairo time,yes,the first hour is 8 and we open at 10: it is UTC",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 5.22,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "14_WRITE_PROFILE_C14",
+   "page": "14_write_profile",
+   "cue": 14,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/30/shop-profile, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/30/shop-profile/profile.md, made by start_profile.py at cue 3. /c/course/30/shop-profile/size.sql, made by start_profile.py at cue 3, and then written in at cue 8. /c/course/30/shop-profile/map.csv, made by start_profile.py at cue 3, and then written in at cue 13. One VS Code window is open on /c/course/30/shop-profile, and no dialog is on the screen. This page creates no file: profile.md already exists, and each save writes to the same path: /c/course/30/shop-profile/profile.md.",
+    "cd /c/course/30 && python camera_profile.py 14_write_profile"
+   ],
+   "gui": [
+    "wait:600",
+    "open:profile.md",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "git commit -m \"Profile the size and the age, and correct 2 lines of the map\""
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 7.96,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "16_ARRIVED_OR_UNTIL_C16",
+   "page": "16_arrived_or_until",
+   "cue": 16,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/30/shop-profile, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/30/shop-profile/refundsize.sql, written by camera_profile.py 1. /c/course/30/shop-profile/refundprofile.md, written by camera_profile.py 1. The database profile is there too, made by tables.sql at cue 3. To get them there, before recording, off camera, copy camera_profile.py to /c/course/30/camera_profile.py and type python ../camera_profile.py 1. It says Ready to record. One VS Code window is open on /c/course/30/shop-profile, and no dialog is on the screen. This page creates no file: refundsize.sql and refundprofile.md already exist, and each save writes to the same path: /c/course/30/shop-profile/refundsize.sql and /c/course/30/shop-profile/refundprofile.md.",
+    "cd /c/course/30 && python camera_profile.py 16_arrived_or_until"
+   ],
+   "gui": [
+    "wait:600",
+    "open:refundsize.sql",
+    "typeat:SELECT max(data_until) AS data_until",
+    "open:refundprofile.md",
+    "typeat:: - age_hours: 13",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_profile.py --part 1",
+    "git commit -m \"Measure the age from the data\"",
+    "python ../check_profile.py --part 1"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 3.1,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ],
+ "declares": {}
+}
