@@ -4,13 +4,7 @@
  "cwd": "/c/course/29/shop-spec",
  "warm": "C:/course",
  "prestage": [
-  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
-  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Program Files/PostgreSQL/18/bin/psql.exe\" \"$@\"\\n' > /c/vscode/bin/psql && chmod +x /c/vscode/bin/psql && /c/vscode/bin/psql --version",
-  "grep -q '^export PGDATABASE=' /c/course/17/shop-db/pg.env || echo 'export PGDATABASE=shop' >> /c/course/17/shop-db/pg.env",
-  "mkdir -p /c/course/29",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l29/camera_spec.py /d/a/course-audit-evidence/course-audit-evidence/assets/l29/check_spec.py /d/a/course-audit-evidence/course-audit-evidence/assets/l29/start_spec.py /c/course/29/",
-  "cd /c/course/29",
-  "python start_spec.py"
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l29/prestage-p2.sh"
  ],
  "beats": [
   {
@@ -47,21 +41,29 @@
    "gui": [
     "wait:600",
     "open:spec.md",
+    "wait:1500",
     "key:^{END}",
+    "key:Enter",
     "typeat:- allowed_error_percent: 0.5",
+    "key:Enter",
     "typeat:- against: finance.closed_weeks",
+    "key:Enter",
     "typeat:- missing_rows: 0",
+    "key:Enter",
     "typeat:- repeated_keys: 0",
-    "key:^s",
     "wait:500",
     "key:^s",
-    "wait:1200"
+    "wait:1200",
+    "termfocus",
+    "wait:500"
    ],
-   "lines": [],
+   "lines": [
+    "tail -4 spec.md"
+   ],
    "expect": "",
    "expectLines": [],
    "linesAfter": 0,
-   "pad": 10.43,
+   "pad": 7.45,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -76,19 +78,32 @@
    "gui": [
     "wait:600",
     "open:map.csv",
+    "wait:1500",
     "key:^{END}",
+    "key:Enter",
     "typeat:week_start,shop.orders.ordered_at,the Saturday on or before the day,yes",
+    "key:Enter",
     "typeat:branch,shop.orders.branch_name,as it is,yes",
+    "key:Enter",
     "typeat:sales,shop.orders.amount,add up the orders that are not cancelled,yes",
+    "key:Enter",
     "typeat:goal,,Who keeps the goal of each branch?,ask",
-    "key:^s",
+    "key:^g",
+    "key:3",
+    "key:Enter",
+    "key:{HOME}",
+    "key:+{END}",
     "typeat:branch,shop.branches.name,join on branch_id,yes",
-    "key:^s",
     "wait:500",
     "key:^s",
-    "wait:1200"
+    "wait:1200",
+    "termfocus",
+    "wait:500"
    ],
-   "lines": [],
+   "lines": [
+    "python sources.py map.csv",
+    "python sources.py map.csv"
+   ],
    "expect": "",
    "expectLines": [],
    "linesAfter": 0,
@@ -107,10 +122,12 @@
    "gui": [
     "wait:600",
     "open:spec.md",
+    "wait:1500",
     "key:^{END}",
+    "key:Enter",
     "typeat:- out_of_scope: the goal of each branch",
+    "key:Enter",
     "typeat:- signed_by: the owner on 2026-12-17",
-    "key:^s",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -118,13 +135,14 @@
     "wait:500"
    ],
    "lines": [
+    "cat spec.md",
     "git add .",
     "git commit -m \"Sign the page with its map\""
    ],
    "expect": "",
    "expectLines": [],
    "linesAfter": 0,
-   "pad": 5.85,
+   "pad": 3.55,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -139,27 +157,46 @@
    "gui": [
     "wait:600",
     "open:accept.sql",
+    "wait:1500",
     "key:^{END}",
+    "key:Enter",
     "typeat:WITH tests (test, allowed, found) AS (",
+    "key:Enter",
     "typeat:SELECT 'repeated keys', 0, count(*) - count(DISTINCT (week_start, branch))",
+    "key:Enter",
     "typeat:FROM report.weekly_sales",
+    "key:Enter",
     "typeat:UNION ALL",
+    "key:Enter",
     "typeat:SELECT 'missing rows', 0, count(*)",
+    "key:Enter",
     "typeat:FROM finance.closed_weeks AS c",
+    "key:Enter",
     "typeat:LEFT JOIN report.weekly_sales AS r USING (week_start, branch)",
+    "key:Enter",
     "typeat:WHERE r.sales IS NULL",
+    "key:Enter",
     "typeat:UNION ALL",
+    "key:Enter",
     "typeat:SELECT 'difference in percent', 0.5, max(abs(r.sales - c.sales) * 100 / c.sales)",
+    "key:Enter",
     "typeat:FROM finance.closed_weeks AS c",
+    "key:Enter",
     "typeat:JOIN report.weekly_sales AS r USING (week_start, branch)",
+    "key:Enter",
     "typeat:UNION ALL",
+    "key:Enter",
     "typeat:SELECT 'age in hours', 9, extract(epoch FROM timestamp :'now' - loaded_until) / 3600",
+    "key:Enter",
     "typeat:FROM shop.loads",
+    "key:Enter",
     "typeat:WHERE report = 'weekly_sales'",
+    "key:Enter",
     "typeat:)",
+    "key:Enter",
     "typeat:SELECT test, allowed, round(found, 2) AS found, CASE WHEN found <= allowed THEN 'PASS' ELSE 'FAIL' END AS result",
+    "key:Enter",
     "typeat:FROM tests;",
-    "key:^s",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -167,6 +204,7 @@
     "wait:500"
    ],
    "lines": [
+    "psql -d delivery -f build.sql",
     "psql -d delivery -v now='2026-12-19 09:00' -f accept.sql"
    ],
    "expect": "",
@@ -175,7 +213,7 @@
    "pad": 0.0,
    "fixtures": {},
    "afterSha": {},
-   "typeMs": 21
+   "typeMs": 20
   },
   {
    "id": "29-P11_ONE_LINE_FIX_C29-P11",
@@ -187,8 +225,13 @@
    "gui": [
     "wait:600",
     "open:build.sql",
+    "wait:1500",
+    "key:^g",
+    "key:10",
+    "key:Enter",
+    "key:{HOME}",
+    "key:+{END}",
     "typeat:WHERE o.ordered_at >= '2026-12-05' AND o.status <> 'cancelled'",
-    "key:^s",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -196,6 +239,7 @@
     "wait:500"
    ],
    "lines": [
+    "psql -d delivery -f build.sql",
     "psql -d delivery -v now='2026-12-19 09:00' -f accept.sql",
     "git add .",
     "git commit -m \"Test the report, and leave out the cancelled orders\""
@@ -203,7 +247,7 @@
    "expect": "",
    "expectLines": [],
    "linesAfter": 0,
-   "pad": 1.53,
+   "pad": 0.0,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -214,13 +258,18 @@
    "cue": "29-P14",
    "setup": [
     "# capture.start: Same Git Bash window, in /c/course/29/shop-spec, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/29/shop-spec/refunds.md, /c/course/29/shop-spec/refundmap.csv, /c/course/29/shop-spec/refundtest.sql, with the recording answers in them. To get them there, before recording, off camera, copy camera_spec.py to /c/course/29/camera_spec.py and type python ../camera_spec.py 2. It says Ready to record. One VS Code window is open on /c/course/29/shop-spec, and no dialog is on the screen. This page creates no file: refundtest.sql already exists, and each save writes to the same path: /c/course/29/shop-spec/refundtest.sql.",
-    "cd /c/course/29 && python camera_spec.py 2"
+    "cd /c/course/29/shop-spec && python /c/course/29/camera_spec.py 2"
    ],
    "gui": [
     "wait:600",
     "open:refundtest.sql",
+    "wait:1500",
+    "key:^g",
+    "key:11",
+    "key:Enter",
+    "key:{HOME}",
+    "key:+{END}",
     "typeat:SELECT 'difference in percent', 0.5, max(abs(r.refunds - c.refunds) * 100 / c.refunds)",
-    "key:^s",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -229,17 +278,19 @@
    ],
    "lines": [
     "python ../check_spec.py --part 2",
+    "git add .",
     "git commit -m \"Measure each row alone\"",
     "python ../check_spec.py --part 2"
    ],
    "expect": "",
    "expectLines": [],
    "linesAfter": 0,
-   "pad": 3.48,
+   "pad": 1.27,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
   }
  ],
- "declares": {}
+ "declares": {},
+ "allow_lecture_dir": true
 }
