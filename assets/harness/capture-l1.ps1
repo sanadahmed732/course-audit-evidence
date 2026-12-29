@@ -2121,6 +2121,7 @@ if ($want -eq 'PROBE') {
       $script:TypeCharMs = [int]$b.typeMs
       Log ('TYPE-MS=' + $script:TypeCharMs + ' BEAT=' + $b.id)
       $script:beatTypedMs = 0; $script:beatTypedChars = 0
+      $script:curBeat = [string]$b.id; $script:narrWindow = [double]$b.narrWindow
     }
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
