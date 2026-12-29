@@ -4,42 +4,18 @@
  "cwd": "/c/course/29/shop-spec",
  "warm": "C:/course",
  "prestage": [
-  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l29/prestage-p2.sh"
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l29/prestage-pg.sh",
+  "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/course/17/shop-db",
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/course/29",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l29/camera_spec.py /c/course/29/camera_spec.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l29/check_spec.py /c/course/29/check_spec.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l29/start_spec.py /c/course/29/start_spec.py",
+  "cd /c/course/29 && PATH=/c/vscode/bin:/c/pg18/pgsql/bin:$PATH python start_spec.py"
  ],
  "beats": [
-  {
-   "id": "29-P01_ALL_PASS_C29-P01",
-   "page": "29-P01_all_pass",
-   "cue": "29-P01",
-   "setup": [
-    "# capture.start: Record this shot last, after 29-P14. A new Git Bash window, in /c/course/29/shop-spec. On disk before recording, off camera: /c/course/29/shop-spec/map.csv and /c/course/29/shop-spec/accept.sql, as 29-P06 and 29-P10 left them. The table report.weekly_sales is there too, as 29-P11 built it."
-   ],
-   "gui": [
-    "termfocus",
-    "wait:500"
-   ],
-   "lines": [
-    "source /c/course/17/shop-db/pg.env",
-    "python /c/course/29/shop-spec/sources.py /c/course/29/shop-spec/map.csv",
-    "psql -d delivery -v now='2026-12-19 09:00' -f /c/course/29/shop-spec/accept.sql"
-   ],
-   "expect": "",
-   "expectLines": [
-    "OK      week_start comes from shop.orders.ordered_at",
-    "MISSING branch: there is no shop.orders.branch_name",
-    "OK      sales comes from shop.orders.amount",
-    "ASK     goal: Who keeps the goal of each branch?",
-    "test          | allowed | found | result",
-    "-----------------------+---------+-------+--------",
-    "repeated keys         |       0 |  0.00 | PASS",
-    "missing rows          |       0 |  0.00 | PASS"
-   ],
-   "linesAfter": 0,
-   "pad": 4.44,
-   "fixtures": {},
-   "afterSha": {},
-   "typeMs": 45
-  },
   {
    "id": "29-P04_WRITE_LIMITS_C29-P04",
    "page": "29-P04_write_limits",
@@ -302,7 +278,7 @@
    "cue": "29-P14",
    "setup": [
     "# capture.start: Same Git Bash window, in /c/course/29/shop-spec, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/29/shop-spec/refunds.md, /c/course/29/shop-spec/refundmap.csv, /c/course/29/shop-spec/refundtest.sql, with the recording answers in them. To get them there, before recording, off camera, copy camera_spec.py to /c/course/29/camera_spec.py and type python ../camera_spec.py 2. It says Ready to record. One VS Code window is open on /c/course/29/shop-spec, and no dialog is on the screen. This page creates no file: refundtest.sql already exists, and each save writes to the same path: /c/course/29/shop-spec/refundtest.sql.",
-    "cd /c/course/29/shop-spec && python /c/course/29/camera_spec.py 2"
+    "cd /c/course/29 && python /c/course/34/camera_spec.py 2"
    ],
    "gui": [
     "wait:600",
@@ -342,8 +318,40 @@
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
+  },
+  {
+   "id": "29-P01_ALL_PASS_C29-P01",
+   "page": "29-P01_all_pass",
+   "cue": "29-P01",
+   "setup": [
+    "# capture.start: Record this shot last, after 29-P14. A new Git Bash window, in /c/course/29/shop-spec. On disk before recording, off camera: /c/course/29/shop-spec/map.csv and /c/course/29/shop-spec/accept.sql, as 29-P06 and 29-P10 left them. The table report.weekly_sales is there too, as 29-P11 built it."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "source /c/course/17/shop-db/pg.env",
+    "python /c/course/29/shop-spec/sources.py /c/course/29/shop-spec/map.csv",
+    "psql -d delivery -v now='2026-12-19 09:00' -f /c/course/29/shop-spec/accept.sql"
+   ],
+   "expect": "",
+   "expectLines": [
+    "OK      week_start comes from shop.orders.ordered_at",
+    "MISSING branch: there is no shop.orders.branch_name",
+    "OK      sales comes from shop.orders.amount",
+    "ASK     goal: Who keeps the goal of each branch?",
+    "test          | allowed | found | result",
+    "-----------------------+---------+-------+--------",
+    "repeated keys         |       0 |  0.00 | PASS",
+    "missing rows          |       0 |  0.00 | PASS"
+   ],
+   "linesAfter": 0,
+   "pad": 4.44,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
   }
  ],
- "declares": {},
- "allow_lecture_dir": true
+ "declares": {}
 }

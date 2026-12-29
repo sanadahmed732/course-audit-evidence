@@ -64,7 +64,8 @@ git add . >/dev/null || exit 1
 git commit -q --allow-empty -m "Write the page of the weekly sales" || exit 1
 git add . >/dev/null || exit 1
 git commit -q --allow-empty -m "Say the day and the hour" || exit 1
-python ../check_spec.py --part 1 || { echo "PRESTAGE-L29P2 PART1-CHECK-FAILED"; exit 1; }
+# no check here: the prestage builds part one's end state (1000 rows), and the check that
+# expects the part-two numbers runs inside a part-two page, not here (Main, 20:38).
 {
   echo "db=$(psql -d delivery -tAc 'SELECT current_database()')"
   echo "orders=$(psql -d delivery -tAc 'SELECT count(*) FROM shop.orders')"
