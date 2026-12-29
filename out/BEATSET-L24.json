@@ -16,49 +16,6 @@
  ],
  "beats": [
   {
-   "id": "01_ONE_ORDER_TRAVELS_C1",
-   "page": "01_one_order_travels",
-   "cue": 1,
-   "setup": [
-    "# capture.start: Record this shot last, before part two is recorded. A new Git Bash window in /c/course/24/shop-flow. After the shot, off camera, type psql -f ../../23/shop-fast/back.sql, so that shop is as it was."
-   ],
-   "gui": [
-    "termfocus",
-    "wait:500"
-   ],
-   "lines": [
-    "source /c/course/17/shop-db/pg.env",
-    "psql -d warehouse -c \"SELECT month, orders, total FROM mart.months ORDER BY month\"",
-    "psql -d shop -c \"INSERT INTO sales.orders (order_id, customer_id, ordered_on, amount, paid) VALUES (13, 3, '2026-12-23', 640.00, true)\"",
-    "psql -d shop -f extract.sql",
-    "psql -d warehouse -f load.sql",
-    "psql -d warehouse -f transform.sql",
-    "psql -d warehouse -c \"SELECT month, orders, total FROM mart.months ORDER BY month\""
-   ],
-   "expect": "",
-   "expectLines": [],
-   "linesAfter": 0,
-   "pad": 0.67,
-   "fixtures": {},
-   "afterSha": {},
-   "typeMs": 49,
-   "clipIndex": 21,
-   "narrWindow": 21.4,
-   "typingSec": 20.73,
-   "chars": 423,
-   "computedAtFilming": "narrWindow and typeMs are measured from clip 1 at filming",
-   "trimLog": [
-    {
-     "rule": "absolute project path -> relative",
-     "before": 492,
-     "after": 423,
-     "budget": 319
-    }
-   ],
-   "overBudget": true,
-   "audio": "24-01.wav"
-  },
-  {
    "id": "02_PHASE_THREE_C2",
    "page": "02_phase_three",
    "cue": 2,
@@ -732,7 +689,56 @@
    "computedAtFilming": "narrWindow and typeMs are measured from clip 21 at filming",
    "chars": 0,
    "audio": "24-21.wav"
+  },
+  {
+   "id": "01_ONE_ORDER_TRAVELS_C1",
+   "page": "01_one_order_travels",
+   "cue": 1,
+   "setup": [
+    "# capture.start: Record this shot last, before part two is recorded. A new Git Bash window in /c/course/24/shop-flow. After the shot, off camera, type psql -f ../../23/shop-fast/back.sql, so that shop is as it was."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "source /c/course/17/shop-db/pg.env",
+    "psql -d warehouse -c \"SELECT month, orders, total FROM mart.months ORDER BY month\"",
+    "psql -d shop -c \"INSERT INTO sales.orders (order_id, customer_id, ordered_on, amount, paid) VALUES (13, 3, '2026-12-23', 640.00, true)\"",
+    "psql -d shop -f extract.sql",
+    "psql -d warehouse -f load.sql",
+    "psql -d warehouse -f transform.sql",
+    "psql -d warehouse -c \"SELECT month, orders, total FROM mart.months ORDER BY month\""
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.67,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 49,
+   "clipIndex": 21,
+   "narrWindow": 21.4,
+   "typingSec": 20.73,
+   "chars": 423,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 1 at filming",
+   "trimLog": [
+    {
+     "rule": "absolute project path -> relative",
+     "before": 492,
+     "after": 423,
+     "budget": 319
+    }
+   ],
+   "overBudget": true,
+   "audio": "24-01.wav"
   }
  ],
- "declares": {}
+ "declares": {
+  "03_MAKE_PROJECT_C3": [
+   "C:/course/24/shop-flow/out/months.csv",
+   "C:/course/23/shop-fast/big.sql",
+   "C:/course/23/shop-fast/back.sql"
+  ]
+ }
 }
