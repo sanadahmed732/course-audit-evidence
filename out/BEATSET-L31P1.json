@@ -51,7 +51,7 @@
     "clock.sql"
    ],
    "linesAfter": 0,
-   "pad": 0.96,
+   "pad": 0.41,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -122,15 +122,15 @@
     "wait:1500",
     "key:^{END}",
     "key:{ENTER}",
-    "typeat:\"database\": \"design\",",
+    "typeat:    \"database\": \"design\",",
     "key:{ENTER}",
-    "typeat:\"source\": \"shop\",",
+    "typeat:    \"source\": \"shop\",",
     "key:{ENTER}",
-    "typeat:\"target\": \"report\",",
+    "typeat:    \"target\": \"report\",",
     "key:{ENTER}",
-    "typeat:\"start_from\": \"2026-01-01\",",
+    "typeat:    \"start_from\": \"2026-01-01\",",
     "key:{ENTER}",
-    "typeat:\"days_a_step\": 30",
+    "typeat:    \"days_a_step\": 30",
     "key:{ENTER}",
     "typeat:}",
     "wait:500",
@@ -144,13 +144,15 @@
    ],
    "expect": "C:/course/31/shop-design/config.json",
    "expectLines": [
-    "PLAN  from shop to report, in the database design",
-    "PLAN  from shop to report, in the database design",
-    "full         branches        3 of       3 lines, all of it",
-    "full         offers        120 of     120 lines, all of it"
+    "    \"database\": \"design\",",
+    "    \"source\": \"shop\",",
+    "    \"target\": \"report\",",
+    "    \"start_from\": \"2026-01-01\",",
+    "    \"days_a_step\": 30",
+    "}"
    ],
    "linesAfter": 0,
-   "pad": 2.2,
+   "pad": 1.3,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -211,10 +213,9 @@
    ],
    "expect": "C:/course/31/shop-design/loads.csv",
    "expectLines": [
-    "PLAN  from shop to report, in the database design",
-    "PLAN  from shop to report, in the database design",
-    "full         branches        3 of       3 lines, all of it",
-    "full         offers        120 of     120 lines, all of it"
+    "branches,full,,3 lines and no date",
+    "offers,full,,the app deletes offers and there is no date",
+    "orders,incremental,written_at,43114 lines and only 146 new ones a day"
    ],
    "linesAfter": 0,
    "pad": 0.19,
@@ -263,10 +264,14 @@
    ],
    "expect": "C:/course/31/shop-design/design.md",
    "expectLines": [
-    "24 files changed, 345 insertions(+)",
-    "create mode 100644 TASK.md",
-    "create mode 100644 clock.sql",
-    "create mode 100644 columns.sql"
+    "- source: shop.branches, shop.offers and shop.orders",
+    "- target: the same three names in report",
+    "- runs: every night at 23:45, after the data of 22:00",
+    "- extract: copies the new lines as they are",
+    "- transform: the rules of map.csv, and nothing else",
+    "- load: writes the rows, and counts them",
+    "- patterns: loads.csv says full or incremental for each table",
+    "- config: config.json, and the password stays in pg.env"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -307,14 +312,7 @@
    ],
    "expect": "C:/course/31/shop-design/refundloads.csv",
    "expectLines": [
-    "OK       refundsteps.csv",
-    "WRONG    refundloads.csv",
-    "drivers: it is not incremental",
-    "The app deletes a driver who leaves, and an incremental load never sees that",
-    "1 file changed, 1 insertion(+), 1 deletion(-)",
-    "OK       refundsteps.csv",
-    "WRONG    refundloads.csv",
-    "drivers: it is not incremental"
+    "drivers,full,,only 60 lines and the app deletes some of them"
    ],
    "linesAfter": 0,
    "pad": 0.0,
