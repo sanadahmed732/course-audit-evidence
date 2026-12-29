@@ -1,0 +1,769 @@
+{
+ "lecture": 26,
+ "session": "l26-capture",
+ "cwd": "/c/course",
+ "warm": "C:/course",
+ "prestage": [
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l26/pg-setup.sh",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l26/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course/17/shop-db /c/course/26",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l26/pg.env /c/course/17/shop-db/pg.env",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l26/start_star.py /d/a/course-audit-evidence/course-audit-evidence/assets/l26/check_star.py /c/course/26/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l26/camera_star.py /c/course/26/camera_star.py",
+  "ls /c/course /c/course/26 /c/course/17/shop-db"
+ ],
+ "beats": [
+  {
+   "id": "P03_MAKE",
+   "page": "03_make_project",
+   "cue": 3,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cd /c/course",
+    "mkdir -p 26",
+    "cd 26",
+    "python start_star.py",
+    "cd shop-star",
+    "source ../../17/shop-db/pg.env",
+    "psql -c \"CREATE DATABASE star\"",
+    "psql -d star -f source.sql"
+   ],
+   "expect": "the shop has 10 orders",
+   "expectLines": [
+    "the shop has 10 orders"
+   ],
+   "linesAfter": 0,
+   "pad": 17.4,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P04_LONG",
+   "page": "04_long_way",
+   "cue": 4,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cat long.sql",
+    "grep -c JOIN long.sql",
+    "psql -d star -f long.sql"
+   ],
+   "expect": "4 rows",
+   "expectLines": [
+    "4 rows",
+    "807.00"
+   ],
+   "linesAfter": 0,
+   "pad": 14.44,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P09_OPEN",
+   "page": "09_grain_first",
+   "cue": 9,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "code ."
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 3.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P09_GRAIN",
+   "page": "09_grain_first",
+   "cue": 9,
+   "gui": [
+    "wait:600",
+    "open:grain.csv",
+    "wait:1500",
+    "key:^{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:fact_sales,one product in one order,order_id product_key,quantity amount",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 6.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P09_GIT",
+   "page": "09_grain_first",
+   "cue": 9,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "git init -b main",
+    "git add .",
+    "git commit -m \"Say what one row is\"",
+    "psql -d star -c \"SELECT count(*), count(DISTINCT (order_id, product_id)) FROM sales.lines\""
+   ],
+   "expect": "16 files changed",
+   "expectLines": [
+    "16 files changed"
+   ],
+   "linesAfter": 0,
+   "pad": 6.48,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P10_DIMS",
+   "page": "10_wide_dimension",
+   "cue": 10,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d star -f dims.sql"
+   ],
+   "expect": "mart has 3 dimensions",
+   "expectLines": [
+    "mart has 3 dimensions"
+   ],
+   "linesAfter": 0,
+   "pad": 5.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P10_PRODUCT",
+   "page": "10_wide_dimension",
+   "cue": 10,
+   "gui": [
+    "wait:600",
+    "newfile",
+    "wait:900",
+    "typeat:DROP TABLE IF EXISTS mart.dim_product CASCADE;\nCREATE TABLE mart.dim_product (\n    product_key integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    product_id integer NOT NULL UNIQUE,\n    product text NOT NULL,\n    unit text NOT NULL,\n    category text NOT NULL,\n    department text NOT NULL\n);\nINSERT INTO mart.dim_product (product_id, product, unit, category, department)\nSELECT p.product_id, p.name, p.unit, c.name, d.name\nFROM sales.products AS p\nJOIN sales.categories AS c ON c.category_id = p.category_id\nJOIN sales.departments AS d ON d.department_id = c.department_id\nORDER BY p.product_id;",
+    "wait:500",
+    "save:product.sql",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 9.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P10_RUN",
+   "page": "10_wide_dimension",
+   "cue": 10,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d star -f product.sql",
+    "psql -d star -c \"SELECT * FROM mart.dim_product ORDER BY product_key\""
+   ],
+   "expect": "INSERT 0 5",
+   "expectLines": [
+    "INSERT 0 5",
+    "Rice"
+   ],
+   "linesAfter": 0,
+   "pad": 5.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P12_FACT",
+   "page": "12_missing_sales",
+   "cue": 12,
+   "gui": [
+    "wait:600",
+    "newfile",
+    "wait:900",
+    "typeat:DROP TABLE IF EXISTS mart.fact_sales;\nCREATE TABLE mart.fact_sales (\n    order_id integer NOT NULL,\n    product_key integer NOT NULL REFERENCES mart.dim_product,\n    day date NOT NULL REFERENCES mart.dim_day,\n    customer_key integer NOT NULL REFERENCES mart.dim_customer,\n    branch_key integer NOT NULL REFERENCES mart.dim_branch,\n    quantity integer NOT NULL,\n    amount numeric(10,2) NOT NULL,\n    PRIMARY KEY (order_id, product_key)\n);\nINSERT INTO mart.fact_sales (order_id, product_key, day, customer_key, branch_key, quantity, amount)\nSELECT l.order_id, p.product_key, o.ordered_on, c.customer_key, b.branch_key, l.quantity, l.quantity * l.price\nFROM sales.lines AS l\nJOIN sales.orders AS o ON o.order_id = l.order_id\nJOIN mart.dim_product AS p ON p.product_id = l.product_id\nJOIN mart.dim_customer AS c ON c.customer_id = o.customer_id\nJOIN mart.dim_branch AS b ON b.branch_id = o.branch_id;",
+    "wait:500",
+    "save:fact.sql",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 10.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P12_RUN1",
+   "page": "12_missing_sales",
+   "cue": 12,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d star -f fact.sql",
+    "psql -d star -c \"SELECT count(*), sum(quantity * price) FROM sales.lines\""
+   ],
+   "expect": "INSERT 0 16",
+   "expectLines": [
+    "INSERT 0 16",
+    "1797.00"
+   ],
+   "linesAfter": 0,
+   "pad": 5.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P12_FIX",
+   "page": "12_missing_sales",
+   "cue": 12,
+   "gui": [
+    "open:fact.sql",
+    "wait:1200",
+    "key:^{HOME}",
+    "wait:250",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{END}",
+    "wait:150",
+    "key:+{HOME}",
+    "wait:200",
+    "typeat:JOIN mart.dim_customer AS c ON c.customer_id = coalesce(o.customer_id, 0)",
+    "wait:400",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 5.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P12_RUN2",
+   "page": "12_missing_sales",
+   "cue": 12,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d star -f fact.sql",
+    "psql -d star -c \"SELECT count(*), sum(amount) FROM mart.fact_sales\""
+   ],
+   "expect": "INSERT 0 19",
+   "expectLines": [
+    "INSERT 0 19"
+   ],
+   "linesAfter": 0,
+   "pad": 1.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P13_STAR",
+   "page": "13_looks_like_star",
+   "cue": 13,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python draw_star.py mart.fact_sales",
+    "start star.html"
+   ],
+   "expect": "star.html",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 13.08,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P14_SHORT",
+   "page": "14_ask_again",
+   "cue": 14,
+   "gui": [
+    "wait:600",
+    "newfile",
+    "wait:900",
+    "typeat:SELECT d.month, p.department, sum(f.amount) AS sales\nFROM mart.fact_sales AS f\nJOIN mart.dim_day AS d ON d.day = f.day\nJOIN mart.dim_product AS p ON p.product_key = f.product_key\nGROUP BY d.month, p.department\nORDER BY month, department;",
+    "wait:500",
+    "save:short.sql",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 8.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P14_RUN",
+   "page": "14_ask_again",
+   "cue": 14,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d star -f short.sql",
+    "psql -d star -f long.sql > out/long.txt",
+    "psql -d star -f short.sql > out/short.txt",
+    "diff out/long.txt out/short.txt",
+    "psql -d star -f week.sql"
+   ],
+   "expect": "4 rows",
+   "expectLines": [
+    "4 rows",
+    "Tanta"
+   ],
+   "linesAfter": 0,
+   "pad": 7.119999999999999,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P15_FEE",
+   "page": "15_fee_too_big",
+   "cue": 15,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d star -c \"ALTER TABLE mart.fact_sales ADD COLUMN delivery_fee numeric(10,2)\"",
+    "psql -d star -c \"UPDATE mart.fact_sales AS f SET delivery_fee = o.delivery_fee FROM sales.orders AS o WHERE o.order_id = f.order_id\"",
+    "psql -d star -c \"SELECT delivery_fee FROM mart.fact_sales WHERE order_id = 1\"",
+    "psql -d star -c \"SELECT sum(delivery_fee) FROM mart.fact_sales\"",
+    "psql -d star -c \"ALTER TABLE mart.fact_sales DROP COLUMN delivery_fee\""
+   ],
+   "expect": "345.00",
+   "expectLines": [
+    "345.00",
+    "UPDATE 19"
+   ],
+   "linesAfter": 0,
+   "pad": 16.52,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P19_CHECK1",
+   "page": "19_one_table_enough",
+   "cue": 19,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_star.py --part 1"
+   ],
+   "expect": "NOT READY",
+   "expectLines": [
+    "WRONG",
+    "NOT READY"
+   ],
+   "linesAfter": 0,
+   "pad": 5.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45,
+   "setup": [
+    "cd /c/course/26/shop-star && python ../camera_star.py 1"
+   ]
+  },
+  {
+   "id": "P19_GRAIN",
+   "page": "19_one_table_enough",
+   "cue": 19,
+   "gui": [
+    "open:grain.csv",
+    "wait:1200",
+    "key:^{HOME}",
+    "wait:250",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{END}",
+    "wait:150",
+    "key:+{HOME}",
+    "wait:200",
+    "typeat:fact_returns,one product in one slip,slip_id product_key,quantity amount",
+    "wait:400",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 4.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P19_DELLINE",
+   "page": "19_one_table_enough",
+   "cue": 19,
+   "gui": [
+    "open:returns.sql",
+    "wait:1200",
+    "key:^{HOME}",
+    "wait:250",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{HOME}",
+    "wait:100",
+    "key:+{END}",
+    "wait:150",
+    "key:{DELETE}",
+    "wait:300",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 4.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P19_L21",
+   "page": "19_one_table_enough",
+   "cue": 19,
+   "gui": [
+    "open:returns.sql",
+    "wait:1200",
+    "key:^{HOME}",
+    "wait:250",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{END}",
+    "wait:150",
+    "key:+{HOME}",
+    "wait:200",
+    "typeat:INSERT INTO mart.fact_returns (slip_id, product_key, day, customer_key, branch_key, reason_key, quantity, amount)",
+    "wait:400",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 4.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P19_L22",
+   "page": "19_one_table_enough",
+   "cue": 19,
+   "gui": [
+    "open:returns.sql",
+    "wait:1200",
+    "key:^{HOME}",
+    "wait:250",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{END}",
+    "wait:150",
+    "key:+{HOME}",
+    "wait:200",
+    "typeat:SELECT l.slip_id, p.product_key, s.returned_on, c.customer_key, b.branch_key, r.reason_key, l.quantity, l.amount",
+    "wait:400",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 4.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P19_GIT",
+   "page": "19_one_table_enough",
+   "cue": 19,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "git add .",
+    "git commit -m \"Keep the fee with its slip\"",
+    "python ../check_star.py --part 1"
+   ],
+   "expect": "2 files changed",
+   "expectLines": [
+    "2 files changed",
+    "READY"
+   ],
+   "linesAfter": 0,
+   "pad": 8.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P01_TWO",
+   "page": "01_two_totals",
+   "cue": 1,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "source ../../17/shop-db/pg.env",
+    "psql -d star -c \"SELECT sum(delivery_fee) AS fees FROM sales.orders\"",
+    "psql -d star -f fees.sql"
+   ],
+   "expect": "345.00",
+   "expectLines": [
+    "175.00",
+    "345.00"
+   ],
+   "linesAfter": 0,
+   "pad": 17.32,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ],
+ "declares": {
+  "P03_MAKE": [
+   "C:/course/26/shop-star",
+   "C:/course/26/shop-star",
+   "C:/course/26/shop-star/TASK.md",
+   "C:/course/26/shop-star/grain.csv",
+   "C:/course/26/shop-star/source.sql",
+   "C:/course/26/shop-star/long.sql",
+   "C:/course/26/shop-star/week.sql",
+   "C:/course/26/shop-star/fees.sql",
+   "C:/course/26/shop-star/draw_star.py",
+   "C:/course/26/shop-star/dims.sql",
+   "C:/course/26/shop-star/returns.sql",
+   "C:/course/26/shop-star/short.sql",
+   "C:/course/26/shop-star/fact.sql",
+   "C:/course/26/shop-star/product.sql",
+   "C:/course/26/shop-star/out"
+  ],
+  "P19_CHECK1": [
+   "C:/course/26/shop-star/returns.sql",
+   "C:/course/26/shop-star/grain.csv"
+  ]
+ }
+}
