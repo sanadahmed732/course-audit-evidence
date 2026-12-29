@@ -1,4 +1,4 @@
-param(
+﻿param(
   [string]$Clips = 'L1-REHEARSAL',
   [string]$OutDir = 'out',
   [int]$ClientW = 1680,
@@ -1306,6 +1306,28 @@ function Clear-Term([IntPtr]$h) {
 }
 function Fit-Term([IntPtr]$h) {
   if ($h -eq [IntPtr]::Zero) { return $false }
+  if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
+    # two-window mode: the frame is the union of two half-width windows, so there is no single
+    # fitted rect to maximise into. Put both halves back and leave them alone - maximising the
+    # active window would cover the other one inside the crop (smoke 52503728704).
+    try { [void][Win]::ShowWindow($script:winA, 9) } catch { }
+    try { [void][Win]::ShowWindow($script:winB, 9) } catch { }
+    Start-Sleep -Milliseconds 300
+    try { [void][Win]::SetWindowPos($script:winA, [IntPtr]0, 0, 0, 960, 777, 0x40) } catch { }
+    try { [void][Win]::SetWindowPos($script:winB, [IntPtr]0, 960, 0, 960, 777, 0x40) } catch { }
+    Start-Sleep -Milliseconds 500
+    try {
+      $ra = New-Object 'Win+RECT'
+      $rb = New-Object 'Win+RECT'
+      [void][Win]::GetWindowRect($script:winA, [ref]$ra)
+      [void][Win]::GetWindowRect($script:winB, [ref]$rb)
+      Log ('TERMFIT twowin A=' + $ra.Left + ',' + $ra.Top + ',' + $ra.Right + ',' + $ra.Bottom + ' B=' + $rb.Left + ',' + $rb.Top + ',' + $rb.Right + ',' + $rb.Bottom)
+      $wa = $ra.Right - $ra.Left
+      $wb = $rb.Right - $rb.Left
+      if ($ra.Left -le 8 -and $ra.Top -le 8 -and $wa -ge 940 -and $ra.Bottom -ge 700 -and ($rb.Left - $ra.Left) -eq 960 -and $rb.Top -le 8 -and $wb -ge 940) { return $true }
+      return $false
+    } catch { return $false }
+  }
   $r = New-Object 'Win+RECT'
   for ($i = 0; $i -lt 4; $i++) {
     # the window must sit INSIDE the frame with a margin: maximising it pushes the title bar off
@@ -2925,7 +2947,10 @@ if ($want -eq 'GUI') {
             # not reach the bottom edge on purpose. The take is cropped to this window, so the
             # taskbar and the desktop below it are never inside the frame.
             if ($twoWin) {
-              if ($tr.Right -le 1000 -and $tr.Bottom -ge 700) { $tfOk = $true; break }
+              # either half of the union is a pass: the left window ends at 960, the right one
+              # starts at 960 and ends at 1920 (smoke 52506047682 threw on the right one)
+              $tfw = $tr.Right - $tr.Left
+              if ($tfw -ge 940 -and $tfw -le 980 -and $tr.Top -le 8 -and $tr.Bottom -ge 700 -and ($tr.Left -le 8 -or [math]::Abs($tr.Left - 960) -le 8)) { $tfOk = $true; break }
             } elseif ($TakeMode -eq 'full') {
               if ($tr.Left -le 2 -and $tr.Top -le 2 -and $tr.Right -ge 1918 -and $tr.Bottom -ge 1076) { $tfOk = $true; break }
             } elseif ($tr.Left -le 8 -and $tr.Top -le 8 -and $tr.Right -ge 1912 -and $tr.Bottom -ge 760 -and $tr.Bottom -le 800) { $tfOk = $true; break }
