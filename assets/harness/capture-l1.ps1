@@ -706,6 +706,29 @@ Log ('TERMCLIENT_ORIGIN=' + $cpt.X + ',' + $cpt.Y + ' size=' + $cW + 'x' + $cH +
 $script:winA = $termHwnd
 $script:winB = [IntPtr]::Zero
 $script:activeTerm = [IntPtr]::Zero
+function Get-TextSpan([int]$x, [int]$y, [int]$w, [int]$h) {
+  # the widest run of lit pixels on the sampled rows: what the viewer sees, not what Windows reports
+  if ($w -le 0 -or $h -le 0) { return 0 }
+  try {
+    Add-Type -AssemblyName System.Drawing -ErrorAction SilentlyContinue
+    $bmp = New-Object System.Drawing.Bitmap $w, $h
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.CopyFromScreen($x, $y, 0, 0, (New-Object System.Drawing.Size $w, $h))
+    $min = $w; $max = -1
+    for ($yy = 0; $yy -lt $h; $yy += 9) {
+      for ($xx = 0; $xx -lt $w; $xx += 3) {
+        $c = $bmp.GetPixel($xx, $yy)
+        if (([int]$c.R + [int]$c.G + [int]$c.B) -gt 150) {
+          if ($xx -lt $min) { $min = $xx }
+          if ($xx -gt $max) { $max = $xx }
+        }
+      }
+    }
+    $g.Dispose(); $bmp.Dispose()
+    if ($max -lt 0) { return 0 }
+    return ($max - $min)
+  } catch { return -1 }
+}
 function Win-Role([IntPtr]$h) {
   if ($h -eq [IntPtr]::Zero) { return 'none' }
   $cls = ''
@@ -1059,18 +1082,18 @@ if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
   # the 16 px seam between the two window rects kept stale pixels of an earlier layout
   # (smoke 52508823115 filmed a column of fragments between the halves): minimising both
   # windows makes the desktop repaint that strip, then they go back to the same place
-  try { [void][Win]::ShowWindow($script:winB, 6) } catch { }
-  try { [void][Win]::ShowWindow($termHwnd, 6) } catch { }
-  Start-Sleep -Milliseconds 700
-  try { [void][Win]::ShowWindow($termHwnd, 9) } catch { }
-  try { [void][Win]::ShowWindow($script:winB, 9) } catch { }
-  Start-Sleep -Milliseconds 600
-  for ($t3b = 0; $t3b -lt 2; $t3b++) {
+  # TWOWIN-REPAINT-OFF (Main, 29 Dec): this block minimised both windows and restored them to force
+  # the desktop to repaint the 16 px seam. On the self-test take 52618358050 the log said B was
+  # 944x738 while the frame showed B drawing a single column of text, and both beats typed into A.
+  # A restore can put a window back to the size it had at launch, so the repaint step is gone and
+  # the placement below runs on its own. The seam is covered by placing B at 952, which the frame
+  # showed working.
+  for ($t3b = 0; $t3b -lt 3; $t3b++) {
     [void][Win]::SetWindowPos($termHwnd, [IntPtr]0, 0, 0, 960, 777, 0x40)
     [void][Win]::SetWindowPos($script:winB, [IntPtr]0, 952, 0, 960, 777, 0x40)
     Start-Sleep -Milliseconds 400
   }
-  Log 'TWOWIN-REPAINT both windows minimised and replaced'
+  Log 'TWOWIN-PLACED both windows set side by side (no minimise, no restore)'
   $ra = New-Object 'Win+RECT'; $rb = New-Object 'Win+RECT'
   [void][Win]::GetClientRect($termHwnd, [ref]$ra)
   [void][Win]::GetClientRect($script:winB, [ref]$rb)
@@ -1079,6 +1102,21 @@ if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
   [void][Win]::ClientToScreen($termHwnd, [ref]$qa)
   [void][Win]::ClientToScreen($script:winB, [ref]$qb)
   Log ('TWOWIN-FINAL A=' + $qa.X + ',' + $qa.Y + ' ' + ($ra.Right-$ra.Left) + 'x' + ($ra.Bottom-$ra.Top) + ' B=' + $qb.X + ',' + $qb.Y + ' ' + ($rb.Right-$rb.Left) + 'x' + ($rb.Bottom-$rb.Top))
+  # TWOWIN-SPAN (Main, 29 Dec): GetWindowRect said 944 for a window that drew 20 px of text, so the
+  # gate now reads the screen. The widest run of lit pixels inside each half is the width the viewer
+  # actually sees; a half under 400 px is refused no matter what the rect says.
+  $spanA = -1; $spanB = -1
+  try {
+    $spanA = Get-TextSpan $qa.X $qa.Y ($ra.Right-$ra.Left) ($ra.Bottom-$ra.Top)
+    $spanB = Get-TextSpan $qb.X $qb.Y ($rb.Right-$rb.Left) ($rb.Bottom-$rb.Top)
+    Log ('TWOWIN-SPAN A=' + $spanA + ' B=' + $spanB + ' rectA=' + ($ra.Right-$ra.Left) + ' rectB=' + ($rb.Right-$rb.Left))
+    if ($spanB -ge 0 -and $spanB -lt 400) {
+      throw ('TWOWIN-THIN-PIXELS window B draws only ' + $spanB + ' px of text while its rect says ' + ($rb.Right-$rb.Left) + ' - the rect is not what the viewer sees')
+    }
+  } catch {
+    if ($_.Exception.Message -like 'TWOWIN-THIN-PIXELS*') { throw }
+    Log ('TWOWIN-SPAN-FAIL ' + $_.Exception.Message)
+  }
   if ([math]::Abs($qb.Y - $qa.Y) -le 2 -and $qb.X -gt $qa.X) {
     $script:clientOriginX = $qa.X
     $script:clientOriginY = $qa.Y
