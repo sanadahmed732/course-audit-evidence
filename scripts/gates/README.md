@@ -38,5 +38,19 @@ Reads the same `cfg` as sync_gate.py (`segdir`, `audio`, `cues`). Footage longer
 cue audio is trimmed to the narration; footage shorter holds its last frame until the last
 word. No pad after the narration. Writes `normalize.json` next to the segments.
 
-Order: build_par.py -> normalize_seg.py -> sync_gate.py -> assemble.py.
+Order: precheck.py (before dispatch) -> capture -> build -> normalize_seg.py -> sync_gate.py -> assemble.
 sync_gate.py measures the final segment, so a segment that is not normalized fails it.
+
+## precheck.py — catch a wasted take before it is dispatched
+
+    python3 scripts/gates/precheck.py path/to/BEATSET.json [--lecture N]
+
+Runs `dup_gate.py` and then checks the beatset itself: every typing beat's `typeMs` inside the
+harness floor/cap (45..400); the beat's length (`typingSec + pad`) against its `narrWindow` within
+0.3 s; every `open:`/`save:` target's directory accounted for by the prestage, the declares or the
+scaffold (a missing directory means VS Code cannot save and the beat dies with SAVE-FAILED); and
+absolute on-screen paths that nothing in the plan creates (the dry run refuses those).
+
+Prints `PRECHECK OK` and exits 0, or lists the problems and exits 1.
+
+Order: precheck (before dispatch) -> capture -> build -> normalize_seg -> sync_gate -> assemble.
