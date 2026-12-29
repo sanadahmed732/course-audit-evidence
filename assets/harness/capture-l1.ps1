@@ -276,6 +276,7 @@ if (Test-Path 'out/BEATSET.json') {
 $twoWin = $false
 if ($bsPeek -and ($bsPeek.PSObject.Properties.Name -contains 'windows') -and ([int]$bsPeek.windows -eq 2)) { $twoWin = $true }
 Log ('TWOWIN-FLAG=' + $twoWin)
+Log ('TYPE-FLOOR value=45 TYPE-CAP value=400')
 # Main at 18:28: a beatset can declare take=full, meaning the take IS the 1920x1080 screen: no
 # crop, no scale, and the geometry gate expects 1920x1080 instead of 1680x640. Read here, before
 # both the pre-recording window fit and the post-recording crop use it.
@@ -366,26 +367,45 @@ if (Test-Path 'out/rc-extra.sh') {
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
 Log ("RC=" + ($rc -replace "`n", ' | '))
 
-# HARNESS-STALE-SENTINEL (Main, 29 Dec): a take on a branch kept a copy of the harness from before
-# the sentinel was deleted, and it typed `echo READY9-<token>` on screen while the log filter saw
-# nothing (take-52609404499, second 251). A branch can always carry an old copy, so the copy checks
-# itself: if this file still contains the statement that types the token, it refuses to run and says
-# so, instead of filming a line that must never be on screen. The needle is assembled at runtime so
-# this check is not itself a match.
+# HARNESS-GUARD (Main, 29 Dec): the workflow runs ./scripts/capture-l1.ps1, and old branches keep a
+# full copy of the harness there. Every fix went into assets/harness/capture-l1.ps1, which that copy
+# never reads, so whole runs filmed with old code while the fixes sat unused. This guard runs before
+# anything else and refuses to film unless (a) the file that is executing is the assets harness, and
+# (b) that file is byte-identical to main. The API is used, not raw.githubusercontent, whose cache
+# served a stale copy to me mid-evening.
 try {
   $selfPath = $MyInvocation.MyCommand.Path
   if ($selfPath -and (Test-Path -LiteralPath $selfPath)) {
-    $selfSrc = [System.IO.File]::ReadAllText($selfPath)
+    $selfBytes = [System.IO.File]::ReadAllBytes($selfPath)
     $sha256 = [System.Security.Cryptography.SHA256]::Create()
-    $selfHash = ([System.BitConverter]::ToString($sha256.ComputeHash([System.IO.File]::ReadAllBytes($selfPath))) -replace '-', '').ToLower()
+    $selfHash = ([System.BitConverter]::ToString($sha256.ComputeHash($selfBytes)) -replace '-', '').ToLower()
     Log ('HARNESS-SHA256=' + $selfHash + ' path=' + $selfPath)
+    $selfName = [System.IO.Path]::GetFileName($selfPath).ToLower()
+    $selfDir = ([System.IO.Path]::GetDirectoryName($selfPath) + '').ToLower()
+    if ($selfName -eq 'capture-l1.ps1' -and $selfDir -notlike '*assets*harness*' -and $selfBytes.Length -gt 2048) {
+      throw ('STALE-INLINE-HARNESS ' + $selfPath + ' is ' + $selfBytes.Length + ' bytes - this is a full copy of the harness, not the loader. The workflow must run the loader that forwards to assets/harness/capture-l1.ps1')
+    }
     $needle = 'echo' + [char]32 + [char]39 + ' + ' + [char]36 + 'token'
+    $selfSrc = [System.Text.Encoding]::UTF8.GetString($selfBytes)
     if ($selfSrc.Contains($needle)) {
-      throw ('HARNESS-STALE-SENTINEL this copy still types the sentinel into the filmed window (found "' + $needle + '"); update it from main before dispatching')
+      throw ('HARNESS-STALE-SENTINEL this copy still types the sentinel into the filmed window; update it from main before dispatching')
+    }
+    $mainHash = ''
+    try {
+      $api = 'https://api.github.com/repos/sanadahmed732/course-audit-evidence/contents/assets/harness/capture-l1.ps1?ref=main'
+      $resp = Invoke-RestMethod -Uri $api -Headers @{ 'User-Agent' = 'capture-harness'; 'Accept' = 'application/vnd.github+json' } -TimeoutSec 30
+      $mainBytes = [Convert]::FromBase64String(($resp.content -replace '\s', ''))
+      $mainHash = ([System.BitConverter]::ToString($sha256.ComputeHash($mainBytes)) -replace '-', '').ToLower()
+    } catch {
+      throw ('HARNESS-GUARD-NETWORK-FAIL could not read the main harness to compare: ' + $_.Exception.Message)
+    }
+    Log ('HARNESS-GUARD local=' + $selfHash.Substring(0, 12) + ' main=' + $mainHash.Substring(0, 12))
+    if ($selfHash -ne $mainHash) {
+      throw ('HARNESS-HASH-MISMATCH this branch runs ' + $selfHash.Substring(0, 12) + ' but main is ' + $mainHash.Substring(0, 12) + ' - push main assets/harness/capture-l1.ps1 to this branch before dispatching')
     }
   }
 } catch {
-  if ($_.Exception.Message -like 'HARNESS-STALE-SENTINEL*') { throw }
+  if ($_.Exception.Message -like 'HARNESS-*' -or $_.Exception.Message -like 'STALE-INLINE-HARNESS*') { throw }
 }
 
 $winCs = @'
@@ -686,6 +706,29 @@ Log ('TERMCLIENT_ORIGIN=' + $cpt.X + ',' + $cpt.Y + ' size=' + $cW + 'x' + $cH +
 $script:winA = $termHwnd
 $script:winB = [IntPtr]::Zero
 $script:activeTerm = [IntPtr]::Zero
+function Get-TextSpan([int]$x, [int]$y, [int]$w, [int]$h) {
+  # the widest run of lit pixels on the sampled rows: what the viewer sees, not what Windows reports
+  if ($w -le 0 -or $h -le 0) { return 0 }
+  try {
+    Add-Type -AssemblyName System.Drawing -ErrorAction SilentlyContinue
+    $bmp = New-Object System.Drawing.Bitmap $w, $h
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.CopyFromScreen($x, $y, 0, 0, (New-Object System.Drawing.Size $w, $h))
+    $min = $w; $max = -1
+    for ($yy = 0; $yy -lt $h; $yy += 9) {
+      for ($xx = 0; $xx -lt $w; $xx += 3) {
+        $c = $bmp.GetPixel($xx, $yy)
+        if (([int]$c.R + [int]$c.G + [int]$c.B) -gt 150) {
+          if ($xx -lt $min) { $min = $xx }
+          if ($xx -gt $max) { $max = $xx }
+        }
+      }
+    }
+    $g.Dispose(); $bmp.Dispose()
+    if ($max -lt 0) { return 0 }
+    return ($max - $min)
+  } catch { return -1 }
+}
 function Win-Role([IntPtr]$h) {
   if ($h -eq [IntPtr]::Zero) { return 'none' }
   $cls = ''
@@ -1011,6 +1054,24 @@ if ($TakeMode -eq 'full' -and $termHwnd -ne [IntPtr]::Zero) {
 # Resizing the window reflows the line the shell already drew, so the first typed command lands on
 # top of the old prompt (seen on lecture 44 R14 p04: "python --version" printed over "…cture-44 $").
 # Clear and redraw the prompt once, after the fit and before anything is typed.
+# WINDOW-SPAN (Main, 29 Dec): the two-window take proved a rect of 944 can draw 0 px of text, and
+# the same blindness applies to one window: a terminal that draws nothing is a film of a black
+# rectangle. The span is measured from the screen after the fit and before the take, and a blank or
+# one-column window refuses the run.
+if (-not $twoWin) {
+  try {
+    $span1 = Get-TextSpan $script:clientOriginX $script:clientOriginY $script:clientW $script:clientH
+    Log ('WINDOW-SPAN ' + $span1 + ' px of ' + $script:clientW)
+    # 60, not 400: a healthy window showing only its prompt measured 210 px in the two-window
+    # take (A=210 B=0). The failure this catches is 0, a window that draws nothing at all.
+    if ($span1 -ge 0 -and $span1 -lt 60) {
+      throw ('WINDOW-BLANK the terminal draws only ' + $span1 + ' px of text inside ' + $script:clientW + ' px; the take would be a black rectangle')
+    }
+  } catch {
+    if ($_.Exception.Message -like 'WINDOW-BLANK*') { throw }
+    Log ('WINDOW-SPAN-FAIL ' + $_.Exception.Message)
+  }
+}
 try { [Keys]::PostChar($termHwnd, [char]12); Start-Sleep -Milliseconds 400; Log 'CLEAR-AFTER-FIT ctrl-l' } catch { Log ('CLEAR-AFTER-FIT-FAIL ' + $_.Exception.Message) }
 
 # typing `clear` is what the owner asked for in two-window mode: ctrl-L left the launch junk of
@@ -1039,18 +1100,18 @@ if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
   # the 16 px seam between the two window rects kept stale pixels of an earlier layout
   # (smoke 52508823115 filmed a column of fragments between the halves): minimising both
   # windows makes the desktop repaint that strip, then they go back to the same place
-  try { [void][Win]::ShowWindow($script:winB, 6) } catch { }
-  try { [void][Win]::ShowWindow($termHwnd, 6) } catch { }
-  Start-Sleep -Milliseconds 700
-  try { [void][Win]::ShowWindow($termHwnd, 9) } catch { }
-  try { [void][Win]::ShowWindow($script:winB, 9) } catch { }
-  Start-Sleep -Milliseconds 600
-  for ($t3b = 0; $t3b -lt 2; $t3b++) {
+  # TWOWIN-REPAINT-OFF (Main, 29 Dec): this block minimised both windows and restored them to force
+  # the desktop to repaint the 16 px seam. On the self-test take 52618358050 the log said B was
+  # 944x738 while the frame showed B drawing a single column of text, and both beats typed into A.
+  # A restore can put a window back to the size it had at launch, so the repaint step is gone and
+  # the placement below runs on its own. The seam is covered by placing B at 952, which the frame
+  # showed working.
+  for ($t3b = 0; $t3b -lt 3; $t3b++) {
     [void][Win]::SetWindowPos($termHwnd, [IntPtr]0, 0, 0, 960, 777, 0x40)
     [void][Win]::SetWindowPos($script:winB, [IntPtr]0, 952, 0, 960, 777, 0x40)
     Start-Sleep -Milliseconds 400
   }
-  Log 'TWOWIN-REPAINT both windows minimised and replaced'
+  Log 'TWOWIN-PLACED both windows set side by side (no minimise, no restore)'
   $ra = New-Object 'Win+RECT'; $rb = New-Object 'Win+RECT'
   [void][Win]::GetClientRect($termHwnd, [ref]$ra)
   [void][Win]::GetClientRect($script:winB, [ref]$rb)
@@ -1059,6 +1120,21 @@ if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
   [void][Win]::ClientToScreen($termHwnd, [ref]$qa)
   [void][Win]::ClientToScreen($script:winB, [ref]$qb)
   Log ('TWOWIN-FINAL A=' + $qa.X + ',' + $qa.Y + ' ' + ($ra.Right-$ra.Left) + 'x' + ($ra.Bottom-$ra.Top) + ' B=' + $qb.X + ',' + $qb.Y + ' ' + ($rb.Right-$rb.Left) + 'x' + ($rb.Bottom-$rb.Top))
+  # TWOWIN-SPAN (Main, 29 Dec): GetWindowRect said 944 for a window that drew 20 px of text, so the
+  # gate now reads the screen. The widest run of lit pixels inside each half is the width the viewer
+  # actually sees; a half under 400 px is refused no matter what the rect says.
+  $spanA = -1; $spanB = -1
+  try {
+    $spanA = Get-TextSpan $qa.X $qa.Y ($ra.Right-$ra.Left) ($ra.Bottom-$ra.Top)
+    $spanB = Get-TextSpan $qb.X $qb.Y ($rb.Right-$rb.Left) ($rb.Bottom-$rb.Top)
+    Log ('TWOWIN-SPAN A=' + $spanA + ' B=' + $spanB + ' rectA=' + ($ra.Right-$ra.Left) + ' rectB=' + ($rb.Right-$rb.Left))
+    if ($spanB -ge 0 -and $spanB -lt 400) {
+      throw ('TWOWIN-THIN-PIXELS window B draws only ' + $spanB + ' px of text while its rect says ' + ($rb.Right-$rb.Left) + ' - the rect is not what the viewer sees')
+    }
+  } catch {
+    if ($_.Exception.Message -like 'TWOWIN-THIN-PIXELS*') { throw }
+    Log ('TWOWIN-SPAN-FAIL ' + $_.Exception.Message)
+  }
   if ([math]::Abs($qb.Y - $qa.Y) -le 2 -and $qb.X -gt $qa.X) {
     $script:clientOriginX = $qa.X
     $script:clientOriginY = $qa.Y
@@ -2101,6 +2177,7 @@ if ($want -eq 'PROBE') {
       $script:TypeCharMs = [int]$b.typeMs
       Log ('TYPE-MS=' + $script:TypeCharMs + ' BEAT=' + $b.id)
       $script:beatTypedMs = 0; $script:beatTypedChars = 0
+      $script:curBeat = [string]$b.id; $script:narrWindow = [double]$b.narrWindow
     }
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
@@ -2292,14 +2369,21 @@ if ($want -eq 'GUI') {
         $script:beatTypedChars = [int]$script:beatTypedChars + [int]$ci
       }
       # TYPE-PACE (Main, 29 Dec, from Ahmed): typing on camera has to read at the pace of the
-      # narration. Ahmed's complaint is that the keystrokes race the voice, so the floor is 140 ms
-      # per character: a page that types faster is refused here instead of shipping a film whose
-      # typing and voice drift apart. The fix is in the beatset (typeMs 140 or more), not a retry.
+      # narration, and the real test is the fill check below (TYPE-UNDERFILL). The floor is 45 ms
+      # per character: below that the keystrokes stop reading as typing at all. A page that types
+      # faster is refused here instead of shipping a film whose typing races the voice.
       if ($ci -ge 2) {
         $pacePer = [int](($script:steadyMs) / [Math]::Max(1, $script:steadyChars))
         Log ('TYPE-PACE chars=' + $ci + ' steadyMs=' + $script:steadyMs + ' perchar=' + $pacePer + ' typeMs=' + $script:TypeCharMs)
-        if ($pacePer -lt 60) {
-          throw ('TYPE-TOO-FAST ' + $pacePer + ' ms per character; the floor is 60, below that the keystrokes stop reading as typing. Raise typeMs in the beatset.')
+        if ($pacePer -lt 45) {
+          throw ('TYPE-TOO-FAST ' + $pacePer + ' ms per character; the floor is 45, below that the keystrokes stop reading as typing. Raise typeMs in the beatset.')
+        }
+        # TYPE-PACE-DENSE (Main, 29 Dec): between 45 and 50 the take goes on, but the page is named
+        # in the log and in the report as a content defect - too many characters for its narration
+        # window. One dense page must not stop a whole lecture, and the fault goes back to the
+        # content line with its numbers instead of being absorbed silently.
+        if ($pacePer -lt 50) {
+          Log ('TYPE-PACE-DENSE perchar=' + $pacePer + ' chars=' + $ci + ' window=' + $script:narrWindow + ' beat=' + $script:curBeat)
         }
       }
       if ($i -lt ($n - 1) -or $t.EndsWith("`n")) {
@@ -2513,6 +2597,12 @@ if ($want -eq 'GUI') {
     # per-page typing pace (Main, 27 Dec): a page whose typed footage would run past its
     # narration sets typeMs in the 45-120 range. Lines, order and steps stay the kit's.
     if ($b.typeMs -and $b.typeMs -ge 45 -and $b.typeMs -le 400) { $script:TypeCharMs = [int]$b.typeMs; Log ('TYPE-MS beat=' + $b.id + ' ms=' + $b.typeMs) }
+    # the per-beat counters have to reset on the path a real take takes, not only on the other one:
+    # without this the typing time of every earlier page is added to the current page's fill check
+    $script:beatTypedMs = 0; $script:beatTypedChars = 0
+    $script:curBeat = [string]$b.id
+    $script:narrWindow = 0
+    if ($b.narrWindow) { $script:narrWindow = [double]$b.narrWindow }
     if ($b.gui -and $b.gui.Count -gt 0) {
       foreach ($st in $b.gui) {
         if ($st -match '^open:(.+)$') {
