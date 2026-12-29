@@ -4,10 +4,17 @@
 # and big.sql exist), and the two files of lecture 24. There is no folder 24 and no database
 # named warehouse on purpose: cue 3 films mkdir 24, cue 8 films CREATE DATABASE warehouse.
 set -u
+LOG=/d/a/course-audit-evidence/course-audit-evidence/out/prestage-l24.log
+mkdir -p "$(dirname "$LOG")"
+exec > >(tee "$LOG") 2>&1
+set -x
 REPO='/d/a/course-audit-evidence/course-audit-evidence'
 A="$REPO/assets"
 echo "PRESTAGE-P1 start"
 bash "$A/l21/pg-setup.sh" || exit 1
+# pg-setup.sh exports PATH only inside its own shell; the calls below need psql here
+export PATH="$PATH:/c/Users/runneradmin/pgsql/bin"
+command -v psql || { echo "PRESTAGE-P1 NO-PSQL"; exit 1; }
 mkdir -p /c/course/17/shop-db /c/course/18 /c/course/19 /c/course/20 /c/course/21 || exit 1
 cp "$A/l21/pg.env" /c/course/17/shop-db/pg.env || exit 1
 cp "$A/l18/start_queries.py" /c/course/18/ || exit 1
