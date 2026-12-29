@@ -1,0 +1,647 @@
+**********************
+PowerShell transcript start
+Start time: 20261229193936
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\ea8c3c53-1993-4f17-b85f-9b4a04f212e9.ps1'
+Process ID: 8672
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+19:39:36 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=e69cd79fde8cb168fdcbba5e9951a9b1ed0f445d3ee62f03f3dcb41fa5732217 bytes=208450
+19:39:36 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+19:39:36 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+19:39:36 NOTIF-FAIL Attempted to perform an unauthorized operation.
+19:39:36 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+19:39:41 DISPLAY_SET rc=0
+SCREEN=1920x1080
+19:40:26 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+19:40:26 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+19:40:29 DUCKDB-OK 2.0.1
+19:40:29 STAGE=C:\course\01 with data, scripts, logs
+19:40:29 STAGE-CONTROL=C:\course\01-foundations\hello.py
+19:40:29 STAGE=assets/l2 into 02\scripts (early)
+19:40:29 STAGE=C:\course\02 with inbox, data, scripts, logs
+19:40:31 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+19:40:31 STAGE05-SOURCE=out/BEATSET-L35P3.json stage05=False
+19:40:31 STAGE=files from assets/l1
+19:40:41 PYMANAGER=msstore 0
+19:40:45 LEGACYLAUNCHER=0
+19:41:41 VSCODE=winget 0
+19:41:52 VSCODE=unpacked
+19:41:52 BASH=C:\Program Files\Git\bin\bash.exe
+19:41:52 TWOWIN-FLAG=False
+19:41:52 TAKE-MODE=crop
+19:41:52 CLIPBOARD-PROBE ok=True len=13
+19:41:52 STARTDIR=/c/course/35 FROM=out/BEATSET-L35P3.json
+19:41:52 LECTURE-DIR-CLEAN 35
+19:41:52 PRESTAGE rc=0 cmd=git config --global user.name capture-bot && git config --global user.email capture-bot@users.noreply.github.com
+19:41:52 PRESTAGE rc=0 cmd=export PATH="/c/pg18/pgsql/bin:$PATH"
+19:41:53 PRESTAGE rc=0 cmd=export PGDATABASE=daily_app
+19:41:53 PRESTAGE rc=0 cmd=mkdir -p /c/vscode/bin && printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version
+19:41:53 PRESTAGE rc=0 cmd=mkdir -p /c/course/17/shop-db
+19:41:53 PRESTAGE rc=0 cmd=[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\nexport PGPORT=5432\nexport PGUSER=postgres\nexport PGPASSWORD=%s\nexport PGDATABASE=daily_app\n' "${PGPASSWORD:-not-a-real-password}" > /c/course/17/shop-db/pg.env
+19:41:54 PRESTAGE rc=0 cmd=mkdir -p /c/course/35/
+19:41:54 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l35/camera_daily.py /c/course/35/
+19:41:54 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l35/check_daily.py /c/course/35/
+19:41:54 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l35/start_daily.py /c/course/35/
+19:41:54 PRESTAGE-OK startDir=/c/course/35
+19:41:54 RC=PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/course/35 |
+19:41:55 MINTTYRC=C:\Users\runneradmin\.minttyrc FONT=Consolas HEIGHT=28
+19:41:55 RUNNER=C:\Users\RUNNER~1\AppData\Local\Temp\course-run.cmd
+19:41:56 MINTTY_PID=8488
+19:41:59 TERM_HWND=328312 TITLE=GITBASH-CAPTURE
+19:41:59 MINTTY_CLIENT=1924x776 CELL=17.18x43.11
+19:42:02 TERM_RECT=-8,-8,1928,1040
+19:42:02 MINTTY_CLIENT_MAX=1920x1009
+19:42:02 TERMCLIENT_ORIGIN=0,23 size=1920x1009 take=1920x1009
+19:42:02 CLEARED_LAUNCHER
+19:42:03 GUIPROFILE=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile
+19:42:03 EDITOR-PROFILE-SEED path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=851e993c29206a27 bytes=1249
+19:42:03 EDITOR-PROFILE path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=851e993c29206a27 bytes=1249 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+19:42:03 EDITOR-PROFILE path=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json sha256=851e993c29206a27 bytes=1249 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+19:42:05 WARM-FROM-BEATSET=C:/course
+19:42:16 GUIWARM=hwnd 197286 rect 0,0,1920,1080 FULL=True title course - Visual Studio Code [Administrator]
+19:42:18 SHELL=hidden taskbar+icons
+19:42:18 TASKBAR auto-hide=on hidden-before-recording=true
+19:42:19 CLEAR-AFTER-FIT ctrl-l
+19:42:22 REC=started
+19:42:23 LECTURE-FROM-BRANCH=capture/l35p3
+19:42:23 CUE=GUI LECTURE=35 beatsetCue=True
+19:42:23 BEATSET-PROOF file=out/BEATSET-L35P3.json lecture=35 session=l35p1-capture beats=9 first_page=03_MAKE_PROJECT_C3
+19:42:23 GUARD=pass file=out/BEATSET-L35P3.json lecture=35 cwd=/c/course/35
+19:42:23 DRYRUN-PRESTAGE paths=14
+19:42:23 DRYRUN file=out/BEATSET-L35P3.json cwd=/c/course/35 paths_checked=17 created_by_beats=29 failures=0
+19:42:23 BEATSET=l35p1-capture BEATS=9
+19:42:23 NEXT_CAPTURE=GUI LINES=0
+19:42:26 PREFLIGHT-GATE-FRAME out\gui-gate.png
+19:42:27 PREFLIGHT-GATE raw={"frame": "out\\gui-gate.png", "ok": true, "reasons": [], "editor_inked": 0.079, "tab_inked": 0.62} |
+19:42:27 PREFLIGHT-GATE pass reasons=0
+19:42:27 SETUP-OFFCAMERA rc=0 cmd=# the project does not exist yet: the lines create it
+19:42:27 BEAT_START=03_MAKE_PROJECT_C3 AT=8.184
+19:42:27 FIXTURE-OK 03_MAKE_PROJECT_C3
+19:42:28 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+19:42:28 PROMPT-ROW-TOP y=33 green=18 cand=12,18,8,8
+19:42:28 PROMPT-ROW-TOP y=33 green=18 cand=12,18,8,8
+19:42:29 TERMCLEAR-PRE=03_MAKE_PROJECT_C3
+19:42:29 TYPE-MS beat=03_MAKE_PROJECT_C3 ms=45
+19:42:30 TERMFOCUS=True fg=328312 term=328312 editor=197286
+19:42:30 GUI=wait 500
+19:42:32 TERMFIT rect=0,0,1920,777 ok=True
+19:42:32 TERMFOCUS=True fg=328312 term=328312 editor=197286
+19:42:33 PROMPT-ROW-TOP y=33 green=18 cand=12,18,8,8
+19:42:33 PROMPT-ROW-TOP y=33 green=18 cand=12,18,8,8
+19:42:34 PROMPT-ROW-TOP y=33 green=18 cand=3,3,12,18
+19:42:34 PROMPT-ROW-TOP y=33 green=18 cand=3,3,12,18
+19:42:34 PROMPTWAIT=prompt waited=0.76
+19:42:34 PROMPT-ROW-TOP y=33 green=18 cand=12,18,8,8
+19:42:34 LINE-CLEAR skip clean prompt
+19:42:36 TYPED=python /c/course/35/start_daily.py T=17.848
+19:42:38 PROMPT-ROW-TOP y=163 green=18 cand=3,18,13,5
+19:42:38 PROMPT-ROW-TOP y=163 green=18 cand=3,18,13,5
+19:42:38 PROMPT-ROW-TOP y=163 green=18 cand=18,13,5,8
+19:42:38 PROMPTWAIT=prompt waited=0.71
+19:42:39 PROMPT-ROW-TOP y=163 green=18 cand=18,13,5,8
+19:42:39 LINE-CLEAR skip clean prompt
+19:42:40 TYPED=cd shop-daily T=21.08
+19:42:41 PROMPT-ROW-TOP y=205 green=38 cand=5,5,25,38
+19:42:41 PROMPT-ROW-TOP y=205 green=38 cand=5,5,25,38
+19:42:42 PROMPT-ROW-TOP y=205 green=38 cand=5,5,25,38
+19:42:42 PROMPTWAIT=prompt waited=0.69
+19:42:42 PROMPT-ROW-TOP y=205 green=38 cand=5,5,25,38
+19:42:42 LINE-CLEAR skip clean prompt
+19:42:44 TYPED=head -n 7 /c/course/35/shop-daily/TASK.md T=25.631
+19:42:47 OUTPUT-SETTLE 03_MAKE_PROJECT_C3 ticks=3 stable=3 changed=False
+19:42:47 PAGECLOSE-FOCUS try=1 fg=328312 term=328312
+19:42:50 PAGECLOSE=sentinel-screen 03_MAKE_PROJECT_C3
+19:42:52 PAGE-EXPECT-READ 03_MAKE_PROJECT_C3 chars=0 text=
+19:42:52 CLIPBOARD-FAIL 03_MAKE_PROJECT_C3 the screen read came back empty; the page is not refused for it
+19:42:52 PAGE-EXPECT-NOREAD 03_MAKE_PROJECT_C3 declared=Made  : shop-daily | Data  : made up | # Shop daily: the task | Before anything else, in shop-daily, with the internet on. It brings two libraries, and it can take some minutes: | git init -b main | python -m venv .venv read=
+19:42:53 SETUP-OFFCAMERA rc=0 cmd=# capture.start: Same Git Bash window, in /c/course/35/shop-daily, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/35/shop-daily/.git, made by hand after cue 3 with git init -b main, the first command of TASK.md. /c/course/35/shop-daily/.venv, made by hand after cue 3 with the commands at the top of TASK.md. /c/course/35/shop-daily/databases.sql, made by start_daily.py at cue 3. /c/course/35/shop-daily/app.sql, made by start_daily.py at cue 3. /c/course/35/shop-daily/data.sql, made by start_daily.py at cue 3. /c/course/35/shop-daily/house.sql, made by start_daily.py at cue 3. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. Making .venv needs the internet and takes some minutes, so nobody films it. PostgreSQL is running.
+19:43:05 SETUP-OFFCAMERA rc=0 cmd=cd /c/course/35/shop-daily && (git init -b main -q 2>/dev/null || true) && python -m venv .venv && .venv/Scripts/python.exe -m pip install -q -r needs.txt && printf '#!/bin/bash\nexport PGHOST=localhost PGPORT=5432 PGUSER=postgres PGPASSWORD="not-a-real-password" PGDATABASE=shop\nexec "/c/course/35/shop-daily/.venv/Scripts/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python
+19:43:05 BEAT_START=05_SIXTEEN_DAYS_C5 AT=46.354
+19:43:05 FIXTURE-OK 05_SIXTEEN_DAYS_C5
+19:43:06 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+19:43:06 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:43:07 TERMCLEAR-PRE=05_SIXTEEN_DAYS_C5
+19:43:07 TYPE-MS beat=05_SIXTEEN_DAYS_C5 ms=45
+19:43:07 TERMFOCUS=True fg=328312 term=328312 editor=197286
+19:43:08 GUI=wait 500
+19:43:10 TERMFIT rect=0,0,1920,777 ok=True
+19:43:10 TERMFOCUS=True fg=328312 term=328312 editor=197286
+19:43:11 TRANSITION-CLEAR 05_SIXTEEN_DAYS_C5
+19:43:11 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:43:12 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:43:13 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:43:13 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:43:13 PROMPTWAIT=prompt waited=0.74
+19:43:13 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:43:13 LINE-CLEAR skip clean prompt
+19:43:16 TYPED=psql -d postgres -q -f /c/course/35/shop-daily/databases.sql T=57.89
+19:43:19 SETUP-OFFCAMERA rc=0 cmd=# capture.start: Same Git Bash window, in /c/course/35/shop-daily, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/35/shop-daily/load.py, made by start_daily.py at cue 3. /c/course/35/shop-daily/count.py, made by start_daily.py at cue 3. /c/course/35/shop-daily/engines.py, made by start_daily.py at cue 3. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: daily_app and daily_house, made by databases.sql at cue 5. daily_house is still empty.
+19:43:19 BEAT_START=06_RAN_TWICE_C6 AT=60.494
+19:43:19 FIXTURE-OK 06_RAN_TWICE_C6
+19:43:20 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+19:43:20 PROMPT-ROW-TOP y=119 green=38 cand=5,5,25,38
+19:43:20 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:43:21 TERMCLEAR-PRE=06_RAN_TWICE_C6
+19:43:21 TYPE-MS beat=06_RAN_TWICE_C6 ms=45
+19:43:22 TERMFOCUS=True fg=328312 term=328312 editor=197286
+19:43:22 GUI=wait 500
+19:43:25 TERMFIT rect=0,0,1920,777 ok=True
+19:43:25 TERMFOCUS=True fg=328312 term=328312 editor=197286
+19:43:25 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:43:25 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:43:26 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:43:26 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:43:26 PROMPTWAIT=prompt waited=0.67
+19:43:26 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:43:26 LINE-CLEAR skip clean prompt
+19:43:29 TYPED=python /c/course/35/shop-daily/load.py 2026-12-14 T=70.5
+19:43:30 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:43:31 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:43:31 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:43:31 PROMPTWAIT=prompt waited=0.69
+19:43:31 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:43:31 LINE-CLEAR skip clean prompt
+19:43:32 TYPED=!! T=73.195
+19:43:33 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:43:33 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:43:34 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:43:34 PROMPTWAIT=prompt waited=0.74
+19:43:34 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:43:34 LINE-CLEAR skip clean prompt
+19:43:36 TYPED=python /c/course/35/shop-daily/count.py T=77.715
+19:43:39 OUTPUT-SETTLE 06_RAN_TWICE_C6 ticks=3 stable=3 changed=False
+19:43:39 PAGECLOSE-FOCUS try=1 fg=328312 term=328312
+19:43:45 PAGECLOSE=sentinel-screen 06_RAN_TWICE_C6
+19:43:46 PAGE-EXPECT-READ 06_RAN_TWICE_C6 chars=0 text=
+19:43:46 CLIPBOARD-FAIL 06_RAN_TWICE_C6 the screen read came back empty; the page is not refused for it
+19:43:46 PAGE-EXPECT-NOREAD 06_RAN_TWICE_C6 declared=2026-12-14  loaded 399 | 2026-12-14  loaded 399 | 2026-12-14  STOPPED  duplicate key value violates unique constraint "payments_pkey" | 2026-12-14  loaded 380 | rows      798 | payments  380 | money     174210.00 | rows      380 read=
+19:43:47 SETUP-OFFCAMERA rc=0 cmd=# capture.start: Same Git Bash window, in /c/course/35/shop-daily, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/35/shop-daily/house.sql, made by start_daily.py at cue 3, complete except for two words. /c/course/35/shop-daily/databases.sql, made by start_daily.py at cue 3. /c/course/35/shop-daily/app.sql, made by start_daily.py at cue 3. /c/course/35/shop-daily/data.sql, made by start_daily.py at cue 3. /c/course/35/shop-daily/load.py, made by start_daily.py at cue 3. /c/course/35/shop-daily/engines.py, made by start_daily.py at cue 3. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: daily_app and daily_house, made by databases.sql at cue 5. daily_house has the 798 rows of cue 6. Also before recording, off camera, open VS Code on that folder once, and close its question about trusting the authors, its welcome page, and any message that offers an extension. One VS Code window is open on /c/course/35/shop-daily, and no dialog is on the screen. This page creates no file: house.sql already exists, and each save writes to the same path: /c/course/35/shop-daily/house.sql.
+19:43:47 BEAT_START=08_KEY_DECIDES_C8 AT=88.805
+19:43:47 FIXTURE-OK 08_KEY_DECIDES_C8
+19:43:48 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+19:43:49 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:43:49 TERMCLEAR-PRE=08_KEY_DECIDES_C8
+19:43:49 TYPE-MS beat=08_KEY_DECIDES_C8 ms=45
+19:43:50 GUI=wait 600
+19:43:50 GUIOPEN target=C:/course/35/shop-daily/house.sql exists=True rel=house.sql
+19:43:57 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+19:43:58 GUI=cli-open target=C:\course\35\shop-daily\house.sql
+19:44:01 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:44:02 GUI=cli-open house.sql opened=True
+19:44:02 GUIWINDOW=0,0,1920,1080 FULL=True title house.sql - course - Visual Studio Code [Administrator]
+19:44:02 GUI=open C:/course/35/shop-daily/house.sql route=quickopen-or-newfile
+19:44:03 GUIWINDOW=0,0,1920,1080 HWND=197286
+19:44:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:44:06 GUI=open C:/course/35/shop-daily/house.sql refullscreen=asserted
+19:44:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:44:07 GUI=overlay-dismiss esc=2
+19:44:09 SHOT=out\gui-preflight.png
+19:44:09 PREFLIGHT-VISUAL PASS
+19:44:11 GUI=wait 1500
+19:44:11 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:44:11 GUI=key ^g
+19:44:11 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:44:12 GUI=key 4
+19:44:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:44:13 GUI=key {ENTER}
+19:44:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:44:14 GUI=key {HOME}
+19:44:14 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:44:15 GUI=key +{END}
+19:44:15 GUI=selection len=19 text=payment_id integer,
+19:44:15 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:44:18 GUI=typeat len=35
+19:44:18 GUI=wait 500
+19:44:18 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:44:19 GUI=typed len=704 path=C:\course\35\shop-daily\house.sql
+19:44:21 GUI=savecheck path=C:\course\35\shop-daily\house.sql bytes=679
+19:44:21 GUI=file-after path=C:\course\35\shop-daily\house.sql chars=679 sha=ec63f329316a199e4508d0123c76db1e773c7c3d01f3e58e18e1d71e60b6310e
+19:44:21 GUI=file-text -- The tables of the target. An amount cannot be missing here. | CREATE SCHEMA house; | CREATE TABLE house.payments ( |         payment_id integer PRIMARY KEY, |     number integer NOT NULL, |     paid_at timestamp NOT NULL, |     amount numeric(10,2) NOT NULL | ); | CREATE TABLE house.days ( |     day date PRIMARY KEY, |     payments integer NOT NULL, |     money numeric(12,2) NOT NULL | ); | CREATE TABLE house.refunds ( |     refund_id integer PRIMARY KEY, |     number integer NOT NULL, |     refunded_at timestamp NOT NULL, |     amount numeric(10,2) NOT NULL, |     reason text | ); | CREATE TABLE house.refund_days ( |     day date PRIMARY KEY, |     refunds integer NOT NULL, |     money numeric(12,2) NOT NULL | ); |
+19:44:22 GUI=wait 1200
+19:44:23 TERMFOCUS=True fg=328312 term=328312 editor=197286
+19:44:24 GUI=wait 500
+19:44:26 TERMFIT rect=0,0,1920,777 ok=True
+19:44:26 TERMFOCUS=True fg=328312 term=328312 editor=197286
+19:44:27 TRANSITION-CLEAR 08_KEY_DECIDES_C8
+19:44:27 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:44:28 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:44:28 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:44:29 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:44:29 PROMPTWAIT=prompt waited=0.72
+19:44:29 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:44:29 LINE-CLEAR skip clean prompt
+19:44:32 TYPED=psql -d postgres -q -f /c/course/35/shop-daily/databases.sql T=133.633
+19:44:33 PROMPT-ROW-TOP y=119 green=38 cand=5,5,25,38
+19:44:34 PROMPT-ROW-TOP y=119 green=38 cand=5,5,25,38
+19:44:34 PROMPT-ROW-TOP y=119 green=38 cand=5,5,25,38
+19:44:34 PROMPTWAIT=prompt waited=0.68
+19:44:34 PROMPT-ROW-TOP y=119 green=38 cand=5,5,25,38
+19:44:34 LINE-CLEAR skip clean prompt
+19:44:37 TYPED=python /c/course/35/shop-daily/load.py 2026-12-14 T=138.558
+19:44:40 OUTPUT-SETTLE 08_KEY_DECIDES_C8 ticks=3 stable=3 changed=False
+19:44:40 PAGECLOSE-FOCUS try=1 fg=328312 term=328312
+19:45:04 PAGECLOSE-FOCUS try=2 fg=328312 term=328312
+19:45:07 PAGECLOSE=sentinel-screen 08_KEY_DECIDES_C8
+19:45:09 PAGE-EXPECT-READ 08_KEY_DECIDES_C8 chars=0 text=
+19:45:09 PAGE-EXPECT-EDITOR 08_KEY_DECIDES_C8 checked by the file gate, lines=1
+19:45:10 SAVE-EDITOR beat=08_KEY_DECIDES_C8
+19:45:10 LINEMISMATCH=C:/course/35/shop-daily/house.sql lines want=1 got=25
+19:45:11 SETUP-OFFCAMERA rc=0 cmd=# capture.start: Same Git Bash window, in /c/course/35/shop-daily, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/35/shop-daily/load.py, made by start_daily.py at cue 3. /c/course/35/shop-daily/engines.py, made by start_daily.py at cue 3. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: daily_app and daily_house, made again by databases.sql at cue 8. daily_house is empty. The last command in this window is still the one of cue 8. One VS Code window is open on /c/course/35/shop-daily, and no dialog is on the screen. This page creates no file: load.py already exists, and each save writes to the same path: /c/course/35/shop-daily/load.py.
+19:45:11 BEAT_START=10_ONE_PER_PAYMENT_C10 AT=172.92
+19:45:11 FIXTURE-OK 10_ONE_PER_PAYMENT_C10
+19:45:12 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+19:45:12 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+19:45:12 PROMPTWAIT=skip not-foreground
+19:45:13 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+19:45:13 PROMPTWAIT=skip not-foreground
+19:45:13 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+19:45:13 CLEAR-FALLBACK ctrl-l ink 1033->500 noread=2
+19:45:13 PROMPT-ROW-TOP y=33 green=38 cand=25,38,19,19
+19:45:14 TERMCLEAR-PRE=10_ONE_PER_PAYMENT_C10
+19:45:14 TYPE-MS beat=10_ONE_PER_PAYMENT_C10 ms=45
+19:45:15 GUI=wait 600
+19:45:15 GUIOPEN target=C:/course/35/shop-daily/load.py exists=True rel=load.py
+19:45:15 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:16 GUI=cli-open target=C:\course\35\shop-daily\load.py
+19:45:18 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:19 GUI=cli-open load.py opened=True
+19:45:19 GUIWINDOW=0,0,1920,1080 FULL=True title load.py - course - Visual Studio Code [Administrator]
+19:45:19 GUI=open C:/course/35/shop-daily/load.py route=quickopen-or-newfile
+19:45:20 GUIWINDOW=0,0,1920,1080 HWND=197286
+19:45:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:24 GUI=open C:/course/35/shop-daily/load.py refullscreen=asserted
+19:45:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:25 GUI=overlay-dismiss esc=2
+19:45:26 GUI=wait 1500
+19:45:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:27 GUI=key ^g
+19:45:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:28 GUI=key 11
+19:45:28 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:29 GUI=key {ENTER}
+19:45:29 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:29 GUI=key {HOME}
+19:45:29 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:30 GUI=key +{END}
+19:45:31 GUI=selection len=6 text=SELECT
+19:45:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:33 GUI=typeat len=31
+19:45:33 GUI=wait 500
+19:45:33 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:34 GUI=typed len=1114 path=C:\course\35\shop-daily\load.py
+19:45:37 GUI=savecheck path=C:\course\35\shop-daily\load.py bytes=1077
+19:45:37 GUI=file-after path=C:\course\35\shop-daily\load.py chars=1077 sha=9b82daae92898633faa7d5a5497504e54cd3d04a87de390a9eb3926d07fbf2f4
+19:45:37 GUI=file-text # Loads the messages that arrived on one day: python load.py 2026-12-14 | import sys | from datetime import date |  | from sqlalchemy import text | from sqlalchemy.exc import DBAPIError |  | from engines import reason, source, target |  | READ = text(""" | SELECT DISTINCT ON (payment_id) |     number, payment_id, paid_at, amount | FROM app.messages | WHERE sent_at::date = :day | ORDER BY payment_id, number DESC | """) | WRITE = text(""" | INSERT INTO house.payments VALUES (:payment_id, :number, :paid_at, :amount) | """) |  |  | def load(day, reading, writing): |     """Read the messages of one day, and write them. It gives back the rows.""" |     rows = [dict(row) for row in reading.execute(READ, {"day": day}).mappings()] |     if rows: |         writing.execute(WRITE, rows) |     return rows |  |  | if __name__ == "__main__": |     day = date.fromisoformat(sys.argv[1]) |     try: |         with source.connect() as reading, target.begin() as writing: |             rows = load(day, reading, writing) |         print(f"{day}  loaded {len(rows)}") |     except DBAPIError as error: |         sys.exit(f"{day}  STOPPED  {reason(error)}") |
+19:45:38 GUI=wait 1200
+19:45:38 TERMFOCUS=True fg=328312 term=328312 editor=197286
+19:45:39 GUI=wait 500
+19:45:41 TERMFIT rect=0,0,1920,777 ok=True
+19:45:41 TERMFOCUS=True fg=328312 term=328312 editor=197286
+19:45:42 TRANSITION-CLEAR 10_ONE_PER_PAYMENT_C10
+19:45:42 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:45:43 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:45:44 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:45:44 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:45:44 PROMPTWAIT=prompt waited=0.71
+19:45:44 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:45:44 LINE-CLEAR skip clean prompt
+19:45:45 TYPED=!! T=206.137
+19:45:46 PROMPT-ROW-TOP y=163 green=34 cand=5,4,34,24
+19:45:46 PROMPT-ROW-TOP y=163 green=34 cand=5,4,34,24
+19:45:47 PROMPT-ROW-TOP y=163 green=34 cand=5,34,24,15
+19:45:47 PROMPTWAIT=prompt waited=0.65
+19:45:47 PROMPT-ROW-TOP y=163 green=34 cand=5,34,24,15
+19:45:47 LINE-CLEAR skip clean prompt
+19:45:47 TYPED=!! T=208.761
+19:45:50 SAVE-EDITOR beat=10_ONE_PER_PAYMENT_C10
+19:45:50 LINEMISMATCH=C:/course/35/shop-daily/load.py lines want=1 got=37
+19:45:51 SETUP-OFFCAMERA rc=0 cmd=# capture.start: Same Git Bash window, in /c/course/35/shop-daily, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/35/shop-daily/load.py, made by start_daily.py at cue 3, and then written in at cue 10. /c/course/35/shop-daily/count.py, made by start_daily.py at cue 3. /c/course/35/shop-daily/engines.py, made by start_daily.py at cue 3. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: daily_app and daily_house, made again by databases.sql at cue 8. daily_house has the 380 rows of cue 10. The last command in this window is still the one of cue 10. One VS Code window is open on /c/course/35/shop-daily, and no dialog is on the screen. This page creates no file: load.py already exists, and each save writes to the same path: /c/course/35/shop-daily/load.py.
+19:45:51 BEAT_START=11_UPDATE_IT_C11 AT=212.644
+19:45:51 FIXTURE-OK 11_UPDATE_IT_C11
+19:45:52 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+19:45:52 PROMPT-ROW-TOP y=291 green=38 cand=25,38,19,19
+19:45:53 PROMPT-ROW-TOP y=33 green=38 cand=25,38,19,19
+19:45:53 TERMCLEAR-PRE=11_UPDATE_IT_C11
+19:45:53 TYPE-MS beat=11_UPDATE_IT_C11 ms=45
+19:45:54 GUI=wait 600
+19:45:54 GUIOPEN target=C:/course/35/shop-daily/load.py exists=True rel=load.py
+19:45:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:55 GUI=cli-open target=C:\course\35\shop-daily\load.py
+19:45:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:45:59 GUI=cli-open load.py opened=True
+19:45:59 GUIWINDOW=0,0,1920,1080 FULL=True title load.py - course - Visual Studio Code [Administrator]
+19:45:59 GUI=open C:/course/35/shop-daily/load.py route=quickopen-or-newfile
+19:46:00 GUIWINDOW=0,0,1920,1080 HWND=197286
+19:46:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:03 GUI=open C:/course/35/shop-daily/load.py refullscreen=asserted
+19:46:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:04 GUI=overlay-dismiss esc=2
+19:46:05 GUI=wait 1500
+19:46:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:06 GUI=key ^g
+19:46:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:07 GUI=key 19
+19:46:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:08 GUI=key {ENTER}
+19:46:08 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:09 GUI=key {END}
+19:46:09 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:09 GUI=key {ENTER}
+19:46:09 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:12 GUI=typeat len=34
+19:46:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:13 GUI=key ^g
+19:46:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:14 GUI=key 20
+19:46:14 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:15 GUI=key {ENTER}
+19:46:15 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:15 GUI=key {END}
+19:46:15 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:16 GUI=key {ENTER}
+19:46:16 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:20 GUI=typeat len=54
+19:46:20 GUI=wait 500
+19:46:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:21 GUI=typed len=1206 path=C:\course\35\shop-daily\load.py
+19:46:23 GUI=savecheck path=C:\course\35\shop-daily\load.py bytes=1167
+19:46:23 GUI=file-after path=C:\course\35\shop-daily\load.py chars=1167 sha=afc75b25bacbb20298acdf40d5b270d4edc74ec21f53cb5e89b48178539f5dc0
+19:46:23 GUI=file-text # Loads the messages that arrived on one day: python load.py 2026-12-14 | import sys | from datetime import date |  | from sqlalchemy import text | from sqlalchemy.exc import DBAPIError |  | from engines import reason, source, target |  | READ = text(""" | SELECT DISTINCT ON (payment_id) |     number, payment_id, paid_at, amount | FROM app.messages | WHERE sent_at::date = :day | ORDER BY payment_id, number DESC | """) | WRITE = text(""" | INSERT INTO house.payments VALUES (:payment_id, :number, :paid_at, :amount) | """) | ON CONFLICT (payment_id) DO UPDATE | SET amount = EXCLUDED.amount, number = EXCLUDED.number |  |  | def load(day, reading, writing): |     """Read the messages of one day, and write them. It gives back the rows.""" |     rows = [dict(row) for row in reading.execute(READ, {"day": day}).mappings()] |     if rows: |         writing.execute(WRITE, rows) |     return rows |  |  | if __name__ == "__main__": |     day = date.fromisoformat(sys.argv[1]) |     try: |         with source.connect() as reading, target.begin() as writing: |             rows = load(day, reading, writing) |         print(f"{day}  loaded {len(rows)}") |     except DBAPIError as error: |         sys.exit(f"{day}  STOPPED  {reason(error)}") |
+19:46:25 GUI=wait 1200
+19:46:25 TERMFOCUS=True fg=328312 term=328312 editor=197286
+19:46:26 GUI=wait 500
+19:46:28 TERMFIT rect=0,0,1920,777 ok=True
+19:46:28 TERMFOCUS=True fg=328312 term=328312 editor=197286
+19:46:28 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:46:29 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:46:29 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:46:30 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:46:30 PROMPTWAIT=prompt waited=0.75
+19:46:30 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:46:30 LINE-CLEAR skip clean prompt
+19:46:30 TYPED=!! T=251.956
+19:46:32 PROMPT-ROW-TOP y=163 green=34 cand=5,4,34,24
+19:46:32 PROMPT-ROW-TOP y=163 green=34 cand=5,4,34,24
+19:46:32 PROMPT-ROW-TOP y=163 green=34 cand=5,34,24,15
+19:46:32 PROMPTWAIT=prompt waited=0.69
+19:46:33 PROMPT-ROW-TOP y=163 green=34 cand=5,34,24,15
+19:46:33 LINE-CLEAR skip clean prompt
+19:46:33 TYPED=!! T=254.606
+19:46:34 PROMPT-ROW-TOP y=291 green=38 cand=5,5,25,38
+19:46:35 PROMPT-ROW-TOP y=291 green=38 cand=5,5,25,38
+19:46:35 PROMPT-ROW-TOP y=291 green=38 cand=5,5,25,38
+19:46:35 PROMPTWAIT=prompt waited=0.64
+19:46:35 PROMPT-ROW-TOP y=291 green=38 cand=5,5,25,38
+19:46:35 LINE-CLEAR skip clean prompt
+19:46:38 TYPED=python /c/course/35/shop-daily/count.py T=258.966
+19:46:40 OUTPUT-SETTLE 11_UPDATE_IT_C11 ticks=3 stable=3 changed=False
+19:46:41 PAGECLOSE-FOCUS try=1 fg=328312 term=328312
+19:46:44 PAGECLOSE=sentinel-screen 11_UPDATE_IT_C11
+19:46:45 PAGE-EXPECT-READ 11_UPDATE_IT_C11 chars=0 text=
+19:46:45 PAGE-EXPECT-EDITOR 11_UPDATE_IT_C11 checked by the file gate, lines=2
+19:46:46 SAVE-EDITOR beat=11_UPDATE_IT_C11
+19:46:46 LINEMISMATCH=C:/course/35/shop-daily/load.py lines want=2 got=39
+19:46:48 SETUP-OFFCAMERA rc=0 cmd=# capture.start: Same Git Bash window, in /c/course/35/shop-daily, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/35/shop-daily/total.py, made by start_daily.py at cue 3. /c/course/35/shop-daily/engines.py, made by start_daily.py at cue 3. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: daily_app and daily_house, made again by databases.sql at cue 8. daily_house has the 380 payments of cue 11, and house.days is empty. One VS Code window is open on /c/course/35/shop-daily, and no dialog is on the screen. This page creates no file: total.py already exists, and each save writes to the same path: /c/course/35/shop-daily/total.py.
+19:46:48 BEAT_START=12_TOTAL_GROWS_C12 AT=269.24
+19:46:48 FIXTURE-OK 12_TOTAL_GROWS_C12
+19:46:49 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+19:46:49 PROMPT-ROW-TOP y=33 green=38 cand=25,38,19,19
+19:46:50 TERMCLEAR-PRE=12_TOTAL_GROWS_C12
+19:46:50 TYPE-MS beat=12_TOTAL_GROWS_C12 ms=45
+19:46:50 GUI=wait 600
+19:46:50 GUIOPEN target=C:/course/35/shop-daily/total.py exists=True rel=total.py
+19:46:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:51 GUI=cli-open target=C:\course\35\shop-daily\total.py
+19:46:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:55 GUI=cli-open total.py opened=True
+19:46:55 GUIWINDOW=0,0,1920,1080 FULL=True title total.py - course - Visual Studio Code [Administrator]
+19:46:55 GUI=open C:/course/35/shop-daily/total.py route=quickopen-or-newfile
+19:46:56 GUIWINDOW=0,0,1920,1080 HWND=197286
+19:46:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:46:59 GUI=open C:/course/35/shop-daily/total.py refullscreen=asserted
+19:46:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:47:00 GUI=overlay-dismiss esc=2
+19:47:02 GUI=wait 1500
+19:47:02 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:47:03 GUI=key ^g
+19:47:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:47:04 GUI=key 16
+19:47:04 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:47:04 GUI=key {ENTER}
+19:47:04 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:47:05 GUI=key {HOME}
+19:47:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:47:06 GUI=key +{END}
+19:47:06 GUI=selection len=46 text=SET money = house.days.money + EXCLUDED.money,
+19:47:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:47:09 GUI=typeat len=27
+19:47:09 GUI=wait 500
+19:47:09 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:47:10 GUI=typed len=909 path=C:\course\35\shop-daily\total.py
+19:47:12 GUI=savecheck path=C:\course\35\shop-daily\total.py bytes=878
+19:47:12 GUI=file-after path=C:\course\35\shop-daily\total.py chars=878 sha=32fd9f797b58f1e33164b5258bed8f88621b453e0500e01e6707966dc0422cb6
+19:47:12 GUI=file-text # Writes the total of one day in house.days: python total.py 2026-12-14 | import sys | from datetime import date |  | from sqlalchemy import text |  | from engines import target |  | TOTAL = text(""" | INSERT INTO house.days | SELECT paid_at::date, count(*), sum(amount) | FROM house.payments | WHERE paid_at::date = :day | GROUP BY paid_at::date | ON CONFLICT (day) DO UPDATE | SET money = EXCLUDED.money, |     payments = EXCLUDED.payments | """) |  |  | def total(day, writing): |     """Count the payments of one day in the target, and write the total.""" |     writing.execute(TOTAL, {"day": day}) |  |  | if __name__ == "__main__": |     day = date.fromisoformat(sys.argv[1]) |     with target.begin() as writing: |         total(day, writing) |         payments, money = writing.execute(text("SELECT payments, money FROM house.days WHERE day = :day"), {"day": day}).one() |     print(f"{day}  {payments} payments  {money} pounds") |
+19:47:13 GUI=wait 1200
+19:47:14 TERMFOCUS=True fg=328312 term=328312 editor=197286
+19:47:15 GUI=wait 500
+19:47:17 TERMFIT rect=0,0,1920,777 ok=True
+19:47:17 TERMFOCUS=True fg=328312 term=328312 editor=197286
+19:47:18 TRANSITION-CLEAR 12_TOTAL_GROWS_C12
+19:47:18 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:47:19 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:47:19 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:47:20 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:47:20 PROMPTWAIT=prompt waited=0.74
+19:47:20 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:47:20 LINE-CLEAR skip clean prompt
+19:47:23 TYPED=python /c/course/35/shop-daily/total.py 2026-12-14 T=304.195
+19:47:24 PROMPT-ROW-TOP y=35 green=25 cand=2,5,5,25
+19:47:24 PROMPT-ROW-TOP y=35 green=25 cand=2,5,5,25
+19:47:25 PROMPT-ROW-TOP y=35 green=25 cand=2,5,5,25
+19:47:25 PROMPTWAIT=prompt waited=0.73
+19:47:25 PROMPT-ROW-TOP y=35 green=25 cand=2,5,5,25
+19:47:25 LINE-CLEAR skip clean prompt
+19:47:25 TYPED=!! T=306.907
+19:47:27 PROMPT-ROW-TOP y=35 green=25 cand=2,5,5,25
+19:47:27 PROMPT-ROW-TOP y=35 green=25 cand=2,5,5,25
+19:47:27 PROMPT-ROW-TOP y=35 green=25 cand=2,5,5,25
+19:47:27 PROMPTWAIT=prompt waited=0.72
+19:47:28 LINE-CLEAR ctrl-u !!
+19:47:29 TYPED=!! T=310.031
+19:47:39 OUTPUT-SETTLE 12_TOTAL_GROWS_C12 ticks=20 stable=3 changed=True
+19:47:39 PAGECLOSE-FOCUS try=1 fg=328312 term=328312
+19:47:42 PAGECLOSE=sentinel-screen 12_TOTAL_GROWS_C12
+19:47:44 PAGE-EXPECT-READ 12_TOTAL_GROWS_C12 chars=0 text=
+19:47:44 PAGE-EXPECT-EDITOR 12_TOTAL_GROWS_C12 checked by the file gate, lines=1
+19:47:45 SAVE-EDITOR beat=12_TOTAL_GROWS_C12
+19:47:45 LINEMISMATCH=C:/course/35/shop-daily/total.py lines want=1 got=31
+19:47:46 SETUP-OFFCAMERA rc=0 cmd=# capture.start: Same Git Bash window, in /c/course/35/shop-daily, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/35/shop-daily/refunds.py, written by camera_daily.py 1. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. To get it there, before recording, off camera, copy camera_daily.py to /c/course/35/camera_daily.py and type python ../camera_daily.py 1. It says Ready to record. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/35/shop-daily, and no dialog is on the screen. This page creates no file: refunds.py already exists, and each save writes to the same path: /c/course/35/shop-daily/refunds.py.
+19:47:48 SETUP-OFFCAMERA rc=0 cmd=cd /c/course/35 && python /c/course/35/camera_daily.py 1
+19:47:48 BEAT_START=15_OLDEST_KEPT_C15 AT=329.31
+19:47:48 FIXTURE-OK 15_OLDEST_KEPT_C15
+19:47:49 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+19:47:49 PROMPT-ROW-TOP y=33 green=38 cand=25,38,19,19
+19:47:50 TERMCLEAR-PRE=15_OLDEST_KEPT_C15
+19:47:50 TYPE-MS beat=15_OLDEST_KEPT_C15 ms=45
+19:47:50 GUI=wait 600
+19:47:50 GUIOPEN target=C:/course/35/shop-daily/refunds.py exists=True rel=refunds.py
+19:47:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:47:51 GUI=cli-open target=C:\course\35\shop-daily\refunds.py
+19:47:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:47:55 GUI=cli-open refunds.py opened=True
+19:47:55 GUIWINDOW=0,0,1920,1080 FULL=True title refunds.py - course - Visual Studio Code [Administrator]
+19:47:55 GUI=open C:/course/35/shop-daily/refunds.py route=quickopen-or-newfile
+19:47:56 GUIWINDOW=0,0,1920,1080 HWND=197286
+19:47:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:47:59 GUI=open C:/course/35/shop-daily/refunds.py refullscreen=asserted
+19:47:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:48:00 GUI=overlay-dismiss esc=2
+19:48:02 GUI=wait 1500
+19:48:02 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:48:03 GUI=key ^g
+19:48:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:48:04 GUI=key 11
+19:48:04 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:48:04 GUI=key {ENTER}
+19:48:04 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:48:05 GUI=key {HOME}
+19:48:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:48:06 GUI=key +{END}
+19:48:06 GUI=selection len=26 text=ORDER BY refund_id, number
+19:48:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:48:09 GUI=typeat len=31
+19:48:10 GUI=wait 500
+19:48:10 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:48:10 GUI=typed len=1094 path=C:\course\35\shop-daily\refunds.py
+19:48:13 GUI=savecheck path=C:\course\35\shop-daily\refunds.py bytes=1062
+19:48:13 GUI=file-after path=C:\course\35\shop-daily\refunds.py chars=1062 sha=681346b537f169b7ceca8365143df1f7d4e401694f6eb38e8af4f22ebdf4e9ec
+19:48:13 GUI=file-text # Loads the refunds that arrived on one day: python refunds.py 2026-12-14 | import sys | from datetime import date |  | from sqlalchemy import text |  | READ = text(""" | SELECT DISTINCT ON (refund_id) number, refund_id, refunded_at, amount, reason | FROM app.refund_messages | WHERE sent_at::date = :day | ORDER BY refund_id, number DESC | """) | WRITE = text(""" | INSERT INTO house.refunds VALUES (:refund_id, :number, :refunded_at, :amount, :reason) | ON CONFLICT (refund_id) DO UPDATE | SET number = EXCLUDED.number, amount = EXCLUDED.amount, reason = EXCLUDED.reason | """) |  |  | def one_day(day, source, target): |     """Load the refund messages that arrived on this day. It gives back how many refunds.""" |     with source.connect() as reading: |         rows = [dict(row) for row in reading.execute(READ, {"day": day}).mappings()] |     if rows: |         with target.begin() as writing: |             writing.execute(WRITE, rows) |     return len(rows) |  |  | if __name__ == "__main__": |     from engines import source, target |     print("refunds", one_day(date.fromisoformat(sys.argv[1]), source, target)) |
+19:48:14 GUI=wait 1200
+19:48:15 TERMFOCUS=True fg=328312 term=328312 editor=197286
+19:48:15 GUI=wait 500
+19:48:18 TERMFIT rect=0,0,1920,777 ok=True
+19:48:18 TERMFOCUS=True fg=328312 term=328312 editor=197286
+19:48:19 TRANSITION-CLEAR 15_OLDEST_KEPT_C15
+19:48:19 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:48:20 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:48:20 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:48:20 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:48:20 PROMPTWAIT=prompt waited=0.75
+19:48:20 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:48:20 LINE-CLEAR skip clean prompt
+19:48:23 TYPED=python /c/course/35/check_daily.py 1 T=364.196
+19:48:24 PROMPT-ROW-TOP y=35 green=25 cand=2,5,5,25
+19:48:24 PROMPT-ROW-TOP y=35 green=25 cand=2,5,5,25
+19:48:25 PROMPT-ROW-TOP y=35 green=25 cand=2,5,5,25
+19:48:25 PROMPTWAIT=prompt waited=0.79
+19:48:25 PROMPT-ROW-TOP y=35 green=25 cand=2,5,5,25
+19:48:25 LINE-CLEAR skip clean prompt
+19:48:26 TYPED=git add . T=367.389
+19:48:27 PROMPT-ROW-TOP y=35 green=25 cand=2,5,5,25
+19:48:29 PROMPTWAIT=prompt waited=1.63
+19:48:29 LINE-CLEAR skip clean prompt
+19:48:31 TYPED=git commit -m "Newest first" T=372.218
+19:48:33 PROMPTWAIT=prompt waited=0.65
+19:48:33 LINE-CLEAR skip clean prompt
+19:48:33 TYPED=!py T=374.82
+19:48:40 OUTPUT-SETTLE 15_OLDEST_KEPT_C15 ticks=11 stable=3 changed=True
+19:48:40 PAGECLOSE-FOCUS try=1 fg=328312 term=328312
+19:48:43 PAGECLOSE=sentinel-screen 15_OLDEST_KEPT_C15
+19:48:45 PAGE-EXPECT-READ 15_OLDEST_KEPT_C15 chars=0 text=
+19:48:45 PAGE-EXPECT-EDITOR 15_OLDEST_KEPT_C15 checked by the file gate, lines=1
+19:48:46 SAVE-EDITOR beat=15_OLDEST_KEPT_C15
+19:48:46 LINEMISMATCH=C:/course/35/shop-daily/refunds.py lines want=1 got=32
+19:48:47 SETUP-OFFCAMERA rc=0 cmd=# capture.start: Record this shot last, after cue 15 and before part two is recorded. A new Git Bash window, in /c/course/35/shop-daily, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/35/shop-daily/load.py, made by start_daily.py at cue 3, and then written in at cue 10 and cue 11. /c/course/35/shop-daily/count.py, made by start_daily.py at cue 3. /c/course/35/shop-daily/engines.py, made by start_daily.py at cue 3. /c/course/35/shop-daily/.venv, made by hand after cue 3 with the commands at the top of TASK.md. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: daily_app and daily_house, both made again by databases.sql at cue 8. daily_house was filled by load.py at cue 11.
+19:48:47 BEAT_START=01_RERUN_SAME_C1 AT=388.764
+19:48:47 FIXTURE-OK 01_RERUN_SAME_C1
+19:48:48 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+19:48:49 PROMPT-ROW-TOP y=33 green=38 cand=25,38,19,19
+19:48:49 TERMCLEAR-PRE=01_RERUN_SAME_C1
+19:48:49 TYPE-MS beat=01_RERUN_SAME_C1 ms=45
+19:48:50 TERMFOCUS=True fg=328312 term=328312 editor=197286
+19:48:50 GUI=wait 500
+19:48:53 TERMFIT rect=0,0,1920,777 ok=True
+19:48:53 TERMFOCUS=True fg=328312 term=328312 editor=197286
+19:48:54 TRANSITION-CLEAR 01_RERUN_SAME_C1
+19:48:54 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:48:55 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:48:55 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:48:55 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:48:55 PROMPTWAIT=prompt waited=0.74
+19:48:56 PROMPT-ROW-TOP y=33 green=38 cand=5,5,25,38
+19:48:56 LINE-CLEAR skip clean prompt
+19:48:58 TYPED=python /c/course/35/shop-daily/load.py 2026-12-14 T=399.923
+19:49:00 PROMPT-ROW-TOP y=249 green=34 cand=5,4,34,24
+19:49:00 PROMPT-ROW-TOP y=249 green=34 cand=5,4,34,24
+19:49:00 PROMPT-ROW-TOP y=249 green=34 cand=5,34,24,15
+19:49:00 PROMPTWAIT=prompt waited=0.68
+19:49:01 PROMPT-ROW-TOP y=249 green=34 cand=5,34,24,15
+19:49:01 LINE-CLEAR skip clean prompt
+19:49:01 TYPED=!! T=402.6
+19:49:02 PROMPT-ROW-TOP y=409 green=0 cand=0,0,0,0
+19:49:03 PROMPT-ROW-TOP y=409 green=0 cand=0,0,0,0
+19:49:03 PROMPT-ROW-TOP y=409 green=0 cand=0,0,0,0
+19:49:03 PROMPT-ROW-TOP y=409 green=0 cand=0,0,0,0
+19:49:04 PROMPT-ROW-TOP y=409 green=0 cand=0,0,0,0
+19:49:04 PROMPT-ROW-TOP y=409 green=0 cand=0,0,0,0
+19:49:04 PROMPT-ROW-TOP y=409 green=0 cand=0,0,0,0
+19:49:04 PROMPT-ROW-TOP y=409 green=0 cand=0,0,0,0
+19:49:05 PROMPT-ROW-TOP y=409 green=0 cand=0,0,0,0
+19:49:05 PROMPT-ROW-TOP y=409 green=0 cand=0,0,0,0
+19:49:05 PROMPT-ROW-TOP y=409 green=0 cand=0,0,0,0
+19:49:05 PROMPT-ROW-TOP y=409 green=0 cand=0,0,0,0
+19:49:06 PROMPT-ROW-TOP y=409 green=0 cand=0,0,0,0
+19:49:06 PROMPT-ROW-TOP y=409 green=0 cand=0,0,0,0
+19:49:06 PROMPT-ROW-TOP y=409 green=0 cand=0,0,0,0
+19:49:07 PROMPT-ROW-TOP y=409 green=0 cand=0,0,0,0
+19:49:07 PROMPT-ROW-TOP y=409 green=0 cand=0,0,0,0
+19:49:07 PROMPT-ROW-TOP y=409 green=0 cand=0,0,0,0
+19:49:07 PROMPT-ROW-TOP y=409 green=0 cand=0,0,0,0
+19:49:08 PROMPT-ROW-TOP y=409 green=0 cand=0,0,0,0
+19:49:08 PROMPT-ROW-TOP y=409 green=0 cand=0,0,0,0
+19:49:08 PROMPTWAIT=settled-no-prompt waited=5.65 green=0
+19:49:08 PROMPTWAIT=error the shell prompt did not come back after 5.65 s - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back after 5.65 s - a program is still running"
+19:49:08 PROMPTWAIT-NONFATAL: the shell prompt did not come back after 5.65 s - a program is still running
+19:49:08 PROMPT-ROW-TOP y=409 green=0 cand=0,0,0,0
+19:49:09 LINE-CLEAR ctrl-u python /c/course/35/shop-daily/count.py
+19:49:11 TYPED=python /c/course/35/shop-daily/count.py T=412.471
+19:49:17 OUTPUT-SETTLE 01_RERUN_SAME_C1 ticks=11 stable=3 changed=True
+19:49:18 PAGECLOSE-FOCUS try=1 fg=328312 term=328312
+19:49:21 PAGECLOSE=sentinel-screen 01_RERUN_SAME_C1
+19:49:22 PAGE-EXPECT-READ 01_RERUN_SAME_C1 chars=0 text=
+19:49:22 CLIPBOARD-FAIL 01_RERUN_SAME_C1 the screen read came back empty; the page is not refused for it
+19:49:22 PAGE-EXPECT-NOREAD 01_RERUN_SAME_C1 declared=2026-12-14  loaded 399 | 2026-12-14  loaded 399 | 2026-12-14  STOPPED  duplicate key value violates unique constraint "payments_pkey" | 2026-12-14  loaded 380 | rows      798 | payments  380 | money     174210.00 | rows      380 read=
+19:49:23 VERIFY-COUNT expected=0 got=0
+19:49:24 REC_EXITED=True MKV_BYTES=16481356
+19:49:24 CROP-GEOM effective=1920x1009 fullscreen=False take=1680x640
+19:49:24 CROP-CLIENT-ASSERT crop=0,23 client=0,23
+19:49:24 CROP=crop=1908:726:0:23,scale=1680:640
+19:50:10 TAKE-GEOM=1680,640
+19:50:10 TAKE=out\L1-REHEARSAL.mp4 BYTES=16590074
+19:50:10 CAPTAKE=out\GUI.mp4 EXISTS=True BYTES=16590074
+19:50:10 FRAME=t3 AT=3 FILE=out\L1-REHEARSAL-t3.png
+19:50:11 FRAME=t15 AT=8 FILE=out\L1-REHEARSAL-t15.png
+19:50:11 FRAME=t30 AT=423.5 FILE=out\L1-REHEARSAL-t30.png
+19:50:11 FRAME-GATE edge_wallpaper_frac=0 bottom3=checked right3=checked
+19:50:11 FRAME-BOTTOM-EDGE none in the last 60 rows
+19:50:11 BASH-CAPTURE: harness ran | screen=1920x1080 | terminal=mintty Consolas 28px from .minttyrc | take=1680,640 duration=425 | python=Python 3.14.11
+19:50:11 EVIDENCE=out\direct-python-52598477004.txt out\resolution-52598477004.txt
+19:50:11 CAPTURE_COMMITTED=GUI | cue GUI | run 52598477004 | command appears at 17.848s | 2026-12-29 19:50:11 |  |
+**********************
+PowerShell transcript end
+End time: 20261229195011
+**********************
