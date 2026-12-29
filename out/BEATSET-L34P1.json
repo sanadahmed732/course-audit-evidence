@@ -5,7 +5,7 @@
  "warm": "C:/course",
  "prestage": [
   "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l34/prestage-pg.sh",
-  "mkdir -p /c/course/34 && cp /d/a/course-audit-evidence/course-audit-evidence/assets/l34/camera_payments.py /d/a/course-audit-evidence/course-audit-evidence/assets/l34/check_payments.py /d/a/course-audit-evidence/course-audit-evidence/assets/l34/start_payments.py /c/course/34/"
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l34/camera_payments.py check_payments.py start_payments.py /c/course/"
  ],
  "beats": [
   {
@@ -59,16 +59,17 @@
    "page": "07_first_question",
    "cue": 7,
    "setup": [
-    "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/first.py, made by start_payments.py at cue 3, complete except for its last two lines. /c/course/34/shop-payments/engines.py, made by start_payments.py at cue 3. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: payments_app and payments_house, made by databases.sql at cue 5. Also before recording, off camera, open VS Code on that folder once, and close its question about trusting the authors, its welcome page, and any message that offers an extension. One VS Code window is open on /c/course/34/shop-payments, and no dialog is on the screen. This page creates no file: first.py already exists, and each save writes to the same path: /c/course/34/shop-payments/first.py."
+    "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/first.py, made by start_payments.py at cue 3, complete except for its last two lines. /c/course/34/shop-payments/engines.py, made by start_payments.py at cue 3. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: payments_app and payments_house, made by databases.sql at cue 5. Also before recording, off camera, open VS Code on that folder once, and close its question about trusting the authors, its welcome page, and any message that offers an extension. One VS Code window is open on /c/course/34/shop-payments, and no dialog is on the screen. This page creates no file: first.py already exists, and each save writes to the same path: /c/course/34/shop-payments/first.py.",
+    "[ -f /c/course/34/shop-payments/first.py ] || : > /c/course/34/shop-payments/first.py"
    ],
    "gui": [
     "wait:600",
-    "open:first.py",
+    "open:C:/course/34/shop-payments/first.py",
     "wait:1500",
     "key:^{END}",
-    "key:Enter",
+    "key:{ENTER}",
     "typeat:with source.connect() as connection:",
-    "key:Enter",
+    "key:{ENTER}",
     "typeat:print(connection.execute(COUNT).scalar())",
     "wait:500",
     "key:^s",
@@ -79,8 +80,15 @@
    "lines": [
     "python first.py"
    ],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/34/shop-payments/first.py",
+   "expectLines": [
+    "with source.connect() as connection:",
+    "print(connection.execute(COUNT).scalar())",
+    "6 lines are there. The last one keeps the question in COUNT",
+    "The line is there",
+    "The line is there, with its spaces",
+    "3000. Hold four seconds"
+   ],
    "linesAfter": 0,
    "pad": 11.82,
    "fixtures": {},
@@ -92,14 +100,15 @@
    "page": "08_hands_off_source",
    "cue": 8,
    "setup": [
-    "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/touch.py, made by start_payments.py at cue 3. /c/course/34/shop-payments/engines.py, made by start_payments.py at cue 3, complete except for one line. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: payments_app and payments_house, made by databases.sql at cue 5. One VS Code window is open on /c/course/34/shop-payments, and no dialog is on the screen. This page creates no file: engines.py already exists, and each save writes to the same path: /c/course/34/shop-payments/engines.py."
+    "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/touch.py, made by start_payments.py at cue 3. /c/course/34/shop-payments/engines.py, made by start_payments.py at cue 3, complete except for one line. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: payments_app and payments_house, made by databases.sql at cue 5. One VS Code window is open on /c/course/34/shop-payments, and no dialog is on the screen. This page creates no file: engines.py already exists, and each save writes to the same path: /c/course/34/shop-payments/engines.py.",
+    "[ -f /c/course/34/shop-payments/engines.py ] || : > /c/course/34/shop-payments/engines.py"
    ],
    "gui": [
     "wait:600",
-    "open:engines.py",
+    "open:C:/course/34/shop-payments/engines.py",
     "wait:1500",
     "key:^{END}",
-    "key:Enter",
+    "key:{ENTER}",
     "typeat:connect_args=READ_ONLY,",
     "wait:500",
     "key:^s",
@@ -111,8 +120,14 @@
     "python touch.py",
     "!!"
    ],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/34/shop-payments/engines.py",
+   "expectLines": [
+    "connect_args=READ_ONLY,",
+    "DELETED  3000 payments of the source, and nobody stopped me. The progr",
+    "15 lines are there. Scroll until line 11 is in the middle: \"postgresql",
+    "The line is there, with its spaces",
+    "Bash writes python touch.py and runs it. STOPPED  cannot execute DELET"
+   ],
    "linesAfter": 0,
    "pad": 17.5,
    "fixtures": {},
@@ -147,21 +162,22 @@
    "page": "11_ask_safely",
    "cue": 11,
    "setup": [
-    "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/ask.py, made by start_payments.py at cue 3. /c/course/34/shop-payments/engines.py, made by start_payments.py at cue 3, and then written in at cue 8. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: payments_app and payments_house, made by databases.sql at cue 5. The last command in this window is still the one of cue 9. One VS Code window is open on /c/course/34/shop-payments, and no dialog is on the screen. This page creates no file: ask.py already exists, and each save writes to the same path: /c/course/34/shop-payments/ask.py."
+    "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/ask.py, made by start_payments.py at cue 3. /c/course/34/shop-payments/engines.py, made by start_payments.py at cue 3, and then written in at cue 8. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: payments_app and payments_house, made by databases.sql at cue 5. The last command in this window is still the one of cue 9. One VS Code window is open on /c/course/34/shop-payments, and no dialog is on the screen. This page creates no file: ask.py already exists, and each save writes to the same path: /c/course/34/shop-payments/ask.py.",
+    "[ -f /c/course/34/shop-payments/ask.py ] || : > /c/course/34/shop-payments/ask.py"
    ],
    "gui": [
     "wait:600",
-    "open:ask.py",
+    "open:C:/course/34/shop-payments/ask.py",
     "wait:1500",
     "key:^g",
     "key:9",
-    "key:Enter",
+    "key:{ENTER}",
     "key:{HOME}",
     "key:+{END}",
     "typeat:values = {\"method\": method}",
     "key:^g",
     "key:13",
-    "key:Enter",
+    "key:{ENTER}",
     "key:{HOME}",
     "key:+{END}",
     "typeat:WHERE method = :method",
@@ -174,8 +190,15 @@
    "lines": [
     "!!"
    ],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/34/shop-payments/ask.py",
+   "expectLines": [
+    "values = {\"method\": method}",
+    "WHERE method = :method",
+    "17 lines are there. Scroll until line 9 is in the middle: values = {}.",
+    "Line 9 reads: values = {\"method\": method}",
+    "Line 13 reads: WHERE method = :method",
+    "Bash writes python ask.py \"cash' OR '1'='1\" and runs it. 0 payments  0"
+   ],
    "linesAfter": 0,
    "pad": 13.83,
    "fixtures": {},
@@ -209,14 +232,15 @@
    "page": "14_written_or_not",
    "cue": 14,
    "setup": [
-    "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/move.py, made by start_payments.py at cue 3, complete except for this line and the line of cue 15. /c/course/34/shop-payments/compare.py, made by start_payments.py at cue 3. /c/course/34/shop-payments/engines.py, made by start_payments.py at cue 3, and then written in at cue 8. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: payments_app and payments_house, made by databases.sql at cue 5. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/34/shop-payments, and no dialog is on the screen. This page creates no file: move.py already exists, and each save writes to the same path: /c/course/34/shop-payments/move.py."
+    "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/move.py, made by start_payments.py at cue 3, complete except for this line and the line of cue 15. /c/course/34/shop-payments/compare.py, made by start_payments.py at cue 3. /c/course/34/shop-payments/engines.py, made by start_payments.py at cue 3, and then written in at cue 8. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: payments_app and payments_house, made by databases.sql at cue 5. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/34/shop-payments, and no dialog is on the screen. This page creates no file: move.py already exists, and each save writes to the same path: /c/course/34/shop-payments/move.py.",
+    "[ -f /c/course/34/shop-payments/move.py ] || : > /c/course/34/shop-payments/move.py"
    ],
    "gui": [
     "wait:600",
-    "open:move.py",
+    "open:C:/course/34/shop-payments/move.py",
     "wait:1500",
     "key:^{END}",
-    "key:Enter",
+    "key:{ENTER}",
     "typeat:writing.execute(WRITE, rows)",
     "wait:500",
     "key:^s",
@@ -228,8 +252,14 @@
     "python move.py",
     "python compare.py"
    ],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/34/shop-payments/move.py",
+   "expectLines": [
+    "writing.execute(WRITE, rows)",
+    "19 lines are there. Scroll until line 16 is in the middle: with target",
+    "The line is there, with its spaces",
+    "read      3000 / written   3000. Hold two seconds",
+    "source   3000 payments     658650.00 pounds / target      0 payments  "
+   ],
    "linesAfter": 0,
    "pad": 12.77,
    "fixtures": {},
@@ -241,14 +271,15 @@
    "page": "15_make_it_stay",
    "cue": 15,
    "setup": [
-    "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/move.py, made by start_payments.py at cue 3, and then written in at cue 14. /c/course/34/shop-payments/compare.py, made by start_payments.py at cue 3. /c/course/34/shop-payments/engines.py, made by start_payments.py at cue 3, and then written in at cue 8. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: payments_app and payments_house, made by databases.sql at cue 5. payments_house is still empty. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/34/shop-payments, and no dialog is on the screen. This page creates no file: move.py already exists, and each save writes to the same path: /c/course/34/shop-payments/move.py."
+    "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/move.py, made by start_payments.py at cue 3, and then written in at cue 14. /c/course/34/shop-payments/compare.py, made by start_payments.py at cue 3. /c/course/34/shop-payments/engines.py, made by start_payments.py at cue 3, and then written in at cue 8. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: payments_app and payments_house, made by databases.sql at cue 5. payments_house is still empty. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/34/shop-payments, and no dialog is on the screen. This page creates no file: move.py already exists, and each save writes to the same path: /c/course/34/shop-payments/move.py.",
+    "[ -f /c/course/34/shop-payments/move.py ] || : > /c/course/34/shop-payments/move.py"
    ],
    "gui": [
     "wait:600",
-    "open:move.py",
+    "open:C:/course/34/shop-payments/move.py",
     "wait:1500",
     "key:^{END}",
-    "key:Enter",
+    "key:{ENTER}",
     "typeat:writing.commit()",
     "wait:500",
     "key:^s",
@@ -260,8 +291,14 @@
     "python move.py",
     "python compare.py"
    ],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/34/shop-payments/move.py",
+   "expectLines": [
+    "writing.commit()",
+    "20 lines are there. Scroll until line 17 is in the middle: writing.exe",
+    "The line is there, with its spaces",
+    "read      3000 / written   3000",
+    "source   3000 payments     658650.00 pounds / target   3000 payments  "
+   ],
    "linesAfter": 0,
    "pad": 7.91,
    "fixtures": {},
@@ -274,15 +311,16 @@
    "cue": 17,
    "setup": [
     "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/transfers.py, written by camera_payments.py 1. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. To get it there, before recording, off camera, copy camera_payments.py to /c/course/34/camera_payments.py and type python ../camera_payments.py 1. It says Ready to record. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/34/shop-payments, and no dialog is on the screen. This page creates no file: transfers.py already exists, and each save writes to the same path: /c/course/34/shop-payments/transfers.py.",
-    "cd /c/course/34/shop-payments && (git rev-parse --git-dir >/dev/null 2>&1 || (git init -q -b main && git add . && git commit -q -m \"Start the project of the payments\")) && python /c/course/34/camera_payments.py 1"
+    "cd /c/course/34/shop-payments && (git rev-parse --git-dir >/dev/null 2>&1 || (git init -q -b main && git add . && git commit -q -m \"Start the project of the payments\")) && python /c/course/34/camera_payments.py 1",
+    "[ -f /c/course/34/shop-payments/transfers.py ] || : > /c/course/34/shop-payments/transfers.py"
    ],
    "gui": [
     "wait:600",
-    "open:transfers.py",
+    "open:C:/course/34/shop-payments/transfers.py",
     "wait:1500",
     "key:^g",
     "key:12",
-    "key:Enter",
+    "key:{ENTER}",
     "key:{HOME}",
     "key:+{END}",
     "typeat:rows = [dict(row) for row in found.all()]",
@@ -298,8 +336,16 @@
     "git commit -m \"Read all rows\"",
     "!py"
    ],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/34/shop-payments/transfers.py",
+   "expectLines": [
+    "rows = [dict(row) for row in found.all()]",
+    "WRONG    transfers.py /          2600 new transfers, and an empty targ",
+    "21 lines are there. Scroll until line 12 is in the middle: rows = [dic",
+    "Line 12 reads with its spaces: rows = [dict(row) for row in found.all(",
+    "A new prompt. A warning about LF and CRLF may appear, and it is fine",
+    "1 file changed",
+    "Bash writes python ../check_payments.py 1 and runs it. OK       transf"
+   ],
    "linesAfter": 0,
    "pad": 11.47,
    "fixtures": {},
@@ -350,6 +396,7 @@
    "/c/course/34/shop-payments/data.sql",
    "/c/course/34/shop-payments/needs.txt",
    "/c/course/34/shop-payments/transfers.py",
+   "/c/course/34/shop-payments/test_transfers.py",
    "/c/course/34/shop-payments/.gitignore"
   ]
  },
