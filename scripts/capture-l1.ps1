@@ -889,6 +889,35 @@ if ($TakeMode -eq 'full' -and $termHwnd -ne [IntPtr]::Zero) {
 # top of the old prompt (seen on lecture 44 R14 p04: "python --version" printed over "…cture-44 $").
 # Clear and redraw the prompt once, after the fit and before anything is typed.
 try { [Keys]::PostChar($termHwnd, [char]12); Start-Sleep -Milliseconds 400; Log 'CLEAR-AFTER-FIT ctrl-l' } catch { Log ('CLEAR-AFTER-FIT-FAIL ' + $_.Exception.Message) }
+
+# two-window mode: the fit block above maximises the first window again, which covers the second
+# one (smoke 52502617739 filmed a single maximised window). Place both halves once more, last,
+# and re-measure the union the recorder crops.
+if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
+  try { [void][Win]::ShowWindow($script:winB, 9) } catch { }
+  try { [void][Win]::ShowWindow($termHwnd, 9) } catch { }
+  Start-Sleep -Milliseconds 800
+  for ($t3 = 0; $t3 -lt 3; $t3++) {
+    [void][Win]::SetWindowPos($termHwnd, [IntPtr]0, 0, 0, 960, 777, 0x40)
+    [void][Win]::SetWindowPos($script:winB, [IntPtr]0, 960, 0, 960, 777, 0x40)
+    Start-Sleep -Milliseconds 500
+  }
+  $ra = New-Object 'Win+RECT'; $rb = New-Object 'Win+RECT'
+  [void][Win]::GetClientRect($termHwnd, [ref]$ra)
+  [void][Win]::GetClientRect($script:winB, [ref]$rb)
+  $qa = New-Object 'Win+POINT'; $qa.X = 0; $qa.Y = 0
+  $qb = New-Object 'Win+POINT'; $qb.X = 0; $qb.Y = 0
+  [void][Win]::ClientToScreen($termHwnd, [ref]$qa)
+  [void][Win]::ClientToScreen($script:winB, [ref]$qb)
+  Log ('TWOWIN-FINAL A=' + $qa.X + ',' + $qa.Y + ' ' + ($ra.Right-$ra.Left) + 'x' + ($ra.Bottom-$ra.Top) + ' B=' + $qb.X + ',' + $qb.Y + ' ' + ($rb.Right-$rb.Left) + 'x' + ($rb.Bottom-$rb.Top))
+  if ([math]::Abs($qb.Y - $qa.Y) -le 2 -and $qb.X -gt $qa.X) {
+    $script:clientOriginX = $qa.X
+    $script:clientOriginY = $qa.Y
+    $script:clientW = ($qb.X - $qa.X) + ($rb.Right - $rb.Left)
+    $script:clientH = [math]::Min(($ra.Bottom-$ra.Top), ($rb.Bottom-$rb.Top))
+    Log ('TWOWIN-FINAL-CROP=' + $script:clientW + 'x' + $script:clientH + ' at ' + $script:clientOriginX + ',' + $script:clientOriginY)
+  } else { throw ('TWOWIN-FINAL-ALIGN A=' + $qa.X + ',' + $qa.Y + ' B=' + $qb.X + ',' + $qb.Y) }
+}
 if (Test-Path $mkv) { Remove-Item $mkv -Force }
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = $ffmpeg
