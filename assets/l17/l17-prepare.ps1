@@ -136,9 +136,6 @@ if (-not (Test-Path (Join-Path $root '18'))) {
 }
 $env:PGPASSWORD = 'not-a-real-password'
 
-# try whatever is already listening first
-if (WaitServer $bin 'existing') { }
-else {
 if (-not $bin) { Say 'FAIL no 18 binaries'; exit 1 }
 
 $data = 'C:\Users\runneradmin\pg18'
