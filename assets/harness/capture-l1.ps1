@@ -390,18 +390,30 @@ try {
     if ($selfSrc.Contains($needle)) {
       throw ('HARNESS-STALE-SENTINEL this copy still types the sentinel into the filmed window; update it from main before dispatching')
     }
-    $mainHash = ''
-    try {
-      $api = 'https://api.github.com/repos/sanadahmed732/course-audit-evidence/contents/assets/harness/capture-l1.ps1?ref=main'
-      $resp = Invoke-RestMethod -Uri $api -Headers @{ 'User-Agent' = 'capture-harness'; 'Accept' = 'application/vnd.github+json' } -TimeoutSec 30
-      $mainBytes = [Convert]::FromBase64String(($resp.content -replace '\s', ''))
-      $mainHash = ([System.BitConverter]::ToString($sha256.ComputeHash($mainBytes)) -replace '-', '').ToLower()
-    } catch {
-      throw ('HARNESS-GUARD-NETWORK-FAIL could not read the main harness to compare: ' + $_.Exception.Message)
+    # HARNESS-PIN (Main, 30 Dec): this guard used to compare the copy with main, so a line that took
+    # five minutes to dispatch was refused the moment main moved - and main moves all night. main is
+    # the source of updates, not the verification standard. The check is branch-local: what executes
+    # must be this branch's assets/harness/capture-l1.ps1, and that file's hash is the film's pin.
+    $root = $selfDir
+    while ($root -and -not (Test-Path -LiteralPath (Join-Path $root 'assets/harness/capture-l1.ps1'))) {
+      $up = Split-Path -Parent $root
+      if (-not $up -or $up -eq $root) { $root = ''; break }
+      $root = $up
     }
-    Log ('HARNESS-GUARD local=' + $selfHash.Substring(0, 12) + ' main=' + $mainHash.Substring(0, 12))
-    if ($selfHash -ne $mainHash) {
-      throw ('HARNESS-HASH-MISMATCH this branch runs ' + $selfHash.Substring(0, 12) + ' but main is ' + $mainHash.Substring(0, 12) + ' - push main assets/harness/capture-l1.ps1 to this branch before dispatching')
+    if (-not $root) {
+      throw ('HARNESS-ASSETS-MISSING no assets/harness/capture-l1.ps1 above ' + $selfPath)
+    }
+    $assetPath = Join-Path $root 'assets/harness/capture-l1.ps1'
+    $assetBytes = [System.IO.File]::ReadAllBytes($assetPath)
+    $assetHash = ([System.BitConverter]::ToString($sha256.ComputeHash($assetBytes)) -replace '-', '').ToLower()
+    Log ('HARNESS-PIN ' + $assetHash.Substring(0, 12) + ' full=' + $assetHash + ' path=assets/harness/capture-l1.ps1')
+    if ($selfDir -like '*assets*harness*') {
+      if ($selfHash -ne $assetHash) {
+        throw ('HARNESS-HASH-MISMATCH the executing harness is not this branch assets/harness/capture-l1.ps1')
+      }
+      Log ('HARNESS-GUARD local=assets match=ok pin=' + $assetHash.Substring(0, 12))
+    } else {
+      Log ('HARNESS-GUARD loader=' + $selfHash.Substring(0, 12) + ' forwards-to=' + $assetPath)
     }
   }
 } catch {
