@@ -89,7 +89,13 @@ def part_one():
                'source ../../17/shop-db/pg.env', 'ls'],
         expect='Made : shop-model',
         expectLines=['Made : shop-model', 'Data : made up', 'buying', 'erd.md', 'TASK.md'],
-        declares=['C:/course/25/shop-model']))
+        declares=['C:/course/25/shop-model/sheet.csv','C:/course/25/shop-model/sheet.sql',
+                  'C:/course/25/shop-model/buying.csv','C:/course/25/shop-model/buying.sql',
+                  'C:/course/25/shop-model/by_phone.sql','C:/course/25/shop-model/few.sql',
+                  'C:/course/25/shop-model/move.sql','C:/course/25/shop-model/again.sql',
+                  'C:/course/25/shop-model/lost.sql','C:/course/25/shop-model/erd.md',
+                  'C:/course/25/shop-model/draw_erd.py','C:/course/25/shop-model/TASK.md',
+                  'C:/course/25/shop-model/.gitignore']))
 
     # cue 4 - the one sheet
     beats.append(beat('P04_SHEET', '04_one_sheet', 4,
@@ -192,3 +198,139 @@ if __name__ == '__main__':
     os.makedirs('out', exist_ok=True)
     json.dump(d, open(out, 'w'), ensure_ascii=False, indent=1)
     print(out, 'beats', len(d['beats']))
+
+# ---------------------------------------------------------------- part two
+FIRST_SQL = """DROP TABLE IF EXISTS old.first;
+CREATE TABLE old.first AS
+SELECT order_id, ordered_on, card, customer, phone, item_1 AS product, unit_1 AS unit, qty_1 AS quantity, price_1 AS price
+FROM old.sheet
+UNION ALL
+SELECT order_id, ordered_on, card, customer, phone, item_2, unit_2, qty_2, price_2
+FROM old.sheet
+WHERE item_2 IS NOT NULL;
+ALTER TABLE old.first ADD PRIMARY KEY (order_id, product);"""
+
+SECOND_SQL = """DROP TABLE IF EXISTS old.products, old.lines, old.orders;
+CREATE TABLE old.products AS SELECT DISTINCT product, unit FROM old.first;
+CREATE TABLE old.lines AS SELECT order_id, product, quantity, price FROM old.first;
+CREATE TABLE old.orders AS SELECT DISTINCT order_id, ordered_on, card, customer, phone FROM old.first;
+ALTER TABLE old.products ADD PRIMARY KEY (product);
+ALTER TABLE old.orders ADD PRIMARY KEY (order_id);"""
+
+THIRD_SQL = """BEGIN;
+DROP TABLE IF EXISTS old.customers;
+CREATE TABLE old.customers AS
+SELECT DISTINCT card, customer, phone FROM old.orders;
+ALTER TABLE old.customers ADD PRIMARY KEY (card);
+ALTER TABLE old.orders DROP COLUMN customer, DROP COLUMN phone;
+COMMIT;"""
+
+THIRD_LINE4 = "SELECT DISTINCT ON (card) card, customer, phone FROM old.orders ORDER BY card, ordered_on DESC;"
+
+def part_two():
+    beats = []
+    beats.append(beat('P03_SHEET', '25-P03_break_the_sheet', '25-P03',
+        lines=['psql -d tanta -f sheet.sql',
+               'psql -d tanta -c "SELECT card, count(DISTINCT phone) FROM old.sheet GROUP BY card ORDER BY card"',
+               'psql -d tanta -c "SELECT phone FROM old.sheet WHERE card = \'C04\'" -c "BEGIN" -c "DELETE FROM old.sheet WHERE order_id = 4" -c "SELECT phone FROM old.sheet WHERE card = \'C04\'" -c "ROLLBACK"'],
+        expectLines=['CREATE TABLE', 'C01', 'ROLLBACK']))
+
+    beats.append(beat('P05_NOTHIRD', '25-P05_no_third_place', '25-P05',
+        lines=['psql -d tanta -c "UPDATE old.sheet SET item_3 = \'Tea\' WHERE order_id = 1"',
+               'psql -d tanta -c "SELECT count(*) FROM old.sheet WHERE item_1 = \'Oil\'"',
+               'psql -d tanta -c "SELECT count(*) FROM old.sheet WHERE item_1 = \'Oil\' OR item_2 = \'Oil\'"'],
+        expect='does not exist',
+        expectLines=['does not exist']))
+
+    beats.append(beat('P07_CODE', '25-P07_into_rows', '25-P07',
+        gui=['termfocus', 'wait:500', 'wait:400'], lines=['code .']))
+    beats.append(beat('P07_WRITE', '25-P07_into_rows', '25-P07',
+        gui=['wait:900', 'newfile', 'wait:900', 'typeat:' + FIRST_SQL, 'wait:500',
+             'save:first.sql', 'wait:1200', 'termfocus', 'wait:500'],
+        declares=['C:/course/25/shop-model/first.sql']))
+    beats.append(beat('P07_RUN', '25-P07_into_rows', '25-P07',
+        lines=['psql -d tanta -f first.sql',
+               'psql -d tanta -c "SELECT count(*) FROM old.first WHERE product = \'Oil\'"',
+               'psql -d tanta -c "SELECT order_id, customer, phone, product, unit, quantity, price FROM old.first ORDER BY order_id, product"'],
+        expectLines=['CREATE TABLE', 'ALTER TABLE']))
+
+    beats.append(beat('P09_SUGAR', '25-P09_sugar_has_a_place', '25-P09',
+        lines=['psql -d tanta -c "INSERT INTO old.first (product, unit) VALUES (\'Sugar\', \'kg\')"'],
+        expect='violates not-null constraint',
+        expectLines=['violates not-null constraint']))
+    beats.append(beat('P09_WRITE', '25-P09_sugar_has_a_place', '25-P09',
+        gui=['wait:600', 'newfile', 'wait:900', 'typeat:' + SECOND_SQL, 'wait:500',
+             'save:second.sql', 'wait:1200', 'termfocus', 'wait:500'],
+        declares=['C:/course/25/shop-model/second.sql']))
+    beats.append(beat('P09_RUN', '25-P09_sugar_has_a_place', '25-P09',
+        lines=['psql -d tanta -f second.sql',
+               'psql -d tanta -c "INSERT INTO old.products (product, unit) VALUES (\'Sugar\', \'kg\')"',
+               'psql -d tanta -c "SELECT * FROM old.products ORDER BY product"'],
+        expectLines=['CREATE TABLE', 'INSERT 0 1', 'Sugar']))
+
+    beats.append(beat('P11_WRITE', '25-P11_two_monas', '25-P11',
+        gui=['wait:600', 'newfile', 'wait:900', 'typeat:' + THIRD_SQL, 'wait:500',
+             'save:third.sql', 'wait:1200', 'termfocus', 'wait:500'],
+        declares=['C:/course/25/shop-model/third.sql']))
+    beats.append(beat('P11_FAIL', '25-P11_two_monas', '25-P11',
+        lines=['psql -d tanta -f third.sql'],
+        expect='is duplicated',
+        expectLines=['could not create unique index', 'is duplicated', 'ROLLBACK']))
+    beats.append(beat('P11_FIX', '25-P11_two_monas', '25-P11',
+        gui=['wait:600', 'open:third.sql', 'wait:1200', 'key:^{HOME}', 'wait:200',
+             'key:{DOWN}', 'wait:80', 'key:{DOWN}', 'wait:80', 'key:{DOWN}', 'wait:80',
+             'key:{END}', 'wait:200', 'key:+{HOME}', 'wait:200',
+             'typeat:' + THIRD_LINE4, 'wait:400', 'key:^s', 'wait:1200', 'termfocus', 'wait:500']))
+    beats.append(beat('P11_RUN', '25-P11_two_monas', '25-P11',
+        lines=['psql -d tanta -f third.sql',
+               'psql -d tanta -c "SELECT * FROM old.customers ORDER BY card"'],
+        expectLines=['ALTER TABLE', 'COMMIT']))
+
+    beats.append(beat('P12_LOST', '25-P12_nothing_lost', '25-P12',
+        lines=['psql -d tanta -f tables.sql', 'psql -d tanta -f move.sql',
+               'psql -d tanta -c "SELECT count(*), sum(quantity * price) FROM old.first"',
+               'psql -d tanta -c "SELECT count(*), sum(quantity * price) FROM sales.lines"',
+               'psql -d tanta -f lost.sql'],
+        expectLines=['CREATE TABLE', '1100.00', '010-0001']))
+
+    beats.append(beat('P17_CHECK', '25-P17_phone_twice', '25-P17',
+        lines=['python ../check_model.py --part 2'],
+        expect='NOT READY',
+        expectLines=['WRONG', 'NOT READY']))
+    beats.append(beat('P17_FIX1', '25-P17_phone_twice', '25-P17',
+        gui=['wait:600', 'open:buying/tables.sql', 'wait:1200', 'key:^{HOME}', 'wait:200',
+             'key:{DOWN}', 'wait:70', 'key:{DOWN}', 'wait:70', 'key:{DOWN}', 'wait:70',
+             'key:{DOWN}', 'wait:70', 'key:{DOWN}', 'wait:70', 'key:{DOWN}', 'wait:70',
+             'key:{DOWN}', 'wait:70', 'key:{DOWN}', 'wait:70', 'key:{DOWN}', 'wait:70',
+             'key:{DOWN}', 'wait:70', 'key:{DOWN}', 'wait:70', 'key:{DOWN}', 'wait:70',
+             'key:{DOWN}', 'wait:70', 'key:{DOWN}', 'wait:70', 'key:{END}', 'wait:200',
+             'key:+{HOME}', 'wait:200',
+             'typeat:    code text NOT NULL REFERENCES buying.suppliers', 'wait:400',
+             'key:{DOWN}', 'wait:150', 'key:+{END}', 'wait:150', 'key:{BACKSPACE}', 'wait:200',
+             'key:^s', 'wait:1200', 'termfocus', 'wait:400']))
+    beats.append(beat('P17_FIX2', '25-P17_phone_twice', '25-P17',
+        gui=['wait:600', 'open:buying/fill.sql', 'wait:1200', 'key:^{HOME}', 'wait:200',
+             'key:{DOWN}', 'wait:70', 'key:{DOWN}', 'wait:70', 'key:{DOWN}', 'wait:70',
+             'key:{DOWN}', 'wait:70', 'key:{DOWN}', 'wait:70', 'key:{DOWN}', 'wait:70',
+             'key:{DOWN}', 'wait:70', 'key:{DOWN}', 'wait:70', 'key:{END}', 'wait:200',
+             'key:+{HOME}', 'wait:200',
+             'typeat:INSERT INTO buying.buys (buy_id, bought_on, code)', 'wait:400',
+             'key:{DOWN}', 'wait:150', 'key:{END}', 'wait:150', 'key:+{HOME}', 'wait:200',
+             'typeat:SELECT buy_id, bought_on, code FROM old.buying;', 'wait:400',
+             'key:^s', 'wait:1200', 'termfocus', 'wait:500']))
+    beats.append(beat('P17_GIT', '25-P17_phone_twice', '25-P17',
+        lines=['git add .', 'git commit -m "Keep the phone in one place"'],
+        expectLines=['files changed']))
+    beats.append(beat('P17_CHECK2', '25-P17_phone_twice', '25-P17',
+        lines=['python ../check_model.py --part 2'],
+        expect='READY', expectLines=['OK', 'READY']))
+
+    beats.append(beat('P01_EVERYWHERE', '25-P01_once_everywhere', '25-P01',
+        lines=['source ../../17/shop-db/pg.env', 'psql -d tanta -f again.sql',
+               'psql -d tanta -c "UPDATE sales.customers SET phone = \'010-0011\' WHERE card = \'C01\'"',
+               'psql -d tanta -f again.sql'],
+        expectLines=['UPDATE 1', '010-0011']))
+    return {'lecture': 25, 'session': 'l25-p2', 'cwd': '/c/course', 'warm': 'C:/course',
+            'prestage': ['bash %s/assets/l25/prestage-p2.sh' % REPO],
+            'beats': beats,
+            'declares': {b['id']: b.get('declares', []) for b in beats if b.get('declares')}}
