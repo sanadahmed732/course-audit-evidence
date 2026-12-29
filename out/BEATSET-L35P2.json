@@ -5,6 +5,7 @@
  "warm": "C:/course",
  "prestage": [
   "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "where psql 2>&1 | head -5; echo PSQL-WHERE-DONE; printf \"%s\\n\" \"$PATH\" | tr \":\" \"\\n\" | grep -i -m3 pg",
   "printf '#!/bin/bash\\nexport PGHOST=localhost PGPORT=5432 PGUSER=postgres PGPASSWORD=\"not-a-real-password\" PGDATABASE=shop\\nexec \"/c/Program Files/PostgreSQL/18/bin/psql.exe\" \"$@\"\\n' > /c/vscode/bin/psql && chmod +x /c/vscode/bin/psql",
   "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l17/pg-up.sh",
   "mkdir -p /c/course/17/shop-db",
@@ -12,8 +13,7 @@
   "cd /c/course/17/shop-db && source pg.env && psql -d postgres -c \"CREATE DATABASE shop\"",
   "mkdir -p /c/course/35",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l35/camera_daily.py /d/a/course-audit-evidence/course-audit-evidence/assets/l35/check_daily.py /d/a/course-audit-evidence/course-audit-evidence/assets/l35/start_daily.py /c/course/35/",
-  "cd /c/course/35",
-  "python start_daily.py",
+  "cd /c/course/35 && python start_daily.py",
   "cd /c/course/35/shop-daily && (git init -b main -q 2>/dev/null || true) && python -m venv .venv && .venv/Scripts/python.exe -m pip install -q -r needs.txt",
   "printf '#!/bin/bash\\nexport PGHOST=localhost PGPORT=5432 PGUSER=postgres PGPASSWORD=\"not-a-real-password\" PGDATABASE=shop\\nexec \"/c/course/35/shop-daily/.venv/Scripts/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python -c \"import sqlalchemy,psycopg;print('VENV-OK',sqlalchemy.__version__)\"",
   "cd /c/course/35/shop-daily && /c/vscode/bin/psql -q -f databases.sql"
