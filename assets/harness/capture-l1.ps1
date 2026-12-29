@@ -1191,9 +1191,16 @@ function Check-Lines([string]$path, $want) {
   $got = ([System.IO.File]::ReadAllText($path)) -replace "`r`n","`n"
   $gl = $got.TrimEnd("`n") -split "`n"
   $wl = @($want)
+  # expectLines is a SUBSET rule (Main, 29 Dec): a page declares the lines it writes, not the whole
+  # file, so a file with more lines is right when every declared line is in it. b1be57dd fixed this
+  # in Check-Or-Repair but left this function counting, and the count refused three good takes
+  # (30 shop-profile/map.csv want=2 got=5, 33 shop-inbox/find.py want=1 got=44,
+  # 30 shop-profile/refundprofile.md want=2 got=10).
   if ($gl.Count -ne $wl.Count) {
+    $missing = @($wl | Where-Object { $_ -and ($gl -notcontains [string]$_) })
+    if ($missing.Count -eq 0) { Log ('LINEOK-CONTAINS=' + $path + ' want=' + $wl.Count + ' file=' + $gl.Count); return }
     $script:fileFail++
-    Log ('LINEMISMATCH=' + $path + ' lines want=' + $wl.Count + ' got=' + $gl.Count)
+    Log ('LINEMISSING=' + $path + ' missing=' + ($missing -join ' | '))
     return
   }
   for ($i = 0; $i -lt $wl.Count; $i++) {
