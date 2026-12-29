@@ -35,9 +35,9 @@
     "wait:500"
    ],
    "lines": [
-    "psql -f lines.sql",
-    "psql -P null=NULL -c \"SELECT * FROM sales.lines\"",
-    "psql -c \"SELECT sum(amount) FROM sales.lines\""
+    "psql -d shop -f lines.sql",
+    "psql -d shop -P null=NULL -c \"SELECT * FROM sales.lines\"",
+    "psql -d shop -c \"SELECT sum(amount) FROM sales.lines\""
    ],
    "expect": "",
    "expectLines": [
@@ -47,7 +47,7 @@
    "fixtures": {},
    "setup": [],
    "afterSha": {},
-   "typeMs": 73
+   "typeMs": 60
   },
   {
    "id": "P3_RUN2",
@@ -58,8 +58,8 @@
     "wait:500"
    ],
    "lines": [
-    "psql -c \"SELECT avg(amount) FROM sales.orders\"",
-    "psql -c \"SELECT order_id, amount FROM sales.orders WHERE amount > (SELECT avg(amount) FROM sales.orders) ORDER BY amount DESC, order_id\""
+    "psql -d shop -c \"SELECT avg(amount) FROM sales.orders\"",
+    "psql -d shop -c \"SELECT order_id, amount FROM sales.orders WHERE amount > (SELECT avg(amount) FROM sales.orders) ORDER BY amount DESC, order_id\""
    ],
    "expect": "",
    "expectLines": [
@@ -69,7 +69,7 @@
    "fixtures": {},
    "setup": [],
    "afterSha": {},
-   "typeMs": 63
+   "typeMs": 58
   },
   {
    "id": "P5_RUN3",
@@ -80,8 +80,8 @@
     "wait:500"
    ],
    "lines": [
-    "psql -c \"SELECT order_id, amount FROM sales.orders WHERE order_id NOT IN (SELECT order_id FROM sales.payments) ORDER BY order_id\"",
-    "psql -c \"SELECT order_id, amount FROM sales.orders WHERE order_id NOT IN (SELECT order_id FROM sales.payments WHERE order_id IS NOT NULL) ORDER BY order_id\""
+    "psql -d shop -c \"SELECT order_id, amount FROM sales.orders WHERE order_id NOT IN (SELECT order_id FROM sales.payments) ORDER BY order_id\"",
+    "psql -d shop -c \"SELECT order_id, amount FROM sales.orders WHERE order_id NOT IN (SELECT order_id FROM sales.payments WHERE order_id IS NOT NULL) ORDER BY order_id\""
    ],
    "expect": "",
    "expectLines": [
@@ -102,8 +102,8 @@
     "wait:500"
    ],
    "lines": [
-    "psql -c \"SELECT order_id, round(100 * amount / (SELECT sum(amount) FROM sales.orders), 1) AS share FROM sales.orders ORDER BY share DESC, order_id LIMIT 3\"",
-    "psql -c \"SELECT order_id FROM sales.orders WHERE amount > (SELECT amount FROM sales.orders WHERE customer_id = 4)\""
+    "psql -d shop -c \"SELECT order_id, round(100 * amount / (SELECT sum(amount) FROM sales.orders), 1) AS share FROM sales.orders ORDER BY share DESC, order_id LIMIT 3\"",
+    "psql -d shop -c \"SELECT order_id FROM sales.orders WHERE amount > (SELECT amount FROM sales.orders WHERE customer_id = 4)\""
    ],
    "expect": "",
    "expectLines": [
@@ -113,7 +113,7 @@
    "fixtures": {},
    "setup": [],
    "afterSha": {},
-   "typeMs": 47
+   "typeMs": 45
   },
   {
    "id": "P7_RUN5",
@@ -124,7 +124,7 @@
     "wait:500"
    ],
    "lines": [
-    "psql -c \"SELECT sum(o.amount) AS ours, sum(p.amount) AS received FROM sales.orders AS o JOIN sales.payments AS p ON p.order_id = o.order_id WHERE o.order_id = 5\""
+    "psql -d shop -c \"SELECT sum(o.amount) AS ours, sum(p.amount) AS received FROM sales.orders AS o JOIN sales.payments AS p ON p.order_id = o.order_id WHERE o.order_id = 5\""
    ],
    "expect": "",
    "expectLines": [
@@ -134,7 +134,7 @@
    "fixtures": {},
    "setup": [],
    "afterSha": {},
-   "typeMs": 91
+   "typeMs": 86
   },
   {
    "id": "P8_RUN6",
@@ -145,13 +145,13 @@
     "wait:500"
    ],
    "lines": [
-    "psql -f inside.sql"
+    "psql -d shop -f inside.sql"
    ],
    "expect": "",
    "expectLines": [
     "1250.00"
    ],
-   "pad": 12.7,
+   "pad": 11.1,
    "fixtures": {},
    "setup": [
     "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l20/inside.sql /c/course/20/shop-totals/inside.sql"
@@ -168,13 +168,13 @@
     "wait:500"
    ],
    "lines": [
-    "psql -f named.sql"
+    "psql -d shop -f named.sql"
    ],
    "expect": "",
    "expectLines": [
     "1250.00"
    ],
-   "pad": 9.7,
+   "pad": 8.1,
    "fixtures": {},
    "setup": [
     "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l20/named.sql /c/course/20/shop-totals/named.sql"
@@ -191,14 +191,14 @@
     "wait:500"
    ],
    "lines": [
-    "psql -f above_average.sql"
+    "psql -d shop -f above_average.sql"
    ],
    "expect": "",
    "expectLines": [
     "Omar",
     "Karim"
    ],
-   "pad": 7.4,
+   "pad": 5.8,
    "fixtures": {},
    "setup": [
     "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l20/above_average.sql /c/course/20/shop-totals/above_average.sql"
@@ -215,7 +215,7 @@
     "wait:500"
    ],
    "lines": [
-    "psql -P null=NULL -c \"SELECT region, count(*), sum(amount) FROM sales.lines GROUP BY region ORDER BY region\""
+    "psql -d shop -P null=NULL -c \"SELECT region, count(*), sum(amount) FROM sales.lines GROUP BY region ORDER BY region\""
    ],
    "expect": "",
    "expectLines": [
@@ -226,7 +226,7 @@
    "fixtures": {},
    "setup": [],
    "afterSha": {},
-   "typeMs": 117
+   "typeMs": 109
   },
   {
    "id": "P19_RUN10",
@@ -336,7 +336,7 @@
    ],
    "lines": [
     "source ../../17/shop-db/pg.env",
-    "psql -f above_average.sql"
+    "psql -d shop -f above_average.sql"
    ],
    "expect": "",
    "expectLines": [
@@ -346,7 +346,7 @@
    "fixtures": {},
    "setup": [],
    "afterSha": {},
-   "typeMs": 165
+   "typeMs": 145
   }
  ]
 }
