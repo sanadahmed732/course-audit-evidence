@@ -1,0 +1,62 @@
+**********************
+PowerShell transcript start
+Start time: 20261229013947
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\0b791f9b-21fc-4a71-b226-b58bee504f4a.ps1'
+Process ID: 9740
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+01:39:47 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=4f2e5cf539f0086d83e19779ddcb7eb5d67cbbc17eb52aea75c1528f463b7d01 bytes=189032
+01:39:47 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+01:39:47 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+01:39:47 NOTIF-FAIL Attempted to perform an unauthorized operation.
+01:39:47 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+01:39:52 DISPLAY_SET rc=0
+SCREEN=1920x1080
+01:40:27 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+01:40:27 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+01:40:30 DUCKDB-OK 2.0.1
+01:40:30 STAGE=C:\course\01 with data, scripts, logs
+01:40:30 STAGE-CONTROL=C:\course\01-foundations\hello.py
+01:40:30 STAGE=assets/l2 into 02\scripts (early)
+01:40:30 STAGE=C:\course\02 with inbox, data, scripts, logs
+01:40:33 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+01:40:33 STAGE05-SOURCE=out/BEATSET-L20P2.json stage05=False
+01:40:33 STAGE=files from assets/l1
+01:40:44 PYMANAGER=msstore 0
+01:40:48 LEGACYLAUNCHER=0
+01:41:36 VSCODE=winget 0
+01:41:50 VSCODE=unpacked
+01:41:50 BASH=C:\Program Files\Git\bin\bash.exe
+01:41:50 TAKE-MODE=crop
+01:41:50 STARTDIR=/c/course/20/shop-totals FROM=out/BEATSET-L20P2.json
+01:41:50 LECTURE-DIR-CLEAN 20
+01:41:50 PRESTAGE rc=127 cmd=bash /d/a/course-audit-evidence/course-audit-evidence/assets/l20/pg-setup.sh
+PS>TerminatingError(): "PRESTAGE-FAIL rc=127 bash /d/a/course-audit-evidence/course-audit-evidence/assets/l20/pg-setup.sh :: bash: /d/a/course-audit-evidence/course-audit-evidence/assets/l20/pg-setup.sh: No such file or directory |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=127 bash /d/a/course-audit-evidence/course-audit-evidence/assets/l20/pg-setup.sh :: bash: /d/a/course-audit-evidence/course-audit-evidence/assets/l20/pg-setup.sh: No such file or directory |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=127 bash /d/a/course-audit-evidence/course-audit-evidence/assets/l20/pg-setup.sh :: bash: /d/a/course-audit-evidence/course-audit-evidence/assets/l20/pg-setup.sh: No such file or directory |"
+Exception: D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1:327
+Line |
+ 327 |  … Rc -ne 0) { throw ('PRESTAGE-FAIL rc=' + $pcRc + ' ' + $pcClean + ' : …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | PRESTAGE-FAIL rc=127 bash /d/a/course-audit-evidence/course-audit-evidence/assets/l20/pg-setup.sh :: bash:
+     | /d/a/course-audit-evidence/course-audit-evidence/assets/l20/pg-setup.sh: No such file or directory |
+
+PS>$global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261229014150
+**********************
