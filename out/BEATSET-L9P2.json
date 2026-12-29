@@ -1,0 +1,77 @@
+{
+ "lecture": 9,
+ "session": "l9rs-l9p2",
+ "cwd": "/c/course/09/order-loader",
+ "warm": "C:/course/09/order-loader",
+ "prestage": [
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course/09",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/start_loader.py /c/course/09/start_loader.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/check_prices.py /c/course/09/check_prices.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/prices.py /c/course/09/prices.py",
+  "cd /c/course/09 && python start_loader.py",
+  "mkdir -p $(dirname /c/course/09/order-loader/scripts/total.py) && printf 'quantities = [3, 4, 2]\\ntotal = 0\\nfor quantity in quantities:\\n    total = total + quantity\\nprint(\"Total :\", total)\\n' > /c/course/09/order-loader/scripts/total.py",
+  "ls /c/course/09/order-loader"
+ ],
+ "beats": [
+  {
+   "id": "P16_EDIT3",
+   "page": "16_wrong_total",
+   "cue": 16,
+   "gui": [
+    "open:scripts/total.py",
+    "wait:1200",
+    "key:^{HOME}",
+    "wait:250",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{END}",
+    "wait:150",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    total = quantity",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/total.py": "bb588e27eb4c5e1ab10970236cb233a49090198726375c4ab3aaa271056b7557"
+   },
+   "typeMs": 200
+  },
+  {
+   "id": "P16_RUN4",
+   "page": "16_wrong_total",
+   "cue": 16,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/total.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  }
+ ]
+}
