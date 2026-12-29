@@ -1,0 +1,467 @@
+{
+ "lecture": 28,
+ "session": "l28p1-capture",
+ "cwd": "/c/course",
+ "warm": "C:/course",
+ "prestage": [
+  "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
+  "export PGDATABASE=contract",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/course/17/shop-db",
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=contract\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/course/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l28/camera_contract.py /c/course/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l28/check_contract.py /c/course/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l28/start_contract.py /c/course/"
+ ],
+ "beats": [
+  {
+   "id": "01_TWO_LOADS_C1",
+   "page": "01_two_loads",
+   "cue": 1,
+   "setup": [
+    "# capture.start: Record this shot last, before part two is recorded. A new Git Bash window in /c/course/28/shop-contract."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "source /c/course/17/shop-db/pg.env",
+    "psql -d contract -v place=naive -f /c/course/28/shop-contract/sales.sql",
+    "psql -d contract -v place=landing -f /c/course/28/shop-contract/sales.sql"
+   ],
+   "expect": "",
+   "expectLines": [
+    "ordered_on | sales  |  fees",
+    "------------+--------+--------",
+    "2026-12-01 | 500.00 |  40.00",
+    "2026-12-02 | 450.00 |  45.00",
+    "ordered_on | sales  | fees",
+    "------------+--------+-------",
+    "2026-12-01 | 500.00 | 40.00",
+    "2026-12-02 | 450.00 | 45.00"
+   ],
+   "linesAfter": 0,
+   "pad": 6.27,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "03_MAKE_PROJECT_C3",
+   "page": "03_make_project",
+   "cue": 3,
+   "setup": [
+    "# the project does not exist yet: the lines create it"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cd /c/course",
+    "mkdir 28",
+    "cd 28",
+    "python /c/course/28/start_contract.py",
+    "cd shop-contract",
+    "git init -b main",
+    "source /c/course/17/shop-db/pg.env",
+    "psql -d postgres -c \"CREATE DATABASE contract\"",
+    "psql -d contract -f /c/course/28/shop-contract/tables.sql",
+    "ls feed"
+   ],
+   "expect": "",
+   "expectLines": [
+    "Made : shop-contract",
+    "Data : made up",
+    "Initialized empty Git repository in /c/course/28/shop-contract/.git/",
+    "CREATE DATABASE",
+    "the tables are ready",
+    "2025-11-20.csv",
+    "2026-12-01.csv",
+    "2026-12-02.csv"
+   ],
+   "linesAfter": 0,
+   "pad": 1.51,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "04_SILENT_SWAP_C4",
+   "page": "04_silent_swap",
+   "cue": 4,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/28/shop-contract."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "bash /c/course/28/shop-contract/naive.sh /c/course/28/shop-contract/feed/2026-12-01.csv",
+    "bash /c/course/28/shop-contract/naive.sh /c/course/28/shop-contract/feed/2026-12-02.csv",
+    "bash /c/course/28/shop-contract/naive.sh /c/course/28/shop-contract/feed/2026-12-03.csv",
+    "psql -d contract -v place=naive -f /c/course/28/shop-contract/sales.sql",
+    "head -1 /c/course/28/shop-contract/feed/2026-12-02.csv",
+    "head -1 /c/course/28/shop-contract/feed/2026-12-03.csv"
+   ],
+   "expect": "",
+   "expectLines": [
+    "loaded feed/2026-12-01.csv",
+    "loaded feed/2026-12-02.csv",
+    "loaded feed/2026-12-03.csv",
+    "ordered_on | sales  |  fees",
+    "------------+--------+--------",
+    "2026-12-01 | 500.00 |  40.00",
+    "2026-12-02 | 450.00 |  45.00",
+    "order_id,ordered_on,branch,customer_id,customer,phone,amount,delivery_fee"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "07_WRITE_CONTRACT_C7",
+   "page": "07_write_contract",
+   "cue": 7,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/28/shop-contract. VS Code is open on the same folder."
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/28/shop-contract/contract.json",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:{",
+    "key:{ENTER}",
+    "typeat:    \"source\": \"orders of the app\",",
+    "key:{ENTER}",
+    "typeat:    \"owner\": \"app team\",",
+    "key:{ENTER}",
+    "typeat:    \"version\": 1,",
+    "key:{ENTER}",
+    "typeat:    \"arrives\": \"every night\",",
+    "key:{ENTER}",
+    "typeat:    \"fields\": [",
+    "key:{ENTER}",
+    "typeat:        {\"name\": \"order_id\", \"type\": \"integer\", \"required\": true},",
+    "key:{ENTER}",
+    "typeat:        {\"name\": \"ordered_on\", \"type\": \"date\", \"required\": true},",
+    "key:{ENTER}",
+    "typeat:        {\"name\": \"branch\", \"type\": \"text\", \"required\": true},",
+    "key:{ENTER}",
+    "typeat:        {\"name\": \"customer_id\", \"type\": \"integer\", \"required\": false},",
+    "key:{ENTER}",
+    "typeat:        {\"name\": \"customer\", \"type\": \"text\", \"required\": false},",
+    "key:{ENTER}",
+    "typeat:        {\"name\": \"phone\", \"type\": \"text\", \"required\": false},",
+    "key:{ENTER}",
+    "typeat:        {\"name\": \"amount\", \"type\": \"number\", \"required\": true, \"unit\": \"EGP\"},",
+    "key:{ENTER}",
+    "typeat:        {\"name\": \"delivery_fee\", \"type\": \"number\", \"required\": true, \"unit\": \"EGP\"}",
+    "key:{ENTER}",
+    "typeat:    ]",
+    "key:{ENTER}",
+    "typeat:}",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "code /c/course/28/shop-contract",
+    "python -m json.tool /c/course/28/shop-contract/contract.json > /c/course/28/shop-contract/out/look.json",
+    "git add .",
+    "git commit -m \"Write the contract of the orders\""
+   ],
+   "expect": "C:/course/28/shop-contract/contract.json",
+   "expectLines": [
+    "{",
+    "    \"source\": \"orders of the app\",",
+    "    \"owner\": \"app team\",",
+    "    \"version\": 1,",
+    "    \"arrives\": \"every night\",",
+    "    \"fields\": [",
+    "        {\"name\": \"order_id\", \"type\": \"integer\", \"required\": true},",
+    "        {\"name\": \"ordered_on\", \"type\": \"date\", \"required\": true},"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 19
+  },
+  {
+   "id": "09_THE_GATE_C9",
+   "page": "09_the_gate",
+   "cue": 9,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/28/shop-contract. VS Code is open on the same folder."
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/28/shop-contract/rules.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:from datetime import date",
+    "key:{ENTER}",
+    "key:{ENTER}",
+    "typeat:READ = {\"integer\": int, \"number\": float, \"date\": date.fromisoformat, \"text\": str}",
+    "key:{ENTER}",
+    "key:{ENTER}",
+    "key:{ENTER}",
+    "typeat:def fits(kind, value):",
+    "key:{ENTER}",
+    "typeat:    try:",
+    "key:{ENTER}",
+    "typeat:        READ[kind](value)",
+    "key:{ENTER}",
+    "typeat:    except ValueError:",
+    "key:{ENTER}",
+    "typeat:        return False",
+    "key:{ENTER}",
+    "typeat:    return True",
+    "key:{ENTER}",
+    "key:{ENTER}",
+    "key:{ENTER}",
+    "typeat:def look(fields, columns, rows):",
+    "key:{ENTER}",
+    "typeat:    problems = []",
+    "key:{ENTER}",
+    "typeat:    for field in fields:",
+    "key:{ENTER}",
+    "typeat:        name = field[\"name\"]",
+    "key:{ENTER}",
+    "typeat:        if name not in columns:",
+    "key:{ENTER}",
+    "typeat:            if field[\"required\"]:",
+    "key:{ENTER}",
+    "typeat:                problems.append(f\"{name} is required, and it is not there\")",
+    "key:{ENTER}",
+    "typeat:            continue",
+    "key:{ENTER}",
+    "typeat:        for number, row in enumerate(rows, 2):",
+    "key:{ENTER}",
+    "typeat:            if field[\"required\"] and not row[name]:",
+    "key:{ENTER}",
+    "typeat:                problems.append(f\"line {number}: {name} is empty\")",
+    "key:{ENTER}",
+    "typeat:            if row[name] and not fits(field[\"type\"], row[name]):",
+    "key:{ENTER}",
+    "typeat:                problems.append(f\"line {number}: {name} is not of the type {field['type']}\")",
+    "key:{ENTER}",
+    "typeat:    return problems",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/28/shop-contract/gate.py /c/course/28/shop-contract/feed/2026-12-01.csv",
+    "bash /c/course/28/shop-contract/load.sh /c/course/28/shop-contract/feed/2026-12-01.csv",
+    "bash /c/course/28/shop-contract/load.sh /c/course/28/shop-contract/feed/2026-12-02.csv",
+    "bash /c/course/28/shop-contract/load.sh /c/course/28/shop-contract/feed/2026-12-03.csv",
+    "psql -d contract -v place=landing -f /c/course/28/shop-contract/sales.sql"
+   ],
+   "expect": "C:/course/28/shop-contract/rules.py",
+   "expectLines": [
+    "from datetime import date",
+    "READ = {\"integer\": int, \"number\": float, \"date\": date.fromisoformat, \"text\": str}",
+    "def fits(kind, value):",
+    "    try:",
+    "        READ[kind](value)",
+    "    except ValueError:",
+    "        return False",
+    "    return True"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 13
+  },
+  {
+   "id": "11_ONE_MORE_COLUMN_C11",
+   "page": "11_one_more_column",
+   "cue": 11,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/28/shop-contract."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "bash /c/course/28/shop-contract/load.sh /c/course/28/shop-contract/feed/2026-12-04.csv",
+    "head -2 /c/course/28/shop-contract/out/ready.csv"
+   ],
+   "expect": "",
+   "expectLines": [
+    "NEW    : coupon is not in the contract, so it stays out",
+    "OK     : 2 rows",
+    "loaded feed/2026-12-04.csv",
+    "OK     : 2 rows",
+    "order_id,ordered_on,branch,customer_id,customer,phone,amount,delivery_fee",
+    "1010,2026-12-04,Alex,3,Salma,000-0003,210.00,25.00",
+    "order_id,ordered_on,branch,customer_id,amount,delivery_fee,coupon,total",
+    "1012,2026-12-05,Tanta,1,140.00,20.00,WINTER,140.00"
+   ],
+   "linesAfter": 0,
+   "pad": 5.67,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "12_RENAMED_AT_NIGHT_C12",
+   "page": "12_renamed_at_night",
+   "cue": 12,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/28/shop-contract."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "bash /c/course/28/shop-contract/load.sh /c/course/28/shop-contract/feed/2026-12-05.csv",
+    "echo $?",
+    "psql -d contract -v place=landing -f /c/course/28/shop-contract/sales.sql"
+   ],
+   "expect": "",
+   "expectLines": [
+    "NEW    : total is not in the contract, so it stays out",
+    "NEW    : coupon is not in the contract, so it stays out",
+    "STOPPED: feed/2026-12-05.csv",
+    "amount is required, and it is not there",
+    "1",
+    "ordered_on | sales  | fees",
+    "------------+--------+-------",
+    "2026-12-01 | 500.00 | 40.00"
+   ],
+   "linesAfter": 0,
+   "pad": 3.69,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "14_VERSION_TWO_C14",
+   "page": "14_version_two",
+   "cue": 14,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/28/shop-contract. VS Code is open on the same folder."
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/28/shop-contract/contract.json",
+    "wait:1500",
+    "key:^g",
+    "key:4",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "typeat:    \"version\": 2,",
+    "key:^g",
+    "key:14",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "typeat:        {\"name\": \"delivery_fee\", \"type\": \"number\", \"required\": true, \"unit\": \"EGP\"},",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:        {\"name\": \"coupon\", \"type\": \"text\", \"required\": false},",
+    "key:{ENTER}",
+    "typeat:        {\"name\": \"total\", \"type\": \"number\", \"required\": false, \"unit\": \"EGP\"}",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "git diff contract.json",
+    "psql -d contract -c \"ALTER TABLE landing.orders ADD COLUMN coupon text, ADD COLUMN total numeric(10,2)\"",
+    "bash /c/course/28/shop-contract/load.sh /c/course/28/shop-contract/feed/2026-12-05-again.csv",
+    "bash /c/course/28/shop-contract/load.sh /c/course/28/shop-contract/feed/2026-12-04.csv",
+    "psql -d contract -v place=landing -f /c/course/28/shop-contract/sales.sql",
+    "git add .",
+    "git commit -m \"Version 2: coupon and total\""
+   ],
+   "expect": "C:/course/28/shop-contract/contract.json",
+   "expectLines": [
+    "    \"version\": 2,",
+    "        {\"name\": \"delivery_fee\", \"type\": \"number\", \"required\": true, \"unit\": \"EGP\"},",
+    "        {\"name\": \"coupon\", \"type\": \"text\", \"required\": false},",
+    "        {\"name\": \"total\", \"type\": \"number\", \"required\": false, \"unit\": \"EGP\"}"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 26
+  },
+  {
+   "id": "17_EASIER_FOR_WHOM_C17",
+   "page": "17_easier_for_whom",
+   "cue": 17,
+   "setup": [
+    "for f in camera_contract.py check_contract.py start_contract.py; do [ -f /c/course/28/$f ] || cp -n /c/course/$f /c/course/28/$f; done; ls -l /c/course/28/camera_contract.py",
+    "# capture.start: Same Git Bash window, in /c/course/28/shop-contract. Before recording, off camera, copy camera_contract.py into /c/course/28 and type python ../camera_contract.py 1. It says Ready to record. Then open compare.py in VS Code.",
+    "cd /c/course/28 && python /c/course/28/camera_contract.py 1"
+   ],
+   "gui": [
+    "wait:600",
+    "key:^g",
+    "key:21",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "typeat:            found.append((\"BREAKING\", name, \"optional\"))",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/28/check_contract.py --part 1",
+    "git add .",
+    "git commit -m \"Optional is harder for the reader\"",
+    "python /c/course/28/check_contract.py --part 1"
+   ],
+   "expect": "",
+   "expectLines": [
+    "OK       kinds.csv",
+    "OK       gate.py",
+    "WRONG    compare.py",
+    "A required field is optional now",
+    "1 file changed, 1 insertion(+), 1 deletion(-)",
+    "OK       kinds.csv",
+    "OK       gate.py",
+    "WRONG    compare.py"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ],
+ "declares": {
+  "03_MAKE_PROJECT_C3": [
+   "/c/course/28/camera_contract.py",
+   "/c/course/28/check_contract.py",
+   "/c/course/28/shop-contract/gate.py",
+   "/c/course/28/start_contract.py"
+  ]
+ }
+}
