@@ -46,16 +46,19 @@ if [ "$exists" != "1" ]; then
   "$PSQL" -c 'CREATE DATABASE shop' >/dev/null || exit 1
   echo "PG-SETUP database shop created"
 fi
-has=$("$PSQL" -d shop -tAc "SELECT 1 FROM information_schema.schemata WHERE schema_name='sales'" | tr -d '[:space:]')
-if [ "$has" != "1" ]; then
-  "$PSQL" -v ON_ERROR_STOP=1 -d shop -f "$ASSETS/seed-shop.sql" >/dev/null || { echo "PG-SETUP failed on seed-shop.sql"; exit 1; }
-  echo "PG-SETUP seeded"
-fi
-
 # the role the pages connect as: LOGIN with the kit's fake password, CREATEDB because
 # check_rows.py builds a throwaway database, and CREATE on sales because feed.sql makes a table.
+# It has to exist BEFORE the seed runs: seed-shop.sql ends with GRANT ... TO shop.
 "$PSQL" -tAc "SELECT 1 FROM pg_roles WHERE rolname='shop'" | grep -q 1 || \
   "$PSQL" -c "CREATE ROLE shop LOGIN PASSWORD 'not-a-real-password' CREATEDB" >/dev/null || exit 1
+
+has=$("$PSQL" -d shop -tAc "SELECT 1 FROM information_schema.schemata WHERE schema_name='sales'" | tr -d '[:space:]')
+if [ "$has" != "1" ]; then
+  if ! "$PSQL" -v ON_ERROR_STOP=1 -d shop -f "$ASSETS/seed-shop.sql" >/tmp/seed.out 2>&1; then
+    echo "PG-SETUP failed on seed-shop.sql"; tail -20 /tmp/seed.out; exit 1
+  fi
+  echo "PG-SETUP seeded"
+fi
 "$PSQL" -d shop -c "GRANT ALL ON SCHEMA sales TO shop" >/dev/null || exit 1
 "$PSQL" -d shop -c "GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA sales TO shop" >/dev/null || exit 1
 "$PSQL" -d shop -c "ALTER DEFAULT PRIVILEGES IN SCHEMA sales GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO shop" >/dev/null || exit 1
