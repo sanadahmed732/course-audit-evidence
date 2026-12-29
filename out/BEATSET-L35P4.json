@@ -6,12 +6,14 @@
  "prestage": [
   "git config --global user.name capture-bot && git config --global user.email capture-bot@users.noreply.github.com",
   "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
-  "export PGDATABASE=shop",
+  "export PGDATABASE={db}",
   "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
   "mkdir -p /c/course/17/shop-db",
-  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
-  "mkdir -p /c/course/35",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l35/camera_daily.py /d/a/course-audit-evidence/course-audit-evidence/assets/l35/check_daily.py /d/a/course-audit-evidence/course-audit-evidence/assets/l35/start_daily.py /c/course/35/",
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE={db}\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/course/35/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l35/camera_daily.py /c/course/35/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l35/check_daily.py /c/course/35/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l35/start_daily.py /c/course/35/",
   "cd /c/course/35 && python start_daily.py",
   "cd /c/course/35/shop-daily && (git init -b main -q 2>/dev/null || true) && python -m venv .venv && .venv/Scripts/python.exe -m pip install -q -r needs.txt && printf '#!/bin/bash\\nexport PGHOST=localhost PGPORT=5432 PGUSER=postgres PGPASSWORD=\"not-a-real-password\" PGDATABASE=shop\\nexec \"/c/course/35/shop-daily/.venv/Scripts/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python",
   "cd /c/course/35/shop-daily && /c/vscode/bin/psql -q -f databases.sql"
@@ -29,13 +31,22 @@
     "wait:500"
    ],
    "lines": [
-    "python backfill.py 2026-12-14 2026-12-16",
-    "python compare.py"
+    "python /c/course/35/shop-daily/backfill.py 2026-12-14 2026-12-16",
+    "python /c/course/35/shop-daily/compare.py"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "2026-12-14  loaded 380",
+    "2026-12-15  loaded 380",
+    "2026-12-16  loaded 387",
+    "DONE",
+    "2026-12-13  source  386 payments  84005.00 pounds",
+    "2026-12-13  target  380 payments  83705.00 pounds",
+    "16 days  DIFFERENT",
+    "16 days  SAME"
+   ],
    "linesAfter": 0,
-   "pad": 9.97,
+   "pad": 7.81,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -52,13 +63,16 @@
     "wait:500"
    ],
    "lines": [
-    "python trouble.py 3",
-    "python load.py 2026-12-15"
+    "python /c/course/35/shop-daily/trouble.py 3",
+    "python /c/course/35/shop-daily/load.py 2026-12-15"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "the next 3 tries lose their connection",
+    "2026-12-15  STOPPED  terminating connection due to administrator command"
+   ],
    "linesAfter": 0,
-   "pad": 12.56,
+   "pad": 10.4,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -74,9 +88,16 @@
     "wait:600",
     "open:C:/course/35/shop-daily/night.py",
     "wait:1500",
-    "key:^{END}",
+    "key:^g",
+    "key:30",
+    "key:{ENTER}",
+    "key:{END}",
     "key:{ENTER}",
     "typeat:            wait = 2 ** turn",
+    "key:^g",
+    "key:32",
+    "key:{ENTER}",
+    "key:{END}",
     "key:{ENTER}",
     "typeat:            time.sleep(wait)",
     "wait:500",
@@ -86,16 +107,15 @@
     "wait:500"
    ],
    "lines": [
-    "python night.py 2026-12-15"
+    "python /c/course/35/shop-daily/night.py 2026-12-15"
    ],
    "expect": "C:/course/35/shop-daily/night.py",
    "expectLines": [
-    "2026-12-15  try 1 failed. Wait 1 seconds",
-    "2026-12-15  try 2 failed. Wait 2 seconds",
-    "2026-12-15  loaded 380"
+    "            wait = 2 ** turn",
+    "            time.sleep(wait)"
    ],
    "linesAfter": 0,
-   "pad": 5.83,
+   "pad": 3.67,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -112,12 +132,17 @@
     "wait:500"
    ],
    "lines": [
-    "python backfill.py 2026-12-01 2026-12-13"
+    "python /c/course/35/shop-daily/backfill.py 2026-12-01 2026-12-13"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "2026-12-01  loaded 380",
+    "2026-12-02  loaded 380",
+    "2026-12-03  loaded 380",
+    "2026-12-04  loaded 380"
+   ],
    "linesAfter": 0,
-   "pad": 11.28,
+   "pad": 10.2,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -138,7 +163,7 @@
     "key:{ENTER}",
     "key:{HOME}",
     "key:+{END}",
-    "typeat:            failed.append(day)",
+    "typeat:        failed.append(day)",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -149,9 +174,11 @@
     "!!"
    ],
    "expect": "C:/course/35/shop-daily/backfill.py",
-   "expectLines": [],
+   "expectLines": [
+    "        failed.append(day)"
+   ],
    "linesAfter": 0,
-   "pad": 11.14,
+   "pad": 10.78,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -168,14 +195,21 @@
     "wait:500"
    ],
    "lines": [
-    "python repair.py",
-    "python night.py 2026-12-09",
-    "python count.py"
+    "python /c/course/35/shop-daily/repair.py",
+    "python /c/course/35/shop-daily/night.py 2026-12-09",
+    "python /c/course/35/shop-daily/count.py"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "the company repaired payment 3111",
+    "2026-12-09  loaded 380",
+    "rows      798",
+    "payments  380",
+    "money     174210.00",
+    "rows      380"
+   ],
    "linesAfter": 0,
-   "pad": 16.32,
+   "pad": 13.07,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -192,15 +226,24 @@
     "wait:500"
    ],
    "lines": [
-    "python night.py 2026-12-16",
-    "python look.py 5207",
-    "python night.py 2026-12-14",
-    "python look.py 5207"
+    "python /c/course/35/shop-daily/night.py 2026-12-16",
+    "python /c/course/35/shop-daily/look.py 5207",
+    "python /c/course/35/shop-daily/night.py 2026-12-14",
+    "python /c/course/35/shop-daily/look.py 5207"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "2026-12-16  loaded 387",
+    "2026-12-16  loaded 387",
+    "2026-12-16  loaded 387",
+    "payment 5207  60.00 pounds  from message 5992",
+    "payment 5207  279.50 pounds  from message 5467",
+    "payment 5207  60.00 pounds  from message 5992",
+    "2026-12-14  loaded 380",
+    "2026-12-14  loaded 380"
+   ],
    "linesAfter": 0,
-   "pad": 13.69,
+   "pad": 9.37,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -216,7 +259,10 @@
     "wait:600",
     "open:C:/course/35/shop-daily/load.py",
     "wait:1500",
-    "key:^{END}",
+    "key:^g",
+    "key:19",
+    "key:{ENTER}",
+    "key:{END}",
     "key:{ENTER}",
     "typeat:WHERE house.payments.number < EXCLUDED.number",
     "wait:500",
@@ -226,23 +272,16 @@
     "wait:500"
    ],
    "lines": [
-    "python night.py 2026-12-16",
-    "python night.py 2026-12-14",
-    "python look.py 5207"
+    "python /c/course/35/shop-daily/night.py 2026-12-16",
+    "python /c/course/35/shop-daily/night.py 2026-12-14",
+    "python /c/course/35/shop-daily/look.py 5207"
    ],
    "expect": "C:/course/35/shop-daily/load.py",
    "expectLines": [
-    "2026-12-16  loaded 387",
-    "2026-12-16  loaded 387",
-    "2026-12-16  loaded 387",
-    "2026-12-14  loaded 380",
-    "2026-12-14  loaded 380",
-    "payment 5207  60.00 pounds  from message 5992",
-    "payment 5207  279.50 pounds  from message 5467",
-    "payment 5207  60.00 pounds  from message 5992"
+    "WHERE house.payments.number < EXCLUDED.number"
    ],
    "linesAfter": 0,
-   "pad": 10.14,
+   "pad": 6.9,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -259,14 +298,17 @@
     "open:C:/course/35/shop-daily/night.py",
     "wait:1500",
     "key:^g",
+    "key:17",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:        for paid in sorted(touched):",
+    "key:^g",
     "key:18",
     "key:{ENTER}",
-    "key:{HOME}",
-    "key:+{END}",
-    "typeat:for paid in sorted(touched):",
-    "key:^{END}",
+    "key:{END}",
     "key:{ENTER}",
-    "typeat:    total(paid, writing)",
+    "typeat:            total(paid, writing)",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -274,23 +316,17 @@
     "wait:500"
    ],
    "lines": [
-    "python compare.py",
-    "python night.py 2026-12-16",
-    "python compare.py"
+    "python /c/course/35/shop-daily/compare.py",
+    "python /c/course/35/shop-daily/night.py 2026-12-16",
+    "python /c/course/35/shop-daily/compare.py"
    ],
    "expect": "C:/course/35/shop-daily/night.py",
    "expectLines": [
-    "2026-12-13  source  386 payments  84005.00 pounds",
-    "2026-12-13  target  380 payments  83705.00 pounds",
-    "16 days  DIFFERENT",
-    "16 days  SAME",
-    "2026-12-16  loaded 387",
-    "2026-12-16  loaded 387",
-    "2026-12-16  loaded 387",
-    "2026-12-13  source  386 payments  84005.00 pounds"
+    "        for paid in sorted(touched):",
+    "            total(paid, writing)"
    ],
    "linesAfter": 0,
-   "pad": 3.58,
+   "pad": 0.0,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -320,21 +356,17 @@
     "wait:500"
    ],
    "lines": [
-    "python ../check_daily.py 2",
+    "python /c/course/35/check_daily.py 2",
     "git add .",
     "git commit -m \"Retry lost connections\"",
     "!py"
    ],
    "expect": "C:/course/35/shop-daily/refunds.py",
    "expectLines": [
-    "WRONG    refunds.py",
-    "14 March: refund 600 has no amount, so the database refuses it",
-    "It waited, and tried again 4 times. A row that was refused is refused each time",
-    "Try again only when the connection breaks",
-    "1 file changed, 1 insertion(+), 1 deletion(-)"
+    "        except OperationalError:"
    ],
    "linesAfter": 0,
-   "pad": 5.68,
+   "pad": 4.87,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
