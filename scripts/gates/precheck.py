@@ -38,9 +38,20 @@ def main(path, lecture=None):
         if r.returncode:
             hard.append('dup_gate: repeated footage in one page')
 
+    measurable = any((b.get('chars') or b.get('typingSec') or b.get('narrWindow')) for b in beats)
+    if not measurable:
+        print('PRECHECK: speed/length checks SKIPPED - beatset has no chars/typingSec/narrWindow')
+
     for b in beats:
         chars = b.get('chars') or 0
         tm = b.get('typeMs') or 0
+        types = bool([l for l in (b.get('lines') or []) if isinstance(l, str) and l.strip()])
+        # a beat that types but cannot be measured is a failure, not a pass: a check that silently
+        # skips is worse than no check, the same way sentinel-screen looked clean while blind.
+        missing = [f for f in ('chars', 'typingSec', 'narrWindow') if not b.get(f)]
+        if types and missing:
+            hard.append('BEAT-UNMEASURABLE beat=%s missing=%s' % (b['id'], ','.join(missing)))
+            continue
         if chars:
             if not tm:
                 hard.append('%s types %d chars but typeMs is 0' % (b['id'], chars))
