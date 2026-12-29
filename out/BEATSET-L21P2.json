@@ -1,0 +1,440 @@
+{
+ "lecture": 21,
+ "session": "l21p2-capture",
+ "cwd": "/c/course/21/shop-rows",
+ "warm": "C:/course/21/shop-rows",
+ "prestage": [
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l21/prestage-p2.sh",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l21/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "cd /c/course/21/shop-rows && ls -1 && git log --oneline -1"
+ ],
+ "beats": [
+  {
+   "id": "P02_BANK",
+   "page": "21-P02_bank_again",
+   "cue": "21-P02",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d shop -f feed.sql",
+    "psql -d shop -P null=NULL -c \"SELECT * FROM sales.feed ORDER BY line_id\"",
+    "psql -d shop -c \"SELECT count(*), count(DISTINCT payment_id) FROM sales.feed\""
+   ],
+   "expect": "INSERT 0 13",
+   "expectLines": [
+    "INSERT 0 13",
+    "13 rows"
+   ],
+   "linesAfter": 0,
+   "pad": 15.56,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P03_WRITE",
+   "page": "21-P03_one_of_each",
+   "cue": "21-P03",
+   "gui": [
+    "wait:600",
+    "newfile",
+    "wait:900",
+    "typeat:WITH numbered AS (\n    SELECT\n        payment_id,\n        order_id,\n        amount,\n        row_number() OVER (\n            PARTITION BY payment_id\n            ORDER BY sent_on DESC, line_id DESC\n        ) AS newest\n    FROM sales.feed\n)\nSELECT payment_id, order_id, amount\nFROM numbered\nWHERE newest = 1\nORDER BY payment_id;",
+    "wait:500",
+    "save:once.sql",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 9.5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P03_RUN",
+   "page": "21-P03_one_of_each",
+   "cue": "21-P03",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d shop -f once.sql"
+   ],
+   "expect": "10 rows",
+   "expectLines": [
+    "10 rows"
+   ],
+   "linesAfter": 0,
+   "pad": 6.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P05_RUNNING",
+   "page": "21-P05_running_total",
+   "cue": "21-P05",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d shop -c \"SELECT order_id, ordered_on, amount, sum(amount) OVER (ORDER BY ordered_on, order_id) AS running FROM sales.orders ORDER BY ordered_on, order_id\""
+   ],
+   "expect": "4369",
+   "expectLines": [
+    "4369"
+   ],
+   "linesAfter": 0,
+   "pad": 17.4,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P06_SAMEDAY",
+   "page": "21-P06_same_day",
+   "cue": "21-P06",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d shop -c \"SELECT order_id, ordered_on, amount, sum(amount) OVER (ORDER BY ordered_on) AS running FROM sales.orders ORDER BY ordered_on, order_id\""
+   ],
+   "expect": "2664\\.50",
+   "expectLines": [
+    "2664.50"
+   ],
+   "linesAfter": 0,
+   "pad": 16.24,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P08_WRITE",
+   "page": "21-P08_written_frame",
+   "cue": "21-P08",
+   "gui": [
+    "wait:600",
+    "newfile",
+    "wait:900",
+    "typeat:SELECT\n    customer_id,\n    order_id,\n    amount,\n    sum(amount) OVER (\n        PARTITION BY customer_id\n        ORDER BY ordered_on, order_id\n        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) AS running\nFROM sales.orders\nORDER BY customer_id, ordered_on, order_id;",
+    "wait:500",
+    "save:running.sql",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 10.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P08_RUN",
+   "page": "21-P08_written_frame",
+   "cue": "21-P08",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d shop -f running.sql"
+   ],
+   "expect": "12 rows",
+   "expectLines": [
+    "12 rows"
+   ],
+   "linesAfter": 0,
+   "pad": 5.5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P09_LAST3",
+   "page": "21-P09_last_three",
+   "cue": "21-P09",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d shop -c \"SELECT order_id, amount, round(avg(amount) OVER (ORDER BY ordered_on, order_id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS last_three FROM sales.orders ORDER BY ordered_on, order_id\""
+   ],
+   "expect": "601\\.67",
+   "expectLines": [
+    "601.67"
+   ],
+   "linesAfter": 0,
+   "pad": 15.04,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P11_LAG",
+   "page": "21-P11_one_before",
+   "cue": "21-P11",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d shop -P null=NULL -c \"SELECT customer_id, order_id, amount, lag(amount) OVER (PARTITION BY customer_id ORDER BY ordered_on, order_id) AS previous, amount - lag(amount) OVER (PARTITION BY customer_id ORDER BY ordered_on, order_id) AS change FROM sales.orders ORDER BY customer_id, ordered_on, order_id\""
+   ],
+   "expect": "NULL",
+   "expectLines": [
+    "NULL"
+   ],
+   "linesAfter": 0,
+   "pad": 18.24,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P12_WRITE",
+   "page": "21-P12_one_after",
+   "cue": "21-P12",
+   "gui": [
+    "wait:600",
+    "newfile",
+    "wait:900",
+    "typeat:WITH beside AS (\n    SELECT\n        customer_id,\n        order_id,\n        ordered_on,\n        lead(ordered_on) OVER (\n            PARTITION BY customer_id\n            ORDER BY ordered_on, order_id\n        ) AS next_on\n    FROM sales.orders\n)\nSELECT customer_id, order_id, ordered_on, next_on, next_on - ordered_on AS days\nFROM beside\nORDER BY customer_id, ordered_on, order_id;",
+    "wait:500",
+    "save:back.sql",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 10.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P12_RUN",
+   "page": "21-P12_one_after",
+   "cue": "21-P12",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d shop -f back.sql"
+   ],
+   "expect": "12 rows",
+   "expectLines": [
+    "12 rows"
+   ],
+   "linesAfter": 0,
+   "pad": 5.5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P14_NTILE",
+   "page": "21-P14_four_parts",
+   "cue": "21-P14",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d shop -c \"SELECT order_id, amount, ntile(4) OVER (ORDER BY amount DESC, order_id) AS quarter FROM sales.orders ORDER BY quarter, amount DESC, order_id\"",
+    "psql -d shop -c \"SELECT order_id, amount, ntile(5) OVER (ORDER BY amount DESC, order_id) AS fifth FROM sales.orders ORDER BY fifth, amount DESC, order_id\""
+   ],
+   "expect": "99\\.50",
+   "expectLines": [
+    "99.50"
+   ],
+   "linesAfter": 0,
+   "pad": 14.32,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P16_WRONGTOOL",
+   "page": "21-P16_wrong_tool",
+   "cue": "21-P16",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d shop -c \"SELECT customer_id, sum(amount) OVER (PARTITION BY customer_id) AS total FROM sales.orders ORDER BY customer_id\"",
+    "psql -d shop -c \"SELECT sum(total) FROM (SELECT sum(amount) OVER (PARTITION BY customer_id) AS total FROM sales.orders) AS t\"",
+    "psql -d shop -c \"SELECT customer_id, sum(amount) AS total FROM sales.orders GROUP BY customer_id ORDER BY customer_id\""
+   ],
+   "expect": "9878",
+   "expectLines": [
+    "9878",
+    "6 rows"
+   ],
+   "linesAfter": 0,
+   "pad": 18.04,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P20_CHECK1",
+   "page": "21-P20_check_same_day",
+   "cue": "21-P20",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_rows.py --part 2"
+   ],
+   "expect": "WRONG",
+   "expectLines": [
+    "WRONG"
+   ],
+   "linesAfter": 0,
+   "pad": 4.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45,
+   "setup": [
+    "cd /c/course/21/shop-rows && python ../camera_rows.py 2"
+   ],
+   "declares": [
+    "C:/course/21/shop-rows/clean.sql",
+    "C:/course/21/shop-rows/days.sql",
+    "C:/course/21/shop-rows/gaps.sql",
+    "C:/course/21/shop-rows/thirds.sql",
+    "C:/course/21/shop-rows/report.sql"
+   ]
+  },
+  {
+   "id": "P20_FIX",
+   "page": "21-P20_check_same_day",
+   "cue": "21-P20",
+   "gui": [
+    "open:report.sql",
+    "wait:1200",
+    "key:^{HOME}",
+    "wait:250",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{END}",
+    "wait:150",
+    "key:+{HOME}",
+    "wait:200",
+    "typeat:    sum(o.amount) OVER (PARTITION BY o.customer_id ORDER BY o.ordered_on, o.order_id) AS running,",
+    "wait:400",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 4.5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P20_GIT",
+   "page": "21-P20_check_same_day",
+   "cue": "21-P20",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "git add .",
+    "git commit -m \"Give the running total one order at a time\""
+   ],
+   "expect": "1 file changed",
+   "expectLines": [
+    "1 file changed"
+   ],
+   "linesAfter": 0,
+   "pad": 3.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P20_CHECK2",
+   "page": "21-P20_check_same_day",
+   "cue": "21-P20",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_rows.py --part 2"
+   ],
+   "expect": "READY",
+   "expectLines": [
+    "READY"
+   ],
+   "linesAfter": 0,
+   "pad": 3.5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P01_BACK",
+   "page": "21-P01_back_again",
+   "cue": "21-P01",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "source ../../17/shop-db/pg.env",
+    "psql -d shop -f back.sql"
+   ],
+   "expect": "12 rows",
+   "expectLines": [
+    "12 rows"
+   ],
+   "linesAfter": 0,
+   "pad": 13.12,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ]
+}
