@@ -142,14 +142,10 @@
    ],
    "expect": "C:/course/32/shop-courier/client.py",
    "expectLines": [
-    "answer = patient(path, params)",
-    "def patient(path, params):",
-    "for wait in (1, 2, 4, 8):",
-    "try:",
-    "answer = once(path, params)",
-    "if answer.status_code not in (429, 500, 502, 503, 504):",
-    "return answer",
-    "wait = int(answer.headers.get(\"Retry-After\", wait))"
+    "lines on this page: 100",
+    "lines on this page: 100",
+    "lines on this page: 100",
+    "lines on this page: 100"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -203,14 +199,14 @@
    ],
    "expect": "C:/course/32/shop-courier/extract.py",
    "expectLines": [
-    "since = read_mark(\"shipments\")",
-    "page = ask(\"/v1/shipments\", {\"limit\": 100, \"cursor\": cursor, \"updated_since\": since})",
-    "if rows:",
-    "save(\"shipments\", since, rows)",
-    "write_mark(\"shipments\", max(row[\"updated_at\"] for row in rows))",
     "The courier: 18 December, calm",
-    "The design, on one screen: the pattern, the watermark, and when it mov",
-    "The loop of cue 13 is there"
+    "The courier: 19 December, calm",
+    "# Design: the shipments, from the courier to landing",
+    "- source: GET /v1/shipments, as API.md describes it",
+    "- target: landing/, one JSON object in each line, exactly as it came",
+    "- pattern: incremental, by updated_since",
+    "lines on this page: 100",
+    "lines on this page: 100"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -321,14 +317,14 @@
    ],
    "expect": "C:/course/32/shop-courier/claims.py",
    "expectLines": [
-    "write_mark(\"claims\", max(claim[\"changed_at\"] for claim in claims))",
-    "OK       errors.csv /          six nights with claims.py. Wait a littl",
-    "Line 10 moves the watermark inside the loop, after each page",
-    "Line 10 is gone",
-    "The cursor is on line 15, the empty line at the end of the file",
-    "The line is there, with its spaces",
-    "The file ends with an empty line",
-    "A new prompt. A warning about LF and CRLF may appear, and it is fine"
+    "OK       errors.csv",
+    "six nights with claims.py. Wait a little",
+    "WRONG    claims.py",
+    "Night 3, a big one, and it breaks after the first page",
+    "1 file changed, 1 insertion(+), 1 deletion(-)",
+    "OK       errors.csv",
+    "six nights with claims.py. Wait a little",
+    "WRONG    claims.py"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -358,9 +354,12 @@
    "/c/course/32/shop-courier/practice.py",
    "/c/course/32/shop-courier/same.py",
    "/c/course/32/shop-courier/.venv",
+   "/c/course/32/shop-courier",
+   "/c/course/32/shop-courier/",
    "/c/course/32/shop-courier/marks.json",
    "/c/course/32/shop-courier/landing",
-   "/c/course/32/camera_courier.py"
+   "/c/course/32/camera_courier.py",
+   "/c/course/32/shop-courier/camera_courier.py"
   ]
  }
 }
