@@ -1,0 +1,67 @@
+15:40:57 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=9a9260a792ffc8f95c50fdef2a5b0ee570011dc3a03d1f966c712e359aa9eba2 bytes=189248
+15:40:57 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+15:40:57 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+15:40:57 NOTIF-FAIL Attempted to perform an unauthorized operation.
+15:40:57 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+15:41:01 DISPLAY_SET rc=0
+SCREEN=1920x1080
+15:41:42 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+15:41:42 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+15:41:45 DUCKDB-OK 2.0.1
+15:41:45 STAGE=C:\course\01 with data, scripts, logs
+15:41:45 STAGE-CONTROL=C:\course\01-foundations\hello.py
+15:41:45 STAGE=assets/l2 into 02\scripts (early)
+15:41:45 STAGE=C:\course\02 with inbox, data, scripts, logs
+15:41:47 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+15:41:47 STAGE05-SOURCE=out/BEATSET-L17.json stage05=False
+15:41:47 STAGE=files from assets/l1
+15:41:59 PYMANAGER=msstore 0
+15:42:03 LEGACYLAUNCHER=0
+15:42:51 VSCODE=winget 0
+15:43:02 VSCODE=unpacked
+15:43:02 BASH=C:\Program Files\Git\bin\bash.exe
+15:43:02 TAKE-MODE=crop
+15:43:02 STARTDIR=/c/course/17 FROM=out/BEATSET-L17.json
+15:43:02 LECTURE-DIR-CLEAN 17
+15:43:57 PRESTAGE rc=0 cmd=bash /d/a/course-audit-evidence/course-audit-evidence/assets/l17/pg-up.sh
+15:43:57 PRESTAGE rc=0 cmd=bash /d/a/course-audit-evidence/course-audit-evidence/assets/l17/log-push.sh capture/l17p9
+15:43:57 PRESTAGE rc=0 cmd=mkdir -p /c/course/17
+15:43:58 PRESTAGE rc=0 cmd=cd /c/course && git init -q && git config user.name capture-bot && git config user.email capture-bot@users.noreply.github.com && git commit -qm init --allow-empty
+15:43:58 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l17/start_db.py /d/a/course-audit-evidence/course-audit-evidence/assets/l17/check_db.py /c/course/17/
+15:43:58 PRESTAGE rc=0 cmd=cd /c/course/17 && python start_db.py
+15:43:58 PRESTAGE rc=0 cmd=echo 'export PGDATABASE=shop' >> /c/course/17/shop-db/pg.env
+15:43:58 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l17/p1-schema.sql /c/course/17/shop-db/schema.sql
+15:43:59 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l17/p1-data.sql /c/course/17/shop-db/data.sql
+15:43:59 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l17/p1-stock_schema.sql /c/course/17/shop-db/stock_schema.sql
+15:43:59 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l17/p1-stock_data.sql /c/course/17/shop-db/stock_data.sql
+15:43:59 PRESTAGE rc=0 cmd=cd /c/course/17/shop-db && source pg.env && psql -d postgres -c "CREATE DATABASE shop" && psql -d shop -c "SELECT current_database()"
+15:43:59 PRESTAGE-OK startDir=/c/course/17
+15:43:59 RC-EXTRA lines=14
+15:43:59 RC=PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/course/17 | # Added to the filmed terminal's rc (harness reads out/rc-extra.sh). | # psql must work on every page, including pages before `source pg.env` runs, so the connection | # variables are set here from the start. PGDATABASE is deliberately NOT set: the film adds that | # line to pg.env on camera (cue 13), and psql then connects to the shop database from that point. | export PATH="$PATH:/c/Program Files/PostgreSQL/18/bin" | export PGHOST=localhost | export PGPORT=5432 | export PGUSER=postgres | export PGPASSWORD=not-a-real-password | if [ -f /c/course/17/shop-db/pg.env ]; then |   set -a |   . /c/course/17/shop-db/pg.env |   set +a | fi | 
+15:43:59 MINTTYRC=C:\Users\runneradmin\.minttyrc FONT=Consolas HEIGHT=28
+15:43:59 RUNNER=C:\Users\RUNNER~1\AppData\Local\Temp\course-run.cmd
+15:44:00 MINTTY_PID=4592
+15:44:03 TERM_HWND=459386 TITLE=GITBASH-CAPTURE                                                  
+15:44:04 MINTTY_CLIENT=1924x776 CELL=17.18x43.11
+15:44:06 TERM_RECT=-8,-8,1928,1040
+15:44:06 MINTTY_CLIENT_MAX=1920x1009
+15:44:06 TERMCLIENT_ORIGIN=0,23 size=1920x1009 take=1920x1009
+15:44:06 CLEARED_LAUNCHER
+15:44:07 GUIPROFILE=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile
+15:44:07 EDITOR-PROFILE-SEED path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=fc886022394ac271 bytes=1198
+15:44:07 EDITOR-PROFILE path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=fc886022394ac271 bytes=1198 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+15:44:07 EDITOR-PROFILE path=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json sha256=fc886022394ac271 bytes=1198 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+15:44:09 WARM-FROM-BEATSET=C:/course/17
+15:44:27 GUIWARM=hwnd 197262 rect 0,0,1920,1080 FULL=True title 17 - Visual Studio Code [Administrator]
+15:44:29 SHELL=hidden taskbar+icons
+15:44:29 TASKBAR auto-hide=on hidden-before-recording=true
+15:44:30 CLEAR-AFTER-FIT ctrl-l
+15:44:33 REC=started
+15:44:34 LECTURE-FROM-BRANCH=capture/l17p9
+15:44:34 CUE=GUI LECTURE=17 beatsetCue=True
+15:44:34 BEATSET-PROOF file=out/BEATSET-L17.json lecture=17 session=l17p1-capture beats=6 first_page=16_TYPES_CHECK
+15:44:34 GUARD=pass file=out/BEATSET-L17.json lecture=17 cwd=/c/course/17
+15:44:34 DRYRUN-PRESTAGE paths=6
+15:44:34 DRYRUN file=out/BEATSET-L17.json cwd=/c/course/17 paths_checked=3 created_by_beats=3 failures=2
+15:44:34 DRYRUN-FAIL beat 23_CHECK_TYPES: missing C:/course/check_db.py  (from: python ../check_db.py --part 1)
+15:44:34 DRYRUN-FAIL beat 23_CHECK_TYPES: missing C:/course/check_db.py  (from: python ../check_db.py --part 1)
