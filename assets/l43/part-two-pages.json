@@ -1,0 +1,759 @@
+{
+  "lecture": 43,
+  "part": 2,
+  "footer": "Lecture 43",
+  "cwd": "/c/de-course/lecture-43",
+  "capture_tag": "TESTED on Linux with Python 3.14.10, standard library only, as a local simulation; NOT TESTED on Windows; NOT TESTED on Spark, Kafka, Flink, a real broker, a real cluster or any cloud service",
+  "pages": [
+    {
+      "id": "q01",
+      "n": 1,
+      "title": "Event Streaming",
+      "type": "slide",
+      "layout": "title",
+      "motion": "a closed box of orders opens and the orders start to flow one by one along a line, then the part label",
+      "items": [
+        {
+          "cue": 1,
+          "term": "One event at a time",
+          "ar": "مش هنستنى آخر اليوم"
+        },
+        {
+          "cue": 3,
+          "term": "Part Two",
+          "ar": "الجزء التاني من المحاضرة الثالثة والأربعون"
+        }
+      ]
+    },
+    {
+      "id": "q02",
+      "n": 2,
+      "title": "Batch Or Stream",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "a truck leaves once a night, full; beside it a belt never stops and carries one box at a time",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Batch",
+          "ar": "ليه أول وآخر"
+        },
+        {
+          "cue": 2,
+          "term": "Stream",
+          "ar": "مالوش آخر"
+        },
+        {
+          "cue": 3,
+          "term": "Cost",
+          "ar": "السرعة ليها تمن"
+        }
+      ]
+    },
+    {
+      "id": "q03",
+      "n": 3,
+      "title": "The Log",
+      "type": "slide",
+      "layout": "stack",
+      "motion": "event cards are added to the end of a long roll, each gets a number, and nobody tears a page out",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Topic",
+          "ar": "اسم للي بنتكلم عنه"
+        },
+        {
+          "cue": 2,
+          "term": "Partition",
+          "ar": "سجل مرتب لوحده"
+        },
+        {
+          "cue": 3,
+          "term": "Offset",
+          "ar": "رقم المكان جواه"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED"
+    },
+    {
+      "id": "q04",
+      "n": 4,
+      "title": "Our Simulated Log",
+      "type": "slide",
+      "layout": "message card",
+      "motion": "a broker tower is crossed out, four plain text files take its place, then a warning line is underlined",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Four text files",
+          "ar": "بدل السيرفرات"
+        },
+        {
+          "cue": 2,
+          "term": "Same ideas",
+          "ar": "مفتاح ومكان ومجموعة"
+        },
+        {
+          "cue": 3,
+          "term": "Not tested",
+          "ar": "مفيش broker اشتغل"
+        }
+      ]
+    },
+    {
+      "id": "q05",
+      "n": 5,
+      "title": "The First Events",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . stream.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py q05 .",
+      "do": [
+        "Click the terminal, type: python produce.py morning , press Enter.",
+        "Type: python follow.py C-07 , press Enter."
+      ],
+      "see": [
+        "Sent 60 events to the LOCAL SIMULATION, not to Kafka",
+        "Partition 0: 17 events",
+        "Partition 3: 13 events",
+        "partition 0, offset  1: E-003",
+        "partition 0, offset 16: E-060"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q06",
+      "n": 6,
+      "title": "Order Lives In A Partition",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "cards of one colour always fall into the same lane and keep their order; two lanes move at different speeds",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Same key",
+          "ar": "نفس السجل"
+        },
+        {
+          "cue": 2,
+          "term": "Order inside",
+          "ar": "مضمون جواه"
+        },
+        {
+          "cue": 3,
+          "term": "Between partitions",
+          "ar": "مفيش وعد"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED"
+    },
+    {
+      "id": "q07",
+      "n": 7,
+      "title": "First Check",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . stream.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py q07 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_43_part_two.py , press Enter.",
+        "Type: python consume.py --group reports , press Enter."
+      ],
+      "see": [
+        "FAIL - poll",
+        "FAIL - group",
+        "0 of 6 passed",
+        "Poll: not built yet"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q08",
+      "n": 8,
+      "title": "Poll",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "a reader with a bookmark takes a small handful of pages, returns, and takes the next handful",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Offset",
+          "ar": "العلامة بتاعتنا"
+        },
+        {
+          "cue": 2,
+          "term": "Small batch",
+          "ar": "شوية كل مرة"
+        },
+        {
+          "cue": 3,
+          "term": "Ask again",
+          "ar": "لحد ما نوصل للآخر"
+        }
+      ]
+    },
+    {
+      "id": "q09",
+      "n": 9,
+      "title": "Poll",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . stream.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py q09 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# start at our offset, and take only a few\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "stream.py",
+          "after": "# start at our offset, and take only a few",
+          "text": "batch = log[offset:offset + limit]",
+          "chars": 34,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "n": 10,
+      "title": "Read, Then Stuck",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . stream.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py q10 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_43_part_two.py , press Enter.",
+        "Type: python consume.py --group reports , press Enter."
+      ],
+      "see": [
+        "1 of 6 passed",
+        "Read 10 events from partition 0. Handle: not built yet"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q11",
+      "n": 11,
+      "title": "Work First Or Commit First",
+      "type": "slide",
+      "layout": "decision fork",
+      "motion": "a bookmark and a hammer race; one path loses a page, the other repeats a page",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Commit first",
+          "ar": "ممكن نضيع"
+        },
+        {
+          "cue": 2,
+          "term": "Work first",
+          "ar": "ممكن نكرر"
+        },
+        {
+          "cue": 3,
+          "term": "At least once",
+          "ar": "مرة أو أكتر"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED"
+    },
+    {
+      "id": "q12",
+      "n": 12,
+      "title": "Handle",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . stream.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py q12 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# do the work first, then move the bookmark\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "stream.py",
+          "after": "# do the work first, then move the bookmark",
+          "text": "process(batch)",
+          "chars": 14,
+          "cue": 1
+        },
+        {
+          "file": "stream.py",
+          "after": "process(batch)",
+          "text": "commit(offset + len(batch))",
+          "chars": 27,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "n": 13,
+      "title": "Correct Today",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . stream.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py q13 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_43_part_two.py , press Enter.",
+        "Type: python consume.py --group reports , press Enter."
+      ],
+      "see": [
+        "2 of 6 passed",
+        "Group reports: read 60, skipped 0 seen before",
+        "Total   : 5172.66 from 60 events",
+        "Result  : CORRECT"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q14",
+      "n": 14,
+      "title": "Falling Behind",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . stream.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py q14 .",
+      "do": [
+        "Click the terminal, type: python produce.py noon , press Enter.",
+        "Type: python lag.py reports , press Enter."
+      ],
+      "see": [
+        "Sent 60 events to the LOCAL SIMULATION, not to Kafka",
+        "Partition 0: at 17 of 29",
+        "Lag        : 60 events"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q15",
+      "n": 15,
+      "title": "Power Cut",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . stream.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py q15 .",
+      "do": [
+        "Click the terminal, type: python consume.py --group reports --crash , press Enter.",
+        "Type: python consume.py --group reports , press Enter."
+      ],
+      "see": [
+        "Power cut after the work, before the commit",
+        "Total   : 12111.09 from 130 events",
+        "The log : 10895.34 from 120 events",
+        "Result  : WRONG"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q16",
+      "n": 16,
+      "title": "Do It Twice, Count It Once",
+      "type": "slide",
+      "layout": "before / after",
+      "motion": "the same card arrives twice; first both are added, then a list of known names turns the second away",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Event ID",
+          "ar": "اسم مابيتكررش"
+        },
+        {
+          "cue": 2,
+          "term": "Seen before",
+          "ar": "نسأل دفترنا"
+        },
+        {
+          "cue": 3,
+          "term": "Same transaction",
+          "ar": "الحساب والدفتر سوا"
+        }
+      ]
+    },
+    {
+      "id": "q17",
+      "n": 17,
+      "title": "Fresh Only",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . stream.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py q17 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# the event id decides, not its place in the log\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "stream.py",
+          "after": "# the event id decides, not its place in the log",
+          "text": "fresh = [event for event in batch if event[\"event_id\"] not in seen]",
+          "chars": 67,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "q18",
+      "n": 18,
+      "title": "Read It All Again",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . stream.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py q18 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_43_part_two.py , press Enter.",
+        "Type: python consume.py --group reports-v2 --crash , press Enter.",
+        "Type: python consume.py --group reports-v2 , press Enter."
+      ],
+      "see": [
+        "3 of 6 passed",
+        "Power cut after the work, before the commit",
+        "Group reports-v2: read 120, skipped 10 seen before",
+        "Total   : 10895.34 from 120 events",
+        "Result  : CORRECT"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q19",
+      "n": 19,
+      "title": "Both Groups Side By Side",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . stream.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py q19 .",
+      "do": [
+        "Click the terminal, type: python lag.py reports-v2 , press Enter.",
+        "Type: python consume.py --group reports-v2 , press Enter."
+      ],
+      "see": [
+        "Lag        : 0 events",
+        "Group reports-v2: read 0, skipped 0 seen before",
+        "Result  : CORRECT"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q20",
+      "n": 20,
+      "title": "Two Clocks",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "a phone stamps an event under a tunnel; the card reaches the desk much later and a second clock stamps it again",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Event time",
+          "ar": "امتى حصل"
+        },
+        {
+          "cue": 2,
+          "term": "Arrival time",
+          "ar": "امتى وصلنا"
+        },
+        {
+          "cue": 3,
+          "term": "Late event",
+          "ar": "الفرق بينهم كبير"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED"
+    },
+    {
+      "id": "q21",
+      "n": 21,
+      "title": "Window Start",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . stream.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py q21 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# cut time into equal pieces\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "stream.py",
+          "after": "# cut time into equal pieces",
+          "text": "start = minute - minute % size",
+          "chars": 30,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "q22",
+      "n": 22,
+      "title": "Moved Back Home",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . stream.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py q22 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_43_part_two.py , press Enter.",
+        "Type: python windows.py , press Enter."
+      ],
+      "see": [
+        "4 of 6 passed",
+        "Window   arrived  happened",
+        "10:00          9        10",
+        "10:50         11        10"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q23",
+      "n": 23,
+      "title": "When Do We Stop Waiting?",
+      "type": "slide",
+      "layout": "timeline",
+      "motion": "a shaded line follows the newest event at a distance; windows behind it shut one after another, and a late card bounces off",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Newest event",
+          "ar": "أحدث وقت شفناه"
+        },
+        {
+          "cue": 2,
+          "term": "Watermark",
+          "ar": "خط ماشي وراه"
+        },
+        {
+          "cue": 3,
+          "term": "Closed",
+          "ar": "مش هنستنى أكتر"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED"
+    },
+    {
+      "id": "q24",
+      "n": 24,
+      "title": "Close The Windows",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . stream.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py q24 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# wait a little behind the newest event we saw\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "stream.py",
+          "after": "# wait a little behind the newest event we saw",
+          "text": "watermark = newest - allowed",
+          "chars": 28,
+          "cue": 1
+        },
+        {
+          "file": "stream.py",
+          "after": "watermark = newest - allowed",
+          "text": "closed = [start for start in windows if start + size <= watermark]",
+          "chars": 66,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "q25",
+      "n": 25,
+      "title": "Patience Has A Price",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . stream.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py q25 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_43_part_two.py , press Enter.",
+        "Type: python windows.py --allow 0 , press Enter.",
+        "Type: python windows.py --allow 10 , press Enter."
+      ],
+      "see": [
+        "5 of 6 passed",
+        "Closed   : 11 windows, 106 events",
+        "Too late : 4 E-006 E-015 E-076 E-075",
+        "Closed   : 10 windows, 98 events",
+        "Too late : 2 E-015 E-075"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q26",
+      "n": 26,
+      "title": "Consumer Group",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "four lanes meet one reader, then two readers share them, then five arrive and one sits on a chair",
+      "items": [
+        {
+          "cue": 1,
+          "term": "One reader",
+          "ar": "الأربعة عليه"
+        },
+        {
+          "cue": 2,
+          "term": "Share",
+          "ar": "كل سجل له قارئ واحد"
+        },
+        {
+          "cue": 3,
+          "term": "Too many",
+          "ar": "الزيادة قاعد"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED"
+    },
+    {
+      "id": "q27",
+      "n": 27,
+      "title": "Assign",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . stream.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py q27 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# every partition has exactly one reader in a group\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "stream.py",
+          "after": "# every partition has exactly one reader in a group",
+          "text": "mine = [p for p in partitions if p % members == index]",
+          "chars": 54,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "q28",
+      "n": 28,
+      "title": "Two Readers",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . stream.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py q28 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_43_part_two.py , press Enter.",
+        "Type: python group.py 2 , press Enter."
+      ],
+      "see": [
+        "6 of 6 passed",
+        "Member 0: partitions 0, 2",
+        "Member 1: partitions 1, 3",
+        "Total   : 10895.34 from 120 events",
+        "Result  : CORRECT"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q29",
+      "n": 29,
+      "title": "Five Readers",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . stream.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py q29 .",
+      "do": [
+        "Click the terminal, type: python group.py 5 , press Enter."
+      ],
+      "see": [
+        "Member 3: partitions 3",
+        "Member 4: nothing, this member waits",
+        "Result  : CORRECT"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q30",
+      "n": 30,
+      "title": "Three Promises",
+      "type": "slide",
+      "layout": "table",
+      "motion": "three rows arrive in turn; one loses a card, one repeats a card, the last shows a longer recipe",
+      "items": [
+        {
+          "cue": 1,
+          "term": "At most once",
+          "ar": "ممكن يضيع"
+        },
+        {
+          "cue": 2,
+          "term": "At least once",
+          "ar": "ممكن يتكرر"
+        },
+        {
+          "cue": 3,
+          "term": "Exactly once",
+          "ar": "محتاج شروط"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED"
+    },
+    {
+      "id": "q31",
+      "n": 31,
+      "title": "Simulation Versus Real",
+      "type": "slide",
+      "layout": "table",
+      "motion": "rows arrive in turn; the left side gets ticks, the right side stays with open question marks",
+      "items": [
+        {
+          "cue": 1,
+          "term": "The decisions",
+          "ar": "اتعلمناها هنا"
+        },
+        {
+          "cue": 2,
+          "term": "Many machines",
+          "ar": "ماجربناهاش"
+        },
+        {
+          "cue": 2,
+          "term": "Broker failure",
+          "ar": "ماجربناهاش"
+        },
+        {
+          "cue": 3,
+          "term": "Speed",
+          "ar": "ولا رقم هنا يتقاس عليه"
+        }
+      ]
+    },
+    {
+      "id": "q32",
+      "n": 32,
+      "title": "Your Turn",
+      "type": "slide",
+      "layout": "checklist",
+      "motion": "a new group name is written on a blank card, a crash is planned, then three counters wait",
+      "items": [
+        {
+          "cue": 1,
+          "term": "New group",
+          "ar": "باسمك إنت"
+        },
+        {
+          "cue": 2,
+          "term": "Crash it twice",
+          "ar": "عطلين ورا بعض"
+        },
+        {
+          "cue": 3,
+          "term": "Predict",
+          "ar": "كام هيتكرر؟"
+        }
+      ]
+    },
+    {
+      "id": "q33",
+      "n": 33,
+      "title": "One Idea, Twice",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "the four workers of part one and the four lanes of part two slide over each other and match",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Key",
+          "ar": "مين مع مين"
+        },
+        {
+          "cue": 2,
+          "term": "Partition",
+          "ar": "مين يشتغل على إيه"
+        },
+        {
+          "cue": 3,
+          "term": "Safe repeat",
+          "ar": "نعيد من غير خوف"
+        }
+      ]
+    }
+  ]
+}
