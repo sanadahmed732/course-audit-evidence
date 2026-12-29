@@ -1,0 +1,1262 @@
+**********************
+PowerShell transcript start
+Start time: 20261229115336
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\f80ce97b-6243-45db-bdec-c30a8a62ae5b.ps1'
+Process ID: 9264
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+11:53:36 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=b384596e2ddb7591a79878144d81dba994ebf971a8baf52b2659c131af08ede3 bytes=201052
+11:53:36 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+11:53:36 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+11:53:36 NOTIF-FAIL Attempted to perform an unauthorized operation.
+11:53:36 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+11:53:40 DISPLAY_SET rc=0
+SCREEN=1920x1080
+11:54:26 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+11:54:26 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+11:54:28 DUCKDB-OK 2.0.1
+11:54:28 STAGE=C:\course\01 with data, scripts, logs
+11:54:28 STAGE-CONTROL=C:\course\01-foundations\hello.py
+11:54:29 STAGE=assets/l2 into 02\scripts (early)
+11:54:29 STAGE=C:\course\02 with inbox, data, scripts, logs
+11:54:31 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+11:54:31 STAGE05-SOURCE=out/BEATSET-L22P2.json stage05=False
+11:54:31 STAGE=files from assets/l1
+11:54:40 PYMANAGER=msstore 0
+11:54:48 LEGACYLAUNCHER=0
+11:55:42 VSCODE=winget 0
+11:55:53 VSCODE=unpacked
+11:55:53 BASH=C:\Program Files\Git\bin\bash.exe
+11:55:53 TWOWIN-FLAG=True
+11:55:53 TAKE-MODE=crop
+11:55:53 STARTDIR=/c/course/22/shop-safe FROM=out/BEATSET-L22P2.json
+11:55:53 LECTURE-DIR-CLEAN 22
+11:55:53 PRESTAGE rc=0 cmd=git config --global user.name 'Ahmed Sanad' || true
+11:55:53 PRESTAGE rc=0 cmd=git config --global user.email 'ahmed@example.com' || true
+11:55:54 PRESTAGE rc=0 cmd=reg add 'HKCU\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings' /v NOC_GLOBAL_SETTING_TOASTS_ENABLED /t REG_DWORD /d 0 /f || true
+11:55:54 PRESTAGE rc=0 cmd=rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-* || true
+11:55:54 PRESTAGE rc=0 cmd=mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User
+11:55:55 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json
+11:55:55 PRESTAGE rc=0 cmd=mkdir -p /c/course
+11:55:55 PRESTAGE rc=0 cmd=rm -rf /c/course/17 /c/course/18 /c/course/19 /c/course/20 /c/course/21 /c/course/22
+11:55:55 PRESTAGE rc=0 cmd=mkdir -p /c/course/17/shop-db
+11:55:55 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/pg.env /c/course/17/shop-db/pg.env
+11:55:56 PRESTAGE rc=0 cmd=printf 'pg.env\n' > /c/course/17/shop-db/.gitignore
+11:55:56 PRESTAGE rc=0 cmd=export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; sc qc postgresql-x64-17 | tr -d "\r" || true
+11:55:56 PRESTAGE rc=0 cmd=export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; D=$(sc qc postgresql-x64-17 | tr -d "\r" | sed -n 's/.*-D *"\([^"]*\)".*/\1/p'); [ -z "$D" ] && D=$(ls -d "/c/Program Files/PostgreSQL/"*/data 2>/dev/null | head -1); H="$(cygpath -u "$D")/pg_hba.conf"; echo "HBA=$H"; cp "$H" /c/Users/runneradmin/pg_hba.bak; { printf "host all all 127.0.0.1/32 trust\nhost all all ::1/128 trust\n"; cat /c/Users/runneradmin/pg_hba.bak; } > "$H"; grep -n "^host all all 127" "$H"
+11:56:07 PRESTAGE rc=0 cmd=export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; sc config postgresql-x64-17 start= auto; net start postgresql-x64-17; sleep 5; psql -U postgres -h 127.0.0.1 -w -c "SELECT version()"
+11:56:07 PRESTAGE rc=0 cmd=export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; psql -U postgres -h 127.0.0.1 -w -v ON_ERROR_STOP=1 -f /d/a/course-audit-evidence/course-audit-evidence/assets/l22/00_password.sql
+11:56:09 PRESTAGE rc=0 cmd=export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; psql -U postgres -h 127.0.0.1 -w -v ON_ERROR_STOP=1 -f /d/a/course-audit-evidence/course-audit-evidence/assets/l22/01_shop.sql
+11:56:09 PRESTAGE rc=0 cmd=export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; psql -U postgres -h 127.0.0.1 -w -d shop -v ON_ERROR_STOP=1 -f /d/a/course-audit-evidence/course-audit-evidence/assets/l22/schema.sql
+11:56:10 PRESTAGE rc=0 cmd=export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; psql -U postgres -h 127.0.0.1 -w -d shop -v ON_ERROR_STOP=1 -f /d/a/course-audit-evidence/course-audit-evidence/assets/l22/fill.sql
+11:56:10 PRESTAGE rc=0 cmd=mkdir -p /c/course/18
+11:56:10 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_queries.py /c/course/18/
+11:56:11 PRESTAGE rc=0 cmd=cd /c/course/18 && python start_queries.py
+11:56:11 PRESTAGE rc=0 cmd=mkdir -p /c/course/19
+11:56:11 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_joins.py /c/course/19/
+11:56:12 PRESTAGE rc=0 cmd=cd /c/course/19 && python start_joins.py
+11:56:12 PRESTAGE rc=0 cmd=mkdir -p /c/course/20
+11:56:12 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_totals.py /c/course/20/
+11:56:13 PRESTAGE rc=0 cmd=cd /c/course/20 && python start_totals.py
+11:56:13 PRESTAGE rc=0 cmd=mkdir -p /c/course/21
+11:56:13 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_rows.py /c/course/21/
+11:56:13 PRESTAGE rc=0 cmd=cd /c/course/21 && python start_rows.py
+11:56:14 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_safe.py /d/a/course-audit-evidence/course-audit-evidence/assets/l22/check_safe.py /d/a/course-audit-evidence/course-audit-evidence/assets/l22/camera_safe.py /c/course/
+11:56:14 PRESTAGE rc=0 cmd=mkdir -p /c/course/22
+11:56:14 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_safe.py /d/a/course-audit-evidence/course-audit-evidence/assets/l22/check_safe.py /d/a/course-audit-evidence/course-audit-evidence/assets/l22/camera_safe.py /c/course/22/
+11:56:14 PRESTAGE rc=0 cmd=cd /c/course/22 && python start_safe.py
+11:56:15 PRESTAGE rc=0 cmd=export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; cd /c/course/22/shop-safe && psql -U postgres -h 127.0.0.1 -w -d shop -v ON_ERROR_STOP=1 -f back.sql
+11:56:15 PRESTAGE-OK startDir=/c/course/22/shop-safe
+11:56:15 RC=PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/course/22/shop-safe |
+11:56:15 MINTTYRC=C:\Users\runneradmin\.minttyrc FONT=Consolas HEIGHT=28
+11:56:15 RUNNER=C:\Users\RUNNER~1\AppData\Local\Temp\course-run.cmd
+11:56:16 MINTTY_PID=9396
+11:56:19 TERM_HWND=262772 TITLE=GITBASH-CAPTURE
+11:56:19 MINTTY_CLIENT=1924x776 CELL=17.18x43.11
+11:56:22 TERM_RECT=-8,-8,1928,1040
+11:56:22 MINTTY_CLIENT_MAX=1920x1009
+11:56:22 TERMCLIENT_ORIGIN=0,23 size=1920x1009 take=1920x1009
+11:56:22 MINTTY2_PID=6468
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 6468."
+11:56:37 MINTTY2-PROCS=868:262772,9636:0,9784:328042,10072:0
+11:56:37 TERM2_HWND=328042
+11:56:40 TWOWIN-A client=944x738 at 8,31
+11:56:40 TWOWIN-B client=944x738 at 960,31
+11:56:40 TWOWIN-CROP=1896x738 at 8,31
+11:56:40 TWOWIN-LAUNCH both windows placed, clear happens after the typing helpers are defined
+11:56:40 CLEARED_LAUNCHER
+11:56:41 GUIPROFILE=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile
+11:56:41 EDITOR-PROFILE-SEED path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=f541b3bfc723e64c bytes=1059
+11:56:41 EDITOR-PROFILE path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=f541b3bfc723e64c bytes=1059 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+11:56:41 EDITOR-PROFILE path=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json sha256=f541b3bfc723e64c bytes=1059 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+11:56:43 WARM-FROM-BEATSET=C:/course/22/shop-safe/TASK.md
+11:56:52 GUIWARM=hwnd 393512 rect 0,0,1920,1080 FULL=True title TASK.md - Visual Studio Code [Administrator]
+11:56:54 SHELL=hidden taskbar+icons
+11:56:54 TASKBAR auto-hide=on hidden-before-recording=true
+11:56:54 CLEAR-AFTER-FIT ctrl-l
+11:56:59 TWOWIN-REPAINT both windows minimised and replaced
+11:56:59 TWOWIN-FINAL A=8,31 944x738 B=960,31 944x738
+11:56:59 TWOWIN-FINAL-CROP=1896x738 at 8,31
+11:57:00 CLEAR-TYPED hwnd=328042
+11:57:01 CLEAR-TYPED hwnd=262772
+11:57:04 REC=started
+11:57:05 LECTURE-FROM-BRANCH=capture/l22p2
+11:57:05 CUE=GUI LECTURE=22 beatsetCue=True
+11:57:05 BEATSET-PROOF file=out/BEATSET-L22P2.json lecture=22 session=l22-p2 beats=25 first_page=P08_ENV_L
+11:57:05 GUARD=pass file=out/BEATSET-L22P2.json lecture=22 cwd=/c/course/22/shop-safe
+11:57:05 DRYRUN-PRESTAGE paths=15
+11:57:05 WIN=1 hwnd=262772
+11:57:05 WIN=2 hwnd=328042
+11:57:05 WIN=1 hwnd=262772
+11:57:05 WIN=1 hwnd=262772
+11:57:05 WIN=2 hwnd=328042
+11:57:05 WIN=1 hwnd=262772
+11:57:05 WIN=2 hwnd=328042
+11:57:05 WIN=1 hwnd=262772
+11:57:05 WIN=1 hwnd=262772
+11:57:05 WIN=2 hwnd=328042
+11:57:05 WIN=1 hwnd=262772
+11:57:05 WIN=2 hwnd=328042
+11:57:05 WIN=1 hwnd=262772
+11:57:05 WIN=1 hwnd=262772
+11:57:05 WIN=2 hwnd=328042
+11:57:05 WIN=1 hwnd=262772
+11:57:05 WIN=1 hwnd=262772
+11:57:05 WIN=1 hwnd=262772
+11:57:05 WIN=2 hwnd=328042
+11:57:05 WIN=1 hwnd=262772
+11:57:05 WIN=2 hwnd=328042
+11:57:05 WIN=1 hwnd=262772
+11:57:05 WIN=2 hwnd=328042
+11:57:05 WIN=1 hwnd=262772
+11:57:05 WIN=2 hwnd=328042
+11:57:05 DRYRUN file=out/BEATSET-L22P2.json cwd=/c/course/22/shop-safe paths_checked=4 created_by_beats=10 failures=0
+11:57:05 BEATSET=l22-p2 BEATS=25
+11:57:05 NEXT_CAPTURE=GUI LINES=0
+11:57:08 WIN=1 hwnd=262772
+11:57:08 PREFLIGHT-GATE-FRAME out\gui-gate.png
+11:57:09 PREFLIGHT-GATE raw={"frame": "out\\gui-gate.png", "ok": true, "reasons": [], "editor_inked": 0.551, "tab_inked": 0.7} |
+11:57:09 PREFLIGHT-GATE pass reasons=0
+11:57:09 BEAT_START=P08_ENV_L AT=8.323
+11:57:09 FIXTURE-OK P08_ENV_L
+11:57:10 TERMFIT twowin A=0,0,960,777 B=952,0,1912,777
+11:57:10 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:11 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:11 TERMCLEAR-PRE=P08_ENV_L
+11:57:11 TYPE-MS beat=P08_ENV_L ms=200
+11:57:12 TERMFOCUS=True fg=262772 term=262772 editor=393512
+11:57:15 TERMFIT rect=0,0,960,777 ok=True
+11:57:15 TERMFOCUS=True fg=262772 term=262772 editor=393512
+11:57:15 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:16 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:16 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:16 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:57:16 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:17 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:17 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:57:17 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:57:18 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:18 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:18 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:57:18 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:57:19 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:19 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:19 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:57:20 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:57:20 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:20 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:20 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:57:21 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:21 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:21 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:57:22 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:57:22 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:22 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:22 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:57:23 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:57:23 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:23 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:23 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:57:24 PROMPTWAIT=timeout waited=8.23
+11:57:24 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+11:57:24 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+11:57:24 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:24 LINE-CLEAR skip clean prompt
+11:57:31 TYPED=source ../../17/shop-db/pg.env T=29.588
+11:57:32 DWELL=700 AFTER=source ../../17/shop-db/pg.env
+11:57:34 WIN=2 hwnd=328042
+11:57:34 BEAT_START=P08_ENV_R AT=32.726
+11:57:34 FIXTURE-OK P08_ENV_R
+11:57:34 TERMFIT twowin A=0,0,960,777 B=952,0,1912,777
+11:57:35 PROMPT-ROW-TOP y=33 green=34 cand=4,4,22,34
+11:57:35 PROMPT-ROW-TOP y=33 green=34 cand=4,4,22,34
+11:57:36 TERMCLEAR-PRE=P08_ENV_R
+11:57:36 TYPE-MS beat=P08_ENV_R ms=200
+11:57:36 TERMFOCUS=True fg=262772 term=262772 editor=393512
+11:57:39 TERMFIT rect=952,0,1912,777 ok=True
+11:57:39 TERMFOCUS=True fg=328042 term=328042 editor=393512
+11:57:39 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:40 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:40 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:41 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:57:41 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:41 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:41 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:57:42 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:57:42 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:42 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:42 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:57:43 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:57:43 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:43 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:44 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:57:44 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:57:44 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:44 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:45 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:57:45 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:45 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:46 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:57:46 PROMPTWAIT=prompt waited=5.74
+11:57:46 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:57:46 LINE-CLEAR ctrl-u source ../../17/shop-db/pg.env
+11:57:53 TYPED=source ../../17/shop-db/pg.env T=51.956
+11:57:55 DWELL=700 AFTER=source ../../17/shop-db/pg.env
+11:57:56 WIN=1 hwnd=262772
+11:57:56 SETUP-OFFCAMERA rc=0 cmd=touch C:/course/22/shop-safe/slow.sql
+11:57:56 BEAT_START=P08_MAKE_SLOW AT=55.317
+11:57:56 FIXTURE-OK P08_MAKE_SLOW
+11:57:56 TYPE-MS beat=P08_MAKE_SLOW ms=200
+11:57:57 TERMFOCUS=True fg=262772 term=262772 editor=393512
+11:57:57 GUI=wait 400
+11:58:00 FITCODE rect=0,0,1920,1080 title=TASK.md - Visual Studio Code [Administrator]
+11:58:01 FITCODE-LIFT pass=0 dx=8 dy=31
+11:58:01 FITCODE-LIFT pass=1 dx=8 dy=31
+11:58:01 FITCODE-LIFT rect=0,0,1920,1080 client=0,0 crop=8,31
+11:58:01 FITCODE-LIFT-OFF by -8,-31 - editor frame will be checked by eye
+11:58:02 GUI=wait 800
+11:58:02 GUIOPEN target=C:/course/22/shop-safe/slow.sql exists=True rel=slow.sql
+11:58:02 FOCUSFIT fast=1 rect 0,0,1920,1080
+11:58:03 GUI=cli-open target=C:\course\22\shop-safe\slow.sql
+11:58:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+11:58:07 GUI=cli-open slow.sql opened=True
+11:58:07 GUIWINDOW=0,0,1920,1080 FULL=True title slow.sql - Visual Studio Code [Administrator]
+11:58:07 GUI=open C:/course/22/shop-safe/slow.sql route=quickopen-or-newfile
+11:58:08 GUIWINDOW=0,0,1920,1080 HWND=393512
+11:58:11 FOCUSFIT fast=1 rect 0,0,1920,1080
+11:58:11 GUI=open C:/course/22/shop-safe/slow.sql refullscreen=asserted
+11:58:11 FOCUSFIT fast=1 rect 0,0,1920,1080
+11:58:12 GUI=overlay-dismiss esc=2
+11:58:14 SHOT=out\gui-preflight.png
+11:58:14 PREFLIGHT-VISUAL PASS
+11:58:15 GUI=wait 1500
+11:58:15 FOCUSFIT fast=1 rect 0,0,1920,1080
+11:58:16 GUI=key ^{END}
+11:58:16 GUI=wait 300
+11:58:16 FOCUSFIT fast=1 rect 0,0,1920,1080
+11:58:18 GUI=typeat len=6
+11:58:19 GUI=wait 450
+11:58:19 FOCUSFIT fast=1 rect 0,0,1920,1080
+11:58:20 GUI=key {ENTER}
+11:58:20 GUI=wait 250
+11:58:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+11:58:33 GUI=typeat len=55
+11:58:33 GUI=wait 450
+11:58:33 FOCUSFIT fast=1 rect 0,0,1920,1080
+11:58:34 GUI=key {ENTER}
+11:58:34 GUI=wait 250
+11:58:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+11:58:39 GUI=typeat len=20
+11:58:40 GUI=wait 450
+11:58:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+11:58:41 GUI=key {ENTER}
+11:58:41 GUI=wait 250
+11:58:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+11:58:43 GUI=typeat len=7
+11:58:44 GUI=wait 450
+11:58:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+11:58:44 GUI=key {ENTER}
+11:58:45 GUI=wait 250
+11:58:46 WIN=1 hwnd=262772
+11:58:46 BEAT_START=P08_RUN_SLOW AT=104.973
+11:58:46 FIXTURE-OK P08_RUN_SLOW
+11:58:47 TERMFIT twowin A=0,0,960,777 B=952,0,1912,777
+11:58:47 PROMPT-ROW-TOP y=119 green=34 cand=22,34,16,15
+11:58:47 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:58:48 TERMCLEAR-PRE=P08_RUN_SLOW
+11:58:48 TYPE-MS beat=P08_RUN_SLOW ms=200
+11:58:49 TERMFOCUS=True fg=262772 term=262772 editor=393512
+11:58:51 TERMFIT rect=0,0,960,777 ok=True
+11:58:51 TERMFOCUS=True fg=262772 term=262772 editor=393512
+11:58:51 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:58:52 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:58:53 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:58:53 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:58:53 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:58:53 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:58:54 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:58:54 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:58:54 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:58:55 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:58:55 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:58:55 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:58:55 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:58:56 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:58:56 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:58:56 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:58:57 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:58:57 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:58:57 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:58:57 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:58:58 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:58:58 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:58:58 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:58:58 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:58:59 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:58:59 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:58:59 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:58:59 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:59:00 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:59:00 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:59:00 PROMPTWAIT=timeout waited=8.08
+11:59:00 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:59:01 LINE-CLEAR ctrl-u psql -f slow.sql
+11:59:05 TYPED=psql -f slow.sql T=123.727
+11:59:15 DWELL=9000 AFTER=psql -f slow.sql
+11:59:16 WIN=2 hwnd=328042
+11:59:16 BEAT_START=P08_ASK_1 AT=135.154
+11:59:16 FIXTURE-OK P08_ASK_1
+11:59:17 TERMFIT twowin A=0,0,960,777 B=952,0,1912,777
+11:59:17 PROMPT-ROW-TOP y=119 green=34 cand=4,22,34,16
+11:59:17 PROMPT-ROW-TOP y=33 green=34 cand=4,4,22,34
+11:59:18 TERMCLEAR-PRE=P08_ASK_1
+11:59:18 TYPE-MS beat=P08_ASK_1 ms=200
+11:59:19 TERMFOCUS=True fg=262772 term=262772 editor=393512
+11:59:21 TERMFIT rect=952,0,1912,777 ok=True
+11:59:21 TERMFOCUS=True fg=328042 term=328042 editor=393512
+11:59:22 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:59:22 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:59:23 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:59:23 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:59:23 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:59:23 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:59:24 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:59:24 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:59:24 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:59:25 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:59:25 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:59:25 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:59:25 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:59:26 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:59:26 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:59:26 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:59:27 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:59:27 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:59:27 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:59:27 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:59:28 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:59:28 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:59:28 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:59:29 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:59:29 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:59:29 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:59:29 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:59:30 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:59:30 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+11:59:30 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:59:30 PROMPTWAIT=timeout waited=8.17
+11:59:31 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+11:59:31 LINE-CLEAR ctrl-u psql -c "SELECT order_id, paid FROM sales.orders WHERE order_id = 3"
+11:59:46 TYPED=psql -c "SELECT order_id, paid FROM sales.orders WHERE order_id = 3" T=164.662
+11:59:51 DWELL=4500 AFTER=psql -c "SELECT order_id, paid FROM sales.orders WHERE order_id = 3"
+11:59:52 WIN=1 hwnd=262772
+11:59:52 BEAT_START=P08_WAIT AT=171.569
+11:59:52 FIXTURE-OK P08_WAIT
+11:59:52 TYPE-MS beat=P08_WAIT ms=200
+11:59:53 TERMFOCUS=True fg=262772 term=262772 editor=393512
+11:59:54 WIN=2 hwnd=328042
+11:59:54 BEAT_START=P08_ASK_2 AT=173.488
+11:59:54 FIXTURE-OK P08_ASK_2
+11:59:55 TERMFIT twowin A=0,0,960,777 B=952,0,1912,777
+11:59:55 PROMPT-ROW-TOP y=291 green=34 cand=22,34,16,15
+11:59:56 PROMPT-ROW-TOP y=33 green=34 cand=4,4,22,34
+11:59:56 TERMCLEAR-PRE=P08_ASK_2
+11:59:56 TYPE-MS beat=P08_ASK_2 ms=200
+11:59:57 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:00:00 TERMFIT rect=952,0,1912,777 ok=True
+12:00:00 TERMFOCUS=True fg=328042 term=328042 editor=393512
+12:00:00 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:00:01 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:00:01 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:00:01 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:00:01 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:00:02 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:00:02 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:00:02 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:00:03 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:00:03 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:00:03 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:00:03 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:00:04 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:00:04 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:00:04 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:00:05 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:00:05 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:00:05 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:00:05 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:00:06 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:00:06 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:00:06 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:00:06 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:00:07 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:00:07 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:00:07 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:00:08 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:00:08 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:00:08 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:00:08 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:00:09 PROMPTWAIT=timeout waited=8.05
+12:00:09 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:00:09 LINE-CLEAR ctrl-u psql -c "SELECT order_id, paid FROM sales.orders WHERE order_id = 3"
+12:00:24 TYPED=psql -c "SELECT order_id, paid FROM sales.orders WHERE order_id = 3" T=202.723
+12:00:29 DWELL=4500 AFTER=psql -c "SELECT order_id, paid FROM sales.orders WHERE order_id = 3"
+12:00:31 WIN=1 hwnd=262772
+12:00:31 SETUP-OFFCAMERA rc=0 cmd=touch C:/course/22/shop-safe/dies.sql
+12:00:31 BEAT_START=P13_MAKE_DIES AT=209.856
+12:00:31 FIXTURE-OK P13_MAKE_DIES
+12:00:31 TYPE-MS beat=P13_MAKE_DIES ms=200
+12:00:32 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:00:32 GUI=wait 400
+12:00:34 FITCODE rect=0,0,1920,1080 title=? slow.sql - Visual Studio Code [Administrator]
+12:00:35 FITCODE-LIFT pass=0 dx=8 dy=31
+12:00:36 FITCODE-LIFT pass=1 dx=8 dy=31
+12:00:36 FITCODE-LIFT rect=0,0,1920,1080 client=0,0 crop=8,31
+12:00:36 FITCODE-LIFT-OFF by -8,-31 - editor frame will be checked by eye
+12:00:37 GUI=wait 800
+12:00:37 GUIOPEN target=C:/course/22/shop-safe/dies.sql exists=True rel=dies.sql
+12:00:37 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:00:38 GUI=cli-open target=C:\course\22\shop-safe\dies.sql
+12:00:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:00:41 GUI=cli-open dies.sql opened=True
+12:00:41 GUIWINDOW=0,0,1920,1080 FULL=True title dies.sql - Visual Studio Code [Administrator]
+12:00:41 GUI=open C:/course/22/shop-safe/dies.sql route=quickopen-or-newfile
+12:00:43 GUIWINDOW=0,0,1920,1080 HWND=393512
+12:00:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:00:46 GUI=open C:/course/22/shop-safe/dies.sql refullscreen=asserted
+12:00:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:00:47 GUI=overlay-dismiss esc=2
+12:00:48 GUI=wait 1500
+12:00:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:00:49 GUI=key ^{END}
+12:00:50 GUI=wait 300
+12:00:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:00:51 GUI=typeat len=6
+12:00:52 GUI=wait 450
+12:00:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:00:53 GUI=key {ENTER}
+12:00:53 GUI=wait 250
+12:00:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:01:17 GUI=typeat len=104
+12:01:17 GUI=wait 450
+12:01:17 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:01:18 GUI=key {ENTER}
+12:01:18 GUI=wait 250
+12:01:18 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:01:23 GUI=typeat len=20
+12:01:24 GUI=wait 450
+12:01:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:01:25 GUI=key {ENTER}
+12:01:25 GUI=wait 250
+12:01:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:01:38 GUI=typeat len=55
+12:01:38 GUI=wait 450
+12:01:38 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:01:39 GUI=key {ENTER}
+12:01:39 GUI=wait 250
+12:01:39 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:01:41 GUI=typeat len=7
+12:01:42 GUI=wait 450
+12:01:42 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:01:43 GUI=key {ENTER}
+12:01:43 GUI=wait 250
+12:01:44 WIN=1 hwnd=262772
+12:01:44 BEAT_START=P13_RUN_DIES AT=283.144
+12:01:44 FIXTURE-OK P13_RUN_DIES
+12:01:45 TERMFIT twowin A=0,0,960,777 B=952,0,1912,777
+12:01:45 PROMPT-ROW-TOP y=77 green=30 cand=30,22,13,17
+12:01:45 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:01:46 TERMCLEAR-PRE=P13_RUN_DIES
+12:01:46 TYPE-MS beat=P13_RUN_DIES ms=200
+12:01:47 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:01:49 TERMFIT rect=0,0,960,777 ok=True
+12:01:49 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:01:50 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:01:50 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:01:51 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:01:51 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:01:51 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:01:51 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:01:52 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:01:52 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:01:52 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:01:53 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:01:53 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:01:53 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:01:53 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:01:54 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:01:54 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:01:54 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:01:54 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:01:55 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:01:55 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:01:55 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:01:56 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:01:56 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:01:56 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:01:56 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:01:57 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:01:57 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:01:57 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:01:58 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:01:58 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:01:58 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:01:58 PROMPTWAIT=timeout waited=8.13
+12:01:59 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:01:59 LINE-CLEAR ctrl-u psql -f dies.sql
+12:02:03 TYPED=psql -f dies.sql T=301.891
+12:02:11 DWELL=7000 AFTER=psql -f dies.sql
+12:02:12 WIN=2 hwnd=328042
+12:02:12 BEAT_START=P13_KILL AT=311.322
+12:02:12 FIXTURE-OK P13_KILL
+12:02:13 TERMFIT twowin A=0,0,960,777 B=952,0,1912,777
+12:02:13 PROMPT-ROW-TOP y=291 green=34 cand=22,34,16,15
+12:02:14 PROMPT-ROW-TOP y=33 green=34 cand=4,4,22,34
+12:02:14 TERMCLEAR-PRE=P13_KILL
+12:02:14 TYPE-MS beat=P13_KILL ms=200
+12:02:15 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:02:18 TERMFIT rect=952,0,1912,777 ok=True
+12:02:18 TERMFOCUS=True fg=328042 term=328042 editor=393512
+12:02:18 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:18 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:19 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:19 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:19 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:20 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:20 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:20 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:20 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:21 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:21 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:21 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:22 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:22 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:22 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:22 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:23 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:23 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:23 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:24 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:24 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:24 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:24 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:25 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:25 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:25 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:25 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:26 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:26 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:26 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:26 PROMPTWAIT=timeout waited=8.02
+12:02:27 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:27 LINE-CLEAR ctrl-u psql -f kill.sql
+12:02:31 TYPED=psql -f kill.sql T=329.889
+12:02:37 DWELL=4500 AFTER=psql -f kill.sql
+12:02:38 WIN=1 hwnd=262772
+12:02:38 BEAT_START=P13_WAIT AT=336.801
+12:02:38 FIXTURE-OK P13_WAIT
+12:02:38 TYPE-MS beat=P13_WAIT ms=200
+12:02:38 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:02:40 WIN=2 hwnd=328042
+12:02:40 BEAT_START=P13_ASK AT=338.738
+12:02:40 FIXTURE-OK P13_ASK
+12:02:40 TERMFIT twowin A=0,0,960,777 B=952,0,1912,777
+12:02:41 PROMPTWAIT=skip not-foreground
+12:02:41 PROMPTWAIT=skip not-foreground
+12:02:41 CLEAR-FALLBACK ctrl-l ink 309->278 noread=2
+12:02:41 PROMPT-ROW-TOP y=33 green=34 cand=4,4,22,34
+12:02:42 TERMCLEAR-PRE=P13_ASK
+12:02:42 TYPE-MS beat=P13_ASK ms=200
+12:02:43 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:02:45 TERMFIT rect=952,0,1912,777 ok=True
+12:02:45 TERMFOCUS=True fg=328042 term=328042 editor=393512
+12:02:45 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:46 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:46 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:47 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:47 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:47 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:48 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:48 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:48 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:48 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:49 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:49 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:49 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:49 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:50 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:50 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:50 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:51 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:51 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:51 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:51 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:52 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:52 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:52 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:53 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:53 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:53 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:54 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:54 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:54 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:02:54 PROMPTWAIT=timeout waited=8.23
+12:02:54 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:02:54 LINE-CLEAR skip clean prompt
+12:03:28 TYPED=psql -c "SELECT order_id, paid, (SELECT count(*) FROM sales.payments AS p WHERE p.order_id = o.order_id) AS payments FROM sales.orders AS o WHERE order_id = 8" T=386.76
+12:03:33 DWELL=4500 AFTER=psql -c "SELECT order_id, paid, (SELECT count(*) FROM sales.payments AS p WHERE p.order_id = o.order_id) AS payments FROM sales.orders AS o WHERE order_id = 8"
+12:03:35 WIN=1 hwnd=262772
+12:03:35 SETUP-OFFCAMERA rc=0 cmd=touch C:/course/22/shop-safe/twice.sql
+12:03:35 BEAT_START=P15_MAKE_TWICE AT=393.905
+12:03:35 FIXTURE-OK P15_MAKE_TWICE
+12:03:35 TYPE-MS beat=P15_MAKE_TWICE ms=200
+12:03:36 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:03:36 GUI=wait 400
+12:03:39 FITCODE rect=0,0,1920,1080 title=? dies.sql - Visual Studio Code [Administrator]
+12:03:39 FITCODE-LIFT pass=0 dx=8 dy=31
+12:03:40 FITCODE-LIFT pass=1 dx=8 dy=31
+12:03:40 FITCODE-LIFT rect=0,0,1920,1080 client=0,0 crop=8,31
+12:03:40 FITCODE-LIFT-OFF by -8,-31 - editor frame will be checked by eye
+12:03:41 GUI=wait 800
+12:03:41 GUIOPEN target=C:/course/22/shop-safe/twice.sql exists=True rel=twice.sql
+12:03:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:03:42 GUI=cli-open target=C:\course\22\shop-safe\twice.sql
+12:03:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:03:46 GUI=cli-open twice.sql opened=True
+12:03:46 GUIWINDOW=0,0,1920,1080 FULL=True title twice.sql - Visual Studio Code [Administrator]
+12:03:46 GUI=open C:/course/22/shop-safe/twice.sql route=quickopen-or-newfile
+12:03:47 GUIWINDOW=0,0,1920,1080 HWND=393512
+12:03:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:03:50 GUI=open C:/course/22/shop-safe/twice.sql refullscreen=asserted
+12:03:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:03:51 GUI=overlay-dismiss esc=2
+12:03:52 GUI=wait 1500
+12:03:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:03:53 GUI=key ^{END}
+12:03:54 GUI=wait 300
+12:03:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:03:56 GUI=typeat len=6
+12:03:56 GUI=wait 450
+12:03:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:03:57 GUI=key {ENTER}
+12:03:57 GUI=wait 250
+12:03:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:04:06 GUI=typeat len=37
+12:04:06 GUI=wait 450
+12:04:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:04:07 GUI=key {ENTER}
+12:04:07 GUI=wait 250
+12:04:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:04:12 GUI=typeat len=20
+12:04:13 GUI=wait 450
+12:04:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:04:14 GUI=key {ENTER}
+12:04:14 GUI=wait 250
+12:04:14 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:04:23 GUI=typeat len=37
+12:04:23 GUI=wait 450
+12:04:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:04:24 GUI=key {ENTER}
+12:04:24 GUI=wait 250
+12:04:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:04:27 GUI=typeat len=7
+12:04:27 GUI=wait 450
+12:04:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:04:28 GUI=key {ENTER}
+12:04:28 GUI=wait 250
+12:04:29 WIN=1 hwnd=262772
+12:04:29 BEAT_START=P15_RUN AT=448.456
+12:04:29 FIXTURE-OK P15_RUN
+12:04:30 TERMFIT twowin A=0,0,960,777 B=952,0,1912,777
+12:04:30 PROMPT-ROW-TOP y=77 green=30 cand=30,22,13,17
+12:04:31 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:04:31 TERMCLEAR-PRE=P15_RUN
+12:04:31 TYPE-MS beat=P15_RUN ms=200
+12:04:32 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:04:35 TERMFIT rect=0,0,960,777 ok=True
+12:04:35 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:04:35 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:04:36 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:04:36 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:04:36 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:04:36 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:04:37 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:04:37 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:04:37 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:04:38 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:04:38 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:04:38 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:04:38 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:04:39 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:04:39 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:04:39 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:04:40 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:04:40 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:04:40 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:04:40 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:04:41 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:04:41 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:04:41 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:04:41 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:04:42 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:04:42 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:04:42 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:04:43 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:04:43 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:04:43 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:04:43 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:04:44 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:04:44 PROMPTWAIT=timeout waited=8.24
+12:04:44 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:04:44 LINE-CLEAR ctrl-u psql -f twice.sql
+12:04:48 TYPED=psql -f twice.sql T=467.46
+12:04:59 DWELL=9000 AFTER=psql -f twice.sql
+12:05:00 WIN=2 hwnd=328042
+12:05:00 BEAT_START=P15_UPDATE AT=478.884
+12:05:00 FIXTURE-OK P15_UPDATE
+12:05:01 TERMFIT twowin A=0,0,960,777 B=952,0,1912,777
+12:05:01 PROMPT-ROW-TOP y=33 green=34 cand=4,4,22,34
+12:05:02 TERMCLEAR-PRE=P15_UPDATE
+12:05:02 TYPE-MS beat=P15_UPDATE ms=200
+12:05:02 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:05:05 TERMFIT rect=952,0,1912,777 ok=True
+12:05:05 TERMFOCUS=True fg=328042 term=328042 editor=393512
+12:05:05 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:05:06 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:05:06 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:05:06 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:05:07 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:05:07 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:05:07 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:05:08 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:05:08 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:05:08 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:05:08 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:05:09 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:05:09 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:05:09 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:05:10 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:05:10 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:05:10 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:05:10 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:05:11 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:05:11 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:05:11 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:05:12 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:05:12 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:05:12 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:05:12 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:05:13 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:05:13 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:05:13 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:05:14 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:05:14 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:05:14 PROMPTWAIT=timeout waited=8.2
+12:05:14 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:05:14 LINE-CLEAR skip clean prompt
+12:05:30 TYPED=psql -c "UPDATE sales.orders SET amount = amount + 100 WHERE order_id = 10" T=509.224
+12:05:36 DWELL=4500 AFTER=psql -c "UPDATE sales.orders SET amount = amount + 100 WHERE order_id = 10"
+12:05:37 WIN=1 hwnd=262772
+12:05:37 BEAT_START=P15_WAIT AT=516.145
+12:05:37 FIXTURE-OK P15_WAIT
+12:05:37 TYPE-MS beat=P15_WAIT ms=200
+12:05:38 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:05:39 WIN=1 hwnd=262772
+12:05:39 BEAT_START=P17_EDIT AT=518.078
+12:05:39 FIXTURE-OK P17_EDIT
+12:05:39 TYPE-MS beat=P17_EDIT ms=200
+12:05:40 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:05:40 GUI=wait 400
+12:05:43 FITCODE rect=0,0,1920,1080 title=? twice.sql - Visual Studio Code [Administrator]
+12:05:43 FITCODE-LIFT pass=0 dx=8 dy=31
+12:05:44 FITCODE-LIFT pass=1 dx=8 dy=31
+12:05:44 FITCODE-LIFT rect=0,0,1920,1080 client=0,0 crop=8,31
+12:05:44 FITCODE-LIFT-OFF by -8,-31 - editor frame will be checked by eye
+12:05:45 GUI=wait 800
+12:05:45 GUIOPEN target=C:/course/22/shop-safe/twice.sql exists=True rel=twice.sql
+12:05:45 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:05:46 GUI=cli-open target=C:\course\22\shop-safe\twice.sql
+12:05:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:05:50 GUI=probe0 clip_len=117 want_len=0 title=? twice.sql - Visual Studio Code [Administrator]
+12:05:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:05:51 GUI=probe0 clip_len=117 want_len=0 title=? twice.sql - Visual Studio Code [Administrator]
+12:05:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:05:53 GUI=probe0 clip_len=117 want_len=0 title=? twice.sql - Visual Studio Code [Administrator]
+12:05:54 GUI=cli-open twice.sql opened=False
+12:05:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:06:00 GUI=probe clip_len=117 want_len=0 title=? twice.sql - Visual Studio Code [Administrator]
+12:06:00 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:06:02 GUI=quickopen twice.sql opened=True tries=1
+12:06:02 GUIWINDOW=0,0,1920,1080 FULL=True title ? twice.sql - Visual Studio Code [Administrator]
+12:06:02 GUI=open C:/course/22/shop-safe/twice.sql route=quickopen-or-newfile
+12:06:04 GUIWINDOW=0,0,1920,1080 HWND=393512
+12:06:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:06:07 GUI=open C:/course/22/shop-safe/twice.sql refullscreen=asserted
+12:06:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:06:08 GUI=overlay-dismiss esc=2
+12:06:09 GUI=wait 1500
+12:06:09 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:06:10 GUI=key ^g
+12:06:11 GUI=wait 600
+12:06:11 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:06:11 GUI=typeat len=1
+12:06:12 GUI=wait 400
+12:06:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:06:13 GUI=key {ENTER}
+12:06:13 GUI=wait 500
+12:06:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:06:14 GUI=key {HOME}
+12:06:14 GUI=wait 200
+12:06:14 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:06:15 GUI=key +{END}
+12:06:15 GUI=selection len=2 text= |
+12:06:16 GUI=wait 250
+12:06:16 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:06:25 GUI=typeat len=38
+12:06:26 GUI=wait 500
+12:06:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+12:06:26 GUI=typed len=40 path=C:\course\22\shop-safe\twice.sql
+12:06:29 GUI=savecheck path=C:\course\22\shop-safe\twice.sql bytes=40
+12:06:29 GUI=file-after path=C:\course\22\shop-safe\twice.sql chars=40 sha=277efbfdae0a93bc84367ce11613e820101d3302c683408bed54fada3aaf744d
+12:06:29 GUI=file-text BEGIN ISOLATION LEVEL REPEATABLE READ; |
+12:06:30 GUI=wait 1200
+12:06:31 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:06:31 GUI=wait 600
+12:06:33 WIN=1 hwnd=262772
+12:06:33 BEAT_START=P17_RUN AT=571.628
+12:06:33 FIXTURE-OK P17_RUN
+12:06:33 TERMFIT twowin A=0,0,960,777 B=952,0,1912,777
+12:06:33 PROMPT-ROW-TOP y=77 green=30 cand=4,30,22,13
+12:06:34 PROMPT-ROW-TOP y=33 green=34 cand=4,4,22,34
+12:06:35 TERMCLEAR-PRE=P17_RUN
+12:06:35 TYPE-MS beat=P17_RUN ms=200
+12:06:35 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:06:38 TERMFIT rect=0,0,960,777 ok=True
+12:06:38 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:06:38 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:06:39 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:06:39 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:06:39 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:06:40 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:06:40 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:06:40 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:06:40 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:06:41 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:06:41 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:06:41 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:06:41 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:06:42 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:06:42 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:06:42 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:06:43 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:06:43 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:06:43 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:06:43 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:06:44 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:06:44 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:06:44 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:06:45 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:06:45 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:06:45 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:06:45 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:06:46 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:06:46 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:06:46 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:06:46 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:06:47 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:06:47 PROMPTWAIT=timeout waited=8.22
+12:06:47 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:06:48 LINE-CLEAR ctrl-u psql -f twice.sql
+12:06:52 TYPED=psql -f twice.sql T=590.627
+12:07:02 DWELL=9000 AFTER=psql -f twice.sql
+12:07:03 WIN=2 hwnd=328042
+12:07:03 BEAT_START=P17_UPDATE AT=602.049
+12:07:03 FIXTURE-OK P17_UPDATE
+12:07:04 TERMFIT twowin A=0,0,960,777 B=952,0,1912,777
+12:07:04 PROMPT-ROW-TOP y=33 green=34 cand=4,4,22,34
+12:07:05 TERMCLEAR-PRE=P17_UPDATE
+12:07:05 TYPE-MS beat=P17_UPDATE ms=200
+12:07:06 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:07:08 TERMFIT rect=952,0,1912,777 ok=True
+12:07:08 TERMFOCUS=True fg=328042 term=328042 editor=393512
+12:07:08 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:09 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:09 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:10 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:10 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:10 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:11 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:11 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:11 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:11 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:12 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:12 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:12 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:13 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:13 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:13 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:13 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:14 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:14 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:14 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:14 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:15 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:15 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:15 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:16 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:16 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:16 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:16 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:17 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:17 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:17 PROMPTWAIT=timeout waited=8.05
+12:07:17 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:18 LINE-CLEAR ctrl-u psql -c "UPDATE sales.orders SET amount = amount + 100 WHERE order_id = 10"
+12:07:34 TYPED=psql -c "UPDATE sales.orders SET amount = amount + 100 WHERE order_id = 10" T=632.776
+12:07:39 DWELL=4500 AFTER=psql -c "UPDATE sales.orders SET amount = amount + 100 WHERE order_id = 10"
+12:07:41 WIN=1 hwnd=262772
+12:07:41 BEAT_START=P17_WAIT AT=639.715
+12:07:41 FIXTURE-OK P17_WAIT
+12:07:41 TYPE-MS beat=P17_WAIT ms=200
+12:07:41 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:07:43 WIN=2 hwnd=328042
+12:07:43 BEAT_START=P17_OUTSIDE AT=641.649
+12:07:43 FIXTURE-OK P17_OUTSIDE
+12:07:43 TERMFIT twowin A=0,0,960,777 B=952,0,1912,777
+12:07:44 PROMPT-ROW-TOP y=33 green=34 cand=4,4,22,34
+12:07:44 TERMCLEAR-PRE=P17_OUTSIDE
+12:07:44 TYPE-MS beat=P17_OUTSIDE ms=200
+12:07:45 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:07:48 TERMFIT rect=952,0,1912,777 ok=True
+12:07:48 TERMFOCUS=True fg=328042 term=328042 editor=393512
+12:07:48 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:49 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:49 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:49 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:50 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:50 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:50 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:50 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:51 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:51 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:51 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:51 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:52 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:52 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:52 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:53 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:53 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:53 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:53 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:54 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:54 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:54 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:55 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:55 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:55 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:55 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:56 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:56 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:56 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:56 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:57 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:07:57 PROMPTWAIT=timeout waited=8.25
+12:07:57 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:07:57 LINE-CLEAR skip clean prompt
+12:08:07 TYPED=psql -c "SELECT sum(amount) FROM sales.orders" T=666.136
+12:08:13 DWELL=4500 AFTER=psql -c "SELECT sum(amount) FROM sales.orders"
+12:08:14 WIN=1 hwnd=262772
+12:08:14 BEAT_START=P01_RUN_DIES AT=673.06
+12:08:14 FIXTURE-OK P01_RUN_DIES
+12:08:15 TERMFIT twowin A=0,0,960,777 B=952,0,1912,777
+12:08:15 PROMPT-ROW-TOP y=119 green=34 cand=4,4,22,34
+12:08:15 PROMPT-ROW-TOP y=33 green=34 cand=4,4,22,34
+12:08:16 TERMCLEAR-PRE=P01_RUN_DIES
+12:08:16 TYPE-MS beat=P01_RUN_DIES ms=200
+12:08:17 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:08:19 TERMFIT rect=0,0,960,777 ok=True
+12:08:19 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:08:19 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:19 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:20 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:20 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:20 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:21 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:21 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:21 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:21 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:21 PROMPTWAIT=prompt waited=2.04
+12:08:22 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:22 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:22 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:22 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:22 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:23 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:23 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:23 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:24 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:24 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:24 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:24 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:25 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:25 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:25 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:26 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:26 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:26 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:26 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:27 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:27 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:27 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:28 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:28 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:28 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:28 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:29 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:29 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:29 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:29 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:30 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:30 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:30 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:31 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:31 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:31 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:31 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:32 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:32 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:32 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:33 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:33 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:33 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:33 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:34 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:34 PROMPTWAIT=timeout waited=12.22
+12:08:34 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+12:08:34 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:34 CLEAR-FALLBACK prompt-seen-on-retry
+12:08:35 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:35 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:35 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:36 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:36 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:36 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:36 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:37 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:37 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:37 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:37 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:38 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:38 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:38 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:39 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:39 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:39 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:39 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:40 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:40 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:40 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:41 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:41 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:41 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:41 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:42 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:42 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:42 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:08:43 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:43 PROMPTWAIT=timeout waited=8.14
+12:08:43 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:08:43 LINE-CLEAR ctrl-u psql -f dies.sql
+12:08:47 TYPED=psql -f dies.sql T=706.2
+12:08:55 DWELL=7000 AFTER=psql -f dies.sql
+12:08:57 WIN=2 hwnd=328042
+12:08:57 BEAT_START=P01_KILL AT=715.623
+12:08:57 FIXTURE-OK P01_KILL
+12:08:57 TERMFIT twowin A=0,0,960,777 B=952,0,1912,777
+12:08:58 PROMPT-ROW-TOP y=33 green=34 cand=4,4,22,34
+12:08:58 TERMCLEAR-PRE=P01_KILL
+12:08:58 TYPE-MS beat=P01_KILL ms=200
+12:08:59 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:09:02 TERMFIT rect=952,0,1912,777 ok=True
+12:09:02 TERMFOCUS=True fg=328042 term=328042 editor=393512
+12:09:02 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:03 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:03 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:03 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:03 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:04 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:04 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:04 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:05 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:05 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:05 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:05 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:06 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:06 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:06 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:07 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:07 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:07 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:07 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:08 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:08 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:08 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:09 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:09 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:09 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:09 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:10 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:10 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:10 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:11 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:11 PROMPTWAIT=timeout waited=8.15
+12:09:11 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:11 LINE-CLEAR ctrl-u psql -f kill.sql
+12:09:15 TYPED=psql -f kill.sql T=734.223
+12:09:21 DWELL=4500 AFTER=psql -f kill.sql
+12:09:22 WIN=1 hwnd=262772
+12:09:22 BEAT_START=P01_WAIT AT=741.172
+12:09:22 FIXTURE-OK P01_WAIT
+12:09:22 TYPE-MS beat=P01_WAIT ms=200
+12:09:23 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:09:24 WIN=2 hwnd=328042
+12:09:24 BEAT_START=P01_ASK AT=743.103
+12:09:24 FIXTURE-OK P01_ASK
+12:09:25 TERMFIT twowin A=0,0,960,777 B=952,0,1912,777
+12:09:25 PROMPT-ROW-TOP y=335 green=30 cand=30,22,13,17
+12:09:25 PROMPT-ROW-TOP y=33 green=34 cand=4,4,22,34
+12:09:26 TERMCLEAR-PRE=P01_ASK
+12:09:26 TYPE-MS beat=P01_ASK ms=200
+12:09:27 TERMFOCUS=True fg=262772 term=262772 editor=393512
+12:09:29 TERMFIT rect=952,0,1912,777 ok=True
+12:09:29 TERMFOCUS=True fg=328042 term=328042 editor=393512
+12:09:29 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:30 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:31 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:31 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:31 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:31 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:32 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:32 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:32 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:32 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:33 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:33 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:33 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:34 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:34 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:34 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:34 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:35 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:35 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:35 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:36 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:36 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:36 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:36 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:37 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:37 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:37 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:38 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:38 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:09:38 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:38 PROMPTWAIT=timeout waited=8.16
+12:09:38 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:09:39 LINE-CLEAR ctrl-u psql -c "SELECT order_id, paid, (SELECT count(*) FROM sales.payments AS p WHERE p.order_id = o.order_id) AS payments FROM sales.orders AS o WHERE order_id = 8"
+12:10:12 TYPED=psql -c "SELECT order_id, paid, (SELECT count(*) FROM sales.payments AS p WHERE p.order_id = o.order_id) AS payments FROM sales.orders AS o WHERE order_id = 8" T=791.201
+12:10:18 DWELL=4500 AFTER=psql -c "SELECT order_id, paid, (SELECT count(*) FROM sales.payments AS p WHERE p.order_id = o.order_id) AS payments FROM sales.orders AS o WHERE order_id = 8"
+12:10:19 VERIFY-COUNT expected=0 got=0
+12:10:19 REC_EXITED=True MKV_BYTES=12023187
+12:10:19 CROP-GEOM effective=1896x738 fullscreen=False take=1680x640
+12:10:19 TWOWIN-CROP-ASSERT crop=8,31 size=1896x738
+12:10:19 CROP=crop=1896:738:8:31,scale=1680:640
+12:11:45 TAKE-GEOM=1680,640
+12:11:45 TAKE=out\L1-REHEARSAL.mp4 BYTES=8500635
+12:11:45 CAPTAKE=out\GUI.mp4 EXISTS=True BYTES=8500635
+12:11:45 FRAME=t3 AT=3 FILE=out\L1-REHEARSAL-t3.png
+12:11:45 FRAME=t15 AT=8 FILE=out\L1-REHEARSAL-t15.png
+12:11:45 FRAME=t30 AT=796.7 FILE=out\L1-REHEARSAL-t30.png
+12:11:45 FRAME-GATE edge_wallpaper_frac=0 bottom3=checked right3=checked
+12:11:46 FRAME-BOTTOM-EDGE row=598 above=36.6 below=13.9 of 640
+12:11:46 TWOWIN-BOTTOM-EDGE-ALLOWED row=598 of 640
+12:11:46 FRAME-BOTTOM-EDGE none in the last 60 rows
+12:11:46 BASH-CAPTURE: harness ran | screen=1920x1080 | terminal=mintty Consolas 28px from .minttyrc | take=1680,640 duration=798.166667 | python=Python 3.14.11
+12:11:46 EVIDENCE=out\direct-python-52514815598.txt out\resolution-52514815598.txt
+12:11:46 CAPTURE_COMMITTED=GUI | cue GUI | run 52514815598 | command appears at 29.588s | 2026-12-29 12:11:46 |  |
+**********************
+PowerShell transcript end
+End time: 20261229121146
+**********************
