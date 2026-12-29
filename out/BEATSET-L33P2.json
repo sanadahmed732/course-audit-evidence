@@ -31,13 +31,22 @@
     "wait:500"
    ],
    "lines": [
-    "python late.py",
-    "python total.py"
+    "python /c/course/33/shop-inbox/late.py",
+    "python /c/course/33/shop-inbox/total.py"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "2026-12-14  2026-12-15  2026-12-16",
+    "tanta    on time     on time     on time",
+    "alex     on time     on time     refused",
+    "cairo    on time     late by 1   on time",
+    "STOPPED  sales_tanta_2026-12-14.jsonl: amount is the text '59.00', and nobody can add up a text",
+    "alex       72 sales     8616.00 pounds",
+    "cairo      30 sales     3454.50 pounds",
+    "online    104 sales    12592.00 pounds"
+   ],
    "linesAfter": 0,
-   "pad": 9.76,
+   "pad": 7.59,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -54,12 +63,17 @@
     "wait:500"
    ],
    "lines": [
-    "python total.py"
+    "python /c/course/33/shop-inbox/total.py"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "STOPPED  sales_tanta_2026-12-14.jsonl: amount is the text '59.00', and nobody can add up a text",
+    "alex       72 sales     8616.00 pounds",
+    "cairo      30 sales     3454.50 pounds",
+    "online    104 sales    12592.00 pounds"
+   ],
    "linesAfter": 0,
-   "pad": 12.72,
+   "pad": 11.64,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -85,7 +99,7 @@
     "wait:500"
    ],
    "lines": [
-    "python try_check.py"
+    "python /c/course/33/shop-inbox/try_check.py"
    ],
    "expect": "C:/course/33/shop-inbox/check.py",
    "expectLines": [
@@ -95,7 +109,7 @@
     "{'amount': '-45.50'}                     REJECTED: quantity and amount have to be above zero"
    ],
    "linesAfter": 0,
-   "pad": 6.48,
+   "pad": 5.4,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -176,13 +190,22 @@
    ],
    "lines": [
     "rm loads.csv",
-    "python nightly.py",
-    "python total.py"
+    "python /c/course/33/shop-inbox/nightly.py",
+    "python /c/course/33/shop-inbox/total.py"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "ignored   sales alex final.xlsx",
+    "new       sales_alex_2026-12-14.json",
+    "new       sales_alex_2026-12-15.json",
+    "new       sales_cairo_2026-12-14.jsonl",
+    "STOPPED  sales_tanta_2026-12-14.jsonl: amount is the text '59.00', and nobody can add up a text",
+    "alex       72 sales     8616.00 pounds",
+    "cairo      30 sales     3454.50 pounds",
+    "online    104 sales    12592.00 pounds"
+   ],
    "linesAfter": 0,
-   "pad": 10.26,
+   "pad": 8.1,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -199,13 +222,22 @@
     "wait:500"
    ],
    "lines": [
-    "python arrive.py 16",
-    "python nightly.py"
+    "python /c/course/33/shop-inbox/arrive.py 16",
+    "python /c/course/33/shop-inbox/nightly.py"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "arrived   sales_cairo_2026-12-15.jsonl",
+    "arrived   sales_alex_2026-12-16.json",
+    "arrived   sales_cairo_2026-12-16.jsonl",
+    "arrived   sales_online_2026-12-16.parquet",
+    "ignored   sales alex final.xlsx",
+    "new       sales_alex_2026-12-14.json",
+    "new       sales_alex_2026-12-15.json",
+    "new       sales_cairo_2026-12-14.jsonl"
+   ],
    "linesAfter": 0,
-   "pad": 10.12,
+   "pad": 7.96,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -223,12 +255,18 @@
    ],
    "lines": [
     "cat rejects/*tanta*",
-    "python peek.py tanta 16 8"
+    "python /c/course/33/shop-inbox/peek.py tanta 16 8"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "file,line,reason,raw",
+    "sales_tanta_2026-12-16.csv,8,a number cannot be read,\"{\"\"sale_id\"\": \"\"116007\"\", \"\"sold_at\"\": \"\"2026-12-16 12:13:00\"\", \"\"product\"\": \"\"\\u0632\\u064a\\u062a\"\", \"\"quantity\"\": \"\"two\"\", \"\"amount\"\": \"\"71.00\"\"}\"",
+    "sales_tanta_2026-12-16.csv,13,quantity and amount have to be above zero,\"{\"\"sale_id\"\": \"\"116012\"\", \"\"sold_at\"\": \"\"2026-12-16 13:48:00\"\", \"\"product\"\": \"\"\\u0645\\u0643\\u0631\\u0648\\u0646\\u0629\"\", \"\"quantity\"\": \"\"1\"\", \"\"amount\"\": \"\"-45.00\"\"}\"",
+    "sales_tanta_2026-12-16.csv,19,sale_id is empty,\"{\"\"sale_id\"\": \"\"\"\", \"\"sold_at\"\": \"\"2026-12-16 15:42:00\"\", \"\"product\"\": \"\"\\u0635\\u0627\\u0628\\u0648\\u0646\"\", \"\"quantity\"\": \"\"3\"\", \"\"amount\"\": \"\"109.50\"\"}\"",
+    "8 b'116007,2026-12-16 12:13:00,\\xd2\\xed\\xca,two,71.00\\r\\n'"
+   ],
    "linesAfter": 0,
-   "pad": 14.12,
+   "pad": 13.04,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -245,12 +283,17 @@
     "wait:500"
    ],
    "lines": [
-    "python late.py"
+    "python /c/course/33/shop-inbox/late.py"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "2026-12-14  2026-12-15  2026-12-16",
+    "tanta    on time     on time     on time",
+    "alex     on time     on time     refused",
+    "cairo    on time     late by 1   on time"
+   ],
    "linesAfter": 0,
-   "pad": 14.65,
+   "pad": 13.57,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -267,14 +310,23 @@
     "wait:500"
    ],
    "lines": [
-    "python arrive.py 17",
-    "python nightly.py",
-    "python late.py"
+    "python /c/course/33/shop-inbox/arrive.py 17",
+    "python /c/course/33/shop-inbox/nightly.py",
+    "python /c/course/33/shop-inbox/late.py"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "arrived   sales_alex_2026-12-16.json",
+    "arrived   sales_alex_2026-12-17.json",
+    "arrived   sales_cairo_2026-12-17.jsonl",
+    "arrived   sales_online_2026-12-17.parquet",
+    "ignored   sales alex final.xlsx",
+    "new       sales_alex_2026-12-14.json",
+    "new       sales_alex_2026-12-15.json",
+    "new       sales_cairo_2026-12-14.jsonl"
+   ],
    "linesAfter": 0,
-   "pad": 10.71,
+   "pad": 7.47,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -302,15 +354,21 @@
     "wait:500"
    ],
    "lines": [
-    "python ../check_inbox.py 2",
+    "python /c/course/33/check_inbox.py 2",
     "git add .",
     "git commit -m \"Load any day\"",
     "!py"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "WRONG    stock.py",
+    "Night 4, a file of 5 January comes only now, and the two bad files come again",
+    "stock_west_20310105.jsonl came late, and you never loaded it",
+    "loads.csv says what is new. The day in the name does not",
+    "1 file changed, 1 deletion(-)"
+   ],
    "linesAfter": 0,
-   "pad": 6.01,
+   "pad": 5.56,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
