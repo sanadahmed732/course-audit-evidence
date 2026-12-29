@@ -1,3 +1,3 @@
 | beat | starts at (s) | lines |
 |---|---|---|
-| DOCKER_CHECK | 7.793 | wait:500 ; docker --version @1500 ; docker run --rm hello-world @4000 |
+| P1_RUN10 | 7.787 | termfocus ; wait:500 ; cat data/orders.csv ; python scripts/safe.py |
