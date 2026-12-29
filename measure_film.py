@@ -94,7 +94,8 @@ def repeated_pages(film):
         os.rmdir(tmp)
     except OSError:
         pass
-    return {"pages": len(runs), "repeats": repeats}
+    return {"pages": len(runs), "repeats": repeats,
+            "changes": [start for start, _sig in runs[1:]]}
 
 
 def main():
@@ -130,13 +131,31 @@ def main():
                 "longest_silence_at_s": round(longest[0], 2),
                 "gaps_over_2s_list": [[round(a, 1), round(b, 2)] for a, b in bad]})
 
+    # PAGE_CHANGE_IN_SILENCE (Main, 29 Dec): lecture 7 turned the screen for 32 s with the voice
+    # silent. A cut that lands inside a silence longer than 0.5 s is that defect, measured on the
+    # finished film: the picture moves while nothing is being said.
+    page_changes_in_silence = None
     rep = repeated_pages(film)
     if rep is None:
         print("REPEATED_PAGES UNMEASURABLE")
         failed.append("repeated_pages")
     else:
         print("REPEATED_PAGES %d (of %d pages)" % (rep["repeats"], rep["pages"]))
-        out.update(rep)
+        out.update({k: v for k, v in rep.items() if k != "changes"})
+        if gaps and rep.get("changes") is not None:
+            hits = []
+            for t_change in rep["changes"]:
+                for gs, glen in gaps:
+                    if glen > 0.5 and gs <= t_change <= gs + glen:
+                        hits.append([t_change, round(gs, 2), round(glen, 2)])
+                        break
+            page_changes_in_silence = len(hits)
+            print("PAGE_CHANGE_IN_SILENCE %d" % page_changes_in_silence)
+            out["page_change_in_silence"] = page_changes_in_silence
+            out["page_change_in_silence_list"] = hits[:20]
+        else:
+            print("PAGE_CHANGE_IN_SILENCE UNMEASURABLE")
+            failed.append("page_change_in_silence")
 
     if as_json:
         print(json.dumps(out, ensure_ascii=False))
