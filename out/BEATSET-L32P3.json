@@ -14,31 +14,6 @@
  ],
  "beats": [
   {
-   "id": "01_THE_DOOR_C1",
-   "page": "01_the_door",
-   "cue": 1,
-   "setup": [
-    "# capture.start: Record this shot last, after cue 15 and before part two is recorded. A new Git Bash window, in /c/course/32/shop-courier. On disk before recording, off camera: /c/course/32/shop-courier/extract.py, made by start_courier.py at cue 3, and then written in at cue 13. /c/course/32/shop-courier/client.py, made by start_courier.py at cue 3, and then written in at cue 9. /c/course/32/shop-courier/landing.py, made by start_courier.py at cue 3. /c/course/32/shop-courier/same.py, made by start_courier.py at cue 3. /c/course/32/shop-courier/.venv, made at cue 3. The courier runs in the other Git Bash window, out of the shot, since cue 5: python courier_api.py. It is at 18 December, calm."
-   ],
-   "gui": [
-    "termfocus",
-    "wait:500"
-   ],
-   "lines": [
-    "source .venv/Scripts/activate",
-    "source courier.env",
-    "python extract.py",
-    "python same.py shipments"
-   ],
-   "expect": "",
-   "expectLines": [],
-   "linesAfter": 0,
-   "pad": 8.46,
-   "fixtures": {},
-   "afterSha": {},
-   "typeMs": 45
-  },
-  {
    "id": "03_MAKE_PROJECT_C3",
    "page": "03_make_project",
    "cue": 3,
@@ -182,14 +157,9 @@
    ],
    "expect": "C:/course/32/shop-courier/client.py",
    "expectLines": [
-    "def once(path, params):",
-    "return requests.get(config[\"address\"] + path, headers=HEADERS, params=params, timeout=config[\"timeout\"])",
-    "def ask(path, params):",
-    "answer = once(path, params)",
-    "if answer.status_code != 200:",
-    "sys.exit(f\"STOPPED  {answer.status_code}: {answer.text.strip()}\")",
-    "return answer.json()",
-    "13 lines are there. They read the address and the token"
+    "lines in the answer: 100",
+    "the first one      : 5003 Zefta delivered 2026-12-01T18:42:03Z",
+    "next               : MjAyNi0xMi0wNFQxNTozMjozOFp8NTA5OA=="
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -264,14 +234,14 @@
    ],
    "expect": "C:/course/32/shop-courier/extract.py",
    "expectLines": [
-    "rows, cursor = [], None",
-    "while True:",
-    "page = ask(\"/v1/shipments\", {\"limit\": 100, \"cursor\": cursor})",
-    "rows += page[\"items\"]",
-    "print(\"lines on this page:\", len(page[\"items\"]))",
-    "cursor = page[\"next\"]",
-    "if cursor is None:",
-    "break"
+    "lines on this page: 100",
+    "lines on this page: 100",
+    "lines on this page: 100",
+    "lines on this page: 100",
+    "landing   1 files, 730 lines",
+    "ours      730 shipments, until 2026-12-18T19:32:38Z, 40140 pounds",
+    "theirs    730 shipments, until 2026-12-18T19:32:38Z, 40140 pounds",
+    "SAME"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -311,16 +281,42 @@
    ],
    "expect": "C:/course/32/shop-courier/claims.py",
    "expectLines": [
-    "if not page[\"more\"]:",
-    "WRONG    claims.py /          Expected 119 claims. Found 81. Missing: ",
-    "Line 9 stops at the first page that has fewer than 50",
-    "Line 9 reads with its spaces: if not page[\"more\"]:",
-    "A new prompt. A warning about LF and CRLF may appear, and it is fine",
-    "1 file changed",
-    "OK       claims.py / OK       Git / READY. Hold four seconds"
+    "WRONG    claims.py",
+    "Expected 119 claims. Found 81. Missing: 101, 102, 103, 104 and more",
+    "Page 2 is short, and it is not the last one. Only more says that there is another page",
+    "OK       Git",
+    "1 file changed, 1 insertion(+), 1 deletion(-)",
+    "WRONG    claims.py",
+    "Expected 119 claims. Found 81. Missing: 101, 102, 103, 104 and more",
+    "Page 2 is short, and it is not the last one. Only more says that there is another page"
    ],
    "linesAfter": 0,
    "pad": 1.02,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "01_THE_DOOR_C1",
+   "page": "01_the_door",
+   "cue": 1,
+   "setup": [
+    "# capture.start: Record this shot last, after cue 15 and before part two is recorded. A new Git Bash window, in /c/course/32/shop-courier. On disk before recording, off camera: /c/course/32/shop-courier/extract.py, made by start_courier.py at cue 3, and then written in at cue 13. /c/course/32/shop-courier/client.py, made by start_courier.py at cue 3, and then written in at cue 9. /c/course/32/shop-courier/landing.py, made by start_courier.py at cue 3. /c/course/32/shop-courier/same.py, made by start_courier.py at cue 3. /c/course/32/shop-courier/.venv, made at cue 3. The courier runs in the other Git Bash window, out of the shot, since cue 5: python courier_api.py. It is at 18 December, calm."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "source .venv/Scripts/activate",
+    "source courier.env",
+    "python extract.py",
+    "python same.py shipments"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 8.46,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -347,9 +343,12 @@
    "/c/course/32/shop-courier/practice.py",
    "/c/course/32/shop-courier/same.py",
    "/c/course/32/shop-courier/.venv",
+   "/c/course/32/shop-courier",
+   "/c/course/32/shop-courier/",
    "/c/course/32/shop-courier/marks.json",
    "/c/course/32/shop-courier/landing",
-   "/c/course/32/camera_courier.py"
+   "/c/course/32/camera_courier.py",
+   "/c/course/32/shop-courier/camera_courier.py"
   ]
  }
 }
