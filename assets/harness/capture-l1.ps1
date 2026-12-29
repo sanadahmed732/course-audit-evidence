@@ -232,8 +232,18 @@ if ((Test-Path $stageSrc) -and $bsStage05) {
     if (-not (Test-Path 'C:\course\05\shop-tools\data\quantities.txt')) { throw 'prep05 did not build 05/shop-tools/data/quantities.txt' }
   }
 }
+# STAGE-L1 (Main, 30 Dec): the lecture-1 tree used to be staged here for every run. Lecture 1 now
+# builds its own tree with start_setup.py, which stops when data/orders.csv is already there
+# ("STOPPED: data/orders.csv is already here"), so the stage made 1/2 fail in prestage and would
+# have filmed that line on 1/1. A beatset says stageL1=false when it builds its own tree; every
+# lecture that does not declare it keeps the old stage.
+$bsStageL1 = $true
+if ($stageSrc -and (Test-Path $stageSrc)) {
+  try { $pkL1 = Get-Content $stageSrc -Raw | ConvertFrom-Json; if ($null -ne $pkL1.stageL1) { $bsStageL1 = [bool]$pkL1.stageL1 } } catch { }
+}
+Log ('STAGEL1=' + $bsStageL1 + ' src=' + $stageSrc)
 $assets = Join-Path (Get-Location) 'assets/l1'
-if (Test-Path $assets) {
+if ($bsStageL1 -and (Test-Path $assets)) {
   Copy-Item (Join-Path $assets 'first_file.py')       (Join-Path $proj '01\scripts\first_file.py') -Force
   Copy-Item (Join-Path $assets 'check_orders.py')     (Join-Path $proj '01\scripts\check_orders.py') -Force
   Copy-Item (Join-Path $assets 'check_environment.py') (Join-Path $proj '01\scripts\check_environment.py') -Force
@@ -2246,9 +2256,38 @@ if ($want -eq 'PROBE') {
     if ($b.cwd) {
       $wantCwd = [string]$b.cwd
       if ($wantCwd -ne $script:termCwd) {
-        foreach ($ch in ('cd ' + $wantCwd).ToCharArray()) {
-          [Keys]::PostChar($termHwnd, [char]$ch)
-          Start-Sleep -Milliseconds 25
+        # TERMFIT-BEFORE-CD (Main, 30 Dec): the cd was typed before the window was fitted and
+        # focused. On 12/1 the characters went to a window that did not own the input line, the
+        # line stayed empty, PROMPTWAIT burned its full budget and TERMCLEAR-PRE wiped the command,
+        # so the page filmed /c/course/12/shop-report while the beatset said stock-alert.
+        # Fit and focus first, then type, then prove the line took the characters before Enter.
+        $cdLine = 'cd ' + $wantCwd
+        $thc = Get-Term
+        if ($thc -ne [IntPtr]::Zero) {
+          try { [void](Fit-Term $thc) } catch { }
+          try { [void][Win]::ForceForeground($thc) } catch { }
+          Start-Sleep -Milliseconds 450
+        }
+        $inkBefore = 0
+        $rowB = Get-ScreenRow $termHwnd
+        if ($null -ne $rowB) { $inkBefore = [int]$rowB.ink }
+        $cdWrote = $false
+        $inkAfter = $inkBefore
+        for ($cdTry = 0; $cdTry -lt 2 -and (-not $cdWrote); $cdTry++) {
+          foreach ($ch in $cdLine.ToCharArray()) {
+            [Keys]::PostChar($termHwnd, [char]$ch)
+            Start-Sleep -Milliseconds 25
+          }
+          Start-Sleep -Milliseconds 400
+          $inkAfter = 0
+          $rowA = Get-ScreenRow $termHwnd
+          if ($null -ne $rowA) { $inkAfter = [int]$rowA.ink }
+          $needInk = [Math]::Max(3, [int]($cdLine.Length / 3))
+          if ($inkAfter -ge ($inkBefore + $needInk)) { $cdWrote = $true }
+          Log ('BEAT-CWD-TYPED ' + $b.id + ' try=' + $cdTry + ' ink=' + $inkBefore + '->' + $inkAfter + ' need=' + $needInk)
+        }
+        if (-not $cdWrote) {
+          throw ('BEAT-CWD-FAIL ' + $b.id + ': the cd never reached the terminal (ink ' + $inkBefore + ' -> ' + $inkAfter + '), so the page would film the wrong folder')
         }
         [Keys]::PostChar($termHwnd, [char]13)
         Start-Sleep -Milliseconds 350
@@ -2605,9 +2644,38 @@ if ($want -eq 'GUI') {
     if ($b.cwd) {
       $wantCwd = [string]$b.cwd
       if ($wantCwd -ne $script:termCwd) {
-        foreach ($ch in ('cd ' + $wantCwd).ToCharArray()) {
-          [Keys]::PostChar($termHwnd, [char]$ch)
-          Start-Sleep -Milliseconds 25
+        # TERMFIT-BEFORE-CD (Main, 30 Dec): the cd was typed before the window was fitted and
+        # focused. On 12/1 the characters went to a window that did not own the input line, the
+        # line stayed empty, PROMPTWAIT burned its full budget and TERMCLEAR-PRE wiped the command,
+        # so the page filmed /c/course/12/shop-report while the beatset said stock-alert.
+        # Fit and focus first, then type, then prove the line took the characters before Enter.
+        $cdLine = 'cd ' + $wantCwd
+        $thc = Get-Term
+        if ($thc -ne [IntPtr]::Zero) {
+          try { [void](Fit-Term $thc) } catch { }
+          try { [void][Win]::ForceForeground($thc) } catch { }
+          Start-Sleep -Milliseconds 450
+        }
+        $inkBefore = 0
+        $rowB = Get-ScreenRow $termHwnd
+        if ($null -ne $rowB) { $inkBefore = [int]$rowB.ink }
+        $cdWrote = $false
+        $inkAfter = $inkBefore
+        for ($cdTry = 0; $cdTry -lt 2 -and (-not $cdWrote); $cdTry++) {
+          foreach ($ch in $cdLine.ToCharArray()) {
+            [Keys]::PostChar($termHwnd, [char]$ch)
+            Start-Sleep -Milliseconds 25
+          }
+          Start-Sleep -Milliseconds 400
+          $inkAfter = 0
+          $rowA = Get-ScreenRow $termHwnd
+          if ($null -ne $rowA) { $inkAfter = [int]$rowA.ink }
+          $needInk = [Math]::Max(3, [int]($cdLine.Length / 3))
+          if ($inkAfter -ge ($inkBefore + $needInk)) { $cdWrote = $true }
+          Log ('BEAT-CWD-TYPED ' + $b.id + ' try=' + $cdTry + ' ink=' + $inkBefore + '->' + $inkAfter + ' need=' + $needInk)
+        }
+        if (-not $cdWrote) {
+          throw ('BEAT-CWD-FAIL ' + $b.id + ': the cd never reached the terminal (ink ' + $inkBefore + ' -> ' + $inkAfter + '), so the page would film the wrong folder')
         }
         [Keys]::PostChar($termHwnd, [char]13)
         Start-Sleep -Milliseconds 350
