@@ -401,6 +401,7 @@ public class Win {
     if (dv != IntPtr.Zero) { IntPtr lv = FindWindowEx(dv, IntPtr.Zero, "SysListView32", null); if (lv != IntPtr.Zero) { ShowWindow(lv, 0); } }
   }
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
   [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint a, uint b, bool attach);
@@ -2087,6 +2088,18 @@ if ($want -eq 'GUI') {
   # paced typing: a learner has to be able to follow the code as it appears.
   # ~5 characters a second, a short pause before ENTER and a beat after it.
   $script:TypeCharMs = 110
+  # The clipboard probe cannot tell the harness window from a stray VS Code window (it reads
+  # the global clipboard), so it reported opened=True while the typing went to an empty editor
+  # in another window. Refuse to type unless the harness editor owns the foreground.
+  function AssertEditorForeground([string]$where) {
+    $fh = $script:codeHwnd
+    if (-not $fh -or $fh -eq [IntPtr]::Zero) { return }
+    $fg = [Win]::GetForegroundWindow()
+    if ($fg -ne $fh) {
+      Log ('EDITOR-FOREGROUND fail at ' + $where + ' fg=' + $fg + ' want=' + $fh + ' fgtitle=' + [Win]::TitleOf($fg))
+      throw ('EDITOR-FOREGROUND: typing refused, the foreground window is not the harness editor (' + $where + ')')
+    }
+  }
   function TypeText([string]$t, [int]$d = 10) {
     $lines = $t -split "`n"
     # A payload ending in a newline splits into its lines plus an empty tail, and the tail
@@ -2126,7 +2139,23 @@ if ($want -eq 'GUI') {
     $t = ($t -replace "[ `t]+`n", "`n")
     return $t.TrimEnd("`n", ' ', "`t")
   }
+  # The harness runs VS Code with its own --user-data-dir. Anything that starts the default
+  # profile (a `code .` typed on camera, a stray launch) becomes a SECOND instance with its own
+  # window; open: then lands in that window and the typing goes to an empty editor while the
+  # probe still says opened=True. Close every other VS Code window before touching the editor.
+  function CloseStrayCodeWindows() {
+    try {
+      $mine = $script:codeHwnd
+      $stray = @(Get-Process -Name Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowHandle -ne $mine })
+      foreach ($p in $stray) {
+        Log ('GUI=stray-window pid=' + $p.Id + ' title=' + $p.MainWindowTitle)
+        try { [void][Win]::PostMessage($p.MainWindowHandle, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) } catch { }
+      }
+      if ($stray.Count -gt 0) { Start-Sleep -Milliseconds 900 }
+    } catch { }
+  }
   function FocusCode() {
+    CloseStrayCodeWindows
     $fh = $script:codeHwnd
     if (-not $fh -or $fh -eq [IntPtr]::Zero) { $fh = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code') }
     if (-not $fh -or $fh -eq [IntPtr]::Zero) { return }
@@ -2137,6 +2166,7 @@ if ($want -eq 'GUI') {
     try { [void][Win]::GetWindowRect($fh, [ref]$rq) } catch { }
     if (([Win]::GetForegroundWindow() -eq $fh) -and ($rq.Left -le 2) -and ($rq.Top -le 2) -and (($rq.Right - $rq.Left) -ge 1910) -and (($rq.Bottom - $rq.Top) -ge 1070)) {
       Log ('FOCUSFIT fast=1 rect ' + $rq.Left + ',' + $rq.Top + ',' + $rq.Right + ',' + $rq.Bottom)
+      AssertEditorForeground 'FocusCode'
       return
     }
     # FocusOnly, never SW_RESTORE: restoring a full-screen VS Code drops it back to a window
