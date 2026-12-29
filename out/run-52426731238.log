@@ -1,0 +1,1160 @@
+**********************
+PowerShell transcript start
+Start time: 20261229013933
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\c86c208d-7e80-4e47-85f3-2c86b601a221.ps1'
+Process ID: 7764
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+01:39:33 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=5a4546ce84cafa14f277ea08482ed672cdf8985a54feea848b38ec2f9d14629b bytes=189171
+01:39:33 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+01:39:33 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+01:39:33 NOTIF-FAIL Attempted to perform an unauthorized operation.
+01:39:33 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+01:39:41 DISPLAY_SET rc=0
+SCREEN=1920x1080
+01:40:30 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+01:40:30 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+01:40:38 DUCKDB-OK 2.0.1
+01:40:38 STAGE=C:\course\01 with data, scripts, logs
+01:40:38 STAGE-CONTROL=C:\course\01-foundations\hello.py
+01:40:38 STAGE=assets/l2 into 02\scripts (early)
+01:40:38 STAGE=C:\course\02 with inbox, data, scripts, logs
+01:40:44 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+01:40:44 STAGE05-SOURCE=out/BEATSET-L16P2.json stage05=False
+01:40:44 STAGE=files from assets/l1
+01:41:20 PYMANAGER=msstore 0
+01:41:25 LEGACYLAUNCHER=0
+01:42:28 VSCODE=winget 0
+01:42:40 VSCODE=unpacked
+01:42:40 BASH=C:\Program Files\Git\bin\bash.exe
+01:42:40 TAKE-MODE=crop
+01:42:40 STARTDIR=/c/course/16/day-report FROM=out/BEATSET-L16P2.json
+01:42:40 LECTURE-DIR-CLEAN 16
+01:42:40 PRESTAGE rc=0 cmd=rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*
+01:42:41 PRESTAGE rc=0 cmd=mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User
+01:42:41 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l16/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json
+01:42:41 PRESTAGE rc=0 cmd=git config --global user.name 'Ahmed Sanad'; git config --global user.email 'sanadahmed732@users.noreply.github.com'
+01:42:42 PRESTAGE rc=0 cmd=export PIP_PROGRESS_BAR=off PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_INPUT=1
+01:42:42 PRESTAGE rc=0 cmd=rm -rf /c/course/16; mkdir -p /c/course/16
+01:42:43 PRESTAGE rc=0 cmd=cp -r /d/a/course-audit-evidence/course-audit-evidence/assets/l16/p2/day-report /c/course/16/day-report
+01:42:43 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l16/camera_app.py /d/a/course-audit-evidence/course-audit-evidence/assets/l16/check_app.py /c/course/16/
+01:42:44 PRESTAGE rc=0 cmd=cd /c/course/16/day-report && git init -b main -q && git add . && git commit -q -m 'Finish the command'
+01:43:14 PRESTAGE rc=0 cmd=cd /c/course/16/day-report && PY=/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe; [ -x "$PY" ] || PY=python; "$PY" -m venv .venv && source .venv/Scripts/activate && python -m pip install -q -r requirements.txt -e . && python -m pip install -q pytest
+01:43:14 PRESTAGE rc=0 cmd=cd /c/course/16/day-report && ls .venv/Scripts/python.exe
+01:43:14 PRESTAGE-OK startDir=/c/course/16/day-report
+01:43:14 RC-EXTRA lines=7
+01:43:14 RC=PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/course/16/day-report | # Lecture 16 part 2: the film's python is the capture interpreter (3.14), pip stays quiet, and the | # project's own venv is already on, so every prompt shows (.venv). | export PATH="/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture:/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/Scripts:$PATH" | export PIP_PROGRESS_BAR=off | export PIP_DISABLE_PIP_VERSION_CHECK=1 | export PIP_NO_INPUT=1 | if [ -f /c/course/16/day-report/.venv/Scripts/activate ]; then source /c/course/16/day-report/.venv/Scripts/activate; fi |
+01:43:15 MINTTYRC=C:\Users\runneradmin\.minttyrc FONT=Consolas HEIGHT=28
+01:43:15 RUNNER=C:\Users\RUNNER~1\AppData\Local\Temp\course-run.cmd
+01:43:16 MINTTY_PID=2020
+01:43:19 TERM_HWND=328360 TITLE=GITBASH-CAPTURE
+01:43:19 MINTTY_CLIENT=1924x776 CELL=17.18x43.11
+01:43:21 TERM_RECT=-8,-8,1928,1040
+01:43:21 MINTTY_CLIENT_MAX=1920x1009
+01:43:21 TERMCLIENT_ORIGIN=0,23 size=1920x1009 take=1920x1009
+01:43:22 CLEARED_LAUNCHER
+01:43:22 GUIPROFILE=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile
+01:43:22 EDITOR-PROFILE-SEED path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=b0fb2063d7331f19 bytes=1198
+01:43:22 EDITOR-PROFILE path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=b0fb2063d7331f19 bytes=1198 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+01:43:22 EDITOR-PROFILE path=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json sha256=b0fb2063d7331f19 bytes=1198 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+01:43:24 WARM-FROM-BEATSET=C:/course/16/day-report
+01:43:36 GUIWARM=hwnd 197306 rect 0,0,1920,1080 FULL=True title day-report - Visual Studio Code [Administrator]
+01:43:38 SHELL=hidden taskbar+icons
+01:43:38 TASKBAR auto-hide=on hidden-before-recording=true
+01:43:38 CLEAR-AFTER-FIT ctrl-l
+01:43:41 REC=started
+01:43:42 LECTURE-FROM-BRANCH=capture/l16p2
+01:43:42 CUE=GUI LECTURE=16 beatsetCue=True
+01:43:42 BEATSET-PROOF file=out/BEATSET-L16P2.json lecture=16 session=l16-p2 beats=24 first_page=P02A_TESTS_DIR
+01:43:42 GUARD=pass file=out/BEATSET-L16P2.json lecture=16 cwd=/c/course/16/day-report
+01:43:42 DRYRUN-PRESTAGE paths=3
+01:43:42 DRYRUN file=out/BEATSET-L16P2.json cwd=/c/course/16/day-report paths_checked=17 created_by_beats=22 failures=0
+01:43:42 BEATSET=l16-p2 BEATS=24
+01:43:42 NEXT_CAPTURE=GUI LINES=0
+01:43:46 PREFLIGHT-GATE-FRAME out\gui-gate.png
+01:43:46 PREFLIGHT-GATE raw={"frame": "out\\gui-gate.png", "ok": true, "reasons": [], "editor_inked": 0.097, "tab_inked": 0.3} |
+01:43:46 PREFLIGHT-GATE pass reasons=0
+01:43:46 BEAT_START=P02A_TESTS_DIR AT=7.852
+01:43:46 FIXTURE-OK P02A_TESTS_DIR
+01:43:47 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+01:43:47 PROMPT-ROW-TOP y=33 green=40 cand=27,40,22,17
+01:43:48 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:43:48 TERMCLEAR-PRE=P02A_TESTS_DIR
+01:43:48 TYPE-MS beat=P02A_TESTS_DIR ms=200
+01:43:49 TERMFOCUS=True fg=328360 term=328360 editor=197306
+01:43:51 TERMFIT rect=0,0,1920,777 ok=True
+01:43:51 TERMFOCUS=True fg=328360 term=328360 editor=197306
+01:43:51 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:43:52 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:43:52 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:43:53 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:43:53 PROMPTWAIT=prompt waited=0.69
+01:43:53 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:43:53 LINE-CLEAR skip clean prompt
+01:43:56 TYPED=mkdir tests T=17.368
+01:43:58 DWELL=1200 AFTER=mkdir tests
+01:43:59 BEAT_START=P02B_TEST_ORDERS_NEW AT=20.999
+01:43:59 FIXTURE-OK P02B_TEST_ORDERS_NEW
+01:43:59 TYPE-MS beat=P02B_TEST_ORDERS_NEW ms=200
+01:44:02 FITCODE rect=0,0,1920,1080 title=day-report - Visual Studio Code [Administrator]
+01:44:03 FITCODE-LIFT pass=0 dx=0 dy=23
+01:44:03 FITCODE-LIFT pass=1 dx=0 dy=23
+01:44:03 FITCODE-LIFT rect=0,0,1920,1080 client=0,0 crop=0,23
+01:44:03 FITCODE-LIFT-OFF by 0,-23 - editor frame will be checked by eye
+01:44:04 GUI=wait 900
+01:44:04 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:44:06 GUI=newfile
+01:44:07 GUI=wait 1000
+01:44:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:44:07 GUI=save-path C:/course/16/day-report/tests/test_orders.py -> C:\course\16\day-report\tests\test_orders.py runCwd=/c/course/16/day-report
+01:44:26 GUI=save C:/course/16/day-report/tests/test_orders.py attempt=1 EXISTS=True
+01:44:26 GUI=save-ok C:/course/16/day-report/tests/test_orders.py openPath=C:\course\16\day-report\tests\test_orders.py
+01:44:27 GUI=wait 900
+01:44:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:44:35 GUI=typeat len=36
+01:44:35 GUI=wait 300
+01:44:35 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:44:36 GUI=key {ENTER}
+01:44:36 GUI=wait 200
+01:44:36 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:44:46 GUI=typeat len=42
+01:44:46 GUI=wait 300
+01:44:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:44:47 GUI=key {ENTER}
+01:44:47 GUI=wait 200
+01:44:47 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:44:55 GUI=typeat len=34
+01:44:56 GUI=wait 300
+01:44:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:44:56 GUI=key {ENTER}
+01:44:57 GUI=wait 200
+01:44:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:45:22 GUI=typeat len=115
+01:45:22 GUI=wait 300
+01:45:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:45:23 GUI=key {ENTER}
+01:45:23 GUI=wait 200
+01:45:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:45:30 GUI=typeat len=30
+01:45:30 GUI=wait 300
+01:45:30 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:45:31 GUI=key {ENTER}
+01:45:31 GUI=wait 200
+01:45:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:45:46 GUI=typeat len=65
+01:45:46 GUI=wait 300
+01:45:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:45:47 GUI=key {ENTER}
+01:45:47 GUI=wait 200
+01:45:47 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:45:54 GUI=typeat len=31
+01:45:55 GUI=wait 300
+01:45:55 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:45:55 GUI=typed len=365 path=C:\course\16\day-report\tests\test_orders.py
+01:45:58 GUI=savecheck path=C:\course\16\day-report\tests\test_orders.py bytes=365
+01:45:58 GUI=file-after path=C:\course\16\day-report\tests\test_orders.py chars=365 sha=08e38b1b57ea0ef0c74242234f6969db5f33e9a196165d77e8da38e436a0720e
+01:45:58 GUI=file-text from day_report.orders import Orders | def test_bad_orders_are_counted(tmp_path): |     path = tmp_path / "orders.csv" |     path.write_text('order,city,quantity,price\n1,Tanta,2,10\n2,Zifta,0,10\n3,Cairo,1,"1,250"\n', encoding="utf-8") |     orders = Orders(path, 100) |     assert [row["amount"] for row in orders.read()] == [20, 1250] |     assert orders.rejected == 1
+01:45:59 GUI=wait 1400
+01:45:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:46:00 GUI=key {HOME}
+01:46:00 GUI=wait 150
+01:46:01 TERMFOCUS=True fg=328360 term=328360 editor=197306
+01:46:02 GUI=wait 500
+01:46:03 BEAT_START=P02C_TEST_ORDERS_RUN AT=144.482
+01:46:03 FIXTURE-OK P02C_TEST_ORDERS_RUN
+01:46:04 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+01:46:04 PROMPT-ROW-TOP y=119 green=40 cand=5,4,27,40
+01:46:04 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:46:05 TERMCLEAR-PRE=P02C_TEST_ORDERS_RUN
+01:46:05 TYPE-MS beat=P02C_TEST_ORDERS_RUN ms=200
+01:46:05 TERMFOCUS=True fg=328360 term=328360 editor=197306
+01:46:08 TERMFIT rect=0,0,1920,777 ok=True
+01:46:08 TERMFOCUS=True fg=328360 term=328360 editor=197306
+01:46:08 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:46:09 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:46:09 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:46:09 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:46:09 PROMPTWAIT=prompt waited=0.66
+01:46:09 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:46:09 LINE-CLEAR skip clean prompt
+01:46:14 TYPED=python -m pytest -q T=155.547
+01:46:24 DWELL=9000 AFTER=python -m pytest -q
+01:46:26 OUTPUT-SETTLE P02C_TEST_ORDERS_RUN ticks=3 stable=3 changed=False
+01:46:26 PAGECLOSE-FOCUS try=1 fg=328360 term=328360
+01:46:50 PAGECLOSE-FOCUS try=2 fg=328360 term=328360
+01:47:14 PAGECLOSE-FOCUS try=3 fg=328360 term=328360
+01:47:17 PAGECLOSE=sentinel-screen P02C_TEST_ORDERS_RUN
+01:47:18 BEAT_START=P03A_BREAK_EDIT AT=219.931
+01:47:18 FIXTURE-OK P03A_BREAK_EDIT
+01:47:18 TYPE-MS beat=P03A_BREAK_EDIT ms=200
+01:47:21 FITCODE rect=0,0,1920,1080 title=test_orders.py - day-report - Visual Studio Code [Administrator]
+01:47:21 FITCODE-LIFT pass=0 dx=0 dy=23
+01:47:22 FITCODE-LIFT pass=1 dx=0 dy=23
+01:47:22 FITCODE-LIFT rect=0,0,1920,1080 client=0,0 crop=0,23
+01:47:22 FITCODE-LIFT-OFF by 0,-23 - editor frame will be checked by eye
+01:47:23 GUI=wait 900
+01:47:23 GUIOPEN target=C:/course/16/day-report/src/day_report/orders.py exists=True rel=orders.py
+01:47:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:47:24 GUI=cli-open target=C:\course\16\day-report\src\day_report\orders.py
+01:47:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:47:28 GUI=cli-open orders.py opened=True
+01:47:28 GUIWINDOW=0,0,1920,1080 FULL=True title orders.py - day-report - Visual Studio Code [Administrator]
+01:47:28 GUI=open C:/course/16/day-report/src/day_report/orders.py route=quickopen-or-newfile
+01:47:29 GUIWINDOW=0,0,1920,1080 HWND=197306
+01:47:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:47:32 GUI=open C:/course/16/day-report/src/day_report/orders.py refullscreen=asserted
+01:47:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:47:33 GUI=overlay-dismiss esc=2
+01:47:34 SHOT=out\gui-preflight.png
+01:47:35 PREFLIGHT-VISUAL PASS
+01:47:36 GUI=wait 1400
+01:47:36 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:47:37 GUI=key ^{HOME}
+01:47:37 GUI=wait 300
+01:47:37 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:47:38 GUI=key {DOWN 13}
+01:47:38 GUI=wait 300
+01:47:38 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:47:39 GUI=key {HOME}
+01:47:39 GUI=wait 200
+01:47:39 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:47:40 GUI=key {HOME}
+01:47:40 GUI=wait 200
+01:47:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:47:41 GUI=key +{END}
+01:47:42 GUI=selection len=40 text=    price = float(text.replace(",", ""))
+01:47:42 GUI=wait 200
+01:47:42 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:47:47 GUI=typeat len=23
+01:47:48 GUI=wait 400
+01:47:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:47:48 GUI=typed len=1264 path=C:\course\16\day-report\src\day_report\orders.py
+01:47:51 GUI=savecheck path=C:\course\16\day-report\src\day_report\orders.py bytes=1225
+01:47:51 GUI=file-after path=C:\course\16\day-report\src\day_report\orders.py chars=1225 sha=131912fcbbee40d169f4eb134fd7c7f3dbab5f5c4350d6f5186612c78029e922
+01:47:51 GUI=file-text import csv | import logging | from pathlib import Path |  |  | def read_quantity(text, limit): |     quantity = int(text) |     if quantity < 1 or quantity > limit: |         raise ValueError(f"quantity must be 1 to {limit}, not {quantity}") |     return quantity |  |  | def read_price(text): |     price = float(text) |     if price <= 0: |         raise ValueError(f"price must be more than 0, not {price}") |     return price |  |  | class Orders: |     """One orders file. It gives the good orders, and counts the bad ones.""" |  |     def __init__(self, path, max_quantity): |         self.path = path |         self.max_quantity = max_quantity |         self.kept = 0 |         self.rejected = 0 |  |     def read(self): |         with Path(self.path).open(encoding="utf-8", newline="") as file: |             for row in csv.DictReader(file): |                 try: |                     amount = read_quantity(row["quantity"], self.max_quantity) * read_price(row["price"]) |                 except ValueError as error: |                     self.rejected += 1 |                     logging.warning(f"Order {row['order']} rejected: {error}") |                 else: |                     self.kept += 1 |                     yield {"order": row["order"], "city": row["city"], "amount": amount} |
+01:47:52 GUI=wait 1400
+01:47:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:47:53 GUI=key {HOME}
+01:47:53 GUI=wait 150
+01:47:54 TERMFOCUS=True fg=328360 term=328360 editor=197306
+01:47:55 GUI=wait 500
+01:47:56 BEAT_START=P03B_BREAK_RUN AT=257.429
+01:47:56 FIXTURE-OK P03B_BREAK_RUN
+01:47:57 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+01:47:57 PROMPT-ROW-TOP y=419 green=29 cand=29,17,18,24
+01:47:57 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:47:58 TERMCLEAR-PRE=P03B_BREAK_RUN
+01:47:58 TYPE-MS beat=P03B_BREAK_RUN ms=200
+01:47:58 TERMFOCUS=True fg=328360 term=328360 editor=197306
+01:48:01 TERMFIT rect=0,0,1920,777 ok=True
+01:48:01 TERMFOCUS=True fg=328360 term=328360 editor=197306
+01:48:02 TRANSITION-CLEAR P03B_BREAK_RUN
+01:48:02 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:48:03 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:48:03 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:48:03 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:48:03 PROMPTWAIT=prompt waited=0.67
+01:48:03 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:48:03 LINE-CLEAR skip clean prompt
+01:48:09 TYPED=python -m pytest -q --tb=no T=271.177
+01:48:20 DWELL=9000 AFTER=python -m pytest -q --tb=no
+01:48:28 PROMPTWAIT=timeout waited=8.15
+01:48:28 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+01:48:28 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+01:48:28 LINE-CLEAR ctrl-u git restore src/day_report/orders.py
+01:48:36 TYPED=git restore src/day_report/orders.py T=298.074
+01:48:39 DWELL=1500 AFTER=git restore src/day_report/orders.py
+01:48:40 PROMPTWAIT=prompt waited=1.1
+01:48:40 LINE-CLEAR skip clean prompt
+01:48:45 TYPED=python -m pytest -q T=306.434
+01:48:54 DWELL=8000 AFTER=python -m pytest -q
+01:49:07 OUTPUT-SETTLE P03B_BREAK_RUN ticks=30 stable=0 changed=False
+01:49:08 PAGECLOSE-FOCUS try=1 fg=328360 term=328360
+01:49:11 PAGECLOSE=sentinel-screen P03B_BREAK_RUN
+01:49:12 BEAT_START=P04A_TEST_REPORT_NEW AT=333.683
+01:49:12 FIXTURE-OK P04A_TEST_REPORT_NEW
+01:49:12 TYPE-MS beat=P04A_TEST_REPORT_NEW ms=200
+01:49:15 FITCODE rect=0,0,1920,1080 title=orders.py - day-report - Visual Studio Code [Administrator]
+01:49:15 FITCODE-LIFT pass=0 dx=0 dy=23
+01:49:16 FITCODE-LIFT pass=1 dx=0 dy=23
+01:49:16 FITCODE-LIFT rect=0,0,1920,1080 client=0,0 crop=0,23
+01:49:16 FITCODE-LIFT-OFF by 0,-23 - editor frame will be checked by eye
+01:49:17 GUI=wait 900
+01:49:17 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:49:19 GUI=newfile
+01:49:20 GUI=wait 1000
+01:49:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:49:20 GUI=save-path C:/course/16/day-report/tests/test_report.py -> C:\course\16\day-report\tests\test_report.py runCwd=/c/course/16/day-report
+01:49:38 GUI=save C:/course/16/day-report/tests/test_report.py attempt=1 EXISTS=True
+01:49:38 GUI=save-ok C:/course/16/day-report/tests/test_report.py openPath=C:\course\16\day-report\tests\test_report.py
+01:49:39 GUI=wait 900
+01:49:39 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:49:44 GUI=typeat len=19
+01:49:44 GUI=wait 300
+01:49:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:49:45 GUI=key {ENTER}
+01:49:45 GUI=wait 200
+01:49:45 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:49:55 GUI=typeat len=39
+01:49:55 GUI=wait 300
+01:49:55 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:49:56 GUI=key {ENTER}
+01:49:56 GUI=wait 200
+01:49:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:50:15 GUI=typeat len=83
+01:50:15 GUI=wait 300
+01:50:15 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:50:16 GUI=key {ENTER}
+01:50:16 GUI=wait 200
+01:50:16 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:50:18 GUI=typeat len=8
+01:50:19 GUI=wait 300
+01:50:19 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:50:20 GUI=key {ENTER}
+01:50:20 GUI=wait 200
+01:50:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:50:31 GUI=typeat len=51
+01:50:32 GUI=wait 300
+01:50:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:50:32 GUI=key {ENTER}
+01:50:33 GUI=wait 200
+01:50:33 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:50:44 GUI=typeat len=50
+01:50:44 GUI=wait 300
+01:50:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:50:45 GUI=key {ENTER}
+01:50:45 GUI=wait 200
+01:50:45 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:50:57 GUI=typeat len=50
+01:50:57 GUI=wait 300
+01:50:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:50:58 GUI=key {ENTER}
+01:50:58 GUI=wait 200
+01:50:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:50:59 GUI=typeat len=1
+01:50:59 GUI=wait 300
+01:50:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:51:00 GUI=typed len=315 path=C:\course\16\day-report\tests\test_report.py
+01:51:02 GUI=savecheck path=C:\course\16\day-report\tests\test_report.py bytes=315
+01:51:02 GUI=file-after path=C:\course\16\day-report\tests\test_report.py chars=315 sha=12f69092583457b0a9b128af2dab14085aa63f7606e71ca4b39345eaba9007bb
+01:51:02 GUI=file-text import pandas as pd | from day_report.report import by_region | CITIES = pd.DataFrame({"city": ["Tanta", "Cairo"], "region": ["Delta", "Capital"]}) | ROWS = [ |     {"order": "1", "city": "Tanta", "amount": 100}, |     {"order": "2", "city": "Tanta", "amount": 50}, |     {"order": "3", "city": "Cairo", "amount": 30}, | ]
+01:51:04 GUI=wait 1400
+01:51:04 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:51:04 GUI=key {HOME}
+01:51:05 GUI=wait 150
+01:51:05 TERMFOCUS=True fg=328360 term=328360 editor=197306
+01:51:06 GUI=wait 500
+01:51:07 BEAT_START=P05A_TEST_REPORT_ADD AT=448.778
+01:51:07 FIXTURE-OK P05A_TEST_REPORT_ADD
+01:51:07 TYPE-MS beat=P05A_TEST_REPORT_ADD ms=200
+01:51:10 FITCODE rect=0,0,1920,1080 title=test_report.py - day-report - Visual Studio Code [Administrator]
+01:51:10 FITCODE-LIFT pass=0 dx=0 dy=23
+01:51:11 FITCODE-LIFT pass=1 dx=0 dy=23
+01:51:11 FITCODE-LIFT rect=0,0,1920,1080 client=0,0 crop=0,23
+01:51:11 FITCODE-LIFT-OFF by 0,-23 - editor frame will be checked by eye
+01:51:12 GUI=wait 900
+01:51:12 GUIOPEN target=C:/course/16/day-report/tests/test_report.py exists=True rel=test_report.py
+01:51:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:51:13 GUI=cli-open target=C:\course\16\day-report\tests\test_report.py
+01:51:16 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:51:17 GUI=cli-open test_report.py opened=True
+01:51:17 GUIWINDOW=0,0,1920,1080 FULL=True title test_report.py - day-report - Visual Studio Code [Administrator]
+01:51:17 GUI=open C:/course/16/day-report/tests/test_report.py route=quickopen-or-newfile
+01:51:18 GUIWINDOW=0,0,1920,1080 HWND=197306
+01:51:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:51:21 GUI=open C:/course/16/day-report/tests/test_report.py refullscreen=asserted
+01:51:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:51:22 GUI=overlay-dismiss esc=2
+01:51:23 GUI=wait 1400
+01:51:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:51:24 GUI=key ^{HOME}
+01:51:24 GUI=wait 300
+01:51:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:51:25 GUI=key {DOWN 8}
+01:51:26 GUI=wait 300
+01:51:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:51:32 GUI=typeat len=22
+01:51:32 GUI=wait 400
+01:51:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:51:33 GUI=key ^{HOME}
+01:51:33 GUI=wait 300
+01:51:33 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:51:34 GUI=key {DOWN 9}
+01:51:34 GUI=wait 300
+01:51:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:51:43 GUI=typeat len=37
+01:51:44 GUI=wait 400
+01:51:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:51:45 GUI=key ^{HOME}
+01:51:45 GUI=wait 300
+01:51:45 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:51:46 GUI=key {DOWN 10}
+01:51:46 GUI=wait 300
+01:51:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:52:00 GUI=typeat len=61
+01:52:01 GUI=wait 400
+01:52:01 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:52:02 GUI=key ^{HOME}
+01:52:02 GUI=wait 300
+01:52:02 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:52:03 GUI=key {DOWN 11}
+01:52:03 GUI=wait 300
+01:52:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:52:14 GUI=typeat len=47
+01:52:15 GUI=wait 400
+01:52:15 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:52:16 GUI=key ^{HOME}
+01:52:16 GUI=wait 300
+01:52:16 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:52:17 GUI=key {DOWN 12}
+01:52:17 GUI=wait 300
+01:52:17 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:52:29 GUI=typeat len=49
+01:52:29 GUI=wait 400
+01:52:29 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:52:30 GUI=typed len=536 path=C:\course\16\day-report\tests\test_report.py
+01:52:32 GUI=savecheck path=C:\course\16\day-report\tests\test_report.py bytes=536
+01:52:32 GUI=file-after path=C:\course\16\day-report\tests\test_report.py chars=536 sha=d49a84da36da9b09cafcb981fe90b2f463f1b74c18a51758daf4dc5dd4348a5f
+01:52:32 GUI=file-text import pandas as pd | from day_report.report import by_region | CITIES = pd.DataFrame({"city": ["Tanta", "Cairo"], "region": ["Delta", "Capital"]}) | ROWS = [ |     {"order": "1", "city": "Tanta", "amount": 100}, |     {"order": "2", "city": "Tanta", "amount": 50}, |     {"order": "3", "city": "Cairo", "amount": 30}, | ]def test_by_region(): |     report = by_region(ROWS, CITIES) |     assert report["region"].tolist() == ["Capital", "Delta"] |     assert report["orders"].tolist() == [1, 2] |     assert report["total"].tolist() == [30, 150] |
+01:52:34 GUI=wait 1400
+01:52:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:52:34 GUI=key {HOME}
+01:52:35 GUI=wait 150
+01:52:35 TERMFOCUS=True fg=328360 term=328360 editor=197306
+01:52:36 GUI=wait 500
+01:52:37 BEAT_START=P05B_TEST_REPORT_RUN AT=538.811
+01:52:37 FIXTURE-OK P05B_TEST_REPORT_RUN
+01:52:38 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+01:52:38 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:52:39 TERMCLEAR-PRE=P05B_TEST_REPORT_RUN
+01:52:39 TYPE-MS beat=P05B_TEST_REPORT_RUN ms=200
+01:52:40 TERMFOCUS=True fg=328360 term=328360 editor=197306
+01:52:42 TERMFIT rect=0,0,1920,777 ok=True
+01:52:42 TERMFOCUS=True fg=328360 term=328360 editor=197306
+01:52:43 TRANSITION-CLEAR P05B_TEST_REPORT_RUN
+01:52:43 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:52:44 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:52:44 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:52:45 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:52:45 PROMPTWAIT=prompt waited=0.72
+01:52:45 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:52:45 LINE-CLEAR skip clean prompt
+01:52:49 TYPED=python -m pytest -q T=550.91
+01:52:59 DWELL=9000 AFTER=python -m pytest -q
+01:53:00 PROMPTWAIT=prompt waited=0.44
+01:53:00 LINE-CLEAR skip clean prompt
+01:53:02 TYPED=git add . T=564.01
+01:53:05 DWELL=1500 AFTER=git add .
+01:53:06 PROMPTWAIT=prompt waited=1.05
+01:53:06 LINE-CLEAR skip clean prompt
+01:53:16 TYPED=git commit -m "Test the orders and the report" T=577.839
+01:53:20 DWELL=2500 AFTER=git commit -m "Test the orders and the report"
+01:53:33 OUTPUT-SETTLE P05B_TEST_REPORT_RUN ticks=30 stable=0 changed=True
+01:53:34 PAGECLOSE-FOCUS try=1 fg=328360 term=328360
+01:53:37 PAGECLOSE=sentinel-screen P05B_TEST_REPORT_RUN
+01:53:38 BEAT_START=P08A_README_NEW AT=599.529
+01:53:38 FIXTURE-OK P08A_README_NEW
+01:53:38 TYPE-MS beat=P08A_README_NEW ms=200
+01:53:40 FITCODE rect=0,0,1920,1080 title=test_report.py - day-report - Visual Studio Code [Administrator]
+01:53:41 FITCODE-LIFT pass=0 dx=0 dy=23
+01:53:42 FITCODE-LIFT pass=1 dx=0 dy=23
+01:53:42 FITCODE-LIFT rect=0,0,1920,1080 client=0,0 crop=0,23
+01:53:42 FITCODE-LIFT-OFF by 0,-23 - editor frame will be checked by eye
+01:53:43 GUI=wait 900
+01:53:43 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:53:45 GUI=newfile
+01:53:46 GUI=wait 1000
+01:53:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:53:46 GUI=save-path C:/course/16/day-report/README.md -> C:\course\16\day-report\README.md runCwd=/c/course/16/day-report
+01:54:02 GUI=save C:/course/16/day-report/README.md attempt=1 EXISTS=True
+01:54:02 GUI=save-ok C:/course/16/day-report/README.md openPath=C:\course\16\day-report\README.md
+01:54:03 GUI=wait 900
+01:54:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:54:06 GUI=typeat len=12
+01:54:06 GUI=wait 300
+01:54:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:54:07 GUI=key {ENTER}
+01:54:07 GUI=wait 200
+01:54:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:54:23 GUI=typeat len=72
+01:54:23 GUI=wait 300
+01:54:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:54:24 GUI=key {ENTER}
+01:54:24 GUI=wait 200
+01:54:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:54:26 GUI=typeat len=7
+01:54:27 GUI=wait 300
+01:54:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:54:28 GUI=key {ENTER}
+01:54:28 GUI=wait 200
+01:54:28 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:54:33 GUI=typeat len=20
+01:54:33 GUI=wait 300
+01:54:33 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:54:34 GUI=key {ENTER}
+01:54:34 GUI=wait 200
+01:54:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:54:41 GUI=typeat len=29
+01:54:41 GUI=wait 300
+01:54:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:54:42 GUI=key {ENTER}
+01:54:42 GUI=wait 200
+01:54:42 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:54:53 GUI=typeat len=46
+01:54:53 GUI=wait 300
+01:54:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:54:54 GUI=key {ENTER}
+01:54:54 GUI=wait 200
+01:54:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:55:00 GUI=typeat len=26
+01:55:00 GUI=wait 300
+01:55:00 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:55:01 GUI=key {ENTER}
+01:55:01 GUI=wait 200
+01:55:01 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:55:05 GUI=typeat len=16
+01:55:06 GUI=wait 300
+01:55:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:55:07 GUI=key {ENTER}
+01:55:07 GUI=wait 200
+01:55:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:55:08 GUI=typeat len=3
+01:55:08 GUI=wait 300
+01:55:08 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:55:09 GUI=typed len=247 path=C:\course\16\day-report\README.md
+01:55:11 GUI=savecheck path=C:\course\16\day-report\README.md bytes=247
+01:55:11 GUI=file-after path=C:\course\16\day-report\README.md chars=247 sha=1c08d7d39419fcb8424b0195653e4ef1734a0d77e275db5dd0264db8652f0259
+01:55:11 GUI=file-text # Day report | Reports the orders of one day by region. Needs Python 3.14 and Git Bash. | ```bash | python -m venv .venv | source .venv/Scripts/activate | python -m pip install -r requirements.txt -e . | day-report data/orders.csv | python -m pytest | ```
+01:55:13 GUI=wait 1400
+01:55:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:55:14 GUI=key {HOME}
+01:55:14 GUI=wait 150
+01:55:15 TERMFOCUS=True fg=328360 term=328360 editor=197306
+01:55:15 GUI=wait 500
+01:55:16 BEAT_START=P08B_README_COMMIT AT=697.943
+01:55:16 FIXTURE-OK P08B_README_COMMIT
+01:55:17 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+01:55:17 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:55:18 TERMCLEAR-PRE=P08B_README_COMMIT
+01:55:18 TYPE-MS beat=P08B_README_COMMIT ms=200
+01:55:19 TERMFOCUS=True fg=328360 term=328360 editor=197306
+01:55:21 TERMFIT rect=0,0,1920,777 ok=True
+01:55:21 TERMFOCUS=True fg=328360 term=328360 editor=197306
+01:55:22 TRANSITION-CLEAR P08B_README_COMMIT
+01:55:22 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:55:23 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:55:23 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:55:24 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:55:24 PROMPTWAIT=prompt waited=0.63
+01:55:24 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:55:24 LINE-CLEAR skip clean prompt
+01:55:26 TYPED=git add . T=707.893
+01:55:29 DWELL=1500 AFTER=git add .
+01:55:29 PROMPT-ROW-TOP y=77 green=32 cand=4,4,32,29
+01:55:29 PROMPT-ROW-TOP y=77 green=32 cand=4,32,29,17
+01:55:30 PROMPT-ROW-TOP y=77 green=32 cand=4,4,32,29
+01:55:30 PROMPTWAIT=prompt waited=0.64
+01:55:30 PROMPT-ROW-TOP y=77 green=32 cand=4,4,32,29
+01:55:30 LINE-CLEAR skip clean prompt
+01:55:38 TYPED=git commit -m "Explain how to run it" T=719.544
+01:55:42 DWELL=2500 AFTER=git commit -m "Explain how to run it"
+01:55:43 SETUP-OFFCAMERA rc=0 cmd=cd /c/course/16
+01:55:43 BEAT_START=P09A_STRANGER AT=724.61
+01:55:43 FIXTURE-OK P09A_STRANGER
+01:55:44 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+01:55:44 PROMPT-ROW-TOP y=249 green=32 cand=4,4,32,29
+01:55:44 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:55:45 TERMCLEAR-PRE=P09A_STRANGER
+01:55:45 TYPE-MS beat=P09A_STRANGER ms=200
+01:55:46 TERMFOCUS=True fg=328360 term=328360 editor=197306
+01:55:48 TERMFIT rect=0,0,1920,777 ok=True
+01:55:48 TERMFOCUS=True fg=328360 term=328360 editor=197306
+01:55:48 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:55:49 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:55:49 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:55:49 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:55:49 PROMPTWAIT=prompt waited=0.62
+01:55:50 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:55:50 LINE-CLEAR skip clean prompt
+01:55:56 TYPED=git clone day-report stranger T=737.739
+01:56:03 DWELL=6000 AFTER=git clone day-report stranger
+01:56:03 PROMPT-ROW-TOP y=119 green=40 cand=5,4,27,40
+01:56:04 PROMPT-ROW-TOP y=119 green=40 cand=5,4,27,40
+01:56:04 PROMPT-ROW-TOP y=119 green=40 cand=5,4,27,40
+01:56:04 PROMPTWAIT=prompt waited=0.7
+01:56:04 PROMPT-ROW-TOP y=119 green=40 cand=5,4,27,40
+01:56:04 LINE-CLEAR skip clean prompt
+01:56:07 TYPED=cd stranger T=748.564
+01:56:09 DWELL=1200 AFTER=cd stranger
+01:56:09 PROMPT-ROW-TOP y=205 green=40 cand=5,4,27,40
+01:56:10 PROMPT-ROW-TOP y=205 green=40 cand=5,4,27,40
+01:56:10 PROMPT-ROW-TOP y=205 green=40 cand=5,4,27,40
+01:56:10 PROMPTWAIT=prompt waited=0.68
+01:56:10 PROMPT-ROW-TOP y=205 green=40 cand=5,4,27,40
+01:56:10 LINE-CLEAR skip clean prompt
+01:56:13 TYPED=cat README.md T=755.001
+01:56:18 DWELL=3500 AFTER=cat README.md
+01:56:26 PROMPTWAIT=timeout waited=8.21
+01:56:26 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+01:56:26 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+01:56:27 LINE-CLEAR ctrl-u python -m venv .venv
+01:56:31 TYPED=python -m venv .venv T=773.115
+01:56:42 DWELL=9000 AFTER=python -m venv .venv
+01:56:43 PROMPTWAIT=prompt waited=1.3
+01:56:43 LINE-CLEAR skip clean prompt
+01:56:49 TYPED=source .venv/Scripts/activate T=791.2
+01:56:52 DWELL=1200 AFTER=source .venv/Scripts/activate
+01:56:53 PROMPTWAIT=prompt waited=0.86
+01:56:53 LINE-CLEAR skip clean prompt
+01:57:03 TYPED=python -m pip install -r requirements.txt -e . T=804.538
+01:58:04 DWELL=60000 AFTER=python -m pip install -r requirements.txt -e .
+01:58:17 OUTPUT-SETTLE P09A_STRANGER ticks=30 stable=0 changed=True
+01:58:18 PAGECLOSE-FOCUS try=1 fg=328360 term=328360
+01:58:21 PAGECLOSE=sentinel-screen P09A_STRANGER
+01:58:22 BEAT_START=P09B_STRANGER_RUN AT=883.665
+01:58:22 FIXTURE-OK P09B_STRANGER_RUN
+01:58:23 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+01:58:23 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:58:24 TERMCLEAR-PRE=P09B_STRANGER_RUN
+01:58:24 TYPE-MS beat=P09B_STRANGER_RUN ms=200
+01:58:25 TERMFOCUS=True fg=328360 term=328360 editor=197306
+01:58:27 TERMFIT rect=0,0,1920,777 ok=True
+01:58:27 TERMFOCUS=True fg=328360 term=328360 editor=197306
+01:58:28 TRANSITION-CLEAR P09B_STRANGER_RUN
+01:58:28 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:58:29 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:58:29 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:58:29 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:58:29 PROMPTWAIT=prompt waited=0.66
+01:58:30 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:58:30 LINE-CLEAR skip clean prompt
+01:58:35 TYPED=day-report data/orders.csv T=897.065
+01:58:40 DWELL=3500 AFTER=day-report data/orders.csv
+01:58:40 PROMPT-ROW-TOP y=335 green=32 cand=4,32,29,17
+01:58:40 PROMPT-ROW-TOP y=335 green=32 cand=4,4,32,29
+01:58:41 PROMPT-ROW-TOP y=335 green=32 cand=4,4,32,29
+01:58:41 PROMPTWAIT=prompt waited=0.64
+01:58:41 PROMPT-ROW-TOP y=335 green=32 cand=4,32,29,17
+01:58:41 LINE-CLEAR skip clean prompt
+01:58:45 TYPED=python -m pytest T=906.376
+01:59:06 DWELL=20000 AFTER=python -m pytest
+01:59:19 OUTPUT-SETTLE P09B_STRANGER_RUN ticks=30 stable=0 changed=False
+01:59:20 PAGECLOSE-FOCUS try=1 fg=328360 term=328360
+01:59:23 PAGECLOSE=sentinel-screen P09B_STRANGER_RUN
+01:59:24 SETUP-OFFCAMERA rc=0 cmd=cd /c/course/16/day-report
+01:59:24 BEAT_START=P11_DOUBLED AT=945.81
+01:59:24 FIXTURE-OK P11_DOUBLED
+01:59:25 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+01:59:25 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:59:26 TERMCLEAR-PRE=P11_DOUBLED
+01:59:26 TYPE-MS beat=P11_DOUBLED ms=200
+01:59:27 TERMFOCUS=True fg=328360 term=328360 editor=197306
+01:59:29 TERMFIT rect=0,0,1920,777 ok=True
+01:59:29 TERMFOCUS=True fg=328360 term=328360 editor=197306
+01:59:30 TRANSITION-CLEAR P11_DOUBLED
+01:59:30 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:59:31 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:59:31 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:59:31 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:59:31 PROMPTWAIT=prompt waited=0.65
+01:59:32 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+01:59:32 LINE-CLEAR skip clean prompt
+01:59:38 TYPED=cd /c/course/16/day-report T=959.232
+01:59:40 DWELL=900 AFTER=cd /c/course/16/day-report
+01:59:40 PROMPT-ROW-TOP y=77 green=32 cand=4,4,32,29
+01:59:40 PROMPT-ROW-TOP y=77 green=32 cand=4,4,32,29
+01:59:40 PROMPT-ROW-TOP y=77 green=32 cand=4,32,29,17
+01:59:40 PROMPTWAIT=prompt waited=0.68
+01:59:41 PROMPT-ROW-TOP y=77 green=32 cand=4,32,29,17
+01:59:41 LINE-CLEAR skip clean prompt
+01:59:47 TYPED=source .venv/Scripts/activate T=968.708
+01:59:49 DWELL=900 AFTER=source .venv/Scripts/activate
+01:59:49 PROMPT-ROW-TOP y=119 green=40 cand=5,4,27,40
+01:59:49 PROMPT-ROW-TOP y=119 green=40 cand=5,4,27,40
+01:59:50 PROMPT-ROW-TOP y=119 green=40 cand=5,4,27,40
+01:59:50 PROMPTWAIT=prompt waited=0.67
+01:59:50 PROMPT-ROW-TOP y=119 green=40 cand=5,4,27,40
+01:59:50 LINE-CLEAR skip clean prompt
+01:59:54 TYPED=python measure.py T=975.637
+02:00:10 DWELL=15000 AFTER=python measure.py
+02:00:12 OUTPUT-SETTLE P11_DOUBLED ticks=3 stable=3 changed=False
+02:00:12 PAGECLOSE-FOCUS try=1 fg=328360 term=328360
+02:00:36 PAGECLOSE-FOCUS try=2 fg=328360 term=328360
+02:00:39 PAGECLOSE=sentinel-screen P11_DOUBLED
+02:00:40 BEAT_START=P13A_BRANCH AT=1022.152
+02:00:40 FIXTURE-OK P13A_BRANCH
+02:00:41 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+02:00:41 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:41 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:42 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:42 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:42 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:43 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:43 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:43 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:43 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:44 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:44 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:44 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:44 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:45 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:45 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:45 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:46 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:46 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:46 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:46 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:47 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:47 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:47 PROMPTWAIT=settled-no-prompt waited=5.68 green=0
+02:00:47 PROMPTWAIT=error the shell prompt did not come back after 5.68 s - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back after 5.68 s - a program is still running"
+02:00:47 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:47 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:47 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:48 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:48 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:48 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:49 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:49 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:49 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:49 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:50 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:50 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:50 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:51 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:51 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:51 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:51 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:52 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:52 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:52 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:52 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:53 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:53 PROMPTWAIT=settled-no-prompt waited=5.63 green=0
+02:00:53 PROMPTWAIT=error the shell prompt did not come back after 5.63 s - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back after 5.63 s - a program is still running"
+02:00:53 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+02:00:53 CLEAR-FALLBACK ctrl-l ink 1076->576 noread=2
+02:00:53 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:00:54 TERMCLEAR-PRE=P13A_BRANCH
+02:00:54 TYPE-MS beat=P13A_BRANCH ms=200
+02:00:55 TERMFOCUS=True fg=328360 term=328360 editor=197306
+02:00:57 TERMFIT rect=0,0,1920,777 ok=True
+02:00:57 TERMFOCUS=True fg=328360 term=328360 editor=197306
+02:00:58 TRANSITION-CLEAR P13A_BRANCH
+02:00:58 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:00:59 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:00:59 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:01:00 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:01:00 PROMPTWAIT=prompt waited=0.67
+02:01:00 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:01:00 LINE-CLEAR skip clean prompt
+02:01:05 TYPED=git switch -c batches T=1046.316
+02:01:08 DWELL=2000 AFTER=git switch -c batches
+02:01:09 BEAT_START=P13B_BATCHES_EDIT AT=1050.728
+02:01:09 FIXTURE-OK P13B_BATCHES_EDIT
+02:01:09 TYPE-MS beat=P13B_BATCHES_EDIT ms=200
+02:01:12 FITCODE rect=0,0,1920,1080 title=README.md - day-report - Visual Studio Code [Administrator]
+02:01:12 FITCODE-LIFT pass=0 dx=0 dy=23
+02:01:13 FITCODE-LIFT pass=1 dx=0 dy=23
+02:01:13 FITCODE-LIFT rect=0,0,1920,1080 client=0,0 crop=0,23
+02:01:13 FITCODE-LIFT-OFF by 0,-23 - editor frame will be checked by eye
+02:01:14 GUI=wait 900
+02:01:14 GUIOPEN target=C:/course/16/day-report/src/day_report/report.py exists=True rel=report.py
+02:01:14 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:01:15 GUI=cli-open target=C:\course\16\day-report\src\day_report\report.py
+02:01:18 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:01:19 GUI=cli-open report.py opened=True
+02:01:19 GUIWINDOW=0,0,1920,1080 FULL=True title report.py - day-report - Visual Studio Code [Administrator]
+02:01:19 GUI=open C:/course/16/day-report/src/day_report/report.py route=quickopen-or-newfile
+02:01:20 GUIWINDOW=0,0,1920,1080 HWND=197306
+02:01:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:01:23 GUI=open C:/course/16/day-report/src/day_report/report.py refullscreen=asserted
+02:01:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:01:24 GUI=overlay-dismiss esc=2
+02:01:25 GUI=wait 1400
+02:01:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:01:26 GUI=key ^{HOME}
+02:01:27 GUI=wait 300
+02:01:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:01:27 GUI=key {DOWN 1}
+02:01:28 GUI=wait 300
+02:01:28 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:01:28 GUI=key {HOME}
+02:01:29 GUI=wait 200
+02:01:29 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:01:29 GUI=key {HOME}
+02:01:30 GUI=wait 200
+02:01:30 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:01:31 GUI=key +{END}
+02:01:31 GUI=selection len=28 text=def by_region(rows, cities):
+02:01:31 GUI=wait 200
+02:01:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:01:37 GUI=typeat len=27
+02:01:38 GUI=wait 400
+02:01:38 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:01:39 GUI=key ^{HOME}
+02:01:39 GUI=wait 300
+02:01:39 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:01:40 GUI=key {DOWN 1}
+02:01:40 GUI=wait 300
+02:01:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:01:50 GUI=typeat len=42
+02:01:51 GUI=wait 400
+02:01:51 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:01:52 GUI=key ^{END}
+02:01:52 GUI=wait 300
+02:01:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:01:58 GUI=typeat len=28
+02:01:59 GUI=wait 400
+02:01:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:02:00 GUI=key ^{END}
+02:02:00 GUI=wait 300
+02:02:00 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:02:09 GUI=typeat len=35
+02:02:09 GUI=wait 400
+02:02:09 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:02:10 GUI=key ^{END}
+02:02:10 GUI=wait 300
+02:02:10 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:02:21 GUI=typeat len=43
+02:02:21 GUI=wait 400
+02:02:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:02:22 GUI=key ^{END}
+02:02:22 GUI=wait 300
+02:02:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:02:33 GUI=typeat len=46
+02:02:34 GUI=wait 400
+02:02:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:02:34 GUI=key ^{END}
+02:02:35 GUI=wait 300
+02:02:35 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:02:50 GUI=typeat len=68
+02:02:51 GUI=wait 400
+02:02:51 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:02:51 GUI=typed len=654 path=C:\course\16\day-report\src\day_report\report.py
+02:02:54 GUI=savecheck path=C:\course\16\day-report\src\day_report\report.py bytes=642
+02:02:54 GUI=file-after path=C:\course\16\day-report\src\day_report\report.py chars=642 sha=680d08a6a80e87f98bb6e3fd0f14d196b01fa0a7bdeee4cecbe9cecf7884d9bc
+02:02:54 GUI=file-text import pandas as pd | from day_report.batches import in_batches | def one_part(rows, cities): |     table = pd.DataFrame(rows, columns=["order", "city", "amount"]) |     table = table.merge(cities, on="city", how="left", validate="many_to_one") |     table["region"] = table["region"].fillna("No region") |     groups = table.groupby("region", as_index=False) |     return groups.agg(orders=("order", "count"), total=("amount", "sum")) | def by_region(rows, cities): |     parts = [one_part([], cities)] |     for batch in in_batches(rows, 10_000): |         parts.append(one_part(batch, cities)) |     return pd.concat(parts).groupby("region", as_index=False).sum()
+02:02:55 GUI=wait 1400
+02:02:55 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:02:56 GUI=key {HOME}
+02:02:56 GUI=wait 150
+02:02:57 TERMFOCUS=True fg=328360 term=328360 editor=197306
+02:02:58 GUI=wait 500
+02:02:59 BEAT_START=P13C_BATCHES_RUN AT=1160.45
+02:02:59 FIXTURE-OK P13C_BATCHES_RUN
+02:03:00 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+02:03:00 PROMPT-ROW-TOP y=119 green=40 cand=5,4,27,40
+02:03:00 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:03:01 TERMCLEAR-PRE=P13C_BATCHES_RUN
+02:03:01 TYPE-MS beat=P13C_BATCHES_RUN ms=200
+02:03:01 TERMFOCUS=True fg=328360 term=328360 editor=197306
+02:03:04 TERMFIT rect=0,0,1920,777 ok=True
+02:03:04 TERMFOCUS=True fg=328360 term=328360 editor=197306
+02:03:04 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:03:05 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:03:05 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:03:05 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:03:05 PROMPTWAIT=prompt waited=0.66
+02:03:05 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:03:05 LINE-CLEAR skip clean prompt
+02:03:10 TYPED=python -m pytest -q T=1171.599
+02:03:20 DWELL=9000 AFTER=python -m pytest -q
+02:03:34 OUTPUT-SETTLE P13C_BATCHES_RUN ticks=30 stable=0 changed=True
+02:03:34 PAGECLOSE-FOCUS try=1 fg=328360 term=328360
+02:03:37 PAGECLOSE=sentinel-screen P13C_BATCHES_RUN
+02:03:38 BEAT_START=P14A_FLAT AT=1199.793
+02:03:38 FIXTURE-OK P14A_FLAT
+02:03:39 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+02:03:39 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:03:40 TERMCLEAR-PRE=P14A_FLAT
+02:03:40 TYPE-MS beat=P14A_FLAT ms=200
+02:03:41 TERMFOCUS=True fg=328360 term=328360 editor=197306
+02:03:43 TERMFIT rect=0,0,1920,777 ok=True
+02:03:43 TERMFOCUS=True fg=328360 term=328360 editor=197306
+02:03:44 TRANSITION-CLEAR P14A_FLAT
+02:03:44 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:03:45 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:03:45 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:03:46 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:03:46 PROMPTWAIT=prompt waited=0.76
+02:03:46 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:03:46 LINE-CLEAR skip clean prompt
+02:03:50 TYPED=python measure.py T=1211.537
+02:04:06 DWELL=15000 AFTER=python measure.py
+02:04:06 PROMPT-ROW-TOP y=163 green=32 cand=4,4,32,29
+02:04:06 PROMPT-ROW-TOP y=163 green=32 cand=4,4,32,29
+02:04:07 PROMPT-ROW-TOP y=163 green=32 cand=4,32,29,17
+02:04:07 PROMPTWAIT=prompt waited=0.65
+02:04:07 PROMPT-ROW-TOP y=163 green=32 cand=4,32,29,17
+02:04:07 LINE-CLEAR skip clean prompt
+02:04:09 TYPED=git add . T=1230.919
+02:04:12 DWELL=1500 AFTER=git add .
+02:04:13 PROMPTWAIT=prompt waited=1.55
+02:04:14 LINE-CLEAR skip clean prompt
+02:04:23 TYPED=git commit -m "Count the orders in batches" T=1244.637
+02:04:27 DWELL=2500 AFTER=git commit -m "Count the orders in batches"
+02:04:27 PROMPTWAIT=prompt waited=0.67
+02:04:27 LINE-CLEAR skip clean prompt
+02:04:31 TYPED=git switch main T=1252.691
+02:04:34 DWELL=1500 AFTER=git switch main
+02:04:35 PROMPTWAIT=prompt waited=1.09
+02:04:35 LINE-CLEAR skip clean prompt
+02:04:39 TYPED=git merge batches T=1260.572
+02:04:42 DWELL=2000 AFTER=git merge batches
+02:04:56 OUTPUT-SETTLE P14A_FLAT ticks=30 stable=0 changed=True
+02:04:56 PAGECLOSE-FOCUS try=1 fg=328360 term=328360
+02:04:59 PAGECLOSE=sentinel-screen P14A_FLAT
+02:05:00 SETUP-OFFCAMERA rc=0 cmd=cd /c/course/16 && python camera_app.py 2 > /dev/null
+02:05:00 BEAT_START=P18A_CHECK2 AT=1282.036
+02:05:00 FIXTURE-OK P18A_CHECK2
+02:05:01 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+02:05:02 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:05:02 TERMCLEAR-PRE=P18A_CHECK2
+02:05:02 TYPE-MS beat=P18A_CHECK2 ms=200
+02:05:03 TERMFOCUS=True fg=328360 term=328360 editor=197306
+02:05:05 TERMFIT rect=0,0,1920,777 ok=True
+02:05:05 TERMFOCUS=True fg=328360 term=328360 editor=197306
+02:05:06 TRANSITION-CLEAR P18A_CHECK2
+02:05:06 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:05:07 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:05:07 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:05:08 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:05:08 PROMPTWAIT=prompt waited=0.62
+02:05:08 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:05:08 LINE-CLEAR skip clean prompt
+02:05:15 TYPED=python ../check_app.py --part 2 T=1296.523
+02:07:16 DWELL=120000 AFTER=python ../check_app.py --part 2
+02:07:29 OUTPUT-SETTLE P18A_CHECK2 ticks=30 stable=0 changed=True
+02:07:30 PAGECLOSE-FOCUS try=1 fg=328360 term=328360
+02:07:33 PAGECLOSE=sentinel-screen P18A_CHECK2
+02:07:34 BEAT_START=P18B_COMMIT AT=1435.625
+02:07:34 FIXTURE-OK P18B_COMMIT
+02:07:35 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+02:07:35 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:07:36 TERMCLEAR-PRE=P18B_COMMIT
+02:07:36 TYPE-MS beat=P18B_COMMIT ms=200
+02:07:37 TERMFOCUS=True fg=328360 term=328360 editor=197306
+02:07:39 TERMFIT rect=0,0,1920,777 ok=True
+02:07:39 TERMFOCUS=True fg=328360 term=328360 editor=197306
+02:07:40 TRANSITION-CLEAR P18B_COMMIT
+02:07:40 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:07:41 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:07:41 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:07:41 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:07:41 PROMPTWAIT=prompt waited=0.72
+02:07:42 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:07:42 LINE-CLEAR skip clean prompt
+02:07:44 TYPED=git add . T=1445.628
+02:07:47 DWELL=1500 AFTER=git add .
+02:07:48 PROMPTWAIT=prompt waited=1.08
+02:07:48 LINE-CLEAR skip clean prompt
+02:08:00 TYPED=git commit -m "Report one region and explain the parts" T=1461.35
+02:08:03 DWELL=2500 AFTER=git commit -m "Report one region and explain the parts"
+02:08:05 BEAT_START=P18C_CHECK2_AGAIN AT=1466.275
+02:08:05 FIXTURE-OK P18C_CHECK2_AGAIN
+02:08:05 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+02:08:06 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:08:06 TERMCLEAR-PRE=P18C_CHECK2_AGAIN
+02:08:06 TYPE-MS beat=P18C_CHECK2_AGAIN ms=200
+02:08:07 TERMFOCUS=True fg=328360 term=328360 editor=197306
+02:08:10 TERMFIT rect=0,0,1920,777 ok=True
+02:08:10 TERMFOCUS=True fg=328360 term=328360 editor=197306
+02:08:10 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:08:10 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:08:11 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:08:11 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:08:11 PROMPTWAIT=prompt waited=0.62
+02:08:11 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:08:11 LINE-CLEAR skip clean prompt
+02:08:18 TYPED=python ../check_app.py --part 2 T=1479.728
+02:10:49 DWELL=150000 AFTER=python ../check_app.py --part 2
+02:11:03 OUTPUT-SETTLE P18C_CHECK2_AGAIN ticks=30 stable=0 changed=False
+02:11:03 PAGECLOSE-FOCUS try=1 fg=328360 term=328360
+02:11:06 PAGECLOSE=sentinel-screen P18C_CHECK2_AGAIN
+02:11:07 BEAT_START=P19A_LAST_EDIT AT=1648.914
+02:11:07 FIXTURE-OK P19A_LAST_EDIT
+02:11:07 TYPE-MS beat=P19A_LAST_EDIT ms=200
+02:11:10 FITCODE rect=0,0,1920,1080 title=report.py - day-report - Visual Studio Code [Administrator]
+02:11:10 FITCODE-LIFT pass=0 dx=0 dy=23
+02:11:11 FITCODE-LIFT pass=1 dx=0 dy=23
+02:11:11 FITCODE-LIFT rect=0,0,1920,1080 client=0,0 crop=0,23
+02:11:11 FITCODE-LIFT-OFF by 0,-23 - editor frame will be checked by eye
+02:11:12 GUI=wait 900
+02:11:12 GUIOPEN target=C:/course/16/day-report/tests/test_report.py exists=True rel=test_report.py
+02:11:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:11:13 GUI=cli-open target=C:\course\16\day-report\tests\test_report.py
+02:11:16 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:11:17 GUI=cli-open test_report.py opened=True
+02:11:17 GUIWINDOW=0,0,1920,1080 FULL=True title test_report.py - day-report - Visual Studio Code [Administrator]
+02:11:17 GUI=open C:/course/16/day-report/tests/test_report.py route=quickopen-or-newfile
+02:11:18 GUIWINDOW=0,0,1920,1080 HWND=197306
+02:11:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:11:21 GUI=open C:/course/16/day-report/tests/test_report.py refullscreen=asserted
+02:11:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:11:22 GUI=overlay-dismiss esc=2
+02:11:24 GUI=wait 1400
+02:11:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:11:24 GUI=key ^{HOME}
+02:11:25 GUI=wait 300
+02:11:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:11:26 GUI=key {DOWN 8}
+02:11:26 GUI=wait 300
+02:11:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:11:38 GUI=typeat len=51
+02:11:38 GUI=wait 400
+02:11:38 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:11:39 GUI=key ^{HOME}
+02:11:39 GUI=wait 300
+02:11:39 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:11:40 GUI=key {DOWN 12}
+02:11:41 GUI=wait 300
+02:11:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:11:41 GUI=key {HOME}
+02:11:42 GUI=wait 200
+02:11:42 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:11:42 GUI=key {HOME}
+02:11:43 GUI=wait 200
+02:11:43 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:11:44 GUI=key +{END}
+02:11:44 GUI=selection len=60 text=    assert report["region"].tolist() == ["Capital", "Delta"]
+02:11:44 GUI=wait 200
+02:11:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:12:00 GUI=typeat len=73
+02:12:01 GUI=wait 400
+02:12:01 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:12:02 GUI=key ^{HOME}
+02:12:02 GUI=wait 300
+02:12:02 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:12:03 GUI=key {DOWN 13}
+02:12:03 GUI=wait 300
+02:12:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:12:04 GUI=key {HOME}
+02:12:04 GUI=wait 200
+02:12:04 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:12:05 GUI=key {HOME}
+02:12:05 GUI=wait 200
+02:12:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:12:06 GUI=key +{END}
+02:12:06 GUI=selection len=46 text=    assert report["orders"].tolist() == [1, 2]
+02:12:07 GUI=wait 200
+02:12:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:12:18 GUI=typeat len=49
+02:12:18 GUI=wait 400
+02:12:18 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:12:19 GUI=key ^{HOME}
+02:12:19 GUI=wait 300
+02:12:19 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:12:20 GUI=key {DOWN 14}
+02:12:20 GUI=wait 300
+02:12:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:12:21 GUI=key {HOME}
+02:12:21 GUI=wait 200
+02:12:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:12:22 GUI=key {HOME}
+02:12:22 GUI=wait 200
+02:12:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:12:23 GUI=key +{END}
+02:12:24 GUI=selection len=48 text=    assert report["total"].tolist() == [30, 150]
+02:12:24 GUI=wait 200
+02:12:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:12:36 GUI=typeat len=52
+02:12:36 GUI=wait 400
+02:12:36 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:12:37 GUI=typed len=867 path=C:\course\16\day-report\tests\test_report.py
+02:12:39 GUI=savecheck path=C:\course\16\day-report\tests\test_report.py bytes=847
+02:12:39 GUI=file-after path=C:\course\16\day-report\tests\test_report.py chars=847 sha=aaf425f0b95fefe3c6a4c078b5d83787ec183d57f5b168ad1010bc8eb3bf507a
+02:12:39 GUI=file-text import pandas as pd | import pytest | from day_report.report import by_region, pick_region | CITIES = pd.DataFrame({"city": ["Tanta", "Cairo"], "region": ["Delta", "Capital"]}) | ROWS = [ |     {"order": "1", "city": "Tanta", "amount": 100}, |     {"order": "2", "city": "Tanta", "amount": 50}, |     {"order": "3", "city": "Cairo", "amount": 30}, |     {"order": "4", "city": "Aswan", "amount": 20}, | ] | def test_by_region(): |     report = by_region(ROWS, CITIES) |     assert report["region"].tolist() == ["Capital", "Delta", "No region"] |     assert report["orders"].tolist() == [1, 2, 1] |     assert report["total"].tolist() == [30, 150, 20] | def test_pick_region(): |     assert pick_region(by_region(ROWS, CITIES), "Delta")["total"].tolist() == [150] | def test_unknown_region(): |     with pytest.raises(ValueError): |         pick_region(by_region(ROWS, CITIES), "Moon") |
+02:12:40 GUI=wait 1400
+02:12:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+02:12:41 GUI=key {HOME}
+02:12:41 GUI=wait 150
+02:12:42 TERMFOCUS=True fg=328360 term=328360 editor=197306
+02:12:43 GUI=wait 500
+02:12:44 BEAT_START=P19B_LAST_RUN AT=1745.619
+02:12:44 FIXTURE-OK P19B_LAST_RUN
+02:12:45 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+02:12:45 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:12:46 TERMCLEAR-PRE=P19B_LAST_RUN
+02:12:46 TYPE-MS beat=P19B_LAST_RUN ms=200
+02:12:47 TERMFOCUS=True fg=328360 term=328360 editor=197306
+02:12:49 TERMFIT rect=0,0,1920,777 ok=True
+02:12:49 TERMFOCUS=True fg=328360 term=328360 editor=197306
+02:12:50 TRANSITION-CLEAR P19B_LAST_RUN
+02:12:50 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:12:51 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:12:51 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:12:51 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:12:51 PROMPTWAIT=prompt waited=0.62
+02:12:52 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:12:52 LINE-CLEAR skip clean prompt
+02:12:56 TYPED=python -m pytest -q T=1757.73
+02:13:06 DWELL=9000 AFTER=python -m pytest -q
+02:13:07 PROMPTWAIT=prompt waited=1.27
+02:13:08 LINE-CLEAR skip clean prompt
+02:13:10 TYPED=git add . T=1771.64
+02:13:13 DWELL=1500 AFTER=git add .
+02:13:14 PROMPTWAIT=prompt waited=1.09
+02:13:14 LINE-CLEAR skip clean prompt
+02:13:23 TYPED=git commit -m "Test a city with no region" T=1784.707
+02:13:27 DWELL=2500 AFTER=git commit -m "Test a city with no region"
+02:13:40 OUTPUT-SETTLE P19B_LAST_RUN ticks=30 stable=1 changed=False
+02:13:41 PAGECLOSE-FOCUS try=1 fg=328360 term=328360
+02:13:44 PAGECLOSE=sentinel-screen P19B_LAST_RUN
+02:13:45 BEAT_START=P19C_CHECK2_FINAL AT=1806.45
+02:13:45 FIXTURE-OK P19C_CHECK2_FINAL
+02:13:46 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+02:13:46 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:13:47 TERMCLEAR-PRE=P19C_CHECK2_FINAL
+02:13:47 TYPE-MS beat=P19C_CHECK2_FINAL ms=200
+02:13:47 TERMFOCUS=True fg=328360 term=328360 editor=197306
+02:13:50 TERMFIT rect=0,0,1920,777 ok=True
+02:13:50 TERMFOCUS=True fg=328360 term=328360 editor=197306
+02:13:51 TRANSITION-CLEAR P19C_CHECK2_FINAL
+02:13:51 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:13:52 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:13:52 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:13:52 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:13:52 PROMPTWAIT=prompt waited=0.75
+02:13:52 PROMPT-ROW-TOP y=33 green=40 cand=5,4,27,40
+02:13:52 LINE-CLEAR skip clean prompt
+02:13:59 TYPED=python ../check_app.py --part 2 T=1820.972
+02:17:00 DWELL=180000 AFTER=python ../check_app.py --part 2
+02:17:14 OUTPUT-SETTLE P19C_CHECK2_FINAL ticks=30 stable=0 changed=True
+02:17:14 PAGECLOSE-FOCUS try=1 fg=328360 term=328360
+02:17:17 PAGECLOSE=sentinel-screen P19C_CHECK2_FINAL
+02:17:19 SETUP-OFFCAMERA rc=1 cmd=cd /c/course/16/stranger
+PS>TerminatingError(): "SETUP-FAIL rc=1 cd /c/course/16/stranger :: /usr/bin/bash: line 1: cd: /c/course/16/stranger: No such file or directory |"
+>> TerminatingError(): "SETUP-FAIL rc=1 cd /c/course/16/stranger :: /usr/bin/bash: line 1: cd: /c/course/16/stranger: No such file or directory |"
+>> TerminatingError(): "SETUP-FAIL rc=1 cd /c/course/16/stranger :: /usr/bin/bash: line 1: cd: /c/course/16/stranger: No such file or directory |"
+>> TerminatingError(): "SETUP-FAIL rc=1 cd /c/course/16/stranger :: /usr/bin/bash: line 1: cd: /c/course/16/stranger: No such file or directory |"
+Exception: D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1:2057
+Line |
+2057 |  … Rc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' ' + $scClean + ' :: ' …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | SETUP-FAIL rc=1 cd /c/course/16/stranger :: /usr/bin/bash: line 1: cd: /c/course/16/stranger: No such file or
+     | directory |
+
+PS>$global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261229021719
+**********************
