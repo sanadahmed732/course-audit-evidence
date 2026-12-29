@@ -3246,7 +3246,11 @@ if ($want -eq 'GUI') {
           if ($b.expectLines) { $exp = @($b.expectLines) }
           $readProbe = ([string]$lastTxt) -replace "`r?`n", ' / '
           if ($readProbe.Length -gt 200) { $readProbe = $readProbe.Substring(0, 200) }
-          if ($exp.Count -gt 0) { Log ('PAGE-EXPECT-READ ' + $b.id + ' chars=' + ([string]$lastTxt).Length + ' text=' + $readProbe) }
+          if ($exp.Count -gt 0) {
+            $readWin = ''
+            try { $readWin = ' hwnd=' + $tp2 + ' title=' + ([Win]::TitleOf($tp2)) } catch { }
+            Log ('PAGE-EXPECT-READ ' + $b.id + ' chars=' + ([string]$lastTxt).Length + $readWin + ' text=' + $readProbe)
+          }
           if ($exp.Count -gt 0) {
             # an editor page has no terminal to read back: its text is checked by the file gate
             # (the buffer compared on save). Only a terminal page that declares text and reads
