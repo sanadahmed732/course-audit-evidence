@@ -2365,6 +2365,18 @@ if ($want -eq 'GUI') {
         }
         Start-Sleep -Milliseconds 300
         Log ('TERMCLEAR-PRE=' + $b.id)
+        # TWOWIN-THIN (Main, 29 Dec): a two-window take once recorded a right-hand window one
+        # character wide and nothing in the log complained. Measure both halves on every beat.
+        if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
+          $twa = New-Object 'Win+RECT'; $twb = New-Object 'Win+RECT'
+          [void][Win]::GetClientRect($termHwnd, [ref]$twa)
+          [void][Win]::GetClientRect($script:winB, [ref]$twb)
+          $wa = $twa.Right - $twa.Left; $wb = $twb.Right - $twb.Left
+          Log ('TWOWIN-WIDTHS beat=' + $b.id + ' A=' + $wa + ' B=' + $wb)
+          if ($wa -lt 400 -or $wb -lt 400) {
+            throw ('TWOWIN-THIN ' + $b.id + ': a two-window take needs both halves at least 400 px wide (A=' + $wa + ' B=' + $wb + ')')
+          }
+        }
       }
     }
     # per-page typing pace (Main, 27 Dec): a page whose typed footage would run past its
