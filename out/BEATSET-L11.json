@@ -1,0 +1,396 @@
+{
+ "lecture": 11,
+ "session": "l11-p1",
+ "cwd": "/c/course",
+ "warm": "C:/course/start_stream.py",
+ "prestage": [
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course",
+  "rm -rf /c/course/11",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/start_stream.py /c/course/start_stream.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/check_batches.py /c/course/check_batches.py",
+  "ls /c/course"
+ ],
+ "beats": [
+  {
+   "id": "P02_MAKE_PROJECT",
+   "page": "02_make_project",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "mkdir 11 @600",
+    "cd 11 @500",
+    "cp ../*.py . @500",
+    "python start_stream.py @900",
+    "cd big-day @500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0.01,
+   "typeMs": 231,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P03_HINTS",
+   "page": "03_hints",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "code . @900"
+   ],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/hints_stage.py C:/course/11/big-day/scripts/hints.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 9.84,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P03_HINTS_B",
+   "page": "03_hints",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "open:C:/course/11/big-day/scripts/hints.py",
+    "wait:1400",
+    "key:^{END}",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(total_price(\"45.5\", 2))",
+    "key:^s",
+    "wait:1400",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/hints.py @1200"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 2.74,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P05_READ_ALL",
+   "page": "05_read_all",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "open:C:/course/11/big-day/scripts/readers.py",
+    "wait:1400",
+    "key:^{END}",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:        return [line.rstrip(\"\\n\") for line in file]",
+    "key:^s",
+    "wait:1400",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/readers_stage1.py C:/course/11/big-day/scripts/readers.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/compare_stage1.py C:/course/11/big-day/scripts/compare.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 18.06,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P05_READ_ALL_B",
+   "page": "05_read_all",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python scripts/compare.py @1500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 6.56,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P06_BY_HAND",
+   "page": "06_by_hand",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python scripts/by_hand.py @1500"
+   ],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/by_hand.py C:/course/11/big-day/scripts/by_hand.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 6.24,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P08_FIRST_YIELD",
+   "page": "08_first_yield",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python scripts/slow.py @1500"
+   ],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/slow.py C:/course/11/big-day/scripts/slow.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 4.72,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P10_READ_LINES",
+   "page": "10_read_lines",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "open:C:/course/11/big-day/scripts/readers.py",
+    "wait:1400",
+    "key:^{END}",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:            yield line.rstrip(\"\\n\")",
+    "key:^s",
+    "wait:1400",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/readers_stage2.py C:/course/11/big-day/scripts/readers.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 14.66,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P11_TWO_LINES",
+   "page": "11_two_lines",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python scripts/two_lines.py @1200"
+   ],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/two_lines.py C:/course/11/big-day/scripts/two_lines.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 2.1,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P12_COMPARE",
+   "page": "12_compare",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python scripts/compare.py @1500"
+   ],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/compare.py C:/course/11/big-day/scripts/compare.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 3.4,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P14_STOP_EARLY",
+   "page": "14_stop_early",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python scripts/first_big.py @1500"
+   ],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/first_big.py C:/course/11/big-day/scripts/first_big.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 3.56,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P16_CHAIN",
+   "page": "16_chain",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python scripts/chain.py @1500"
+   ],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/chain.py C:/course/11/big-day/scripts/chain.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 5.44,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P18_USED_ONCE",
+   "page": "18_used_once",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python scripts/once.py @1200"
+   ],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/once.py C:/course/11/big-day/scripts/once.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 8.54,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P18_USED_ONCE_B",
+   "page": "18_used_once",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python scripts/once.py @1200"
+   ],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/once_fixed.py C:/course/11/big-day/scripts/once.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 8.54,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P21_CHECK_BATCHES",
+   "page": "21_check_batches",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python ../check_batches.py @1500"
+   ],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/batches_broken.py C:/course/11/big-day/scripts/batches.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 2.72,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P21_CHECK_BATCHES_B",
+   "page": "21_check_batches",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "open:C:/course/11/big-day/scripts/batches.py",
+    "wait:1400",
+    "key:^{END}",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:    if batch:",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:        yield batch",
+    "key:^s",
+    "wait:1400",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_batches.py @1500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 2.72,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  }
+ ],
+ "declares": {
+  "P02_MAKE_PROJECT": [
+   "C:/course/11/start_stream.py",
+   "C:/course/11/check_batches.py"
+  ]
+ }
+}
