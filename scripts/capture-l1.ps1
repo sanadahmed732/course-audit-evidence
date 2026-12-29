@@ -675,7 +675,7 @@ Log 'CLEARED_LAUNCHER'
 Start-Sleep -Milliseconds 700
 $udd = Join-Path $env:TEMP 'vscode-editor-profile'
 New-Item -ItemType Directory -Force (Join-Path $udd 'User') | Out-Null
-$settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.tabSize":2,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
+$settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.tabSize":2,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true,"editor.autoClosingBrackets":"never","editor.autoClosingQuotes":"never","editor.autoClosingOvertype":"never","editor.autoSurround":"never"}'
 [System.IO.File]::WriteAllText((Join-Path $udd 'User\settings.json'), $settings, $u)
   Log ('GUIPROFILE=' + $udd)
   # The warm window runs on $udd, but a beat that TYPES `code .` in the shell starts Code.exe
@@ -1551,7 +1551,7 @@ if (Test-Path $bsFile) {
   $sessionBeats = @()
   # fixtures and afterSha used to be dropped here, so no beat in a GUI run was ever checked
   # against its declared hashes: the check ran, found nothing to compare, and stayed silent.
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
+  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; front = [string]$b.front; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   if ($l5Cue) {
@@ -1854,11 +1854,37 @@ if ($want -eq 'PROBE') {
         Log ('VERIFY=' + $vp + ' BYTES=' + $bytes.Length + ' CR=' + $cr + ' CONTENT=' + ($txt -replace "`r?`n", ' / '))
       } catch { Log ('VERIFY=fail ' + $vp + ' ' + $_.Exception.Message); $script:verifyFail++ }
     }
+    if ($b.front) {
+      # FRONT (Main, 29 Dec): a page that opens a browser. The terminal is HWND_TOPMOST while a
+      # terminal page is filmed, so a window the shell starts opens BEHIND it and never reaches the
+      # footage - the 26 star pages showed the shell and no drawing. Raise the named program's
+      # window to the same fitted rect and the same topmost band for the pad, then put the terminal
+      # back before the page-close sentinel is typed into it.
+      try {
+        $fp = @(Get-Process -Name ([string]$b.front) -ErrorAction SilentlyContinue |
+                Where-Object { $_.MainWindowHandle -ne 0 }) | Select-Object -First 1
+        if ($fp) {
+          [void][Win]::SetWindowPos($fp.MainWindowHandle, [IntPtr](-1), 0, 0, 1920, 777, 0x40)
+          Start-Sleep -Milliseconds 900
+          Log ('FRONT=' + $b.front + ' hwnd=' + $fp.MainWindowHandle + ' beat=' + $b.id)
+        } else { Log ('FRONT-NONE ' + $b.front + ' beat=' + $b.id) }
+      } catch { Log ('FRONT-FAIL ' + $b.front + ' ' + $_.Exception.Message) }
+    }
     if ($b.pad -and $b.pad -gt 0) {
       $now = ((Get-Date) - $script:recStart).TotalSeconds
       $need = ($startAt + $b.pad) - $now
       if ($need -gt 0) { Start-Sleep -Milliseconds ([int]($need * 1000)); Log ('PAD=' + $b.pad + ' slept=' + [math]::Round($need,2) + ' AFTER=' + $b.id) }
       else { Log ('PAD=overrun by ' + [math]::Round(-$need,2) + ' AFTER=' + $b.id) }
+    }
+    if ($b.front) {
+      try {
+        $tpF = Get-Term
+        if ($tpF -ne [IntPtr]::Zero) {
+          [void][Win]::SetWindowPos($tpF, [IntPtr](-1), 0, 0, 1920, 777, 0x40)
+          Start-Sleep -Milliseconds 500
+          Log ('FRONT-RESTORE term=' + $tpF + ' beat=' + $b.id)
+        }
+      } catch { Log ('FRONT-RESTORE-FAIL ' + $_.Exception.Message) }
     }
     $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, (($b.lines) -join ' ; '))
     Start-Sleep -Milliseconds 900
@@ -1910,7 +1936,7 @@ if ($want -eq 'GUI') {
     $sb = New-Object System.Text.StringBuilder
     foreach ($ch in $t.ToCharArray()) {
       $c = [string]$ch
-      if ('+^%~(){}'.Contains($c)) { [void]$sb.Append('{' + $c + '}') } else { [void]$sb.Append($c) }
+      if ('+^%~(){}[]'.Contains($c)) { [void]$sb.Append('{' + $c + '}') } else { [void]$sb.Append($c) }
     }
     return $sb.ToString()
   }
