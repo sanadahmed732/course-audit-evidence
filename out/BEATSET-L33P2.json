@@ -9,10 +9,13 @@
   "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
   "mkdir -p /c/course/17/shop-db",
   "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
-  "mkdir -p /c/course/33",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l33/camera_inbox.py /d/a/course-audit-evidence/course-audit-evidence/assets/l33/check_inbox.py /d/a/course-audit-evidence/course-audit-evidence/assets/l33/start_inbox.py /c/course/33/",
+  "mkdir -p /c/course/33/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l33/camera_inbox.py /c/course/33/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l33/check_inbox.py /c/course/33/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l33/start_inbox.py /c/course/33/",
   "cd /c/course/33 && python start_inbox.py",
   "cd /c/course/33/shop-inbox && git config --global user.email capture@local && git config --global user.name capture && (git rev-parse --git-dir >/dev/null 2>&1 || (git init -q -b main && git add -A && git commit -q -m \"Start\"))",
+  "cd /c/course/33/shop-inbox && ([ -d .venv ] || (/c/vscode/bin/python -m venv .venv && ./.venv/Scripts/python.exe -m pip install -q pyarrow))",
   "/c/vscode/bin/python -m pip install -q pyarrow && /c/vscode/bin/python -c \"import pyarrow; print(pyarrow.__version__)\"",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l33/stock_p1_final.py /c/course/33/",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l33/rebuild_p1_l33.py /c/course/33/",
@@ -89,9 +92,12 @@
     "wait:600",
     "open:C:/course/33/shop-inbox/check.py",
     "wait:1500",
-    "key:^{END}",
+    "key:^g",
+    "key:19",
     "key:{ENTER}",
-    "typeat:amount = float(row[\"amount\"])",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:        amount = float(row[\"amount\"])",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -103,13 +109,10 @@
    ],
    "expect": "C:/course/33/shop-inbox/check.py",
    "expectLines": [
-    "nothing wrong                            clean, amount 45.5",
-    "{'quantity': 'two'}                      REJECTED: a number cannot be read",
-    "{'amount': ''}                           REJECTED: amount is empty",
-    "{'amount': '-45.50'}                     REJECTED: quantity and amount have to be above zero"
+    "        amount = float(row[\"amount\"])"
    ],
    "linesAfter": 0,
-   "pad": 5.4,
+   "pad": 5.04,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -127,9 +130,9 @@
     "wait:1500",
     "key:^{END}",
     "key:{ENTER}",
-    "typeat:if not sold.startswith(day):",
+    "typeat:    if not sold.startswith(day):",
     "key:{ENTER}",
-    "typeat:return None, \"another day\"",
+    "typeat:        return None, \"another day\"",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -140,9 +143,12 @@
     "!!"
    ],
    "expect": "C:/course/33/shop-inbox/check.py",
-   "expectLines": [],
+   "expectLines": [
+    "    if not sold.startswith(day):",
+    "        return None, \"another day\""
+   ],
    "linesAfter": 0,
-   "pad": 7.72,
+   "pad": 7.18,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -158,11 +164,18 @@
     "wait:600",
     "open:C:/course/33/shop-inbox/nightly.py",
     "wait:1500",
-    "key:^{END}",
+    "key:^g",
+    "key:23",
     "key:{ENTER}",
-    "typeat:bad.append([line, why, row])",
+    "key:{END}",
     "key:{ENTER}",
-    "typeat:save_rejects(path, bad)",
+    "typeat:            bad.append([line, why, row])",
+    "key:^g",
+    "key:25",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:    save_rejects(path, bad)",
     "key:^s",
     "wait:500",
     "key:^s",
@@ -170,9 +183,12 @@
    ],
    "lines": [],
    "expect": "C:/course/33/shop-inbox/nightly.py",
-   "expectLines": [],
+   "expectLines": [
+    "            bad.append([line, why, row])",
+    "    save_rejects(path, bad)"
+   ],
    "linesAfter": 0,
-   "pad": 10.27,
+   "pad": 9.54,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -337,7 +353,7 @@
    "cue": "33-P17",
    "setup": [
     "# capture.start: Same Git Bash window, in /c/course/33/shop-inbox, after source .venv/Scripts/activate. On disk before recording, off camera: /c/course/33/shop-inbox/stock.py, written by camera_inbox.py 2. To get it there, before recording, off camera, copy camera_inbox.py to /c/course/33/camera_inbox.py and type python ../camera_inbox.py 2. It says Ready to record. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/33/shop-inbox, and no dialog is on the screen. This page creates no file: stock.py already exists, and each save writes to the same path: /c/course/33/shop-inbox/stock.py.",
-    "cd /c/course/33 && python /c/course/33/camera_inbox.py 2"
+    "cd /c/course/33 && python camera_inbox.py 2"
    ],
    "gui": [
     "wait:600",
@@ -374,9 +390,5 @@
    "typeMs": 45
   }
  ],
- "declares": {
-  "33-P10_SEND_IT_BACK_C33-P10": [
-   "C:/course/33/shop-inbox/rejects/"
-  ]
- }
+ "declares": {}
 }
