@@ -232,8 +232,18 @@ if ((Test-Path $stageSrc) -and $bsStage05) {
     if (-not (Test-Path 'C:\course\05\shop-tools\data\quantities.txt')) { throw 'prep05 did not build 05/shop-tools/data/quantities.txt' }
   }
 }
+# STAGE-L1 (Main, 30 Dec): the lecture-1 tree used to be staged here for every run. Lecture 1 now
+# builds its own tree with start_setup.py, which stops when data/orders.csv is already there
+# ("STOPPED: data/orders.csv is already here"), so the stage made 1/2 fail in prestage and would
+# have filmed that line on 1/1. A beatset says stageL1=false when it builds its own tree; every
+# lecture that does not declare it keeps the old stage.
+$bsStageL1 = $true
+if ($stageSrc -and (Test-Path $stageSrc)) {
+  try { $pkL1 = Get-Content $stageSrc -Raw | ConvertFrom-Json; if ($null -ne $pkL1.stageL1) { $bsStageL1 = [bool]$pkL1.stageL1 } } catch { }
+}
+Log ('STAGEL1=' + $bsStageL1 + ' src=' + $stageSrc)
 $assets = Join-Path (Get-Location) 'assets/l1'
-if (Test-Path $assets) {
+if ($bsStageL1 -and (Test-Path $assets)) {
   Copy-Item (Join-Path $assets 'first_file.py')       (Join-Path $proj '01\scripts\first_file.py') -Force
   Copy-Item (Join-Path $assets 'check_orders.py')     (Join-Path $proj '01\scripts\check_orders.py') -Force
   Copy-Item (Join-Path $assets 'check_environment.py') (Join-Path $proj '01\scripts\check_environment.py') -Force
