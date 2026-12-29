@@ -9,7 +9,7 @@
   "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
   "mkdir -p /c/course/17/shop-db",
   "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l30/camera_profile.py /d/a/course-audit-evidence/course-audit-evidence/assets/l30/check_profile.py /d/a/course-audit-evidence/course-audit-evidence/assets/l30/start_profile.py /c/course/"
+  "mkdir -p /c/course/30 && cp /d/a/course-audit-evidence/course-audit-evidence/assets/l30/camera_profile.py /d/a/course-audit-evidence/course-audit-evidence/assets/l30/check_profile.py /c/course/30/"
  ],
  "beats": [
   {
@@ -24,13 +24,18 @@
     "wait:500"
    ],
    "lines": [
-    "source ../../17/shop-db/pg.env",
-    "psql -d profile -f before.sql"
+    "source /c/course/17/shop-db/pg.env",
+    "psql -d profile -f /c/course/30/shop-profile/before.sql"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "branch | by_the_map | accountant | percent",
+    "--------+------------+------------+---------",
+    "Alex   |   25378.00 |   20815.00 |   21.92",
+    "Cairo  |   14108.25 |   10598.00 |   33.12"
+   ],
    "linesAfter": 0,
-   "pad": 9.49,
+   "pad": 8.13,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -50,19 +55,28 @@
     "mkdir 30",
     "mv start_profile.py check_profile.py 30/",
     "cd 30",
-    "python start_profile.py",
+    "python /c/course/30/start_profile.py",
     "cd shop-profile",
     "git init -b main",
     "git add .",
     "git commit -m \"Start with the map of lecture 29\"",
     "git tag lecture29",
-    "source ../../17/shop-db/pg.env",
+    "source /c/course/17/shop-db/pg.env",
     "psql -c \"CREATE DATABASE profile\"",
-    "psql -d profile -f tables.sql",
-    "cat map.csv"
+    "psql -d profile -f /c/course/30/shop-profile/tables.sql",
+    "cat /c/course/30/shop-profile/map.csv"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "Made  : shop-profile",
+    "Yours : spec.md, map.csv, refunds.md, refundmap.csv",
+    "Data  : made up",
+    "Initialized empty Git repository in /c/course/30/shop-profile/.git/",
+    "21 files changed, 250 insertions(+)",
+    "create mode 100644 TASK.md",
+    "create mode 100644 after.sql",
+    "create mode 100644 amounts.sql"
+   ],
    "linesAfter": 0,
    "pad": 0.0,
    "fixtures": {},
@@ -81,13 +95,21 @@
     "wait:500"
    ],
    "lines": [
-    "psql -d profile -v table=orders -f fields.sql",
-    "psql -d profile -f meaning.sql"
+    "psql -d profile -v table=orders -f /c/course/30/shop-profile/fields.sql",
+    "psql -d profile -f /c/course/30/shop-profile/meaning.sql"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "column_name  |          data_type          |  the_app_team_says",
+    "--------------+-----------------------------+---------------------",
+    "line_id      | integer                     | (nobody said)",
+    "order_id     | integer                     | number of the order",
+    "lines | items_only | items_and_fee",
+    "-------+------------+---------------",
+    "1969 |          0 |          1969"
+   ],
    "linesAfter": 0,
-   "pad": 10.45,
+   "pad": 8.1,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -122,19 +144,17 @@
     "wait:500"
    ],
    "lines": [
-    "python sources.py map.csv"
+    "python /c/course/30/shop-profile/sources.py /c/course/30/shop-profile/map.csv"
    ],
    "expect": "C:/course/30/shop-profile/map.csv",
    "expectLines": [
-    "target,source,rule,known,seen",
-    "sales,shop.orders.items_amount,add up the orders that are not cancelled,yes,amount holds the delivery fee in all 1969 lines",
-    "The map of lecture twenty-nine is there: the first line, and 4 targets",
-    "Line 1 reads: target,source,rule,known,seen",
-    "Line 4 reads: sales,shop.orders.items_amount,add up the orders that ar",
-    "OK      week_start comes from shop.orders.ordered_at / OK      branch "
+    "OK      week_start comes from shop.orders.ordered_at",
+    "OK      branch comes from shop.branches.name",
+    "OK      sales comes from shop.orders.items_amount",
+    "ASK     goal: Who keeps the goal of each branch?"
    ],
    "linesAfter": 0,
-   "pad": 2.04,
+   "pad": 0.0,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -166,18 +186,13 @@
     "wait:500"
    ],
    "lines": [
-    "psql -d profile -f size.sql"
+    "psql -d profile -f /c/course/30/shop-profile/size.sql"
    ],
    "expect": "C:/course/30/shop-profile/size.sql",
    "expectLines": [
-    "SELECT count(*) AS lines, count(DISTINCT order_id) AS orders,",
-    "min(ordered_at)::date AS first_day, max(ordered_at)::date AS last_day,",
-    "count(DISTINCT order_id) / count(DISTINCT ordered_at::date) AS orders_a_day",
-    "FROM shop.orders;",
-    "One line is there. It is a note that says how to run the file",
-    "The cursor is on line 2, the empty line at the end of the file",
-    "The line is there",
-    "The line is there, with its spaces"
+    "lines | orders | first_day  |  last_day  | orders_a_day",
+    "-------+--------+------------+------------+--------------",
+    "1969 |   1786 | 2026-11-01 | 2026-12-18 |           37"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -197,13 +212,21 @@
     "wait:500"
    ],
    "lines": [
-    "psql -d profile -v feed=orders -f nights.sql",
+    "psql -d profile -v feed=orders -f /c/course/30/shop-profile/nights.sql",
     "psql -d profile -c \"SELECT ordered_at::date AS day, count(*) AS lines FROM shop.orders WHERE ordered_at::date IN ('2026-11-17', '2026-12-08') GROUP BY 1 ORDER BY 1\""
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "nights | arrived |       did_not_come",
+    "--------+---------+---------------------------",
+    "48 |      46 | 2026-11-17 and 2026-12-08",
+    "day     | lines",
+    "------------+-------",
+    "2026-11-17 |    41",
+    "2026-12-08 |    39"
+   ],
    "linesAfter": 0,
-   "pad": 5.94,
+   "pad": 4.77,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -221,12 +244,17 @@
    ],
    "lines": [
     "grep max_age spec.md",
-    "psql -d profile -v now='2026-12-19 09:00' -f fresh.sql"
+    "psql -d profile -v now='2026-12-19 09:00' -f /c/course/30/shop-profile/fresh.sql"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "- max_age_hours: 9",
+    "data_until      |      opened_at      | age_hours",
+    "---------------------+---------------------+-----------",
+    "2026-12-18 22:00:00 | 2026-12-19 09:00:00 |      11.0"
+   ],
    "linesAfter": 0,
-   "pad": 8.49,
+   "pad": 7.32,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -243,12 +271,17 @@
     "wait:500"
    ],
    "lines": [
-    "psql -d profile -f hours.sql"
+    "psql -d profile -f /c/course/30/shop-profile/hours.sql"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "hour | lines |     bar",
+    "------+-------+--------------",
+    "8 |   128 | ############",
+    "9 |   122 | ############"
+   ],
    "linesAfter": 0,
-   "pad": 10.7,
+   "pad": 9.53,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -277,17 +310,17 @@
     "wait:500"
    ],
    "lines": [
-    "python sources.py map.csv"
+    "python /c/course/30/shop-profile/sources.py /c/course/30/shop-profile/map.csv"
    ],
    "expect": "C:/course/30/shop-profile/map.csv",
    "expectLines": [
-    "week_start,shop.orders.ordered_at,the Saturday on or before the day in Cairo time,yes,the first hour is 8 and we open at 10: it is UTC",
-    "The map is there, with sales corrected on line 4",
-    "Line 2 reads: week_start,shop.orders.ordered_at,the Saturday on or bef",
-    "OK      week_start comes from shop.orders.ordered_at / OK      branch "
+    "OK      week_start comes from shop.orders.ordered_at",
+    "OK      branch comes from shop.branches.name",
+    "OK      sales comes from shop.orders.items_amount",
+    "ASK     goal: Who keeps the goal of each branch?"
    ],
    "linesAfter": 0,
-   "pad": 1.88,
+   "pad": 0.0,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -335,14 +368,7 @@
    ],
    "expect": "C:/course/30/shop-profile/profile.md",
    "expectLines": [
-    "- one_line: one step of one order",
-    "- lines: 1969",
-    "- orders: 1786",
-    "- arrives: every night at 23:30",
-    "- missing_nights: 2",
-    "- clock: ordered_at is UTC",
-    "- asked_age_hours: 9",
-    "- age_hours: 11"
+    "3 files changed, 17 insertions(+), 3 deletions(-)"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -384,21 +410,21 @@
     "wait:500"
    ],
    "lines": [
-    "python ../check_profile.py --part 1",
+    "python /c/course/30/check_profile.py --part 1",
     "git add .",
     "git commit -m \"Measure the age from the data\"",
-    "python ../check_profile.py --part 1"
+    "python /c/course/30/check_profile.py --part 1"
    ],
    "expect": "C:/course/30/shop-profile/refundprofile.md",
    "expectLines": [
-    "SELECT max(data_until) AS data_until",
-    "- age_hours: 13",
-    "OK       PostgreSQL         18.7 / WRONG    refundsize.sql /          ",
-    "Line 3 takes arrived_at",
-    "Line 3 reads with its spaces: SELECT max(data_until) AS data_until",
-    "The file is saved. No dialog opens",
-    "Line 9 says age_hours: 11",
-    "Line 9 reads: - age_hours: 13"
+    "OK       PostgreSQL         18.7",
+    "WRONG    refundsize.sql",
+    "Every refund came once",
+    "data_until: Expected 2031-01-31 21:00:00. Found 2031-01-31 23:00:00",
+    "2 files changed, 2 insertions(+), 2 deletions(-)",
+    "OK       PostgreSQL         18.7",
+    "WRONG    refundsize.sql",
+    "Every refund came once"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -413,13 +439,6 @@
    "C:/course/30/shop-profile/map.csv",
    "C:/course/30/shop-profile/sources.py",
    "C:/course/30/shop-profile/tables.sql",
-   "C:/course/30/shop-profile/fields.sql",
-   "C:/course/30/shop-profile/meaning.sql",
-   "C:/course/30/shop-profile/nights.sql",
-   "C:/course/30/shop-profile/fresh.sql",
-   "C:/course/30/shop-profile/hours.sql",
-   "C:/course/30/shop-profile/amounts.sql",
-   "C:/course/30/shop-profile/size.sql",
    "C:/course/30/shop-profile/profile.md",
    "C:/course/30/shop-profile/spec.md",
    "C:/course/30/shop-profile/before.sql",
