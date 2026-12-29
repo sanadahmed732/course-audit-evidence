@@ -5,7 +5,14 @@
  "warm": "C:/course",
  "prestage": [
   "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l34/prestage-pg.sh",
-  "mkdir -p /c/course/34 && cp /d/a/course-audit-evidence/course-audit-evidence/assets/l34/camera_payments.py /d/a/course-audit-evidence/course-audit-evidence/assets/l34/check_payments.py /d/a/course-audit-evidence/course-audit-evidence/assets/l34/start_payments.py /c/course/34/"
+  "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/course/17/shop-db",
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/course/34/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l34/camera_payments.py /c/course/34/camera_payments.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l34/check_payments.py /c/course/34/check_payments.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l34/start_payments.py /c/course/34/start_payments.py"
  ],
  "beats": [
   {
@@ -20,14 +27,21 @@
     "wait:500"
    ],
    "lines": [
-    "python start_payments.py",
+    "python /c/course/34/start_payments.py",
     "cd shop-payments",
-    "head -n 7 TASK.md"
+    "head -n 7 /c/course/34/shop-payments/TASK.md"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "Made  : shop-payments",
+    "Data  : made up",
+    "# Shop payments: the task",
+    "Before anything else, in shop-payments, with the internet on. It brings three libraries, and it can take some minutes:",
+    "git init -b main",
+    "python -m venv .venv"
+   ],
    "linesAfter": 0,
-   "pad": 10.0,
+   "pad": 8.2,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -44,12 +58,12 @@
     "wait:500"
    ],
    "lines": [
-    "psql -q -f databases.sql"
+    "psql -q -f /c/course/34/shop-payments/databases.sql"
    ],
    "expect": "",
    "expectLines": [],
    "linesAfter": 0,
-   "pad": 10.36,
+   "pad": 9.14,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -77,14 +91,14 @@
     "wait:500"
    ],
    "lines": [
-    "python first.py"
+    "python /c/course/34/shop-payments/first.py"
    ],
    "expect": "C:/course/34/shop-payments/first.py",
    "expectLines": [
     "3000"
    ],
    "linesAfter": 0,
-   "pad": 11.82,
+   "pad": 10.6,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -110,7 +124,7 @@
     "wait:500"
    ],
    "lines": [
-    "python touch.py",
+    "python /c/course/34/shop-payments/touch.py",
     "!!"
    ],
    "expect": "C:/course/34/shop-payments/engines.py",
@@ -119,7 +133,7 @@
     "STOPPED  cannot execute DELETE in a read-only transaction"
    ],
    "linesAfter": 0,
-   "pad": 17.5,
+   "pad": 16.28,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -136,13 +150,17 @@
     "wait:500"
    ],
    "lines": [
-    "python ask.py cash",
-    "python ask.py \"cash' OR '1'='1\""
+    "python /c/course/34/shop-payments/ask.py cash",
+    "python /c/course/34/shop-payments/ask.py \"cash' OR '1'='1\""
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "1000 payments  219750.00 pounds",
+    "3000 payments  658650.00 pounds",
+    "0 payments  0 pounds"
+   ],
    "linesAfter": 0,
-   "pad": 16.77,
+   "pad": 14.34,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -199,12 +217,16 @@
     "wait:500"
    ],
    "lines": [
-    "python race.py"
+    "python /c/course/34/shop-payments/race.py"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "one by one  10000 rows    1.03 seconds",
+    "one list    10000 rows    0.20 seconds",
+    "COPY        10000 rows    0.01 seconds"
+   ],
    "linesAfter": 0,
-   "pad": 14.05,
+   "pad": 12.83,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -230,8 +252,8 @@
     "wait:500"
    ],
    "lines": [
-    "python move.py",
-    "python compare.py"
+    "python /c/course/34/shop-payments/move.py",
+    "python /c/course/34/shop-payments/compare.py"
    ],
    "expect": "C:/course/34/shop-payments/move.py",
    "expectLines": [
@@ -245,7 +267,7 @@
     "source   3000 payments     658650.00 pounds"
    ],
    "linesAfter": 0,
-   "pad": 12.77,
+   "pad": 10.34,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -271,8 +293,8 @@
     "wait:500"
    ],
    "lines": [
-    "python move.py",
-    "python compare.py"
+    "python /c/course/34/shop-payments/move.py",
+    "python /c/course/34/shop-payments/compare.py"
    ],
    "expect": "C:/course/34/shop-payments/move.py",
    "expectLines": [
@@ -286,7 +308,7 @@
     "source   3000 payments     658650.00 pounds"
    ],
    "linesAfter": 0,
-   "pad": 7.91,
+   "pad": 5.47,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -297,7 +319,7 @@
    "cue": 17,
    "setup": [
     "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/transfers.py, written by camera_payments.py 1. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. To get it there, before recording, off camera, copy camera_payments.py to /c/course/34/camera_payments.py and type python ../camera_payments.py 1. It says Ready to record. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/34/shop-payments, and no dialog is on the screen. This page creates no file: transfers.py already exists, and each save writes to the same path: /c/course/34/shop-payments/transfers.py.",
-    "cd /c/course/34/shop-payments && (git rev-parse --git-dir >/dev/null 2>&1 || (git init -q -b main && git add . && git commit -q -m \"Start the project of the payments\")) && python /c/course/34/camera_payments.py 1"
+    "cd /c/course/34 && python /c/course/34/camera_payments.py 1"
    ],
    "gui": [
     "wait:600",
@@ -316,7 +338,7 @@
     "wait:500"
    ],
    "lines": [
-    "python ../check_payments.py 1",
+    "python /c/course/34/check_payments.py 1",
     "git add .",
     "git commit -m \"Read all rows\"",
     "!py"
@@ -330,7 +352,7 @@
     "1 file changed, 1 insertion(+), 1 deletion(-)"
    ],
    "linesAfter": 0,
-   "pad": 11.47,
+   "pad": 11.01,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -347,41 +369,21 @@
     "wait:500"
    ],
    "lines": [
-    "python compare.py"
+    "python /c/course/34/shop-payments/compare.py"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "source   3000 payments     658650.00 pounds",
+    "target      0 payments             0 pounds",
+    "DIFFERENT",
+    "source   3000 payments     658650.00 pounds"
+   ],
    "linesAfter": 0,
-   "pad": 12.48,
+   "pad": 11.26,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
   }
  ],
- "declares": {
-  "03_MAKE_PROJECT_C3": [
-   "/c/course/34/shop-payments/pytest.ini",
-   "/c/course/34/shop-payments/compare.py",
-   "/c/course/34/shop-payments/first.py",
-   "/c/course/34/shop-payments/house.sql",
-   "/c/course/34/shop-payments/TASK.md",
-   "/c/course/34/shop-payments/databases.sql",
-   "/c/course/34/shop-payments/conftest.py",
-   "/c/course/34/shop-payments/touch.py",
-   "/c/course/34/shop-payments/app.sql",
-   "/c/course/34/shop-payments/test_night.py",
-   "/c/course/34/shop-payments/move.py",
-   "/c/course/34/shop-payments/race.py",
-   "/c/course/34/shop-payments/ask.py",
-   "/c/course/34/shop-payments/engines.py",
-   "/c/course/34/shop-payments/night.py",
-   "/c/course/34/shop-payments/play.py",
-   "/c/course/34/shop-payments/data.sql",
-   "/c/course/34/shop-payments/needs.txt",
-   "/c/course/34/shop-payments/transfers.py",
-   "/c/course/34/shop-payments/test_transfers.py",
-   "/c/course/34/shop-payments/.gitignore"
-  ]
- },
- "allow_lecture_dir": true
+ "declares": {}
 }
