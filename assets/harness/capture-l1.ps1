@@ -1054,6 +1054,22 @@ if ($TakeMode -eq 'full' -and $termHwnd -ne [IntPtr]::Zero) {
 # Resizing the window reflows the line the shell already drew, so the first typed command lands on
 # top of the old prompt (seen on lecture 44 R14 p04: "python --version" printed over "…cture-44 $").
 # Clear and redraw the prompt once, after the fit and before anything is typed.
+# WINDOW-SPAN (Main, 29 Dec): the two-window take proved a rect of 944 can draw 0 px of text, and
+# the same blindness applies to one window: a terminal that draws nothing is a film of a black
+# rectangle. The span is measured from the screen after the fit and before the take, and a blank or
+# one-column window refuses the run.
+if (-not $twoWin) {
+  try {
+    $span1 = Get-TextSpan $script:clientOriginX $script:clientOriginY $script:clientW $script:clientH
+    Log ('WINDOW-SPAN ' + $span1 + ' px of ' + $script:clientW)
+    if ($span1 -ge 0 -and $span1 -lt 400) {
+      throw ('WINDOW-BLANK the terminal draws only ' + $span1 + ' px of text inside ' + $script:clientW + ' px; the take would be a black rectangle')
+    }
+  } catch {
+    if ($_.Exception.Message -like 'WINDOW-BLANK*') { throw }
+    Log ('WINDOW-SPAN-FAIL ' + $_.Exception.Message)
+  }
+}
 try { [Keys]::PostChar($termHwnd, [char]12); Start-Sleep -Milliseconds 400; Log 'CLEAR-AFTER-FIT ctrl-l' } catch { Log ('CLEAR-AFTER-FIT-FAIL ' + $_.Exception.Message) }
 
 # typing `clear` is what the owner asked for in two-window mode: ctrl-L left the launch junk of
