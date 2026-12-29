@@ -76,7 +76,7 @@
     "open:check.py",
     "wait:1500",
     "key:^{END}",
-    "key:Enter",
+    "key:{ENTER}",
     "typeat:amount = float(row[\"amount\"])",
     "wait:500",
     "key:^s",
@@ -87,8 +87,13 @@
    "lines": [
     "python try_check.py"
    ],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/33/shop-inbox/check.py",
+   "expectLines": [
+    "amount = float(row[\"amount\"])",
+    "25 lines are there: the five columns that we need, our products, and t",
+    "The line is there, with its spaces",
+    "nothing wrong                            clean, amount 45.5 / {'quanti"
+   ],
    "linesAfter": 0,
    "pad": 6.48,
    "fixtures": {},
@@ -107,9 +112,9 @@
     "open:check.py",
     "wait:1500",
     "key:^{END}",
-    "key:Enter",
+    "key:{ENTER}",
     "typeat:if not sold.startswith(day):",
-    "key:Enter",
+    "key:{ENTER}",
     "typeat:return None, \"another day\"",
     "wait:500",
     "key:^s",
@@ -120,8 +125,15 @@
    "lines": [
     "!!"
    ],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/33/shop-inbox/check.py",
+   "expectLines": [
+    "if not sold.startswith(day):",
+    "return None, \"another day\"",
+    "Scroll until line 25 is in the middle: return None, \"quantity and amou",
+    "The line is there, with its spaces",
+    "The line is there, with its spaces",
+    "Bash writes python try_check.py and runs it. nothing wrong            "
+   ],
    "linesAfter": 0,
    "pad": 7.72,
    "fixtures": {},
@@ -140,9 +152,9 @@
     "open:nightly.py",
     "wait:1500",
     "key:^{END}",
-    "key:Enter",
+    "key:{ENTER}",
     "typeat:bad.append([line, why, row])",
-    "key:Enter",
+    "key:{ENTER}",
     "typeat:save_rejects(path, bad)",
     "key:^s",
     "wait:500",
@@ -150,8 +162,15 @@
     "wait:1200"
    ],
    "lines": [],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/33/shop-inbox/nightly.py",
+   "expectLines": [
+    "bad.append([line, why, row])",
+    "save_rejects(path, bad)",
+    "24 lines are there. Lines 8 to 16 refuse a file that nobody can read, ",
+    "The line is there, with its spaces",
+    "The line is there, with its spaces",
+    "The file is saved. No dialog opens. Hold two seconds"
+   ],
    "linesAfter": 0,
    "pad": 10.27,
    "fixtures": {},
@@ -280,13 +299,15 @@
    "cue": "33-P17",
    "setup": [
     "# capture.start: Same Git Bash window, in /c/course/33/shop-inbox, after source .venv/Scripts/activate. On disk before recording, off camera: /c/course/33/shop-inbox/stock.py, written by camera_inbox.py 2. To get it there, before recording, off camera, copy camera_inbox.py to /c/course/33/camera_inbox.py and type python ../camera_inbox.py 2. It says Ready to record. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/33/shop-inbox, and no dialog is on the screen. This page creates no file: stock.py already exists, and each save writes to the same path: /c/course/33/shop-inbox/stock.py.",
-    "cd /c/course/33 && python /c/course/33/camera_inbox.py 2"
+    "cd /c/course/33 && python camera_inbox.py 2"
    ],
    "gui": [
     "wait:600",
     "open:stock.py",
     "wait:1500",
-    "# line 73",
+    "key:^g",
+    "key:73",
+    "key:{ENTER}",
     "key:^+k",
     "wait:500",
     "key:^s",
