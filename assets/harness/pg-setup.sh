@@ -63,4 +63,10 @@ chmod +x /c/vscode/bin/python /c/vscode/bin/psql
 "$PY" -m pip install --quiet --disable-pip-version-check 'psycopg[binary]' sqlalchemy pytest duckdb==2.0.1 || {
   echo "PRESTAGE-PG PIP-FAILED"; exit 1; }
 "$PY" -c 'import psycopg, sqlalchemy, pytest, duckdb; print("PRESTAGE-PG pkgs", sqlalchemy.__version__, duckdb.__version__)' || exit 1
+# the kit's camera_*.py scripts run git (init, add, commit) on camera, and a fresh runner has no
+# identity: run 52565571868 died at cue 14 setup with "Author identity unknown" from camera_spec.py.
+git config --global user.name "Ahmed Sanad" || exit 1
+git config --global user.email "sanadahmed732@users.noreply.github.com" || exit 1
+git config --global init.defaultBranch main || exit 1
+echo "PRESTAGE-PG git=$(git config --global user.name) <$(git config --global user.email)>"
 echo "PRESTAGE-PG done"
