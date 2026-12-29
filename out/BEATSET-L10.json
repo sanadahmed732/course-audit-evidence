@@ -1,816 +1,834 @@
 {
-  "lecture": 10,
-  "session": "l10-p1",
-  "cwd": "/c/course",
-  "prestage": [
-    "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
-    "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l10/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
-    "mkdir -p /c/course",
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l10/start_sources.py /c/course/start_sources.py",
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l10/check_shelf.py /c/course/check_shelf.py",
-    "ls /c/course"
-  ],
-  "beats": [
-    {
-      "id": "P02_MAKE_PROJECT",
-      "page": "02_make_project",
-      "gui": [
-        "termfocus"
-      ],
-      "lines": [
-        "cd /c/course @600",
-        "mkdir 10 @500",
-        "cd 10 @500",
-        "cp ../start_sources.py start_sources.py @500",
-        "cp ../check_shelf.py check_shelf.py @500",
-        "python start_sources.py @600",
-        "cd shop-day @500",
-        "ls @600"
-      ],
-      "setup": [],
-      "verify": "",
-      "expect": "",
-      "expectLines": [
-        "/c/course",
-        "/c/course/10",
-        "Made : shop-day",
-        "Data : made up",
-        "/c/course/10/shop-day",
-        "README.md",
-        "config.toml",
-        "data",
-        "run_day.py",
-        "scripts"
-      ],
-      "pad": 17.28,
-      "typeMs": 110,
-      "fixtures": {},
-      "afterSha": {}
-    },
-    {
-      "id": "P03_LOOSE_VALUES",
-      "page": "03_loose_values",
-      "gui": [
-        "termfocus"
-      ],
-      "lines": [
-        "cat data/returns.csv @500",
-        "cat scripts/loose.py @600",
-        "python scripts/loose.py @600"
-      ],
-      "setup": [],
-      "verify": "",
-      "expect": "",
-      "expectLines": [
-        "order;product;quantity",
-        "order;product;quantity': '1;Rice 5 kg;1"
-      ],
-      "pad": 15.76,
-      "typeMs": 110,
-      "fixtures": {},
-      "afterSha": {}
-    },
-    {
-      "id": "P04_FIRST_CLASS",
-      "page": "04_first_class",
-      "gui": [
-        "termfocus"
-      ],
-      "lines": [
-        "code . @600"
-      ],
-      "setup": [],
-      "verify": "",
-      "expect": "",
-      "expectLines": [],
-      "pad": 9.18,
-      "typeMs": 110,
-      "fixtures": {},
-      "afterSha": {}
-    },
-    {
-      "id": "P04_FIRST_CLASS_B",
-      "page": "04_first_class",
-      "gui": [
-        "fitcode",
-        "wait:900",
-        "key:^n",
-        "wait:700",
-        "save:scripts/first.py",
-        "wait:1600",
-        "typeat:class Source:\n    pass\norders = Source()\nreturns = Source()\norders.name = \"orders\"\nreturns.name = \"returns\"\nprint(orders.name, returns.name)\nprint(orders is returns)\n",
-        "key:^s",
-        "wait:1400",
-        "wait:150",
-        "key:{HOME}",
-        "wait:150",
-        "termfocus",
-        "wait:500"
-      ],
-      "lines": [
-        "python scripts/first.py @600"
-      ],
-      "setup": [],
-      "verify": "",
-      "expect": "",
-      "expectLines": [
-        "orders returns",
-        "False"
-      ],
-      "pad": 9.18,
-      "typeMs": 50,
-      "fixtures": {},
-      "afterSha": {
-        "scripts/first.py": "f9cc1746a0bbfccfcc22fa9d7c4b0b20b5cf80d18bc528191e91431b12ec188c"
-      }
-    },
-    {
-      "id": "P06_WRITE_INIT",
-      "page": "06_write_init",
-      "gui": [
-        "termfocus"
-      ],
-      "lines": [
-        "code . @600"
-      ],
-      "setup": [],
-      "verify": "",
-      "expect": "",
-      "expectLines": [],
-      "pad": 7.62,
-      "typeMs": 110,
-      "fixtures": {},
-      "afterSha": {}
-    },
-    {
-      "id": "P06_WRITE_INIT_B",
-      "page": "06_write_init",
-      "gui": [
-        "fitcode",
-        "wait:800",
-        "key:^n",
-        "wait:700",
-        "save:scripts/source.py",
-        "wait:1600",
-        "typeat:class Source:\n    def __init__(self, name, path, separator=\",\"):\n        self.name = name\n        self.path = path\n        self.separator = separator\n",
-        "key:^s",
-        "wait:1400",
-        "wait:150",
-        "key:{HOME}",
-        "wait:150",
-        "termfocus",
-        "wait:500"
-      ],
-      "lines": [],
-      "setup": [],
-      "verify": "",
-      "expect": "",
-      "expectLines": [],
-      "pad": 7.62,
-      "typeMs": 50,
-      "fixtures": {},
-      "afterSha": {
-        "scripts/source.py": "f51c18c5d001ff1d3b03a4c8eb5aca1cc7dfc300d35cc59a19c26b4c0a30d8fc"
-      }
-    },
-    {
-      "id": "P07_BORN_READY",
-      "page": "07_born_ready",
-      "gui": [
-        "open:scripts/source.py",
-        "wait:900",
-        "key:^n",
-        "wait:700",
-        "save:scripts/try_source.py",
-        "wait:1600",
-        "typeat:from source import Source\norders = Source(\"orders\", \"data/orders.csv\")\nreturns = Source(\"returns\")\nprint(orders.name, returns.separator)\n",
-        "key:^s",
-        "wait:1400",
-        "wait:150",
-        "key:{HOME}",
-        "wait:150",
-        "termfocus",
-        "wait:500"
-      ],
-      "lines": [
-        "python scripts/try_source.py @600"
-      ],
-      "setup": [],
-      "verify": "",
-      "expect": "",
-      "expectLines": [
-        "TypeError: Source.__init__() missing 1 required positional argument: 'path'"
-      ],
-      "pad": 8.18,
-      "typeMs": 50,
-      "fixtures": {},
-      "afterSha": {
-        "scripts/try_source.py": "8f431653dda0234718b2aabf0fe0173bcbcd46ce173b3dc960f47aee9d2745e3"
-      }
-    },
-    {
-      "id": "P07_BORN_READY_B",
-      "page": "07_born_ready",
-      "gui": [
-        "open:scripts/try_source.py",
-        "wait:900",
-        "key:^g",
-        "wait:400",
-        "typeat:3",
-        "wait:300",
-        "key:{ENTER}",
-        "wait:300",
-        "key:{HOME}",
-        "wait:150",
-        "key:{HOME}",
-        "wait:150",
-        "key:+{END}",
-        "wait:200",
-        "typeat:returns = Source(\"returns\", \"data/returns.csv\", \";\")",
-        "wait:300",
-        "key:^s",
-        "wait:1300",
-        "key:{HOME}",
-        "wait:150",
-        "termfocus",
-        "wait:500"
-      ],
-      "lines": [
-        "python scripts/try_source.py @600"
-      ],
-      "setup": [],
-      "verify": "",
-      "expect": "",
-      "expectLines": [
-        "orders ;"
-      ],
-      "pad": 8.18,
-      "typeMs": 90,
-      "fixtures": {},
-      "afterSha": {
-        "scripts/try_source.py": "ae9e5f1b34081a08c1f489f1178125f1069cf600b46380252fa1432e62e12928"
-      }
-    },
-    {
-      "id": "P09_FIRST_METHOD",
-      "page": "09_first_method",
-      "gui": [
-        "open:scripts/source.py",
-        "wait:900",
-        "key:^g",
-        "wait:400",
-        "typeat:1",
-        "wait:300",
-        "key:{ENTER}",
-        "wait:300",
-        "key:{HOME}",
-        "wait:200",
-        "key:{ENTER}",
-        "wait:400",
-        "key:{UP}",
-        "wait:150",
-        "typeat:import csv",
-        "wait:300",
-        "key:^g",
-        "wait:400",
-        "typeat:2",
-        "wait:300",
-        "key:{ENTER}",
-        "wait:300",
-        "key:{HOME}",
-        "wait:200",
-        "key:{ENTER}",
-        "wait:400",
-        "key:{UP}",
-        "wait:150",
-        "typeat:from pathlib import Path",
-        "wait:300",
-        "key:^g",
-        "wait:400",
-        "typeat:7",
-        "wait:300",
-        "key:{ENTER}",
-        "wait:300",
-        "key:{END}",
-        "wait:200",
-        "key:{ENTER}",
-        "wait:400",
-        "typeat:    def read(self):",
-        "wait:300",
-        "key:^g",
-        "wait:400",
-        "typeat:8",
-        "wait:300",
-        "key:{ENTER}",
-        "wait:300",
-        "key:{END}",
-        "wait:200",
-        "key:{ENTER}",
-        "wait:400",
-        "typeat:        with Path(self.path).open(encoding=\"utf-8\", newline=\"\") as file:",
-        "wait:300",
-        "key:^g",
-        "wait:400",
-        "typeat:9",
-        "wait:300",
-        "key:{ENTER}",
-        "wait:300",
-        "key:{END}",
-        "wait:200",
-        "key:{ENTER}",
-        "wait:400",
-        "typeat:            return list(csv.DictReader(file, delimiter=self.separator))",
-        "wait:300",
-        "key:^s",
-        "wait:1200",
-        "open:scripts/try_source.py",
-        "wait:900",
-        "key:^g",
-        "wait:400",
-        "typeat:4",
-        "wait:300",
-        "key:{ENTER}",
-        "wait:300",
-        "key:{HOME}",
-        "wait:150",
-        "key:{HOME}",
-        "wait:150",
-        "key:+{END}",
-        "wait:200",
-        "typeat:print(orders.name, len(orders.read()))",
-        "wait:300",
-        "key:^g",
-        "wait:400",
-        "typeat:4",
-        "wait:300",
-        "key:{ENTER}",
-        "wait:300",
-        "key:{END}",
-        "wait:200",
-        "key:{ENTER}",
-        "wait:400",
-        "typeat:print(returns.name, len(returns.read()))",
-        "wait:300",
-        "key:^s",
-        "wait:1300",
-        "key:{HOME}",
-        "wait:150",
-        "termfocus",
-        "wait:500"
-      ],
-      "lines": [
-        "python scripts/try_source.py @600"
-      ],
-      "setup": [],
-      "verify": "",
-      "expect": "",
-      "expectLines": [
-        "orders 5",
-        "returns 2"
-      ],
-      "pad": 14.28,
-      "typeMs": 50,
-      "fixtures": {},
-      "afterSha": {
-        "scripts/source.py": "3fdb1c2c8ee8bdcc81cecaf3af82d83e165ee6aa0d4cef40b2f3ab266ebef14a",
-        "scripts/try_source.py": "90111247c1468345ec3a8b3116fbf2d5f6082eb838fcdf8664cb1712f8425c19"
-      }
-    },
-    {
-      "id": "P11_ONE_FOR_ALL",
-      "page": "11_one_for_all",
-      "gui": [
-        "fitcode",
-        "wait:800",
-        "key:^n",
-        "wait:700",
-        "save:scripts/shared.py",
-        "wait:1600",
-        "typeat:class Source:\n    encoding = \"utf-8\"\n    def __init__(self, name):\n        self.name = name\norders = Source(\"orders\")\nreturns = Source(\"returns\")\nreturns.encoding = \"cp1256\"\nprint(orders.encoding, returns.encoding, Source.encoding)\n",
-        "key:^s",
-        "wait:1400",
-        "wait:150",
-        "key:{HOME}",
-        "wait:150",
-        "termfocus",
-        "wait:500"
-      ],
-      "lines": [
-        "python scripts/shared.py @600"
-      ],
-      "setup": [],
-      "verify": "",
-      "expect": "",
-      "expectLines": [
-        "utf-8 cp1256 utf-8"
-      ],
-      "pad": 16.36,
-      "typeMs": 50,
-      "fixtures": {},
-      "afterSha": {
-        "scripts/shared.py": "73293347f768732c5d5596e7e8f09fce3b55bb38acb4ce312da206a5fae10523"
-      }
-    },
-    {
-      "id": "P12_SHARED_LIST",
-      "page": "12_shared_list",
-      "gui": [
-        "open:scripts/shared.py",
-        "wait:900",
-        "key:^g",
-        "wait:400",
-        "typeat:2",
-        "wait:300",
-        "key:{ENTER}",
-        "wait:300",
-        "key:{HOME}",
-        "wait:150",
-        "key:{HOME}",
-        "wait:150",
-        "key:+{END}",
-        "wait:200",
-        "typeat:    rejected = []",
-        "wait:300",
-        "key:^g",
-        "wait:400",
-        "typeat:7",
-        "wait:300",
-        "key:{ENTER}",
-        "wait:300",
-        "key:{HOME}",
-        "wait:150",
-        "key:{HOME}",
-        "wait:150",
-        "key:+{END}",
-        "wait:200",
-        "typeat:orders.rejected.append(\"5\")",
-        "wait:300",
-        "key:^g",
-        "wait:400",
-        "typeat:8",
-        "wait:300",
-        "key:{ENTER}",
-        "wait:300",
-        "key:{HOME}",
-        "wait:150",
-        "key:{HOME}",
-        "wait:150",
-        "key:+{END}",
-        "wait:200",
-        "typeat:print(returns.name, returns.rejected)",
-        "wait:300",
-        "key:^s",
-        "wait:1300",
-        "key:{HOME}",
-        "wait:150",
-        "termfocus",
-        "wait:500"
-      ],
-      "lines": [
-        "python scripts/shared.py @600"
-      ],
-      "setup": [],
-      "verify": "",
-      "expect": "",
-      "expectLines": [
-        "returns ['5']"
-      ],
-      "pad": 8.0,
-      "typeMs": 70,
-      "fixtures": {},
-      "afterSha": {
-        "scripts/shared.py": "2656b5f7861a12b6002be97dde95e216faa8bb0a15872552256545fcafa4ea89"
-      }
-    },
-    {
-      "id": "P12_SHARED_LIST_B",
-      "page": "12_shared_list",
-      "gui": [
-        "open:scripts/shared.py",
-        "wait:900",
-        "key:^g",
-        "wait:400",
-        "typeat:2",
-        "wait:300",
-        "key:{ENTER}",
-        "wait:300",
-        "key:^+k",
-        "wait:300",
-        "key:^g",
-        "wait:400",
-        "typeat:4",
-        "wait:300",
-        "key:{ENTER}",
-        "wait:300",
-        "key:{HOME}",
-        "wait:200",
-        "key:{ENTER}",
-        "wait:400",
-        "key:{UP}",
-        "wait:150",
-        "typeat:        self.rejected = []",
-        "wait:300",
-        "key:^s",
-        "wait:1300",
-        "key:{HOME}",
-        "wait:150",
-        "termfocus",
-        "wait:500"
-      ],
-      "lines": [
-        "python scripts/shared.py @600"
-      ],
-      "setup": [],
-      "verify": "",
-      "expect": "",
-      "expectLines": [
-        "returns []"
-      ],
-      "pad": 8.0,
-      "typeMs": 90,
-      "fixtures": {},
-      "afterSha": {
-        "scripts/shared.py": "f9148cd5ba8bee86701fb125571e0f54b0c17b9a7384ecc83abe811e99edf93b"
-      }
-    },
-    {
-      "id": "P14_FROM_OUTSIDE",
-      "page": "14_from_outside",
-      "gui": [
-        "fitcode",
-        "wait:800",
-        "key:^n",
-        "wait:700",
-        "save:scripts/guard.py",
-        "wait:1600",
-        "typeat:class Source:\n    def __init__(self, name):\n        self.name = name\n        self.skipped = 0\n    def skip(self):\n        self.skipped += 1\norders = Source(\"orders\")\norders.skip()\norders.skipped = 0\nprint(orders.skipped)\n",
-        "key:^s",
-        "wait:1400",
-        "wait:150",
-        "key:{HOME}",
-        "wait:150",
-        "termfocus",
-        "wait:500"
-      ],
-      "lines": [
-        "python scripts/guard.py @600"
-      ],
-      "setup": [],
-      "verify": "",
-      "expect": "",
-      "expectLines": [
-        "0"
-      ],
-      "pad": 14.6,
-      "typeMs": 50,
-      "fixtures": {},
-      "afterSha": {
-        "scripts/guard.py": "86b6d55f48b60bee4af40d4de1158a6956567740f1acff98dfcb064ae02f9206"
-      }
-    },
-    {
-      "id": "P15_ONE_DOOR",
-      "page": "15_one_door",
-      "gui": [
-        "open:scripts/guard.py",
-        "wait:900",
-        "key:^g",
-        "wait:400",
-        "typeat:4",
-        "wait:300",
-        "key:{ENTER}",
-        "wait:300",
-        "key:{HOME}",
-        "wait:150",
-        "key:{HOME}",
-        "wait:150",
-        "key:+{END}",
-        "wait:200",
-        "typeat:        self._skipped = 0",
-        "wait:300",
-        "key:^g",
-        "wait:400",
-        "typeat:6",
-        "wait:300",
-        "key:{ENTER}",
-        "wait:300",
-        "key:{HOME}",
-        "wait:150",
-        "key:{HOME}",
-        "wait:150",
-        "key:+{END}",
-        "wait:200",
-        "typeat:        self._skipped += 1",
-        "wait:300",
-        "key:^g",
-        "wait:400",
-        "typeat:6",
-        "wait:300",
-        "key:{ENTER}",
-        "wait:300",
-        "key:{END}",
-        "wait:200",
-        "key:{ENTER}",
-        "wait:400",
-        "typeat:    @property",
-        "wait:300",
-        "key:^g",
-        "wait:400",
-        "typeat:7",
-        "wait:300",
-        "key:{ENTER}",
-        "wait:300",
-        "key:{END}",
-        "wait:200",
-        "key:{ENTER}",
-        "wait:400",
-        "typeat:    def skipped(self):",
-        "wait:300",
-        "key:^g",
-        "wait:400",
-        "typeat:8",
-        "wait:300",
-        "key:{ENTER}",
-        "wait:300",
-        "key:{END}",
-        "wait:200",
-        "key:{ENTER}",
-        "wait:400",
-        "typeat:        return self._skipped",
-        "wait:300",
-        "key:^s",
-        "wait:1300",
-        "key:{HOME}",
-        "wait:150",
-        "termfocus",
-        "wait:500"
-      ],
-      "lines": [
-        "python scripts/guard.py @600"
-      ],
-      "setup": [],
-      "verify": "",
-      "expect": "",
-      "expectLines": [
-        "AttributeError: property 'skipped' of 'Source' object has no setter"
-      ],
-      "pad": 16.48,
-      "typeMs": 70,
-      "fixtures": {},
-      "afterSha": {
-        "scripts/guard.py": "8404900aca1c1851717bd5b75b5ddafb4bbaacb3c450aff45046445f7107e638"
-      }
-    },
-    {
-      "id": "P15_ONE_DOOR_B",
-      "page": "15_one_door",
-      "gui": [
-        "open:scripts/guard.py",
-        "wait:900",
-        "key:^g",
-        "wait:400",
-        "typeat:12",
-        "wait:300",
-        "key:{ENTER}",
-        "wait:300",
-        "key:^+k",
-        "wait:300",
-        "key:^s",
-        "wait:1300",
-        "key:{HOME}",
-        "wait:150",
-        "termfocus",
-        "wait:500"
-      ],
-      "lines": [
-        "python scripts/guard.py @600"
-      ],
-      "setup": [],
-      "verify": "",
-      "expect": "",
-      "expectLines": [
-        "1"
-      ],
-      "pad": 8.54,
-      "typeMs": 90,
-      "fixtures": {},
-      "afterSha": {
-        "scripts/guard.py": "9d47ae10291f18558a31118c13731bf62a69385cea4ad315e06820c68573b6ba"
-      }
-    },
-    {
-      "id": "P19_CHECK_SHELF",
-      "page": "19_check_shelf",
-      "gui": [
-        "termfocus"
-      ],
-      "lines": [
-        "cat scripts/shelf.py @600",
-        "python ../check_shelf.py @700"
-      ],
-      "setup": [
-        "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l10/shelf.py /c/course/10/shop-day/scripts/shelf.py",
-        "ls -l /c/course/10/shop-day/scripts/shelf.py"
-      ],
-      "verify": "",
-      "expect": "",
-      "expectLines": [
-        "moves = []",
-        "WRONG    shelf.py",
-        "NOT READY: shelf.py"
-      ],
-      "pad": 8.2,
-      "typeMs": 110,
-      "fixtures": {},
-      "afterSha": {}
-    },
-    {
-      "id": "P19_CHECK_SHELF_B",
-      "page": "19_check_shelf",
-      "gui": [
-        "open:scripts/shelf.py",
-        "wait:900",
-        "key:^g",
-        "wait:400",
-        "typeat:2",
-        "wait:300",
-        "key:{ENTER}",
-        "wait:300",
-        "key:^+k",
-        "wait:300",
-        "key:^g",
-        "wait:400",
-        "typeat:4",
-        "wait:300",
-        "key:{ENTER}",
-        "wait:300",
-        "key:{END}",
-        "wait:200",
-        "key:{ENTER}",
-        "wait:400",
-        "typeat:        self.moves = []",
-        "wait:300",
-        "key:^s",
-        "wait:1300",
-        "key:{HOME}",
-        "wait:150",
-        "termfocus",
-        "wait:500"
-      ],
-      "lines": [
-        "python ../check_shelf.py @700"
-      ],
-      "setup": [],
-      "verify": "",
-      "expect": "",
-      "expectLines": [
-        "OK       shelf.py",
-        "READY"
-      ],
-      "pad": 8.2,
-      "typeMs": 90,
-      "fixtures": {},
-      "afterSha": {
-        "scripts/shelf.py": "065f4cfc833056900ffd69e6f40002b42dbc0a60d0383e1365e12812c743e237"
-      }
-    },
-    {
-      "id": "P01_OPEN_OBJECTS",
-      "page": "01_open_objects",
-      "gui": [
-        "termfocus"
-      ],
-      "lines": [
-        "cat scripts/try_source.py @600",
-        "python scripts/try_source.py @600"
-      ],
-      "setup": [],
-      "verify": "",
-      "expect": "",
-      "expectLines": [
-        "from source import Source",
-        "orders 5",
-        "returns 2"
-      ],
-      "pad": 14.44,
-      "typeMs": 110,
-      "fixtures": {},
-      "afterSha": {}
-    }
-  ],
-  "declares": {
-    "P02_MAKE_PROJECT": [
-      "/c/course/10/shop-day/data/orders.csv",
-      "/c/course/10/shop-day/data/returns.csv",
-      "/c/course/10/shop-day/data/web.jsonl",
-      "/c/course/10/shop-day/scripts/loose.py",
-      "/c/course/10/shop-day/config.toml",
-      "/c/course/10/shop-day/run_day.py",
-      "/c/course/10/shop-day/README.md"
-    ],
-    "P19_CHECK_SHELF": [
-      "/c/course/10/shop-day/scripts/shelf.py"
-    ]
+ "lecture": 10,
+ "session": "l10-p1",
+ "cwd": "/c/course",
+ "prestage": [
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l10/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l10/start_sources.py /c/course/start_sources.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l10/check_shelf.py /c/course/check_shelf.py",
+  "ls /c/course"
+ ],
+ "beats": [
+  {
+   "id": "P02_MAKE_PROJECT",
+   "page": "02_make_project",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cd /c/course @600",
+    "mkdir 10 @500",
+    "cd 10 @500",
+    "cp ../start_sources.py start_sources.py @500",
+    "cp ../check_shelf.py check_shelf.py @500",
+    "python start_sources.py @600",
+    "cd shop-day @500",
+    "ls @600"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "/c/course",
+    "/c/course/10",
+    "Made : shop-day",
+    "Data : made up",
+    "/c/course/10/shop-day",
+    "README.md",
+    "config.toml",
+    "data",
+    "run_day.py",
+    "scripts"
+   ],
+   "pad": 17.28,
+   "typeMs": 107,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 16.68
+  },
+  {
+   "id": "P03_LOOSE_VALUES",
+   "page": "03_loose_values",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cat data/returns.csv @500",
+    "cat scripts/loose.py @600",
+    "python scripts/loose.py @600"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "order;product;quantity",
+    "order;product;quantity': '1;Rice 5 kg;1"
+   ],
+   "pad": 15.76,
+   "typeMs": 215,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 15.16
+  },
+  {
+   "id": "P04_FIRST_CLASS",
+   "page": "04_first_class",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "code . @600"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 9.18,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 17.16
+  },
+  {
+   "id": "P04_FIRST_CLASS_B",
+   "page": "04_first_class",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "key:^n",
+    "wait:700",
+    "save:scripts/first.py",
+    "wait:1600",
+    "typeat:class Source:\n    pass\norders = Source()\nreturns = Source()\norders.name = \"orders\"\nreturns.name = \"returns\"\nprint(orders.name, returns.name)\nprint(orders is returns)\n",
+    "key:^s",
+    "wait:1400",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/first.py @600"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "orders returns",
+    "False"
+   ],
+   "pad": 9.18,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/first.py": "f9cc1746a0bbfccfcc22fa9d7c4b0b20b5cf80d18bc528191e91431b12ec188c"
+   },
+   "narrWindow": 17.16
+  },
+  {
+   "id": "P06_WRITE_INIT",
+   "page": "06_write_init",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "code . @600"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 7.62,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 14.04
+  },
+  {
+   "id": "P06_WRITE_INIT_B",
+   "page": "06_write_init",
+   "gui": [
+    "fitcode",
+    "wait:800",
+    "key:^n",
+    "wait:700",
+    "save:scripts/source.py",
+    "wait:1600",
+    "typeat:class Source:\n    def __init__(self, name, path, separator=\",\"):\n        self.name = name\n        self.path = path\n        self.separator = separator\n",
+    "key:^s",
+    "wait:1400",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 7.62,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/source.py": "f51c18c5d001ff1d3b03a4c8eb5aca1cc7dfc300d35cc59a19c26b4c0a30d8fc"
+   },
+   "narrWindow": 14.04
+  },
+  {
+   "id": "P07_BORN_READY",
+   "page": "07_born_ready",
+   "gui": [
+    "open:scripts/source.py",
+    "wait:900",
+    "key:^n",
+    "wait:700",
+    "save:scripts/try_source.py",
+    "wait:1600",
+    "typeat:from source import Source\norders = Source(\"orders\", \"data/orders.csv\")\nreturns = Source(\"returns\")\nprint(orders.name, returns.separator)\n",
+    "key:^s",
+    "wait:1400",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/try_source.py @600"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "TypeError: Source.__init__() missing 1 required positional argument: 'path'"
+   ],
+   "pad": 8.18,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/try_source.py": "8f431653dda0234718b2aabf0fe0173bcbcd46ce173b3dc960f47aee9d2745e3"
+   },
+   "narrWindow": 15.16
+  },
+  {
+   "id": "P07_BORN_READY_B",
+   "page": "07_born_ready",
+   "gui": [
+    "open:scripts/try_source.py",
+    "wait:900",
+    "key:^g",
+    "wait:400",
+    "typeat:3",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:returns = Source(\"returns\", \"data/returns.csv\", \";\")",
+    "wait:300",
+    "key:^s",
+    "wait:1300",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/try_source.py @600"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "orders ;"
+   ],
+   "pad": 8.18,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/try_source.py": "ae9e5f1b34081a08c1f489f1178125f1069cf600b46380252fa1432e62e12928"
+   },
+   "narrWindow": 15.16
+  },
+  {
+   "id": "P09_FIRST_METHOD",
+   "page": "09_first_method",
+   "gui": [
+    "open:scripts/source.py",
+    "wait:900",
+    "key:^g",
+    "wait:400",
+    "typeat:1",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{UP}",
+    "wait:150",
+    "typeat:import csv",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:2",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{UP}",
+    "wait:150",
+    "typeat:from pathlib import Path",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:7",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:400",
+    "typeat:    def read(self):",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:8",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:400",
+    "typeat:        with Path(self.path).open(encoding=\"utf-8\", newline=\"\") as file:",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:9",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:400",
+    "typeat:            return list(csv.DictReader(file, delimiter=self.separator))",
+    "wait:300",
+    "key:^s",
+    "wait:1200",
+    "open:scripts/try_source.py",
+    "wait:900",
+    "key:^g",
+    "wait:400",
+    "typeat:4",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:print(orders.name, len(orders.read()))",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:4",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:400",
+    "typeat:print(returns.name, len(returns.read()))",
+    "wait:300",
+    "key:^s",
+    "wait:1300",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/try_source.py @600"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "orders 5",
+    "returns 2"
+   ],
+   "pad": 14.28,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/source.py": "3fdb1c2c8ee8bdcc81cecaf3af82d83e165ee6aa0d4cef40b2f3ab266ebef14a",
+    "scripts/try_source.py": "90111247c1468345ec3a8b3116fbf2d5f6082eb838fcdf8664cb1712f8425c19"
+   },
+   "narrWindow": 13.68
+  },
+  {
+   "id": "P11_ONE_FOR_ALL",
+   "page": "11_one_for_all",
+   "gui": [
+    "fitcode",
+    "wait:800",
+    "key:^n",
+    "wait:700",
+    "save:scripts/shared.py",
+    "wait:1600",
+    "typeat:class Source:\n    encoding = \"utf-8\"\n    def __init__(self, name):\n        self.name = name\norders = Source(\"orders\")\nreturns = Source(\"returns\")\nreturns.encoding = \"cp1256\"\nprint(orders.encoding, returns.encoding, Source.encoding)\n",
+    "key:^s",
+    "wait:1400",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/shared.py @600"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "utf-8 cp1256 utf-8"
+   ],
+   "pad": 16.36,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/shared.py": "73293347f768732c5d5596e7e8f09fce3b55bb38acb4ce312da206a5fae10523"
+   },
+   "narrWindow": 15.76
+  },
+  {
+   "id": "P12_SHARED_LIST",
+   "page": "12_shared_list",
+   "gui": [
+    "open:scripts/shared.py",
+    "wait:900",
+    "key:^g",
+    "wait:400",
+    "typeat:2",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    rejected = []",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:7",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:orders.rejected.append(\"5\")",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:8",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:print(returns.name, returns.rejected)",
+    "wait:300",
+    "key:^s",
+    "wait:1300",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/shared.py @600"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "returns ['5']"
+   ],
+   "pad": 8.0,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/shared.py": "2656b5f7861a12b6002be97dde95e216faa8bb0a15872552256545fcafa4ea89"
+   },
+   "narrWindow": 14.8
+  },
+  {
+   "id": "P12_SHARED_LIST_B",
+   "page": "12_shared_list",
+   "gui": [
+    "open:scripts/shared.py",
+    "wait:900",
+    "key:^g",
+    "wait:400",
+    "typeat:2",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:^+k",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:4",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:400",
+    "key:{UP}",
+    "wait:150",
+    "typeat:        self.rejected = []",
+    "wait:300",
+    "key:^s",
+    "wait:1300",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/shared.py @600"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "returns []"
+   ],
+   "pad": 8.0,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/shared.py": "f9148cd5ba8bee86701fb125571e0f54b0c17b9a7384ecc83abe811e99edf93b"
+   },
+   "narrWindow": 14.8
+  },
+  {
+   "id": "P14_FROM_OUTSIDE",
+   "page": "14_from_outside",
+   "gui": [
+    "fitcode",
+    "wait:800",
+    "key:^n",
+    "wait:700",
+    "save:scripts/guard.py",
+    "wait:1600",
+    "typeat:class Source:\n    def __init__(self, name):\n        self.name = name\n        self.skipped = 0\n    def skip(self):\n        self.skipped += 1\norders = Source(\"orders\")\norders.skip()\norders.skipped = 0\nprint(orders.skipped)\n",
+    "key:^s",
+    "wait:1400",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/guard.py @600"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "0"
+   ],
+   "pad": 14.6,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/guard.py": "86b6d55f48b60bee4af40d4de1158a6956567740f1acff98dfcb064ae02f9206"
+   },
+   "narrWindow": 14.0
+  },
+  {
+   "id": "P15_ONE_DOOR",
+   "page": "15_one_door",
+   "gui": [
+    "open:scripts/guard.py",
+    "wait:900",
+    "key:^g",
+    "wait:400",
+    "typeat:4",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:        self._skipped = 0",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:6",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:        self._skipped += 1",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:6",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:400",
+    "typeat:    @property",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:7",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:400",
+    "typeat:    def skipped(self):",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:8",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:400",
+    "typeat:        return self._skipped",
+    "wait:300",
+    "key:^s",
+    "wait:1300",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/guard.py @600"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "AttributeError: property 'skipped' of 'Source' object has no setter"
+   ],
+   "pad": 16.48,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/guard.py": "8404900aca1c1851717bd5b75b5ddafb4bbaacb3c450aff45046445f7107e638"
+   },
+   "narrWindow": 15.88
+  },
+  {
+   "id": "P15_ONE_DOOR_B",
+   "page": "15_one_door",
+   "gui": [
+    "open:scripts/guard.py",
+    "wait:900",
+    "key:^g",
+    "wait:400",
+    "typeat:12",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:^+k",
+    "wait:300",
+    "key:^s",
+    "wait:1300",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/guard.py @600"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "1"
+   ],
+   "pad": 8.54,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/guard.py": "9d47ae10291f18558a31118c13731bf62a69385cea4ad315e06820c68573b6ba"
+   },
+   "narrWindow": 15.88
+  },
+  {
+   "id": "P19_CHECK_SHELF",
+   "page": "19_check_shelf",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cat scripts/shelf.py @600",
+    "python ../check_shelf.py @700"
+   ],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l10/shelf.py /c/course/10/shop-day/scripts/shelf.py",
+    "ls -l /c/course/10/shop-day/scripts/shelf.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "moves = []",
+    "WRONG    shelf.py",
+    "NOT READY: shelf.py"
+   ],
+   "pad": 8.2,
+   "typeMs": 312,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 15.2
+  },
+  {
+   "id": "P19_CHECK_SHELF_B",
+   "page": "19_check_shelf",
+   "gui": [
+    "open:scripts/shelf.py",
+    "wait:900",
+    "key:^g",
+    "wait:400",
+    "typeat:2",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:^+k",
+    "wait:300",
+    "key:^g",
+    "wait:400",
+    "typeat:4",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:400",
+    "typeat:        self.moves = []",
+    "wait:300",
+    "key:^s",
+    "wait:1300",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_shelf.py @700"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "OK       shelf.py",
+    "READY"
+   ],
+   "pad": 8.2,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/shelf.py": "065f4cfc833056900ffd69e6f40002b42dbc0a60d0383e1365e12812c743e237"
+   },
+   "narrWindow": 15.2
+  },
+  {
+   "id": "P01_OPEN_OBJECTS",
+   "page": "01_open_objects",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cat scripts/try_source.py @600",
+    "python scripts/try_source.py @600"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "from source import Source",
+    "orders 5",
+    "returns 2"
+   ],
+   "pad": 14.44,
+   "typeMs": 238,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 13.84
   }
+ ],
+ "declares": {
+  "P02_MAKE_PROJECT": [
+   "/c/course/10/shop-day/data/orders.csv",
+   "/c/course/10/shop-day/data/returns.csv",
+   "/c/course/10/shop-day/data/web.jsonl",
+   "/c/course/10/shop-day/scripts/loose.py",
+   "/c/course/10/shop-day/config.toml",
+   "/c/course/10/shop-day/run_day.py",
+   "/c/course/10/shop-day/README.md"
+  ],
+  "P19_CHECK_SHELF": [
+   "/c/course/10/shop-day/scripts/shelf.py"
+  ]
+ }
 }
