@@ -1,3 +1,3 @@
 | beat | starts at (s) | lines |
 |---|---|---|
-| DOCKER_CHECK | 7.793 | wait:500 ; docker --version @1500 ; docker run --rm hello-world @4000 |
+| P9P18_RUN2 | 7.71 | termfocus ; wait:500 ; python load_orders.py ; cat README.md |
