@@ -8,8 +8,7 @@
   "export PGDATABASE=shop",
   "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
   "mkdir -p /c/course/17/shop-db",
-  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
-  "mkdir -p /c/course/30 && cp /d/a/course-audit-evidence/course-audit-evidence/assets/l30/camera_profile.py /d/a/course-audit-evidence/course-audit-evidence/assets/l30/check_profile.py /c/course/30/"
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env"
  ],
  "beats": [
   {
@@ -381,8 +380,8 @@
    "page": "16_arrived_or_until",
    "cue": 16,
    "setup": [
-    "# capture.start: Same Git Bash window, in /c/course/30/shop-profile, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/30/shop-profile/refundsize.sql, written by camera_profile.py 1. /c/course/30/shop-profile/refundprofile.md, written by camera_profile.py 1. The database profile is there too, made by tables.sql at cue 3. To get them there, before recording, off camera, copy camera_profile.py to /c/course/30/camera_profile.py and type python ../camera_profile.py 1. It says Ready to record. One VS Code window is open on /c/course/30/shop-profile, and no dialog is on the screen. This page creates no file: refundsize.sql and refundprofile.md already exist, and each save writes to the same path: /c/course/30/shop-profile/refundsize.sql and /c/course/30/shop-profile/refundprofile.md.",
-    "cd /c/course/30 && python camera_profile.py 1"
+    "cd /c/course/30 && python camera_profile.py 1",
+    "cp /c/course/camera_profile.py /c/course/30/ && cd /c/course/30 && python /c/course/30/camera_profile.py 1"
    ],
    "gui": [
     "wait:600",
