@@ -107,3 +107,13 @@ rows above that point, so every editor frame began with a half-cut line of menu 
 smoke, t=130 s). `fitcode` now moves the window until the editor's client area starts exactly at the
 crop origin and throws `FITCODE-LIFT-FAIL` if it does not land within 2 px. Logged as
 `FITCODE-LIFT dx= dy= rect= client= crop=`.
+
+## Changing the harness
+
+Any change to `assets/harness/capture-l1.ps1` reaches a take only after every capture line is pinged
+and its branch is re-synced, because each line runs the harness from its own branch. After a push to
+main, tell every line to pull `assets/harness/capture-l1.ps1` before dispatching.
+
+The guard is branch-local: the file that executes must be that branch's `assets/harness/capture-l1.ps1`,
+and the run logs `HARNESS-PIN <hash>` for it. The guard never compares with main, so a line is never
+refused just because main moved.
