@@ -1,0 +1,720 @@
+{
+  "lecture": 42,
+  "part": 1,
+  "footer": "Lecture 42",
+  "cwd": "/c/de-course/lecture-42",
+  "capture_tag": "TESTED on Linux with Python 3.14.10, deltalake 1.7.0, pyiceberg 0.12.0, duckdb 2.0.1 and pyarrow 27.0.0; NOT TESTED on Windows; NOT TESTED on any cloud service",
+  "pages": [
+    {
+      "id": "p01",
+      "n": 1,
+      "title": "Medallion Architecture",
+      "type": "slide",
+      "layout": "title",
+      "motion": "the title lands, three discs roll in as bronze, silver and gold, then the part label",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Table Formats & Catalogs",
+          "ar": "المحاضرة الثانية والأربعون"
+        },
+        {
+          "cue": 3,
+          "term": "Part One",
+          "ar": "تلات طبقات على جداول بجد"
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "n": 2,
+      "title": "Bronze, Silver, Gold",
+      "type": "slide",
+      "layout": "three cards",
+      "motion": "one muddy order card is copied onto a bronze disc, washed onto a silver one, then many cards melt into one gold number",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Bronze",
+          "ar": "الخام زي ما وصل"
+        },
+        {
+          "cue": 2,
+          "term": "Silver",
+          "ar": "متراجع ومن غير تكرار"
+        },
+        {
+          "cue": 3,
+          "term": "Gold",
+          "ar": "جاهز لسؤال الشغل"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED"
+    },
+    {
+      "id": "p03",
+      "n": 3,
+      "title": "Why Not One Table?",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "one crowded table shakes when a rule changes; three separate ones let only the middle one be redone",
+      "items": [
+        {
+          "cue": 1,
+          "term": "One step",
+          "ar": "غلطة واحدة تضيع الأصل"
+        },
+        {
+          "cue": 2,
+          "term": "Three steps",
+          "ar": "نعيد اللي اتغير بس"
+        },
+        {
+          "cue": 3,
+          "term": "Clear owner",
+          "ar": "كل طبقة ليها شغلانة"
+        }
+      ]
+    },
+    {
+      "id": "p04",
+      "n": 4,
+      "title": "Files Are Not A Table",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "a pile of files sits on a table; one is half written, two disagree, and nobody knows yesterday's pile",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Half a write",
+          "ar": "قارئ بيشوف شغل ناقص"
+        },
+        {
+          "cue": 2,
+          "term": "Change one row",
+          "ar": "نكتب الملف كله تاني"
+        },
+        {
+          "cue": 3,
+          "term": "No history",
+          "ar": "مفيش رجوع"
+        }
+      ]
+    },
+    {
+      "id": "p05",
+      "n": 5,
+      "title": "Table Format",
+      "type": "slide",
+      "layout": "stack",
+      "motion": "data files lie at the bottom, a numbered log slides on top of them, then a reader looks at the log first",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Data files",
+          "ar": "ملفات Parquet عادية"
+        },
+        {
+          "cue": 2,
+          "term": "Transaction log",
+          "ar": "سجل بيقول مين جوه الجدول"
+        },
+        {
+          "cue": 3,
+          "term": "Version",
+          "ar": "رقم لكل حالة"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED"
+    },
+    {
+      "id": "p06",
+      "n": 6,
+      "title": "The Tools",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . medallion.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py p06 .",
+      "do": [
+        "Click the terminal, type: ls , press Enter.",
+        "Type: cat requirements.txt , press Enter.",
+        "Type: python make_landing.py , press Enter."
+      ],
+      "see": [
+        "medallion.py",
+        "tables.py",
+        "deltalake==1.7.0",
+        "pyiceberg[pyarrow]==0.12.0",
+        "duckdb==2.0.1",
+        "pyarrow==27.0.0",
+        "landing/orders_2026-06-01.jsonl: 300 lines",
+        "landing/orders_2026-06-03.jsonl: 267 lines"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p07",
+      "n": 7,
+      "title": "First Check",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . medallion.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py p07 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_42.py , press Enter."
+      ],
+      "see": [
+        "FAIL - bronze rows",
+        "FAIL - time travel",
+        "0 of 6 passed"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p08",
+      "n": 8,
+      "title": "Bronze Keeps Everything",
+      "type": "slide",
+      "layout": "labelled card",
+      "motion": "a raw line is sealed in clear tape whole, then two small tags are tied to it",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Payload",
+          "ar": "السطر كله نص"
+        },
+        {
+          "cue": 2,
+          "term": "Source file",
+          "ar": "جه من أنهي ملف"
+        },
+        {
+          "cue": 3,
+          "term": "Line",
+          "ar": "رقمه جواه"
+        }
+      ]
+    },
+    {
+      "id": "p09",
+      "n": 9,
+      "title": "Bronze Rows",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . medallion.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py p09 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# the text itself, its file, and its line in that file\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "medallion.py",
+          "after": "# the text itself, its file, and its line in that file",
+          "text": "lines = enumerate(rows, start=1)",
+          "chars": 32,
+          "cue": 1
+        },
+        {
+          "file": "medallion.py",
+          "after": "lines = enumerate(rows, start=1)",
+          "text": "bronze = [{\"payload\": json.dumps(row), \"source_file\": source_file, \"line\": n} for n, row in lines]",
+          "chars": 98,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "p10",
+      "n": 10,
+      "title": "Rows Are Ready",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . medallion.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py p10 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_42.py , press Enter.",
+        "Type: python bronze.py landing/orders_2026-06-01.jsonl , press Enter."
+      ],
+      "see": [
+        "1 of 6 passed",
+        "Prepared : 300 rows, columns payload, source_file, line",
+        "Append   : not built yet"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p11",
+      "n": 11,
+      "title": "What A Commit Does",
+      "type": "slide",
+      "layout": "sequence",
+      "motion": "new data files are placed quietly, then one numbered page is added to the log, and only then do readers turn their heads",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Write files",
+          "ar": "لسه محدش شايفهم"
+        },
+        {
+          "cue": 2,
+          "term": "Add one log entry",
+          "ar": "لحظة الحقيقة"
+        },
+        {
+          "cue": 3,
+          "term": "New version",
+          "ar": "الكل شافه مرة واحدة"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED"
+    },
+    {
+      "id": "p12",
+      "n": 12,
+      "title": "Append",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . medallion.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py p12 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# new files first, then one new line in the log\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "medallion.py",
+          "after": "# new files first, then one new line in the log",
+          "text": "write_deltalake(path, table, mode=\"append\")",
+          "chars": 43,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "p13",
+      "n": 13,
+      "title": "The First Version",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . medallion.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py p13 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_42.py , press Enter.",
+        "Type: python bronze.py landing/orders_2026-06-01.jsonl , press Enter.",
+        "Type: ls lake/bronze/orders/_delta_log , press Enter."
+      ],
+      "see": [
+        "2 of 6 passed",
+        "Bronze   : version 0, 300 rows",
+        "00000000000000000000.json"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p14",
+      "n": 14,
+      "title": "Again, Then Day Two",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . medallion.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py p14 .",
+      "do": [
+        "Click the terminal, type: python bronze.py landing/orders_2026-06-01.jsonl , press Enter.",
+        "Type: python bronze.py landing/orders_2026-06-02.jsonl , press Enter."
+      ],
+      "see": [
+        "orders_2026-06-01.jsonl was loaded before, nothing to do",
+        "Prepared : 231 rows",
+        "Bronze   : version 1, 531 rows"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p15",
+      "n": 15,
+      "title": "Silver Picks The Latest",
+      "type": "slide",
+      "layout": "before / after",
+      "motion": "three cards of one order fan out, the newest slides forward and the others fade",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Many versions",
+          "ar": "الأوردر وصل كذا مرة"
+        },
+        {
+          "cue": 2,
+          "term": "Order by time",
+          "ar": "الأحدث الأول"
+        },
+        {
+          "cue": 3,
+          "term": "Keep one",
+          "ar": "نسخة واحدة تمثله"
+        }
+      ]
+    },
+    {
+      "id": "p16",
+      "n": 16,
+      "title": "Newest",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . medallion.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py p16 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# number the versions of each order, keep number one\", press Enter, type the three lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the three lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "medallion.py",
+          "after": "# number the versions of each order, keep number one",
+          "text": "order = \"PARTITION BY order_id ORDER BY updated_at DESC, line DESC\"",
+          "chars": 67,
+          "cue": 1
+        },
+        {
+          "file": "medallion.py",
+          "after": "order = \"PARTITION BY order_id ORDER BY updated_at DESC, line DESC\"",
+          "text": "query = f\"SELECT * FROM rows QUALIFY row_number() OVER ({order}) = 1\"",
+          "chars": 69,
+          "cue": 2
+        },
+        {
+          "file": "medallion.py",
+          "after": "query = f\"SELECT * FROM rows QUALIFY row_number() OVER ({order}) = 1\"",
+          "text": "latest = duckdb.sql(query).to_arrow_table()",
+          "chars": 43,
+          "cue": 3
+        }
+      ]
+    },
+    {
+      "id": "p17",
+      "n": 17,
+      "title": "From 528 To 497",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . medallion.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py p17 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_42.py , press Enter.",
+        "Type: python silver.py , press Enter."
+      ],
+      "see": [
+        "3 of 6 passed",
+        "Bronze   : 531 rows, 3 break a rule and stay in bronze only",
+        "Newest   : 497 orders",
+        "Merge    : not built yet"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p18",
+      "n": 18,
+      "title": "Merge",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "incoming cards meet a shelf; some slip into empty places, some replace older ones, some are turned back",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Not there",
+          "ar": "يدخل جديد"
+        },
+        {
+          "cue": 2,
+          "term": "Newer",
+          "ar": "يحدث القديم"
+        },
+        {
+          "cue": 3,
+          "term": "Same or older",
+          "ar": "يتساب"
+        }
+      ]
+    },
+    {
+      "id": "p19",
+      "n": 19,
+      "title": "Merge",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . medallion.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py p19 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# match by order, and never let an old version win\", press Enter, type the three lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the three lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "medallion.py",
+          "after": "# match by order, and never let an old version win",
+          "text": "plan = DeltaTable(path).merge(rows, \"new.order_id = old.order_id\", \"new\", \"old\")",
+          "chars": 80,
+          "cue": 1
+        },
+        {
+          "file": "medallion.py",
+          "after": "plan = DeltaTable(path).merge(rows, \"new.order_id = old.order_id\", \"new\", \"old\")",
+          "text": "plan = plan.when_matched_update_all(\"new.updated_at > old.updated_at\")",
+          "chars": 70,
+          "cue": 2
+        },
+        {
+          "file": "medallion.py",
+          "after": "plan = plan.when_matched_update_all(\"new.updated_at > old.updated_at\")",
+          "text": "result = plan.when_not_matched_insert_all().execute()",
+          "chars": 53,
+          "cue": 3
+        }
+      ]
+    },
+    {
+      "id": "p20",
+      "n": 20,
+      "title": "Silver Is Born",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . medallion.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py p20 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_42.py , press Enter.",
+        "Type: python silver.py , press Enter."
+      ],
+      "see": [
+        "4 of 6 passed",
+        "Merge    : 497 inserted, 0 updated",
+        "Silver   : version 1, 497 orders"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p21",
+      "n": 21,
+      "title": "Day Three",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . medallion.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py p21 .",
+      "do": [
+        "Click the terminal, type: python bronze.py landing/orders_2026-06-03.jsonl , press Enter.",
+        "Type: python silver.py , press Enter.",
+        "Type: python silver.py , press Enter."
+      ],
+      "see": [
+        "Bronze   : version 2, 798 rows",
+        "Merge    : 251 inserted, 16 updated",
+        "Silver   : version 2, 748 orders",
+        "Merge    : 0 inserted, 0 updated",
+        "Silver   : version 2, 748 orders"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p22",
+      "n": 22,
+      "title": "Gold Answers One Question",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "hundreds of silver cards pour through a funnel and four labelled numbers drop out",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Business rule",
+          "ar": "الملغي مايتحسبش"
+        },
+        {
+          "cue": 2,
+          "term": "Small table",
+          "ar": "سطر لكل مدينة"
+        },
+        {
+          "cue": 3,
+          "term": "Ready answer",
+          "ar": "من غير حساب كل مرة"
+        }
+      ]
+    },
+    {
+      "id": "p23",
+      "n": 23,
+      "title": "Sales By City",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . medallion.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py p23 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# one question, already answered\", press Enter, type the three lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the three lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "medallion.py",
+          "after": "# one question, already answered",
+          "text": "kept = \"FROM silver WHERE status <> 'cancelled' GROUP BY city ORDER BY city\"",
+          "chars": 76,
+          "cue": 1
+        },
+        {
+          "file": "medallion.py",
+          "after": "kept = \"FROM silver WHERE status <> 'cancelled' GROUP BY city ORDER BY city\"",
+          "text": "query = f\"SELECT city, count(*) AS orders, sum(amount) AS sales {kept}\"",
+          "chars": 71,
+          "cue": 2
+        },
+        {
+          "file": "medallion.py",
+          "after": "query = f\"SELECT city, count(*) AS orders, sum(amount) AS sales {kept}\"",
+          "text": "gold = duckdb.sql(query).to_arrow_table()",
+          "chars": 41,
+          "cue": 3
+        }
+      ]
+    },
+    {
+      "id": "p24",
+      "n": 24,
+      "title": "The First Gold",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . medallion.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py p24 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_42.py , press Enter.",
+        "Type: python gold.py , press Enter."
+      ],
+      "see": [
+        "5 of 6 passed",
+        "Cairo       182   33623.04",
+        "Total       731  137124.25",
+        "Gold     : version 0"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p25",
+      "n": 25,
+      "title": "Time Travel",
+      "type": "slide",
+      "layout": "timeline",
+      "motion": "version marks sit on a line, a hand slides back along it and the table changes shape with it",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Every version",
+          "ar": "لسه مقروءة"
+        },
+        {
+          "cue": 2,
+          "term": "Compare",
+          "ar": "قبل وبعد"
+        },
+        {
+          "cue": 3,
+          "term": "Restore",
+          "ar": "نرجع بنسخة جديدة"
+        }
+      ]
+    },
+    {
+      "id": "p26",
+      "n": 26,
+      "title": "Read A Version",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . medallion.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py p26 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# every commit is still a readable table\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "medallion.py",
+          "after": "# every commit is still a readable table",
+          "text": "table = DeltaTable(path, version=version)",
+          "chars": 41,
+          "cue": 1
+        },
+        {
+          "file": "medallion.py",
+          "after": "table = DeltaTable(path, version=version)",
+          "text": "old = table.to_pyarrow_table(engine=\"datafusion\")",
+          "chars": 49,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "p27",
+      "n": 27,
+      "title": "The Missing WHERE",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . medallion.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py p27 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_42.py , press Enter.",
+        "Type: python bad_update.py , press Enter.",
+        "Type: python gold.py , press Enter."
+      ],
+      "see": [
+        "6 of 6 passed",
+        "Updated 748 orders, amount = 0",
+        "Total       731       0.00",
+        "Gold     : version 1"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p28",
+      "n": 28,
+      "title": "Find The Moment",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . medallion.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py p28 .",
+      "do": [
+        "Click the terminal, type: python history.py , press Enter.",
+        "Type: python history.py compare 2 , press Enter."
+      ],
+      "see": [
+        "version 3: UPDATE",
+        "version 2: MERGE",
+        "version 0: WRITE",
+        "Version 2: 748 orders, 140213.15",
+        "Now      : 748 orders, 0.00"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p29",
+      "n": 29,
+      "title": "Bring It Back",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . medallion.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py p29 .",
+      "do": [
+        "Click the terminal, type: python history.py restore 2 , press Enter.",
+        "Type: python gold.py , press Enter."
+      ],
+      "see": [
+        "Restored : version 2, saved as version 4",
+        "Total       731  137124.25",
+        "Gold     : version 2"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p30",
+      "n": 30,
+      "title": "Three Layers, One Log Each",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "the three discs line up with a small notebook under each, and an arrow can travel in both directions",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Bronze",
+          "ar": "نرجع له"
+        },
+        {
+          "cue": 2,
+          "term": "Silver",
+          "ar": "نثق فيه"
+        },
+        {
+          "cue": 3,
+          "term": "Gold",
+          "ar": "نقراه"
+        }
+      ]
+    }
+  ]
+}
