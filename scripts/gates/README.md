@@ -29,3 +29,14 @@ Writes `sync-gate.json` next to the segments with one row per cue
 `{"segments": N, "bad": [...], "bad_count": M}`.
 
 Exit 0 = clean. Exit 1 = at least one cue out of sync or holding silence.
+
+## normalize_seg.py — make each segment exactly as long as its narration
+
+    python3 scripts/gates/normalize_seg.py path/to/cfg.json
+
+Reads the same `cfg` as sync_gate.py (`segdir`, `audio`, `cues`). Footage longer than the
+cue audio is trimmed to the narration; footage shorter holds its last frame until the last
+word. No pad after the narration. Writes `normalize.json` next to the segments.
+
+Order: build_par.py -> normalize_seg.py -> sync_gate.py -> assemble.py.
+sync_gate.py measures the final segment, so a segment that is not normalized fails it.
