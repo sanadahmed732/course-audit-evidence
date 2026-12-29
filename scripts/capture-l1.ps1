@@ -3152,7 +3152,15 @@ if ($TakeMode -eq 'full') {
 } elseif ($script:termRect -and $script:termRect.Count -eq 4) {
   $cx = [int]$script:termRect[0]; $cy = [int]$script:termRect[1]
   $cw = [int]$script:termRect[2] - $cx; $ch = [int]$script:termRect[3] - $cy
-  if ($cw -gt 640 -and $ch -gt 360) {
+  if ($twoWin -and $script:clientW -gt 0) {
+    # two-window mode: the frame is the union of both clients, measured when they were placed
+    $cw = [int]$script:clientW
+    $ch = [int]$script:clientH
+    $cx = [int]$script:clientOriginX
+    $cy = [int]$script:clientOriginY
+    Log ('TWOWIN-CROP-ASSERT crop=' + $cx + ',' + $cy + ' size=' + $cw + 'x' + $ch)
+    $vfArg = ('crop=' + $cw + ':' + $ch + ':' + $cx + ':' + $cy + ',scale=1680:640')
+  } elseif ($cw -gt 640 -and $ch -gt 360) {
     # the window's own resize border and the 8 px of desktop the smoke showed at the bottom and
     # right edge are inside the window rect: trim 12 px from both so no wallpaper is in the frame
     $cw = [math]::Min($cw, 1920) - 12
