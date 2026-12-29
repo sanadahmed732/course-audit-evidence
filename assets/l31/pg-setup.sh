@@ -1,17 +1,17 @@
 #!/bin/bash
-# pg-setup-31.sh - a real PostgreSQL 18.7 server for the lecture 31 take, built off camera.
-# 18.7 is pinned on purpose: the kit's screen says PostgreSQL 18.7 and a different minor would
-# film a different number.
+# pg-setup-31.sh - the PostgreSQL 18.7 server the take films, built off camera.
 #
-# Lecture 31 makes its own database on camera (cue 2: psql -c "CREATE DATABASE design"), and the
-# bare psql there connects to the database named after the role in pg.env, so this script only has
-# to create the role and an empty database with that name. Every table and every row of the
-# lecture comes from the package: tables.sql and facts.sql, written by start_design.py.
+# The paths and the values are lecture seventeen's, not invented here:
+#   binaries  /c/pg18/pgsql/bin      (the course prep unpacks the 18.7-4 zip into C:\pg18)
+#   data dir  C:\Users\runneradmin\pg18
+#   role      postgres, trust authentication, password not-a-real-password
+# Lecture 31 makes its own database on camera (cue 3: psql -c "CREATE DATABASE design"), and that
+# bare psql lands in PGDATABASE from pg.env, so a database with that name has to exist here.
 set -u
 ZIP_URL='https://get.enterprisedb.com/postgresql/postgresql-18.7-4-windows-x64-binaries.zip'
 SHA_URL='https://get.enterprisedb.com/postgresql/postgresql-18.7-4-windows-x64-binaries.zip.sha256'
 ROOT='/c/pg18/pgsql'
-DATA='/c/Users/runneradmin/pg31'
+DATA='/c/Users/runneradmin/pg18'
 echo "PG-SETUP31 start"
 
 if [ ! -x "$ROOT/bin/psql.exe" ]; then
@@ -33,7 +33,6 @@ PY
 fi
 if [ ! -x "$ROOT/bin/psql.exe" ]; then echo "PG-SETUP31 extract produced no psql"; exit 1; fi
 "$ROOT/bin/psql.exe" --version || exit 1
-export PATH="$PATH:$ROOT/bin"
 
 if [ ! -d "$DATA" ]; then
   "$ROOT/bin/initdb.exe" -D "$DATA" -U postgres -A trust -E UTF8 >/dev/null || { echo "PG-SETUP31 initdb failed"; exit 1; }
@@ -48,9 +47,7 @@ done
 
 PSQL="$ROOT/bin/psql.exe"
 export PGHOST=127.0.0.1 PGPORT=5432 PGUSER=postgres
-"$PSQL" -tAc "SELECT 1 FROM pg_roles WHERE rolname='shop'" | grep -q 1 || \
-  "$PSQL" -c "CREATE ROLE shop LOGIN PASSWORD 'not-a-real-password'" >/dev/null || { echo "PG-SETUP31 role failed"; exit 1; }
 "$PSQL" -tAc "SELECT 1 FROM pg_database WHERE datname='shop'" | grep -q 1 || \
-  "$PSQL" -c "CREATE DATABASE shop OWNER shop" >/dev/null || { echo "PG-SETUP31 database failed"; exit 1; }
-echo "PG-SETUP31 role shop, database shop"
+  "$PSQL" -c "CREATE DATABASE shop" >/dev/null || { echo "PG-SETUP31 database failed"; exit 1; }
+echo "PG-SETUP31 database shop ready (role postgres, trust)"
 echo "PG-SETUP31 done"
