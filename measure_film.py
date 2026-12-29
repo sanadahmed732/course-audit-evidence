@@ -134,7 +134,9 @@ def main():
                 "gaps_over_2s_list": [[round(a, 1), round(b, 2)] for a, b in bad]})
 
     # PAGE_CHANGE_IN_SILENCE (Main, 29 Dec): lecture 7 turned the screen for 32 s with the voice
-    # silent. A cut that lands inside a silence longer than 0.5 s is that defect, measured on the
+    # silent. Main, 30 Dec: the silence rule is one rule - nothing 2 s or longer - so a natural pause
+    # between two sentences no longer fails a cut. A cut inside a silence of GAP_BAD or more is that
+    # defect, measured on the
     # finished film: the picture moves while nothing is being said.
     page_changes_in_silence = None
     rep = repeated_pages(film)
@@ -148,7 +150,7 @@ def main():
             hits = []
             for t_change in rep["changes"]:
                 for gs, glen in gaps:
-                    if glen > 0.5 and gs <= t_change <= gs + glen:
+                    if glen >= GAP_BAD and gs <= t_change <= gs + glen:
                         hits.append([t_change, round(gs, 2), round(glen, 2)])
                         break
             page_changes_in_silence = len(hits)
