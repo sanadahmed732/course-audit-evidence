@@ -77,10 +77,10 @@ def main():
     find = PROJECT / "find.py"
     text = find.read_text(encoding="utf-8")
     if "    done = loaded()\n" not in text:
-        if "    found = []\n" not in text:
-            print("STOPPED: find.py does not hold '    found = []' for the cue-14 edit")
+        if "    done = []\n" not in text:
+            print("STOPPED: find.py does not hold '    done = []' for the cue-14 edit")
             return 1
-        find.write_text(text.replace("    found = []\n", "    done = loaded()\n", 1), encoding="utf-8", newline="\n")
+        find.write_text(text.replace("    done = []\n", "    done = loaded()\n", 1), encoding="utf-8", newline="\n")
 
     for step in steps[4:]:          # the second load.py
         rc, out = run(sys.executable, step[0], *step[1:])
