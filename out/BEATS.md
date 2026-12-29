@@ -1,3 +1,11 @@
 | beat | starts at (s) | lines |
 |---|---|---|
-| DOCKER_CHECK | 7.793 | wait:500 ; docker --version @1500 ; docker run --rm hello-world @4000 |
+| 01_ONE_PAGE_C1 | 8.826 | termfocus ; wait:500 ; source ../../17/shop-db/pg.env ; cat design.md ; python plan.py loads.csv |
+| 03_MAKE_PROJECT_C3 | 32.447 | termfocus ; wait:500 ; mkdir 31 ; mv start_design.py check_design.py camera_design.py 31/ ; cd 31 ; python start_design.py ; cd shop-design ; git init -b main ; source ../../17/shop-db/pg.env ; psql -c "CREATE DATABASE design" ; psql -d design -f tables.sql ; ls |
+| 05_ALL_IN_ONE_C5 | 103.412 | termfocus ; wait:500 ; psql -d design -f oneshot.sql |
+| 06_COUNT_EACH_C6 | 123.182 | termfocus ; wait:500 ; psql -d design -f steps.sql |
+| 08_WRITE_CONFIG_C8 | 142.244 | wait:600 ; open:31/shop-design/config.json ; key:^{END} ; typeat:"database": "design", ; typeat:"source": "shop", ; typeat:"target": "report", ; typeat:"start_from": "2026-01-01", ; typeat:"days_a_step": 30 ; typeat:} ; key:^s ; wait:500 ; key:^s ; wait:1200 |
+| 10_ASK_TABLE_C10 | 193.492 | termfocus ; wait:500 ; psql -d design -f facts.sql |
+| 12_WRITE_LOADS_C12 | 212.615 | wait:600 ; open:31/shop-design/loads.csv ; key:^{END} ; typeat:branches,full,,3 lines and no date ; typeat:offers,full,,the app deletes offers and there is no date ; typeat:orders,incremental,written_at,43114 lines and only 146 new ones a day ; key:^s ; wait:500 ; key:^s ; wait:1200 |
+| 13_WRITE_DESIGN_C13 | 261.683 | wait:600 ; open:31/shop-design/design.md ; key:^{END} ; typeat:leave it empty ; typeat:- source: shop.branches, shop.offers and shop.orders ; typeat:- target: the same three names in report ; typeat:- runs: every night at 23:45, after the data of 22:00 ; typeat:- extract: copies the new lines as they are ; typeat:- transform: the rules of map.csv, and nothing else ; typeat:- load: writes the rows, and counts them ; typeat:- patterns: loads.csv says full or incremental for each table ; typeat:- config: config.json, and the password stays in pg.env ; key:^s ; wait:500 ; key:^s ; wait:1200 ; termfocus ; wait:500 ; git commit -m "Write the first half of the design" |
+| 15_DATE_NOT_ENOUGH_C15 | 342.593 | wait:600 ; open:31/shop-design/refundloads.csv ; typeat:drivers,full,,only 60 lines and the app deletes some of them ; key:^s ; wait:500 ; key:^s ; wait:1200 ; termfocus ; wait:500 ; python ../check_design.py --part 1 ; git commit -m "Load all the drivers every night" ; python ../check_design.py --part 1 |
