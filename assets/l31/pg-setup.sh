@@ -8,9 +8,9 @@
 # to create the role and an empty database with that name. Every table and every row of the
 # lecture comes from the package: tables.sql and facts.sql, written by start_design.py.
 set -u
-ZIP_URL='https://sbp.enterprisedb.com/getfile.jsp?fileid=1260725'
-SHA_URL='https://get.enterprisedb.com/postgresql/postgresql-18.7-2-windows-x64-binaries.zip.sha256'
-ROOT='/c/Users/runneradmin/pgsql'
+ZIP_URL='https://get.enterprisedb.com/postgresql/postgresql-18.7-4-windows-x64-binaries.zip'
+SHA_URL='https://get.enterprisedb.com/postgresql/postgresql-18.7-4-windows-x64-binaries.zip.sha256'
+ROOT='/c/pg18/pgsql'
 DATA='/c/Users/runneradmin/pg31'
 echo "PG-SETUP31 start"
 
@@ -28,7 +28,7 @@ except Exception as exc:
 if want and want != sha:
     raise SystemExit('checksum mismatch: page says %s, file is %s' % (want, sha))
 print('PG-SETUP31 zip sha=%s expected=%s' % (sha, want))
-zipfile.ZipFile(io.BytesIO(data)).extractall(r'C:\Users\runneradmin')
+zipfile.ZipFile(io.BytesIO(data)).extractall(r'C:\pg18')
 PY
 fi
 if [ ! -x "$ROOT/bin/psql.exe" ]; then echo "PG-SETUP31 extract produced no psql"; exit 1; fi
