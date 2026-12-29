@@ -3278,35 +3278,20 @@ if ($want -eq 'GUI') {
           # on camera in ANY mode: the page closes on OUTPUT-SETTLE above, and this log is the
           # record of the close. Nothing on screen but the lesson.
           Log ('PAGECLOSE=log-settle ' + $b.id + ' twoWin=' + $twoWin)
+          # SENTINEL-OFF (Main, 29 Dec): no sentinel is typed on camera in ANY mode. The page
+          # closes on OUTPUT-SETTLE above; this log is the record of the close. The typed
+          # `echo READY9-<token>` is deleted outright: on harness 81b1544 it reached the frame as a
+          # broken line (run 52584884885), and in 35/1 it sat on screen at 420s with no log trace.
+          Log ('SENTINEL=off ' + $b.id + ' PAGECLOSE=log-settle twoWin=' + $twoWin)
           $seen = $true
-          for ($attempt = 1; -not $seen -and ((Get-Date) -lt $closeDeadline); $attempt++) {
-            try { [void][Win]::ForceForeground($tp2) } catch { }
-            try { [void][Win]::FocusOnly($tp2) } catch { }
-            Start-Sleep -Milliseconds 250
-            try { Log ('PAGECLOSE-FOCUS try=' + $attempt + ' fg=' + [Win]::GetForegroundWindow() + ' term=' + $tp2) } catch { }
-            $token = 'READY9-' + (Get-Random -Minimum 1000 -Maximum 9999)
-            $before = Screen-Signature $tp2
-            [Keys]::PostText($tp2, ('echo ' + $token), 26)
-            Start-Sleep -Milliseconds 200
-            [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-          for ($k = 0; $k -lt 8; $k++) {
-            Start-Sleep -Milliseconds 600
-            $txt = Screen-Text $tp2
-            if ($txt) { $lastTxt = $txt }
-            if ($txt -and ($txt -match "command not found|syntax error|\`$'")) {
-              $script:screenJunk++
-              Log ('SCREEN-JUNK beat=' + $b.id + ' at page close')
-              throw ('SCREEN-JUNK ' + $b.id + ': the window received something other than the command')
-            }
-            if ($txt -and $txt.Contains($token)) { Log ('PAGECLOSE=sentinel-token ' + $b.id); $script:needTransition = $true; $seen = $true; break }
-            $after = Screen-Signature $tp2
-            if ($after -and $before -and ($after -ne $before)) { Log ('PAGECLOSE=sentinel-screen ' + $b.id); $script:needTransition = $true; $seen = $true; break }
-          }
-          if (-not $seen) { Start-Sleep -Seconds 6 }
-          }
           # one more read when the loop broke on a screen change before any text came back: the
           # page then failed as PAGE-EXPECT-NOREAD although its output was on screen (run 52577499982)
           if (-not $lastTxt) { try { $lastTxt = [string](Screen-Text $tp2) } catch { } }
+          # SENTINEL-ON-SCREEN (Main, 29 Dec): a sentinel that reached the frame is a film defect,
+          # not a cosmetic one - refuse the take instead of shipping it.
+          if ($lastTxt -and ([string]$lastTxt) -match 'READY9-') {
+            throw ('SENTINEL-ON-SCREEN ' + $b.id + ': a sentinel was typed into the filmed terminal')
+          }
           if (-not $seen) { Log ('PAGECLOSE-NO-ECHO ' + $b.id + ' attempts=' + ($attempt - 1) + ' budget=' + $closeBudget) }
           # PAGE-EXPECT (Main, 27 Dec): a terminal page that prints a traceback where the bitset
           # expects a dictionary, or prints nothing where it expects two lines, used to pass as
