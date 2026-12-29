@@ -4,8 +4,47 @@
 # of old code while assets/harness held the fixes of the whole day, so every line that pulled the
 # harness from assets/ was still running the stale one. There is one source now; this file only
 # forwards its arguments to it.
+#
+# NO-CAPTAKE (Main, 29 Dec): several runs died between the prestage and the take and still ended as
+# "completed", with no line in the log and an old out/GUI.mp4 left on the branch for the next person
+# to build on. The loader is the last thing that runs, so it checks the outcome: a run that
+# prestaged but produced no CAPTAKE line is a failure and says so out loud.
+#
+# Note on the deadline as first written: CAPTAKE= is printed at the END of the take, minutes after
+# the prestage, so a 60 s deadline for CAPTAKE itself would fail every good take. The 60 s window is
+# applied to the start of the take (PRESTAGE-OK to the first BEAT_START), and CAPTAKE is required by
+# the time the harness exits. A harness that hangs is caught by the job timeout, not by this file.
 $ErrorActionPreference = 'Stop'
 $harness = Join-Path $PSScriptRoot '..\assets\harness\capture-l1.ps1'
 if (-not (Test-Path -LiteralPath $harness)) { throw ('HARNESS-MISSING ' + $harness) }
 Write-Host ('HARNESS-LOADER ' + $harness)
+
+$runId = $env:GITHUB_RUN_ID
+if (-not $runId) { $runId = 'local' }
+$logPath = Join-Path (Join-Path (Split-Path -Parent $PSScriptRoot) 'out') ('run-' + $runId + '.log')
+
+$started = Get-Date
 & $harness @args
+$code = $LASTEXITCODE
+
+$txt = ''
+if (Test-Path -LiteralPath $logPath) { $txt = Get-Content -LiteralPath $logPath -Raw -ErrorAction SilentlyContinue }
+if ($txt -and ($txt -match 'PRESTAGE-OK') -and ($txt -notmatch 'CAPTAKE=')) {
+  Write-Host ('NO-CAPTAKE the harness prestaged at ' + $logPath + ' but never logged a CAPTAKE line; any out/GUI.mp4 on this branch is from an older run')
+  exit 1
+}
+if ($txt -and ($txt -match 'PRESTAGE-OK')) {
+  $pre = $null
+  $beat = $null
+  foreach ($line in ($txt -split "`n")) {
+    if (-not $pre -and $line -match '^(\d\d:\d\d:\d\d) PRESTAGE-OK') { $pre = $Matches[1] }
+    if ($pre -and -not $beat -and $line -match '^(\d\d:\d\d:\d\d) BEAT_START=') { $beat = $Matches[1]; break }
+  }
+  if ($pre -and $beat) {
+    $p = [datetime]::ParseExact($pre, 'HH:mm:ss', $null)
+    $b = [datetime]::ParseExact($beat, 'HH:mm:ss', $null)
+    $gap = ($b - $p).TotalSeconds
+    if ($gap -gt 60) { Write-Host ('TAKE-START-SLOW ' + $gap + ' s from PRESTAGE-OK to the first beat') }
+  }
+}
+exit $code
