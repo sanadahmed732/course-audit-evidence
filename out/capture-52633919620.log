@@ -1,0 +1,39 @@
+23:09:31 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1 sha256=b302c0c4edda5deba7fb974f422c27aa98544180bfd3add27f912aa64def27ae bytes=231003
+23:09:31 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+23:09:31 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+23:09:31 NOTIF-FAIL Attempted to perform an unauthorized operation.
+23:09:31 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+23:09:36 DISPLAY_SET rc=0
+SCREEN=1920x1080
+23:10:36 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+23:10:36 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+23:10:39 DUCKDB-OK 2.0.1
+23:10:39 STAGE=C:\course\01 with data, scripts, logs
+23:10:39 STAGE-CONTROL=C:\course\01-foundations\hello.py
+23:10:39 STAGE=assets/l2 into 02\scripts (early)
+23:10:39 STAGE=C:\course\02 with inbox, data, scripts, logs
+23:10:42 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+23:10:42 STAGE05-SOURCE=out/BEATSET-L12P14.json stage05=False
+23:10:42 STAGE=files from assets/l1
+23:10:53 PYMANAGER=msstore 0
+23:10:57 LEGACYLAUNCHER=0
+23:11:55 VSCODE=winget 0
+23:12:09 VSCODE=unpacked
+23:12:09 BASH=C:\Program Files\Git\bin\bash.exe
+23:12:09 TWOWIN-FLAG=False
+23:12:09 TYPE-FLOOR value=45 TYPE-CAP value=400
+23:12:09 TAKE-MODE=crop
+23:12:09 CLIPBOARD-PROBE ok=True len=13
+23:12:09 STARTDIR=/c/course FROM=out/BEATSET-L12P14.json
+23:12:09 LECTURE-DIR-CLEAN 12
+23:12:09 PRESTAGE rc=0 cmd=export PATH="/c/pg18/pgsql/bin:$PATH"
+23:12:09 PRESTAGE rc=0 cmd=export PGDATABASE=postgres
+23:12:09 PRESTAGE rc=0 cmd=mkdir -p /c/vscode/bin && printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version
+23:12:10 PRESTAGE rc=0 cmd=mkdir -p /c/course/17/shop-db
+23:12:10 PRESTAGE rc=0 cmd=[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\nexport PGPORT=5432\nexport PGUSER=postgres\nexport PGPASSWORD=%s\nexport PGDATABASE=postgres\n' "${PGPASSWORD:-not-a-real-password}" > /c/course/17/shop-db/pg.env
+23:12:10 PRESTAGE rc=0 cmd=mkdir -p /c/course/12/
+23:12:10 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/camera_tool.py /c/course/12/
+23:12:11 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/check_env.py /c/course/12/
+23:12:11 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/check_tool.py /c/course/12/
+23:12:11 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/start_tool.py /c/course/12/
+23:12:11 PRESTAGE rc=1 cmd=cd /c/course/12/stock-alert && python -m venv .venv
