@@ -12,14 +12,14 @@ LOG='/c/pg-prestage.log'
 powershell -NoProfile -Command "Start-Process -FilePath 'powershell' -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','$RW\l17-prepare.ps1' -WindowStyle Hidden -RedirectStandardOutput 'C:\pg-prep.out' -RedirectStandardError 'C:\pg-prep.err'"
 echo "PG-PREP launched"
 for i in $(seq 1 180); do
-  [ -f '/c/Users/runneradmin/pg18/PG_VERSION' ] && break
+  [ -f '/c/pg-bin.txt' ] && [ -f '/c/Users/runneradmin/pg18/PG_VERSION' ] && break
   sleep 5
 done
-if [ ! -f '/c/Users/runneradmin/pg18/PG_VERSION' ]; then
+if [ ! -f '/c/pg-bin.txt' ]; then
   echo '--- pg-prep.out'; tail -30 /c/pg-prep.out 2>/dev/null
   echo '--- pg-prep.err'; tail -20 /c/pg-prep.err 2>/dev/null
   echo '--- pg-prestage.log'; tail -40 "$LOG" 2>/dev/null
-  echo 'PG-UP FAILED: initdb never finished'; exit 1
+  echo 'PG-UP FAILED: prepare did not finish (no pg-bin.txt)'; exit 1
 fi
 echo "PG-DATA ready after $((i*5))s"
 
