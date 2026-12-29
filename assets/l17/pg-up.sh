@@ -17,4 +17,6 @@ echo "--- pg-boot.out"; tail -30 /c/pg-boot.out 2>/dev/null
 echo "--- pg-boot.err"; tail -10 /c/pg-boot.err 2>/dev/null
 echo "--- pg-prestage.log"; tail -40 /c/course-audit-evidence/course-audit-evidence/out/pg-prestage.log 2>/dev/null
 [ "$up" = 1 ] || { echo 'PG-UP FAILED: no server on 5432'; exit 1; }
-"$PSQL" -h 127.0.0.1 -U postgres -p 5432 -w -tAc 'select version()'
+v=$("$PSQL" -h 127.0.0.1 -U postgres -p 5432 -w -tAc 'select version()')
+echo "SERVER: $v"
+case "$v" in *18.*) echo 'PG-UP READY 18' ;; *) echo 'PG-UP FAILED: server is not 18'; exit 1 ;; esac
