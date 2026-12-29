@@ -9,7 +9,7 @@
   "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
   "mkdir -p /c/course/17/shop-db",
   "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
-  "mkdir -p /c/course/33",
+  "mkdir -p /c/course/33/",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l33/camera_inbox.py /c/course/33/",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l33/check_inbox.py /c/course/33/",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l33/start_inbox.py /c/course/33/",
@@ -85,7 +85,7 @@
    "cue": 5,
    "setup": [
     "# capture.start: Same Git Bash window, in /c/course/33/shop-inbox, after source .venv/Scripts/activate, typed off camera. On disk before recording, off camera: /c/course/33/shop-inbox/.git, made by hand after cue 3 with git init -b main, the first command of TASK.md. /c/course/33/shop-inbox/.venv, made by hand after cue 3 with the commands at the top of TASK.md. /c/course/33/shop-inbox/arrive.py, made by start_inbox.py at cue 3. /c/course/33/shop-inbox/peek.py, made by start_inbox.py at cue 3. Making .venv needs the internet and takes some minutes, so nobody films it. Use a wide window, so that each line stays on one line.",
-    "cd /c/course/33/shop-inbox && git config --global user.email capture@local && git config --global user.name capture && (git rev-parse --git-dir >/dev/null 2>&1 || (git init -q -b main && git add -A && git commit -q -m \"Start\"))"
+    "cd /c/course/33/shop-inbox && git config --global user.email capture@local && git config --global user.name capture && (git rev-parse --git-dir >/dev/null 2>&1 || (git init -q -b main && git add -A && git commit -q -m \"Start\")) && ([ -d .venv ] || (/c/vscode/bin/python -m venv .venv && ./.venv/Scripts/python.exe -m pip install -q pyarrow))"
    ],
    "gui": [
     "termfocus",
@@ -152,9 +152,12 @@
     "wait:600",
     "open:C:/course/33/shop-inbox/readers.py",
     "wait:1500",
-    "key:^{END}",
+    "key:^g",
+    "key:35",
     "key:{ENTER}",
-    "typeat:return read_table(path).to_pylist()",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:    return read_table(path).to_pylist()",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -166,13 +169,10 @@
    ],
    "expect": "C:/course/33/shop-inbox/readers.py",
    "expectLines": [
-    ".csv      40 rows   amount: str    '59.00'  sold_at: str",
-    ".json     36 rows   amount: float  59.0     sold_at: str",
-    ".jsonl    30 rows   amount: float  59.0     sold_at: str",
-    ".parquet  52 rows   amount: float  59.0     sold_at: datetime"
+    "    return read_table(path).to_pylist()"
    ],
    "linesAfter": 0,
-   "pad": 5.67,
+   "pad": 5.49,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -215,9 +215,12 @@
     "wait:600",
     "open:C:/course/33/shop-inbox/find.py",
     "wait:1500",
-    "key:^{END}",
+    "key:^g",
+    "key:26",
     "key:{ENTER}",
-    "typeat:return path.suffix == agreed",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:    return path.suffix == agreed",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -229,13 +232,10 @@
    ],
    "expect": "C:/course/33/shop-inbox/find.py",
    "expectLines": [
-    "ignored   sales alex final.xlsx",
-    "new       sales_alex_2026-12-14.json",
-    "new       sales_alex_2026-12-15.json",
-    "new       sales_cairo_2026-12-14.jsonl"
+    "    return path.suffix == agreed"
    ],
    "linesAfter": 0,
-   "pad": 7.31,
+   "pad": 7.13,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -253,9 +253,9 @@
     "wait:1500",
     "key:^{END}",
     "key:{ENTER}",
-    "typeat:save_clean(path, rows)",
+    "typeat:    save_clean(path, rows)",
     "key:{ENTER}",
-    "typeat:write_log(path, rows)",
+    "typeat:    write_log(path, rows)",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -267,13 +267,11 @@
    ],
    "expect": "C:/course/33/shop-inbox/load.py",
    "expectLines": [
-    "ignored   sales alex final.xlsx",
-    "new       sales_alex_2026-12-14.json",
-    "new       sales_alex_2026-12-15.json",
-    "new       sales_cairo_2026-12-14.jsonl"
+    "    save_clean(path, rows)",
+    "    write_log(path, rows)"
    ],
    "linesAfter": 0,
-   "pad": 7.84,
+   "pad": 7.47,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -294,7 +292,7 @@
     "key:{ENTER}",
     "key:{HOME}",
     "key:+{END}",
-    "typeat:done = loaded()",
+    "typeat:    done = loaded()",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -306,13 +304,10 @@
    ],
    "expect": "C:/course/33/shop-inbox/find.py",
    "expectLines": [
-    "ignored   sales alex final.xlsx",
-    "new       sales_alex_2026-12-14.json",
-    "new       sales_alex_2026-12-15.json",
-    "new       sales_cairo_2026-12-14.jsonl"
+    "    done = loaded()"
    ],
    "linesAfter": 0,
-   "pad": 7.37,
+   "pad": 7.19,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -358,33 +353,5 @@
    "typeMs": 45
   }
  ],
- "declares": {
-  "03_MAKE_PROJECT_C3": [
-   "C:/course/33/shop-inbox/",
-   "C:/course/33/shop-inbox/arrive.py",
-   "C:/course/33/shop-inbox/peek.py",
-   "C:/course/33/shop-inbox/guess.py",
-   "C:/course/33/shop-inbox/sources.csv",
-   "C:/course/33/shop-inbox/shapes.py",
-   "C:/course/33/shop-inbox/loads.csv",
-   "C:/course/33/shop-inbox/load.py",
-   "C:/course/33/shop-inbox/readers.py",
-   "C:/course/33/shop-inbox/find.py",
-   "C:/course/33/shop-inbox/stock.py",
-   "C:/course/33/shop-inbox/keep.py",
-   "C:/course/33/shop-inbox/check.py",
-   "C:/course/33/shop-inbox/products.csv",
-   "C:/course/33/shop-inbox/needs.txt",
-   "C:/course/33/shop-inbox/TASK.md",
-   "C:/course/33/shop-inbox/inbox/",
-   "C:/course/33/shop-inbox/stockbox/"
-  ],
-  "01_FOUR_KINDS_C1": [
-   "C:/course/33/shop-inbox/loads.csv",
-   "C:/course/33/shop-inbox/load.py"
-  ],
-  "16_HALF_A_FILE_C16": [
-   "C:/course/33/camera_inbox.py"
-  ]
- }
+ "declares": {}
 }
