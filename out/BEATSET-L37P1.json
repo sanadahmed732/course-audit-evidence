@@ -1,0 +1,1187 @@
+{
+ "lecture": 37,
+ "session": "l37p1-capture",
+ "cwd": "/c/de-course/lecture-37",
+ "warm": "C:/de-course",
+ "prestage": [
+  "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
+  "export PGDATABASE=shop",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/course/17/shop-db",
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/de-course",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l37/camera_lecture_37.py /d/a/course-audit-evidence/course-audit-evidence/assets/l37/check_lecture_37.py /d/a/course-audit-evidence/course-audit-evidence/assets/l37/check_lecture_37_part_two.py /d/a/course-audit-evidence/course-audit-evidence/assets/l37/start_lecture_37.py /c/de-course/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l37/model_answers_lecture_37.py /d/a/course-audit-evidence/course-audit-evidence/assets/l37/model_answers_lecture_37_part_two.py /d/a/course-audit-evidence/course-audit-evidence/assets/l37/pages.json /d/a/course-audit-evidence/course-audit-evidence/assets/l37/part-two-pages.json /c/de-course/ 2>/dev/null || true",
+  "cd /c/de-course && python start_lecture_37.py --part 1 --reset"
+ ],
+ "beats": [
+  {
+   "id": "P07_C1",
+   "page": "p07",
+   "cue": 1,
+   "setup": [
+    "for d in /d/a/*/*/assets/l37 /c/assets/l37; do [ -f \"$d/pages.json\" ] && cp -n \"$d\"/* /c/de-course/ && break; done; test -f /c/de-course/pages.json && ls -l /c/de-course/pages.json",
+    "cd /c/de-course && python /c/de-course/camera_lecture_37.py p07"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python run_quality.py data/orders_2026-03-01.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 1.32,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P07_C2",
+   "page": "p07",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python run_quality.py data/orders_2026-03-01.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 1.36,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P07_C3",
+   "page": "p07",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python run_quality.py data/orders_2026-03-01.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 1.48,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P08_C1",
+   "page": "p08",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_37.py p08"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_37.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 2.06,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P08_C2",
+   "page": "p08",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_37.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 1.78,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P08_C3",
+   "page": "p08",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_37.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 1.94,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P10_C1",
+   "page": "p10",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_37.py p10"
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/de-course/lecture-37/quality.py",
+    "wait:1500",
+    "key:^g",
+    "key:23",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:missing = [name for name in REQUIRED_COLUMNS if name not in header]",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-37/quality.py",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P10_C2",
+   "page": "p10",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 3.34,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P10_C3",
+   "page": "p10",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 3.9,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P11_C1",
+   "page": "p11",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_37.py p11"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_37.py",
+    "python run_quality.py data/orders_2026-03-03.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P11_C2",
+   "page": "p11",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_37.py",
+    "python run_quality.py data/orders_2026-03-03.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.91,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P11_C3",
+   "page": "p11",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_37.py",
+    "python run_quality.py data/orders_2026-03-03.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.15,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P13_C1",
+   "page": "p13",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_37.py p13"
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/de-course/lecture-37/quality.py",
+    "wait:1500",
+    "key:^g",
+    "key:31",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:for name in REQUIRED_VALUES:",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-37/quality.py",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.38,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P13_C2",
+   "page": "p13",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:C:/de-course/lecture-37/quality.py",
+    "wait:1500",
+    "key:^g",
+    "key:32",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:if row[name].strip() == \"\":",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-37/quality.py",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.39,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P13_C3",
+   "page": "p13",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:C:/de-course/lecture-37/quality.py",
+    "wait:1500",
+    "key:^g",
+    "key:33",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:problems.append(f\"missing_{name}\")",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-37/quality.py",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P14_C1",
+   "page": "p14",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_37.py p14"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_37.py",
+    "python run_quality.py data/orders_2026-03-01.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P14_C2",
+   "page": "p14",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_37.py",
+    "python run_quality.py data/orders_2026-03-01.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P14_C3",
+   "page": "p14",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_37.py",
+    "python run_quality.py data/orders_2026-03-01.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P16_C1",
+   "page": "p16",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_37.py p16"
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/de-course/lecture-37/quality.py",
+    "wait:1500",
+    "key:^g",
+    "key:41",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:quantity = to_int(row[\"quantity\"])",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-37/quality.py",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.87,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P16_C2",
+   "page": "p16",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:C:/de-course/lecture-37/quality.py",
+    "wait:1500",
+    "key:^g",
+    "key:42",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:if quantity is None or quantity <= 0:",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-37/quality.py",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.22,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P16_C3",
+   "page": "p16",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:C:/de-course/lecture-37/quality.py",
+    "wait:1500",
+    "key:^g",
+    "key:43",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:problems.append(\"invalid_quantity\")",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-37/quality.py",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P17_C1",
+   "page": "p17",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_37.py p17"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_37.py",
+    "python run_quality.py data/orders_2026-03-01.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P17_C2",
+   "page": "p17",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_37.py",
+    "python run_quality.py data/orders_2026-03-01.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P17_C3",
+   "page": "p17",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_37.py",
+    "python run_quality.py data/orders_2026-03-01.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P19_C1",
+   "page": "p19",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_37.py p19"
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/de-course/lecture-37/quality.py",
+    "wait:1500",
+    "key:^g",
+    "key:51",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:counts = Counter(row[\"order_id\"] for row in rows if row[\"order_id\"])",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-37/quality.py",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P19_C2",
+   "page": "p19",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:C:/de-course/lecture-37/quality.py",
+    "wait:1500",
+    "key:^g",
+    "key:52",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:duplicates = {key for key, times in counts.items() if times > 1}",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-37/quality.py",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P19_C3",
+   "page": "p19",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 4.78,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P20_C1",
+   "page": "p20",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_37.py p20"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_37.py",
+    "python run_quality.py data/orders_2026-03-01.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P20_C2",
+   "page": "p20",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_37.py",
+    "python run_quality.py data/orders_2026-03-01.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P20_C3",
+   "page": "p20",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_37.py",
+    "python run_quality.py data/orders_2026-03-01.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P22_C1",
+   "page": "p22",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_37.py p22"
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/de-course/lecture-37/quality.py",
+    "wait:1500",
+    "key:^g",
+    "key:60",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:if row[\"customer_id\"] and row[\"customer_id\"] not in customer_ids:",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-37/quality.py",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P22_C2",
+   "page": "p22",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:C:/de-course/lecture-37/quality.py",
+    "wait:1500",
+    "key:^g",
+    "key:61",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:problems.append(\"unknown_customer\")",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-37/quality.py",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P22_C3",
+   "page": "p22",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 4.1,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P23_C1",
+   "page": "p23",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_37.py p23"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_37.py",
+    "python run_quality.py data/orders_2026-03-01.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P23_C2",
+   "page": "p23",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_37.py",
+    "python run_quality.py data/orders_2026-03-01.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P23_C3",
+   "page": "p23",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_37.py",
+    "python run_quality.py data/orders_2026-03-01.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P25_C1",
+   "page": "p25",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_37.py p25"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cut -d, -f1-3 out/quarantine_2026-03-01.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 1.95,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P25_C2",
+   "page": "p25",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cut -d, -f1-3 out/quarantine_2026-03-01.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.99,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P25_C3",
+   "page": "p25",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cut -d, -f1-3 out/quarantine_2026-03-01.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 1.99,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P27_C1",
+   "page": "p27",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_37.py p27"
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/de-course/lecture-37/quality.py",
+    "wait:1500",
+    "key:^g",
+    "key:69",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:if total == 0 or rejected / total > MAX_REJECT_RATE:",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-37/quality.py",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P27_C2",
+   "page": "p27",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 3.94,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P27_C3",
+   "page": "p27",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:C:/de-course/lecture-37/quality.py",
+    "wait:1500",
+    "key:^g",
+    "key:70",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:decision = \"STOP\"",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-37/quality.py",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P28_C1",
+   "page": "p28",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_37.py p28"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_37.py",
+    "python run_quality.py data/orders_2026-03-01.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.43,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P28_C2",
+   "page": "p28",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_37.py",
+    "python run_quality.py data/orders_2026-03-01.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P28_C3",
+   "page": "p28",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_37.py",
+    "python run_quality.py data/orders_2026-03-01.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.51,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P29_C1",
+   "page": "p29",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_37.py p29"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python run_quality.py data/orders_2026-03-02.csv && echo LOADED"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 1.13,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P29_C2",
+   "page": "p29",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python run_quality.py data/orders_2026-03-02.csv && echo LOADED"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 1.61,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P29_C3",
+   "page": "p29",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python run_quality.py data/orders_2026-03-02.csv && echo LOADED"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 1.09,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P30_C1",
+   "page": "p30",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_37.py p30"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python run_quality.py data/orders_2026-03-04.csv; echo exit code $?"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 1.51,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P30_C2",
+   "page": "p30",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python run_quality.py data/orders_2026-03-04.csv; echo exit code $?"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.27,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P30_C3",
+   "page": "p30",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python run_quality.py data/orders_2026-03-04.csv; echo exit code $?"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.59,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ],
+ "declares": {}
+}
