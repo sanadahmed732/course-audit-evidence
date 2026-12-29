@@ -1,0 +1,740 @@
+{
+  "lecture": 41,
+  "part": 2,
+  "footer": "Lecture 41",
+  "cwd": "/c/de-course/lecture-41",
+  "capture_tag": "TESTED on Linux with Python 3.14.6 and pyarrow 27.0.0 against a local mock object store; NOT TESTED on Windows; NOT TESTED on any cloud service",
+  "pages": [
+    {
+      "id": "q01",
+      "n": 1,
+      "title": "Data Lake",
+      "type": "slide",
+      "layout": "title",
+      "motion": "a shelf of boxes sinks under a calm blue surface that divides into three bands, then the part label",
+      "items": [
+        {
+          "cue": 1,
+          "term": "From bucket to lake",
+          "ar": "من مخزن لبحيرة"
+        },
+        {
+          "cue": 3,
+          "term": "Part Two",
+          "ar": "الجزء التاني من المحاضرة الحادية والأربعون"
+        }
+      ]
+    },
+    {
+      "id": "q02",
+      "n": 2,
+      "title": "What A Lake Is",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "neat labelled shelves face an open lake that accepts boxes of any shape, then readers arrive from two sides",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Warehouse",
+          "ar": "منظم قبل ما يدخل"
+        },
+        {
+          "cue": 2,
+          "term": "Lake",
+          "ar": "يدخل زي ما هو وننظمه جوه"
+        },
+        {
+          "cue": 3,
+          "term": "Many readers",
+          "ar": "أكتر من أداة على نفس الملفات"
+        }
+      ]
+    },
+    {
+      "id": "q03",
+      "n": 3,
+      "title": "Three Zones",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "a box floats through three bands; it is muddy in the first, washed in the second, and gift wrapped in the third",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Raw",
+          "ar": "زي ما وصل"
+        },
+        {
+          "cue": 2,
+          "term": "Clean",
+          "ar": "متراجع ومن غير تكرار"
+        },
+        {
+          "cue": 3,
+          "term": "Curated",
+          "ar": "جاهز لسؤال محدد"
+        }
+      ]
+    },
+    {
+      "id": "q04",
+      "n": 4,
+      "title": "Same Bucket",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . zones.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py q04 .",
+      "do": [
+        "Click the terminal, type: python browse.py , press Enter.",
+        "Type: python ../check_lecture_41_part_two.py , press Enter."
+      ],
+      "see": [
+        "Real keys: 46",
+        "Folders  : raw",
+        "0 of 6 passed"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q05",
+      "n": 5,
+      "title": "Refuse First",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "a gate stays shut by default; a card with the right action and the right zone opens it for a moment",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Default: refuse",
+          "ar": "الباب مقفول"
+        },
+        {
+          "cue": 2,
+          "term": "Rule",
+          "ar": "حركة ومكان"
+        },
+        {
+          "cue": 3,
+          "term": "Least privilege",
+          "ar": "أقل صلاحية تكفي"
+        }
+      ]
+    },
+    {
+      "id": "q06",
+      "n": 6,
+      "title": "Access Rule",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . zones.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py q06 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# one rule must match both the action and the start of the key\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "zones.py",
+          "after": "# one rule must match both the action and the start of the key",
+          "text": "matches = [r for r in rules if action in r[\"actions\"] and key.startswith(r[\"prefix\"])]",
+          "chars": 86,
+          "cue": 1
+        },
+        {
+          "file": "zones.py",
+          "after": "matches = [r for r in rules if action in r[\"actions\"] and key.startswith(r[\"prefix\"])]",
+          "text": "allowed = len(matches) > 0",
+          "chars": 26,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "q07",
+      "n": 7,
+      "title": "Who Can Do What",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . zones.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py q07 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_41_part_two.py , press Enter.",
+        "Type: python access.py , press Enter."
+      ],
+      "see": [
+        "1 of 6 passed",
+        "ALLOWED  loader   put     raw/shop/orders/a.jsonl",
+        "refused  cleaner  put     raw/shop/orders/a.jsonl",
+        "refused  analyst  get     raw/shop/orders/a.jsonl",
+        "refused  visitor  get     clean/orders/current.json"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q08",
+      "n": 8,
+      "title": "Is The Day Complete?",
+      "type": "slide",
+      "layout": "timeline",
+      "motion": "files land one by one on a day, a reader leans in too early, then a small flag drops last",
+      "items": [
+        {
+          "cue": 1,
+          "term": "First file",
+          "ar": "اليوم لسه بيوصل"
+        },
+        {
+          "cue": 2,
+          "term": "Last file",
+          "ar": "خلص الرفع"
+        },
+        {
+          "cue": 3,
+          "term": "Marker",
+          "ar": "إشارة إن اليوم كمل"
+        }
+      ]
+    },
+    {
+      "id": "q09",
+      "n": 9,
+      "title": "Ready Days",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . zones.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py q09 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# the marker is the last thing a day sends\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "zones.py",
+          "after": "# the marker is the last thing a day sends",
+          "text": "done = [key for key in keys if key.startswith(start) and key.endswith(end)]",
+          "chars": 75,
+          "cue": 1
+        },
+        {
+          "file": "zones.py",
+          "after": "done = [key for key in keys if key.startswith(start) and key.endswith(end)]",
+          "text": "ready = sorted(key[len(start):-len(end)] for key in done)",
+          "chars": 57,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "n": 10,
+      "title": "Three Ready, One Waiting",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . zones.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py q10 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_41_part_two.py , press Enter.",
+        "Type: python arrive.py 2026-05-01 2026-05-02 2026-05-03 , press Enter.",
+        "Type: python arrive.py 2026-05-04 --half , press Enter.",
+        "Type: python clean.py , press Enter."
+      ],
+      "see": [
+        "2 of 6 passed",
+        "2026-05-03: complete",
+        "2026-05-04: one file, no marker yet",
+        "Ready days  : 05-01 05-02 05-03",
+        "Wrote       : clean/orders/version=001/orders.parquet, 900 orders",
+        "Published   : not built yet"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q11",
+      "n": 11,
+      "title": "The Pointer",
+      "type": "slide",
+      "layout": "before / after",
+      "motion": "readers follow an arrow to an old box; a new box is finished quietly beside it, then the arrow flips in one move",
+      "items": [
+        {
+          "cue": 1,
+          "term": "New version",
+          "ar": "نكتب على جنب"
+        },
+        {
+          "cue": 2,
+          "term": "Pointer",
+          "ar": "صندوق صغير بيقول اقرا فين"
+        },
+        {
+          "cue": 3,
+          "term": "One put",
+          "ar": "التبديل حركة واحدة"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "n": 12,
+      "title": "Publish",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . zones.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py q12 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# one small object decides what readers see\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "zones.py",
+          "after": "# one small object decides what readers see",
+          "text": "body = json.dumps({\"files\": files}).encode(\"utf-8\")",
+          "chars": 51,
+          "cue": 1
+        },
+        {
+          "file": "zones.py",
+          "after": "body = json.dumps({\"files\": files}).encode(\"utf-8\")",
+          "text": "store.put(bucket, pointer_key, body)",
+          "chars": 36,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "n": 13,
+      "title": "First Report",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . zones.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py q13 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_41_part_two.py , press Enter.",
+        "Type: python clean.py , press Enter.",
+        "Type: python report.py , press Enter."
+      ],
+      "see": [
+        "3 of 6 passed",
+        "Wrote       : clean/orders/version=002/orders.parquet, 900 orders",
+        "Readers see : clean/orders/version=002/orders.parquet",
+        "Total       205945.54 from 900 orders"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q14",
+      "n": 14,
+      "title": "The Day Completes",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . zones.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py q14 .",
+      "do": [
+        "Click the terminal, type: python arrive.py 2026-05-04 , press Enter.",
+        "Type: python clean.py , press Enter.",
+        "Type: python report.py , press Enter."
+      ],
+      "see": [
+        "2026-05-04: complete",
+        "Ready days  : 05-01 05-02 05-03 05-04",
+        "Readers see : clean/orders/version=003/orders.parquet",
+        "Total       248461.54 from 1100 orders"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q15",
+      "n": 15,
+      "title": "The Swamp",
+      "type": "slide",
+      "layout": "before / after",
+      "motion": "clear water with labelled boxes slowly turns brown as boxes without labels pile up",
+      "items": [
+        {
+          "cue": 1,
+          "term": "No description",
+          "ar": "محدش كاتب ده إيه"
+        },
+        {
+          "cue": 2,
+          "term": "No owner",
+          "ar": "محدش مسؤول"
+        },
+        {
+          "cue": 3,
+          "term": "Catalog",
+          "ar": "قايمة بكل جدول وصاحبه"
+        }
+      ]
+    },
+    {
+      "id": "q16",
+      "n": 16,
+      "title": "Undescribed Tables",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . zones.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py q16 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# a table without an owner is the start of a swamp\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "zones.py",
+          "after": "# a table without an owner is the start of a swamp",
+          "text": "unknown = sorted(set(tables) - catalog.keys())",
+          "chars": 46,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "q17",
+      "n": 17,
+      "title": "Find The Owners",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . zones.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py q17 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_41_part_two.py , press Enter.",
+        "Type: python catalog.py , press Enter.",
+        "Type: python catalog.py describe raw/shop/orders sales-team , press Enter.",
+        "Type: python catalog.py , press Enter."
+      ],
+      "see": [
+        "4 of 6 passed",
+        "Tables     : 3",
+        "Undescribed: clean/orders, raw/shop/customers, raw/shop/orders",
+        "Described raw/shop/orders, owner: sales-team",
+        "Undescribed: clean/orders, raw/shop/customers"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q18",
+      "n": 18,
+      "title": "Delete Is Not The End",
+      "type": "slide",
+      "layout": "before / after",
+      "motion": "a box vanishes under a grey cover with a mark on it; the cover is lifted and the box is still there",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Versioning",
+          "ar": "القديم بيفضل محفوظ"
+        },
+        {
+          "cue": 2,
+          "term": "Delete marker",
+          "ar": "غطا فوق الصندوق"
+        },
+        {
+          "cue": 3,
+          "term": "Restore",
+          "ar": "نشيل الغطا"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED"
+    },
+    {
+      "id": "q19",
+      "n": 19,
+      "title": "An Accident",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . zones.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py q19 .",
+      "do": [
+        "Click the terminal, type: python bucket.py rm raw/shop/orders/ingest_date=2026-05-04/part-1.jsonl , press Enter.",
+        "Type: python bucket.py ls raw/shop/orders/ingest_date=2026-05-04/ , press Enter.",
+        "Type: python bucket.py undelete raw/shop/orders/ingest_date=2026-05-04/part-1.jsonl , press Enter.",
+        "Type: python bucket.py ls raw/shop/orders/ingest_date=2026-05-04/ , press Enter."
+      ],
+      "see": [
+        "Deleted raw/shop/orders/ingest_date=2026-05-04/part-1.jsonl",
+        "2 object(s)",
+        "Back again: raw/shop/orders/ingest_date=2026-05-04/part-1.jsonl",
+        "3 object(s)"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q20",
+      "n": 20,
+      "title": "Lifecycle",
+      "type": "slide",
+      "layout": "timeline",
+      "motion": "boxes age along a line and turn pale; a broom sweeps past a limit but stops at one box with a pin on it",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Age",
+          "ar": "عمر الصندوق"
+        },
+        {
+          "cue": 2,
+          "term": "Rule",
+          "ar": "مكان وعدد أيام"
+        },
+        {
+          "cue": 3,
+          "term": "In use",
+          "ar": "حد بيقراه دلوقتي"
+        }
+      ]
+    },
+    {
+      "id": "q21",
+      "n": 21,
+      "title": "Expired Keys",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . zones.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py q21 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# right place, old enough, and nobody reads it now\", press Enter, type the three lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the three lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "zones.py",
+          "after": "# right place, old enough, and nobody reads it now",
+          "text": "mine = [item for item in items if item[\"key\"].startswith(rule[\"prefix\"])]",
+          "chars": 73,
+          "cue": 1
+        },
+        {
+          "file": "zones.py",
+          "after": "mine = [item for item in items if item[\"key\"].startswith(rule[\"prefix\"])]",
+          "text": "old = [item[\"key\"] for item in mine if item[\"age_days\"] > rule[\"days\"]]",
+          "chars": 71,
+          "cue": 2
+        },
+        {
+          "file": "zones.py",
+          "after": "old = [item[\"key\"] for item in mine if item[\"age_days\"] > rule[\"days\"]]",
+          "text": "expired = [key for key in old if key not in in_use]",
+          "chars": 51,
+          "cue": 3
+        }
+      ]
+    },
+    {
+      "id": "q22",
+      "n": 22,
+      "title": "Seven Weeks Later",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . zones.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py q22 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_41_part_two.py , press Enter.",
+        "Type: python bucket.py date 2026-06-20 , press Enter.",
+        "Type: python lifecycle.py , press Enter."
+      ],
+      "see": [
+        "5 of 6 passed",
+        "The mock store now believes it is 2026-06-20",
+        "In use     : clean/orders/version=003/orders.parquet",
+        "Expired    : clean/orders/version=001/orders.parquet",
+        "Expired    : clean/orders/version=002/orders.parquet",
+        "To delete: 2"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q23",
+      "n": 23,
+      "title": "Clean Up",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . zones.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py q23 .",
+      "do": [
+        "Click the terminal, type: python lifecycle.py --apply , press Enter.",
+        "Type: python report.py , press Enter."
+      ],
+      "see": [
+        "Deleted: 2",
+        "Total       248461.54 from 1100 orders"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q24",
+      "n": 24,
+      "title": "What You Pay For",
+      "type": "slide",
+      "layout": "three cards",
+      "motion": "a shelf fills with a price tag, a counter clicks with every knock, then a truck leaves through a toll gate",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Storage",
+          "ar": "مساحة كل شهر"
+        },
+        {
+          "cue": 2,
+          "term": "Requests",
+          "ar": "كل مرة تسأل"
+        },
+        {
+          "cue": 3,
+          "term": "Transfer",
+          "ar": "خروج البيانات لبره"
+        }
+      ]
+    },
+    {
+      "id": "q25",
+      "n": 25,
+      "title": "Monthly Cost",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . zones.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py q25 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# the space you keep, and the number of times you ask\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "zones.py",
+          "after": "# the space you keep, and the number of times you ask",
+          "text": "storage = gigabytes * price[\"gb_month\"]",
+          "chars": 39,
+          "cue": 1
+        },
+        {
+          "file": "zones.py",
+          "after": "storage = gigabytes * price[\"gb_month\"]",
+          "text": "requests = reads / 1000 * price[\"per_1000_reads\"]",
+          "chars": 49,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "q26",
+      "n": 26,
+      "title": "Same Data, Two Bills",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . zones.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py q26 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_41_part_two.py , press Enter.",
+        "Type: python cost.py , press Enter."
+      ],
+      "see": [
+        "6 of 6 passed",
+        "PRACTICE PRICES, not a real bill",
+        "1,000,000 small files : storage   2.00, requests  500.00",
+        "400 large files       : storage   2.00, requests    0.20"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q27",
+      "n": 27,
+      "title": "Lose The Clean Zone",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . zones.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py q27 .",
+      "do": [
+        "Click the terminal, type: python bucket.py empty clean/ , press Enter.",
+        "Type: python report.py , press Enter."
+      ],
+      "see": [
+        "Deleted 2 object(s) under clean/",
+        "Nothing is published"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q28",
+      "n": 28,
+      "title": "Rebuild From Raw",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . zones.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py q28 .",
+      "do": [
+        "Click the terminal, type: python clean.py , press Enter.",
+        "Type: python report.py , press Enter."
+      ],
+      "see": [
+        "Ready days  : 05-01 05-02 05-03 05-04",
+        "Wrote       : clean/orders/version=004/orders.parquet, 1100 orders",
+        "Total       248461.54 from 1100 orders"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q29",
+      "n": 29,
+      "title": "Mock Versus Real",
+      "type": "slide",
+      "layout": "table",
+      "motion": "rows arrive in turn; the left side gets ticks, the right side stays with open question marks",
+      "items": [
+        {
+          "cue": 1,
+          "term": "The ideas",
+          "ar": "اتعلمناها هنا"
+        },
+        {
+          "cue": 2,
+          "term": "Speed and price",
+          "ar": "لازم تتقاس هناك"
+        },
+        {
+          "cue": 2,
+          "term": "Access and network",
+          "ar": "بتتظبط هناك"
+        },
+        {
+          "cue": 3,
+          "term": "Many writers",
+          "ar": "ماجربناهوش"
+        }
+      ]
+    },
+    {
+      "id": "q30",
+      "n": 30,
+      "title": "Your Turn",
+      "type": "slide",
+      "layout": "checklist",
+      "motion": "two unlabelled tables wait on a dock, a pen signs one, then a wrong key is dropped on the desk",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Describe the rest",
+          "ar": "سجل الجدولين الباقيين"
+        },
+        {
+          "cue": 2,
+          "term": "Break a rule",
+          "ar": "جرب حركة ممنوعة"
+        },
+        {
+          "cue": 3,
+          "term": "Predict",
+          "ar": "توقع قبل ما تشغل"
+        }
+      ]
+    },
+    {
+      "id": "q31",
+      "n": 31,
+      "title": "From Boxes To A Lake",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "the boxes of the first page line up, pass six small gates, and settle into three clear bands",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Protect raw",
+          "ar": "الأصل أولا"
+        },
+        {
+          "cue": 2,
+          "term": "Publish safely",
+          "ar": "نشر من غير لخبطة"
+        },
+        {
+          "cue": 3,
+          "term": "Know the owner",
+          "ar": "كل حاجة ليها صاحب"
+        }
+      ]
+    }
+  ]
+}
