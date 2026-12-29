@@ -1,0 +1,2933 @@
+**********************
+PowerShell transcript start
+Start time: 20261229232553
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\0df65991-0962-41de-9692-96f8ab9f29b5.ps1'
+Process ID: 2756
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+23:25:53 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1 sha256=b302c0c4edda5deba7fb974f422c27aa98544180bfd3add27f912aa64def27ae bytes=231003
+23:25:53 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+23:25:53 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+23:25:53 NOTIF-FAIL Attempted to perform an unauthorized operation.
+23:25:53 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+23:25:58 DISPLAY_SET rc=0
+SCREEN=1920x1080
+23:26:50 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+23:26:50 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+23:26:53 DUCKDB-OK 2.0.1
+23:26:53 STAGE=C:\course\01 with data, scripts, logs
+23:26:53 STAGE-CONTROL=C:\course\01-foundations\hello.py
+23:26:53 STAGE=assets/l2 into 02\scripts (early)
+23:26:53 STAGE=C:\course\02 with inbox, data, scripts, logs
+23:26:56 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+23:26:56 STAGE05-SOURCE=out/BEATSET-L11.json stage05=False
+23:26:56 STAGE=files from assets/l1
+23:27:06 PYMANAGER=msstore 0
+23:27:15 LEGACYLAUNCHER=0
+23:28:28 VSCODE=winget 0
+23:28:45 VSCODE=unpacked
+23:28:45 BASH=C:\Program Files\Git\bin\bash.exe
+23:28:45 TWOWIN-FLAG=False
+23:28:45 TYPE-FLOOR value=45 TYPE-CAP value=400
+23:28:45 TAKE-MODE=crop
+23:28:45 CLIPBOARD-PROBE ok=True len=13
+23:28:45 STARTDIR=/c/course FROM=out/BEATSET-L11.json
+23:28:45 LECTURE-DIR-CLEAN 11
+23:28:46 PRESTAGE rc=0 cmd=export PATH="/c/pg18/pgsql/bin:$PATH"
+23:28:46 PRESTAGE rc=0 cmd=export PGDATABASE=postgres
+23:28:46 PRESTAGE rc=0 cmd=mkdir -p /c/vscode/bin && printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version
+23:28:46 PRESTAGE rc=0 cmd=mkdir -p /c/course/17/shop-db
+23:28:46 PRESTAGE rc=0 cmd=[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\nexport PGPORT=5432\nexport PGUSER=postgres\nexport PGPASSWORD=%s\nexport PGDATABASE=postgres\n' "${PGPASSWORD:-not-a-real-password}" > /c/course/17/shop-db/pg.env
+23:28:47 PRESTAGE rc=0 cmd=mkdir -p /c/course/11/
+23:28:48 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/camera_stream.py /c/course/11/
+23:28:48 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/check_batches.py /c/course/11/
+23:28:48 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/check_stream.py /c/course/11/
+23:28:49 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/start_stream.py /c/course/11/
+23:28:49 PRESTAGE-OK startDir=/c/course
+23:28:49 RC=PS1='\w \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/course |
+23:28:49 HARNESS-SHA256=b302c0c4edda5deba7fb974f422c27aa98544180bfd3add27f912aa64def27ae path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1
+23:28:49 HARNESS-PIN b302c0c4edda full=b302c0c4edda5deba7fb974f422c27aa98544180bfd3add27f912aa64def27ae path=assets/harness/capture-l1.ps1
+23:28:49 HARNESS-GUARD local=assets match=ok pin=b302c0c4edda
+23:28:49 MINTTYRC=C:\Users\runneradmin\.minttyrc FONT=Consolas HEIGHT=28
+23:28:49 RUNNER=C:\Users\RUNNER~1\AppData\Local\Temp\course-run.cmd
+23:28:50 MINTTY_PID=7640
+23:28:53 TERM_HWND=262738 TITLE=GITBASH-CAPTURE
+23:28:53 MINTTY_CLIENT=1924x776 CELL=17.18x43.11
+23:28:55 TERM_RECT=-8,-8,1928,1040
+23:28:55 MINTTY_CLIENT_MAX=1920x1009
+23:28:55 TERMCLIENT_ORIGIN=0,23 size=1920x1009 take=1920x1009
+23:28:56 CLEARED_LAUNCHER
+23:28:56 GUIPROFILE=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile
+23:28:56 EDITOR-PROFILE-SEED path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=851e993c29206a27 bytes=1249
+23:28:56 EDITOR-PROFILE path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=851e993c29206a27 bytes=1249 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+23:28:56 EDITOR-PROFILE path=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json sha256=851e993c29206a27 bytes=1249 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+23:28:59 WARM-FROM-BEATSET=C:/course
+23:29:09 GUIWARM=hwnd 197216 rect 0,0,1920,1080 FULL=True title course - Visual Studio Code [Administrator]
+23:29:11 SHELL=hidden taskbar+icons
+23:29:11 TASKBAR auto-hide=on hidden-before-recording=true
+23:29:12 WINDOW-SPAN 1908 px of 1920
+23:29:12 CLEAR-AFTER-FIT ctrl-l
+23:29:15 REC=started
+23:29:16 LECTURE-FROM-BRANCH=capture/l11
+23:29:16 CUE=GUI LECTURE=11 beatsetCue=True
+23:29:16 BEATSET-PROOF file=out/BEATSET-L11.json lecture=11 session=l11p1-capture beats=23 first_page=02_MAKE_PROJECT_C2
+23:29:16 GUARD=pass file=out/BEATSET-L11.json lecture=11 cwd=/c/course
+23:29:16 DRYRUN-PRESTAGE paths=14
+23:29:16 DRYRUN file=out/BEATSET-L11.json cwd=/c/course paths_checked=27 created_by_beats=12 failures=0
+23:29:16 BEATSET=l11p1-capture BEATS=23
+23:29:16 NEXT_CAPTURE=GUI LINES=0
+23:29:19 PREFLIGHT-GATE-FRAME out\gui-gate.png
+23:29:20 PREFLIGHT-GATE raw={"frame": "out\\gui-gate.png", "ok": true, "reasons": [], "editor_inked": 0.079, "tab_inked": 0.62} |
+23:29:20 PREFLIGHT-GATE pass reasons=0
+23:29:20 BEAT_START=02_MAKE_PROJECT_C2 AT=7.954
+23:29:20 FIXTURE-OK 02_MAKE_PROJECT_C2
+23:29:21 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+23:29:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:23 PROMPTWAIT=settled-ink waited=1.76 green=0 ink=5
+23:29:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:25 PROMPTWAIT=settled-ink waited=1.87 green=0 ink=5
+23:29:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:25 CLEAR-FALLBACK ctrl-l ink 335->335 noread=2
+23:29:25 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:29:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:27 PROMPTWAIT=settled-ink waited=1.58 green=0 ink=5
+23:29:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:29 PROMPTWAIT=settled-ink waited=1.56 green=0 ink=4
+23:29:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:29 CLEAR-FALLBACK ctrl-l ink 327->335 noread=2
+23:29:29 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:29:30 TERMCLEAR-PRE=02_MAKE_PROJECT_C2
+23:29:30 TYPE-MS beat=02_MAKE_PROJECT_C2 ms=149
+23:29:30 TERMFOCUS=True fg=262738 term=262738 editor=197216
+23:29:31 GUI=wait 500
+23:29:33 TERMFIT rect=0,0,1920,777 ok=True
+23:29:33 TERMFOCUS=True fg=262738 term=262738 editor=197216
+23:29:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:35 PROMPTWAIT=settled-ink waited=1.64 green=0 ink=6
+23:29:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:37 PROMPTWAIT=settled-ink waited=1.59 green=0 ink=5
+23:29:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:37 CLEAR-FALLBACK ctrl-l ink 551->559 noread=2
+23:29:37 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:29:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:39 PROMPTWAIT=settled-ink waited=1.57 green=0 ink=6
+23:29:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:29:40 LINE-CLEAR ctrl-u cd /c/course
+23:29:42 TYPED=cd /c/course T=30.369
+23:29:44 PROMPT-ROW-TOP y=77 green=0 cand=0,0,0,0
+23:29:44 PROMPT-ROW-TOP y=77 green=0 cand=0,0,0,0
+23:29:44 PROMPT-ROW-TOP y=77 green=0 cand=0,0,0,0
+23:29:45 PROMPT-ROW-TOP y=77 green=0 cand=0,0,0,0
+23:29:45 PROMPT-ROW-TOP y=77 green=0 cand=0,0,0,0
+23:29:45 PROMPT-ROW-TOP y=77 green=0 cand=0,0,0,0
+23:29:45 PROMPTWAIT=settled-ink waited=1.59 green=0 ink=6
+23:29:45 PROMPT-ROW-TOP y=77 green=0 cand=0,0,0,0
+23:29:46 LINE-CLEAR ctrl-u mkdir -p 11
+23:29:48 TYPED=mkdir -p 11 T=36.037
+23:29:49 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+23:29:50 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+23:29:50 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+23:29:50 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+23:29:51 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+23:29:51 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+23:29:51 PROMPTWAIT=settled-ink waited=1.61 green=0 ink=5
+23:29:51 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+23:29:52 LINE-CLEAR ctrl-u cd 11
+23:29:53 TYPED=cd 11 T=40.756
+23:29:54 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+23:29:54 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+23:29:55 PROMPT-ROW-TOP y=163 green=0 cand=0,0,0,0
+23:29:55 PROMPT-ROW-TOP y=163 green=0 cand=0,0,0,0
+23:29:55 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+23:29:55 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+23:29:56 PROMPT-ROW-TOP y=163 green=0 cand=0,0,0,0
+23:29:56 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+23:29:56 PROMPTWAIT=timeout waited=2.3 budget=2000
+23:29:56 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+23:29:57 LINE-CLEAR ctrl-u python /c/course/11/start_stream.py
+23:30:03 TYPED=python /c/course/11/start_stream.py T=50.829
+23:30:04 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:30:04 PROMPT-ROW-TOP y=297 green=0 cand=0,0,0,0
+23:30:05 PROMPT-ROW-TOP y=297 green=0 cand=0,0,0,0
+23:30:05 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:30:05 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:30:06 PROMPT-ROW-TOP y=297 green=0 cand=0,0,0,0
+23:30:06 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:30:06 PROMPTWAIT=timeout waited=2.02 budget=2000
+23:30:06 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:30:07 LINE-CLEAR ctrl-u cd big-day
+23:30:09 TYPED=cd big-day T=56.726
+23:30:10 PROMPT-ROW-TOP y=343 green=0 cand=0,0,0,0
+23:30:10 PROMPT-ROW-TOP y=343 green=0 cand=0,0,0,0
+23:30:11 PROMPT-ROW-TOP y=335 green=0 cand=0,0,0,0
+23:30:11 PROMPT-ROW-TOP y=335 green=0 cand=0,0,0,0
+23:30:11 PROMPT-ROW-TOP y=343 green=0 cand=0,0,0,0
+23:30:11 PROMPT-ROW-TOP y=343 green=0 cand=0,0,0,0
+23:30:12 PROMPT-ROW-TOP y=335 green=0 cand=0,0,0,0
+23:30:12 PROMPT-ROW-TOP y=343 green=0 cand=0,0,0,0
+23:30:12 PROMPTWAIT=timeout waited=2.28 budget=2000
+23:30:12 PROMPT-ROW-TOP y=343 green=0 cand=0,0,0,0
+23:30:13 LINE-CLEAR ctrl-u ls
+23:30:14 TYPED=ls T=61.652
+23:30:15 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:30:15 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:30:16 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:30:16 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:30:16 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:30:16 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:30:16 PROMPTWAIT=settled-ink waited=1.5 green=0 ink=13
+23:30:17 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:30:17 LINE-CLEAR ctrl-u wc -l data/big_orders.csv
+23:30:21 TYPED=wc -l data/big_orders.csv T=69.439
+23:30:24 OUTPUT-SETTLE 02_MAKE_PROJECT_C2 ticks=3 stable=3 changed=True
+23:30:24 PAGECLOSE=log-settle 02_MAKE_PROJECT_C2 twoWin=False
+23:30:24 SENTINEL=off 02_MAKE_PROJECT_C2 PAGECLOSE=log-settle twoWin=False
+23:30:24 TYPE-FILL beat=02_MAKE_PROJECT_C2 perchar=149 typedSec=14.9 narrWindow=15.4 fillGap=0
+23:30:24 TYPE-FILL-FRAC beat=02_MAKE_PROJECT_C2 used=1 maxLineChars=35
+23:30:27 BEAT_START=03_HINTS_C3 AT=75.006
+23:30:27 FIXTURE-OK 03_HINTS_C3
+23:30:28 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+23:30:28 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:30:28 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:30:28 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:30:29 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:30:29 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:30:29 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:30:29 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:30:29 PROMPTWAIT=settled-ink waited=1.47 green=0 ink=23
+23:30:29 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:30:30 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:30:30 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:30:30 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:30:30 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:30:31 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:30:31 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:30:31 PROMPTWAIT=settled-ink waited=1.46 green=0 ink=23
+23:30:31 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:30:31 CLEAR-FALLBACK ctrl-l ink 933->566 noread=2
+23:30:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:32 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:33 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:33 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:34 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:35 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:35 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:36 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:37 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:38 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:38 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:39 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:39 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:40 PROMPTWAIT=timeout waited=8.12 budget=8000
+23:30:40 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:30:40 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:40 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:41 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:41 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:42 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:42 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:43 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:43 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:44 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:44 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:44 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:44 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:45 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:45 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:46 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:46 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:47 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:48 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:49 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:49 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:50 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:50 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:51 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:52 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:52 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:30:52 PROMPTWAIT=timeout waited=12.21 budget=12000
+23:30:52 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:30:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:30:53 CLEAR-FALLBACK ctrl-l ink 562->566 noread=2
+23:30:53 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:30:53 TERMCLEAR-PRE=03_HINTS_C3
+23:30:53 TYPE-MS beat=03_HINTS_C3 ms=72
+23:30:54 GUI=wait 600
+23:30:54 GUIOPEN target=C:/course/11/big-day/scripts/hints.py exists=False rel=hints.py
+23:31:01 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+23:31:02 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:31:03 GUI=newfile for missing C:/course/11/big-day/scripts/hints.py
+23:31:03 GUIWINDOW=0,0,1920,1080 FULL=True title Untitled-1 - course - Visual Studio Code [Administrator]
+23:31:03 GUI=open C:/course/11/big-day/scripts/hints.py route=quickopen-or-newfile
+23:31:05 GUIWINDOW=0,0,1920,1080 HWND=197216
+23:31:08 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:31:08 GUI=open C:/course/11/big-day/scripts/hints.py refullscreen=asserted
+23:31:08 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:31:09 GUI=overlay-dismiss esc=2
+23:31:10 SHOT=out\gui-preflight.png
+23:31:10 PREFLIGHT-VISUAL PASS
+23:31:12 GUI=wait 1500
+23:31:12 KEY=03_HINTS_C3 value=^{END}
+23:31:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:31:13 GUI=key ^{END}
+23:31:13 KEY=03_HINTS_C3 value={ENTER}
+23:31:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:31:13 GUI=key {ENTER}
+23:31:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:31:19 TYPE-PACE chars=54 steadyMs=5037 perchar=95 typeMs=72
+23:31:19 GUI=typeat len=54
+23:31:19 KEY=03_HINTS_C3 value={ENTER}
+23:31:19 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:31:20 GUI=key {ENTER}
+23:31:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:31:23 TYPE-PACE chars=27 steadyMs=2349 perchar=90 typeMs=72
+23:31:23 GUI=typeat len=27
+23:31:23 KEY=03_HINTS_C3 value={ENTER}
+23:31:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:31:24 GUI=key {ENTER}
+23:31:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:31:27 TYPE-PACE chars=27 steadyMs=2474 perchar=95 typeMs=72
+23:31:27 GUI=typeat len=27
+23:31:27 KEY=03_HINTS_C3 value={ENTER}
+23:31:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:31:28 GUI=key {ENTER}
+23:31:28 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:31:31 TYPE-PACE chars=29 steadyMs=2569 perchar=92 typeMs=72
+23:31:31 GUI=typeat len=29
+23:31:32 GUI=wait 500
+23:31:32 KEY=03_HINTS_C3 value=^s
+23:31:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:31:32 GUI=typed len=145 path=C:\course\11\big-day\scripts\hints.py
+23:31:35 GUI=savecheck path=C:\course\11\big-day\scripts\hints.py bytes=-1
+23:31:40 TYPE-PACE chars=37 steadyMs=3704 perchar=103 typeMs=72
+23:31:43 GUI=saveas path=C:\course\11\big-day\scripts\hints.py bytes=145
+23:31:43 GUI=file-after path=C:\course\11\big-day\scripts\hints.py chars=145 sha=0d64918e606d1192ab14e21e2470a951e6f981ea94f7d35ee24e1ad071eaeb10
+23:31:43 GUI=file-text  | def total_price(price: float, quantity: int) -> float: |     return price * quantity | print(total_price(45.5, 2)) | print(total_price("45.5", 2))
+23:31:44 GUI=wait 1200
+23:31:45 TERMFOCUS=True fg=262738 term=262738 editor=197216
+23:31:45 GUI=wait 500
+23:31:48 TERMFIT rect=0,0,1920,777 ok=True
+23:31:48 TERMFOCUS=True fg=262738 term=262738 editor=197216
+23:31:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:49 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:31:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:50 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:31:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:51 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:31:51 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:31:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:52 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:31:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:53 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:31:53 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:31:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:54 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:31:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:55 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:31:55 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:31:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:56 PROMPTWAIT=timeout waited=8.04 budget=8000
+23:31:56 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:31:56 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:31:56 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:31:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:57 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:31:57 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:31:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:58 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:31:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:31:59 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:31:59 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:32:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:32:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:32:00 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:32:01 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:32:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:32:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:32:01 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:32:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:32:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:32:02 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:32:03 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:32:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:32:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:32:03 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:32:04 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:32:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:32:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:32:05 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:32:05 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:32:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:32:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:32:06 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:32:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:32:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:32:07 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:32:07 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:32:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:32:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:32:08 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:32:08 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:32:08 PROMPTWAIT=timeout waited=12.11 budget=12000
+23:32:08 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:32:08 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:32:09 CLEAR-FALLBACK ctrl-l ink 562->566 noread=2
+23:32:09 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:32:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:32:10 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:32:10 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:32:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:32:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:32:11 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:32:11 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:32:11 PROMPTWAIT=timeout waited=2.04 budget=2000
+23:32:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:32:12 LINE-CLEAR ctrl-u code /c/course/11/big-day
+23:32:14 TYPED=code /c/course/11/big-day T=182.353
+23:32:16 CODE-REBIND hwnd=197178 title=Visual Studio Code runCwd=/c/course/11/big-day
+23:32:16 PROMPTWAIT=skip not-foreground
+23:32:17 LINE-CLEAR ctrl-u python /c/course/11/big-day/scripts/hints.py
+23:32:21 TYPED=python /c/course/11/big-day/scripts/hints.py T=189.505
+23:32:24 OUTPUT-SETTLE 03_HINTS_C3 ticks=3 stable=3 changed=False
+23:32:24 PAGECLOSE=log-settle 03_HINTS_C3 twoWin=False
+23:32:24 SENTINEL=off 03_HINTS_C3 PAGECLOSE=log-settle twoWin=False
+23:32:24 TYPE-FILL beat=03_HINTS_C3 perchar=88 typedSec=21.46 narrWindow=15.36 fillGap=-6.6
+23:32:24 TYPE-FILL-FRAC beat=03_HINTS_C3 used=1.44 maxLineChars=44
+23:32:26 PAGE-EXPECT-READ 03_HINTS_C3 chars=0 hwnd=262738 title=GITBASH-CAPTURE                                                   text=
+23:32:26 PAGE-EXPECT-EDITOR 03_HINTS_C3 checked by the file gate, lines=4
+23:32:27 SAVE-EDITOR beat=03_HINTS_C3
+23:32:27 EXPECT-TEXT-DECLARED beat=03_HINTS_C3 text=C:/course/11/big-day/hints.py
+23:32:28 BEAT_START=04_TYPE_HINTS_C4 AT=196.234
+23:32:28 FIXTURE-OK 04_TYPE_HINTS_C4
+23:32:29 GUI=wait 500
+23:32:30 BEAT_START=05_READ_ALL_C5 AT=197.962
+23:32:30 FIXTURE-OK 05_READ_ALL_C5
+23:32:31 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+23:32:31 PROMPT-ROW-TOP y=213 green=0 cand=0,0,0,0
+23:32:31 PROMPTWAIT=skip not-foreground
+23:32:31 PROMPT-ROW-TOP y=213 green=0 cand=0,0,0,0
+23:32:31 PROMPTWAIT=skip not-foreground
+23:32:31 PROMPT-ROW-TOP y=213 green=0 cand=0,0,0,0
+23:32:32 CLEAR-FALLBACK ctrl-l ink 710->571 noread=2
+23:32:32 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:32:32 PROMPTWAIT=skip not-foreground
+23:32:32 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:32:32 PROMPTWAIT=skip not-foreground
+23:32:32 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:32:32 CLEAR-FALLBACK ctrl-l ink 571->571 noread=2
+23:32:32 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:32:33 TERMCLEAR-PRE=05_READ_ALL_C5
+23:32:33 TYPE-MS beat=05_READ_ALL_C5 ms=48
+23:32:33 GUI=wait 600
+23:32:33 GUIOPEN target=C:/course/11/big-day/scripts/readers.py exists=False rel=readers.py
+23:32:33 GUI=stray-window pid=3004 title=hints.py - course - Visual Studio Code [Administrator]
+23:32:38 FOCUSFIT fg=True refit=1 rect 0,0,1920,1080
+23:32:39 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:32:40 GUI=newfile for missing C:/course/11/big-day/scripts/readers.py
+23:32:40 GUIWINDOW=0,0,1920,1080 FULL=True title Untitled-1 - big-day - Visual Studio Code [Administrator]
+23:32:40 GUI=open C:/course/11/big-day/scripts/readers.py route=quickopen-or-newfile
+23:32:42 GUIWINDOW=0,0,1920,1080 HWND=197178
+23:32:45 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:32:45 GUI=open C:/course/11/big-day/scripts/readers.py refullscreen=asserted
+23:32:45 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:32:46 GUI=overlay-dismiss esc=2
+23:32:47 GUI=wait 1500
+23:32:47 KEY=05_READ_ALL_C5 value=^{END}
+23:32:47 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:32:48 GUI=key ^{END}
+23:32:48 KEY=05_READ_ALL_C5 value={ENTER}
+23:32:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:32:49 GUI=key {ENTER}
+23:32:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:32:51 TYPE-PACE chars=24 steadyMs=1680 perchar=73 typeMs=48
+23:32:52 GUI=typeat len=24
+23:32:52 KEY=05_READ_ALL_C5 value={ENTER}
+23:32:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:32:52 GUI=key {ENTER}
+23:32:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:32:55 TYPE-PACE chars=37 steadyMs=2612 perchar=73 typeMs=48
+23:32:56 GUI=typeat len=37
+23:32:56 KEY=05_READ_ALL_C5 value={ENTER}
+23:32:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:32:56 GUI=key {ENTER}
+23:32:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:01 TYPE-PACE chars=51 steadyMs=4054 perchar=81 typeMs=48
+23:33:01 GUI=typeat len=51
+23:33:01 KEY=05_READ_ALL_C5 value={ENTER}
+23:33:01 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:02 GUI=key {ENTER}
+23:33:02 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:06 TYPE-PACE chars=51 steadyMs=3850 perchar=77 typeMs=48
+23:33:07 GUI=typeat len=51
+23:33:07 KEY=05_READ_ALL_C5 value=^s
+23:33:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:07 GUI=typed len=171 path=C:\course\11\big-day\scripts\readers.py
+23:33:10 GUI=savecheck path=C:\course\11\big-day\scripts\readers.py bytes=-1
+23:33:14 TYPE-PACE chars=39 steadyMs=3186 perchar=84 typeMs=48
+23:33:17 GUI=saveas path=C:\course\11\big-day\scripts\readers.py bytes=171
+23:33:17 GUI=file-after path=C:\course\11\big-day\scripts\readers.py chars=171 sha=8f8890d9e05f78d68eb3f52fe45760ec0f0c26ed87d043ef7aa8e0f2291694a7
+23:33:17 GUI=file-text  | from pathlib import Path | def read_all(path: str) -> list[str]: |     with Path(path).open(encoding="utf-8") as file: |         return [line.rstrip("\n") for line in file]
+23:33:18 GUI=wait 800
+23:33:18 GUIOPEN target=C:/course/11/big-day/scripts/compare.py exists=False rel=compare.py
+23:33:18 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:19 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:20 GUI=newfile for missing C:/course/11/big-day/scripts/compare.py
+23:33:20 GUIWINDOW=0,0,1920,1080 FULL=True title Untitled-1 - big-day - Visual Studio Code [Administrator]
+23:33:20 GUI=open C:/course/11/big-day/scripts/compare.py route=quickopen-or-newfile
+23:33:22 GUIWINDOW=0,0,1920,1080 HWND=197178
+23:33:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:25 GUI=open C:/course/11/big-day/scripts/compare.py refullscreen=asserted
+23:33:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:26 GUI=overlay-dismiss esc=2
+23:33:27 GUI=wait 1500
+23:33:27 KEY=05_READ_ALL_C5 value=^{END}
+23:33:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:28 GUI=key ^{END}
+23:33:28 KEY=05_READ_ALL_C5 value={ENTER}
+23:33:28 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:29 GUI=key {ENTER}
+23:33:29 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:31 TYPE-PACE chars=25 steadyMs=1858 perchar=77 typeMs=48
+23:33:31 GUI=typeat len=25
+23:33:31 KEY=05_READ_ALL_C5 value=^g
+23:33:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:32 GUI=key ^g
+23:33:32 KEY=05_READ_ALL_C5 value=1
+23:33:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:33 GUI=key 1
+23:33:33 KEY=05_READ_ALL_C5 value={ENTER}
+23:33:33 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:34 GUI=key {ENTER}
+23:33:34 KEY=05_READ_ALL_C5 value={END}
+23:33:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:35 GUI=key {END}
+23:33:35 KEY=05_READ_ALL_C5 value={ENTER}
+23:33:35 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:36 GUI=key {ENTER}
+23:33:36 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:38 TYPE-PACE chars=28 steadyMs=1927 perchar=71 typeMs=48
+23:33:38 GUI=typeat len=28
+23:33:38 KEY=05_READ_ALL_C5 value=^g
+23:33:38 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:39 GUI=key ^g
+23:33:39 KEY=05_READ_ALL_C5 value=2
+23:33:39 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:40 GUI=key 2
+23:33:40 KEY=05_READ_ALL_C5 value={ENTER}
+23:33:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:41 GUI=key {ENTER}
+23:33:41 KEY=05_READ_ALL_C5 value={END}
+23:33:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:41 GUI=key {END}
+23:33:41 KEY=05_READ_ALL_C5 value={ENTER}
+23:33:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:42 GUI=key {ENTER}
+23:33:42 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:47 TYPE-PACE chars=62 steadyMs=4689 perchar=77 typeMs=48
+23:33:48 GUI=typeat len=62
+23:33:48 GUI=wait 500
+23:33:48 KEY=05_READ_ALL_C5 value=^s
+23:33:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:33:49 GUI=typed len=121 path=C:\course\11\big-day\scripts\compare.py
+23:33:51 GUI=savecheck path=C:\course\11\big-day\scripts\compare.py bytes=-1
+23:33:55 TYPE-PACE chars=39 steadyMs=3169 perchar=83 typeMs=48
+23:33:59 GUI=saveas path=C:\course\11\big-day\scripts\compare.py bytes=121
+23:33:59 GUI=file-after path=C:\course\11\big-day\scripts\compare.py chars=121 sha=8725fc353a81c5b3a9839cd177d636a83bca8e134446ab7f767f5e4760408461
+23:33:59 GUI=file-text  | from readers import read_all | print("List      :", measure(read_all, "data/big_orders.csv")) | from meter import measure
+23:34:00 GUI=wait 1200
+23:34:01 TERMFOCUS=True fg=262738 term=262738 editor=197178
+23:34:01 GUI=wait 500
+23:34:04 TERMFIT rect=0,0,1920,777 ok=True
+23:34:04 TERMFOCUS=True fg=262738 term=262738 editor=197178
+23:34:04 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:04 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:04 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:05 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:05 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:05 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:05 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:06 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:06 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:06 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:07 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:07 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:07 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:08 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:08 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:08 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:08 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:09 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:09 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:09 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:10 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:10 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:10 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:10 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:11 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:11 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:11 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:12 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:12 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:12 PROMPTWAIT=timeout waited=8.18 budget=8000
+23:34:12 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:34:12 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:12 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:13 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:13 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:13 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:13 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:14 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:14 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:14 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:15 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:15 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:15 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:15 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:16 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:16 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:16 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:17 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:17 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:17 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:17 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:18 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:18 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:18 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:19 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:19 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:19 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:19 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:20 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:20 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:20 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:21 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:21 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:21 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:22 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:22 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:22 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:22 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:23 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:23 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:23 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:24 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:24 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:24 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:24 PROMPTWAIT=timeout waited=12.24 budget=12000
+23:34:24 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:34:24 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:25 CLEAR-FALLBACK ctrl-l ink 567->575 noread=2
+23:34:25 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:34:25 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:26 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:26 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:26 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:27 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:27 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:27 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:27 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:28 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:28 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:28 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:29 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:29 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:29 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:30 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:30 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:30 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:30 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:31 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:31 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:31 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:32 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:32 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:32 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:32 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:33 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:33 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:33 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:34:33 PROMPTWAIT=timeout waited=8.12 budget=8000
+23:34:33 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:34:33 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+23:34:34 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:34 LINE-CLEAR ctrl-u python /c/course/11/big-day/scripts/compare.py
+23:34:37 TYPED=python /c/course/11/big-day/scripts/compare.py T=325.329
+23:34:40 OUTPUT-SETTLE 05_READ_ALL_C5 ticks=3 stable=3 changed=False
+23:34:40 PAGECLOSE=log-settle 05_READ_ALL_C5 twoWin=False
+23:34:40 SENTINEL=off 05_READ_ALL_C5 PAGECLOSE=log-settle twoWin=False
+23:34:40 TYPE-FILL beat=05_READ_ALL_C5 perchar=74 typedSec=29.66 narrWindow=16.12 fillGap=-14.04
+23:34:40 TYPE-FILL-FRAC beat=05_READ_ALL_C5 used=1.9 maxLineChars=46
+23:34:42 PAGE-EXPECT-READ 05_READ_ALL_C5 chars=0 hwnd=262738 title=GITBASH-CAPTURE                                                   text=
+23:34:42 PAGE-EXPECT-EDITOR 05_READ_ALL_C5 checked by the file gate, lines=7
+23:34:43 SAVE-EDITOR beat=05_READ_ALL_C5
+23:34:43 EXPECT-TEXT-DECLARED beat=05_READ_ALL_C5 text=C:/course/11/big-day/compare.py
+23:34:44 BEAT_START=06_BY_HAND_C6 AT=332.14
+23:34:44 FIXTURE-OK 06_BY_HAND_C6
+23:34:45 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+23:34:45 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:34:45 PROMPTWAIT=skip not-foreground
+23:34:45 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:34:45 PROMPTWAIT=skip not-foreground
+23:34:45 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:34:46 CLEAR-FALLBACK ctrl-l ink 784->506 noread=2
+23:34:46 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:46 PROMPTWAIT=skip not-foreground
+23:34:46 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:46 PROMPTWAIT=skip not-foreground
+23:34:46 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:34:47 CLEAR-FALLBACK ctrl-l ink 506->506 noread=2
+23:34:47 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:34:47 TERMCLEAR-PRE=06_BY_HAND_C6
+23:34:47 TYPE-MS beat=06_BY_HAND_C6 ms=127
+23:34:48 GUI=wait 600
+23:34:48 GUIOPEN target=C:/course/11/big-day/scripts/by_hand.py exists=False rel=by_hand.py
+23:34:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:34:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:34:50 GUI=newfile for missing C:/course/11/big-day/scripts/by_hand.py
+23:34:50 GUIWINDOW=0,0,1920,1080 FULL=True title Untitled-1 - big-day - Visual Studio Code [Administrator]
+23:34:50 GUI=open C:/course/11/big-day/scripts/by_hand.py route=quickopen-or-newfile
+23:34:51 GUIWINDOW=0,0,1920,1080 HWND=197178
+23:34:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:34:54 GUI=open C:/course/11/big-day/scripts/by_hand.py refullscreen=asserted
+23:34:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:34:55 GUI=overlay-dismiss esc=2
+23:34:57 GUI=wait 1500
+23:34:57 KEY=06_BY_HAND_C6 value=^{END}
+23:34:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:34:58 GUI=key ^{END}
+23:34:58 KEY=06_BY_HAND_C6 value={ENTER}
+23:34:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:34:58 GUI=key {ENTER}
+23:34:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:35:03 TYPE-PACE chars=30 steadyMs=4566 perchar=157 typeMs=127
+23:35:04 GUI=typeat len=30
+23:35:04 KEY=06_BY_HAND_C6 value={ENTER}
+23:35:04 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:35:04 GUI=key {ENTER}
+23:35:04 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:35:07 TYPE-PACE chars=19 steadyMs=2822 perchar=157 typeMs=127
+23:35:08 GUI=typeat len=19
+23:35:08 KEY=06_BY_HAND_C6 value={ENTER}
+23:35:08 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:35:09 GUI=key {ENTER}
+23:35:09 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:35:12 TYPE-PACE chars=19 steadyMs=2810 perchar=156 typeMs=127
+23:35:12 GUI=typeat len=19
+23:35:12 KEY=06_BY_HAND_C6 value={ENTER}
+23:35:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:35:13 GUI=key {ENTER}
+23:35:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:35:16 TYPE-PACE chars=19 steadyMs=2775 perchar=154 typeMs=127
+23:35:17 GUI=typeat len=19
+23:35:17 GUI=wait 500
+23:35:17 KEY=06_BY_HAND_C6 value=^s
+23:35:17 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:35:18 GUI=typed len=95 path=C:\course\11\big-day\scripts\by_hand.py
+23:35:20 GUI=savecheck path=C:\course\11\big-day\scripts\by_hand.py bytes=-1
+23:35:28 TYPE-PACE chars=39 steadyMs=6273 perchar=165 typeMs=127
+23:35:31 GUI=saveas path=C:\course\11\big-day\scripts\by_hand.py bytes=95
+23:35:31 GUI=file-after path=C:\course\11\big-day\scripts\by_hand.py chars=95 sha=4b0c86ee102818af63e417c389ff1a6e1427a028a72de64afaba721d13cb304f
+23:35:31 GUI=file-text  | orders = iter(["Rice", "Tea"]) | print(next(orders)) | print(next(orders)) | print(next(orders))
+23:35:32 GUI=wait 1200
+23:35:33 TERMFOCUS=True fg=262738 term=262738 editor=197178
+23:35:34 GUI=wait 500
+23:35:36 TERMFIT rect=0,0,1920,777 ok=True
+23:35:36 TERMFOCUS=True fg=262738 term=262738 editor=197178
+23:35:36 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:36 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:36 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:37 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:37 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:37 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:38 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:38 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:38 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:39 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:39 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:39 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:39 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:40 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:40 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:40 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:41 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:41 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:41 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:41 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:42 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:42 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:42 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:43 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:43 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:43 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:43 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:44 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:44 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:44 PROMPTWAIT=timeout waited=8.21 budget=8000
+23:35:44 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:35:44 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:44 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:45 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:45 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:45 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:46 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:46 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:46 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:47 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:47 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:47 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:47 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:48 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:48 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:48 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:49 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:49 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:49 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:50 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:50 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:50 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:50 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:51 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:51 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:51 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:52 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:52 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:52 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:53 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:53 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:53 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:53 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:54 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:54 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:54 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:55 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:55 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:55 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:55 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:56 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:56 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:56 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:56 PROMPTWAIT=timeout waited=12.1 budget=12000
+23:35:56 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:35:57 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:57 CLEAR-FALLBACK ctrl-l ink 567->575 noread=2
+23:35:57 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:35:58 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:58 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:58 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:58 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:59 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:35:59 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:35:59 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:36:00 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:36:00 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:36:00 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:36:00 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:36:01 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:36:01 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:36:01 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:36:02 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:36:02 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:36:02 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:36:02 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:36:03 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:36:03 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:36:03 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:36:04 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:36:04 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:36:04 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:36:04 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:36:05 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:36:05 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:36:05 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:36:06 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:36:06 PROMPTWAIT=timeout waited=8.28 budget=8000
+23:36:06 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:36:06 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+23:36:06 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:36:06 LINE-CLEAR ctrl-u python /c/course/11/big-day/scripts/by_hand.py
+23:36:13 TYPED=python /c/course/11/big-day/scripts/by_hand.py T=421.227
+23:36:16 OUTPUT-SETTLE 06_BY_HAND_C6 ticks=3 stable=3 changed=False
+23:36:16 PAGECLOSE=log-settle 06_BY_HAND_C6 twoWin=False
+23:36:16 SENTINEL=off 06_BY_HAND_C6 PAGECLOSE=log-settle twoWin=False
+23:36:16 TYPE-FILL beat=06_BY_HAND_C6 perchar=150 typedSec=25.72 narrWindow=17.4 fillGap=-8.82
+23:36:16 TYPE-FILL-FRAC beat=06_BY_HAND_C6 used=1.52 maxLineChars=46
+23:36:18 PAGE-EXPECT-READ 06_BY_HAND_C6 chars=0 hwnd=262738 title=GITBASH-CAPTURE                                                   text=
+23:36:18 PAGE-EXPECT-EDITOR 06_BY_HAND_C6 checked by the file gate, lines=4
+23:36:19 SAVE-EDITOR beat=06_BY_HAND_C6
+23:36:19 EXPECT-TEXT-DECLARED beat=06_BY_HAND_C6 text=C:/course/11/big-day/by_hand.py
+23:36:20 BEAT_START=07_ITERATOR_C7 AT=428.031
+23:36:20 FIXTURE-OK 07_ITERATOR_C7
+23:36:21 GUI=wait 500
+23:36:22 BEAT_START=08_FIRST_YIELD_C8 AT=429.735
+23:36:22 FIXTURE-OK 08_FIRST_YIELD_C8
+23:36:23 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+23:36:23 PROMPT-ROW-TOP y=385 green=0 cand=0,0,0,0
+23:36:23 PROMPTWAIT=skip not-foreground
+23:36:23 PROMPT-ROW-TOP y=385 green=0 cand=0,0,0,0
+23:36:23 PROMPTWAIT=skip not-foreground
+23:36:23 PROMPT-ROW-TOP y=385 green=0 cand=0,0,0,0
+23:36:23 CLEAR-FALLBACK ctrl-l ink 724->506 noread=2
+23:36:24 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:36:24 PROMPTWAIT=skip not-foreground
+23:36:24 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:36:24 PROMPTWAIT=skip not-foreground
+23:36:24 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:36:24 CLEAR-FALLBACK ctrl-l ink 506->506 noread=2
+23:36:24 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:36:25 TERMCLEAR-PRE=08_FIRST_YIELD_C8
+23:36:25 TYPE-MS beat=08_FIRST_YIELD_C8 ms=68
+23:36:25 GUI=wait 600
+23:36:25 GUIOPEN target=C:/course/11/big-day/scripts/slow.py exists=False rel=slow.py
+23:36:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:36:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:36:27 GUI=newfile for missing C:/course/11/big-day/scripts/slow.py
+23:36:27 GUIWINDOW=0,0,1920,1080 FULL=True title Untitled-1 - big-day - Visual Studio Code [Administrator]
+23:36:27 GUI=open C:/course/11/big-day/scripts/slow.py route=quickopen-or-newfile
+23:36:29 GUIWINDOW=0,0,1920,1080 HWND=197178
+23:36:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:36:32 GUI=open C:/course/11/big-day/scripts/slow.py refullscreen=asserted
+23:36:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:36:33 GUI=overlay-dismiss esc=2
+23:36:34 GUI=wait 1500
+23:36:34 KEY=08_FIRST_YIELD_C8 value=^{END}
+23:36:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:36:35 GUI=key ^{END}
+23:36:35 KEY=08_FIRST_YIELD_C8 value={ENTER}
+23:36:35 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:36:36 GUI=key {ENTER}
+23:36:36 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:36:37 TYPE-PACE chars=12 steadyMs=942 perchar=86 typeMs=68
+23:36:38 GUI=typeat len=12
+23:36:38 KEY=08_FIRST_YIELD_C8 value={ENTER}
+23:36:38 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:36:38 GUI=key {ENTER}
+23:36:38 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:36:41 TYPE-PACE chars=25 steadyMs=2268 perchar=94 typeMs=68
+23:36:41 GUI=typeat len=25
+23:36:41 KEY=08_FIRST_YIELD_C8 value={ENTER}
+23:36:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:36:42 GUI=key {ENTER}
+23:36:42 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:36:43 TYPE-PACE chars=11 steadyMs=829 perchar=83 typeMs=68
+23:36:44 GUI=typeat len=11
+23:36:44 KEY=08_FIRST_YIELD_C8 value={ENTER}
+23:36:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:36:45 GUI=key {ENTER}
+23:36:45 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:36:47 TYPE-PACE chars=25 steadyMs=2211 perchar=92 typeMs=68
+23:36:47 GUI=typeat len=25
+23:36:47 KEY=08_FIRST_YIELD_C8 value={ENTER}
+23:36:47 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:36:48 GUI=key {ENTER}
+23:36:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:36:49 TYPE-PACE chars=11 steadyMs=816 perchar=82 typeMs=68
+23:36:50 GUI=typeat len=11
+23:36:50 KEY=08_FIRST_YIELD_C8 value={ENTER}
+23:36:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:36:51 GUI=key {ENTER}
+23:36:51 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:36:52 TYPE-PACE chars=17 steadyMs=1435 perchar=90 typeMs=68
+23:36:53 GUI=typeat len=17
+23:36:53 KEY=08_FIRST_YIELD_C8 value={ENTER}
+23:36:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:36:54 GUI=key {ENTER}
+23:36:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:36:55 TYPE-PACE chars=20 steadyMs=1664 perchar=88 typeMs=68
+23:36:56 GUI=typeat len=20
+23:36:56 KEY=08_FIRST_YIELD_C8 value={ENTER}
+23:36:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:36:57 GUI=key {ENTER}
+23:36:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:36:59 TYPE-PACE chars=27 steadyMs=2437 perchar=94 typeMs=68
+23:37:00 GUI=typeat len=27
+23:37:00 KEY=08_FIRST_YIELD_C8 value={ENTER}
+23:37:00 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:37:01 GUI=key {ENTER}
+23:37:01 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:37:03 TYPE-PACE chars=27 steadyMs=2409 perchar=93 typeMs=68
+23:37:04 GUI=typeat len=27
+23:37:04 GUI=wait 500
+23:37:04 KEY=08_FIRST_YIELD_C8 value=^s
+23:37:04 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:37:05 GUI=typed len=193 path=C:\course\11\big-day\scripts\slow.py
+23:37:07 GUI=savecheck path=C:\course\11\big-day\scripts\slow.py bytes=-1
+23:37:12 TYPE-PACE chars=36 steadyMs=3500 perchar=100 typeMs=68
+23:37:15 GUI=saveas path=C:\course\11\big-day\scripts\slow.py bytes=193
+23:37:15 GUI=file-after path=C:\course\11\big-day\scripts\slow.py chars=193 sha=d82224c533861fe884fcddd0f86ad6253e7f3056748e12a85c2781020a9924e2
+23:37:15 GUI=file-text  | def steps(): |     print("Working on 1") |     yield 1 |     print("Working on 2") |     yield 2 | numbers = steps() | print("Nothing yet") | print("Got", next(numbers)) | print("Got", next(numbers))
+23:37:17 GUI=wait 1200
+23:37:17 TERMFOCUS=True fg=262738 term=262738 editor=197178
+23:37:18 GUI=wait 500
+23:37:20 TERMFIT rect=0,0,1920,777 ok=True
+23:37:20 TERMFOCUS=True fg=262738 term=262738 editor=197178
+23:37:20 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:20 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:21 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:21 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:21 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:22 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:22 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:22 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:22 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:23 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:23 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:23 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:24 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:24 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:24 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:24 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:25 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:25 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:25 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:26 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:26 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:26 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:27 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:27 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:27 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:27 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:28 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:28 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:28 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:28 PROMPTWAIT=timeout waited=8.16 budget=8000
+23:37:28 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:37:29 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:29 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:29 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:29 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:30 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:30 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:30 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:30 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:31 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:31 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:31 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:32 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:32 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:32 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:33 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:33 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:33 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:33 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:34 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:34 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:34 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:35 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:35 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:35 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:35 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:36 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:36 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:36 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:37 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:37 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:37 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:37 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:38 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:38 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:38 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:39 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:39 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:39 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:40 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:40 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:40 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:41 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:41 PROMPTWAIT=timeout waited=12.18 budget=12000
+23:37:41 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:37:41 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:41 CLEAR-FALLBACK ctrl-l ink 567->575 noread=2
+23:37:41 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:37:42 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:42 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:42 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:43 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:43 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:43 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:44 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:44 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:44 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:45 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:45 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:45 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:45 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:46 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:46 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:46 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:47 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:47 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:47 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:47 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:48 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:48 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:48 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:49 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:49 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:49 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:49 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:50 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:37:50 PROMPTWAIT=timeout waited=8.18 budget=8000
+23:37:50 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:37:50 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+23:37:50 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:37:51 LINE-CLEAR ctrl-u python /c/course/11/big-day/scripts/slow.py
+23:37:54 TYPED=python /c/course/11/big-day/scripts/slow.py T=522.288
+23:37:57 OUTPUT-SETTLE 08_FIRST_YIELD_C8 ticks=3 stable=3 changed=False
+23:37:57 PAGECLOSE=log-settle 08_FIRST_YIELD_C8 twoWin=False
+23:37:57 SENTINEL=off 08_FIRST_YIELD_C8 PAGECLOSE=log-settle twoWin=False
+23:37:57 TYPE-FILL beat=08_FIRST_YIELD_C8 perchar=87 typedSec=22.12 narrWindow=15.4 fillGap=-7.22
+23:37:57 TYPE-FILL-FRAC beat=08_FIRST_YIELD_C8 used=1.48 maxLineChars=43
+23:37:59 PAGE-EXPECT-READ 08_FIRST_YIELD_C8 chars=0 hwnd=262738 title=GITBASH-CAPTURE                                                   text=
+23:37:59 PAGE-EXPECT-EDITOR 08_FIRST_YIELD_C8 checked by the file gate, lines=8
+23:38:00 SAVE-EDITOR beat=08_FIRST_YIELD_C8
+23:38:00 EXPECT-TEXT-DECLARED beat=08_FIRST_YIELD_C8 text=C:/course/11/big-day/slow.py
+23:38:01 BEAT_START=09_GENERATOR_C9 AT=529.092
+23:38:01 FIXTURE-OK 09_GENERATOR_C9
+23:38:02 GUI=wait 500
+23:38:03 BEAT_START=10_READ_LINES_C10 AT=530.798
+23:38:03 FIXTURE-OK 10_READ_LINES_C10
+23:38:03 TYPE-MS beat=10_READ_LINES_C10 ms=77
+23:38:03 GUI=wait 600
+23:38:03 KEY=10_READ_LINES_C10 value=^{END}
+23:38:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:38:04 GUI=key ^{END}
+23:38:04 KEY=10_READ_LINES_C10 value={ENTER}
+23:38:04 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:38:05 GUI=key {ENTER}
+23:38:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:38:09 TYPE-PACE chars=36 steadyMs=3361 perchar=96 typeMs=77
+23:38:09 GUI=typeat len=36
+23:38:09 KEY=10_READ_LINES_C10 value={ENTER}
+23:38:09 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:38:10 GUI=key {ENTER}
+23:38:10 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:38:14 TYPE-PACE chars=43 steadyMs=3848 perchar=92 typeMs=77
+23:38:15 GUI=typeat len=43
+23:38:15 KEY=10_READ_LINES_C10 value={ENTER}
+23:38:15 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:38:15 GUI=key {ENTER}
+23:38:15 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:38:20 TYPE-PACE chars=51 steadyMs=4815 perchar=96 typeMs=77
+23:38:21 GUI=typeat len=51
+23:38:21 KEY=10_READ_LINES_C10 value={ENTER}
+23:38:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:38:22 GUI=key {ENTER}
+23:38:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:38:24 TYPE-PACE chars=25 steadyMs=2363 perchar=98 typeMs=77
+23:38:25 GUI=typeat len=25
+23:38:25 KEY=10_READ_LINES_C10 value={ENTER}
+23:38:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:38:26 GUI=key {ENTER}
+23:38:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:38:29 TYPE-PACE chars=35 steadyMs=3149 perchar=93 typeMs=77
+23:38:29 GUI=typeat len=35
+23:38:29 KEY=10_READ_LINES_C10 value=^s
+23:38:29 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:38:30 GUI=typed len=393 path=C:\course\11\big-day\scripts\slow.py
+23:38:33 GUI=savecheck path=C:\course\11\big-day\scripts\slow.py bytes=393
+23:38:33 GUI=file-after path=C:\course\11\big-day\scripts\slow.py chars=393 sha=b888ab2ee3ea385d29a479e5c6466b1710023e51bce47a31f7ef25fef99dd389
+23:38:33 GUI=file-text  | def steps(): |     print("Working on 1") |     yield 1 |     print("Working on 2") |     yield 2 | numbers = steps() | print("Nothing yet") | print("Got", next(numbers)) | print("Got", next(numbers)) | from collections.abc import Iterator | def read_lines(path: str) -> Iterator[str]: |     with Path(path).open(encoding="utf-8") as file: |         for line in file: |             yield line.rstrip("\n")
+23:38:33 GUI=wait 500
+23:38:33 KEY=10_READ_LINES_C10 value=^s
+23:38:33 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:38:34 GUI=typed len=393 path=C:\course\11\big-day\scripts\slow.py
+23:38:36 GUI=savecheck path=C:\course\11\big-day\scripts\slow.py bytes=393
+23:38:36 GUI=file-after path=C:\course\11\big-day\scripts\slow.py chars=393 sha=b888ab2ee3ea385d29a479e5c6466b1710023e51bce47a31f7ef25fef99dd389
+23:38:36 GUI=file-text  | def steps(): |     print("Working on 1") |     yield 1 |     print("Working on 2") |     yield 2 | numbers = steps() | print("Nothing yet") | print("Got", next(numbers)) | print("Got", next(numbers)) | from collections.abc import Iterator | def read_lines(path: str) -> Iterator[str]: |     with Path(path).open(encoding="utf-8") as file: |         for line in file: |             yield line.rstrip("\n")
+23:38:37 GUI=wait 1200
+23:38:39 BEAT_START=11_TWO_LINES_C11 AT=566.69
+23:38:39 FIXTURE-OK 11_TWO_LINES_C11
+23:38:40 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+23:38:40 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:38:40 PROMPTWAIT=skip not-foreground
+23:38:40 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:38:40 PROMPTWAIT=skip not-foreground
+23:38:40 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:38:40 CLEAR-FALLBACK ctrl-l ink 633->506 noread=2
+23:38:41 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:38:41 PROMPTWAIT=skip not-foreground
+23:38:41 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:38:41 PROMPTWAIT=skip not-foreground
+23:38:41 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:38:41 CLEAR-FALLBACK ctrl-l ink 506->506 noread=2
+23:38:41 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:38:42 TERMCLEAR-PRE=11_TWO_LINES_C11
+23:38:42 TYPE-MS beat=11_TWO_LINES_C11 ms=78
+23:38:42 GUI=wait 600
+23:38:42 GUIOPEN target=C:/course/11/big-day/scripts/two_lines.py exists=False rel=two_lines.py
+23:38:42 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:38:43 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:38:44 GUI=newfile for missing C:/course/11/big-day/scripts/two_lines.py
+23:38:44 GUIWINDOW=0,0,1920,1080 FULL=True title Untitled-1 - big-day - Visual Studio Code [Administrator]
+23:38:44 GUI=open C:/course/11/big-day/scripts/two_lines.py route=quickopen-or-newfile
+23:38:46 GUIWINDOW=0,0,1920,1080 HWND=197178
+23:38:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:38:49 GUI=open C:/course/11/big-day/scripts/two_lines.py refullscreen=asserted
+23:38:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:38:50 GUI=overlay-dismiss esc=2
+23:38:51 GUI=wait 1500
+23:38:51 KEY=11_TWO_LINES_C11 value=^{END}
+23:38:51 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:38:52 GUI=key ^{END}
+23:38:52 KEY=11_TWO_LINES_C11 value={ENTER}
+23:38:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:38:53 GUI=key {ENTER}
+23:38:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:38:56 TYPE-PACE chars=30 steadyMs=2675 perchar=92 typeMs=78
+23:38:56 GUI=typeat len=30
+23:38:56 KEY=11_TWO_LINES_C11 value={ENTER}
+23:38:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:38:57 GUI=key {ENTER}
+23:38:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:39:01 TYPE-PACE chars=41 steadyMs=3860 perchar=96 typeMs=78
+23:39:02 GUI=typeat len=41
+23:39:02 KEY=11_TWO_LINES_C11 value={ENTER}
+23:39:02 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:39:02 GUI=key {ENTER}
+23:39:02 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:39:04 TYPE-PACE chars=18 steadyMs=1635 perchar=96 typeMs=78
+23:39:05 GUI=typeat len=18
+23:39:05 KEY=11_TWO_LINES_C11 value={ENTER}
+23:39:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:39:06 GUI=key {ENTER}
+23:39:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:39:07 TYPE-PACE chars=18 steadyMs=1645 perchar=97 typeMs=78
+23:39:08 GUI=typeat len=18
+23:39:08 KEY=11_TWO_LINES_C11 value={ENTER}
+23:39:08 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:39:09 GUI=key {ENTER}
+23:39:09 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:39:10 TYPE-PACE chars=12 steadyMs=983 perchar=89 typeMs=78
+23:39:11 GUI=typeat len=12
+23:39:11 GUI=wait 500
+23:39:11 KEY=11_TWO_LINES_C11 value=^s
+23:39:11 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:39:12 GUI=typed len=129 path=C:\course\11\big-day\scripts\two_lines.py
+23:39:14 GUI=savecheck path=C:\course\11\big-day\scripts\two_lines.py bytes=-1
+23:39:19 TYPE-PACE chars=41 steadyMs=4248 perchar=106 typeMs=78
+23:39:23 GUI=saveas path=C:\course\11\big-day\scripts\two_lines.py bytes=129
+23:39:23 GUI=file-after path=C:\course\11\big-day\scripts\two_lines.py chars=129 sha=75001238f5e0ea6733e32cc2832368674f66e056e4a5a969c68fd9dfe57f6c7d
+23:39:23 GUI=file-text  | from readers import read_lines | lines = read_lines("data/big_orders.csv") | print(next(lines)) | print(next(lines)) | print(lines)
+23:39:24 GUI=wait 1200
+23:39:25 TERMFOCUS=True fg=262738 term=262738 editor=197178
+23:39:25 GUI=wait 500
+23:39:28 TERMFIT rect=0,0,1920,777 ok=True
+23:39:28 TERMFOCUS=True fg=262738 term=262738 editor=197178
+23:39:28 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:28 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:28 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:29 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:29 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:29 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:29 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:30 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:30 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:30 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:31 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:31 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:31 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:31 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:32 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:32 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:32 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:33 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:33 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:33 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:33 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:34 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:34 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:34 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:35 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:35 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:35 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:36 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:36 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:36 PROMPTWAIT=timeout waited=8.15 budget=8000
+23:39:36 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:39:36 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:36 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:37 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:37 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:37 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:38 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:38 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:38 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:38 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:39 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:39 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:39 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:40 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:40 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:40 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:40 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:41 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:41 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:41 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:42 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:42 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:42 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:43 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:43 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:43 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:43 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:44 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:44 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:44 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:45 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:45 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:45 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:45 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:46 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:46 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:46 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:47 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:47 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:47 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:48 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:48 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:48 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:48 PROMPTWAIT=timeout waited=12.18 budget=12000
+23:39:48 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:39:48 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:49 CLEAR-FALLBACK ctrl-l ink 567->575 noread=2
+23:39:49 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:39:49 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:50 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:50 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:50 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:51 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:51 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:51 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:52 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:52 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:52 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:53 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:53 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:53 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:53 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:54 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:54 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:54 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:55 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:55 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:55 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:55 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:56 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:56 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:56 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:57 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:57 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:57 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:39:57 PROMPTWAIT=timeout waited=8.08 budget=8000
+23:39:57 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:39:57 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+23:39:58 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:39:58 LINE-CLEAR ctrl-u python /c/course/11/big-day/scripts/two_lines.py
+23:40:02 TYPED=python /c/course/11/big-day/scripts/two_lines.py T=650.498
+23:40:05 OUTPUT-SETTLE 11_TWO_LINES_C11 ticks=3 stable=3 changed=False
+23:40:05 PAGECLOSE=log-settle 11_TWO_LINES_C11 twoWin=False
+23:40:05 SENTINEL=off 11_TWO_LINES_C11 PAGECLOSE=log-settle twoWin=False
+23:40:05 TYPE-FILL beat=11_TWO_LINES_C11 perchar=93 typedSec=19.26 narrWindow=13.48 fillGap=-6.28
+23:40:05 TYPE-FILL-FRAC beat=11_TWO_LINES_C11 used=1.48 maxLineChars=48
+23:40:07 PAGE-EXPECT-READ 11_TWO_LINES_C11 chars=0 hwnd=262738 title=GITBASH-CAPTURE                                                   text=
+23:40:07 PAGE-EXPECT-EDITOR 11_TWO_LINES_C11 checked by the file gate, lines=5
+23:40:08 SAVE-EDITOR beat=11_TWO_LINES_C11
+23:40:08 EXPECT-TEXT-DECLARED beat=11_TWO_LINES_C11 text=C:/course/11/big-day/two_lines.py
+23:40:09 BEAT_START=12_COMPARE_C12 AT=657.266
+23:40:09 FIXTURE-OK 12_COMPARE_C12
+23:40:10 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+23:40:10 PROMPTWAIT=skip not-foreground
+23:40:10 PROMPTWAIT=skip not-foreground
+23:40:11 CLEAR-FALLBACK ctrl-l ink 811->506 noread=2
+23:40:11 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:11 PROMPTWAIT=skip not-foreground
+23:40:11 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:11 PROMPTWAIT=skip not-foreground
+23:40:11 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:12 CLEAR-FALLBACK ctrl-l ink 506->506 noread=2
+23:40:12 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:40:12 TERMCLEAR-PRE=12_COMPARE_C12
+23:40:12 TYPE-MS beat=12_COMPARE_C12 ms=91
+23:40:13 GUI=wait 600
+23:40:13 KEY=12_COMPARE_C12 value=^g
+23:40:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:40:13 GUI=key ^g
+23:40:13 KEY=12_COMPARE_C12 value=2
+23:40:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:40:14 GUI=key 2
+23:40:14 KEY=12_COMPARE_C12 value={ENTER}
+23:40:14 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:40:15 GUI=key {ENTER}
+23:40:15 KEY=12_COMPARE_C12 value={HOME}
+23:40:15 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:40:16 GUI=key {HOME}
+23:40:16 KEY=12_COMPARE_C12 value=+{END}
+23:40:16 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:40:17 GUI=key +{END}
+23:40:17 GUI=selection len=30 text=from readers import read_lines
+23:40:17 KEY=12_COMPARE_C12 value={DELETE}
+23:40:17 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:40:18 GUI=key {DELETE}
+23:40:18 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:40:22 TYPE-PACE chars=40 steadyMs=4236 perchar=109 typeMs=91
+23:40:23 GUI=typeat len=40
+23:40:23 KEY=12_COMPARE_C12 value=^{END}
+23:40:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:40:24 GUI=key ^{END}
+23:40:24 KEY=12_COMPARE_C12 value={ENTER}
+23:40:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:40:24 GUI=key {ENTER}
+23:40:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:40:32 TYPE-PACE chars=64 steadyMs=7131 perchar=113 typeMs=91
+23:40:32 GUI=typeat len=64
+23:40:33 GUI=wait 500
+23:40:33 KEY=12_COMPARE_C12 value=^s
+23:40:33 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:40:34 GUI=typed len=205 path=C:\course\11\big-day\scripts\two_lines.py
+23:40:36 GUI=savecheck path=C:\course\11\big-day\scripts\two_lines.py bytes=205
+23:40:36 GUI=file-after path=C:\course\11\big-day\scripts\two_lines.py chars=205 sha=643f06f03723efc99e2cbc5eab6f8420a61ba84217f4d5a61afaaded3c5f47cb
+23:40:36 GUI=file-text  | from readers import read_all, read_lines | lines = read_lines("data/big_orders.csv") | print(next(lines)) | print(next(lines)) | print(lines) | print("Generator :", measure(read_lines, "data/big_orders.csv"))
+23:40:37 GUI=wait 1200
+23:40:38 TERMFOCUS=True fg=262738 term=262738 editor=197178
+23:40:38 GUI=wait 500
+23:40:41 TERMFIT rect=0,0,1920,777 ok=True
+23:40:41 TERMFOCUS=True fg=262738 term=262738 editor=197178
+23:40:41 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:41 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:41 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:42 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:42 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:42 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:42 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:43 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:43 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:43 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:44 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:44 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:44 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:44 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:45 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:45 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:45 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:46 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:46 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:46 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:46 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:47 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:47 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:47 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:48 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:48 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:48 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:49 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:49 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:49 PROMPTWAIT=timeout waited=8.1 budget=8000
+23:40:49 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:40:49 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:49 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:50 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:50 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:50 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:50 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:51 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:51 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:51 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:52 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:52 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:52 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:52 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:53 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:53 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:53 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:54 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:54 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:54 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:55 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:55 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:55 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:56 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:56 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:56 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:56 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:57 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:57 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:57 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:58 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:58 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:58 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:58 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:59 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:40:59 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:40:59 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:00 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:41:00 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:41:00 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:01 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:01 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:41:01 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:41:01 PROMPTWAIT=timeout waited=12.19 budget=12000
+23:41:01 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:41:01 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:02 CLEAR-FALLBACK ctrl-l ink 567->575 noread=2
+23:41:02 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:41:02 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:03 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:41:03 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:41:03 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:04 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:04 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:41:04 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:04 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:05 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:41:05 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:41:05 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:06 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:06 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:41:06 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:41:07 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:07 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:07 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:41:07 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:41:08 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:08 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:41:08 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:41:09 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:09 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:09 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:41:10 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:41:10 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:10 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:41:10 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:41:11 PROMPTWAIT=timeout waited=8.25 budget=8000
+23:41:11 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:41:11 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+23:41:11 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:11 LINE-CLEAR ctrl-u python /c/course/11/big-day/scripts/compare.py
+23:41:16 TYPED=python /c/course/11/big-day/scripts/compare.py T=724.08
+23:41:19 OUTPUT-SETTLE 12_COMPARE_C12 ticks=3 stable=3 changed=False
+23:41:19 PAGECLOSE=log-settle 12_COMPARE_C12 twoWin=False
+23:41:19 SENTINEL=off 12_COMPARE_C12 PAGECLOSE=log-settle twoWin=False
+23:41:19 TYPE-FILL beat=12_COMPARE_C12 perchar=105 typedSec=15.74 narrWindow=14.08 fillGap=-2.16
+23:41:19 TYPE-FILL-FRAC beat=12_COMPARE_C12 used=1.16 maxLineChars=46
+23:41:22 BEAT_START=13_WHY_SMALL_C13 AT=729.626
+23:41:22 FIXTURE-OK 13_WHY_SMALL_C13
+23:41:22 GUI=wait 500
+23:41:23 BEAT_START=14_STOP_EARLY_C14 AT=731.334
+23:41:23 FIXTURE-OK 14_STOP_EARLY_C14
+23:41:24 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+23:41:24 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:24 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:25 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:25 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:25 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:25 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:26 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:26 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:26 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:26 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:27 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:27 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:27 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:28 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:28 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:28 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:28 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:29 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:29 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:29 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:30 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:30 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:30 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:30 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:31 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:31 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:31 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:32 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:32 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:32 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:32 PROMPTWAIT=timeout waited=8.13 budget=8000
+23:41:32 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:41:32 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:33 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:33 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:33 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:33 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:34 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:34 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:34 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:35 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:35 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:35 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:35 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:36 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:36 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:36 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:37 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:37 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:37 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:37 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:38 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:38 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:38 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:39 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:39 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:39 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:39 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:40 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:40 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:40 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:41 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:41 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:41 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:41 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:42 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:42 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:42 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:43 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:43 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:43 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:43 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:44 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:44 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:44 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:41:45 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:45 PROMPTWAIT=timeout waited=12.3 budget=12000
+23:41:45 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:41:45 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:41:45 CLEAR-FALLBACK ctrl-l ink 847->566 noread=2
+23:41:45 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:41:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:41:46 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:46 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:41:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:41:47 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:48 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:41:48 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:48 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:41:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:41:49 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:50 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:41:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:41:51 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:51 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:41:51 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:52 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:41:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:41:53 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:53 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:41:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:41:54 PROMPTWAIT=timeout waited=8.18 budget=8000
+23:41:54 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:41:54 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:54 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:41:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:41:55 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:55 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:41:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:41:56 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:56 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:41:57 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:57 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:41:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:41:58 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:58 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:41:59 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:59 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:41:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:42:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:42:00 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:42:00 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:42:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:42:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:42:01 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:42:01 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:42:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:42:02 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:42:02 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:42:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:42:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:42:03 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:42:04 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:42:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:42:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:42:04 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:42:05 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:42:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:42:05 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:42:06 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:42:06 PROMPTWAIT=timeout waited=12.03 budget=12000
+23:42:06 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:42:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:42:06 CLEAR-FALLBACK ctrl-l ink 562->566 noread=2
+23:42:06 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:42:07 TERMCLEAR-PRE=14_STOP_EARLY_C14
+23:42:07 TYPE-MS beat=14_STOP_EARLY_C14 ms=68
+23:42:07 GUI=wait 600
+23:42:07 GUIOPEN target=C:/course/11/big-day/scripts/first_big.py exists=False rel=first_big.py
+23:42:15 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+23:42:16 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:42:17 GUI=newfile for missing C:/course/11/big-day/scripts/first_big.py
+23:42:17 GUIWINDOW=0,0,1920,1080 FULL=True title Untitled-1 - big-day - Visual Studio Code [Administrator]
+23:42:17 GUI=open C:/course/11/big-day/scripts/first_big.py route=quickopen-or-newfile
+23:42:18 GUIWINDOW=0,0,1920,1080 HWND=197178
+23:42:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:42:21 GUI=open C:/course/11/big-day/scripts/first_big.py refullscreen=asserted
+23:42:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:42:22 GUI=overlay-dismiss esc=2
+23:42:24 GUI=wait 1500
+23:42:24 KEY=14_STOP_EARLY_C14 value=^{END}
+23:42:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:42:25 GUI=key ^{END}
+23:42:25 KEY=14_STOP_EARLY_C14 value={ENTER}
+23:42:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:42:25 GUI=key {ENTER}
+23:42:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:42:28 TYPE-PACE chars=30 steadyMs=2707 perchar=93 typeMs=68
+23:42:29 GUI=typeat len=30
+23:42:29 KEY=14_STOP_EARLY_C14 value={ENTER}
+23:42:29 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:42:30 GUI=key {ENTER}
+23:42:30 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:42:30 TYPE-PACE chars=9 steadyMs=703 perchar=88 typeMs=68
+23:42:31 GUI=typeat len=9
+23:42:31 KEY=14_STOP_EARLY_C14 value={ENTER}
+23:42:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:42:32 GUI=key {ENTER}
+23:42:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:42:36 TYPE-PACE chars=46 steadyMs=4170 perchar=93 typeMs=68
+23:42:37 GUI=typeat len=46
+23:42:37 KEY=14_STOP_EARLY_C14 value={ENTER}
+23:42:37 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:42:38 GUI=key {ENTER}
+23:42:38 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:42:39 TYPE-PACE chars=14 steadyMs=1193 perchar=92 typeMs=68
+23:42:40 GUI=typeat len=14
+23:42:40 KEY=14_STOP_EARLY_C14 value={ENTER}
+23:42:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:42:40 GUI=key {ENTER}
+23:42:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:42:43 TYPE-PACE chars=28 steadyMs=2535 perchar=94 typeMs=68
+23:42:44 GUI=typeat len=28
+23:42:44 KEY=14_STOP_EARLY_C14 value={ENTER}
+23:42:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:42:44 GUI=key {ENTER}
+23:42:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:42:46 TYPE-PACE chars=13 steadyMs=1100 perchar=92 typeMs=68
+23:42:46 GUI=typeat len=13
+23:42:46 KEY=14_STOP_EARLY_C14 value={ENTER}
+23:42:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:42:47 GUI=key {ENTER}
+23:42:47 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:42:48 TYPE-PACE chars=11 steadyMs=916 perchar=92 typeMs=68
+23:42:49 GUI=typeat len=11
+23:42:49 KEY=14_STOP_EARLY_C14 value={ENTER}
+23:42:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:42:49 GUI=key {ENTER}
+23:42:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:42:52 TYPE-PACE chars=28 steadyMs=2625 perchar=97 typeMs=68
+23:42:53 GUI=typeat len=28
+23:42:53 GUI=wait 500
+23:42:53 KEY=14_STOP_EARLY_C14 value=^s
+23:42:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:42:54 GUI=typed len=195 path=C:\course\11\big-day\scripts\first_big.py
+23:42:56 GUI=savecheck path=C:\course\11\big-day\scripts\first_big.py bytes=-1
+23:43:01 TYPE-PACE chars=41 steadyMs=4116 perchar=103 typeMs=68
+23:43:05 GUI=saveas path=C:\course\11\big-day\scripts\first_big.py bytes=195
+23:43:05 GUI=file-after path=C:\course\11\big-day\scripts\first_big.py chars=195 sha=aaccd55306424e7bc7bf25a96f0c88053de7c9f9a5c3967694d5bc5fb4daa60a
+23:43:05 GUI=file-text  | from readers import read_lines | count = 0 | for line in read_lines("data/big_orders.csv"): |     count += 1 |     if line.endswith(",20"): |         break | print(line) | print("Lines read :", count)
+23:43:06 GUI=wait 1200
+23:43:07 TERMFOCUS=True fg=262738 term=262738 editor=197178
+23:43:07 GUI=wait 500
+23:43:10 TERMFIT rect=0,0,1920,777 ok=True
+23:43:10 TERMFOCUS=True fg=262738 term=262738 editor=197178
+23:43:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:11 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:11 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:12 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:13 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:13 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:14 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:15 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:15 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:16 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:16 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:17 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:18 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:18 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:18 PROMPTWAIT=timeout waited=8.23 budget=8000
+23:43:18 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:43:18 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:18 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:19 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:19 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:19 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:19 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:20 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:20 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:20 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:21 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:22 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:22 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:23 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:24 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:24 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:25 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:26 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:26 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:27 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:28 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:28 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:29 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:30 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:30 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:30 PROMPTWAIT=timeout waited=12.17 budget=12000
+23:43:30 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:43:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:31 CLEAR-FALLBACK ctrl-l ink 562->566 noread=2
+23:43:31 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:43:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:32 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:32 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:33 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:34 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:34 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:35 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:36 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:36 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:37 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:37 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:38 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:43:39 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:39 PROMPTWAIT=timeout waited=8 budget=8000
+23:43:39 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:43:39 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+23:43:40 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:40 LINE-CLEAR ctrl-u python /c/course/11/big-day/scripts/first_big.py
+23:43:44 TYPED=python /c/course/11/big-day/scripts/first_big.py T=872.218
+23:43:47 OUTPUT-SETTLE 14_STOP_EARLY_C14 ticks=3 stable=3 changed=False
+23:43:47 PAGECLOSE=log-settle 14_STOP_EARLY_C14 twoWin=False
+23:43:47 SENTINEL=off 14_STOP_EARLY_C14 PAGECLOSE=log-settle twoWin=False
+23:43:47 TYPE-FILL beat=14_STOP_EARLY_C14 perchar=89 typedSec=23.94 narrWindow=15.84 fillGap=-8.6
+23:43:47 TYPE-FILL-FRAC beat=14_STOP_EARLY_C14 used=1.56 maxLineChars=48
+23:43:49 PAGE-EXPECT-READ 14_STOP_EARLY_C14 chars=0 hwnd=262738 title=GITBASH-CAPTURE                                                   text=
+23:43:49 PAGE-EXPECT-EDITOR 14_STOP_EARLY_C14 checked by the file gate, lines=8
+23:43:50 SAVE-EDITOR beat=14_STOP_EARLY_C14
+23:43:50 EXPECT-TEXT-DECLARED beat=14_STOP_EARLY_C14 text=C:/course/11/big-day/first_big.py
+23:43:51 BEAT_START=15_LAZY_C15 AT=879.032
+23:43:51 FIXTURE-OK 15_LAZY_C15
+23:43:52 GUI=wait 500
+23:43:53 BEAT_START=16_CHAIN_C16 AT=880.764
+23:43:53 FIXTURE-OK 16_CHAIN_C16
+23:43:54 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+23:43:54 PROMPTWAIT=skip not-foreground
+23:43:54 PROMPTWAIT=skip not-foreground
+23:43:54 CLEAR-FALLBACK ctrl-l ink 819->506 noread=2
+23:43:54 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:54 PROMPTWAIT=skip not-foreground
+23:43:54 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:54 PROMPTWAIT=skip not-foreground
+23:43:55 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:43:55 CLEAR-FALLBACK ctrl-l ink 506->506 noread=2
+23:43:55 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:43:55 TERMCLEAR-PRE=16_CHAIN_C16
+23:43:55 TYPE-MS beat=16_CHAIN_C16 ms=48
+23:43:56 GUI=wait 600
+23:43:56 GUIOPEN target=C:/course/11/big-day/scripts/chain.py exists=False rel=chain.py
+23:43:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:43:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:43:58 GUI=newfile for missing C:/course/11/big-day/scripts/chain.py
+23:43:58 GUIWINDOW=0,0,1920,1080 FULL=True title Untitled-1 - big-day - Visual Studio Code [Administrator]
+23:43:58 GUI=open C:/course/11/big-day/scripts/chain.py route=quickopen-or-newfile
+23:43:59 GUIWINDOW=0,0,1920,1080 HWND=197178
+23:44:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:44:03 GUI=open C:/course/11/big-day/scripts/chain.py refullscreen=asserted
+23:44:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:44:03 GUI=overlay-dismiss esc=2
+23:44:05 GUI=wait 1500
+23:44:05 KEY=16_CHAIN_C16 value=^{END}
+23:44:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:44:06 GUI=key ^{END}
+23:44:06 KEY=16_CHAIN_C16 value={ENTER}
+23:44:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:44:07 GUI=key {ENTER}
+23:44:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:44:07 TYPE-PACE chars=10 steadyMs=566 perchar=63 typeMs=48
+23:44:08 GUI=typeat len=10
+23:44:08 KEY=16_CHAIN_C16 value={ENTER}
+23:44:08 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:44:09 GUI=key {ENTER}
+23:44:09 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:44:11 TYPE-PACE chars=30 steadyMs=2041 perchar=70 typeMs=48
+23:44:11 GUI=typeat len=30
+23:44:11 KEY=16_CHAIN_C16 value={ENTER}
+23:44:11 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:44:12 GUI=key {ENTER}
+23:44:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:44:14 TYPE-PACE chars=24 steadyMs=1568 perchar=68 typeMs=48
+23:44:15 GUI=typeat len=24
+23:44:15 KEY=16_CHAIN_C16 value={ENTER}
+23:44:15 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:44:15 GUI=key {ENTER}
+23:44:15 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:44:17 TYPE-PACE chars=20 steadyMs=1391 perchar=73 typeMs=48
+23:44:17 GUI=typeat len=20
+23:44:17 KEY=16_CHAIN_C16 value={ENTER}
+23:44:17 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:44:18 GUI=key {ENTER}
+23:44:18 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:44:21 TYPE-PACE chars=37 steadyMs=2486 perchar=69 typeMs=48
+23:44:21 GUI=typeat len=37
+23:44:21 KEY=16_CHAIN_C16 value={ENTER}
+23:44:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:44:22 GUI=key {ENTER}
+23:44:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:44:24 TYPE-PACE chars=21 steadyMs=1457 perchar=73 typeMs=48
+23:44:24 GUI=typeat len=21
+23:44:24 KEY=16_CHAIN_C16 value={ENTER}
+23:44:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:44:25 GUI=key {ENTER}
+23:44:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:44:29 TYPE-PACE chars=56 steadyMs=4167 perchar=76 typeMs=48
+23:44:30 GUI=typeat len=56
+23:44:30 KEY=16_CHAIN_C16 value={ENTER}
+23:44:30 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:44:31 GUI=key {ENTER}
+23:44:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:44:33 TYPE-PACE chars=29 steadyMs=2040 perchar=73 typeMs=48
+23:44:34 GUI=typeat len=29
+23:44:34 KEY=16_CHAIN_C16 value={ENTER}
+23:44:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:44:34 GUI=key {ENTER}
+23:44:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:44:39 TYPE-PACE chars=62 steadyMs=4184 perchar=69 typeMs=48
+23:44:39 GUI=typeat len=62
+23:44:40 GUI=wait 500
+23:44:40 KEY=16_CHAIN_C16 value=^s
+23:44:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:44:40 GUI=typed len=307 path=C:\course\11\big-day\scripts\chain.py
+23:44:43 GUI=savecheck path=C:\course\11\big-day\scripts\chain.py bytes=-1
+23:44:47 TYPE-PACE chars=37 steadyMs=3089 perchar=86 typeMs=48
+23:44:50 GUI=saveas path=C:\course\11\big-day\scripts\chain.py bytes=307
+23:44:50 GUI=file-after path=C:\course\11\big-day\scripts\chain.py chars=307 sha=7f58b27ef061cb7e7a2ea7574099abea2669b659a841e6bc246790caee4fb7e4
+23:44:50 GUI=file-text  | import csv | from readers import read_lines | def only(rows, product): |     for row in rows: |         if row["product"] == product: |             yield row | rows = csv.DictReader(read_lines("data/big_orders.csv")) | tea = only(rows, "Tea 250 g") | print("Tea units :", sum(int(row["quantity"]) for row in tea))
+23:44:52 GUI=wait 1200
+23:44:52 TERMFOCUS=True fg=262738 term=262738 editor=197178
+23:44:53 GUI=wait 500
+23:44:55 TERMFIT rect=0,0,1920,777 ok=True
+23:44:55 TERMFOCUS=True fg=262738 term=262738 editor=197178
+23:44:55 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:44:55 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:44:56 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:44:56 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:44:56 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:44:57 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:44:57 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:44:57 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:44:58 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:44:58 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:44:58 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:44:58 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:44:59 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:44:59 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:44:59 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:00 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:00 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:00 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:00 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:01 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:01 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:01 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:02 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:02 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:02 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:03 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:03 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:03 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:03 PROMPTWAIT=timeout waited=8.04 budget=8000
+23:45:03 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:45:03 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:04 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:04 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:04 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:05 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:05 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:05 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:05 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:06 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:06 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:06 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:07 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:07 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:07 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:07 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:08 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:08 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:08 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:09 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:09 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:09 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:09 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:10 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:10 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:10 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:11 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:11 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:11 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:12 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:12 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:12 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:12 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:13 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:13 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:13 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:14 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:14 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:14 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:14 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:15 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:15 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:15 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:15 PROMPTWAIT=timeout waited=12.03 budget=12000
+23:45:15 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:45:16 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:16 CLEAR-FALLBACK ctrl-l ink 567->575 noread=2
+23:45:16 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:45:17 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:17 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:17 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:17 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:18 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:18 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:18 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:19 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:19 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:19 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:20 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:20 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:20 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:20 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:21 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:21 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:21 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:22 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:22 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:22 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:23 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:23 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:23 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:23 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:24 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:24 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:24 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:25 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:45:25 PROMPTWAIT=timeout waited=8.27 budget=8000
+23:45:25 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:45:25 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+23:45:25 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:25 LINE-CLEAR ctrl-u python /c/course/11/big-day/scripts/chain.py
+23:45:28 TYPED=python /c/course/11/big-day/scripts/chain.py T=976.483
+23:45:31 OUTPUT-SETTLE 16_CHAIN_C16 ticks=3 stable=3 changed=False
+23:45:31 PAGECLOSE=log-settle 16_CHAIN_C16 twoWin=False
+23:45:31 SENTINEL=off 16_CHAIN_C16 PAGECLOSE=log-settle twoWin=False
+23:45:31 TYPE-FILL beat=16_CHAIN_C16 perchar=69 typedSec=25.58 narrWindow=16.32 fillGap=-9.76
+23:45:31 TYPE-FILL-FRAC beat=16_CHAIN_C16 used=1.62 maxLineChars=44
+23:45:33 PAGE-EXPECT-READ 16_CHAIN_C16 chars=0 hwnd=262738 title=GITBASH-CAPTURE                                                   text=
+23:45:33 PAGE-EXPECT-EDITOR 16_CHAIN_C16 checked by the file gate, lines=8
+23:45:34 SAVE-EDITOR beat=16_CHAIN_C16
+23:45:34 EXPECT-TEXT-DECLARED beat=16_CHAIN_C16 text=C:/course/11/big-day/chain.py
+23:45:35 BEAT_START=17_WHO_ASKS_C17 AT=983.236
+23:45:35 FIXTURE-OK 17_WHO_ASKS_C17
+23:45:36 GUI=wait 500
+23:45:37 BEAT_START=18_USED_ONCE_C18 AT=984.961
+23:45:37 FIXTURE-OK 18_USED_ONCE_C18
+23:45:38 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+23:45:38 PROMPTWAIT=skip not-foreground
+23:45:38 PROMPTWAIT=skip not-foreground
+23:45:38 CLEAR-FALLBACK ctrl-l ink 803->506 noread=2
+23:45:39 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:39 PROMPTWAIT=skip not-foreground
+23:45:39 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:39 PROMPTWAIT=skip not-foreground
+23:45:39 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:45:39 CLEAR-FALLBACK ctrl-l ink 506->506 noread=2
+23:45:39 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:45:40 TERMCLEAR-PRE=18_USED_ONCE_C18
+23:45:40 TYPE-MS beat=18_USED_ONCE_C18 ms=57
+23:45:40 GUI=wait 600
+23:45:40 GUIOPEN target=C:/course/11/big-day/scripts/once.py exists=False rel=once.py
+23:45:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:45:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:45:42 GUI=newfile for missing C:/course/11/big-day/scripts/once.py
+23:45:42 GUIWINDOW=0,0,1920,1080 FULL=True title Untitled-1 - big-day - Visual Studio Code [Administrator]
+23:45:42 GUI=open C:/course/11/big-day/scripts/once.py route=quickopen-or-newfile
+23:45:44 GUIWINDOW=0,0,1920,1080 HWND=197178
+23:45:47 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:45:47 GUI=open C:/course/11/big-day/scripts/once.py refullscreen=asserted
+23:45:47 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:45:48 GUI=overlay-dismiss esc=2
+23:45:49 GUI=wait 1500
+23:45:49 KEY=18_USED_ONCE_C18 value=^{END}
+23:45:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:45:50 GUI=key ^{END}
+23:45:50 KEY=18_USED_ONCE_C18 value={ENTER}
+23:45:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:45:51 GUI=key {ENTER}
+23:45:51 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:45:53 TYPE-PACE chars=30 steadyMs=2070 perchar=71 typeMs=57
+23:45:54 GUI=typeat len=30
+23:45:54 KEY=18_USED_ONCE_C18 value={ENTER}
+23:45:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:45:54 GUI=key {ENTER}
+23:45:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:45:57 TYPE-PACE chars=37 steadyMs=2528 perchar=70 typeMs=57
+23:45:58 GUI=typeat len=37
+23:45:58 KEY=18_USED_ONCE_C18 value={ENTER}
+23:45:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:45:58 GUI=key {ENTER}
+23:45:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:46:00 TYPE-PACE chars=23 steadyMs=1597 perchar=73 typeMs=57
+23:46:01 GUI=typeat len=23
+23:46:01 KEY=18_USED_ONCE_C18 value={ENTER}
+23:46:01 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:46:02 GUI=key {ENTER}
+23:46:02 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:46:03 TYPE-PACE chars=23 steadyMs=1546 perchar=70 typeMs=57
+23:46:04 GUI=typeat len=23
+23:46:04 KEY=18_USED_ONCE_C18 value=^g
+23:46:04 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:46:05 GUI=key ^g
+23:46:05 KEY=18_USED_ONCE_C18 value=4
+23:46:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:46:05 GUI=key 4
+23:46:05 KEY=18_USED_ONCE_C18 value={ENTER}
+23:46:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:46:06 GUI=key {ENTER}
+23:46:06 KEY=18_USED_ONCE_C18 value={HOME}
+23:46:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:46:07 GUI=key {HOME}
+23:46:07 KEY=18_USED_ONCE_C18 value=+{END}
+23:46:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:46:08 GUI=key +{END}
+23:46:08 GUI=selection len=23 text=print(len(list(lines)))
+23:46:08 KEY=18_USED_ONCE_C18 value={DELETE}
+23:46:08 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:46:09 GUI=key {DELETE}
+23:46:09 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:46:12 TYPE-PACE chars=47 steadyMs=3233 perchar=70 typeMs=57
+23:46:13 GUI=typeat len=47
+23:46:14 GUI=wait 500
+23:46:14 KEY=18_USED_ONCE_C18 value=^s
+23:46:14 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:46:14 GUI=typed len=145 path=C:\course\11\big-day\scripts\once.py
+23:46:17 GUI=savecheck path=C:\course\11\big-day\scripts\once.py bytes=-1
+23:46:21 TYPE-PACE chars=36 steadyMs=2980 perchar=85 typeMs=57
+23:46:24 GUI=saveas path=C:\course\11\big-day\scripts\once.py bytes=145
+23:46:24 GUI=file-after path=C:\course\11\big-day\scripts\once.py chars=145 sha=d59b4166ee5a55277f6397a55f08ef06f2ba7c96299d17ecf26cc11c11324300
+23:46:24 GUI=file-text  | from readers import read_lines | lines = read_lines("data/orders.csv") | print(len(list(read_lines("data/orders.csv")))) | print(len(list(lines)))
+23:46:25 GUI=wait 1200
+23:46:26 TERMFOCUS=True fg=262738 term=262738 editor=197178
+23:46:27 GUI=wait 500
+23:46:29 TERMFIT rect=0,0,1920,777 ok=True
+23:46:29 TERMFOCUS=True fg=262738 term=262738 editor=197178
+23:46:29 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:29 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:29 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:30 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:30 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:30 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:31 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:31 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:31 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:31 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:32 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:32 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:32 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:33 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:33 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:33 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:33 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:34 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:34 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:34 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:35 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:35 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:35 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:36 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:36 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:36 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:36 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:37 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:37 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:37 PROMPTWAIT=timeout waited=8.19 budget=8000
+23:46:37 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:46:37 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:37 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:38 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:38 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:38 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:39 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:39 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:39 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:40 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:40 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:40 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:40 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:41 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:41 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:41 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:42 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:42 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:42 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:42 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:43 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:43 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:43 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:44 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:44 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:44 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:44 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:45 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:45 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:45 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:46 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:46 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:46 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:47 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:47 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:47 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:48 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:48 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:48 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:48 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:49 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:49 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:49 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:49 PROMPTWAIT=timeout waited=12.05 budget=12000
+23:46:49 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:46:49 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:50 CLEAR-FALLBACK ctrl-l ink 567->575 noread=2
+23:46:50 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:46:51 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:51 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:51 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:51 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:52 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:52 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:52 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:53 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:53 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:53 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:53 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:54 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:54 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:54 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:55 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:55 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:55 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:56 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:56 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:56 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:56 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:57 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:57 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:57 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:58 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:58 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:58 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:58 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:46:59 PROMPTWAIT=timeout waited=8.16 budget=8000
+23:46:59 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:46:59 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+23:46:59 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:46:59 LINE-CLEAR ctrl-u python /c/course/11/big-day/scripts/once.py
+23:47:02 TYPED=python /c/course/11/big-day/scripts/once.py T=1070.448
+23:47:12 PROMPTWAIT=timeout waited=8.06 budget=8000
+23:47:12 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:47:12 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+23:47:12 LINE-CLEAR ctrl-u python /c/course/11/big-day/scripts/once.py
+23:47:16 TYPED=python /c/course/11/big-day/scripts/once.py T=1083.515
+23:47:18 OUTPUT-SETTLE 18_USED_ONCE_C18 ticks=3 stable=3 changed=True
+23:47:18 PAGECLOSE=log-settle 18_USED_ONCE_C18 twoWin=False
+23:47:18 SENTINEL=off 18_USED_ONCE_C18 PAGECLOSE=log-settle twoWin=False
+23:47:18 TYPE-FILL beat=18_USED_ONCE_C18 perchar=68 typedSec=19.2 narrWindow=14.4 fillGap=-5.3
+23:47:18 TYPE-FILL-FRAC beat=18_USED_ONCE_C18 used=1.38 maxLineChars=43
+23:47:20 PAGE-EXPECT-READ 18_USED_ONCE_C18 chars=0 hwnd=262738 title=GITBASH-CAPTURE                                                   text=
+23:47:20 PAGE-EXPECT-EDITOR 18_USED_ONCE_C18 checked by the file gate, lines=5
+23:47:21 SAVE-EDITOR beat=18_USED_ONCE_C18
+23:47:21 EXPECT-TEXT-DECLARED beat=18_USED_ONCE_C18 text=C:/course/11/big-day/once.py
+23:47:22 BEAT_START=19_WHEN_IT_STOPS_C19 AT=1090.377
+23:47:22 FIXTURE-OK 19_WHEN_IT_STOPS_C19
+23:47:23 GUI=wait 500
+23:47:24 BEAT_START=20_YOUR_TURN_BATCHES_C20 AT=1092.107
+23:47:24 FIXTURE-OK 20_YOUR_TURN_BATCHES_C20
+23:47:25 GUI=wait 500
+23:47:26 SETUP-OFFCAMERA rc=0 cmd=python3 -c "import base64,pathlib; p=pathlib.Path('/c/course/11/big-day/scripts/batches.py'); p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes(base64.b64decode('ZnJvbSBjb2xsZWN0aW9ucy5hYmMgaW1wb3J0IEl0ZXJhYmxlLCBJdGVyYXRvcgpkZWYgaW5fYmF0Y2hlcyhpdGVtczogSXRlcmFibGUsIHNpemU6IGludCkgLT4gSXRlcmF0b3JbbGlzdF06CiAgICBiYXRjaCA9IFtdCiAgICBmb3IgaXRlbSBpbiBpdGVtczoKICAgICAgICBiYXRjaC5hcHBlbmQoaXRlbSkKICAgICAgICBpZiBsZW4oYmF0Y2gpID09IHNpemU6CiAgICAgICAgICAgIHlpZWxkIGJhdGNoCiAgICAgICAgICAgIGJhdGNoID0gW10K'))"
+23:47:26 BEAT_START=21_CHECK_BATCHES_C21 AT=1094.099
+23:47:26 FIXTURE-OK 21_CHECK_BATCHES_C21
+23:47:27 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+23:47:27 PROMPTWAIT=skip not-foreground
+23:47:27 PROMPTWAIT=skip not-foreground
+23:47:28 CLEAR-FALLBACK ctrl-l ink 810->506 noread=2
+23:47:28 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:28 PROMPTWAIT=skip not-foreground
+23:47:28 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:28 PROMPTWAIT=skip not-foreground
+23:47:28 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:28 CLEAR-FALLBACK ctrl-l ink 506->506 noread=2
+23:47:28 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:47:29 TERMCLEAR-PRE=21_CHECK_BATCHES_C21
+23:47:29 TYPE-MS beat=21_CHECK_BATCHES_C21 ms=111
+23:47:29 GUI=wait 600
+23:47:29 KEY=21_CHECK_BATCHES_C21 value=^{END}
+23:47:29 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:47:30 GUI=key ^{END}
+23:47:30 KEY=21_CHECK_BATCHES_C21 value={ENTER}
+23:47:30 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:47:31 GUI=key {ENTER}
+23:47:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:47:33 TYPE-PACE chars=13 steadyMs=1620 perchar=135 typeMs=111
+23:47:33 GUI=typeat len=13
+23:47:33 KEY=21_CHECK_BATCHES_C21 value={ENTER}
+23:47:33 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:47:34 GUI=key {ENTER}
+23:47:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:47:37 TYPE-PACE chars=19 steadyMs=2444 perchar=136 typeMs=111
+23:47:37 GUI=typeat len=19
+23:47:38 GUI=wait 500
+23:47:38 KEY=21_CHECK_BATCHES_C21 value=^s
+23:47:38 FOCUSFIT fast=1 rect 0,0,1920,1080
+23:47:39 GUI=typed len=181 path=C:\course\11\big-day\scripts\once.py
+23:47:41 GUI=savecheck path=C:\course\11\big-day\scripts\once.py bytes=181
+23:47:41 GUI=file-after path=C:\course\11\big-day\scripts\once.py chars=181 sha=ccd5444750fe19436dd458ab497346a1e6763f9d4d51d751516f5c4353be2cb7
+23:47:41 GUI=file-text  | from readers import read_lines | lines = read_lines("data/orders.csv") | print(len(list(read_lines("data/orders.csv")))) | print(len(list(lines))) |     if batch: |         yield batch
+23:47:42 GUI=wait 1200
+23:47:43 TERMFOCUS=True fg=262738 term=262738 editor=197178
+23:47:43 GUI=wait 500
+23:47:46 TERMFIT rect=0,0,1920,777 ok=True
+23:47:46 TERMFOCUS=True fg=262738 term=262738 editor=197178
+23:47:46 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:46 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:46 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:47 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:47:47 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:47 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:48 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:47:48 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:47:48 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:48 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:49 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:47:49 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:49 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:50 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:47:50 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:47:50 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:51 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:51 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:47:51 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:52 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:52 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:47:52 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:47:53 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:53 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:47:53 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:47:53 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:54 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:54 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:47:54 PROMPTWAIT=timeout waited=8.18 budget=8000
+23:47:54 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:47:54 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:47:54 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:47:55 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:55 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:47:55 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:47:56 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:56 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:56 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:47:56 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:47:57 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:57 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:57 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:47:58 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:47:58 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:58 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:47:58 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:47:59 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:59 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:47:59 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:00 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:00 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:00 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:01 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:01 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:01 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:01 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:02 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:02 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:02 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:03 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:03 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:03 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:03 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:04 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:04 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:04 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:05 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:05 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:05 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:06 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:06 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:06 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:06 PROMPTWAIT=timeout waited=12.1 budget=12000
+23:48:06 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:48:06 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:07 CLEAR-FALLBACK ctrl-l ink 567->575 noread=2
+23:48:07 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:48:08 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:08 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:08 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:08 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:09 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:09 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:09 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:10 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:10 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:10 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:10 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:11 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:11 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:11 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:11 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:12 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:12 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:12 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:13 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:13 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:13 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:14 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:14 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:14 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:14 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:15 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:15 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:15 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+23:48:15 PROMPTWAIT=timeout waited=8.02 budget=8000
+23:48:15 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:48:15 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+23:48:16 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:48:16 LINE-CLEAR ctrl-u cat /c/course/11/big-day/scripts/batches.py
+23:48:22 TYPED=cat /c/course/11/big-day/scripts/batches.py T=1149.794
+23:48:23 PROMPT-ROW-TOP y=127 green=0 cand=0,0,0,0
+23:48:23 PROMPT-ROW-TOP y=127 green=0 cand=0,0,0,0
+23:48:24 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+23:48:24 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+23:48:24 PROMPT-ROW-TOP y=127 green=0 cand=0,0,0,0
+23:48:25 PROMPT-ROW-TOP y=127 green=0 cand=0,0,0,0
+23:48:25 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+23:48:25 PROMPT-ROW-TOP y=127 green=0 cand=0,0,0,0
+23:48:25 PROMPT-ROW-TOP y=127 green=0 cand=0,0,0,0
+23:48:26 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+23:48:26 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+23:48:26 PROMPT-ROW-TOP y=127 green=0 cand=0,0,0,0
+23:48:26 PROMPT-ROW-TOP y=127 green=0 cand=0,0,0,0
+23:48:27 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+23:48:27 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+23:48:27 PROMPT-ROW-TOP y=127 green=0 cand=0,0,0,0
+23:48:28 PROMPT-ROW-TOP y=127 green=0 cand=0,0,0,0
+23:48:28 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+23:48:28 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+23:48:28 PROMPT-ROW-TOP y=127 green=0 cand=0,0,0,0
+23:48:29 PROMPT-ROW-TOP y=127 green=0 cand=0,0,0,0
+23:48:29 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+23:48:29 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+23:48:30 PROMPT-ROW-TOP y=127 green=0 cand=0,0,0,0
+23:48:30 PROMPT-ROW-TOP y=127 green=0 cand=0,0,0,0
+23:48:30 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+23:48:30 PROMPT-ROW-TOP y=127 green=0 cand=0,0,0,0
+23:48:31 PROMPT-ROW-TOP y=127 green=0 cand=0,0,0,0
+23:48:31 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+23:48:31 PROMPTWAIT=timeout waited=8.22 budget=8000
+23:48:31 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:48:31 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+23:48:31 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+23:48:32 LINE-CLEAR ctrl-u python /c/course/11/check_batches.py
+23:48:37 TYPED=python /c/course/11/check_batches.py T=1164.721
+23:48:38 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:48:38 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:48:39 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:48:39 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:48:39 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:48:39 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:48:40 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:48:40 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:48:40 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:48:41 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:48:41 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:48:41 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:48:41 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:48:42 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:48:42 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:48:42 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:48:43 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:48:43 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:48:43 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:48:43 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:48:44 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:48:44 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:48:44 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:48:45 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:48:45 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:48:45 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:48:45 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:48:46 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:48:46 PROMPT-ROW-TOP y=299 green=0 cand=0,0,0,0
+23:48:46 PROMPTWAIT=timeout waited=8.25 budget=8000
+23:48:46 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:48:46 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+23:48:46 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+23:48:47 LINE-CLEAR ctrl-u python /c/course/11/check_batches.py
+23:48:52 TYPED=python /c/course/11/check_batches.py T=1179.706
+23:48:55 OUTPUT-SETTLE 21_CHECK_BATCHES_C21 ticks=3 stable=3 changed=False
+23:48:55 PAGECLOSE=log-settle 21_CHECK_BATCHES_C21 twoWin=False
+23:48:55 SENTINEL=off 21_CHECK_BATCHES_C21 PAGECLOSE=log-settle twoWin=False
+23:48:55 TYPE-FILL beat=21_CHECK_BATCHES_C21 perchar=116 typedSec=17.05 narrWindow=16.84 fillGap=-0.71
+23:48:55 TYPE-FILL-FRAC beat=21_CHECK_BATCHES_C21 used=1.04 maxLineChars=43
+23:48:57 BEAT_START=22_YOU_CAN_C22 AT=1185.227
+23:48:57 FIXTURE-OK 22_YOU_CAN_C22
+23:48:58 GUI=wait 500
+23:48:59 BEAT_START=23_NEXT_PART_C23 AT=1186.953
+23:48:59 FIXTURE-OK 23_NEXT_PART_C23
+23:48:59 GUI=wait 500
+23:49:01 BEAT_START=01_OPEN_STREAM_C1 AT=1188.673
+23:49:01 FIXTURE-OK 01_OPEN_STREAM_C1
+23:49:01 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+23:49:02 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:49:02 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:49:02 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:49:02 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:49:02 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:49:03 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:49:03 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:49:03 PROMPTWAIT=settled-ink waited=1.46 green=0 ink=9
+23:49:03 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:49:03 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:49:03 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:49:04 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:49:04 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:49:04 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:49:05 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:49:05 PROMPTWAIT=settled-ink waited=1.51 green=0 ink=9
+23:49:05 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+23:49:05 CLEAR-FALLBACK ctrl-l ink 941->566 noread=2
+23:49:05 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:06 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:06 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:07 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:07 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:08 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:08 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:08 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:08 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:09 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:10 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:10 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:11 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:12 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:13 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:13 PROMPTWAIT=timeout waited=8.01 budget=8000
+23:49:13 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:49:13 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:14 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:14 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:14 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:15 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:16 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:16 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:17 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:17 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:18 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:18 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:18 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:19 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:19 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:19 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:19 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:20 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:20 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:20 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:21 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:21 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:22 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:22 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:23 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:23 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:24 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:25 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:25 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:25 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:26 PROMPTWAIT=timeout waited=12.25 budget=12000
+23:49:26 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:49:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:26 CLEAR-FALLBACK ctrl-l ink 562->566 noread=2
+23:49:26 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:49:27 TERMCLEAR-PRE=01_OPEN_STREAM_C1
+23:49:27 TYPE-MS beat=01_OPEN_STREAM_C1 ms=170
+23:49:27 TERMFOCUS=True fg=262738 term=262738 editor=197178
+23:49:28 GUI=wait 500
+23:49:30 TERMFIT rect=0,0,1920,777 ok=True
+23:49:30 TERMFOCUS=True fg=262738 term=262738 editor=197178
+23:49:30 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:30 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:31 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:31 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:31 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:31 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:32 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:33 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:34 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:34 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:35 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:36 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:36 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:37 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:37 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:38 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:38 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:38 PROMPTWAIT=timeout waited=8.18 budget=8000
+23:49:38 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:49:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:39 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:40 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:40 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:41 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:41 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:42 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:42 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:43 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:43 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:44 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:44 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:44 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:45 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:45 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:45 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:46 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:47 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:47 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:48 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:49 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:50 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:50 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:50 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:51 PROMPTWAIT=timeout waited=12.08 budget=12000
+23:49:51 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+23:49:51 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:51 CLEAR-FALLBACK ctrl-l ink 566->566 noread=2
+23:49:51 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+23:49:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:52 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:52 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:53 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:53 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+23:49:54 PROMPTWAIT=timeout waited=2.03 budget=2000
+23:49:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+23:49:54 LINE-CLEAR ctrl-u cat /c/course/11/big-day/scripts/readers.py
+23:50:02 TYPED=cat /c/course/11/big-day/scripts/readers.py T=1250.258
+23:50:04 PROMPT-ROW-TOP y=257 green=0 cand=0,0,0,0
+23:50:04 PROMPT-ROW-TOP y=257 green=0 cand=0,0,0,0
+23:50:04 PROMPT-ROW-TOP y=255 green=0 cand=0,0,0,0
+23:50:04 PROMPT-ROW-TOP y=257 green=0 cand=0,0,0,0
+23:50:05 PROMPT-ROW-TOP y=257 green=0 cand=0,0,0,0
+23:50:05 PROMPT-ROW-TOP y=257 green=0 cand=0,0,0,0
+23:50:05 PROMPT-ROW-TOP y=255 green=0 cand=0,0,0,0
+23:50:06 PROMPT-ROW-TOP y=257 green=0 cand=0,0,0,0
+23:50:06 PROMPTWAIT=timeout waited=2.27 budget=2000
+23:50:06 PROMPT-ROW-TOP y=257 green=0 cand=0,0,0,0
+23:50:06 LINE-CLEAR ctrl-u python /c/course/11/big-day/scripts/compare.py
+23:50:15 TYPED=python /c/course/11/big-day/scripts/compare.py T=1262.896
+23:50:18 OUTPUT-SETTLE 01_OPEN_STREAM_C1 ticks=3 stable=3 changed=False
+23:50:18 PAGECLOSE=log-settle 01_OPEN_STREAM_C1 twoWin=False
+23:50:18 SENTINEL=off 01_OPEN_STREAM_C1 PAGECLOSE=log-settle twoWin=False
+23:50:18 TYPE-FILL beat=01_OPEN_STREAM_C1 perchar=170 typedSec=15.13 narrWindow=15.6 fillGap=-0.03
+23:50:18 TYPE-FILL-FRAC beat=01_OPEN_STREAM_C1 used=1 maxLineChars=46
+23:50:20 VERIFY-COUNT expected=0 got=0
+23:50:21 REC_EXITED=True MKV_BYTES=16199533
+23:50:21 CROP-GEOM effective=1920x1009 fullscreen=False take=1680x640
+23:50:21 CROP-CLIENT-ASSERT crop=0,23 client=0,23
+23:50:21 CROP=crop=1908:726:0:23,scale=1680:640
+23:52:36 TAKE-GEOM=1680,640
+23:52:36 TAKE=out\L1-REHEARSAL.mp4 BYTES=11352217
+23:52:36 CAPTAKE=out\GUI.mp4 EXISTS=True BYTES=11352217
+23:52:36 BEATS_WRITTEN
+23:52:36 FRAME=t3 AT=3 FILE=out\L1-REHEARSAL-t3.png
+23:52:36 FRAME=t15 AT=8 FILE=out\L1-REHEARSAL-t15.png
+23:52:37 FRAME=t30 AT=1266.8 FILE=out\L1-REHEARSAL-t30.png
+23:52:37 FRAME-GATE edge_wallpaper_frac=0 bottom3=checked right3=checked
+23:52:37 FRAME-BOTTOM-EDGE none in the last 60 rows
+23:52:37 BASH-CAPTURE: harness ran | screen=1920x1080 | terminal=mintty Consolas 28px from .minttyrc | take=1680,640 duration=1268.3 | python=Python 3.14.11
+23:52:37 EVIDENCE=out\direct-python-52636470842.txt out\resolution-52636470842.txt
+23:52:37 CAPTURE_COMMITTED=GUI | cue GUI | run 52636470842 | command appears at 30.369s | 2026-12-29 23:52:37 |  |
+**********************
+PowerShell transcript end
+End time: 20261229235237
+**********************
