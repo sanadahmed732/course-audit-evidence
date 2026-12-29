@@ -1,0 +1,643 @@
+{
+  "lecture": 41,
+  "part": 1,
+  "footer": "Lecture 41",
+  "cwd": "/c/de-course/lecture-41",
+  "capture_tag": "TESTED on Linux with Python 3.14.6 and pyarrow 27.0.0 against a local mock object store; NOT TESTED on Windows; NOT TESTED on any cloud service",
+  "pages": [
+    {
+      "id": "p01",
+      "n": 1,
+      "title": "Object Storage",
+      "type": "slide",
+      "layout": "title",
+      "motion": "the title lands, a hard disk outline dissolves into many small sealed boxes, then the part label",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Data Lake Fundamentals",
+          "ar": "المحاضرة الحادية والأربعون"
+        },
+        {
+          "cue": 3,
+          "term": "Part One",
+          "ar": "نفهم المخزن نفسه"
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "n": 2,
+      "title": "One Disk Is Not Enough",
+      "type": "slide",
+      "layout": "gauge",
+      "motion": "a disk gauge fills day after day, a second laptop knocks on the same disk, then the disk goes dark",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Full",
+          "ar": "المساحة بتخلص"
+        },
+        {
+          "cue": 2,
+          "term": "Shared",
+          "ar": "عشر أجهزة عايزة نفس الملف"
+        },
+        {
+          "cue": 3,
+          "term": "Lost",
+          "ar": "الهارد مات"
+        }
+      ]
+    },
+    {
+      "id": "p03",
+      "n": 3,
+      "title": "Object",
+      "type": "slide",
+      "layout": "labelled card",
+      "motion": "a sealed box forms, a long name is written on its lid, then a small tag with facts is tied to it",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Key",
+          "ar": "الاسم الكامل"
+        },
+        {
+          "cue": 2,
+          "term": "Data",
+          "ar": "البايتات نفسها"
+        },
+        {
+          "cue": 3,
+          "term": "Metadata",
+          "ar": "معلومات عن الصندوق"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED"
+    },
+    {
+      "id": "p04",
+      "n": 4,
+      "title": "Disk Or Object Store",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "a hand edits one line inside an open file; beside it a hand can only swap a whole sealed box",
+      "items": [
+        {
+          "cue": 1,
+          "term": "File system",
+          "ar": "نفتح ونعدل ونقفل"
+        },
+        {
+          "cue": 2,
+          "term": "Object store",
+          "ar": "نبعت الصندوق كله"
+        },
+        {
+          "cue": 3,
+          "term": "Over the network",
+          "ar": "كل حركة طلب"
+        }
+      ]
+    },
+    {
+      "id": "p05",
+      "n": 5,
+      "title": "We Use A Local Mock",
+      "type": "slide",
+      "layout": "message card",
+      "motion": "a cloud icon is crossed out and a small folder icon takes its place, then a warning line is underlined",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Local mock",
+          "ar": "مجلد على جهازك بيقلد الفكرة"
+        },
+        {
+          "cue": 2,
+          "term": "No account",
+          "ar": "ولا كارت ولا كلمة سر"
+        },
+        {
+          "cue": 3,
+          "term": "Not tested",
+          "ar": "السحابة الحقيقية ماتجربتش هنا"
+        }
+      ]
+    },
+    {
+      "id": "p06",
+      "n": 6,
+      "title": "Make A Bucket",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . objects.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py p06 .",
+      "do": [
+        "Click the terminal, type: ls , press Enter.",
+        "Type: python bucket.py make shop-lake , press Enter.",
+        "Type: python make_exports.py , press Enter."
+      ],
+      "see": [
+        "mock_store.py",
+        "objects.py",
+        "zones.py",
+        "Bucket shop-lake is ready in mock_cloud",
+        "LOCAL MOCK: not a cloud service, no account, no network",
+        "Wrote: exports/orders_2026-05-01.jsonl",
+        "Wrote: exports/orders_2026-05-03.jsonl"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p07",
+      "n": 7,
+      "title": "First Check",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . objects.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py p07 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_41.py , press Enter."
+      ],
+      "see": [
+        "FAIL - split uri",
+        "FAIL - safe move",
+        "0 of 6 passed"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p08",
+      "n": 8,
+      "title": "The Address",
+      "type": "slide",
+      "layout": "labelled card",
+      "motion": "one long address types itself, then two brackets split it into two colours",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Bucket",
+          "ar": "أول جزء"
+        },
+        {
+          "cue": 2,
+          "term": "Key",
+          "ar": "كل اللي بعده"
+        }
+      ]
+    },
+    {
+      "id": "p09",
+      "n": 9,
+      "title": "Split The Address",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . objects.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py p09 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# the first slash after the bucket ends its name\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "objects.py",
+          "after": "# the first slash after the bucket ends its name",
+          "text": "bucket, _, key = uri.removeprefix(\"s3://\").partition(\"/\")",
+          "chars": 57,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "p10",
+      "n": 10,
+      "title": "Bucket Found",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . objects.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py p10 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_41.py , press Enter.",
+        "Type: python upload.py s3://shop-lake/ , press Enter."
+      ],
+      "see": [
+        "1 of 6 passed",
+        "Bucket   : shop-lake",
+        "Key      : not built yet"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p11",
+      "n": 11,
+      "title": "Names Are The Map",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "a bare file name rolls in and collects one label at each stop until it becomes a full path",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Source",
+          "ar": "جه منين"
+        },
+        {
+          "cue": 2,
+          "term": "Table",
+          "ar": "عن إيه"
+        },
+        {
+          "cue": 3,
+          "term": "Ingest date",
+          "ar": "وصلنا إمتى"
+        }
+      ]
+    },
+    {
+      "id": "p12",
+      "n": 12,
+      "title": "Raw Key",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . objects.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py p12 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# source, table, day, then the file itself\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "objects.py",
+          "after": "# source, table, day, then the file itself",
+          "text": "key = f\"raw/{source}/{table}/ingest_date={day}/{name}\"",
+          "chars": 54,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "p13",
+      "n": 13,
+      "title": "The Plan",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . objects.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py p13 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_41.py , press Enter.",
+        "Type: python upload.py s3://shop-lake/ , press Enter."
+      ],
+      "see": [
+        "2 of 6 passed",
+        "Would put: raw/shop/orders/ingest_date=2026-05-01/orders_2026-05-01.jsonl",
+        "Upload   : not built yet"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p14",
+      "n": 14,
+      "title": "Write Once",
+      "type": "slide",
+      "layout": "before / after",
+      "motion": "a second box tries to land on a taken spot; first it crushes the old one, then the scene replays and it bounces off",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Plain put",
+          "ar": "بيكتب فوق القديم"
+        },
+        {
+          "cue": 2,
+          "term": "Conditional put",
+          "ar": "يكتب لو المكان فاضي"
+        },
+        {
+          "cue": 3,
+          "term": "Raw stays raw",
+          "ar": "الأصل مابيتلمسش"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED"
+    },
+    {
+      "id": "p15",
+      "n": 15,
+      "title": "Put Once",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . objects.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py p15 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# a raw object is written one time only\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "objects.py",
+          "after": "# a raw object is written one time only",
+          "text": "created = store.put(bucket, key, data, only_if_new=True)",
+          "chars": 56,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "p16",
+      "n": 16,
+      "title": "Three Objects",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . objects.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py p16 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_41.py , press Enter.",
+        "Type: python upload.py s3://shop-lake/ , press Enter."
+      ],
+      "see": [
+        "3 of 6 passed",
+        "created  : raw/shop/orders/ingest_date=2026-05-01/orders_2026-05-01.jsonl",
+        "Created  : 3 of 3",
+        "Verified : not built yet"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p17",
+      "n": 17,
+      "title": "Fingerprint",
+      "type": "slide",
+      "layout": "before / after",
+      "motion": "two boxes of the same size sit on a scale in balance; a light passes over them and their patterns differ",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Same size",
+          "ar": "مش دليل كفاية"
+        },
+        {
+          "cue": 2,
+          "term": "Checksum",
+          "ar": "بصمة محسوبة من كل بايت"
+        }
+      ]
+    },
+    {
+      "id": "p18",
+      "n": 18,
+      "title": "Same Bytes",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . objects.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py p18 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# compare the fingerprint, not the name and not the size\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "objects.py",
+          "after": "# compare the fingerprint, not the name and not the size",
+          "text": "same = hashlib.sha256(data).hexdigest() == facts[\"sha256\"]",
+          "chars": 58,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "p19",
+      "n": 19,
+      "title": "Kept And Verified",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . objects.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py p19 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_41.py , press Enter.",
+        "Type: python upload.py s3://shop-lake/ , press Enter."
+      ],
+      "see": [
+        "4 of 6 passed",
+        "same bytes",
+        "Created  : 0 of 3",
+        "Verified : 3 of 3"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p20",
+      "n": 20,
+      "title": "The Shop Sends Again",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . objects.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py p20 .",
+      "do": [
+        "Click the terminal, type: python make_exports.py --resend 2026-05-02 , press Enter.",
+        "Type: python upload.py s3://shop-lake/ , press Enter."
+      ],
+      "see": [
+        "Sent again: exports/orders_2026-05-02.jsonl",
+        "orders_2026-05-02.jsonl, DIFFERENT BYTES",
+        "Created  : 0 of 3",
+        "Verified : 2 of 3"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p21",
+      "n": 21,
+      "title": "A Name From The Content",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . objects.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py p21 .",
+      "do": [
+        "Click the terminal, type: python upload.py s3://shop-lake/ --new-names , press Enter.",
+        "Type: python bucket.py ls raw/shop/orders/ingest_date=2026-05-02/ , press Enter."
+      ],
+      "see": [
+        "Created  : 3 of 3",
+        "Verified : 3 of 3",
+        "raw/shop/orders/ingest_date=2026-05-02/orders_2026-05-02.jsonl",
+        "raw/shop/orders/ingest_date=2026-05-02/orders_8fb45b28.jsonl",
+        "2 object(s)"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p22",
+      "n": 22,
+      "title": "Folders Are An Illusion",
+      "type": "slide",
+      "layout": "before / after",
+      "motion": "a folder tree lifts up like a painted sheet, and under it lies one flat list of long names",
+      "items": [
+        {
+          "cue": 1,
+          "term": "What you see",
+          "ar": "شجرة مجلدات"
+        },
+        {
+          "cue": 2,
+          "term": "What exists",
+          "ar": "قايمة أسماء واحدة"
+        },
+        {
+          "cue": 3,
+          "term": "Prefix",
+          "ar": "بداية مشتركة بين الأسماء"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED"
+    },
+    {
+      "id": "p23",
+      "n": 23,
+      "title": "Draw The Folders",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . objects.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py p23 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# cut the prefix, then keep the part before the next slash\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "objects.py",
+          "after": "# cut the prefix, then keep the part before the next slash",
+          "text": "rests = [key.removeprefix(prefix) for key in keys if key.startswith(prefix)]",
+          "chars": 76,
+          "cue": 1
+        },
+        {
+          "file": "objects.py",
+          "after": "rests = [key.removeprefix(prefix) for key in keys if key.startswith(prefix)]",
+          "text": "names = sorted({rest.split(\"/\")[0] for rest in rests if \"/\" in rest})",
+          "chars": 69,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "p24",
+      "n": 24,
+      "title": "Look Inside",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . objects.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py p24 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_41.py , press Enter.",
+        "Type: python browse.py raw/shop/orders/ , press Enter.",
+        "Type: python browse.py raw/ , press Enter."
+      ],
+      "see": [
+        "5 of 6 passed",
+        "Real keys: 6",
+        "Folders  : ingest_date=2026-05-01, ingest_date=2026-05-02, ingest_date=2026-05-03",
+        "Folders  : shop"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p25",
+      "n": 25,
+      "title": "There Is No Rename",
+      "type": "slide",
+      "layout": "sequence",
+      "motion": "a hand tries to repaint a label and fails; the box is copied, the two are compared, then the old one is removed",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Copy",
+          "ar": "نسخة بالاسم الجديد"
+        },
+        {
+          "cue": 2,
+          "term": "Compare",
+          "ar": "نتأكد إنها هي"
+        },
+        {
+          "cue": 3,
+          "term": "Delete",
+          "ar": "نشيل القديم في الآخر"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED"
+    },
+    {
+      "id": "p26",
+      "n": 26,
+      "title": "Safe Move",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . objects.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py p26 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# copy first, then compare both fingerprints\", press Enter, type the three lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the three lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "objects.py",
+          "after": "# copy first, then compare both fingerprints",
+          "text": "store.copy(bucket, old, new)",
+          "chars": 28,
+          "cue": 1
+        },
+        {
+          "file": "objects.py",
+          "after": "store.copy(bucket, old, new)",
+          "text": "before, after = store.head(bucket, old), store.head(bucket, new)",
+          "chars": 64,
+          "cue": 2
+        },
+        {
+          "file": "objects.py",
+          "after": "before, after = store.head(bucket, old), store.head(bucket, new)",
+          "text": "moved = before[\"sha256\"] == after[\"sha256\"]",
+          "chars": 43,
+          "cue": 3
+        }
+      ]
+    },
+    {
+      "id": "p27",
+      "n": 27,
+      "title": "Forty Copies",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-41 . objects.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_41.py p27 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_41.py , press Enter.",
+        "Type: python wrong_name.py , press Enter.",
+        "Type: python rename.py raw/shop/custmers/ raw/shop/customers/ , press Enter.",
+        "Type: python browse.py raw/shop/ , press Enter."
+      ],
+      "see": [
+        "6 of 6 passed",
+        "Uploaded 40 objects to raw/shop/custmers/",
+        "Moved    : 40 of 40",
+        "COPY     : 40 requests",
+        "DELETE   : 40 requests",
+        "Folders  : customers, orders"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p28",
+      "n": 28,
+      "title": "Six Habits",
+      "type": "slide",
+      "layout": "checklist",
+      "motion": "six small boxes get a stamp one after another, then line up on a shelf",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Name it well",
+          "ar": "الاسم خريطة"
+        },
+        {
+          "cue": 2,
+          "term": "Never overwrite raw",
+          "ar": "الأصل محمي"
+        },
+        {
+          "cue": 3,
+          "term": "Prove the bytes",
+          "ar": "البصمة مش الحجم"
+        }
+      ]
+    }
+  ]
+}
