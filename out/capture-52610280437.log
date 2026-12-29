@@ -1,0 +1,62 @@
+20:46:28 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=6b25a04e99c24e9887e950186c8dc60545244eefb5fb319c88f813351b5c4b34 bytes=215691
+20:46:28 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+20:46:28 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+20:46:28 NOTIF-FAIL Attempted to perform an unauthorized operation.
+20:46:28 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+20:46:32 DISPLAY_SET rc=0
+SCREEN=1920x1080
+20:47:11 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+20:47:11 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+20:47:14 DUCKDB-OK 2.0.1
+20:47:14 STAGE=C:\course\01 with data, scripts, logs
+20:47:14 STAGE-CONTROL=C:\course\01-foundations\hello.py
+20:47:14 STAGE=assets/l2 into 02\scripts (early)
+20:47:14 STAGE=C:\course\02 with inbox, data, scripts, logs
+20:47:16 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+20:47:16 STAGE05-SOURCE=out/BEATSET-L18P10.json stage05=False
+20:47:16 STAGE=files from assets/l1
+20:47:26 PYMANAGER=msstore 0
+20:47:29 LEGACYLAUNCHER=0
+20:48:20 VSCODE=winget 0
+20:48:35 VSCODE=unpacked
+20:48:35 BASH=C:\Program Files\Git\bin\bash.exe
+20:48:35 TWOWIN-FLAG=False
+20:48:35 TAKE-MODE=crop
+20:48:36 CLIPBOARD-PROBE ok=True len=13
+20:48:36 STARTDIR=/c/course FROM=out/BEATSET-L18P10.json
+20:48:36 LECTURE-DIR-CLEAN 18
+20:48:36 PRESTAGE rc=0 cmd=mkdir -p /c/pgsql
+20:48:37 PRESTAGE rc=0 cmd=[ -f /c/pgsql/bin/psql.exe ] || curl -L --fail --max-time 600 -o /c/pg18.zip "https://sbp.enterprisedb.com/getfile.jsp?fileid=1260725"
+20:48:40 PRESTAGE rc=0 cmd=[ -f /c/pgsql/bin/psql.exe ] || ls -l /c/pg18.zip
+20:48:41 PRESTAGE rc=0 cmd=[ -f /c/pgsql/bin/psql.exe ] || rm -rf /c/pgx
+20:48:42 PRESTAGE rc=0 cmd=[ -f /c/pgsql/bin/psql.exe ] || mkdir -p /c/pgx
+20:49:02 PRESTAGE rc=0 cmd=[ -f /c/pgsql/bin/psql.exe ] || /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe -c "import zipfile;zipfile.ZipFile('C:/pg18.zip').extractall('C:/pgx')"
+20:49:25 PRESTAGE rc=0 cmd=[ -f /c/pgsql/bin/psql.exe ] || cp -r /c/pgx/pgsql/. /c/pgsql/
+20:49:25 PRESTAGE rc=0 cmd=ls -l /c/pgsql/bin/psql.exe
+20:49:32 PRESTAGE rc=0 cmd=[ -f /c/pgdata/PG_VERSION ] || /c/pgsql/bin/initdb.exe -D /c/pgdata -U postgres -A trust -E UTF8
+20:49:32 PRESTAGE rc=0 cmd=/c/pgsql/bin/pg_ctl.exe -D /c/pgdata -l /c/pgdata/server.log -o "-p 5432" -w -t 60 start > /dev/null 2>&1 < /dev/null
+20:49:37 PRESTAGE rc=0 cmd=sleep 4
+20:49:37 PRESTAGE rc=0 cmd=export PGPASSWORD='write-your-password-here'
+20:49:37 PRESTAGE rc=0 cmd=export PGPASSWORD='write-your-password-here'
+20:49:37 PRESTAGE rc=0 cmd=/c/pgsql/bin/psql.exe -h localhost -U postgres -d postgres -c "ALTER USER postgres PASSWORD 'write-your-password-here'"
+20:49:38 PRESTAGE rc=0 cmd=/c/pgsql/bin/createdb.exe -h localhost -U postgres shop
+20:49:38 PRESTAGE rc=0 cmd=git config --global user.name "Ahmed Sanad"
+20:49:38 PRESTAGE rc=0 cmd=git config --global user.email "sanadahmed732@users.noreply.github.com"
+20:49:38 PRESTAGE rc=0 cmd=git config --global core.autocrlf false
+20:49:38 PRESTAGE rc=0 cmd=mkdir -p /c/course
+20:49:39 PRESTAGE rc=0 cmd=mkdir -p /c/vscode/bin && printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version
+20:49:39 PRESTAGE rc=0 cmd=rm -rf /c/course/18 /c/course/17
+20:49:39 PRESTAGE rc=0 cmd=mkdir -p /c/course/17
+20:49:39 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l17/start_db.py /c/course/17/
+20:49:39 PRESTAGE rc=0 cmd=cd /c/course/17 && /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe start_db.py
+20:49:40 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l18/start_queries.py /d/a/course-audit-evidence/course-audit-evidence/assets/l18/check_queries.py /d/a/course-audit-evidence/course-audit-evidence/assets/l18/camera_queries.py /c/course/
+20:49:40 PRESTAGE rc=0 cmd=export PATH="/c/pgsql/bin:$PATH"; export PGPASSWORD='write-your-password-here'; psql -h localhost -U postgres -d shop -v ON_ERROR_STOP=1 -c "DROP SCHEMA IF EXISTS sales CASCADE" && psql -h localhost -U postgres -d shop -v ON_ERROR_STOP=1 -c "CREATE SCHEMA sales" && psql -h localhost -U postgres -d shop -v ON_ERROR_STOP=1 -c "CREATE TABLE sales.customers (customer_id integer PRIMARY KEY, name text NOT NULL, card text UNIQUE, joined_on date NOT NULL)" && psql -h localhost -U postgres -d shop -v ON_ERROR_STOP=1 -c "CREATE TABLE sales.orders (order_id integer PRIMARY KEY, customer_id integer NOT NULL REFERENCES sales.customers, ordered_on date NOT NULL, amount numeric(10,2) NOT NULL CHECK (amount > 0), paid boolean NOT NULL DEFAULT false)"
+20:49:40 PRESTAGE rc=0 cmd=export PATH="/c/pgsql/bin:$PATH"; psql -h localhost -U postgres -d shop -c "SELECT count(*) FROM sales.customers"
+20:49:40 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/settings.json /c/course/settings.json
+20:49:41 PRESTAGE rc=0 cmd=rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*
+20:49:41 PRESTAGE rc=0 cmd=mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User
+20:49:41 PRESTAGE rc=0 cmd=cp /c/course/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json
+20:49:41 PRESTAGE rc=0 cmd=ls /c/course
+20:49:41 PRESTAGE-OK startDir=/c/course
+20:49:41 RC-EXTRA lines=1
+20:49:41 RC=PS1='\w \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/course | export PATH="/c/pgsql/bin:$PATH" | 
