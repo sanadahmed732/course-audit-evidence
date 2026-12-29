@@ -2897,7 +2897,15 @@ if ($want -eq 'GUI') {
         for ($tf = 0; $tf -lt 4; $tf++) {
           try { [void][Win]::ShowWindow($th, 9) } catch { }
           Start-Sleep -Milliseconds 300
-          if ($TakeMode -eq 'full') {
+          if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
+            # two-window mode: this per-beat fit used to maximise the active window over the other
+            # one (smoke 52503728704), so here it puts both halves back and leaves them alone
+            try { [void][Win]::ShowWindow($script:winB, 9) } catch { }
+            try { [void][Win]::ShowWindow($termHwnd, 9) } catch { }
+            Start-Sleep -Milliseconds 300
+            try { [void][Win]::SetWindowPos($termHwnd, [IntPtr]0, 0, 0, 960, 777, 0x40) } catch { }
+            try { [void][Win]::SetWindowPos($script:winB, [IntPtr]0, 960, 0, 960, 777, 0x40) } catch { }
+          } elseif ($TakeMode -eq 'full') {
             # full take: the terminal covers the whole screen, taskbar auto-hidden (TASKBAR log line)
             try { [void][Win]::SetWindowPos($th, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
           } else {
@@ -2910,7 +2918,9 @@ if ($want -eq 'GUI') {
             # 2.625), so it covers the width and the top of the screen and stops at 777 - it does
             # not reach the bottom edge on purpose. The take is cropped to this window, so the
             # taskbar and the desktop below it are never inside the frame.
-            if ($TakeMode -eq 'full') {
+            if ($twoWin) {
+              if ($tr.Right -le 1000 -and $tr.Bottom -ge 700) { $tfOk = $true; break }
+            } elseif ($TakeMode -eq 'full') {
               if ($tr.Left -le 2 -and $tr.Top -le 2 -and $tr.Right -ge 1918 -and $tr.Bottom -ge 1076) { $tfOk = $true; break }
             } elseif ($tr.Left -le 8 -and $tr.Top -le 8 -and $tr.Right -ge 1912 -and $tr.Bottom -ge 760 -and $tr.Bottom -le 800) { $tfOk = $true; break }
           } catch { }
