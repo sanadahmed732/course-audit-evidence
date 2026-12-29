@@ -12,7 +12,9 @@
   "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
   "mkdir -p /c/course/32",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l32/camera_courier.py /d/a/course-audit-evidence/course-audit-evidence/assets/l32/check_courier.py /d/a/course-audit-evidence/course-audit-evidence/assets/l32/start_courier.py /c/course/32/",
-  "cd /c/course/32 && python start_courier.py"
+  "cd /c/course/32 && python start_courier.py",
+  "cd /c/course/32/shop-courier && (git init -b main -q 2>/dev/null || true) && python -m venv .venv && .venv/Scripts/python.exe -m pip install -q -r needs.txt",
+  "curl -s -o /dev/null --max-time 1 http://127.0.0.1:8032/ || powershell -NoProfile -Command \"Start-Process -FilePath 'C:\\course\\32\\shop-courier\\.venv\\Scripts\\python.exe' -ArgumentList 'courier_api.py' -WorkingDirectory 'C:\\course\\32\\shop-courier' -WindowStyle Hidden\"; for i in $(seq 1 24); do curl -s -o /dev/null --max-time 1 http://127.0.0.1:8032/ && break; sleep 0.5; done; echo API-READY"
  ],
  "beats": [
   {
@@ -94,7 +96,7 @@
    ],
    "gui": [
     "wait:600",
-    "open:client.py",
+    "open:C:/course/32/shop-courier/client.py",
     "wait:1500",
     "key:^g",
     "key:21",
@@ -138,8 +140,17 @@
    "lines": [
     "python extract.py"
    ],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/32/shop-courier/client.py",
+   "expectLines": [
+    "answer = patient(path, params)",
+    "def patient(path, params):",
+    "for wait in (1, 2, 4, 8):",
+    "try:",
+    "answer = once(path, params)",
+    "if answer.status_code not in (429, 500, 502, 503, 504):",
+    "return answer",
+    "wait = int(answer.headers.get(\"Retry-After\", wait))"
+   ],
    "linesAfter": 0,
    "pad": 0.0,
    "fixtures": {},
@@ -155,7 +166,7 @@
    ],
    "gui": [
     "wait:600",
-    "open:extract.py",
+    "open:C:/course/32/shop-courier/extract.py",
     "wait:1500",
     "key:^{END}",
     "key:{ENTER}",
@@ -190,8 +201,17 @@
     "git add .",
     "git commit -m \"Wait, try again, and bring only what is new\""
    ],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/32/shop-courier/extract.py",
+   "expectLines": [
+    "since = read_mark(\"shipments\")",
+    "page = ask(\"/v1/shipments\", {\"limit\": 100, \"cursor\": cursor, \"updated_since\": since})",
+    "if rows:",
+    "save(\"shipments\", since, rows)",
+    "write_mark(\"shipments\", max(row[\"updated_at\"] for row in rows))",
+    "The courier: 18 December, calm",
+    "The design, on one screen: the pattern, the watermark, and when it mov",
+    "The loop of cue 13 is there"
+   ],
    "linesAfter": 0,
    "pad": 0.0,
    "fixtures": {},
@@ -280,7 +300,7 @@
    ],
    "gui": [
     "wait:600",
-    "open:claims.py",
+    "open:C:/course/32/shop-courier/claims.py",
     "wait:1500",
     "# line 10",
     "key:^+k",
@@ -299,8 +319,17 @@
     "git commit -m \"Move the watermark after the file is complete\"",
     "python ../check_courier.py --part 2"
    ],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/32/shop-courier/claims.py",
+   "expectLines": [
+    "write_mark(\"claims\", max(claim[\"changed_at\"] for claim in claims))",
+    "OK       errors.csv /          six nights with claims.py. Wait a littl",
+    "Line 10 moves the watermark inside the loop, after each page",
+    "Line 10 is gone",
+    "The cursor is on line 15, the empty line at the end of the file",
+    "The line is there, with its spaces",
+    "The file ends with an empty line",
+    "A new prompt. A warning about LF and CRLF may appear, and it is fine"
+   ],
    "linesAfter": 0,
    "pad": 0.0,
    "fixtures": {},
@@ -330,7 +359,8 @@
    "/c/course/32/shop-courier/same.py",
    "/c/course/32/shop-courier/.venv",
    "/c/course/32/shop-courier/marks.json",
-   "/c/course/32/shop-courier/landing"
+   "/c/course/32/shop-courier/landing",
+   "/c/course/32/camera_courier.py"
   ]
  }
 }
