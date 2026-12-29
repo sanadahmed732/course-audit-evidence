@@ -1,0 +1,509 @@
+{
+ "lecture": 24,
+ "cwd": "/c/course",
+ "session": "l24-p1-full",
+ "warm": "C:/course",
+ "prestage": [
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l24/prestage-p1.sh",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l21/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "ls /c/course"
+ ],
+ "seed": [],
+ "declares": {},
+ "beats": [
+  {
+   "id": "C03_MAKE_PROJECT",
+   "page": "03_make_project",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cd /c/course @2500",
+    "mkdir 24 @2500",
+    "cd 24 @2500",
+    "cp ../start_flow.py ../check_flow.py . @2500",
+    "ls @3000",
+    "python start_flow.py @3500",
+    "cd shop-flow @2500",
+    "source ../../17/shop-db/pg.env @2500",
+    "ls @3000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C05_TWO_QUESTIONS",
+   "page": "05_two_questions",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -f ../../23/shop-fast/big.sql @95000",
+    "psql -c \"EXPLAIN ANALYZE SELECT * FROM sales.orders WHERE order_id = 4242\" | grep -m 1 Buffers @5000",
+    "psql -c \"EXPLAIN ANALYZE SELECT product, sum(amount) FROM sales.lines GROUP BY product\" | grep -m 1 Buffers @6000",
+    "psql -f ../../23/shop-fast/back.sql @70000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C08_EXTRACT",
+   "page": "08_extract",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -c \"CREATE DATABASE warehouse\" @4000",
+    "psql -d warehouse -f warehouse.sql @5000",
+    "code . @6000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 1.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C08_EXTRACT_FILE",
+   "page": "08_extract",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "newfile",
+    "wait:1200",
+    "save:C:/course/24/shop-flow/extract.sql",
+    "wait:1000",
+    "typeat:\\copy (SELECT order_id, customer_id, ordered_on, amount, paid FROM sales.orders ORDER BY order_id) TO 'lake/orders.csv' CSV HEADER",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:\\copy (SELECT line_id, order_id, product, region, amount FROM sales.lines ORDER BY line_id) TO 'lake/lines.csv' CSV HEADER",
+    "wait:300",
+    "key:^s",
+    "wait:1400",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C08_EXTRACT_RUN",
+   "page": "08_extract",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -f extract.sql @5000",
+    "head -n 3 lake/orders.csv @5000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 1.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C09_SHOP_FORGETS",
+   "page": "09_shop_forgets",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cp lake/orders.csv lake/yesterday.csv @2500",
+    "psql -c \"UPDATE sales.orders SET paid = true WHERE order_id = 2\" @4000",
+    "psql -c \"SELECT order_id, paid FROM sales.orders WHERE order_id = 2\" @4000",
+    "psql -f extract.sql @5000",
+    "diff lake/yesterday.csv lake/orders.csv @5000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 1.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C10_LOAD_FILE",
+   "page": "10_load_transform",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "newfile",
+    "wait:1200",
+    "save:C:/course/24/shop-flow/load.sql",
+    "wait:1000",
+    "typeat:BEGIN;",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:TRUNCATE raw.orders, raw.lines;",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:\\copy raw.orders FROM 'lake/orders.csv' CSV HEADER",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:\\copy raw.lines FROM 'lake/lines.csv' CSV HEADER",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:COMMIT;",
+    "wait:300",
+    "key:^s",
+    "wait:1400",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C10_LOAD_RUN",
+   "page": "10_load_transform",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -d warehouse -f load.sql @6000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0.5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C10_TRANSFORM_FILE",
+   "page": "10_load_transform",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "newfile",
+    "wait:1200",
+    "save:C:/course/24/shop-flow/transform.sql",
+    "wait:1000",
+    "typeat:BEGIN;",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:DROP TABLE IF EXISTS mart.months;",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:CREATE TABLE mart.months AS",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:SELECT to_char(ordered_on, 'YYYY-MM') AS month, count(*) AS orders, sum(amount) AS total",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:FROM raw.orders",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:GROUP BY to_char(ordered_on, 'YYYY-MM');",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:COMMIT;",
+    "wait:300",
+    "key:^s",
+    "wait:1400",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C10_TRANSFORM_RUN",
+   "page": "10_load_transform",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -d warehouse -f transform.sql @6000",
+    "psql -d warehouse -c \"SELECT month, orders, total FROM mart.months ORDER BY month\" @6000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 1.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C12_ETL_WAY",
+   "page": "12_etl_way",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python etl.py @5000",
+    "cat out/months.csv @5000",
+    "psql -d warehouse -c \"\\copy mart.ready FROM 'out/months.csv' CSV HEADER\" @5000",
+    "psql -d warehouse -c \"SELECT * FROM mart.ready\" @6000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 1.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C14_QUESTION_CHANGES",
+   "page": "14_question_changes",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -d warehouse -c \"SELECT product, total FROM mart.ready\" @6000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0.5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C14_PRODUCTS_FILE",
+   "page": "14_question_changes",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "newfile",
+    "wait:1200",
+    "save:C:/course/24/shop-flow/products.sql",
+    "wait:1000",
+    "typeat:SELECT product, sum(amount) AS total",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:FROM raw.lines",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:GROUP BY product",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:ORDER BY product;",
+    "wait:300",
+    "key:^s",
+    "wait:1400",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C14_PRODUCTS_RUN",
+   "page": "14_question_changes",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -d warehouse -f products.sql @6000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 1.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C16_COUNT_STATIONS",
+   "page": "16_count_every_station",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -c \"SELECT count(*), sum(amount) FROM sales.orders\" @5000",
+    "wc -l lake/orders.csv @4000",
+    "psql -d warehouse -c \"SELECT count(*), sum(amount) FROM raw.orders\" @5000",
+    "psql -d warehouse -c \"SELECT sum(orders), sum(total) FROM mart.months\" @6000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 1.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C19_CHECK_WRONG",
+   "page": "19_money_on_the_road",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python ../check_flow.py --part 1 @15000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 1.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C19_FIX_JOIN",
+   "page": "19_money_on_the_road",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "open:C:/course/24/shop-flow/bank/transform.sql",
+    "wait:1600",
+    "key:^{HOME}",
+    "wait:300",
+    "key:{DOWN 6}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:200",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:200",
+    "typeat:LEFT JOIN raw.orders AS o ON o.order_id = p.order_id",
+    "wait:400",
+    "key:^s",
+    "wait:1400",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C19_CHECK_READY",
+   "page": "19_money_on_the_road",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python ../check_flow.py --part 1 @15000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 1.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C19_COMMIT",
+   "page": "19_money_on_the_road",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "git init -b main @4000",
+    "git add . @4000",
+    "git commit -m \"Answer part one\" @6000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 1.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C01_ONE_ORDER",
+   "page": "01_one_order_travels",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "source ../../17/shop-db/pg.env @2500",
+    "psql -d warehouse -c \"SELECT month, orders, total FROM mart.months ORDER BY month\" @6000",
+    "psql -c \"INSERT INTO sales.orders (order_id, customer_id, ordered_on, amount, paid) VALUES (13, 3, '2026-12-23', 640.00, true)\" @5000",
+    "psql -f extract.sql @5000",
+    "psql -d warehouse -f load.sql @6000",
+    "psql -d warehouse -f transform.sql @6000",
+    "psql -d warehouse -c \"SELECT month, orders, total FROM mart.months ORDER BY month\" @8000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 1.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  }
+ ]
+}
