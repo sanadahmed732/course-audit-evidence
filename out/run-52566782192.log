@@ -1,0 +1,795 @@
+**********************
+PowerShell transcript start
+Start time: 20261229164438
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\06d91119-db36-4f84-87c0-981782d7ce7e.ps1'
+Process ID: 5860
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+16:44:38 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=2974ad58120dfe95aeb1890c2e84674ad47cae43938cbd70c919ceb54d2cbb20 bytes=193136
+16:44:38 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+16:44:38 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+16:44:38 NOTIF-FAIL Attempted to perform an unauthorized operation.
+16:44:38 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+16:44:43 DISPLAY_SET rc=0
+SCREEN=1920x1080
+16:45:23 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+16:45:23 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+16:45:26 DUCKDB-OK 2.0.1
+16:45:26 STAGE=C:\course\01 with data, scripts, logs
+16:45:26 STAGE-CONTROL=C:\course\01-foundations\hello.py
+16:45:26 STAGE=assets/l2 into 02\scripts (early)
+16:45:26 STAGE=C:\course\02 with inbox, data, scripts, logs
+16:45:30 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+16:45:30 STAGE05-SOURCE=out/BEATSET-L31P2.json stage05=False
+16:45:30 STAGE=files from assets/l1
+16:45:44 PYMANAGER=msstore 0
+16:45:48 LEGACYLAUNCHER=0
+16:46:47 VSCODE=winget 0
+16:47:06 VSCODE=unpacked
+16:47:06 BASH=C:\Program Files\Git\bin\bash.exe
+16:47:06 TAKE-MODE=crop
+16:47:06 STARTDIR=/c/course/31/shop-design FROM=out/BEATSET-L31P2.json
+16:47:06 LECTURE-DIR-CLEAN 31
+16:47:06 PRESTAGE rc=0 cmd=echo DIAG_WHERE_PSQL=$(where psql 2>&1 | tr '\n' ';') DIAG_PG18=$(ls -d /c/pg18/pgsql/bin 2>/dev/null) DIAG_UR=$(ls -d /c/Users/runneradmin/pgsql/bin 2>/dev/null)
+16:47:47 PRESTAGE rc=0 cmd=bash /d/a/course-audit-evidence/course-audit-evidence/assets/l31/pg-setup.sh
+16:47:47 PRESTAGE rc=0 cmd=export PATH="/c/pg18/pgsql/bin:$PATH" && mkdir -p /c/vscode/bin /c/course/17/shop-db /c/course/30/shop-profile
+16:47:47 PRESTAGE rc=0 cmd=printf '#!/bin/bash\nexec "/c/pg18/pgsql/bin/psql.exe" "$@"\n' > /c/vscode/bin/psql && chmod +x /c/vscode/bin/psql && /c/vscode/bin/psql --version
+16:47:47 PRESTAGE rc=0 cmd=printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version
+16:47:47 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l31/pg.env /c/course/17/shop-db/pg.env && (grep -q '^export PGDATABASE=' /c/course/17/shop-db/pg.env || echo 'export PGDATABASE=shop' >> /c/course/17/shop-db/pg.env)
+16:47:48 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l31/map.csv /c/course/30/shop-profile/map.csv
+16:47:48 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l31/camera_design.py /d/a/course-audit-evidence/course-audit-evidence/assets/l31/check_design.py /d/a/course-audit-evidence/course-audit-evidence/assets/l31/start_design.py /c/course/
+16:48:27 PRESTAGE rc=0 cmd=bash /d/a/course-audit-evidence/course-audit-evidence/assets/l31/prestage-p2.sh
+16:48:27 PRESTAGE-OK startDir=/c/course/31/shop-design
+16:48:27 RC-EXTRA lines=7
+16:48:27 RC=PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/course/31/shop-design | export PATH="/c/Users/runneradmin/pgsql/bin:$PATH" | set -a | . /c/course/17/shop-db/pg.env | set +a | export PGDATABASE=shop | export PSQL_PAGER=cat | export PAGER=cat |
+16:48:28 MINTTYRC=C:\Users\runneradmin\.minttyrc FONT=Consolas HEIGHT=28
+16:48:28 RUNNER=C:\Users\RUNNER~1\AppData\Local\Temp\course-run.cmd
+16:48:29 MINTTY_PID=5756
+16:48:32 TERM_HWND=196772 TITLE=GITBASH-CAPTURE
+16:48:32 MINTTY_CLIENT=1924x776 CELL=17.18x43.11
+16:48:34 TERM_RECT=-8,-8,1928,1040
+16:48:34 MINTTY_CLIENT_MAX=1920x1009
+16:48:34 TERMCLIENT_ORIGIN=0,23 size=1920x1009 take=1920x1009
+16:48:34 CLEARED_LAUNCHER
+16:48:35 GUIPROFILE=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile
+16:48:35 EDITOR-PROFILE-SEED path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=b0fb2063d7331f19 bytes=1198
+16:48:35 EDITOR-PROFILE path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=b0fb2063d7331f19 bytes=1198 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+16:48:35 EDITOR-PROFILE path=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json sha256=b0fb2063d7331f19 bytes=1198 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+16:48:37 WARM-FROM-BEATSET=C:/course
+16:48:47 GUIWARM=hwnd 197292 rect 0,0,1920,1080 FULL=True title course - Visual Studio Code [Administrator]
+16:48:49 SHELL=hidden taskbar+icons
+16:48:49 TASKBAR auto-hide=on hidden-before-recording=true
+16:48:49 CLEAR-AFTER-FIT ctrl-l
+16:48:52 REC=started
+16:48:53 LECTURE-FROM-BRANCH=capture/l31p2
+16:48:53 CUE=GUI LECTURE=31 beatsetCue=True
+16:48:53 BEATSET-PROOF file=out/BEATSET-L31P2.json lecture=31 session=l31p2-capture beats=10 first_page=31-P01_SAME_ANSWER_C31-P01
+16:48:53 GUARD=pass file=out/BEATSET-L31P2.json lecture=31 cwd=/c/course/31/shop-design
+16:48:53 DRYRUN-PRESTAGE paths=1
+16:48:53 DRYRUN file=out/BEATSET-L31P2.json cwd=/c/course/31/shop-design paths_checked=12 created_by_beats=4 failures=0
+16:48:53 BEATSET=l31p2-capture BEATS=10
+16:48:53 NEXT_CAPTURE=GUI LINES=0
+16:48:57 PREFLIGHT-GATE-FRAME out\gui-gate.png
+16:48:57 PREFLIGHT-GATE raw={"frame": "out\\gui-gate.png", "ok": true, "reasons": [], "editor_inked": 0.097, "tab_inked": 0.3} |
+16:48:57 PREFLIGHT-GATE pass reasons=0
+16:48:57 SETUP-OFFCAMERA rc=0 cmd=# capture.start: Record this shot last, after 31-P15. A new Git Bash window, in /c/course/31/shop-design. On disk before recording, off camera: /c/course/31/shop-design/same.sql, made by start_design.py at cue 3. The database design is there too, made by tables.sql at cue 3. The table report.orders is full until 19 December, written by run.py at 31-P11.
+16:48:57 BEAT_START=31-P01_SAME_ANSWER_C31-P01 AT=7.933
+16:48:57 FIXTURE-OK 31-P01_SAME_ANSWER_C31-P01
+16:48:58 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+16:48:58 PROMPT-ROW-TOP y=33 green=40 cand=29,40,17,18
+16:48:59 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:48:59 TERMCLEAR-PRE=31-P01_SAME_ANSWER_C31-P01
+16:48:59 TYPE-MS beat=31-P01_SAME_ANSWER_C31-P01 ms=45
+16:49:00 TERMFOCUS=True fg=196772 term=196772 editor=197292
+16:49:01 GUI=wait 500
+16:49:03 TERMFIT rect=0,0,1920,777 ok=True
+16:49:03 TERMFOCUS=True fg=196772 term=196772 editor=197292
+16:49:03 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:04 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:04 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:05 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:05 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:05 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:05 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:06 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:06 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:06 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:07 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:07 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:07 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:08 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:08 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:08 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:09 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:09 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:09 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:09 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:10 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:10 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:10 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:11 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:11 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:11 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:11 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:12 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:12 PROMPTWAIT=timeout waited=8.1
+16:49:12 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+16:49:12 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+16:49:12 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:12 LINE-CLEAR skip clean prompt
+16:49:14 TYPED=source ../../17/shop-db/pg.env T=24.614
+16:49:15 PROMPT-ROW-TOP y=77 green=37 cand=2,5,4,37
+16:49:16 PROMPT-ROW-TOP y=77 green=37 cand=2,5,4,37
+16:49:16 PROMPT-ROW-TOP y=77 green=37 cand=5,37,24,14
+16:49:16 PROMPTWAIT=prompt waited=0.65
+16:49:16 PROMPT-ROW-TOP y=77 green=37 cand=5,37,24,14
+16:49:16 LINE-CLEAR skip clean prompt
+16:49:18 TYPED=psql -d design -f same.sql T=28.392
+16:49:19 PROMPT-ROW-TOP y=335 green=37 cand=5,37,24,14
+16:49:19 PROMPT-ROW-TOP y=335 green=37 cand=2,5,4,37
+16:49:20 PROMPT-ROW-TOP y=335 green=37 cand=2,5,4,37
+16:49:20 PROMPTWAIT=prompt waited=0.62
+16:49:20 PROMPT-ROW-TOP y=335 green=37 cand=5,37,24,14
+16:49:20 LINE-CLEAR skip clean prompt
+16:49:24 TYPED=psql -d design -c "SELECT * FROM control.watermarks ORDER BY table_name" T=34.305
+16:49:26 SETUP-OFFCAMERA rc=0 cmd=# capture.start: Same Git Bash window, in /c/course/31/shop-design, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/31/shop-design/columns.sql, made by start_design.py at cue 3. The database design is there too, made by tables.sql at cue 3.
+16:49:26 BEAT_START=31-P03_WHICH_COLUMN_C31-P03 AT=36.882
+16:49:26 FIXTURE-OK 31-P03_WHICH_COLUMN_C31-P03
+16:49:27 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+16:49:35 PROMPTWAIT=timeout waited=8.15
+16:49:35 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+16:49:36 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:36 TERMCLEAR-PRE=31-P03_WHICH_COLUMN_C31-P03
+16:49:36 TYPE-MS beat=31-P03_WHICH_COLUMN_C31-P03 ms=45
+16:49:37 TERMFOCUS=True fg=196772 term=196772 editor=197292
+16:49:38 GUI=wait 500
+16:49:40 TERMFIT rect=0,0,1920,777 ok=True
+16:49:40 TERMFOCUS=True fg=196772 term=196772 editor=197292
+16:49:40 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:41 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:41 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:41 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:42 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:42 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:42 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:42 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:43 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:43 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:43 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:44 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:44 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:44 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:44 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:45 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:45 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:45 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:46 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:46 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:46 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:47 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:47 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:47 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:47 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:48 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:48 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:48 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:49 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:49 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:49 PROMPTWAIT=timeout waited=8.27
+16:49:49 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:49:49 LINE-CLEAR skip clean prompt
+16:49:51 TYPED=psql -d design -f columns.sql T=61.679
+16:49:54 SETUP-OFFCAMERA rc=0 cmd=# capture.start: Same Git Bash window, in /c/course/31/shop-design, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/31/shop-design/clock.sql, made by start_design.py at cue 3. The database design is there too, made by tables.sql at cue 3.
+16:49:54 BEAT_START=31-P05_CLOCK_LIES_C31-P05 AT=64.245
+16:49:54 FIXTURE-OK 31-P05_CLOCK_LIES_C31-P05
+16:49:54 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+16:49:55 PROMPT-ROW-TOP y=291 green=40 cand=6,4,29,40
+16:49:55 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:49:56 TERMCLEAR-PRE=31-P05_CLOCK_LIES_C31-P05
+16:49:56 TYPE-MS beat=31-P05_CLOCK_LIES_C31-P05 ms=45
+16:49:56 TERMFOCUS=True fg=196772 term=196772 editor=197292
+16:49:57 GUI=wait 500
+16:49:59 TERMFIT rect=0,0,1920,777 ok=True
+16:49:59 TERMFOCUS=True fg=196772 term=196772 editor=197292
+16:49:59 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:50:00 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:50:00 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:50:01 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:50:01 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:50:01 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:50:02 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:50:02 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:50:02 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:50:02 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:50:03 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:50:03 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:50:03 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:50:03 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:50:04 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:50:04 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:50:04 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:50:05 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:50:05 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:50:05 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:50:05 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:50:06 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:50:06 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:50:06 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:50:07 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:50:07 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:50:07 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:50:07 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:50:08 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:50:08 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:50:08 PROMPTWAIT=timeout waited=8.25
+16:50:08 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:50:08 LINE-CLEAR skip clean prompt
+16:50:10 TYPED=psql -d design -f clock.sql T=80.811
+16:50:13 SETUP-OFFCAMERA rc=0 cmd=# capture.start: Same Git Bash window, in /c/course/31/shop-design, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/31/shop-design/design.md, made by start_design.py at cue 3, and then written in at cue 13. One VS Code window is open on /c/course/31/shop-design, and no dialog is on the screen. This page creates no file: design.md already exists, and each save writes to the same path: /c/course/31/shop-design/design.md.
+16:50:13 BEAT_START=31-P07_FINISH_DESIGN_C31-P07 AT=83.36
+16:50:13 FIXTURE-OK 31-P07_FINISH_DESIGN_C31-P07
+16:50:14 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+16:50:14 PROMPT-ROW-TOP y=293 green=29 cand=2,6,4,29
+16:50:14 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:50:15 TERMCLEAR-PRE=31-P07_FINISH_DESIGN_C31-P07
+16:50:15 TYPE-MS beat=31-P07_FINISH_DESIGN_C31-P07 ms=45
+16:50:15 GUI=wait 600
+16:50:15 GUIOPEN target=design.md exists=True rel=design.md
+16:50:23 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+16:50:24 GUI=cli-open target=C:\course\31\shop-design\design.md
+16:50:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:50:27 GUI=cli-open design.md opened=True
+16:50:27 GUIWINDOW=0,0,1920,1080 FULL=True title design.md - course - Visual Studio Code [Administrator]
+16:50:27 GUI=open design.md route=quickopen-or-newfile
+16:50:29 GUIWINDOW=0,0,1920,1080 HWND=197292
+16:50:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:50:32 GUI=open design.md refullscreen=asserted
+16:50:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:50:33 GUI=overlay-dismiss esc=2
+16:50:34 SHOT=out\gui-preflight.png
+16:50:34 PREFLIGHT-VISUAL PASS
+16:50:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:50:35 GUI=key ^{END}
+16:50:35 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:50:40 GUI=typeat len=67
+16:50:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:50:43 GUI=typeat len=58
+16:50:43 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:50:47 GUI=typeat len=46
+16:50:47 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:50:50 GUI=typeat len=60
+16:50:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:50:56 GUI=typeat len=89
+16:50:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:51:00 GUI=typeat len=51
+16:51:00 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:51:00 GUI=typed len=848 path=C:\course\31\shop-design\design.md
+16:51:03 GUI=savecheck path=C:\course\31\shop-design\design.md bytes=838
+16:51:03 GUI=file-after path=C:\course\31\shop-design\design.md chars=838 sha=ad2edaf781c4d335bbf9a5bd5703e2e1ad6d34cc79608a12334aac87d935ae9f
+16:51:03 GUI=file-text # Design: the orders, from the app to the report | leave it empty | - source: shop.branches, shop.offers and shop.orders | - target: the same three names in report | - runs: every night at 23:45, after the data of 22:00 | - extract: copies the new lines as they are | - transform: the rules of map.csv, and nothing else | - load: writes the rows, and counts them | - patterns: loads.csv says full or incremental for each table | - config: config.json, and the password stays in pg.env | - watermark: the largest written_at that we loaded, never the clock- watermark_moves: after the load, in the same transaction- quiet_night: the watermark stays where it is- checkpoint: one for each step of 30 days in the first load- after_a_failure: the broken step leaves nothing, and we go on after the last checkpoint- not_seen: a line that the app deletes from orders
+16:51:03 GUI=wait 500
+16:51:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:51:04 GUI=typed len=848 path=C:\course\31\shop-design\design.md
+16:51:06 GUI=savecheck path=C:\course\31\shop-design\design.md bytes=838
+16:51:06 GUI=file-after path=C:\course\31\shop-design\design.md chars=838 sha=ad2edaf781c4d335bbf9a5bd5703e2e1ad6d34cc79608a12334aac87d935ae9f
+16:51:06 GUI=file-text # Design: the orders, from the app to the report | leave it empty | - source: shop.branches, shop.offers and shop.orders | - target: the same three names in report | - runs: every night at 23:45, after the data of 22:00 | - extract: copies the new lines as they are | - transform: the rules of map.csv, and nothing else | - load: writes the rows, and counts them | - patterns: loads.csv says full or incremental for each table | - config: config.json, and the password stays in pg.env | - watermark: the largest written_at that we loaded, never the clock- watermark_moves: after the load, in the same transaction- quiet_night: the watermark stays where it is- checkpoint: one for each step of 30 days in the first load- after_a_failure: the broken step leaves nothing, and we go on after the last checkpoint- not_seen: a line that the app deletes from orders
+16:51:07 GUI=wait 1200
+16:51:08 TERMFOCUS=True fg=196772 term=196772 editor=197292
+16:51:09 GUI=wait 500
+16:51:11 TERMFIT rect=0,0,1920,777 ok=True
+16:51:11 TERMFOCUS=True fg=196772 term=196772 editor=197292
+16:51:11 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:51:12 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:51:12 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:51:12 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:51:13 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:51:13 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:51:13 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:51:14 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:51:14 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:51:14 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:51:15 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:51:15 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:51:15 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:51:15 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:51:16 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:51:16 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:51:16 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:51:16 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:51:17 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:51:17 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:51:17 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:51:18 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:51:18 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:51:18 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:51:19 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:51:19 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:51:19 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:51:19 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:51:20 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:51:20 PROMPTWAIT=timeout waited=8.07
+16:51:20 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+16:51:20 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+16:51:20 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:51:20 LINE-CLEAR skip clean prompt
+16:51:21 TYPED=git add . T=151.544
+16:51:22 PROMPT-ROW-TOP y=163 green=37 cand=2,5,4,37
+16:51:23 PROMPT-ROW-TOP y=163 green=37 cand=2,5,4,37
+16:51:23 PROMPT-ROW-TOP y=163 green=37 cand=5,37,24,14
+16:51:23 PROMPTWAIT=prompt waited=0.66
+16:51:23 PROMPT-ROW-TOP y=163 green=37 cand=5,37,24,14
+16:51:23 LINE-CLEAR skip clean prompt
+16:51:26 TYPED=git commit -m "Finish the design before the code" T=156.412
+16:51:28 SETUP-OFFCAMERA rc=0 cmd=# capture.start: Same Git Bash window, in /c/course/31/shop-design, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/31/shop-design/extract.sql, made by start_design.py at cue 3. /c/course/31/shop-design/load_new.sql, made by start_design.py at cue 3. /c/course/31/shop-design/design.md, made by start_design.py at cue 3, and then written in at 31-P07. One VS Code window is open on /c/course/31/shop-design, and no dialog is on the screen. This page creates no file: extract.sql and load_new.sql already exist, and each save writes to the same path: /c/course/31/shop-design/extract.sql and /c/course/31/shop-design/load_new.sql.
+16:51:28 BEAT_START=31-P08_WRITE_CODE_C31-P08 AT=158.952
+16:51:28 FIXTURE-OK 31-P08_WRITE_CODE_C31-P08
+16:51:29 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+16:51:29 PROMPT-ROW-TOP y=293 green=29 cand=2,6,4,29
+16:51:30 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:51:30 TERMCLEAR-PRE=31-P08_WRITE_CODE_C31-P08
+16:51:30 TYPE-MS beat=31-P08_WRITE_CODE_C31-P08 ms=45
+16:51:31 GUI=wait 600
+16:51:31 GUIOPEN target=extract.sql exists=True rel=extract.sql
+16:51:38 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+16:51:39 GUI=cli-open target=C:\course\31\shop-design\extract.sql
+16:51:42 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:51:43 GUI=cli-open extract.sql opened=True
+16:51:43 GUIWINDOW=0,0,1920,1080 FULL=True title extract.sql - course - Visual Studio Code [Administrator]
+16:51:43 GUI=open extract.sql route=quickopen-or-newfile
+16:51:44 GUIWINDOW=0,0,1920,1080 HWND=197292
+16:51:47 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:51:47 GUI=open extract.sql refullscreen=asserted
+16:51:47 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:51:48 GUI=overlay-dismiss esc=2
+16:51:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:51:49 GUI=key ^{END}
+16:51:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:51:53 GUI=typeat len=55
+16:51:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:51:54 GUI=typed len=266 path=C:\course\31\shop-design\extract.sql
+16:51:56 GUI=savecheck path=C:\course\31\shop-design\extract.sql bytes=262
+16:51:56 GUI=file-after path=C:\course\31\shop-design\extract.sql chars=262 sha=a307e48f10f23596bc88bf43682f5c931015d3ca1e2b6cb8830d93006ffc0074
+16:51:56 GUI=file-text -- Copies the lines of the source as they are, after one moment and until another one. It corrects nothing. | DROP TABLE IF EXISTS work.new_orders; | CREATE TABLE work.new_orders AS | SELECT * FROM :source.orders | WHERE written_at > :'after' AND written_at <= :'until';
+16:51:56 GUIOPEN target=load_new.sql exists=True rel=load_new.sql
+16:51:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:51:57 GUI=cli-open target=C:\course\31\shop-design\load_new.sql
+16:52:00 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:52:01 GUI=cli-open load_new.sql opened=True
+16:52:01 GUIWINDOW=0,0,1920,1080 FULL=True title load_new.sql - course - Visual Studio Code [Administrator]
+16:52:01 GUI=open load_new.sql route=quickopen-or-newfile
+16:52:02 GUIWINDOW=0,0,1920,1080 HWND=197292
+16:52:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:52:05 GUI=open load_new.sql refullscreen=asserted
+16:52:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:52:06 GUI=overlay-dismiss esc=2
+16:52:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:52:07 GUI=key ^{END}
+16:52:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:52:09 GUI=typeat len=26
+16:52:09 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:52:11 GUI=typeat len=31
+16:52:11 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:52:18 GUI=typeat len=100
+16:52:18 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:52:20 GUI=typeat len=25
+16:52:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:52:26 GUI=typeat len=82
+16:52:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:52:28 GUI=typeat len=28
+16:52:28 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:52:29 GUI=typed len=422 path=C:\course\31\shop-design\load_new.sql
+16:52:31 GUI=savecheck path=C:\course\31\shop-design\load_new.sql bytes=421
+16:52:31 GUI=file-after path=C:\course\31\shop-design\load_new.sql chars=421 sha=5709825e0b219f349ab1c28384404e1fcc94f848387921ac3a3562cccebd28b4
+16:52:31 GUI=file-text -- Writes work.clean_orders into the target, and moves the watermark. run.py runs it in the same transaction as the other steps. | INSERT INTO :target.ordersSELECT * FROM work.clean_ordersON CONFLICT (order_id) DO UPDATE SET status = EXCLUDED.status, items_amount = EXCLUDED.items_amount;UPDATE control.watermarksSET watermark = coalesce((SELECT max(written_at) FROM work.new_orders), watermark)WHERE table_name = 'orders';
+16:52:31 GUI=wait 500
+16:52:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:52:32 GUI=typed len=422 path=C:\course\31\shop-design\load_new.sql
+16:52:35 GUI=savecheck path=C:\course\31\shop-design\load_new.sql bytes=421
+16:52:35 GUI=file-after path=C:\course\31\shop-design\load_new.sql chars=421 sha=5709825e0b219f349ab1c28384404e1fcc94f848387921ac3a3562cccebd28b4
+16:52:35 GUI=file-text -- Writes work.clean_orders into the target, and moves the watermark. run.py runs it in the same transaction as the other steps. | INSERT INTO :target.ordersSELECT * FROM work.clean_ordersON CONFLICT (order_id) DO UPDATE SET status = EXCLUDED.status, items_amount = EXCLUDED.items_amount;UPDATE control.watermarksSET watermark = coalesce((SELECT max(written_at) FROM work.new_orders), watermark)WHERE table_name = 'orders';
+16:52:36 GUI=wait 1200
+16:52:37 TERMFOCUS=True fg=196772 term=196772 editor=197292
+16:52:37 GUI=wait 500
+16:52:39 TERMFIT rect=0,0,1920,777 ok=True
+16:52:39 TERMFOCUS=True fg=196772 term=196772 editor=197292
+16:52:40 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:52:40 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:52:41 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:52:41 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:52:41 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:52:42 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:52:42 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:52:42 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:52:42 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:52:43 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:52:43 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:52:43 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:52:44 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:52:44 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:52:44 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:52:44 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:52:45 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:52:45 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:52:45 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:52:46 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:52:46 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:52:46 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:52:46 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:52:47 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:52:47 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:52:47 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:52:48 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:52:48 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:52:48 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:52:48 PROMPTWAIT=timeout waited=8
+16:52:48 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+16:52:48 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+16:52:49 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:52:49 LINE-CLEAR skip clean prompt
+16:52:51 TYPED=git commit -m "Extract the new lines and load them" T=242.073
+16:52:54 SETUP-OFFCAMERA rc=0 cmd=# capture.start: Same Git Bash window, in /c/course/31/shop-design, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/31/shop-design/extract.sql, made by start_design.py at cue 3, and then written in at 31-P08. /c/course/31/shop-design/load_new.sql, made by start_design.py at cue 3, and then written in at 31-P08. /c/course/31/shop-design/transform.sql, made by start_design.py at cue 3. /c/course/31/shop-design/run.py, made by start_design.py at cue 3. /c/course/31/shop-design/config.json, made by start_design.py at cue 3, and then written in at cue 8. The database design is there too, made by tables.sql at cue 3.
+16:52:54 BEAT_START=31-P09_STEP_FIVE_C31-P09 AT=244.644
+16:52:54 FIXTURE-OK 31-P09_STEP_FIVE_C31-P09
+16:52:55 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+16:52:55 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:52:56 TERMCLEAR-PRE=31-P09_STEP_FIVE_C31-P09
+16:52:56 TYPE-MS beat=31-P09_STEP_FIVE_C31-P09 ms=45
+16:52:57 TERMFOCUS=True fg=196772 term=196772 editor=197292
+16:52:57 GUI=wait 500
+16:52:59 TERMFIT rect=0,0,1920,777 ok=True
+16:52:59 TERMFOCUS=True fg=196772 term=196772 editor=197292
+16:53:00 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:00 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:01 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:01 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:01 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:02 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:02 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:02 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:02 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:03 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:03 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:03 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:04 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:04 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:04 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:04 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:05 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:05 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:05 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:05 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:06 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:06 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:06 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:07 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:07 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:07 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:08 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:08 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:08 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:08 PROMPTWAIT=timeout waited=8
+16:53:08 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+16:53:08 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+16:53:09 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:09 LINE-CLEAR skip clean prompt
+16:53:11 TYPED=python run.py --first --break-at 5 T=261.209
+16:53:13 PROMPTWAIT=prompt waited=1.1
+16:53:13 LINE-CLEAR skip clean prompt
+16:53:16 TYPED=psql -d design -c "SELECT * FROM control.checkpoints" T=266.705
+16:53:18 PROMPTWAIT=prompt waited=0.49
+16:53:18 LINE-CLEAR skip clean prompt
+16:53:23 TYPED=psql -d design -c "SELECT count(*) AS orders, max(order_day) AS last_day FROM report.orders" T=273.525
+16:53:38 OUTPUT-SETTLE 31-P09_STEP_FIVE_C31-P09 ticks=30 stable=0 changed=True
+16:53:38 PAGECLOSE-FOCUS try=1 fg=196772 term=196772
+16:53:41 PAGECLOSE=sentinel-screen 31-P09_STEP_FIVE_C31-P09
+16:53:42 SETUP-OFFCAMERA rc=0 cmd=# capture.start: Same Git Bash window, in /c/course/31/shop-design, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/31/shop-design/extract.sql, made by start_design.py at cue 3, and then written in at 31-P08. /c/course/31/shop-design/load_new.sql, made by start_design.py at cue 3, and then written in at 31-P08. /c/course/31/shop-design/transform.sql, made by start_design.py at cue 3. /c/course/31/shop-design/run.py, made by start_design.py at cue 3. The database design is there too, made by tables.sql at cue 3. The table control.checkpoints holds 2026-05-01, written by run.py at 31-P09.
+16:53:42 BEAT_START=31-P10_GO_ON_C31-P10 AT=293.052
+16:53:42 FIXTURE-OK 31-P10_GO_ON_C31-P10
+16:53:43 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+16:53:44 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:44 TERMCLEAR-PRE=31-P10_GO_ON_C31-P10
+16:53:44 TYPE-MS beat=31-P10_GO_ON_C31-P10 ms=45
+16:53:45 TERMFOCUS=True fg=196772 term=196772 editor=197292
+16:53:46 GUI=wait 500
+16:53:48 TERMFIT rect=0,0,1920,777 ok=True
+16:53:48 TERMFOCUS=True fg=196772 term=196772 editor=197292
+16:53:49 TRANSITION-CLEAR 31-P10_GO_ON_C31-P10
+16:53:49 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:50 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:50 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:50 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:51 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:51 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:51 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:52 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:52 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:52 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:52 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:53 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:53 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:53 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:53 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:54 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:54 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:54 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:55 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:55 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:55 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:55 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:56 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:56 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:56 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:57 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:57 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:57 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:58 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:58 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:53:58 PROMPTWAIT=timeout waited=8.23
+16:53:58 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+16:53:58 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+16:53:58 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:53:58 LINE-CLEAR skip clean prompt
+16:54:00 TYPED=python run.py --first T=310.254
+16:54:14 OUTPUT-SETTLE 31-P10_GO_ON_C31-P10 ticks=30 stable=0 changed=True
+16:54:15 PAGECLOSE-FOCUS try=1 fg=196772 term=196772
+16:54:18 PAGECLOSE=sentinel-screen 31-P10_GO_ON_C31-P10
+16:54:19 SETUP-OFFCAMERA rc=0 cmd=# capture.start: Same Git Bash window, in /c/course/31/shop-design, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/31/shop-design/extract.sql, made by start_design.py at cue 3, and then written in at 31-P08. /c/course/31/shop-design/load_new.sql, made by start_design.py at cue 3, and then written in at 31-P08. /c/course/31/shop-design/transform.sql, made by start_design.py at cue 3. /c/course/31/shop-design/run.py, made by start_design.py at cue 3. /c/course/31/shop-design/nextday.sql, made by start_design.py at cue 3. /c/course/31/shop-design/loads.csv, made by start_design.py at cue 3, and then written in at cue 12. The database design is there too, made by tables.sql at cue 3. The table report.orders is full until 18 December, written by run.py at 31-P10.
+16:54:19 BEAT_START=31-P11_ONE_NIGHT_C31-P11 AT=329.582
+16:54:19 FIXTURE-OK 31-P11_ONE_NIGHT_C31-P11
+16:54:20 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+16:54:20 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:54:21 TERMCLEAR-PRE=31-P11_ONE_NIGHT_C31-P11
+16:54:21 TYPE-MS beat=31-P11_ONE_NIGHT_C31-P11 ms=45
+16:54:22 TERMFOCUS=True fg=196772 term=196772 editor=197292
+16:54:22 GUI=wait 500
+16:54:24 TERMFIT rect=0,0,1920,777 ok=True
+16:54:24 TERMFOCUS=True fg=196772 term=196772 editor=197292
+16:54:25 TRANSITION-CLEAR 31-P11_ONE_NIGHT_C31-P11
+16:54:25 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:54:26 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:54:27 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:54:27 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:54:27 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:54:27 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:54:28 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:54:28 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:54:28 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:54:29 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:54:29 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:54:29 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:54:29 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:54:30 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:54:30 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:54:30 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:54:31 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:54:31 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:54:31 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:54:31 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:54:32 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:54:32 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:54:32 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:54:33 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:54:33 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:54:33 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:54:33 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:54:34 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:54:34 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:54:34 PROMPTWAIT=timeout waited=8.11
+16:54:35 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:54:35 LINE-CLEAR skip clean prompt
+16:54:36 TYPED=psql -d design -f nextday.sql T=346.942
+16:54:38 PROMPT-ROW-TOP y=121 green=29 cand=2,6,4,29
+16:54:38 PROMPT-ROW-TOP y=121 green=29 cand=2,6,4,29
+16:54:38 PROMPT-ROW-TOP y=119 green=40 cand=6,4,29,40
+16:54:38 PROMPT-ROW-TOP y=119 green=40 cand=6,4,29,40
+16:54:39 PROMPT-ROW-TOP y=121 green=29 cand=2,6,4,29
+16:54:39 PROMPT-ROW-TOP y=121 green=29 cand=2,6,4,29
+16:54:39 PROMPT-ROW-TOP y=119 green=40 cand=6,4,29,40
+16:54:40 PROMPT-ROW-TOP y=119 green=40 cand=6,4,29,40
+16:54:40 PROMPT-ROW-TOP y=121 green=29 cand=2,6,4,29
+16:54:40 PROMPT-ROW-TOP y=121 green=29 cand=2,6,4,29
+16:54:40 PROMPT-ROW-TOP y=119 green=40 cand=6,4,29,40
+16:54:41 PROMPT-ROW-TOP y=119 green=40 cand=6,4,29,40
+16:54:41 PROMPT-ROW-TOP y=121 green=29 cand=2,6,4,29
+16:54:41 PROMPT-ROW-TOP y=121 green=29 cand=2,6,4,29
+16:54:42 PROMPT-ROW-TOP y=119 green=40 cand=6,4,29,40
+16:54:42 PROMPT-ROW-TOP y=119 green=40 cand=6,4,29,40
+16:54:42 PROMPT-ROW-TOP y=121 green=29 cand=2,6,4,29
+16:54:42 PROMPT-ROW-TOP y=121 green=29 cand=2,6,4,29
+16:54:43 PROMPT-ROW-TOP y=119 green=40 cand=6,4,29,40
+16:54:43 PROMPT-ROW-TOP y=119 green=40 cand=6,4,29,40
+16:54:43 PROMPT-ROW-TOP y=121 green=29 cand=2,6,4,29
+16:54:44 PROMPT-ROW-TOP y=119 green=40 cand=6,4,29,40
+16:54:44 PROMPT-ROW-TOP y=119 green=40 cand=6,4,29,40
+16:54:44 PROMPT-ROW-TOP y=121 green=29 cand=2,6,4,29
+16:54:44 PROMPT-ROW-TOP y=121 green=29 cand=2,6,4,29
+16:54:45 PROMPT-ROW-TOP y=119 green=40 cand=6,4,29,40
+16:54:45 PROMPT-ROW-TOP y=119 green=40 cand=6,4,29,40
+16:54:45 PROMPT-ROW-TOP y=121 green=29 cand=2,6,4,29
+16:54:46 PROMPT-ROW-TOP y=121 green=29 cand=2,6,4,29
+16:54:46 PROMPTWAIT=timeout waited=8.13
+16:54:46 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+16:54:46 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+16:54:46 PROMPT-ROW-TOP y=119 green=40 cand=6,4,29,40
+16:54:46 LINE-CLEAR skip clean prompt
+16:54:47 TYPED=python run.py T=357.562
+16:54:49 PROMPTWAIT=prompt waited=1.13
+16:54:49 LINE-CLEAR skip clean prompt
+16:54:51 TYPED=python run.py T=361.095
+16:55:05 OUTPUT-SETTLE 31-P11_ONE_NIGHT_C31-P11 ticks=30 stable=0 changed=True
+16:55:05 PAGECLOSE-FOCUS try=1 fg=196772 term=196772
+16:55:09 PAGECLOSE=sentinel-screen 31-P11_ONE_NIGHT_C31-P11
+16:55:10 SETUP-OFFCAMERA rc=0 cmd=# capture.start: Same Git Bash window, in /c/course/31/shop-design, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/31/shop-design/same.sql, made by start_design.py at cue 3. The database design is there too, made by tables.sql at cue 3. The table report.orders is full until 19 December, written by run.py at 31-P11.
+16:55:10 BEAT_START=31-P12_COMPARE_ALL_C31-P12 AT=380.435
+16:55:10 FIXTURE-OK 31-P12_COMPARE_ALL_C31-P12
+16:55:11 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+16:55:11 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:55:12 TERMCLEAR-PRE=31-P12_COMPARE_ALL_C31-P12
+16:55:12 TYPE-MS beat=31-P12_COMPARE_ALL_C31-P12 ms=45
+16:55:12 TERMFOCUS=True fg=196772 term=196772 editor=197292
+16:55:13 GUI=wait 500
+16:55:15 TERMFIT rect=0,0,1920,777 ok=True
+16:55:15 TERMFOCUS=True fg=196772 term=196772 editor=197292
+16:55:16 TRANSITION-CLEAR 31-P12_COMPARE_ALL_C31-P12
+16:55:16 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:55:17 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:55:18 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:55:18 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:55:18 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:55:18 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:55:19 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:55:19 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:55:19 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:55:20 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:55:20 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:55:20 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:55:20 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:55:21 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:55:21 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:55:21 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:55:22 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:55:22 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:55:22 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:55:22 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:55:23 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:55:23 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:55:23 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:55:23 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:55:24 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:55:24 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:55:24 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:55:25 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:55:25 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:55:25 PROMPTWAIT=timeout waited=8.01
+16:55:25 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:55:25 LINE-CLEAR skip clean prompt
+16:55:27 TYPED=psql -d design -f same.sql T=397.613
+16:55:30 SETUP-OFFCAMERA rc=0 cmd=# capture.start: Same Git Bash window, in /c/course/31/shop-design, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/31/shop-design/refunddesign.md, written by camera_design.py 2. /c/course/31/shop-design/refundload.sql, written by camera_design.py 2. The database design is there too, made by tables.sql at cue 3. To get them there, before recording, off camera, copy camera_design.py to /c/course/31/camera_design.py and type python ../camera_design.py 2. It says Ready to record. One VS Code window is open on /c/course/31/shop-design, and no dialog is on the screen. This page creates no file: refundload.sql already exists, and each save writes to the same path: /c/course/31/shop-design/refundload.sql.
+16:55:30 SETUP-OFFCAMERA rc=0 cmd=cd /c/course/31 && python /c/course/31/camera_design.py 2
+16:55:30 BEAT_START=31-P15_LARGEST_OF_NOTHING_C31-P15 AT=400.786
+16:55:30 FIXTURE-OK 31-P15_LARGEST_OF_NOTHING_C31-P15
+16:55:31 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+16:55:31 PROMPT-ROW-TOP y=291 green=40 cand=6,4,29,40
+16:55:32 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:55:32 TERMCLEAR-PRE=31-P15_LARGEST_OF_NOTHING_C31-P15
+16:55:32 TYPE-MS beat=31-P15_LARGEST_OF_NOTHING_C31-P15 ms=45
+16:55:33 GUI=wait 600
+16:55:33 GUIOPEN target=refundload.sql exists=True rel=refundload.sql
+16:55:40 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+16:55:41 GUI=cli-open target=C:\course\31\shop-design\refundload.sql
+16:55:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:55:45 GUI=cli-open refundload.sql opened=True
+16:55:45 GUIWINDOW=0,0,1920,1080 FULL=True title refundload.sql - course - Visual Studio Code [Administrator]
+16:55:45 GUI=open refundload.sql route=quickopen-or-newfile
+16:55:46 GUIWINDOW=0,0,1920,1080 HWND=197292
+16:55:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:55:49 GUI=open refundload.sql refullscreen=asserted
+16:55:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:55:50 GUI=overlay-dismiss esc=2
+16:55:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:55:55 GUI=typeat len=78
+16:55:55 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:55:56 GUI=typed len=707 path=C:\course\31\shop-design\refundload.sql
+16:55:58 GUI=savecheck path=C:\course\31\shop-design\refundload.sql bytes=690
+16:55:58 GUI=file-after path=C:\course\31\shop-design\refundload.sql chars=690 sha=6d86ae699ddd4517cb9669b050269c4070a79907941bc90c2de17a22f78b23c1
+16:55:58 GUI=file-text -- One night of the refunds: psql -d design -v ON_ERROR_STOP=1 -f refundload.sql | BEGIN; | CREATE TEMP TABLE new_refunds AS | SELECT * FROM shop.refunds | WHERE written_at > (SELECT watermark FROM control.watermarks WHERE table_name = 'refunds'); |  | INSERT INTO report.refunds | SELECT DISTINCT ON (refund_id) refund_id, status, amount | FROM new_refunds | ORDER BY refund_id, line_id DESC | ON CONFLICT (refund_id) DO UPDATE SET status = EXCLUDED.status, amount = EXCLUDED.amount; |  | UPDATE control.watermarks | SET watermark = (SELECT max(written_at) FROM new_refunds) | WHERE table_name = 'refunds'; | DROP TABLE new_refunds; | COMMIT; | SET watermark = coalesce((SELECT max(written_at) FROM new_refunds), watermark)
+16:55:59 GUI=wait 500
+16:55:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+16:55:59 GUI=typed len=707 path=C:\course\31\shop-design\refundload.sql
+16:56:02 GUI=savecheck path=C:\course\31\shop-design\refundload.sql bytes=690
+16:56:02 GUI=file-after path=C:\course\31\shop-design\refundload.sql chars=690 sha=6d86ae699ddd4517cb9669b050269c4070a79907941bc90c2de17a22f78b23c1
+16:56:02 GUI=file-text -- One night of the refunds: psql -d design -v ON_ERROR_STOP=1 -f refundload.sql | BEGIN; | CREATE TEMP TABLE new_refunds AS | SELECT * FROM shop.refunds | WHERE written_at > (SELECT watermark FROM control.watermarks WHERE table_name = 'refunds'); |  | INSERT INTO report.refunds | SELECT DISTINCT ON (refund_id) refund_id, status, amount | FROM new_refunds | ORDER BY refund_id, line_id DESC | ON CONFLICT (refund_id) DO UPDATE SET status = EXCLUDED.status, amount = EXCLUDED.amount; |  | UPDATE control.watermarks | SET watermark = (SELECT max(written_at) FROM new_refunds) | WHERE table_name = 'refunds'; | DROP TABLE new_refunds; | COMMIT; | SET watermark = coalesce((SELECT max(written_at) FROM new_refunds), watermark)
+16:56:03 GUI=wait 1200
+16:56:04 TERMFOCUS=True fg=196772 term=196772 editor=197292
+16:56:04 GUI=wait 500
+16:56:07 TERMFIT rect=0,0,1920,777 ok=True
+16:56:07 TERMFOCUS=True fg=196772 term=196772 editor=197292
+16:56:07 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:56:08 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:56:08 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:56:08 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:56:09 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:56:09 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:56:09 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:56:09 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:56:10 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:56:10 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:56:10 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:56:11 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:56:11 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:56:11 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:56:11 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:56:12 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:56:12 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:56:12 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:56:13 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:56:13 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:56:13 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:56:13 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:56:14 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:56:14 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:56:14 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:56:15 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:56:15 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:56:15 PROMPT-ROW-TOP y=33 green=40 cand=6,4,29,40
+16:56:15 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:56:16 PROMPTWAIT=timeout waited=8.02
+16:56:16 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+16:56:16 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+16:56:16 PROMPT-ROW-TOP y=35 green=29 cand=2,6,4,29
+16:56:16 LINE-CLEAR skip clean prompt
+16:56:18 TYPED=python ../check_design.py --part 2 T=448.493
+16:56:19 PROMPT-ROW-TOP y=163 green=37 cand=2,5,4,37
+16:56:19 PROMPT-ROW-TOP y=163 green=37 cand=2,5,4,37
+16:56:20 PROMPT-ROW-TOP y=163 green=37 cand=5,37,24,14
+16:56:20 PROMPTWAIT=prompt waited=0.63
+16:56:20 PROMPT-ROW-TOP y=163 green=37 cand=5,37,24,14
+16:56:20 LINE-CLEAR skip clean prompt
+16:56:23 TYPED=git commit -m "Keep the watermark in a quiet night" T=453.488
+16:56:26 PROMPTWAIT=prompt waited=2
+16:56:27 LINE-CLEAR ctrl-u python ../check_design.py --part 2
+16:56:29 TYPED=python ../check_design.py --part 2 T=459.355
+16:56:43 OUTPUT-SETTLE 31-P15_LARGEST_OF_NOTHING_C31-P15 ticks=30 stable=0 changed=True
+16:56:44 PAGECLOSE-FOCUS try=1 fg=196772 term=196772
+16:56:47 PAGECLOSE=sentinel-screen 31-P15_LARGEST_OF_NOTHING_C31-P15
+16:56:48 VERIFY-COUNT expected=0 got=0
+16:56:48 REC_EXITED=True MKV_BYTES=10459981
+16:56:48 CROP-GEOM effective=1920x1009 fullscreen=False take=1680x640
+16:56:48 CROP-CLIENT-ASSERT crop=0,23 client=0,23
+16:56:48 CROP=crop=1908:726:0:23,scale=1680:640
+16:57:32 TAKE-GEOM=1680,640
+16:57:32 TAKE=out\L1-REHEARSAL.mp4 BYTES=9337034
+16:57:32 CAPTAKE=out\GUI.mp4 EXISTS=True BYTES=9337034
+16:57:32 FRAME=t3 AT=3 FILE=out\L1-REHEARSAL-t3.png
+16:57:32 FRAME=t15 AT=8 FILE=out\L1-REHEARSAL-t15.png
+16:57:33 FRAME=t30 AT=477.1 FILE=out\L1-REHEARSAL-t30.png
+16:57:33 FRAME-GATE edge_wallpaper_frac=0 bottom3=checked right3=checked
+16:57:33 FRAME-BOTTOM-EDGE none in the last 60 rows
+16:57:33 BASH-CAPTURE: harness ran | screen=1920x1080 | terminal=mintty Consolas 28px from .minttyrc | take=1680,640 duration=478.566667 | python=Python 3.14.11
+16:57:33 EVIDENCE=out\direct-python-52566782192.txt out\resolution-52566782192.txt
+16:57:33 CAPTURE_COMMITTED=GUI | cue GUI | run 52566782192 | command appears at 24.614s | 2026-12-29 16:57:33 |  |
+**********************
+PowerShell transcript end
+End time: 20261229165733
+**********************
