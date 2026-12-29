@@ -390,18 +390,30 @@ try {
     if ($selfSrc.Contains($needle)) {
       throw ('HARNESS-STALE-SENTINEL this copy still types the sentinel into the filmed window; update it from main before dispatching')
     }
-    $mainHash = ''
-    try {
-      $api = 'https://api.github.com/repos/sanadahmed732/course-audit-evidence/contents/assets/harness/capture-l1.ps1?ref=main'
-      $resp = Invoke-RestMethod -Uri $api -Headers @{ 'User-Agent' = 'capture-harness'; 'Accept' = 'application/vnd.github+json' } -TimeoutSec 30
-      $mainBytes = [Convert]::FromBase64String(($resp.content -replace '\s', ''))
-      $mainHash = ([System.BitConverter]::ToString($sha256.ComputeHash($mainBytes)) -replace '-', '').ToLower()
-    } catch {
-      throw ('HARNESS-GUARD-NETWORK-FAIL could not read the main harness to compare: ' + $_.Exception.Message)
+    # HARNESS-PIN (Main, 30 Dec): this guard used to compare the copy with main, so a line that took
+    # five minutes to dispatch was refused the moment main moved - and main moves all night. main is
+    # the source of updates, not the verification standard. The check is branch-local: what executes
+    # must be this branch's assets/harness/capture-l1.ps1, and that file's hash is the film's pin.
+    $root = $selfDir
+    while ($root -and -not (Test-Path -LiteralPath (Join-Path $root 'assets/harness/capture-l1.ps1'))) {
+      $up = Split-Path -Parent $root
+      if (-not $up -or $up -eq $root) { $root = ''; break }
+      $root = $up
     }
-    Log ('HARNESS-GUARD local=' + $selfHash.Substring(0, 12) + ' main=' + $mainHash.Substring(0, 12))
-    if ($selfHash -ne $mainHash) {
-      throw ('HARNESS-HASH-MISMATCH this branch runs ' + $selfHash.Substring(0, 12) + ' but main is ' + $mainHash.Substring(0, 12) + ' - push main assets/harness/capture-l1.ps1 to this branch before dispatching')
+    if (-not $root) {
+      throw ('HARNESS-ASSETS-MISSING no assets/harness/capture-l1.ps1 above ' + $selfPath)
+    }
+    $assetPath = Join-Path $root 'assets/harness/capture-l1.ps1'
+    $assetBytes = [System.IO.File]::ReadAllBytes($assetPath)
+    $assetHash = ([System.BitConverter]::ToString($sha256.ComputeHash($assetBytes)) -replace '-', '').ToLower()
+    Log ('HARNESS-PIN ' + $assetHash.Substring(0, 12) + ' full=' + $assetHash + ' path=assets/harness/capture-l1.ps1')
+    if ($selfDir -like '*assets*harness*') {
+      if ($selfHash -ne $assetHash) {
+        throw ('HARNESS-HASH-MISMATCH the executing harness is not this branch assets/harness/capture-l1.ps1')
+      }
+      Log ('HARNESS-GUARD local=assets match=ok pin=' + $assetHash.Substring(0, 12))
+    } else {
+      Log ('HARNESS-GUARD loader=' + $selfHash.Substring(0, 12) + ' forwards-to=' + $assetPath)
     }
   }
 } catch {
@@ -706,6 +718,29 @@ Log ('TERMCLIENT_ORIGIN=' + $cpt.X + ',' + $cpt.Y + ' size=' + $cW + 'x' + $cH +
 $script:winA = $termHwnd
 $script:winB = [IntPtr]::Zero
 $script:activeTerm = [IntPtr]::Zero
+function Get-TextSpan([int]$x, [int]$y, [int]$w, [int]$h) {
+  # the widest run of lit pixels on the sampled rows: what the viewer sees, not what Windows reports
+  if ($w -le 0 -or $h -le 0) { return 0 }
+  try {
+    Add-Type -AssemblyName System.Drawing -ErrorAction SilentlyContinue
+    $bmp = New-Object System.Drawing.Bitmap $w, $h
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.CopyFromScreen($x, $y, 0, 0, (New-Object System.Drawing.Size $w, $h))
+    $min = $w; $max = -1
+    for ($yy = 0; $yy -lt $h; $yy += 9) {
+      for ($xx = 0; $xx -lt $w; $xx += 3) {
+        $c = $bmp.GetPixel($xx, $yy)
+        if (([int]$c.R + [int]$c.G + [int]$c.B) -gt 150) {
+          if ($xx -lt $min) { $min = $xx }
+          if ($xx -gt $max) { $max = $xx }
+        }
+      }
+    }
+    $g.Dispose(); $bmp.Dispose()
+    if ($max -lt 0) { return 0 }
+    return ($max - $min)
+  } catch { return -1 }
+}
 function Win-Role([IntPtr]$h) {
   if ($h -eq [IntPtr]::Zero) { return 'none' }
   $cls = ''
@@ -1031,6 +1066,24 @@ if ($TakeMode -eq 'full' -and $termHwnd -ne [IntPtr]::Zero) {
 # Resizing the window reflows the line the shell already drew, so the first typed command lands on
 # top of the old prompt (seen on lecture 44 R14 p04: "python --version" printed over "…cture-44 $").
 # Clear and redraw the prompt once, after the fit and before anything is typed.
+# WINDOW-SPAN (Main, 29 Dec): the two-window take proved a rect of 944 can draw 0 px of text, and
+# the same blindness applies to one window: a terminal that draws nothing is a film of a black
+# rectangle. The span is measured from the screen after the fit and before the take, and a blank or
+# one-column window refuses the run.
+if (-not $twoWin) {
+  try {
+    $span1 = Get-TextSpan $script:clientOriginX $script:clientOriginY $script:clientW $script:clientH
+    Log ('WINDOW-SPAN ' + $span1 + ' px of ' + $script:clientW)
+    # 60, not 400: a healthy window showing only its prompt measured 210 px in the two-window
+    # take (A=210 B=0). The failure this catches is 0, a window that draws nothing at all.
+    if ($span1 -ge 0 -and $span1 -lt 60) {
+      throw ('WINDOW-BLANK the terminal draws only ' + $span1 + ' px of text inside ' + $script:clientW + ' px; the take would be a black rectangle')
+    }
+  } catch {
+    if ($_.Exception.Message -like 'WINDOW-BLANK*') { throw }
+    Log ('WINDOW-SPAN-FAIL ' + $_.Exception.Message)
+  }
+}
 try { [Keys]::PostChar($termHwnd, [char]12); Start-Sleep -Milliseconds 400; Log 'CLEAR-AFTER-FIT ctrl-l' } catch { Log ('CLEAR-AFTER-FIT-FAIL ' + $_.Exception.Message) }
 
 # typing `clear` is what the owner asked for in two-window mode: ctrl-L left the launch junk of
@@ -1059,18 +1112,18 @@ if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
   # the 16 px seam between the two window rects kept stale pixels of an earlier layout
   # (smoke 52508823115 filmed a column of fragments between the halves): minimising both
   # windows makes the desktop repaint that strip, then they go back to the same place
-  try { [void][Win]::ShowWindow($script:winB, 6) } catch { }
-  try { [void][Win]::ShowWindow($termHwnd, 6) } catch { }
-  Start-Sleep -Milliseconds 700
-  try { [void][Win]::ShowWindow($termHwnd, 9) } catch { }
-  try { [void][Win]::ShowWindow($script:winB, 9) } catch { }
-  Start-Sleep -Milliseconds 600
-  for ($t3b = 0; $t3b -lt 2; $t3b++) {
+  # TWOWIN-REPAINT-OFF (Main, 29 Dec): this block minimised both windows and restored them to force
+  # the desktop to repaint the 16 px seam. On the self-test take 52618358050 the log said B was
+  # 944x738 while the frame showed B drawing a single column of text, and both beats typed into A.
+  # A restore can put a window back to the size it had at launch, so the repaint step is gone and
+  # the placement below runs on its own. The seam is covered by placing B at 952, which the frame
+  # showed working.
+  for ($t3b = 0; $t3b -lt 3; $t3b++) {
     [void][Win]::SetWindowPos($termHwnd, [IntPtr]0, 0, 0, 960, 777, 0x40)
     [void][Win]::SetWindowPos($script:winB, [IntPtr]0, 952, 0, 960, 777, 0x40)
     Start-Sleep -Milliseconds 400
   }
-  Log 'TWOWIN-REPAINT both windows minimised and replaced'
+  Log 'TWOWIN-PLACED both windows set side by side (no minimise, no restore)'
   $ra = New-Object 'Win+RECT'; $rb = New-Object 'Win+RECT'
   [void][Win]::GetClientRect($termHwnd, [ref]$ra)
   [void][Win]::GetClientRect($script:winB, [ref]$rb)
@@ -1079,6 +1132,21 @@ if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
   [void][Win]::ClientToScreen($termHwnd, [ref]$qa)
   [void][Win]::ClientToScreen($script:winB, [ref]$qb)
   Log ('TWOWIN-FINAL A=' + $qa.X + ',' + $qa.Y + ' ' + ($ra.Right-$ra.Left) + 'x' + ($ra.Bottom-$ra.Top) + ' B=' + $qb.X + ',' + $qb.Y + ' ' + ($rb.Right-$rb.Left) + 'x' + ($rb.Bottom-$rb.Top))
+  # TWOWIN-SPAN (Main, 29 Dec): GetWindowRect said 944 for a window that drew 20 px of text, so the
+  # gate now reads the screen. The widest run of lit pixels inside each half is the width the viewer
+  # actually sees; a half under 400 px is refused no matter what the rect says.
+  $spanA = -1; $spanB = -1
+  try {
+    $spanA = Get-TextSpan $qa.X $qa.Y ($ra.Right-$ra.Left) ($ra.Bottom-$ra.Top)
+    $spanB = Get-TextSpan $qb.X $qb.Y ($rb.Right-$rb.Left) ($rb.Bottom-$rb.Top)
+    Log ('TWOWIN-SPAN A=' + $spanA + ' B=' + $spanB + ' rectA=' + ($ra.Right-$ra.Left) + ' rectB=' + ($rb.Right-$rb.Left))
+    if ($spanB -ge 0 -and $spanB -lt 400) {
+      throw ('TWOWIN-THIN-PIXELS window B draws only ' + $spanB + ' px of text while its rect says ' + ($rb.Right-$rb.Left) + ' - the rect is not what the viewer sees')
+    }
+  } catch {
+    if ($_.Exception.Message -like 'TWOWIN-THIN-PIXELS*') { throw }
+    Log ('TWOWIN-SPAN-FAIL ' + $_.Exception.Message)
+  }
   if ([math]::Abs($qb.Y - $qa.Y) -le 2 -and $qb.X -gt $qa.X) {
     $script:clientOriginX = $qa.X
     $script:clientOriginY = $qa.Y
