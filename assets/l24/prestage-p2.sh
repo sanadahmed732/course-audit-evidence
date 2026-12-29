@@ -34,8 +34,8 @@ cd /c/course/23 && python start_fast.py || exit 1
 cd /c/course/23/shop-fast && source /c/course/17/shop-db/pg.env || exit 1
 psql -q -f back.sql || exit 1
 # lecture 24 project, built and run as part one left it
-cp "$A/l24/start_flow.py" "$A/l24/check_flow.py" "$A/l24/camera_flow.py" /c/course/ || exit 1
 mkdir -p /c/course/24 || exit 1
+cp "$A/l24/start_flow.py" "$A/l24/check_flow.py" "$A/l24/camera_flow.py" /c/course/24/ || exit 1
 cd /c/course/24 && python start_flow.py || exit 1
 cd /c/course/24/shop-flow || exit 1
 source /c/course/17/shop-db/pg.env || exit 1
