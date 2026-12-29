@@ -19,14 +19,23 @@
     "wait:500"
    ],
    "lines": [
-    "source ../../17/shop-db/pg.env",
-    "python sources.py map.csv",
-    "psql -d delivery -v now='2026-12-19 09:00' -f accept.sql"
+    "source /c/course/17/shop-db/pg.env",
+    "python /c/course/29/shop-spec/sources.py /c/course/29/shop-spec/map.csv",
+    "psql -d delivery -v now='2026-12-19 09:00' -f /c/course/29/shop-spec/accept.sql"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "OK      week_start comes from shop.orders.ordered_at",
+    "MISSING branch: there is no shop.orders.branch_name",
+    "OK      sales comes from shop.orders.amount",
+    "ASK     goal: Who keeps the goal of each branch?",
+    "test          | allowed | found | result",
+    "-----------------------+---------+-------+--------",
+    "repeated keys         |       0 |  0.00 | PASS",
+    "missing rows          |       0 |  0.00 | PASS"
+   ],
    "linesAfter": 0,
-   "pad": 7.73,
+   "pad": 4.44,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -58,21 +67,17 @@
     "wait:500"
    ],
    "lines": [
-    "tail -4 spec.md"
+    "tail -4 /c/course/29/shop-spec/spec.md"
    ],
    "expect": "C:/course/29/shop-spec/spec.md",
    "expectLines": [
     "- allowed_error_percent: 0.5",
     "- against: finance.closed_weeks",
     "- missing_rows: 0",
-    "- repeated_keys: 0",
-    "The title and 11 lines are there",
-    "The cursor is on line 14, the empty line at the end of the file",
-    "The line is there",
-    "The line is there"
+    "- repeated_keys: 0"
    ],
    "linesAfter": 0,
-   "pad": 7.45,
+   "pad": 6.42,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -110,19 +115,19 @@
     "wait:500"
    ],
    "lines": [
-    "python sources.py map.csv",
-    "python sources.py map.csv"
+    "python /c/course/29/shop-spec/sources.py /c/course/29/shop-spec/map.csv",
+    "python /c/course/29/shop-spec/sources.py /c/course/29/shop-spec/map.csv"
    ],
    "expect": "C:/course/29/shop-spec/map.csv",
    "expectLines": [
-    "week_start,shop.orders.ordered_at,the Saturday on or before the day,yes",
-    "branch,shop.orders.branch_name,as it is,yes",
-    "sales,shop.orders.amount,add up the orders that are not cancelled,yes",
-    "goal,,Who keeps the goal of each branch?,ask",
-    "branch,shop.branches.name,join on branch_id,yes",
-    "One line is there: target,source,rule,known",
-    "The cursor is on line 2, the empty line at the end of the file",
-    "The line is there"
+    "OK      week_start comes from shop.orders.ordered_at",
+    "MISSING branch: there is no shop.orders.branch_name",
+    "OK      sales comes from shop.orders.amount",
+    "ASK     goal: Who keeps the goal of each branch?",
+    "OK      week_start comes from shop.orders.ordered_at",
+    "MISSING branch: there is no shop.orders.branch_name",
+    "OK      sales comes from shop.orders.amount",
+    "ASK     goal: Who keeps the goal of each branch?"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -153,23 +158,20 @@
     "wait:500"
    ],
    "lines": [
-    "cat spec.md",
+    "cat /c/course/29/shop-spec/spec.md",
     "git add .",
     "git commit -m \"Sign the page with its map\""
    ],
    "expect": "C:/course/29/shop-spec/spec.md",
    "expectLines": [
-    "- out_of_scope: the goal of each branch",
-    "- signed_by: the owner on 2026-12-17",
-    "The title and 15 lines are there",
-    "The cursor is on line 18, the empty line at the end of the file",
-    "The line is there",
-    "The line is there",
-    "The file ends with an empty line",
-    "The whole page, on one screen. Hold five seconds"
+    "# Weekly sales by branch",
+    "- question: How much did each branch sell each week?",
+    "- decision: Every Saturday the owner sends more stock to the branch that sold the most.",
+    "- reader: the owner",
+    "2 files changed, 10 insertions(+)"
    ],
    "linesAfter": 0,
-   "pad": 3.55,
+   "pad": 2.52,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -231,25 +233,23 @@
     "wait:500"
    ],
    "lines": [
-    "psql -d delivery -f build.sql",
-    "psql -d delivery -v now='2026-12-19 09:00' -f accept.sql"
+    "psql -d delivery -f /c/course/29/shop-spec/build.sql",
+    "psql -d delivery -v now='2026-12-19 09:00' -f /c/course/29/shop-spec/accept.sql"
    ],
    "expect": "C:/course/29/shop-spec/accept.sql",
    "expectLines": [
-    "WITH tests (test, allowed, found) AS (",
-    "SELECT 'repeated keys', 0, count(*) - count(DISTINCT (week_start, branch))",
-    "FROM report.weekly_sales",
-    "UNION ALL",
-    "SELECT 'missing rows', 0, count(*)",
-    "FROM finance.closed_weeks AS c",
-    "LEFT JOIN report.weekly_sales AS r USING (week_start, branch)",
-    "WHERE r.sales IS NULL"
+    "weekly_sales is built",
+    "weekly_sales is built",
+    "test          | allowed | found | result",
+    "-----------------------+---------+-------+--------",
+    "repeated keys         |       0 |  0.00 | PASS",
+    "missing rows          |       0 |  0.00 | PASS"
    ],
    "linesAfter": 0,
    "pad": 0.0,
    "fixtures": {},
    "afterSha": {},
-   "typeMs": 20
+   "typeMs": 19
   },
   {
    "id": "29-P11_ONE_LINE_FIX_C29-P11",
@@ -275,20 +275,20 @@
     "wait:500"
    ],
    "lines": [
-    "psql -d delivery -f build.sql",
-    "psql -d delivery -v now='2026-12-19 09:00' -f accept.sql",
+    "psql -d delivery -f /c/course/29/shop-spec/build.sql",
+    "psql -d delivery -v now='2026-12-19 09:00' -f /c/course/29/shop-spec/accept.sql",
     "git add .",
     "git commit -m \"Test the report, and leave out the cancelled orders\""
    ],
    "expect": "C:/course/29/shop-spec/build.sql",
    "expectLines": [
-    "WHERE o.ordered_at >= '2026-12-05' AND o.status <> 'cancelled'",
-    "Line 10 says WHERE o.ordered_at >= '2026-12-05'",
-    "Line 10 reads: WHERE o.ordered_at >= '2026-12-05' AND o.status <> 'can",
     "weekly_sales is built",
-    "test          | allowed | found | result / -----------------------+---",
-    "A new prompt. A warning about LF and CRLF may appear, and it is fine",
-    "2 files changed"
+    "weekly_sales is built",
+    "test          | allowed | found | result",
+    "-----------------------+---------+-------+--------",
+    "repeated keys         |       0 |  0.00 | PASS",
+    "missing rows          |       0 |  0.00 | PASS",
+    "2 files changed, 20 insertions(+), 1 deletion(-)"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -321,23 +321,24 @@
     "wait:500"
    ],
    "lines": [
-    "python ../check_spec.py --part 2",
+    "python /c/course/29/check_spec.py --part 2",
     "git add .",
     "git commit -m \"Measure each row alone\"",
-    "python ../check_spec.py --part 2"
+    "python /c/course/29/check_spec.py --part 2"
    ],
    "expect": "C:/course/29/shop-spec/refundtest.sql",
    "expectLines": [
-    "SELECT 'difference in percent', 0.5, max(abs(r.refunds - c.refunds) * 100 / c.refunds)",
-    "OK       PostgreSQL         18.7 / OK       refunds.md / OK       refu",
-    "Line 11 subtracts one total from the other",
-    "Line 11 reads with its spaces: SELECT 'difference in percent', 0.5, ma",
-    "A new prompt. A warning about LF and CRLF may appear, and it is fine",
-    "1 file changed",
-    "OK       PostgreSQL         18.7 / OK       refunds.md / OK       refu"
+    "OK       PostgreSQL         18.7",
+    "OK       refunds.md",
+    "OK       refundmap.csv",
+    "WRONG    refundtest.sql",
+    "1 file changed, 1 insertion(+), 1 deletion(-)",
+    "OK       PostgreSQL         18.7",
+    "OK       refunds.md",
+    "OK       refundmap.csv"
    ],
    "linesAfter": 0,
-   "pad": 1.27,
+   "pad": 0.37,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
