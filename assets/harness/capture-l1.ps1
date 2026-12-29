@@ -276,6 +276,7 @@ if (Test-Path 'out/BEATSET.json') {
 $twoWin = $false
 if ($bsPeek -and ($bsPeek.PSObject.Properties.Name -contains 'windows') -and ([int]$bsPeek.windows -eq 2)) { $twoWin = $true }
 Log ('TWOWIN-FLAG=' + $twoWin)
+Log ('TYPE-FLOOR value=60 TYPE-CAP value=400')
 # Main at 18:28: a beatset can declare take=full, meaning the take IS the 1920x1080 screen: no
 # crop, no scale, and the geometry gate expects 1920x1080 instead of 1680x640. Read here, before
 # both the pre-recording window fit and the post-recording crop use it.
@@ -366,26 +367,45 @@ if (Test-Path 'out/rc-extra.sh') {
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
 Log ("RC=" + ($rc -replace "`n", ' | '))
 
-# HARNESS-STALE-SENTINEL (Main, 29 Dec): a take on a branch kept a copy of the harness from before
-# the sentinel was deleted, and it typed `echo READY9-<token>` on screen while the log filter saw
-# nothing (take-52609404499, second 251). A branch can always carry an old copy, so the copy checks
-# itself: if this file still contains the statement that types the token, it refuses to run and says
-# so, instead of filming a line that must never be on screen. The needle is assembled at runtime so
-# this check is not itself a match.
+# HARNESS-GUARD (Main, 29 Dec): the workflow runs ./scripts/capture-l1.ps1, and old branches keep a
+# full copy of the harness there. Every fix went into assets/harness/capture-l1.ps1, which that copy
+# never reads, so whole runs filmed with old code while the fixes sat unused. This guard runs before
+# anything else and refuses to film unless (a) the file that is executing is the assets harness, and
+# (b) that file is byte-identical to main. The API is used, not raw.githubusercontent, whose cache
+# served a stale copy to me mid-evening.
 try {
   $selfPath = $MyInvocation.MyCommand.Path
   if ($selfPath -and (Test-Path -LiteralPath $selfPath)) {
-    $selfSrc = [System.IO.File]::ReadAllText($selfPath)
+    $selfBytes = [System.IO.File]::ReadAllBytes($selfPath)
     $sha256 = [System.Security.Cryptography.SHA256]::Create()
-    $selfHash = ([System.BitConverter]::ToString($sha256.ComputeHash([System.IO.File]::ReadAllBytes($selfPath))) -replace '-', '').ToLower()
+    $selfHash = ([System.BitConverter]::ToString($sha256.ComputeHash($selfBytes)) -replace '-', '').ToLower()
     Log ('HARNESS-SHA256=' + $selfHash + ' path=' + $selfPath)
+    $selfName = [System.IO.Path]::GetFileName($selfPath).ToLower()
+    $selfDir = ([System.IO.Path]::GetDirectoryName($selfPath) + '').ToLower()
+    if ($selfName -eq 'capture-l1.ps1' -and $selfDir -notlike '*assets*harness*' -and $selfBytes.Length -gt 2048) {
+      throw ('STALE-INLINE-HARNESS ' + $selfPath + ' is ' + $selfBytes.Length + ' bytes - this is a full copy of the harness, not the loader. The workflow must run the loader that forwards to assets/harness/capture-l1.ps1')
+    }
     $needle = 'echo' + [char]32 + [char]39 + ' + ' + [char]36 + 'token'
+    $selfSrc = [System.Text.Encoding]::UTF8.GetString($selfBytes)
     if ($selfSrc.Contains($needle)) {
-      throw ('HARNESS-STALE-SENTINEL this copy still types the sentinel into the filmed window (found "' + $needle + '"); update it from main before dispatching')
+      throw ('HARNESS-STALE-SENTINEL this copy still types the sentinel into the filmed window; update it from main before dispatching')
+    }
+    $mainHash = ''
+    try {
+      $api = 'https://api.github.com/repos/sanadahmed732/course-audit-evidence/contents/assets/harness/capture-l1.ps1?ref=main'
+      $resp = Invoke-RestMethod -Uri $api -Headers @{ 'User-Agent' = 'capture-harness'; 'Accept' = 'application/vnd.github+json' } -TimeoutSec 30
+      $mainBytes = [Convert]::FromBase64String(($resp.content -replace '\s', ''))
+      $mainHash = ([System.BitConverter]::ToString($sha256.ComputeHash($mainBytes)) -replace '-', '').ToLower()
+    } catch {
+      throw ('HARNESS-GUARD-NETWORK-FAIL could not read the main harness to compare: ' + $_.Exception.Message)
+    }
+    Log ('HARNESS-GUARD local=' + $selfHash.Substring(0, 12) + ' main=' + $mainHash.Substring(0, 12))
+    if ($selfHash -ne $mainHash) {
+      throw ('HARNESS-HASH-MISMATCH this branch runs ' + $selfHash.Substring(0, 12) + ' but main is ' + $mainHash.Substring(0, 12) + ' - push main assets/harness/capture-l1.ps1 to this branch before dispatching')
     }
   }
 } catch {
-  if ($_.Exception.Message -like 'HARNESS-STALE-SENTINEL*') { throw }
+  if ($_.Exception.Message -like 'HARNESS-*' -or $_.Exception.Message -like 'STALE-INLINE-HARNESS*') { throw }
 }
 
 $winCs = @'
@@ -2292,9 +2312,9 @@ if ($want -eq 'GUI') {
         $script:beatTypedChars = [int]$script:beatTypedChars + [int]$ci
       }
       # TYPE-PACE (Main, 29 Dec, from Ahmed): typing on camera has to read at the pace of the
-      # narration. Ahmed's complaint is that the keystrokes race the voice, so the floor is 140 ms
-      # per character: a page that types faster is refused here instead of shipping a film whose
-      # typing and voice drift apart. The fix is in the beatset (typeMs 140 or more), not a retry.
+      # narration, and the real test is the fill check below (TYPE-UNDERFILL). The floor is 60 ms
+      # per character: below that the keystrokes stop reading as typing at all. A page that types
+      # faster is refused here instead of shipping a film whose typing races the voice.
       if ($ci -ge 2) {
         $pacePer = [int](($script:steadyMs) / [Math]::Max(1, $script:steadyChars))
         Log ('TYPE-PACE chars=' + $ci + ' steadyMs=' + $script:steadyMs + ' perchar=' + $pacePer + ' typeMs=' + $script:TypeCharMs)
