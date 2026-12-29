@@ -26,13 +26,22 @@
     "wait:500"
    ],
    "lines": [
-    "cat loads.csv",
-    "python load.py"
+    "cat /c/course/33/shop-inbox/loads.csv",
+    "python /c/course/33/shop-inbox/load.py"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "file,status,read,good,rejected,why,arrived",
+    "sales_alex_2026-12-14.json,loaded,36,36,0,,2026-12-14",
+    "sales_alex_2026-12-15.json,loaded,36,36,0,,2026-12-15",
+    "sales_cairo_2026-12-14.jsonl,loaded,30,30,0,,2026-12-14",
+    "ignored   sales alex final.xlsx",
+    "new       sales_alex_2026-12-14.json",
+    "new       sales_alex_2026-12-15.json",
+    "new       sales_cairo_2026-12-14.jsonl"
+   ],
    "linesAfter": 0,
-   "pad": 9.85,
+   "pad": 7.69,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -49,14 +58,21 @@
     "wait:500"
    ],
    "lines": [
-    "python start_inbox.py",
+    "python /c/course/33/start_inbox.py",
     "cd shop-inbox",
-    "head -n 7 TASK.md"
+    "head -n 7 /c/course/33/shop-inbox/TASK.md"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "Made  : shop-inbox",
+    "Data  : made up",
+    "# Shop inbox: the task",
+    "Before anything else, in shop-inbox, with the internet on. It brings one library, pyarrow, and it can take some minutes:",
+    "git init -b main",
+    "python -m venv .venv"
+   ],
    "linesAfter": 0,
-   "pad": 11.35,
+   "pad": 9.68,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -74,13 +90,20 @@
     "wait:500"
    ],
    "lines": [
-    "python arrive.py 14",
-    "python peek.py tanta 14"
+    "python /c/course/33/shop-inbox/arrive.py 14",
+    "python /c/course/33/shop-inbox/peek.py tanta 14"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "arrived   sales_alex_2026-12-14.json",
+    "arrived   sales_cairo_2026-12-14.jsonl",
+    "arrived   sales_online_2026-12-14.parquet",
+    "arrived   sales_tanta_2026-12-14.csv",
+    "1 b'sale_id,sold_at,product,quantity,amount\\r\\n'",
+    "2 b'114001,2026-12-14 10:19:00,\\xe3\\xe1\\xcd,2,59.00\\r\\n'"
+   ],
    "linesAfter": 0,
-   "pad": 11.85,
+   "pad": 9.69,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -97,13 +120,21 @@
     "wait:500"
    ],
    "lines": [
-    "python guess.py tanta 14",
-    "cat sources.csv"
+    "python /c/course/33/shop-inbox/guess.py tanta 14",
+    "cat /c/course/33/shop-inbox/sources.csv"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "utf-8   STOPPED: invalid continuation byte at byte 68",
+    "cp1252  no error, and we know 0 of 40 products",
+    "cp1256  no error, and we know 40 of 40 products",
+    "source,ending,encoding",
+    "tanta,.csv,cp1256",
+    "alex,.json,utf-8",
+    "cairo,.jsonl,utf-8"
+   ],
    "linesAfter": 0,
-   "pad": 13.51,
+   "pad": 11.35,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -129,7 +160,7 @@
     "wait:500"
    ],
    "lines": [
-    "python shapes.py"
+    "python /c/course/33/shop-inbox/shapes.py"
    ],
    "expect": "C:/course/33/shop-inbox/readers.py",
    "expectLines": [
@@ -139,7 +170,7 @@
     ".parquet  52 rows   amount: float  59.0     sold_at: datetime"
    ],
    "linesAfter": 0,
-   "pad": 6.75,
+   "pad": 5.67,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -156,12 +187,17 @@
     "wait:500"
    ],
    "lines": [
-    "python arrive.py 15"
+    "python /c/course/33/shop-inbox/arrive.py 15"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "arrived   sales_alex_2026-12-15.json",
+    "arrived   sales_cairo_2026-12-15.jsonl.part",
+    "arrived   sales_online_2026-12-15.parquet",
+    "arrived   sales_tanta_2026-12-15.csv"
+   ],
    "linesAfter": 0,
-   "pad": 11.18,
+   "pad": 10.11,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -187,7 +223,7 @@
     "wait:500"
    ],
    "lines": [
-    "python find.py"
+    "python /c/course/33/shop-inbox/find.py"
    ],
    "expect": "C:/course/33/shop-inbox/find.py",
    "expectLines": [
@@ -197,7 +233,7 @@
     "new       sales_cairo_2026-12-14.jsonl"
    ],
    "linesAfter": 0,
-   "pad": 8.39,
+   "pad": 7.31,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -225,7 +261,7 @@
     "wait:500"
    ],
    "lines": [
-    "python load.py"
+    "python /c/course/33/shop-inbox/load.py"
    ],
    "expect": "C:/course/33/shop-inbox/load.py",
    "expectLines": [
@@ -235,7 +271,7 @@
     "new       sales_cairo_2026-12-14.jsonl"
    ],
    "linesAfter": 0,
-   "pad": 8.91,
+   "pad": 7.84,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -264,7 +300,7 @@
     "wait:500"
    ],
    "lines": [
-    "python load.py"
+    "python /c/course/33/shop-inbox/load.py"
    ],
    "expect": "C:/course/33/shop-inbox/find.py",
    "expectLines": [
@@ -274,7 +310,7 @@
     "new       sales_cairo_2026-12-14.jsonl"
    ],
    "linesAfter": 0,
-   "pad": 8.45,
+   "pad": 7.37,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -300,15 +336,21 @@
     "wait:500"
    ],
    "lines": [
-    "python ../check_inbox.py 1",
+    "python /c/course/33/check_inbox.py 1",
     "git add .",
     "git commit -m \"Skip part files\"",
     "!py"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "WRONG    stock.py",
+    "Night 1, two branches, and a third one that is still sending",
+    "stock_west_20310105.jsonl.part was still arriving, and you loaded the first part of it",
+    "OK       Git",
+    "1 file changed, 1 insertion(+), 1 deletion(-)"
+   ],
    "linesAfter": 0,
-   "pad": 12.51,
+   "pad": 12.07,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
