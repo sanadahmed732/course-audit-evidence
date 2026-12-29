@@ -2,25 +2,20 @@
  "lecture": 17,
  "session": "l17p2-capture",
  "cwd": "/c/course/17",
- "prestage": [],
+ "prestage": [
+  "powershell -NoProfile -ExecutionPolicy Bypass -File /d/a/course-audit-evidence/course-audit-evidence/assets/l17/l17-pgsql.ps1",
+  "mkdir -p /c/course/17",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l17/start_db.py /d/a/course-audit-evidence/course-audit-evidence/assets/l17/check_db.py /c/course/",
+  "cd /c/course/17 && python start_db.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l17/p2-schema.sql /c/course/17/shop-db/schema.sql",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l17/p2-data.sql /c/course/17/shop-db/data.sql",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l17/p2-stock_schema.sql /c/course/17/shop-db/stock_schema.sql",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l17/p2-stock_data.sql /c/course/17/shop-db/stock_data.sql",
+  "cd /c/course/17/shop-db && source pg.env && psql -c \"CREATE DATABASE shop\" && psql -f schema.sql -f data.sql -f stock_schema.sql -f stock_data.sql",
+  "cd /c/course/17/shop-db && git init -q && git add . && git -c user.name=capture-bot -c user.email=capture-bot@users.noreply.github.com commit -qm init"
+ ],
  "warm": null,
  "beats": [
-  {
-   "id": "17_P01_IT_REFUSES",
-   "page": "17-P01_it_refuses",
-   "gui": [],
-   "lines": [
-    "source pg.env @3000",
-    "psql -c \"INSERT INTO sales.orders (order_id, customer_id, ordered_on, amount) VALUES (9, 99, '2026-12-20', 60)\" @3000",
-    "psql -c \"SELECT * FROM sales.orders WHERE customer_id = 1\" @3000"
-   ],
-   "expect": "",
-   "expectLines": [],
-   "pad": 0,
-   "fixtures": {},
-   "afterSha": {},
-   "typeMs": 200
-  },
   {
    "id": "17_P02_TWO_TABLES",
    "page": "17-P02_two_tables",
@@ -528,7 +523,40 @@
    "afterSha": {},
    "typeMs": 200,
    "static": true
+  },
+  {
+   "id": "17_P01_IT_REFUSES",
+   "page": "17-P01_it_refuses",
+   "gui": [],
+   "lines": [
+    "source pg.env @3000",
+    "psql -c \"INSERT INTO sales.orders (order_id, customer_id, ordered_on, amount) VALUES (9, 99, '2026-12-20', 60)\" @3000",
+    "psql -c \"SELECT * FROM sales.orders WHERE customer_id = 1\" @3000"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
   }
  ],
- "declares": {}
+ "declares": {},
+ "seed": [
+  {
+   "beat": "17_P18_YOUR_TURN_RELATION",
+   "dest": "C:/course/17/shop-db/stock_schema.sql",
+   "asset": "assets/l17/p2s-stock_schema.sql"
+  },
+  {
+   "beat": "17_P18_YOUR_TURN_RELATION",
+   "dest": "C:/course/17/shop-db/stock_data.sql",
+   "asset": "assets/l17/p2s-stock_data.sql"
+  },
+  {
+   "beat": "17_P18_YOUR_TURN_RELATION",
+   "dest": "C:/course/17/shop-db/stock_changes.sql",
+   "asset": "assets/l17/p2s-stock_changes.sql"
+  }
+ ]
 }
