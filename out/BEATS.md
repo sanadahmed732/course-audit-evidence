@@ -1,3 +1,10 @@
 | beat | starts at (s) | lines |
 |---|---|---|
-| DOCKER_CHECK | 7.793 | wait:500 ; docker --version @1500 ; docker run --rm hello-world @4000 |
+| 03_MAKE_PROJECT_C3 | 8.517 | termfocus ; wait:500 ; mkdir 29 ; mv start_spec.py check_spec.py 29/ ; cd 29 ; python start_spec.py ; cd shop-spec ; git init -b main ; source ../../17/shop-db/pg.env ; psql -c "CREATE DATABASE delivery" ; psql -d delivery -f tables.sql ; ls |
+| 05_WHAT_COUNTS_C5 | 88.444 | termfocus ; wait:500 ; psql -d delivery -f sales.sql |
+| 06_WRITE_MEANING_C6 | 150.074 | wait:600 ; open:spec.md ; wait:1500 ; key:^{END} ; key:Enter ; key:Enter ; typeat:- question: How much did each branch sell each week? ; key:Enter ; typeat:- decision: Every Saturday the owner sends more stock to the branch that sold the most. ; key:Enter ; typeat:- reader: the owner ; key:Enter ; typeat:- metric: sales, the amount of the orders that are not cancelled ; key:Enter ; typeat:- excludes: cancelled orders, refunds and delivery fees ; key:Enter ; typeat:- unit: EGP ; wait:500 ; key:^s ; wait:1200 ; termfocus ; wait:500 ; cat spec.md |
+| 08_WHICH_WEEK_C8 | 245.251 | termfocus ; wait:500 ; psql -d delivery -f week.sql |
+| 10_AGE_OF_DATA_C10 | 302.117 | termfocus ; wait:500 ; psql -d delivery -v now='2026-12-19 09:00' -f fresh.sql |
+| 11_WRITE_SHAPE_C11 | 363.9 | wait:600 ; open:spec.md ; wait:1500 ; key:^{END} ; key:Enter ; typeat:- grain: one branch in one week ; key:Enter ; typeat:- key: week_start branch ; key:Enter ; typeat:- week: starts on Saturday ; key:Enter ; typeat:- ready_by: Saturday 09:00 ; key:Enter ; typeat:- max_age_hours: 9 ; wait:500 ; key:^s ; wait:1200 ; termfocus ; wait:500 ; git add . ; git commit -m "Write the page of the weekly sales" |
+| 14_REAL_TIME_C14 | 451.704 | wait:600 ; open:refunds.md ; wait:1500 ; key:^g ; key:12 ; key:Enter ; key:{HOME} ; key:+{END} ; typeat:- ready_by: day 1 10:00 ; key:^g ; key:13 ; key:Enter ; key:{HOME} ; key:+{END} ; typeat:- max_age_hours: 10 ; wait:500 ; key:^s ; wait:1200 ; termfocus ; wait:500 ; python ../check_spec.py --part 1 ; git add . ; git commit -m "Say the day and the hour" ; python ../check_spec.py --part 1 |
+| 01_THREE_NUMBERS_C1 | 560.507 | termfocus ; wait:500 ; source ../../17/shop-db/pg.env ; psql -d delivery -f sales.sql ; cat spec.md |
