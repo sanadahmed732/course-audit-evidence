@@ -915,6 +915,9 @@ if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
     $script:clientOriginY = $qa.Y
     $script:clientW = ($qb.X - $qa.X) + ($rb.Right - $rb.Left)
     $script:clientH = [math]::Min(($ra.Bottom-$ra.Top), ($rb.Bottom-$rb.Top))
+    # the crop stage needs a frame rect as well as the client origin: in this mode it is the
+    # union of the two halves, so a take with no per-beat fit still cuts the same frame
+    $script:termRect = @([int]$qa.X, [int]$qa.Y, [int]($qb.X + ($rb.Right - $rb.Left)), [int]($qa.Y + $script:clientH))
     Log ('TWOWIN-FINAL-CROP=' + $script:clientW + 'x' + $script:clientH + ' at ' + $script:clientOriginX + ',' + $script:clientOriginY)
     # both windows start the take on a clean screen: the second one carries the junk of its own
     # launch (smoke 52504928831 filmed a column of wrapped fragments in the right half)
@@ -1324,6 +1327,9 @@ function Fit-Term([IntPtr]$h) {
       Log ('TERMFIT twowin A=' + $ra.Left + ',' + $ra.Top + ',' + $ra.Right + ',' + $ra.Bottom + ' B=' + $rb.Left + ',' + $rb.Top + ',' + $rb.Right + ',' + $rb.Bottom)
       $wa = $ra.Right - $ra.Left
       $wb = $rb.Right - $rb.Left
+      # the crop stage reads termRect as the frame to cut out; in this mode that frame is the
+      # union of the two halves, measured here (smoke 52507772145 had no termRect and cut nothing)
+      $script:termRect = @([int]$ra.Left, [int]$ra.Top, [int]$rb.Right, [int]$rb.Bottom)
       if ($ra.Left -le 8 -and $ra.Top -le 8 -and $wa -ge 940 -and $ra.Bottom -ge 700 -and ($rb.Left - $ra.Left) -eq 960 -and $rb.Top -le 8 -and $wb -ge 940) { return $true }
       return $false
     } catch { return $false }
