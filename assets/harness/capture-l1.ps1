@@ -2246,9 +2246,38 @@ if ($want -eq 'PROBE') {
     if ($b.cwd) {
       $wantCwd = [string]$b.cwd
       if ($wantCwd -ne $script:termCwd) {
-        foreach ($ch in ('cd ' + $wantCwd).ToCharArray()) {
-          [Keys]::PostChar($termHwnd, [char]$ch)
-          Start-Sleep -Milliseconds 25
+        # TERMFIT-BEFORE-CD (Main, 30 Dec): the cd was typed before the window was fitted and
+        # focused. On 12/1 the characters went to a window that did not own the input line, the
+        # line stayed empty, PROMPTWAIT burned its full budget and TERMCLEAR-PRE wiped the command,
+        # so the page filmed /c/course/12/shop-report while the beatset said stock-alert.
+        # Fit and focus first, then type, then prove the line took the characters before Enter.
+        $cdLine = 'cd ' + $wantCwd
+        $thc = Get-Term
+        if ($thc -ne [IntPtr]::Zero) {
+          try { [void](Fit-Term $thc) } catch { }
+          try { [void][Win]::ForceForeground($thc) } catch { }
+          Start-Sleep -Milliseconds 450
+        }
+        $inkBefore = 0
+        $rowB = Get-ScreenRow $termHwnd
+        if ($null -ne $rowB) { $inkBefore = [int]$rowB.ink }
+        $cdWrote = $false
+        $inkAfter = $inkBefore
+        for ($cdTry = 0; $cdTry -lt 2 -and (-not $cdWrote); $cdTry++) {
+          foreach ($ch in $cdLine.ToCharArray()) {
+            [Keys]::PostChar($termHwnd, [char]$ch)
+            Start-Sleep -Milliseconds 25
+          }
+          Start-Sleep -Milliseconds 400
+          $inkAfter = 0
+          $rowA = Get-ScreenRow $termHwnd
+          if ($null -ne $rowA) { $inkAfter = [int]$rowA.ink }
+          $needInk = [Math]::Max(3, [int]($cdLine.Length / 3))
+          if ($inkAfter -ge ($inkBefore + $needInk)) { $cdWrote = $true }
+          Log ('BEAT-CWD-TYPED ' + $b.id + ' try=' + $cdTry + ' ink=' + $inkBefore + '->' + $inkAfter + ' need=' + $needInk)
+        }
+        if (-not $cdWrote) {
+          throw ('BEAT-CWD-FAIL ' + $b.id + ': the cd never reached the terminal (ink ' + $inkBefore + ' -> ' + $inkAfter + '), so the page would film the wrong folder')
         }
         [Keys]::PostChar($termHwnd, [char]13)
         Start-Sleep -Milliseconds 350
@@ -2605,9 +2634,38 @@ if ($want -eq 'GUI') {
     if ($b.cwd) {
       $wantCwd = [string]$b.cwd
       if ($wantCwd -ne $script:termCwd) {
-        foreach ($ch in ('cd ' + $wantCwd).ToCharArray()) {
-          [Keys]::PostChar($termHwnd, [char]$ch)
-          Start-Sleep -Milliseconds 25
+        # TERMFIT-BEFORE-CD (Main, 30 Dec): the cd was typed before the window was fitted and
+        # focused. On 12/1 the characters went to a window that did not own the input line, the
+        # line stayed empty, PROMPTWAIT burned its full budget and TERMCLEAR-PRE wiped the command,
+        # so the page filmed /c/course/12/shop-report while the beatset said stock-alert.
+        # Fit and focus first, then type, then prove the line took the characters before Enter.
+        $cdLine = 'cd ' + $wantCwd
+        $thc = Get-Term
+        if ($thc -ne [IntPtr]::Zero) {
+          try { [void](Fit-Term $thc) } catch { }
+          try { [void][Win]::ForceForeground($thc) } catch { }
+          Start-Sleep -Milliseconds 450
+        }
+        $inkBefore = 0
+        $rowB = Get-ScreenRow $termHwnd
+        if ($null -ne $rowB) { $inkBefore = [int]$rowB.ink }
+        $cdWrote = $false
+        $inkAfter = $inkBefore
+        for ($cdTry = 0; $cdTry -lt 2 -and (-not $cdWrote); $cdTry++) {
+          foreach ($ch in $cdLine.ToCharArray()) {
+            [Keys]::PostChar($termHwnd, [char]$ch)
+            Start-Sleep -Milliseconds 25
+          }
+          Start-Sleep -Milliseconds 400
+          $inkAfter = 0
+          $rowA = Get-ScreenRow $termHwnd
+          if ($null -ne $rowA) { $inkAfter = [int]$rowA.ink }
+          $needInk = [Math]::Max(3, [int]($cdLine.Length / 3))
+          if ($inkAfter -ge ($inkBefore + $needInk)) { $cdWrote = $true }
+          Log ('BEAT-CWD-TYPED ' + $b.id + ' try=' + $cdTry + ' ink=' + $inkBefore + '->' + $inkAfter + ' need=' + $needInk)
+        }
+        if (-not $cdWrote) {
+          throw ('BEAT-CWD-FAIL ' + $b.id + ': the cd never reached the terminal (ink ' + $inkBefore + ' -> ' + $inkAfter + '), so the page would film the wrong folder')
         }
         [Keys]::PostChar($termHwnd, [char]13)
         Start-Sleep -Milliseconds 350
