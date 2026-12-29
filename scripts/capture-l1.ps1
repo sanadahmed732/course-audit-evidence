@@ -675,7 +675,7 @@ Log 'CLEARED_LAUNCHER'
 Start-Sleep -Milliseconds 700
 $udd = Join-Path $env:TEMP 'vscode-editor-profile'
 New-Item -ItemType Directory -Force (Join-Path $udd 'User') | Out-Null
-$settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.tabSize":2,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
+$settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.autoClosingBrackets":"never","editor.autoClosingQuotes":"never","editor.autoClosingOvertype":"never","editor.autoSurround":"never","editor.tabSize":2,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
 [System.IO.File]::WriteAllText((Join-Path $udd 'User\settings.json'), $settings, $u)
   Log ('GUIPROFILE=' + $udd)
   # The warm window runs on $udd, but a beat that TYPES `code .` in the shell starts Code.exe
@@ -2581,6 +2581,19 @@ if ($want -eq 'GUI') {
               }
               if (-not $hit) {
                 throw ('typed text is not in the editor buffer: typed ' + ($wantLine -replace "`n",' / ') + ' | buffer ' + ($bufN -replace "`n",' / '))
+              }
+              # whole-file type: the buffer must equal the payload exactly, not just contain its last
+              # line. chars_typed=391 buffer_chars=392 passed here on 2026-12-29 while tables.sql had
+              # a stray ')' in it, so length or last-line checks are not evidence.
+              if ($st -match '^type:') {
+                $a = $bufN.TrimEnd(); $b = $wantN.TrimEnd()
+                if ($a -cne $b) {
+                  $d = -1
+                  $lim = [math]::Min($a.Length, $b.Length)
+                  for ($i = 0; $i -lt $lim; $i++) { if ($a[$i] -cne $b[$i]) { $d = $i; break } }
+                  if ($d -lt 0) { $d = $lim }
+                  throw ('typed text differs from the editor buffer: typed_chars=' + $b.Length + ' buffer_chars=' + $a.Length + ' first_diff_at=' + $d)
+                }
               }
               if ($bufN.Contains('\n') -or $bufN.Contains('\t')) {
                 throw 'the editor buffer contains a literal backslash escape'
