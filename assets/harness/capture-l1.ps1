@@ -2121,12 +2121,16 @@ if ($want -eq 'GUI') {
     }
   }
   function TypeText([string]$t, [int]$d = 10) {
-    # NO-NONASCII (Main, 29 Dec): a run showed a raw-byte shell error on screen. Nothing typed into
-    # a filmed terminal may carry a byte above 127.
-    $badCh = @([char[]]$t | Where-Object { [int]$_ -gt 126 -and $_ -ne "`t" -and $_ -ne "`n" -and $_ -ne "`r" })
+    # CONTROL-BYTE-TYPED (Main, 29 Dec): a terminal showed "$'\201\203[0python': command not found" -
+    # an ANSI control sequence typed as text ahead of the command. Nothing goes into a filmed
+    # terminal except printable ASCII and tab/newline: any byte above 126, or a control byte
+    # below 32 that is not tab/LF/CR, refuses the take and records what it was.
+    $badCh = @([char[]]$t | Where-Object { $c = [int]$_; ($c -gt 126) -or ($c -lt 32 -and $c -ne 9 -and $c -ne 10 -and $c -ne 13) })
     if ($badCh.Count -gt 0) {
-      Log ('NONASCII-TYPED bytes=' + $badCh.Count + ' codes=' + (($badCh | ForEach-Object { [int]$_ }) -join ','))
-      throw ('NONASCII-TYPED: refusing to type a byte above 127 into the terminal')
+      $codes = ($badCh | ForEach-Object { [int]$_ } | Select-Object -Unique) -join ','
+      $head = ([string]$t).Substring(0, [Math]::Min(60, ([string]$t).Length)) -replace "`r?`n", ' / '
+      Log ('CONTROL-BYTE-TYPED bytes=' + $badCh.Count + ' codes=' + $codes + ' text=' + $head)
+      throw ('CONTROL-BYTE-TYPED: refusing to type a control or non-ASCII byte into the terminal (codes ' + $codes + ')')
     }
     $lines = $t -split "`n"
     # A payload ending in a newline splits into its lines plus an empty tail, and the tail
@@ -2883,6 +2887,10 @@ if ($want -eq 'GUI') {
           # four letters into the editor and the take was lost.
           $kv = [string]$matches[1]
           Log ('KEY=' + $b.id + ' value=' + $kv)
+          if (@([char[]]$kv | Where-Object { $c = [int]$_; ($c -gt 126) -or ($c -lt 32 -and $c -ne 9) }).Count -gt 0) {
+            Log ('CONTROL-BYTE-KEY beat=' + $b.id + ' value=' + $kv)
+            throw ('CONTROL-BYTE-TYPED: the key: value carries a control or non-ASCII byte (' + $b.id + ')')
+          }
           $outside = [regex]::Replace($kv, '\{[^{}]*\}', '')
           if ($outside -match '[A-Za-z]{2,}') {
             Log ('KEY-INVALID beat=' + $b.id + ' value=' + $kv)
