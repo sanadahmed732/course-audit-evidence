@@ -34,7 +34,9 @@ def duration(film):
 
 
 def silences(film, dur):
-    r = run(["ffmpeg", "-v", "info", "-i", film, "-af",
+    # -vn: the silence pass only needs the audio graph; decoding the video too made this
+    # gate the slowest step on a 500 s film. Same threshold, same 0.5 s minimum.
+    r = run(["ffmpeg", "-v", "info", "-i", film, "-vn", "-af",
              "silencedetect=noise=%s:d=%s" % (SILENCE_DB, SILENCE_MIN),
              "-f", "null", "-"])
     starts = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", r.stderr)]
