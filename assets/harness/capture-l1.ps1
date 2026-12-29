@@ -1809,6 +1809,12 @@ if (Test-Path $bsFile) {
           if ($t -match '^/') { $beatCwd = $t } else { $beatCwd = ($beatCwd.TrimEnd('/') + '/' + $t) }
         }
         $made = @()
+        $lineBase1 = $beatCwd
+        while ($c -match '^\s*cd\s+([\w./-]+)\s*&&\s*(.+)$') {
+          $t = $matches[1]
+          if ($t -match '^/') { $lineBase1 = $t } else { $lineBase1 = ($lineBase1.TrimEnd('/') + '/' + $t) }
+          $c = $matches[2]
+        }
         if ($c -match '^mkdir\s+(.+)$') { $made += ($matches[1] -split '\s+') }
         elseif ($c -match '^touch\s+(.+)$') { $made += ($matches[1] -split '\s+') }
         elseif ($c -match '>\s*([\w./-]+)\s*$') { $made += $matches[1] }
@@ -1829,7 +1835,7 @@ if (Test-Path $bsFile) {
         foreach ($mp in $made) {
           if (-not $mp) { continue }
           $ma = $mp
-          if ($ma -notmatch '^/' -and $ma -notmatch '^[A-Za-z]:') { $ma = "$beatCwd/$ma" }
+          if ($ma -notmatch '^/' -and $ma -notmatch '^[A-Za-z]:') { $ma = "$lineBase1/$ma" }
           $ma = ($ma -replace '^/c/','C:/') -replace '//','/'
           try { $ma = ([System.IO.Path]::GetFullPath($ma)) -replace '\\','/' } catch { }
           $willExist[$ma.ToLower()] = 1
@@ -1867,6 +1873,15 @@ if (Test-Path $bsFile) {
       $beatCwd = $dryCwd
       foreach ($c in $cmds) {
         $cdTarget = ''
+        # CD-AND (Main, 29 Dec): `cd X && python camera.py 2` is one line, and the cd applies to the
+        # rest of that line. Reading only `cd X` on its own line made the dry run look for
+        # camera.py under the beatset cwd and refuse a good beatset (line 30's setup).
+        $lineBase = $beatCwd
+        while ($c -match '^\s*cd\s+([\w./-]+)\s*&&\s*(.+)$') {
+          $t = $matches[1]
+          if ($t -match '^/') { $lineBase = $t } else { $lineBase = ($lineBase.TrimEnd('/') + '/' + $t) }
+          $c = $matches[2]
+        }
         if ($c -match '^cd\s+([\w./-]+)\s*$') {
           $t = $matches[1]
           if ($t -match '^/') { $cdTarget = $t } else { $cdTarget = ($beatCwd.TrimEnd('/') + '/' + $t) }
@@ -1882,7 +1897,7 @@ if (Test-Path $bsFile) {
         if ($c -match '^python\s') { $ranPython = $true }
         foreach ($rel in $needed) {
           $abs = $rel
-          if ($abs -notmatch '^/' -and $abs -notmatch '^[A-Za-z]:') { $abs = "$beatCwd/$abs" }
+          if ($abs -notmatch '^/' -and $abs -notmatch '^[A-Za-z]:') { $abs = "$lineBase/$abs" }
           $abs = $abs -replace '^/c/','C:/'
           try { $abs = ([System.IO.Path]::GetFullPath($abs)) -replace '\\','/' } catch { }
           $checked++
@@ -2350,6 +2365,18 @@ if ($want -eq 'GUI') {
         }
         Start-Sleep -Milliseconds 300
         Log ('TERMCLEAR-PRE=' + $b.id)
+        # TWOWIN-THIN (Main, 29 Dec): a two-window take once recorded a right-hand window one
+        # character wide and nothing in the log complained. Measure both halves on every beat.
+        if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
+          $twa = New-Object 'Win+RECT'; $twb = New-Object 'Win+RECT'
+          [void][Win]::GetClientRect($termHwnd, [ref]$twa)
+          [void][Win]::GetClientRect($script:winB, [ref]$twb)
+          $wa = $twa.Right - $twa.Left; $wb = $twb.Right - $twb.Left
+          Log ('TWOWIN-WIDTHS beat=' + $b.id + ' A=' + $wa + ' B=' + $wb)
+          if ($wa -lt 400 -or $wb -lt 400) {
+            throw ('TWOWIN-THIN ' + $b.id + ': a two-window take needs both halves at least 400 px wide (A=' + $wa + ' B=' + $wb + ')')
+          }
+        }
       }
     }
     # per-page typing pace (Main, 27 Dec): a page whose typed footage would run past its
