@@ -1,0 +1,1085 @@
+{
+ "lecture": 38,
+ "session": "l38p1-capture",
+ "cwd": "/c/de-course/lecture-38",
+ "warm": "C:/de-course",
+ "prestage": [
+  "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
+  "export PGDATABASE=shop",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/course/17/shop-db",
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/de-course",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l38/camera_lecture_38.py /d/a/course-audit-evidence/course-audit-evidence/assets/l38/check_lecture_38.py /d/a/course-audit-evidence/course-audit-evidence/assets/l38/check_lecture_38_part_two.py /d/a/course-audit-evidence/course-audit-evidence/assets/l38/start_lecture_38.py /c/de-course/",
+  "cd /c/de-course && python start_lecture_38.py --part 1 --reset",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l38/*.json /c/de-course/ ; true"
+ ],
+ "beats": [
+  {
+   "id": "P05_C1",
+   "page": "p05",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_38.py p05"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python pipeline.py --table orders --day 2026-03-05",
+    "echo exit code $?"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P05_C2",
+   "page": "p05",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python pipeline.py --table orders --day 2026-03-05",
+    "echo exit code $?"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.12,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P05_C3",
+   "page": "p05",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python pipeline.py --table orders --day 2026-03-05",
+    "echo exit code $?"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.52,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P07_C1",
+   "page": "p07",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_38.py p07"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "wc -l logs/events.jsonl",
+    "grep -c ERROR logs/events.jsonl"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 2.03,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P07_C2",
+   "page": "p07",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "wc -l logs/events.jsonl",
+    "grep -c ERROR logs/events.jsonl"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.35,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P07_C3",
+   "page": "p07",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "wc -l logs/events.jsonl",
+    "grep -c ERROR logs/events.jsonl"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 1.43,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P08_C1",
+   "page": "p08",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_38.py p08"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_38.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 2.34,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P08_C2",
+   "page": "p08",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_38.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 2.42,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P08_C3",
+   "page": "p08",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_38.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 2.22,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P10_C1",
+   "page": "p10",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_38.py p10"
+   ],
+   "gui": [
+    "wait:600",
+    "open:diagnose.py",
+    "wait:1500",
+    "key:^g",
+    "key:13",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:selected = [event for event in events if event[\"run_id\"] == run_id]",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-38/diagnose.py",
+   "expectLines": [
+    "selected = [event for event in events if event[\"run_id\"] == run_id]"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P10_C2",
+   "page": "p10",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 4.06,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P10_C3",
+   "page": "p10",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 3.74,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P11_C1",
+   "page": "p11",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_38.py p11"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_38.py",
+    "python run_diagnosis.py R-0305-orders"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P11_C2",
+   "page": "p11",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_38.py",
+    "python run_diagnosis.py R-0305-orders"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P11_C3",
+   "page": "p11",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_38.py",
+    "python run_diagnosis.py R-0305-orders"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.37,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P13_C1",
+   "page": "p13",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_38.py p13"
+   ],
+   "gui": [
+    "wait:600",
+    "open:diagnose.py",
+    "wait:1500",
+    "key:^g",
+    "key:21",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:errors = [event for event in events if event[\"level\"] == \"ERROR\"]",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-38/diagnose.py",
+   "expectLines": [
+    "errors = [event for event in events if event[\"level\"] == \"ERROR\"]"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P13_C2",
+   "page": "p13",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:diagnose.py",
+    "wait:1500",
+    "key:^g",
+    "key:22",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:first = min(errors, key=lambda event: event[\"time\"], default=None)",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-38/diagnose.py",
+   "expectLines": [
+    "first = min(errors, key=lambda event: event[\"time\"], default=None)"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P13_C3",
+   "page": "p13",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 4.14,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P14_C1",
+   "page": "p14",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_38.py p14"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_38.py",
+    "python run_diagnosis.py R-0305-orders"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P14_C2",
+   "page": "p14",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_38.py",
+    "python run_diagnosis.py R-0305-orders"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.33,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P14_C3",
+   "page": "p14",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_38.py",
+    "python run_diagnosis.py R-0305-orders"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.45,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P16_C1",
+   "page": "p16",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_38.py p16"
+   ],
+   "gui": [
+    "wait:600",
+    "open:diagnose.py",
+    "wait:1500",
+    "key:^g",
+    "key:30",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:started = [e[\"step\"] for e in events if e[\"event\"] == \"started\"]",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-38/diagnose.py",
+   "expectLines": [
+    "started = [e[\"step\"] for e in events if e[\"event\"] == \"started\"]"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P16_C2",
+   "page": "p16",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:diagnose.py",
+    "wait:1500",
+    "key:^g",
+    "key:31",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:finished = {e[\"step\"] for e in events if e[\"event\"] == \"finished\"}",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-38/diagnose.py",
+   "expectLines": [
+    "finished = {e[\"step\"] for e in events if e[\"event\"] == \"finished\"}"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P16_C3",
+   "page": "p16",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:diagnose.py",
+    "wait:1500",
+    "key:^g",
+    "key:32",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:unfinished = [step for step in started if step not in finished]",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-38/diagnose.py",
+   "expectLines": [
+    "unfinished = [step for step in started if step not in finished]"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P17_C1",
+   "page": "p17",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_38.py p17"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_38.py",
+    "python run_diagnosis.py R-0305-orders"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P17_C2",
+   "page": "p17",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_38.py",
+    "python run_diagnosis.py R-0305-orders"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.73,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P17_C3",
+   "page": "p17",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_38.py",
+    "python run_diagnosis.py R-0305-orders"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P19_C1",
+   "page": "p19",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_38.py p19"
+   ],
+   "gui": [
+    "wait:600",
+    "open:diagnose.py",
+    "wait:1500",
+    "key:^g",
+    "key:40",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:found = [line for line in trace.splitlines() if EXCEPTION.match(line)]",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-38/diagnose.py",
+   "expectLines": [
+    "found = [line for line in trace.splitlines() if EXCEPTION.match(line)]"
+   ],
+   "linesAfter": 0,
+   "pad": 0.13,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P19_C2",
+   "page": "p19",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:diagnose.py",
+    "wait:1500",
+    "key:^g",
+    "key:41",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:root = found[0] if found else None",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-38/diagnose.py",
+   "expectLines": [
+    "root = found[0] if found else None"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P19_C3",
+   "page": "p19",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 4.02,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P20_C1",
+   "page": "p20",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_38.py p20"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_38.py",
+    "python run_diagnosis.py R-0305-orders"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P20_C2",
+   "page": "p20",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_38.py",
+    "python run_diagnosis.py R-0305-orders"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P20_C3",
+   "page": "p20",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_38.py",
+    "python run_diagnosis.py R-0305-orders"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 1.05,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P22_C1",
+   "page": "p22",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_38.py p22"
+   ],
+   "gui": [
+    "wait:600",
+    "open:diagnose.py",
+    "wait:1500",
+    "key:^g",
+    "key:51",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:name = root.split(\":\")[0].split(\".\")[-1]",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-38/diagnose.py",
+   "expectLines": [
+    "name = root.split(\":\")[0].split(\".\")[-1]"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P22_C2",
+   "page": "p22",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:diagnose.py",
+    "wait:1500",
+    "key:^g",
+    "key:52",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:kind = \"TRANSIENT\" if name in TRANSIENT else \"PERMANENT\"",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-38/diagnose.py",
+   "expectLines": [
+    "kind = \"TRANSIENT\" if name in TRANSIENT else \"PERMANENT\""
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P22_C3",
+   "page": "p22",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 3.86,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P23_C1",
+   "page": "p23",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_38.py p23"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_38.py",
+    "python run_diagnosis.py R-0305-orders",
+    "python run_diagnosis.py R-0305-customers"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P23_C2",
+   "page": "p23",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_38.py",
+    "python run_diagnosis.py R-0305-orders",
+    "python run_diagnosis.py R-0305-customers"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P23_C3",
+   "page": "p23",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_38.py",
+    "python run_diagnosis.py R-0305-orders",
+    "python run_diagnosis.py R-0305-customers"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P25_C1",
+   "page": "p25",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_38.py p25"
+   ],
+   "gui": [
+    "wait:600",
+    "open:diagnose.py",
+    "wait:1500",
+    "key:^g",
+    "key:62",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:masked = re.sub(r\"'[^']*'\", \"'?'\", root)",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-38/diagnose.py",
+   "expectLines": [
+    "masked = re.sub(r\"'[^']*'\", \"'?'\", root)"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P25_C2",
+   "page": "p25",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:diagnose.py",
+    "wait:1500",
+    "key:^g",
+    "key:63",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:fingerprint = re.sub(r\"\\d+\", \"#\", masked)",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-38/diagnose.py",
+   "expectLines": [
+    "fingerprint = re.sub(r\"\\d+\", \"#\", masked)"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P25_C3",
+   "page": "p25",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 3.94,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P26_C1",
+   "page": "p26",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python /c/de-course/camera_lecture_38.py p26"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_38.py",
+    "python run_diagnosis.py R-0305-orders"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P26_C2",
+   "page": "p26",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_38.py",
+    "python run_diagnosis.py R-0305-orders"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P26_C3",
+   "page": "p26",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_38.py",
+    "python run_diagnosis.py R-0305-orders"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.49,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ],
+ "declares": {}
+}
