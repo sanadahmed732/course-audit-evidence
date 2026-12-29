@@ -86,13 +86,12 @@
    "page": "25-P07_into_rows",
    "cue": "25-P07",
    "gui": [
-    "open:25/shop-model/first.sql",
     "wait:900",
     "newfile",
     "wait:900",
     "typeat:DROP TABLE IF EXISTS old.first;\nCREATE TABLE old.first AS\nSELECT order_id, ordered_on, card, customer, phone, item_1 AS product, unit_1 AS unit, qty_1 AS quantity, price_1 AS price\nFROM old.sheet\nUNION ALL\nSELECT order_id, ordered_on, card, customer, phone, item_2, unit_2, qty_2, price_2\nFROM old.sheet\nWHERE item_2 IS NOT NULL;\nALTER TABLE old.first ADD PRIMARY KEY (order_id, product);",
     "wait:500",
-    "save:first.sql",
+    "save:/c/course/25/shop-model/first.sql",
     "wait:1200",
     "termfocus",
     "wait:500"
@@ -165,13 +164,12 @@
    "page": "25-P09_sugar_has_a_place",
    "cue": "25-P09",
    "gui": [
-    "open:25/shop-model/second.sql",
     "wait:600",
     "newfile",
     "wait:900",
     "typeat:DROP TABLE IF EXISTS old.products, old.lines, old.orders;\nCREATE TABLE old.products AS SELECT DISTINCT product, unit FROM old.first;\nCREATE TABLE old.lines AS SELECT order_id, product, quantity, price FROM old.first;\nCREATE TABLE old.orders AS SELECT DISTINCT order_id, ordered_on, card, customer, phone FROM old.first;\nALTER TABLE old.products ADD PRIMARY KEY (product);\nALTER TABLE old.orders ADD PRIMARY KEY (order_id);",
     "wait:500",
-    "save:second.sql",
+    "save:/c/course/25/shop-model/second.sql",
     "wait:1200",
     "termfocus",
     "wait:500"
@@ -222,13 +220,12 @@
    "page": "25-P11_two_monas",
    "cue": "25-P11",
    "gui": [
-    "open:25/shop-model/third.sql",
     "wait:600",
     "newfile",
     "wait:900",
     "typeat:BEGIN;\nDROP TABLE IF EXISTS old.customers;\nCREATE TABLE old.customers AS\nSELECT DISTINCT card, customer, phone FROM old.orders;\nALTER TABLE old.customers ADD PRIMARY KEY (card);\nALTER TABLE old.orders DROP COLUMN customer, DROP COLUMN phone;\nCOMMIT;",
     "wait:500",
-    "save:third.sql",
+    "save:/c/course/25/shop-model/third.sql",
     "wait:1200",
     "termfocus",
     "wait:500"
