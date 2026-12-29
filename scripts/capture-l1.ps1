@@ -2939,7 +2939,7 @@ if ($want -eq 'GUI') {
           # is still running" while the program was in fact working. The sentinel is retried on a
           # budget instead of twice, and it is typed after the page's window has already closed,
           # so waiting costs runner minutes, not film seconds.
-          $closeBudget = 300
+          $closeBudget = 60   # was 300: a page that never answers must fail fast, not eat five minutes
           $closeDeadline = (Get-Date).AddSeconds($closeBudget)
           for ($attempt = 1; -not $seen -and ((Get-Date) -lt $closeDeadline); $attempt++) {
             try { [void][Win]::ForceForeground($tp2) } catch { }
