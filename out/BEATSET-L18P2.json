@@ -29,6 +29,7 @@
   "export PATH=\"/c/pgsql/bin:$PATH\"; export PGPASSWORD='write-your-password-here'; psql -h localhost -U postgres -d shop -v ON_ERROR_STOP=1 -c \"DROP SCHEMA IF EXISTS sales CASCADE\" && psql -h localhost -U postgres -d shop -v ON_ERROR_STOP=1 -c \"CREATE SCHEMA sales\" && psql -h localhost -U postgres -d shop -v ON_ERROR_STOP=1 -c \"CREATE TABLE sales.customers (customer_id integer PRIMARY KEY, name text NOT NULL, card text UNIQUE, joined_on date NOT NULL)\" && psql -h localhost -U postgres -d shop -v ON_ERROR_STOP=1 -c \"CREATE TABLE sales.orders (order_id integer PRIMARY KEY, customer_id integer NOT NULL REFERENCES sales.customers, ordered_on date NOT NULL, amount numeric(10,2) NOT NULL CHECK (amount > 0), paid boolean NOT NULL DEFAULT false)\"",
   "export PATH=\"/c/pgsql/bin:$PATH\"; psql -h localhost -U postgres -d shop -c \"SELECT count(*) FROM sales.customers\"",
   "mkdir -p /c/course/18",
+  "cp /c/course/start_queries.py /c/course/check_queries.py /c/course/camera_queries.py /c/course/18/",
   "cd /c/course/18 && /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe start_queries.py",
   "export PATH=\"/c/pgsql/bin:$PATH\"; export PGPASSWORD='write-your-password-here'; cd /c/course/18/shop-queries && psql -h localhost -U postgres -d shop -v ON_ERROR_STOP=1 -f fill.sql",
   "cd /c/course/18/shop-queries && /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe ../camera_queries.py 1",
