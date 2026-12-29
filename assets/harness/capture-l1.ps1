@@ -3666,6 +3666,13 @@ if ($LASTEXITCODE -eq 0) {
     Start-Sleep -Seconds (Get-Random -Minimum 3 -Maximum 10)
   }
   if (-not $pushed) { throw "push to $takeBr never landed" }
+  # TAKE-BRANCH (Main, 29 Dec): takes/<cue> stopped being the delivery path - that branch keeps a
+  # history the runner cannot fast-forward, so SELF-PUSH failed and every line that read it got an
+  # older clip while believing it had the new one. The take's own branch is the truth; name it in
+  # the log with its size and hash so a reader never has to guess.
+  $takeHash = ''
+  try { $takeHash = (Get-FileHash -Algorithm MD5 -LiteralPath $capTake).Hash.ToLower() } catch { }
+  Log ('TAKE-BRANCH=' + $takeBr + ' BYTES=' + (Get-Item -LiteralPath $capTake).Length + ' md5=' + $takeHash)
   # independent delivery path: contents API straight to main
   try {
     $hdrs = @{ Authorization = "Bearer $env:GITHUB_TOKEN"; Accept = 'application/vnd.github+json'; 'User-Agent' = 'capture' }
@@ -3721,5 +3728,9 @@ try {
   & git -c user.name=capture-bot -c user.email=capture-bot@users.noreply.github.com commit -q -m ('take ' + $env:GITHUB_RUN_ID + ' ' + $env:GITHUB_SHA)
   Log ('SELF-COMMIT rc=' + $LASTEXITCODE)
   & git push -q origin ('HEAD:refs/heads/' + $script:selfBranch) 2>&1 | Out-Null
-  Log ('SELF-PUSH rc=' + $LASTEXITCODE + ' branch=' + $script:selfBranch)
+  # SELF-PUSH=warn (Main, 29 Dec): a secondary push that loses a race or meets a history it cannot
+  # fast-forward must not fail a take that already landed on its own branch. Log it and carry on
+  # with a clean exit code, so the run is judged by the take, not by a bookkeeping push.
+  Log ('SELF-PUSH=warn rc=' + $LASTEXITCODE + ' branch=' + $script:selfBranch + ' take-branch=' + $script:selfBranch)
+  $global:LASTEXITCODE = 0
 } catch { Log ('SELF-PUSH-FAIL ' + $_.Exception.Message) }
