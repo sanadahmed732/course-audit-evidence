@@ -1,0 +1,61 @@
+{
+ "lecture": 26,
+ "session": "l26p11-capture",
+ "cwd": "/c/course/26/shop-star",
+ "warm": "C:/course/26/shop-star",
+ "prestage": [
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l26/prestage-p7.sh",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l26/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "cd /c/course/26/shop-star && ls -1"
+ ],
+ "beats": [
+  {
+   "id": "P08_SNOW",
+   "page": "26-P08_more_arms",
+   "cue": "26-P08",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d star -f snow.sql",
+    "python draw_star.py snow.fact_sales",
+    "\"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe\" --no-first-run --no-default-browser-check --new-window \"file:///C:/course/26/shop-star/star.html\" &"
+   ],
+   "expect": "snow is ready",
+   "expectLines": [
+    "snow is ready",
+    "1707.00"
+   ],
+   "linesAfter": 0,
+   "pad": 8.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45,
+   "front": "msedge",
+   "frontHold": 7.0
+  },
+  {
+   "id": "P08_JOINS",
+   "page": "26-P08_more_arms",
+   "cue": "26-P08",
+   "gui": [
+    "termfocus",
+    "wait:700"
+   ],
+   "lines": [
+    "grep -c JOIN by_star.sql by_snow.sql",
+    "psql -d star -f by_star.sql",
+    "psql -d star -f by_snow.sql"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 12.72,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ]
+}
