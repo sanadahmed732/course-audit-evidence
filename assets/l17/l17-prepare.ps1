@@ -103,16 +103,27 @@ function CacheSave($src) {
     }
     if (Test-Path $zip) { Say ("ZIP bytes=" + (Get-Item $zip).Length) }
     if ((Test-Path $zip) -and (Get-Item $zip).Length -gt 300000000) {
-      # bsdtar reads "C:\pg18.zip" as host "C" plus a path, so extract from inside C: with relative names
-      Push-Location 'C:\'
-      $p = Start-Process -FilePath 'tar.exe' -ArgumentList @('-xf','pg18.zip','-C','.') -PassThru -NoNewWindow
-      if (-not $p.WaitForExit(600000)) { Say 'TAR-TIMEOUT'; try { $p.Kill() } catch { } }
-      else { $p.Refresh(); Say ("TAR rc=" + $p.ExitCode) }
-      Pop-Location
+      $sevenZ = 'C:\Program Files\7-Zip\7z.exe'
+      $tarExe = 'C:\Windows\System32\tar.exe'
+      if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
+      if (Test-Path $sevenZ) {
+        # the zip's root folder is pgsql, so extract INTO C:\pg18 to get C:\pg18\pgsql\bin
+        $p = Start-Process -FilePath $sevenZ -ArgumentList @('x','-y',('-o' + $dir),'C:\pg18.zip') -PassThru -NoNewWindow
+        if (-not $p.WaitForExit(600000)) { Say '7Z-TIMEOUT'; try { $p.Kill() } catch { } }
+        else { $p.Refresh(); Say ("7Z rc=" + $p.ExitCode) }
+      }
+      if (-not (Test-Path (Join-Path $dir 'pgsql\bin\initdb.exe')) -and (Test-Path $tarExe)) {
+        Push-Location 'C:\'
+        $p = Start-Process -FilePath $tarExe -ArgumentList @('-xf','C:\pg18.zip','-C',('C:\pg18')) -PassThru -NoNewWindow
+        if (-not $p.WaitForExit(600000)) { Say 'TAR-TIMEOUT'; try { $p.Kill() } catch { } }
+        else { $p.Refresh(); Say ("TAR rc=" + $p.ExitCode) }
+        Pop-Location
+      }
       if (-not (Test-Path (Join-Path $dir 'pgsql\bin\initdb.exe'))) {
-        Say 'TAR-NO-RESULT trying Expand-Archive'
+        Say 'EXTRACT-NO-RESULT trying Expand-Archive'
         try {
-          Expand-Archive -LiteralPath $zip -DestinationPath 'C:\pg18x' -Force -ErrorAction Stop
+          if (Test-Path 'C:\pg18x') { Remove-Item -Recurse -Force 'C:\pg18x' }
+          Expand-Archive -Path $zip -DestinationPath 'C:\pg18x'
           if (Test-Path 'C:\pg18x\pgsql\bin\initdb.exe') { $dir = 'C:\pg18x'; Say 'EXPAND-OK C:\pg18x' }
         } catch { Say ('EXPAND-ERR ' + $_.Exception.Message) }
       }
