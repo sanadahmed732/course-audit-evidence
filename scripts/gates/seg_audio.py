@@ -10,8 +10,8 @@ Every segment is built from a known narration file, so the gate compares the seg
 source instead of guessing what "normal" sound looks like:
 
   1. the file has an audio stream
-  2. mean volume is above -40 dB
-  3. no more than half the segment is silence at -40 dB
+  2. mean volume is above -35 dB
+  3. no more than half the segment is silence at -35 dB
   4. the segment's mean is not far below the run's median (a -35 dB bed beside -20 dB narration)
   5. the segment matches its narration file: mean within 3 dB, and the waveform correlates with the
      source. A slice taken from another cue fails both.
@@ -30,8 +30,8 @@ import subprocess
 import sys
 import tempfile
 
-MEAN_FLOOR_DB = -40.0
-SILENCE_DB = '-40dB'
+MEAN_FLOOR_DB = -35.0
+SILENCE_DB = '-35dB'
 MAX_SILENT_FRACTION = 0.5
 RELATIVE_DROP_DB = 8.0
 SOURCE_MATCH_DB = 3.0
