@@ -52,6 +52,25 @@ PROFILE_BLOCK = [
 ]
 
 
+PSQL_SHIM = "/c/vscode/bin/psql"
+PSQL_CANDIDATES = ["/c/Users/runneradmin/pgsql/bin/psql.exe", "/c/pg18/pgsql/bin/psql.exe",
+                   "/c/tools/pgsql/bin/psql.exe", "/c/Program Files/PostgreSQL/18/bin/psql.exe"]
+
+
+def ensure_psql():
+    """The capture runner has no psql on PATH; the harness builds a shim in /c/vscode/bin. If it is not
+    there, write the same shim here, so the part-one rebuild can run off camera."""
+    if Path("C:/vscode/bin/psql").exists():
+        return True
+    for exe in PSQL_CANDIDATES:
+        if Path(exe.replace("/c/", "C:/")).exists():
+            Path("C:/vscode/bin").mkdir(parents=True, exist_ok=True)
+            Path("C:/vscode/bin/psql").write_text(
+                '#!/bin/bash\nexec "%s" "$@"\n' % exe, encoding="utf-8", newline="\n")
+            return True
+    return False
+
+
 def run(*words, cwd=None):
     done = subprocess.run(list(words), cwd=str(cwd or PROJECT), capture_output=True, text=True)
     return done.returncode, (done.stdout or "") + (done.stderr or "")
@@ -68,6 +87,10 @@ def write(name, text):
 def main():
     if not PROJECT.is_dir():
         print("STOPPED: there is no %s" % PROJECT)
+        return 1
+
+    if not ensure_psql():
+        print("STOPPED: no psql.exe found on this runner")
         return 1
 
     # cue 3 - the database the whole lecture reads
