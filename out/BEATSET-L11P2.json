@@ -1,0 +1,398 @@
+{
+ "lecture": 11,
+ "session": "l11-p2",
+ "cwd": "/c/course",
+ "warm": "C:/course/11/big-day/scripts/meter.py",
+ "prestage": [
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course",
+  "rm -rf /c/course/11",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/start_stream.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/check_stream.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/camera_stream.py /c/course/",
+  "cd /c/course && mkdir -p 11 && cd 11 && cp ../start_stream.py ../check_stream.py . && python start_stream.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/readers.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/batches.py C:/course/11/big-day/scripts/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/forgot_stage.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/forgot.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/door.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/door_fail.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/steps_clean.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/steps_broken.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/steps.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/half.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/load_day.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/stream_broken.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/stream_final.py /c/course/11/",
+  "ls /c/course/11"
+ ],
+ "beats": [
+  {
+   "id": "P02_NEVER_CLOSED",
+   "page": "11-P02_never_closed",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python scripts/forgot.py @1500"
+   ],
+   "setup": [
+    "cd /c/course/11/big-day",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/forgot_stage.py C:/course/11/big-day/scripts/forgot.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 5.08,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P03_WITH_CLOSES",
+   "page": "11-P03_with_closes",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python scripts/forgot.py @1500"
+   ],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/forgot.py C:/course/11/big-day/scripts/forgot.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 2.04,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P04_DOOR",
+   "page": "11-P04_door",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python scripts/door.py @1500"
+   ],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/door.py C:/course/11/big-day/scripts/door.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 3.72,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P05_DOOR_FAILS",
+   "page": "11-P05_door_fails",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python scripts/door.py @1500"
+   ],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/door_fail.py C:/course/11/big-day/scripts/door.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 7.76,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P07_WITH_YIELD",
+   "page": "11-P07_with_yield",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python scripts/steps.py @1500"
+   ],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/steps_broken.py C:/course/11/big-day/scripts/steps.py",
+    "cd /c/course/11/big-day && sed -i '/int(\"two\")/d' scripts/steps.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 3.16,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P08_NO_FINALLY",
+   "page": "11-P08_no_finally",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "open:C:/course/11/big-day/scripts/steps.py",
+    "wait:1400",
+    "key:^g",
+    "wait:400",
+    "typeat:5",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    try:\n        yield\n    finally:",
+    "key:^s",
+    "wait:1400",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/steps_broken.py C:/course/11/big-day/scripts/steps.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 15.02,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P08_NO_FINALLY_B",
+   "page": "11-P08_no_finally",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python scripts/steps.py @1500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 4.32,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P10_HALF_REPORT",
+   "page": "11-P10_half_report",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cat out/report.csv @900",
+    "python scripts/half.py @1200",
+    "cat out/report.csv @1500"
+   ],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/half.py C:/course/11/big-day/scripts/half.py",
+    "cd /c/course/11/big-day && printf 'order,quantity\\n91,5\\n92,2\\n93,7\\n' > out/report.csv"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0.0,
+   "typeMs": 191,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P12_REUSE",
+   "page": "11-P12_reuse",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cat scripts/load_day.py @900",
+    "python scripts/load_day.py @1500"
+   ],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/steps.py C:/course/11/big-day/scripts/steps.py",
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/load_day.py C:/course/11/big-day/scripts/load_day.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0.01,
+   "typeMs": 255,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P15_THE_TASK",
+   "page": "11-P15_the_task",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python run_day.py @1200",
+    "cat run_day.py @1200",
+    "cat README.md @1500"
+   ],
+   "setup": [
+    "rm -f /c/course/11/big-day/stream.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0.02,
+   "typeMs": 275,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P18_CHECK_STREAM",
+   "page": "11-P18_check_stream",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python ../check_stream.py @1500"
+   ],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/stream_broken.py C:/course/11/big-day/scripts/stream.py",
+    "cp /c/course/check_stream.py /c/course/11/check_stream.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 7.04,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P18_CHECK_STREAM_B",
+   "page": "11-P18_check_stream",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "open:C:/course/11/big-day/scripts/stream.py",
+    "wait:1400",
+    "key:^g",
+    "wait:400",
+    "typeat:10",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:200",
+    "typeat:        for row in csv.DictReader(file):",
+    "key:^s",
+    "wait:1400",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_stream.py @1500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 7.04,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P19_CHECK_READY",
+   "page": "11-P19_check_ready",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python ../check_stream.py @1200"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 4.14,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P19_CHECK_READY_B",
+   "page": "11-P19_check_ready",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "open:C:/course/11/big-day/scripts/stream.py",
+    "wait:1400",
+    "key:^g",
+    "wait:400",
+    "typeat:18",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    try:\n        yield file\n    finally:",
+    "key:^s",
+    "wait:1400",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_stream.py @1500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 3.84,
+   "typeMs": 400,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P01_OPEN_DAY",
+   "page": "11-P01_open_day",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python run_day.py @1200",
+    "head -n 3 out/big.csv @1200",
+    "ls out @900"
+   ],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/stream_final.py C:/course/11/big-day/scripts/stream.py",
+    "rm -f /c/course/11/big-day/out/big.csv"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0.0,
+   "typeMs": 235,
+   "fixtures": {},
+   "afterSha": {}
+  }
+ ],
+ "declares": {
+  "P15_THE_TASK": [
+   "C:/course/11/big-day/run_day.py",
+   "C:/course/11/big-day/README.md"
+  ],
+  "P10_HALF_REPORT": [
+   "C:/course/11/big-day/out/report.csv"
+  ],
+  "P01_OPEN_DAY": [
+   "C:/course/11/big-day/run_day.py"
+  ],
+  "P12_REUSE": [
+   "C:/course/11/big-day/scripts/load_day.py"
+  ]
+ }
+}
