@@ -105,14 +105,16 @@ function CacheSave($src) {
     if ((Test-Path $zip) -and (Get-Item $zip).Length -gt 300000000) {
       $sevenZ = 'C:\Program Files\7-Zip\7z.exe'
       $tarExe = 'C:\Windows\System32\tar.exe'
+      if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
       if (Test-Path $sevenZ) {
-        $p = Start-Process -FilePath $sevenZ -ArgumentList @('x','-y','-oC:\','C:\pg18.zip') -PassThru -NoNewWindow
+        # the zip's root folder is pgsql, so extract INTO C:\pg18 to get C:\pg18\pgsql\bin
+        $p = Start-Process -FilePath $sevenZ -ArgumentList @('x','-y',('-o' + $dir),'C:\pg18.zip') -PassThru -NoNewWindow
         if (-not $p.WaitForExit(600000)) { Say '7Z-TIMEOUT'; try { $p.Kill() } catch { } }
         else { $p.Refresh(); Say ("7Z rc=" + $p.ExitCode) }
       }
       if (-not (Test-Path (Join-Path $dir 'pgsql\bin\initdb.exe')) -and (Test-Path $tarExe)) {
         Push-Location 'C:\'
-        $p = Start-Process -FilePath $tarExe -ArgumentList @('-xf','pg18.zip') -PassThru -NoNewWindow
+        $p = Start-Process -FilePath $tarExe -ArgumentList @('-xf','C:\pg18.zip','-C',('C:\pg18')) -PassThru -NoNewWindow
         if (-not $p.WaitForExit(600000)) { Say 'TAR-TIMEOUT'; try { $p.Kill() } catch { } }
         else { $p.Refresh(); Say ("TAR rc=" + $p.ExitCode) }
         Pop-Location
