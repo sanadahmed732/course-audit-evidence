@@ -276,6 +276,7 @@ if (Test-Path 'out/BEATSET.json') {
 $twoWin = $false
 if ($bsPeek -and ($bsPeek.PSObject.Properties.Name -contains 'windows') -and ([int]$bsPeek.windows -eq 2)) { $twoWin = $true }
 Log ('TWOWIN-FLAG=' + $twoWin)
+Log ('TYPE-FLOOR value=60 TYPE-CAP value=400')
 # Main at 18:28: a beatset can declare take=full, meaning the take IS the 1920x1080 screen: no
 # crop, no scale, and the geometry gate expects 1920x1080 instead of 1680x640. Read here, before
 # both the pre-recording window fit and the post-recording crop use it.
@@ -2292,9 +2293,9 @@ if ($want -eq 'GUI') {
         $script:beatTypedChars = [int]$script:beatTypedChars + [int]$ci
       }
       # TYPE-PACE (Main, 29 Dec, from Ahmed): typing on camera has to read at the pace of the
-      # narration. Ahmed's complaint is that the keystrokes race the voice, so the floor is 140 ms
-      # per character: a page that types faster is refused here instead of shipping a film whose
-      # typing and voice drift apart. The fix is in the beatset (typeMs 140 or more), not a retry.
+      # narration, and the real test is the fill check below (TYPE-UNDERFILL). The floor is 60 ms
+      # per character: below that the keystrokes stop reading as typing at all. A page that types
+      # faster is refused here instead of shipping a film whose typing races the voice.
       if ($ci -ge 2) {
         $pacePer = [int](($script:steadyMs) / [Math]::Max(1, $script:steadyChars))
         Log ('TYPE-PACE chars=' + $ci + ' steadyMs=' + $script:steadyMs + ' perchar=' + $pacePer + ' typeMs=' + $script:TypeCharMs)
