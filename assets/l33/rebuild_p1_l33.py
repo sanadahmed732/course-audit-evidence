@@ -13,7 +13,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-PROJECT = Path("/c/course/33/shop-inbox")
+PROJECT = Path("C:/course/33/shop-inbox")
 PROOF = PROJECT / "PROOF.txt"
 
 EDITS = [
