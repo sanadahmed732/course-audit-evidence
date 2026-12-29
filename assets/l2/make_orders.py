@@ -30,7 +30,6 @@ while day.year == 2014:
         order_number += pick(1, 9)
         quantity = pick(1, 20)
         cancelled = pick(1, 100) <= (45 if busy else 9)
-
         status = "Cancelled" if cancelled else "Paid"
         lines.append(f"CA-2014-{order_number},{day},{quantity},{status}")
     path = INBOX / f"orders_{day}.csv"
