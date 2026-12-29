@@ -29,5 +29,183 @@ ALTER SCHEMA
 + cp /d/a/course-audit-evidence/course-audit-evidence/assets/l21/pg.env /c/course/17/shop-db/pg.env
 + cp /d/a/course-audit-evidence/course-audit-evidence/assets/l18/start_queries.py /c/course/18/
 + cp /d/a/course-audit-evidence/course-audit-evidence/assets/l19/start_joins.py /c/course/19/
-cp: cannot stat '/d/a/course-audit-evidence/course-audit-evidence/assets/l19/start_joins.py': No such file or directory
-+ exit 1
++ cp /d/a/course-audit-evidence/course-audit-evidence/assets/l20/start_totals.py /c/course/20/
++ cp /d/a/course-audit-evidence/course-audit-evidence/assets/l21/start_rows.py /c/course/21/
++ for d in 18 19 20 21
++ cd /c/course/18
+++ ls start_queries.py
+++ head -1
++ s=start_queries.py
++ python start_queries.py
+Made : shop-queries
+Data : made up
++ for d in 18 19 20 21
++ cd /c/course/19
+++ ls start_joins.py
+++ head -1
++ s=start_joins.py
++ python start_joins.py
+Made : shop-joins
+Data : made up
++ for d in 18 19 20 21
++ cd /c/course/20
+++ ls start_totals.py
+++ head -1
++ s=start_totals.py
++ python start_totals.py
+Made : shop-totals
+Data : made up
++ for d in 18 19 20 21
++ cd /c/course/21
+++ ls start_rows.py
+++ head -1
++ s=start_rows.py
++ python start_rows.py
+Made : shop-rows
+Data : made up
++ mkdir -p /c/course/23
++ cp /d/a/course-audit-evidence/course-audit-evidence/assets/l23/start_fast.py /d/a/course-audit-evidence/course-audit-evidence/assets/l23/check_fast.py /d/a/course-audit-evidence/course-audit-evidence/assets/l23/camera_fast.py /c/course/23/
++ cd /c/course/23
++ python start_fast.py
+Made : shop-fast
+Data : made up
++ cd /c/course/23/shop-fast
++ source /c/course/17/shop-db/pg.env
+++ export PGHOST=127.0.0.1
+++ PGHOST=127.0.0.1
+++ export PGPORT=5432
+++ PGPORT=5432
+++ export PGUSER=shop
+++ PGUSER=shop
+++ export PGPASSWORD=not-a-real-password
+++ PGPASSWORD=not-a-real-password
++ psql -q -f back.sql
+only the indexes of the keys are left
+shop is back
++ mkdir -p /c/course/24
++ cp /d/a/course-audit-evidence/course-audit-evidence/assets/l24/start_flow.py /d/a/course-audit-evidence/course-audit-evidence/assets/l24/check_flow.py /d/a/course-audit-evidence/course-audit-evidence/assets/l24/camera_flow.py /c/course/24/
++ cd /c/course/24
++ python start_flow.py
+Made : shop-flow
+Data : made up
++ cd /c/course/24/shop-flow
++ source /c/course/17/shop-db/pg.env
+++ export PGHOST=127.0.0.1
+++ PGHOST=127.0.0.1
+++ export PGPORT=5432
+++ PGPORT=5432
+++ export PGUSER=shop
+++ PGUSER=shop
+++ export PGPASSWORD=not-a-real-password
+++ PGPASSWORD=not-a-real-password
++ psql -c 'CREATE DATABASE warehouse'
+CREATE DATABASE
++ psql -q -d warehouse -f warehouse.sql
+warehouse is empty
++ cp /d/a/course-audit-evidence/course-audit-evidence/assets/l24/p2files/extract.sql /d/a/course-audit-evidence/course-audit-evidence/assets/l24/p2files/load.sql /d/a/course-audit-evidence/course-audit-evidence/assets/l24/p2files/transform.sql /d/a/course-audit-evidence/course-audit-evidence/assets/l24/p2files/products.sql .
++ psql -q -f extract.sql
++ psql -q -d warehouse -f load.sql
++ psql -q -d warehouse -f transform.sql
+psql:transform.sql:2: NOTICE:  table "months" does not exist, skipping
++ psql -q -d warehouse -f products.sql
++ python ../camera_flow.py 1
+Ready to record
++ python -
+join fixed
++ grep -n 'LEFT JOIN raw.orders' bank/transform.sql
+7:LEFT JOIN raw.orders AS o ON o.order_id = p.order_id
++ psql -q -d warehouse -c 'SELECT month, orders, total FROM mart.months ORDER BY month'
+  month  | orders |  total  
+---------+--------+---------
+ 2026-11 |      1 |  510.00
+ 2026-12 |     11 | 3859.00
+(2 rows)
+
++ psql -q -c 'SELECT count(*), sum(amount) FROM sales.orders'
+ count |   sum   
+-------+---------
+    12 | 4369.00
+(1 row)
+
++ python ../check_flow.py --part 1
+OK       PostgreSQL         18.7
+OK       bank/extract.sql
+OK       bank/load.sql
+OK       bank/transform.sql
+OK       bank/serve.sql
+OK       path.csv
+READY
++ git config --global user.name 'Ahmed Sanad'
++ git config --global user.email sanadahmed732@users.noreply.github.com
++ git config --global init.defaultBranch main
++ git init -b main
+Initialized empty Git repository in C:/course/24/shop-flow/.git/
++ git add .
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'TASK.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'bad.csv', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'bank/extract.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'bank/load.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'bank/serve.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'bank/transform.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'batch.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'design.csv', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'etl.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'extract.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'load.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'many.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'map.csv', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'path.csv', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'products.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'show_map.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'stream.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'till.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'transform.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'warehouse.sql', LF will be replaced by CRLF the next time Git touches it
++ git commit -m 'Answer part one'
+[main (root-commit) 6053b44] Answer part one
+ 21 files changed, 224 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 TASK.md
+ create mode 100644 bad.csv
+ create mode 100644 bank/extract.sql
+ create mode 100644 bank/load.sql
+ create mode 100644 bank/serve.sql
+ create mode 100644 bank/transform.sql
+ create mode 100644 batch.py
+ create mode 100644 design.csv
+ create mode 100644 etl.py
+ create mode 100644 extract.sql
+ create mode 100644 load.sql
+ create mode 100644 many.py
+ create mode 100644 map.csv
+ create mode 100644 path.csv
+ create mode 100644 products.sql
+ create mode 100644 show_map.py
+ create mode 100644 stream.py
+ create mode 100644 till.py
+ create mode 100644 transform.sql
+ create mode 100644 warehouse.sql
++ python ../camera_flow.py 2
+Ready to record
++ python -
+design fixed
++ grep -n '^manager' design.csv
+2:manager,pace,batch,every morning at 8
+3:manager,order,ELT,I ask for something new
+4:manager,store,warehouse,I compare three years
++ git add design.csv
+warning: in the working copy of 'design.csv', LF will be replaced by CRLF the next time Git touches it
++ git commit -m 'Let the request decide'
+[main ff9f6ea] Let the request decide
+ 1 file changed, 1 insertion(+), 1 deletion(-)
++ git status --short
++ python till.py
++ python till.py
++ python batch.py
++ wc -l
+12
++ cat out/position.txt
+730+ '[' -d /c/course/24/shop-flow ']'
++ echo 'PRESTAGE-P2 done'
+PRESTAGE-P2 done
