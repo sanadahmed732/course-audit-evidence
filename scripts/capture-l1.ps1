@@ -3303,6 +3303,8 @@ try { & git add -A 2>$null; Log ('STAGE-RESIDUE rc=' + $LASTEXITCODE) } catch { 
 try {
   & git -c user.name=capture-bot -c user.email=capture-bot@users.noreply.github.com commit -q -m ('take ' + $env:GITHUB_RUN_ID + ' ' + $env:GITHUB_SHA)
   Log ('SELF-COMMIT rc=' + $LASTEXITCODE)
-  & git push -q origin ('HEAD:refs/heads/' + $script:selfBranch) 2>&1 | Out-Null
+  # --force: the take branch is per-lecture scratch. Run 52528849303 lost a completed 15 MB clip
+  # because its history was not a fast-forward of the branch an earlier take left behind.
+  & git push -q --force origin ('HEAD:refs/heads/' + $script:selfBranch) 2>&1 | Out-Null
   Log ('SELF-PUSH rc=' + $LASTEXITCODE + ' branch=' + $script:selfBranch)
 } catch { Log ('SELF-PUSH-FAIL ' + $_.Exception.Message) }

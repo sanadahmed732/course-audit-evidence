@@ -169,7 +169,7 @@ def part_one():
         gui=['wait:600', 'open:erd.md', 'wait:1200', 'key:^{HOME}', 'wait:200',
              'key:{DOWN}', 'wait:80', 'key:{DOWN}', 'wait:80', 'key:{DOWN}', 'wait:80',
              'key:{DOWN}', 'wait:80', 'key:{DOWN}', 'wait:80', 'key:{DOWN}', 'wait:80',
-             'key:{DOWN}', 'wait:80', 'key:{END}', 'wait:200', 'key:+{HOME}', 'wait:200',
+             'key:{DOWN}', 'wait:80', 'key:{HOME}', 'wait:200', 'key:{ENTER}', 'wait:200',
              'typeat:    orders ||--o{ payments : "is paid by"', 'wait:400', 'key:^s', 'wait:800',
              'termfocus', 'wait:400']))
     beats.append(beat('P20_CHECK2', '20_one_payment', 20,
