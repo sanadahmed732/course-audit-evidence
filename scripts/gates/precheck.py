@@ -16,7 +16,7 @@ import json, os, re, subprocess, sys
 
 FLOOR, CAP, PAD_MAX = 45, 400, 0.3
 SYNC_MAX = 0.3
-DUP_GATE = '/workspace/gates/dup_gate.py'
+DUP_GATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dup_gate.py')
 
 
 def dirs_from(paths):
