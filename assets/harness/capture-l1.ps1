@@ -2285,6 +2285,17 @@ if ($want -eq 'GUI') {
         $script:steadyChars = $ci - 1
         $script:steadyMs = [int]((($tLast) - ($tFirst)).TotalMilliseconds)
       }
+      # TYPE-PACE (Main, 29 Dec, from Ahmed): typing on camera has to read at the pace of the
+      # narration. Ahmed's complaint is that the keystrokes race the voice, so the floor is 140 ms
+      # per character: a page that types faster is refused here instead of shipping a film whose
+      # typing and voice drift apart. The fix is in the beatset (typeMs 140 or more), not a retry.
+      if ($ci -ge 2) {
+        $pacePer = [int](($script:steadyMs) / [Math]::Max(1, $script:steadyChars))
+        Log ('TYPE-PACE chars=' + $ci + ' steadyMs=' + $script:steadyMs + ' perchar=' + $pacePer + ' typeMs=' + $script:TypeCharMs)
+        if ($pacePer -lt 140) {
+          throw ('TYPE-TOO-FAST ' + $pacePer + ' ms per character; the floor is 140, so the typing runs ahead of the narration. Raise typeMs in the beatset.')
+        }
+      }
       if ($i -lt ($n - 1) -or $t.EndsWith("`n")) {
         Start-Sleep -Milliseconds 400
         [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
