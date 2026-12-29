@@ -27,14 +27,23 @@
     "wait:500"
    ],
    "lines": [
-    "source ../../17/shop-db/pg.env",
-    "psql -d design -f same.sql",
+    "source /c/course/17/shop-db/pg.env",
+    "psql -d design -f /c/course/31/shop-design/same.sql",
     "psql -d design -c \"SELECT * FROM control.watermarks ORDER BY table_name\""
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "from_all_lines | in_the_target | different",
+    "----------------+---------------+-----------",
+    "36053 |         36053 |         0",
+    "from_all_lines | in_the_target | different",
+    "table_name |      watermark",
+    "------------+---------------------",
+    "orders     | 2026-12-19 21:54:00",
+    "refunds    | -infinity"
+   ],
    "linesAfter": 0,
-   "pad": 6.76,
+   "pad": 5.46,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -51,12 +60,16 @@
     "wait:500"
    ],
    "lines": [
-    "psql -d design -f columns.sql"
+    "psql -d design -f /c/course/31/shop-design/columns.sql"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "by_written_at | by_ordered_at",
+    "---------------+---------------",
+    "146 |           127"
+   ],
    "linesAfter": 0,
-   "pad": 13.02,
+   "pad": 11.89,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -73,12 +86,16 @@
     "wait:500"
    ],
    "lines": [
-    "psql -d design -f clock.sql"
+    "psql -d design -f /c/course/31/shop-design/clock.sql"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "after_the_data | after_the_clock | lost",
+    "----------------+-----------------+------",
+    "146 |             133 |   13"
+   ],
    "linesAfter": 0,
-   "pad": 11.9,
+   "pad": 10.78,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -114,20 +131,17 @@
     "wait:500"
    ],
    "lines": [
-    "cat design.md",
+    "cat /c/course/31/shop-design/design.md",
     "git add .",
     "git commit -m \"Finish the design before the code\""
    ],
    "expect": "C:/course/31/shop-design/design.md",
    "expectLines": [
-    "- watermark: the largest written_at that we loaded, never the clock",
-    "- watermark_moves: after the load, in the same transaction",
-    "- quiet_night: the watermark stays where it is",
-    "- checkpoint: one for each step of 30 days in the first load",
-    "- after_a_failure: the broken step leaves nothing, and we go on after the last checkpoint",
-    "- not_seen: a line that the app deletes from orders",
-    "The title and 8 decisions are there",
-    "The cursor is on line 11, the empty line at the end of the file"
+    "# Design: the orders, from the app to the report",
+    "- source: shop.branches, shop.offers and shop.orders",
+    "- target: the same three names in report",
+    "- runs: every night at 23:45, after the data of 22:00",
+    "1 file changed, 6 insertions(+)"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -177,14 +191,7 @@
    ],
    "expect": "C:/course/31/shop-design/load_new.sql",
    "expectLines": [
-    "WHERE written_at > :'after' AND written_at <= :'until';",
-    "INSERT INTO :target.orders",
-    "SELECT * FROM work.clean_orders",
-    "ON CONFLICT (order_id) DO UPDATE SET status = EXCLUDED.status, items_amount = EXCLUDED.items_amount;",
-    "UPDATE control.watermarks",
-    "SET watermark = coalesce((SELECT max(written_at) FROM work.new_orders), watermark)",
-    "WHERE table_name = 'orders';",
-    "Four lines are there. The last one says from where, and nothing says w"
+    "2 files changed, 7 insertions(+)"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -204,14 +211,23 @@
     "wait:500"
    ],
    "lines": [
-    "python run.py --first --break-at 5",
+    "python /c/course/31/shop-design/run.py --first --break-at 5",
     "psql -d design -c \"SELECT * FROM control.checkpoints\"",
     "psql -d design -c \"SELECT count(*) AS orders, max(order_day) AS last_day FROM report.orders\""
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "full         branches       3 lines",
+    "step  1      2026-01-01 to 2026-01-31   3665 lines",
+    "step  2      2026-01-31 to 2026-03-02   3667 lines",
+    "step  3      2026-03-02 to 2026-04-01   3663 lines",
+    "job      |     done_until",
+    "--------------+---------------------",
+    "first orders | 2026-05-01 00:00:00",
+    "orders |  last_day"
+   ],
    "linesAfter": 0,
-   "pad": 6.18,
+   "pad": 5.06,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -228,12 +244,17 @@
     "wait:500"
    ],
    "lines": [
-    "python run.py --first"
+    "python /c/course/31/shop-design/run.py --first"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "full         branches       3 lines",
+    "CHECKPOINT   2026-05-01 00:00 is done, so we go on from there",
+    "step  5      2026-05-01 to 2026-05-31   3689 lines",
+    "step  6      2026-05-31 to 2026-06-30   3678 lines"
+   ],
    "linesAfter": 0,
-   "pad": 13.69,
+   "pad": 12.57,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -250,14 +271,23 @@
     "wait:500"
    ],
    "lines": [
-    "psql -d design -f nextday.sql",
-    "python run.py",
-    "python run.py"
+    "psql -d design -f /c/course/31/shop-design/nextday.sql",
+    "python /c/course/31/shop-design/run.py",
+    "python /c/course/31/shop-design/run.py"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "19 December is there now",
+    "full         branches       3 lines",
+    "full         offers       120 lines",
+    "incremental  orders       122 lines after 2026-12-18 21:47",
+    "FINISHED",
+    "full         branches       3 lines",
+    "full         offers       120 lines",
+    "incremental  orders       122 lines after 2026-12-18 21:47"
+   ],
    "linesAfter": 0,
-   "pad": 11.96,
+   "pad": 8.59,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -274,12 +304,17 @@
     "wait:500"
    ],
    "lines": [
-    "psql -d design -f same.sql"
+    "psql -d design -f /c/course/31/shop-design/same.sql"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "from_all_lines | in_the_target | different",
+    "----------------+---------------+-----------",
+    "36053 |         36053 |         0",
+    "from_all_lines | in_the_target | different"
+   ],
    "linesAfter": 0,
-   "pad": 13.31,
+   "pad": 12.18,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -309,20 +344,21 @@
     "wait:500"
    ],
    "lines": [
-    "python ../check_design.py --part 2",
+    "python /c/course/31/check_design.py --part 2",
     "git add .",
     "git commit -m \"Keep the watermark in a quiet night\"",
-    "python ../check_design.py --part 2"
+    "python /c/course/31/check_design.py --part 2"
    ],
    "expect": "C:/course/31/shop-design/refundload.sql",
    "expectLines": [
-    "SET watermark = coalesce((SELECT max(written_at) FROM new_refunds), watermark)",
-    "OK       PostgreSQL         18.7 / OK       refunddesign.md / WRONG   ",
-    "Line 14 takes the largest written_at, and nothing else",
-    "Line 14 reads: SET watermark = coalesce((SELECT max(written_at) FROM n",
-    "A new prompt. A warning about LF and CRLF may appear, and it is fine",
-    "1 file changed",
-    "OK       PostgreSQL         18.7 / OK       refunddesign.md / OK      "
+    "OK       PostgreSQL         18.7",
+    "OK       refunddesign.md",
+    "WRONG    refundload.sql",
+    "Night 2, and nothing is new",
+    "1 file changed, 1 insertion(+), 1 deletion(-)",
+    "OK       PostgreSQL         18.7",
+    "OK       refunddesign.md",
+    "WRONG    refundload.sql"
    ],
    "linesAfter": 0,
    "pad": 0.0,
