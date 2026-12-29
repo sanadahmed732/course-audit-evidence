@@ -3227,6 +3227,9 @@ if ($want -eq 'GUI') {
           }
           if (-not $seen) { Start-Sleep -Seconds 6 }
           }
+          # one more read when the loop broke on a screen change before any text came back: the
+          # page then failed as PAGE-EXPECT-NOREAD although its output was on screen (run 52577499982)
+          if (-not $lastTxt) { try { $lastTxt = [string](Screen-Text $tp2) } catch { } }
           if (-not $seen) { Log ('PAGECLOSE-NO-ECHO ' + $b.id + ' attempts=' + ($attempt - 1) + ' budget=' + $closeBudget) }
           # PAGE-EXPECT (Main, 27 Dec): a terminal page that prints a traceback where the bitset
           # expects a dictionary, or prints nothing where it expects two lines, used to pass as
