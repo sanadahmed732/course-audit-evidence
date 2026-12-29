@@ -1,0 +1,245 @@
+{
+ "lecture": 29,
+ "session": "l29p2-capture",
+ "cwd": "/c/course/29/shop-spec",
+ "warm": "C:/course",
+ "prestage": [
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Program Files/PostgreSQL/18/bin/psql.exe\" \"$@\"\\n' > /c/vscode/bin/psql && chmod +x /c/vscode/bin/psql && /c/vscode/bin/psql --version",
+  "grep -q '^export PGDATABASE=' /c/course/17/shop-db/pg.env || echo 'export PGDATABASE=shop' >> /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/course/29",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l29/camera_spec.py /d/a/course-audit-evidence/course-audit-evidence/assets/l29/check_spec.py /d/a/course-audit-evidence/course-audit-evidence/assets/l29/start_spec.py /c/course/29/",
+  "cd /c/course/29",
+  "python start_spec.py"
+ ],
+ "beats": [
+  {
+   "id": "29-P01_ALL_PASS_C29-P01",
+   "page": "29-P01_all_pass",
+   "cue": "29-P01",
+   "setup": [
+    "# capture.start: Record this shot last, after 29-P14. A new Git Bash window, in /c/course/29/shop-spec. On disk before recording, off camera: /c/course/29/shop-spec/map.csv and /c/course/29/shop-spec/accept.sql, as 29-P06 and 29-P10 left them. The table report.weekly_sales is there too, as 29-P11 built it."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "source ../../17/shop-db/pg.env",
+    "python sources.py map.csv",
+    "psql -d delivery -v now='2026-12-19 09:00' -f accept.sql"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 7.73,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "29-P04_WRITE_LIMITS_C29-P04",
+   "page": "29-P04_write_limits",
+   "cue": "29-P04",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/29/shop-spec, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/29/shop-spec/spec.md, as cue 11 left it. One VS Code window is open on /c/course/29/shop-spec, and no dialog is on the screen. This page creates no file: spec.md already exists, and each save writes to the same path: /c/course/29/shop-spec/spec.md."
+   ],
+   "gui": [
+    "wait:600",
+    "open:spec.md",
+    "key:^{END}",
+    "typeat:- allowed_error_percent: 0.5",
+    "typeat:- against: finance.closed_weeks",
+    "typeat:- missing_rows: 0",
+    "typeat:- repeated_keys: 0",
+    "key:^s",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 10.43,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "29-P06_WRITE_MAP_C29-P06",
+   "page": "29-P06_write_map",
+   "cue": "29-P06",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/29/shop-spec, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/29/shop-spec/map.csv, /c/course/29/shop-spec/sources.py, made by start_spec.py. The database delivery is there too, made by tables.sql. One VS Code window is open on /c/course/29/shop-spec, and no dialog is on the screen. This page creates no file: map.csv already exists, and each save writes to the same path: /c/course/29/shop-spec/map.csv."
+   ],
+   "gui": [
+    "wait:600",
+    "open:map.csv",
+    "key:^{END}",
+    "typeat:week_start,shop.orders.ordered_at,the Saturday on or before the day,yes",
+    "typeat:branch,shop.orders.branch_name,as it is,yes",
+    "typeat:sales,shop.orders.amount,add up the orders that are not cancelled,yes",
+    "typeat:goal,,Who keeps the goal of each branch?,ask",
+    "key:^s",
+    "typeat:branch,shop.branches.name,join on branch_id,yes",
+    "key:^s",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "29-P09_SIGNED_C29-P09",
+   "page": "29-P09_signed",
+   "cue": "29-P09",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/29/shop-spec, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/29/shop-spec/spec.md, as 29-P04 left it. One VS Code window is open on /c/course/29/shop-spec, and no dialog is on the screen. This page creates no file: spec.md already exists, and each save writes to the same path: /c/course/29/shop-spec/spec.md."
+   ],
+   "gui": [
+    "wait:600",
+    "open:spec.md",
+    "key:^{END}",
+    "typeat:- out_of_scope: the goal of each branch",
+    "typeat:- signed_by: the owner on 2026-12-17",
+    "key:^s",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "git add .",
+    "git commit -m \"Sign the page with its map\""
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 5.85,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "29-P10_WRITE_TESTS_C29-P10",
+   "page": "29-P10_write_tests",
+   "cue": "29-P10",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/29/shop-spec, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/29/shop-spec/accept.sql, /c/course/29/shop-spec/build.sql, made by start_spec.py. The database delivery is there too, made by tables.sql. One VS Code window is open on /c/course/29/shop-spec, and no dialog is on the screen. This page creates no file: accept.sql already exists, and each save writes to the same path: /c/course/29/shop-spec/accept.sql."
+   ],
+   "gui": [
+    "wait:600",
+    "open:accept.sql",
+    "key:^{END}",
+    "typeat:WITH tests (test, allowed, found) AS (",
+    "typeat:SELECT 'repeated keys', 0, count(*) - count(DISTINCT (week_start, branch))",
+    "typeat:FROM report.weekly_sales",
+    "typeat:UNION ALL",
+    "typeat:SELECT 'missing rows', 0, count(*)",
+    "typeat:FROM finance.closed_weeks AS c",
+    "typeat:LEFT JOIN report.weekly_sales AS r USING (week_start, branch)",
+    "typeat:WHERE r.sales IS NULL",
+    "typeat:UNION ALL",
+    "typeat:SELECT 'difference in percent', 0.5, max(abs(r.sales - c.sales) * 100 / c.sales)",
+    "typeat:FROM finance.closed_weeks AS c",
+    "typeat:JOIN report.weekly_sales AS r USING (week_start, branch)",
+    "typeat:UNION ALL",
+    "typeat:SELECT 'age in hours', 9, extract(epoch FROM timestamp :'now' - loaded_until) / 3600",
+    "typeat:FROM shop.loads",
+    "typeat:WHERE report = 'weekly_sales'",
+    "typeat:)",
+    "typeat:SELECT test, allowed, round(found, 2) AS found, CASE WHEN found <= allowed THEN 'PASS' ELSE 'FAIL' END AS result",
+    "typeat:FROM tests;",
+    "key:^s",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d delivery -v now='2026-12-19 09:00' -f accept.sql"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 21
+  },
+  {
+   "id": "29-P11_ONE_LINE_FIX_C29-P11",
+   "page": "29-P11_one_line_fix",
+   "cue": "29-P11",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/29/shop-spec, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/29/shop-spec/build.sql, with its WHERE on line 10. On disk before recording, off camera: /c/course/29/shop-spec/accept.sql, as 29-P10 left it. One VS Code window is open on /c/course/29/shop-spec, and no dialog is on the screen. This page creates no file: build.sql already exists, and each save writes to the same path: /c/course/29/shop-spec/build.sql."
+   ],
+   "gui": [
+    "wait:600",
+    "open:build.sql",
+    "typeat:WHERE o.ordered_at >= '2026-12-05' AND o.status <> 'cancelled'",
+    "key:^s",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d delivery -v now='2026-12-19 09:00' -f accept.sql",
+    "git add .",
+    "git commit -m \"Test the report, and leave out the cancelled orders\""
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 1.53,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "29-P14_TOTAL_HIDES_C29-P14",
+   "page": "29-P14_total_hides",
+   "cue": "29-P14",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/29/shop-spec, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/29/shop-spec/refunds.md, /c/course/29/shop-spec/refundmap.csv, /c/course/29/shop-spec/refundtest.sql, with the recording answers in them. To get them there, before recording, off camera, copy camera_spec.py to /c/course/29/camera_spec.py and type python ../camera_spec.py 2. It says Ready to record. One VS Code window is open on /c/course/29/shop-spec, and no dialog is on the screen. This page creates no file: refundtest.sql already exists, and each save writes to the same path: /c/course/29/shop-spec/refundtest.sql.",
+    "cd /c/course/29 && python camera_spec.py 2"
+   ],
+   "gui": [
+    "wait:600",
+    "open:refundtest.sql",
+    "typeat:SELECT 'difference in percent', 0.5, max(abs(r.refunds - c.refunds) * 100 / c.refunds)",
+    "key:^s",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_spec.py --part 2",
+    "git commit -m \"Measure each row alone\"",
+    "python ../check_spec.py --part 2"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 3.48,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ],
+ "declares": {}
+}
