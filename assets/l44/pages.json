@@ -1,0 +1,765 @@
+{
+  "lecture": 44,
+  "part": 1,
+  "footer": "Lecture 44",
+  "cwd": "/c/de-course/lecture-44",
+  "capture_tag": "TESTED LOCALLY on Linux with DuckDB 2.0.1 only, as a local DuckDB workflow on synthetic data. NOT TESTED on Windows; NOT TESTED on any cloud warehouse, cluster, Spark, Kafka, Flink or other nonlocal service.",
+  "pages": [
+    {
+      "id": "p01",
+      "n": 1,
+      "title": "Warehouse Fundamentals",
+      "type": "slide",
+      "layout": "title",
+      "motion": "a big box of raw rows is split into a neat table, then the part label appears",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Warehouse Fundamentals",
+          "ar": "أساسيات المستودع"
+        },
+        {
+          "cue": 3,
+          "term": "Part One",
+          "ar": "الجزء الأول"
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "n": 2,
+      "title": "OLTP vs Warehouse",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "two desks: a cashier taps one order at a time, and an analyst reads a long report",
+      "items": [
+        {
+          "cue": 1,
+          "term": "OLTP",
+          "ar": "تسجيل العمليات"
+        },
+        {
+          "cue": 2,
+          "term": "Warehouse",
+          "ar": "تحليل الأرقام"
+        },
+        {
+          "cue": 3,
+          "term": "Question",
+          "ar": "سؤال على سنة كاملة"
+        }
+      ]
+    },
+    {
+      "id": "p03",
+      "n": 3,
+      "title": "The Grain",
+      "type": "slide",
+      "layout": "three cards",
+      "motion": "three cards are stacked, and the top card is marked one order line",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Grain",
+          "ar": "حجم الصف"
+        },
+        {
+          "cue": 2,
+          "term": "One row",
+          "ar": "صف واحد"
+        },
+        {
+          "cue": 3,
+          "term": "One line",
+          "ar": "سطر واحد من الأوردر"
+        }
+      ]
+    },
+    {
+      "id": "p04",
+      "n": 4,
+      "title": "Check Python",
+      "type": "capture",
+      "start": "Before recording, off camera, one time only: python start_lecture_44.py . Terminal folder /c/de-course/lecture-44 . The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python --version , press Enter.",
+        "Click the terminal, type: python -c \"import duckdb; print(duckdb.__version__)\" , press Enter."
+      ],
+      "see": [
+        "Python 3.14",
+        "2.0.1"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p05",
+      "n": 5,
+      "title": "DuckDB Locally",
+      "type": "slide",
+      "layout": "labelled card",
+      "motion": "a small database file sits on the laptop, with tables stacked inside",
+      "items": [
+        {
+          "cue": 1,
+          "term": "DuckDB",
+          "ar": "قاعدة بيانات محلية"
+        },
+        {
+          "cue": 2,
+          "term": "Local file",
+          "ar": "ملف على جهازك"
+        },
+        {
+          "cue": 3,
+          "term": "Transactions",
+          "ar": "مجموعة تغييرات"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED",
+      "source_urls": [
+        "https://duckdb.org/docs/2.0/connect/overview",
+        "https://www.duckdb.org/docs/2.0/sql/statements/transactions"
+      ]
+    },
+    {
+      "id": "p06",
+      "n": 6,
+      "title": "First Check",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-44 . The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_44.py , press Enter."
+      ],
+      "see": [
+        "FAIL - open",
+        "0 of 6 passed"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p07",
+      "n": 7,
+      "title": "Six Steps",
+      "type": "slide",
+      "layout": "timeline",
+      "motion": "six boxes light up one after another from left to right",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Open",
+          "ar": "افتح الملف"
+        },
+        {
+          "cue": 2,
+          "term": "Raw",
+          "ar": "جدول خام"
+        },
+        {
+          "cue": 3,
+          "term": "Dimension",
+          "ar": "جدول أبعاد"
+        },
+        {
+          "cue": 3,
+          "term": "Fact",
+          "ar": "جدول حقايق"
+        },
+        {
+          "cue": 3,
+          "term": "Reconcile",
+          "ar": "تطابق الأرقام"
+        },
+        {
+          "cue": 3,
+          "term": "Rollback",
+          "ar": "ترجيع التغيير"
+        }
+      ]
+    },
+    {
+      "id": "p08",
+      "n": 8,
+      "title": "Make Data",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-44 . The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python make_data.py , press Enter."
+      ],
+      "see": [
+        "Wrote data/customers.csv: 200 rows",
+        "Wrote data/sales.csv: 6000 rows",
+        "Wrote data/sales_batch2.csv: 1550 rows"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p09",
+      "n": 9,
+      "title": "Raw Layer",
+      "type": "slide",
+      "layout": "labelled card",
+      "motion": "a CSV file drops rows into a raw table exactly as they are",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Raw",
+          "ar": "بيانات زي ما هي"
+        },
+        {
+          "cue": 2,
+          "term": "As is",
+          "ar": "من غير تعديل"
+        }
+      ]
+    },
+    {
+      "id": "p10",
+      "n": 10,
+      "title": "Open The Warehouse",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-44 . The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# open the file with duckdb.connect, one connection for the lesson\", press Enter, type the lines, save with Ctrl+S.",
+        "Click the terminal, type: python ../check_lecture_44.py , press Enter."
+      ],
+      "see": [
+        "the new lines sit under the comment",
+        "the unsaved dot on the file tab is gone",
+        "the checker shows the new count"
+      ],
+      "typed": [
+        {
+          "file": "warehouse.py",
+          "after": "# open the file with duckdb.connect, one connection for the lesson",
+          "text": "return duckdb.connect(path)",
+          "chars": 27,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "p11",
+      "n": 11,
+      "title": "Read CSV",
+      "type": "slide",
+      "layout": "labelled card",
+      "motion": "a CSV file is scanned, the delimiter, the types and the header are guessed, then rows load",
+      "items": [
+        {
+          "cue": 1,
+          "term": "CSV reader",
+          "ar": "قارئ الملف"
+        },
+        {
+          "cue": 2,
+          "term": "Auto detect",
+          "ar": "تخمين تلقائي"
+        },
+        {
+          "cue": 3,
+          "term": "Header",
+          "ar": "صف العناوين"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED",
+      "source_urls": [
+        "https://duckdb.org/docs/2.0/data/csv/auto_detection",
+        "https://duckdb.org/docs/2.0/data/csv/overview"
+      ]
+    },
+    {
+      "id": "p12",
+      "n": 12,
+      "title": "Load The Raw Table",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-44 . The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# a SQL text that creates raw_sales from the CSV, then run it\", press Enter, type the lines, save with Ctrl+S.",
+        "Click the terminal, type: python ../check_lecture_44.py , press Enter."
+      ],
+      "see": [
+        "the new lines sit under the comment",
+        "the unsaved dot on the file tab is gone",
+        "the checker shows the new count"
+      ],
+      "typed": [
+        {
+          "file": "warehouse.py",
+          "after": "# a SQL text that creates raw_sales from the CSV, then run it",
+          "text": "sql = \"CREATE OR REPLACE TABLE raw_sales AS SELECT * FROM read_csv('data/sales.csv', header = true)\"",
+          "chars": 100,
+          "cue": 1
+        },
+        {
+          "file": "warehouse.py",
+          "after": "sql = \"CREATE OR REPLACE TABLE raw_sales AS SELECT * FROM read_csv('data/sales.csv', header = true)\"",
+          "text": "con.execute(sql)",
+          "chars": 16,
+          "cue": 2
+        },
+        {
+          "file": "warehouse.py",
+          "after": "con.execute(sql)",
+          "text": "return con.execute(\"SELECT COUNT(*) FROM raw_sales\").fetchall()[0][0]",
+          "chars": 69,
+          "cue": 3
+        }
+      ]
+    },
+    {
+      "id": "p13",
+      "n": 13,
+      "title": "Fact And Dimension",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "a big table of events sits next to a small table of names, joined by a key",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Fact",
+          "ar": "أحداث وأرقام"
+        },
+        {
+          "cue": 2,
+          "term": "Dimension",
+          "ar": "وصف ومعلومات"
+        },
+        {
+          "cue": 3,
+          "term": "Key",
+          "ar": "المفتاح اللي بيربط"
+        }
+      ]
+    },
+    {
+      "id": "p14",
+      "n": 14,
+      "title": "Build The Dimension",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-44 . The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# a SQL text for the table with a PRIMARY KEY, then load the CSV\", press Enter, type the lines, save with Ctrl+S.",
+        "Click the terminal, type: python ../check_lecture_44.py , press Enter."
+      ],
+      "see": [
+        "the new lines sit under the comment",
+        "the unsaved dot on the file tab is gone",
+        "the checker shows the new count"
+      ],
+      "typed": [
+        {
+          "file": "warehouse.py",
+          "after": "# a SQL text for the table with a PRIMARY KEY, then load the CSV",
+          "text": "sql = \"CREATE OR REPLACE TABLE dim_customer (customer_id VARCHAR PRIMARY KEY, region VARCHAR, segment VARCHAR)\"",
+          "chars": 111,
+          "cue": 1
+        },
+        {
+          "file": "warehouse.py",
+          "after": "sql = \"CREATE OR REPLACE TABLE dim_customer (customer_id VARCHAR PRIMARY KEY, region VARCHAR, segment VARCHAR)\"",
+          "text": "con.execute(sql)",
+          "chars": 16,
+          "cue": 2
+        },
+        {
+          "file": "warehouse.py",
+          "after": "con.execute(sql)",
+          "text": "con.execute(\"INSERT INTO dim_customer SELECT * FROM read_csv('data/customers.csv', header = true)\")",
+          "chars": 99,
+          "cue": 2
+        },
+        {
+          "file": "warehouse.py",
+          "after": "con.execute(\"INSERT INTO dim_customer SELECT * FROM read_csv('data/customers.csv', header = true)\")",
+          "text": "return con.execute(\"SELECT COUNT(*) FROM dim_customer\").fetchall()[0][0]",
+          "chars": 72,
+          "cue": 3
+        }
+      ]
+    },
+    {
+      "id": "p15",
+      "n": 15,
+      "title": "Primary Key",
+      "type": "slide",
+      "layout": "labelled card",
+      "motion": "a key is checked on each new row, and a repeat is refused",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Primary key",
+          "ar": "مفتاح ما يتكررش"
+        },
+        {
+          "cue": 2,
+          "term": "Unique",
+          "ar": "قيمة واحدة لكل صف"
+        },
+        {
+          "cue": 3,
+          "term": "Refused",
+          "ar": "الإدخال بيترفض"
+        }
+      ]
+    },
+    {
+      "id": "p16",
+      "n": 16,
+      "title": "Build The Fact",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-44 . The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# a SQL text that joins raw_sales with dim_customer, then run it\", press Enter, type the lines, save with Ctrl+S.",
+        "Click the terminal, type: python ../check_lecture_44.py , press Enter."
+      ],
+      "see": [
+        "the new lines sit under the comment",
+        "the unsaved dot on the file tab is gone",
+        "the checker shows the new count"
+      ],
+      "typed": [
+        {
+          "file": "warehouse.py",
+          "after": "# a SQL text that joins raw_sales with dim_customer, then run it",
+          "text": "sql = \"CREATE OR REPLACE TABLE fact_sales AS SELECT s.order_line_id, s.order_date, s.customer_id, c.region, s.product, s.qty, s.amount_cents FROM raw_sales s JOIN dim_customer c ON s.customer_id = c.customer_id\"",
+          "chars": 211,
+          "cue": 1
+        },
+        {
+          "file": "warehouse.py",
+          "after": "sql = \"CREATE OR REPLACE TABLE fact_sales AS SELECT s.order_line_id, s.order_date, s.customer_id, c.region, s.product, s.qty, s.amount_cents FROM raw_sales s JOIN dim_customer c ON s.customer_id = c.customer_id\"",
+          "text": "con.execute(sql)",
+          "chars": 16,
+          "cue": 2
+        },
+        {
+          "file": "warehouse.py",
+          "after": "con.execute(sql)",
+          "text": "return con.execute(\"SELECT COUNT(*) FROM fact_sales\").fetchall()[0][0]",
+          "chars": 70,
+          "cue": 3
+        }
+      ]
+    },
+    {
+      "id": "p17",
+      "n": 17,
+      "title": "The Join",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "two tables meet at the customer id, and each order line picks its region",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Join",
+          "ar": "ربط الجدولين"
+        },
+        {
+          "cue": 2,
+          "term": "Customer id",
+          "ar": "رقم العميل"
+        },
+        {
+          "cue": 3,
+          "term": "Region",
+          "ar": "المنطقة"
+        }
+      ]
+    },
+    {
+      "id": "p18",
+      "n": 18,
+      "title": "Reconcile The Totals",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-44 . The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# read the two SUM values with two queries\", press Enter, type the lines, save with Ctrl+S.",
+        "Click the terminal, type: python ../check_lecture_44.py , press Enter."
+      ],
+      "see": [
+        "the new lines sit under the comment",
+        "the unsaved dot on the file tab is gone",
+        "the checker shows the new count"
+      ],
+      "typed": [
+        {
+          "file": "warehouse.py",
+          "after": "# read the two SUM values with two queries",
+          "text": "raw = con.execute(\"SELECT SUM(amount_cents) FROM raw_sales\").fetchall()[0][0]",
+          "chars": 77,
+          "cue": 1
+        },
+        {
+          "file": "warehouse.py",
+          "after": "raw = con.execute(\"SELECT SUM(amount_cents) FROM raw_sales\").fetchall()[0][0]",
+          "text": "fact = con.execute(\"SELECT SUM(amount_cents) FROM fact_sales\").fetchall()[0][0]",
+          "chars": 79,
+          "cue": 2
+        },
+        {
+          "file": "warehouse.py",
+          "after": "fact = con.execute(\"SELECT SUM(amount_cents) FROM fact_sales\").fetchall()[0][0]",
+          "text": "return raw == fact",
+          "chars": 18,
+          "cue": 3
+        }
+      ]
+    },
+    {
+      "id": "p19",
+      "n": 19,
+      "title": "Transaction",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "a change is written in a pencil box, then either stamped as final or erased",
+      "items": [
+        {
+          "cue": 1,
+          "term": "BEGIN",
+          "ar": "نبدأ المجموعة"
+        },
+        {
+          "cue": 2,
+          "term": "COMMIT",
+          "ar": "نثبت التغيير"
+        },
+        {
+          "cue": 3,
+          "term": "ROLLBACK",
+          "ar": "نرجّع الأصل"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED",
+      "source_urls": [
+        "https://www.duckdb.org/docs/2.0/sql/statements/transactions"
+      ]
+    },
+    {
+      "id": "p20",
+      "n": 20,
+      "title": "Roll Back A Change",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-44 . The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# open a transaction, insert one row, roll the change back\", press Enter, type the lines, save with Ctrl+S.",
+        "Click the terminal, type: python ../check_lecture_44.py , press Enter."
+      ],
+      "see": [
+        "the new lines sit under the comment",
+        "the unsaved dot on the file tab is gone",
+        "the checker shows the new count"
+      ],
+      "typed": [
+        {
+          "file": "warehouse.py",
+          "after": "# open a transaction, insert one row, roll the change back",
+          "text": "con.execute(\"BEGIN TRANSACTION\")",
+          "chars": 32,
+          "cue": 1
+        },
+        {
+          "file": "warehouse.py",
+          "after": "con.execute(\"BEGIN TRANSACTION\")",
+          "text": "con.execute(\"INSERT INTO dim_customer VALUES ('C999', 'West', 'Retail')\")",
+          "chars": 73,
+          "cue": 2
+        },
+        {
+          "file": "warehouse.py",
+          "after": "con.execute(\"INSERT INTO dim_customer VALUES ('C999', 'West', 'Retail')\")",
+          "text": "con.execute(\"ROLLBACK\")",
+          "chars": 23,
+          "cue": 2
+        },
+        {
+          "file": "warehouse.py",
+          "after": "con.execute(\"ROLLBACK\")",
+          "text": "return con.execute(\"SELECT COUNT(*) FROM dim_customer\").fetchall()[0][0]",
+          "chars": 72,
+          "cue": 3
+        }
+      ]
+    },
+    {
+      "id": "p21",
+      "n": 21,
+      "title": "Build The Warehouse",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-44 . The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python build_warehouse.py , press Enter."
+      ],
+      "see": [
+        "step 1 open: warehouse.duckdb",
+        "step 5 reconcile raw = fact: True",
+        "step 6 rollback keeps dim_customer rows: 200"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p22",
+      "n": 22,
+      "title": "Stored File",
+      "type": "slide",
+      "layout": "labelled card",
+      "motion": "one file on disk holds all the tables, and reopening it shows the same rows",
+      "items": [
+        {
+          "cue": 1,
+          "term": "One file",
+          "ar": "ملف واحد"
+        },
+        {
+          "cue": 2,
+          "term": "Reopen",
+          "ar": "نفتحه تاني"
+        },
+        {
+          "cue": 3,
+          "term": "Same rows",
+          "ar": "نفس الصفوف"
+        }
+      ]
+    },
+    {
+      "id": "p23",
+      "n": 23,
+      "title": "Look At Tables",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-44 . The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python inspect_warehouse.py , press Enter."
+      ],
+      "see": [
+        "duckdb 2.0.1",
+        "raw_sales rows: 6000",
+        "fact_sales rows: 6000"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p24",
+      "n": 24,
+      "title": "Window Functions",
+      "type": "slide",
+      "layout": "labelled card",
+      "motion": "rows stay in place while a ranking number is added beside each one",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Window",
+          "ar": "نافذة على الصفوف"
+        },
+        {
+          "cue": 2,
+          "term": "Rank",
+          "ar": "ترتيب"
+        },
+        {
+          "cue": 3,
+          "term": "Keep rows",
+          "ar": "الصفوف بتفضل"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED",
+      "source_urls": [
+        "https://duckdb.org/docs/2.0/sql/functions/window_functions"
+      ]
+    },
+    {
+      "id": "p25",
+      "n": 25,
+      "title": "Top Customer",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-44 . The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python rank.py , press Enter."
+      ],
+      "see": [
+        "region customer revenue_cents",
+        "Centre C182 296170"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p26",
+      "n": 26,
+      "title": "Serving Layer",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "raw rows flow into fact, then into a mart table, then a view that the dashboard reads",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Raw",
+          "ar": "خام"
+        },
+        {
+          "cue": 2,
+          "term": "Fact",
+          "ar": "حقايق"
+        },
+        {
+          "cue": 3,
+          "term": "Mart",
+          "ar": "جدول جاهز"
+        },
+        {
+          "cue": 3,
+          "term": "View",
+          "ar": "الواجهة"
+        }
+      ]
+    },
+    {
+      "id": "p27",
+      "n": 27,
+      "title": "Part One Check",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-44 . The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_44.py , press Enter."
+      ],
+      "see": [
+        "PASS - rollback",
+        "6 of 6 passed"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p28",
+      "n": 28,
+      "title": "Part One Done",
+      "type": "slide",
+      "layout": "checklist",
+      "motion": "a checklist ticks five lines one by one",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Open",
+          "ar": "الملف"
+        },
+        {
+          "cue": 2,
+          "term": "Load",
+          "ar": "التحميل"
+        },
+        {
+          "cue": 3,
+          "term": "Join",
+          "ar": "الربط"
+        },
+        {
+          "cue": 3,
+          "term": "Reconcile",
+          "ar": "التطابق"
+        },
+        {
+          "cue": 3,
+          "term": "Rollback",
+          "ar": "الإلغاء"
+        }
+      ]
+    }
+  ]
+}
