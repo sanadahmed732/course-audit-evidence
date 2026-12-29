@@ -1,0 +1,406 @@
+{
+ "lecture": 27,
+ "session": "l27p1-capture",
+ "cwd": "/c/course",
+ "warm": "C:/course",
+ "prestage": [
+  "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
+  "export PGDATABASE=history",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/course/17/shop-db",
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=history\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/course/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l27/camera_history.py /c/course/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l27/check_history.py /c/course/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l27/start_history.py /c/course/"
+ ],
+ "beats": [
+  {
+   "id": "01_NOVEMBER_CHANGED_C1",
+   "page": "01_november_changed",
+   "cue": 1,
+   "setup": [
+    "# capture.start: Record this shot last, before part two is recorded. A new Git Bash window in /c/course/27/shop-history."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "source /c/course/17/shop-db/pg.env",
+    "psql -d history -f /c/course/27/shop-history/replay.sql",
+    "psql -d history -f /c/course/27/shop-history/then.sql",
+    "psql -d history -f /c/course/27/shop-history/now.sql"
+   ],
+   "expect": "",
+   "expectLines": [
+    "the shop is at the end of November",
+    "customer_now is written",
+    "the shop is in December",
+    "customer_now is written",
+    "area  | november",
+    "--------+----------",
+    "Center |    80.00",
+    "East   |   250.00"
+   ],
+   "linesAfter": 0,
+   "pad": 6.13,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "03_MAKE_PROJECT_C3",
+   "page": "03_make_project",
+   "cue": 3,
+   "setup": [
+    "# the project does not exist yet: the lines create it"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cd /c/course",
+    "mkdir 27",
+    "cd 27",
+    "python /c/course/27/start_history.py",
+    "cd shop-history",
+    "git init -b main",
+    "git add .",
+    "git commit -m \"Start the history\"",
+    "source /c/course/17/shop-db/pg.env",
+    "psql -d postgres -c \"CREATE DATABASE history\"",
+    "psql -d history -f /c/course/27/shop-history/shop.sql"
+   ],
+   "expect": "",
+   "expectLines": [
+    "Made : shop-history",
+    "Data : made up",
+    "Initialized empty Git repository in /c/course/27/shop-history/.git/",
+    "14 files changed, 124 insertions(+)",
+    "create mode 100644 TASK.md",
+    "create mode 100644 app_order.sql",
+    "create mode 100644 as_is.sql",
+    "CREATE DATABASE"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "04_REPORT_MOVES_C4",
+   "page": "04_report_moves",
+   "cue": 4,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/27/shop-history."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cat /c/course/27/shop-history/type_one.sql",
+    "psql -d history -f /c/course/27/shop-history/type_one.sql",
+    "psql -d history -f /c/course/27/shop-history/now.sql",
+    "psql -d history -f /c/course/27/shop-history/move.sql",
+    "psql -d history -f /c/course/27/shop-history/type_one.sql",
+    "psql -d history -f /c/course/27/shop-history/now.sql"
+   ],
+   "expect": "",
+   "expectLines": [
+    "-- The customers of today. A new value is written over the old one.",
+    "\\set QUIET on",
+    "SET client_min_messages = warning;",
+    "CREATE TABLE IF NOT EXISTS mart.customer_now (customer_id integer PRIMARY KEY, customer text NOT NULL, area text NOT NULL);",
+    "customer_now is written",
+    "customer_now is written",
+    "area  | november",
+    "--------+----------"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "10_NEW_TABLE_C10",
+   "page": "10_new_table",
+   "cue": 10,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/27/shop-history. VS Code is open on the same folder."
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/27/shop-history/dim.sql",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:DROP TABLE IF EXISTS mart.dim_customer CASCADE;",
+    "key:{ENTER}",
+    "typeat:CREATE TABLE mart.dim_customer (",
+    "key:{ENTER}",
+    "typeat:    customer_key integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,",
+    "key:{ENTER}",
+    "typeat:    customer_id integer NOT NULL,",
+    "key:{ENTER}",
+    "typeat:    customer text NOT NULL,",
+    "key:{ENTER}",
+    "typeat:    area text NOT NULL,",
+    "key:{ENTER}",
+    "typeat:    valid_from date NOT NULL,",
+    "key:{ENTER}",
+    "typeat:    valid_to date NOT NULL DEFAULT '9999-12-31',",
+    "key:{ENTER}",
+    "typeat:    is_current boolean NOT NULL DEFAULT true,",
+    "key:{ENTER}",
+    "typeat:    CHECK (valid_from < valid_to)",
+    "key:{ENTER}",
+    "typeat:);",
+    "key:{ENTER}",
+    "typeat:CREATE UNIQUE INDEX one_current ON mart.dim_customer (customer_id) WHERE is_current;",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d history -f /c/course/27/shop-history/shop.sql",
+    "code /c/course/27/shop-history",
+    "psql -d history -f /c/course/27/shop-history/dim.sql"
+   ],
+   "expect": "C:/course/27/shop-history/dim.sql",
+   "expectLines": [
+    "DROP TABLE IF EXISTS mart.dim_customer CASCADE;",
+    "CREATE TABLE mart.dim_customer (",
+    "    customer_key integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,",
+    "    customer_id integer NOT NULL,",
+    "    customer text NOT NULL,",
+    "    area text NOT NULL,",
+    "    valid_from date NOT NULL,",
+    "    valid_to date NOT NULL DEFAULT '9999-12-31',"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "12_FIRST_LOAD_C12",
+   "page": "12_first_load",
+   "cue": 12,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/27/shop-history. VS Code is open on the same folder."
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/27/shop-history/load.sql",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:BEGIN;",
+    "key:{ENTER}",
+    "typeat:UPDATE mart.dim_customer AS d",
+    "key:{ENTER}",
+    "typeat:SET customer = s.name",
+    "key:{ENTER}",
+    "typeat:FROM sales.customers AS s",
+    "key:{ENTER}",
+    "typeat:WHERE s.customer_id = d.customer_id AND s.name <> d.customer;",
+    "key:{ENTER}",
+    "typeat:UPDATE mart.dim_customer AS d",
+    "key:{ENTER}",
+    "typeat:SET valid_to = s.changed_on, is_current = false",
+    "key:{ENTER}",
+    "typeat:FROM sales.customers AS s",
+    "key:{ENTER}",
+    "typeat:WHERE s.customer_id = d.customer_id AND d.is_current AND s.area <> d.area;",
+    "key:{ENTER}",
+    "typeat:INSERT INTO mart.dim_customer (customer_id, customer, area, valid_from)",
+    "key:{ENTER}",
+    "typeat:SELECT s.customer_id, s.name, s.area, s.changed_on",
+    "key:{ENTER}",
+    "typeat:FROM sales.customers AS s",
+    "key:{ENTER}",
+    "typeat:WHERE NOT EXISTS (SELECT 1 FROM mart.dim_customer AS d WHERE d.customer_id = s.customer_id AND d.is_current)",
+    "key:{ENTER}",
+    "typeat:ORDER BY s.customer_id;",
+    "key:{ENTER}",
+    "typeat:COMMIT;",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d history -f /c/course/27/shop-history/load.sql"
+   ],
+   "expect": "C:/course/27/shop-history/load.sql",
+   "expectLines": [
+    "BEGIN;",
+    "UPDATE mart.dim_customer AS d",
+    "SET customer = s.name",
+    "FROM sales.customers AS s",
+    "WHERE s.customer_id = d.customer_id AND s.name <> d.customer;",
+    "UPDATE mart.dim_customer AS d",
+    "SET valid_to = s.changed_on, is_current = false",
+    "FROM sales.customers AS s"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "13_SHE_MOVES_C13",
+   "page": "13_she_moves",
+   "cue": 13,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/27/shop-history. Use a wide window, so that each row stays on one line."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d history -f /c/course/27/shop-history/move.sql",
+    "psql -d history -f /c/course/27/shop-history/load.sql",
+    "psql -d history -c \"SELECT * FROM mart.dim_customer ORDER BY customer_id, valid_from\""
+   ],
+   "expect": "",
+   "expectLines": [
+    "the shop is in December",
+    "the shop is in December",
+    "BEGIN",
+    "UPDATE 0",
+    "UPDATE 0",
+    "INSERT 0 4",
+    "customer_key | customer_id | customer |  area  | valid_from |  valid_to  | is_current",
+    "--------------+-------------+----------+--------+------------+------------+------------"
+   ],
+   "linesAfter": 0,
+   "pad": 5.29,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "14_NOTHING_NEW_C14",
+   "page": "14_nothing_new",
+   "cue": 14,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/27/shop-history."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d history -f /c/course/27/shop-history/load.sql",
+    "psql -d history -f /c/course/27/shop-history/then.sql"
+   ],
+   "expect": "",
+   "expectLines": [
+    "BEGIN",
+    "UPDATE 0",
+    "UPDATE 0",
+    "INSERT 0 4",
+    "area  | november",
+    "--------+----------",
+    "Center |    80.00",
+    "East   |   250.00"
+   ],
+   "linesAfter": 0,
+   "pad": 9.29,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "15_ONE_CURRENT_C15",
+   "page": "15_one_current",
+   "cue": 15,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/27/shop-history. Use a wide window, so that each row stays on one line."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d history -c \"UPDATE mart.dim_customer SET is_current = true WHERE customer_id = 1\""
+   ],
+   "expect": "",
+   "expectLines": [
+    "ERROR:  duplicate key value violates unique constraint \"one_current\"",
+    "DETAIL:  Key (customer_id)=(1) already exists."
+   ],
+   "linesAfter": 0,
+   "pad": 8.92,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "18_EMPTY_IS_SILENT_C18",
+   "page": "18_empty_is_silent",
+   "cue": 18,
+   "setup": [
+    "for f in camera_history.py check_history.py start_history.py; do [ -f /c/course/27/$f ] || cp -n /c/course/$f /c/course/27/$f; done; ls -l /c/course/27/camera_history.py",
+    "# capture.start: Same Git Bash window, in /c/course/27/shop-history. Use a wide window, so that each row stays on one line. Before recording, off camera, copy camera_history.py into /c/course/27 and type python ../camera_history.py 1. It says Ready to record. Then open load.sql in VS Code.",
+    "cd /c/course/27 && python /c/course/27/camera_history.py 1"
+   ],
+   "gui": [
+    "wait:600",
+    "key:^g",
+    "key:9",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "typeat:WHERE s.customer_id = d.customer_id AND d.is_current AND (s.area <> d.area OR s.level IS DISTINCT FROM d.level);",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/27/check_history.py --part 1",
+    "git add .",
+    "git commit -m \"See a level that starts empty\"",
+    "python /c/course/27/check_history.py --part 1"
+   ],
+   "expect": "",
+   "expectLines": [
+    "OK       PostgreSQL         18.7",
+    "OK       types.csv",
+    "OK       dim.sql",
+    "OK       first load",
+    "1 file changed, 1 insertion(+), 1 deletion(-)",
+    "OK       PostgreSQL         18.7",
+    "OK       types.csv",
+    "OK       dim.sql"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ],
+ "declares": {
+  "03_MAKE_PROJECT_C3": [
+   "/c/course/27/camera_history.py",
+   "/c/course/27/check_history.py",
+   "/c/course/27/shop-history/type_one.sql",
+   "/c/course/27/start_history.py"
+  ]
+ }
+}
