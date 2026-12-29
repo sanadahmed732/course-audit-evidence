@@ -4,13 +4,7 @@
  "cwd": "/c/course/34/shop-payments",
  "warm": "C:/course",
  "prestage": [
-  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
-  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Program Files/PostgreSQL/18/bin/psql.exe\" \"$@\"\\n' > /c/vscode/bin/psql && chmod +x /c/vscode/bin/psql && /c/vscode/bin/psql --version",
-  "grep -q '^export PGDATABASE=' /c/course/17/shop-db/pg.env || echo 'export PGDATABASE=shop' >> /c/course/17/shop-db/pg.env",
-  "mkdir -p /c/course/34",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l34/camera_payments.py /d/a/course-audit-evidence/course-audit-evidence/assets/l34/check_payments.py /d/a/course-audit-evidence/course-audit-evidence/assets/l34/start_payments.py /c/course/34/",
-  "cd /c/course/34",
-  "python start_payments.py"
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l34/prestage-p2.sh"
  ],
  "beats": [
   {
@@ -67,19 +61,31 @@
    ],
    "gui": [
     "wait:600",
-    "open:night.py",
+    "open:C:/course/34/shop-payments/night.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
     "typeat:writing.execute(WRITE, rows)",
+    "key:{ENTER}",
     "typeat:writing.commit()",
-    "key:^s",
     "wait:500",
     "key:^s",
-    "wait:1200"
+    "wait:1200",
+    "termfocus",
+    "wait:500"
    ],
-   "lines": [],
-   "expect": "",
-   "expectLines": [],
+   "lines": [
+    "python night.py"
+   ],
+   "expect": "C:/course/34/shop-payments/night.py",
+   "expectLines": [
+    "written   1000",
+    "written   2000",
+    "written   3000",
+    "written   1000"
+   ],
    "linesAfter": 0,
-   "pad": 9.68,
+   "pad": 6.71,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -117,11 +123,18 @@
    ],
    "gui": [
     "wait:600",
-    "open:night.py",
+    "open:C:/course/34/shop-payments/night.py",
+    "wait:1500",
+    "key:^g",
+    "key:17",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
     "typeat:with target.begin() as writing:",
-    "# line 22",
+    "key:^g",
+    "key:22",
+    "key:{ENTER}",
     "key:^+k",
-    "key:^s",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -129,12 +142,20 @@
     "wait:500"
    ],
    "lines": [
+    "python play.py fix",
     "python night.py"
    ],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/34/shop-payments/night.py",
+   "expectLines": [
+    "the app   payment 1500 has its amount again",
+    "the app   payment 1500 has its amount again",
+    "written   1000",
+    "written   2000",
+    "written   3000",
+    "written   1000"
+   ],
    "linesAfter": 0,
-   "pad": 15.39,
+   "pad": 12.78,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -196,19 +217,31 @@
    ],
    "gui": [
     "wait:600",
-    "open:test_night.py",
+    "open:C:/course/34/shop-payments/test_night.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
     "typeat:move(place, place)",
+    "key:{ENTER}",
     "typeat:assert read(place) == ROWS",
-    "key:^s",
     "wait:500",
     "key:^s",
-    "wait:1200"
+    "wait:1200",
+    "termfocus",
+    "wait:500"
    ],
-   "lines": [],
-   "expect": "",
-   "expectLines": [],
+   "lines": [
+    "python -m pytest"
+   ],
+   "expect": "C:/course/34/shop-payments/test_night.py",
+   "expectLines": [
+    "..                                                                       [100%]",
+    "2 passed in 0.25s",
+    ".F                                                                       [100%]",
+    "=========================== short test summary info ============================"
+   ],
    "linesAfter": 0,
-   "pad": 11.2,
+   "pad": 8.18,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -222,21 +255,29 @@
    ],
    "gui": [
     "wait:600",
-    "open:night.py",
-    "# line 18",
+    "open:C:/course/34/shop-payments/night.py",
+    "wait:1500",
+    "key:^g",
+    "key:18",
+    "key:{ENTER}",
     "key:^+k",
-    "key:^s",
+    "key:^{END}",
+    "key:{ENTER}",
     "typeat:writing.execute(EMPTY)",
-    "key:^s",
     "wait:500",
     "key:^s",
-    "wait:1200"
+    "wait:1200",
+    "termfocus",
+    "wait:500"
    ],
-   "lines": [],
-   "expect": "",
+   "lines": [
+    "!!",
+    "!!"
+   ],
+   "expect": "C:/course/34/shop-payments/night.py",
    "expectLines": [],
    "linesAfter": 0,
-   "pad": 10.75,
+   "pad": 7.97,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -247,13 +288,18 @@
    "cue": "34-P16",
    "setup": [
     "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/transfers.py, written by camera_payments.py 2. /c/course/34/shop-payments/test_transfers.py, written by camera_payments.py 2. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. To get them there, before recording, off camera, copy camera_payments.py to /c/course/34/camera_payments.py and type python ../camera_payments.py 2. It says Ready to record. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/34/shop-payments, and no dialog is on the screen. This page creates no file: test_transfers.py already exists, and each save writes to the same path: /c/course/34/shop-payments/test_transfers.py.",
-    "cd /c/course/34 && python camera_payments.py 2"
+    "cd /c/course/34/shop-payments && python /c/course/34/camera_payments.py 2"
    ],
    "gui": [
     "wait:600",
-    "open:test_transfers.py",
+    "open:C:/course/34/shop-payments/test_transfers.py",
+    "wait:1500",
+    "key:^g",
+    "key:31",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
     "typeat:assert read(place) == ROWS",
-    "key:^s",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -262,17 +308,25 @@
    ],
    "lines": [
     "python ../check_payments.py 2",
+    "git add .",
     "git commit -m \"Test every column\"",
     "!py"
    ],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/34/shop-payments/test_transfers.py",
+   "expectLines": [
+    "OK       transfers.py",
+    "WRONG    test_transfers.py",
+    "It passes with a transfers.py that adds 1 to every amount",
+    "Compare every column of every row with what you expect",
+    "1 file changed, 1 insertion(+), 1 deletion(-)"
+   ],
    "linesAfter": 0,
-   "pad": 5.41,
+   "pad": 3.2,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
   }
  ],
- "declares": {}
+ "declares": {},
+ "allow_lecture_dir": true
 }

@@ -301,7 +301,12 @@ Log ('TAKE-MODE=' + $TakeMode)
   # "mkdir: cannot create directory '04': File exists" while the narration says nothing about it,
   # which is what shipped in lecture four. A capture machine must start clean: if the lecture's
   # own directory is already there, the run fails instead of filming the leftovers.
-  if ($cuePeek -match '^GUI-L(\d+)') {
+  if (($cuePeek -match '^GUI-L(\d+)') -and $bsPeek -and $bsPeek.allow_lecture_dir) {
+    # Explicit opt-out written in the bitset, never a silent skip: a lecture whose beats run
+    # inside its own folder (/c/course/34) and whose kit never films `mkdir 34` cannot start
+    # from a clean machine, so the folder has to exist before the take.
+    Log ('LECTURE-DIR-ALLOWED ' + $matches[1] + ' (bitset allow_lecture_dir)')
+  } elseif ($cuePeek -match '^GUI-L(\d+)') {
     $lecNum = $matches[1]
     $lecPad = $lecNum.PadLeft(2, '0')
     $cands = @(('/c/course/' + $lecNum), ('/c/course/' + $lecPad))
@@ -396,6 +401,7 @@ public class Win {
     if (dv != IntPtr.Zero) { IntPtr lv = FindWindowEx(dv, IntPtr.Zero, "SysListView32", null); if (lv != IntPtr.Zero) { ShowWindow(lv, 0); } }
   }
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
   [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint a, uint b, bool attach);
@@ -675,7 +681,7 @@ Log 'CLEARED_LAUNCHER'
 Start-Sleep -Milliseconds 700
 $udd = Join-Path $env:TEMP 'vscode-editor-profile'
 New-Item -ItemType Directory -Force (Join-Path $udd 'User') | Out-Null
-$settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.autoClosingBrackets":"never","editor.autoClosingQuotes":"never","editor.autoClosingOvertype":"never","editor.autoSurround":"never","editor.tabSize":2,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
+$settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.wordWrap":"on","editor.wordWrapColumn":200,"editor.autoClosingBrackets":"never","editor.autoClosingQuotes":"never","editor.autoClosingOvertype":"never","editor.autoSurround":"never","editor.tabSize":2,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
 [System.IO.File]::WriteAllText((Join-Path $udd 'User\settings.json'), $settings, $u)
   Log ('GUIPROFILE=' + $udd)
   # The warm window runs on $udd, but a beat that TYPES `code .` in the shell starts Code.exe
@@ -1551,7 +1557,7 @@ if (Test-Path $bsFile) {
   $sessionBeats = @()
   # fixtures and afterSha used to be dropped here, so no beat in a GUI run was ever checked
   # against its declared hashes: the check ran, found nothing to compare, and stayed silent.
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
+  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; front = [string]$b.front; frontHold = [double]$b.frontHold; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   if ($l5Cue) {
@@ -1917,6 +1923,18 @@ if ($want -eq 'GUI') {
   # paced typing: a learner has to be able to follow the code as it appears.
   # ~5 characters a second, a short pause before ENTER and a beat after it.
   $script:TypeCharMs = 110
+  # The clipboard probe cannot tell the harness window from a stray VS Code window (it reads
+  # the global clipboard), so it reported opened=True while the typing went to an empty editor
+  # in another window. Refuse to type unless the harness editor owns the foreground.
+  function AssertEditorForeground([string]$where) {
+    $fh = $script:codeHwnd
+    if (-not $fh -or $fh -eq [IntPtr]::Zero) { return }
+    $fg = [Win]::GetForegroundWindow()
+    if ($fg -ne $fh) {
+      Log ('EDITOR-FOREGROUND fail at ' + $where + ' fg=' + $fg + ' want=' + $fh + ' fgtitle=' + [Win]::TitleOf($fg))
+      throw ('EDITOR-FOREGROUND: typing refused, the foreground window is not the harness editor (' + $where + ')')
+    }
+  }
   function TypeText([string]$t, [int]$d = 10) {
     $lines = $t -split "`n"
     # A payload ending in a newline splits into its lines plus an empty tail, and the tail
@@ -1956,7 +1974,23 @@ if ($want -eq 'GUI') {
     $t = ($t -replace "[ `t]+`n", "`n")
     return $t.TrimEnd("`n", ' ', "`t")
   }
+  # The harness runs VS Code with its own --user-data-dir. Anything that starts the default
+  # profile (a `code .` typed on camera, a stray launch) becomes a SECOND instance with its own
+  # window; open: then lands in that window and the typing goes to an empty editor while the
+  # probe still says opened=True. Close every other VS Code window before touching the editor.
+  function CloseStrayCodeWindows() {
+    try {
+      $mine = $script:codeHwnd
+      $stray = @(Get-Process -Name Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowHandle -ne $mine })
+      foreach ($p in $stray) {
+        Log ('GUI=stray-window pid=' + $p.Id + ' title=' + $p.MainWindowTitle)
+        try { [void][Win]::PostMessage($p.MainWindowHandle, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) } catch { }
+      }
+      if ($stray.Count -gt 0) { Start-Sleep -Milliseconds 900 }
+    } catch { }
+  }
   function FocusCode() {
+    CloseStrayCodeWindows
     $fh = $script:codeHwnd
     if (-not $fh -or $fh -eq [IntPtr]::Zero) { $fh = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code') }
     if (-not $fh -or $fh -eq [IntPtr]::Zero) { return }
@@ -1967,6 +2001,7 @@ if ($want -eq 'GUI') {
     try { [void][Win]::GetWindowRect($fh, [ref]$rq) } catch { }
     if (([Win]::GetForegroundWindow() -eq $fh) -and ($rq.Left -le 2) -and ($rq.Top -le 2) -and (($rq.Right - $rq.Left) -ge 1910) -and (($rq.Bottom - $rq.Top) -ge 1070)) {
       Log ('FOCUSFIT fast=1 rect ' + $rq.Left + ',' + $rq.Top + ',' + $rq.Right + ',' + $rq.Bottom)
+      AssertEditorForeground 'FocusCode'
       return
     }
     # FocusOnly, never SW_RESTORE: restoring a full-screen VS Code drops it back to a window
@@ -2134,6 +2169,14 @@ if ($want -eq 'GUI') {
           # relative to a root that may be the project folder rather than C:/course
           $rel = [System.IO.Path]::GetFileName($winPath)
           Log ('GUIOPEN target=' + $op + ' exists=' + $exists + ' rel=' + $rel)
+          # a missing target used to take the Ctrl+N route and type into Untitled-1: the learner saw
+          # writing in a file that does not exist (runs 52561651802, 52570303676). Only a page that
+          # saves a new file on camera may open a path that is not there yet.
+          $savesNew = @($b.gui | Where-Object { $_ -match '^key:\^s' }).Count -gt 0
+          if (-not $exists -and -not $savesNew) {
+            Log ('EDITOR-OPEN-MISSING target=' + $op + ' path=' + $winPath)
+            throw ('EDITOR-OPEN-MISSING: refusing to record, this page opens a file that is not on disk: ' + $winPath)
+          }
           if (-not $script:codeHwnd -or $script:codeHwnd -eq [IntPtr]::Zero) {
             $script:codeHwnd = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code')
           }
@@ -2635,6 +2678,14 @@ if ($want -eq 'GUI') {
           Start-Sleep -Milliseconds 1500
           Log ('GUI=pick ' + $matches[1])
         } elseif ($st -match '^key:(.+)$') {
+          # key: goes straight to SendKeys, so a bare word is typed as text: key:Enter wrote the
+          # four letters into the editor and the take was lost.
+          $kv = [string]$matches[1]
+          $outside = [regex]::Replace($kv, '\{[^{}]*\}', '')
+          if ($outside -match '[A-Za-z]{2,}') {
+            Log ('KEY-INVALID beat=' + $b.id + ' value=' + $kv)
+            throw ('KEY-INVALID: key:' + $kv + ' is not a SendKeys key; write {ENTER} or ^s, a bare word types text into the editor')
+          }
           if ($matches[1] -eq '^s' -and $script:openPath) {
             FocusCode
             # did the characters reach the editor at all? ask the clipboard, not the file
@@ -2860,6 +2911,32 @@ if ($want -eq 'GUI') {
         Read-Back $ln
         if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
       }
+      if ($b.front) {
+        # FRONT (Main, 29 Dec): the terminal is HWND_TOPMOST while a terminal page is filmed, so a
+        # window the shell starts opens BEHIND it and never reaches the footage. Raise the named
+        # program's window to the same 1920x777 topmost band for frontHold seconds, then put the
+        # terminal back before the page-close sentinel is typed into it.
+        try {
+          $fp = @(Get-Process -Name ([string]$b.front) -ErrorAction SilentlyContinue |
+                  Where-Object { $_.MainWindowHandle -ne 0 }) | Select-Object -First 1
+          if ($fp) {
+            [void][Win]::SetWindowPos($fp.MainWindowHandle, [IntPtr](-1), 0, 0, 1920, 777, 0x40)
+            Start-Sleep -Milliseconds 700
+            Log ('FRONT=' + $b.front + ' hwnd=' + $fp.MainWindowHandle + ' beat=' + $b.id)
+            $fh = 0.0
+            if ($b.frontHold -and [double]$b.frontHold -gt 0) { $fh = [double]$b.frontHold } else { $fh = [double]$b.pad }
+            if ($fh -gt 0) { Start-Sleep -Milliseconds ([int]($fh * 1000)); Log ('FRONT-HOLD=' + $fh + ' beat=' + $b.id) }
+          } else { Log ('FRONT-NONE ' + $b.front + ' beat=' + $b.id) }
+        } catch { Log ('FRONT-FAIL ' + $b.front + ' ' + $_.Exception.Message) }
+        try {
+          $tpF = Get-Term
+          if ($tpF -ne [IntPtr]::Zero) {
+            [void][Win]::SetWindowPos($tpF, [IntPtr](-1), 0, 0, 1920, 777, 0x40)
+            Start-Sleep -Milliseconds 500
+            Log ('FRONT-RESTORE term=' + $tpF + ' beat=' + $b.id)
+          }
+        } catch { Log ('FRONT-RESTORE-FAIL ' + $_.Exception.Message) }
+      }
       # SEED_FILES: a page may need a file the learner already has from an earlier lecture.
       # Typing a copy through the shell would put a command on screen the narration does not
       # explain, so the harness writes it to disk here and logs bytes and sha256 as proof.
@@ -2975,7 +3052,9 @@ if ($want -eq 'GUI') {
           if ($b.expectLines) { $exp = @($b.expectLines) }
           if ($exp.Count -gt 0) {
             if (-not $lastTxt) {
-              Log ('PAGE-EXPECT-ADVISORY ' + $b.id + ' no readback; declared=' + ($exp -join ' | '))
+              # an advisory here means the page says it is checked and is not: the take stops
+              Log ('PAGE-EXPECT-NOREAD ' + $b.id + ' no readback; declared=' + ($exp -join ' | '))
+              throw ('PAGE-EXPECT-NOREAD ' + $b.id + ': the page declares expected text but nothing was read back to compare it with')
             } else {
               $miss = @($exp | Where-Object { $lastTxt.IndexOf([string]$_, [StringComparison]::OrdinalIgnoreCase) -lt 0 })
               if ($miss.Count -gt 0) {
@@ -3270,6 +3349,8 @@ if ($takeBytes -like 'UNKNOWN*' -or $takeBytes -eq '0') { $health = 'fail' }
 if (-not $sessionBeats -or $script:beats -ne $sessionBeats.Count) { $health = 'fail' }
 if ($script:expectText -and $script:expectText.Count -gt 0) {
   Log ('EXPECT-TEXT-NOT-TESTED count=' + $script:expectText.Count + ' beats=' + (($script:expectText | ForEach-Object { $_[0] }) -join ','))
+  $health = 'fail'
+  throw ('EXPECT-TEXT-NOT-TESTED: ' + $script:expectText.Count + ' beat(s) declare text that was never tested: ' + (($script:expectText | ForEach-Object { $_[0] }) -join ','))
 }
 if ($script:fileFail -ne 0) {
   throw ('FILE-GATE: ' + $script:fileFail + ' file check(s) failed on this take; a take whose saved file does not match what was asked for is not delivered')
