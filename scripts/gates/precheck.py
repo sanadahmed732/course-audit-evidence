@@ -28,7 +28,7 @@ def norm(p):
 def main(path, lecture=None):
     d = json.load(open(path, encoding='utf-8'))
     beats = d.get('beats') or []
-    hard, warn = [], []
+    hard, warn, info = [], [], []
 
     if DUP_GATE is None:
         warn.append('dup_gate.py not found next to precheck.py - duplicate check skipped')
@@ -60,9 +60,20 @@ def main(path, lecture=None):
             pad, win = b.get('pad'), b.get('narrWindow')
             if isinstance(pad, (int, float)) and win:
                 total = (b.get('typingSec') or 0) + pad
-                if abs(total - win) > SYNC_MAX + 0.001:
-                    hard.append('%s beat %.2f s vs narration %.2f s (off by %+.2f)'
-                                % (b['id'], total, win, total - win))
+                diff = total - win
+                if abs(diff) > SYNC_MAX + 0.001:
+                    # an overrun into a hold beat is the agreed pattern: the screen keeps typing
+                    # while the next page's narration plays, and the next page has no action of
+                    # its own to collide with. Anything else is a failure.
+                    nxt = beats[beats.index(b) + 1] if beats.index(b) + 1 < len(beats) else None
+                    next_holds = nxt is not None and not [l for l in (nxt.get('lines') or [])
+                                                          if isinstance(l, str) and l.strip()]
+                    if diff > 0 and next_holds:
+                        info.append('%s runs %.2f s over its narration and spills into the hold %s'
+                                    % (b['id'], diff, nxt['id']))
+                    else:
+                        hard.append('%s beat %.2f s vs narration %.2f s (off by %+.2f)'
+                                    % (b['id'], total, win, diff))
 
     # paths: warnings only
     cwd = (d.get('cwd') or '').replace('/c/', 'C:/').rstrip('/')
@@ -94,6 +105,8 @@ def main(path, lecture=None):
                             % (b['id'], g.split(':')[0], pdir))
 
     print('beats %d  lecture %s  session %s' % (len(beats), lecture or d.get('lecture'), d.get('session')))
+    for i in info:
+        print('INFO ' + i)
     for w in warn:
         print('WARN path ' + w)
     if hard:
