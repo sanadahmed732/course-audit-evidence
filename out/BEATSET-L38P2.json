@@ -7,7 +7,7 @@
   "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
   "export PGDATABASE=shop",
   "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
-  "grep -q '^export PGDATABASE=' /c/course/17/shop-db/pg.env || echo 'export PGDATABASE=shop' >> /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/course/17/shop-db && (grep -q '^export PGDATABASE=' /c/course/17/shop-db/pg.env 2>/dev/null || echo 'export PGDATABASE=shop' >> /c/course/17/shop-db/pg.env) ; true",
   "mkdir -p /c/de-course",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l38/camera_lecture_38.py /d/a/course-audit-evidence/course-audit-evidence/assets/l38/check_lecture_38.py /d/a/course-audit-evidence/course-audit-evidence/assets/l38/check_lecture_38_part_two.py /d/a/course-audit-evidence/course-audit-evidence/assets/l38/start_lecture_38.py /c/de-course/",
   "cd /c/de-course && python start_lecture_38.py --part 2 --reset"
