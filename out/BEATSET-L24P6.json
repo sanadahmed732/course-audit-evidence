@@ -17,40 +17,105 @@
  "declares": {},
  "beats": [
   {
-   "id": "P03_STREAM",
-   "page": "24-P03_beside_the_till",
+   "id": "P01_CD_ONE",
+   "win": 1,
+   "setup": [
+    "cd /c/course/24/shop-flow && python /c/course/24/shop-flow/till.py --new"
+   ],
+   "lines": [
+    "cd /c/course/24/shop-flow @2500",
+    "source /c/course/17/shop-db/pg.env @2500"
+   ],
    "gui": [
     "termfocus"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "typeMs": 200,
+   "fixtures": {}
+  },
+  {
+   "id": "P01_CD_TWO",
+   "win": 2,
+   "setup": null,
+   "lines": [
+    "cd /c/course/24/shop-flow @2500"
+   ],
+   "gui": [
+    "termfocus"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "typeMs": 200,
+   "fixtures": {}
+  },
+  {
+   "id": "P01_STREAM",
+   "win": 1,
+   "setup": null,
+   "lines": [
+    "python stream.py & @3000"
+   ],
+   "gui": [
+    "termfocus"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "typeMs": 200,
+   "fixtures": {}
+  },
+  {
+   "id": "P01_TILL",
+   "win": 2,
+   "setup": null,
+   "lines": [
+    "python till.py @9000"
+   ],
+   "gui": [
+    "termfocus"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 4,
+   "typeMs": 200,
+   "fixtures": {}
+  },
+  {
+   "id": "P03_STREAM",
+   "win": 1,
+   "setup": [
+    "taskkill //F //IM python.exe > /dev/null 2>&1; cd /c/course/24/shop-flow && python /c/course/24/shop-flow/till.py --new"
    ],
    "lines": [
     "python stream.py & @3000"
    ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 1,
-   "fixtures": {},
-   "afterSha": {},
-   "typeMs": 200,
-   "win": 1
-  },
-  {
-   "id": "P03_TILL",
-   "page": "24-P03_beside_the_till",
    "gui": [
     "termfocus"
    ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 1,
+   "typeMs": 200,
+   "fixtures": {}
+  },
+  {
+   "id": "P03_TILL",
+   "win": 2,
+   "setup": null,
    "lines": [
     "python till.py @9000"
    ],
-   "verify": "",
+   "gui": [
+    "termfocus"
+   ],
    "expect": "",
    "expectLines": [],
    "pad": 5,
-   "fixtures": {},
-   "afterSha": {},
    "typeMs": 200,
-   "win": 2
+   "fixtures": {}
   }
  ]
 }
