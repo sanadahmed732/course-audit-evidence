@@ -59,21 +59,23 @@ PSQL_CANDIDATES = ["/c/Users/runneradmin/pgsql/bin/psql.exe", "/c/pg18/pgsql/bin
 
 
 def ensure_psql():
-    """The capture runner has no psql on PATH; the harness builds a shim in /c/vscode/bin. If it is not
-    there, write the same shim here, so the part-one rebuild can run off camera."""
-    if Path("C:/vscode/bin/psql").exists():
-        return True
+    """Return the directory that holds a real psql.exe, or None.
+
+    The harness shim in /c/vscode/bin is a bash script: bash runs it, but Python's subprocess on Windows
+    cannot exec it (the kit's sources.py and check_profile.py call `psql` themselves). So the real
+    psql.exe directory goes first on PATH for every child process."""
     for exe in PSQL_CANDIDATES:
-        if Path(exe.replace("/c/", "C:/")).exists():
-            Path("C:/vscode/bin").mkdir(parents=True, exist_ok=True)
-            Path("C:/vscode/bin/psql").write_text(
-                '#!/bin/bash\nexec "%s" "$@"\n' % exe, encoding="utf-8", newline="\n")
-            return True
-    return False
+        win = exe.replace("/c/", "C:/")
+        if Path(win).exists():
+            if not Path("C:/vscode/bin/psql").exists():
+                Path("C:/vscode/bin").mkdir(parents=True, exist_ok=True)
+                Path("C:/vscode/bin/psql").write_text(
+                    '#!/bin/bash\nexec "%s" "$@"\n' % exe, encoding="utf-8", newline="\n")
+            return str(Path(win).parent).replace("\\", "/")
+    return None
 
 
 PSQL_ENV = dict(os.environ)
-PSQL_ENV["PATH"] = "C:/vscode/bin;" + PSQL_ENV.get("PATH", "")
 
 
 def run(*words, cwd=None):
@@ -94,9 +96,12 @@ def main():
         print("STOPPED: there is no %s" % PROJECT)
         return 1
 
-    if not ensure_psql():
+    psql_dir = ensure_psql()
+    if not psql_dir:
         print("STOPPED: no psql.exe found on this runner")
         return 1
+    PSQL_ENV["PATH"] = psql_dir + ";" + "C:/vscode/bin;" + PSQL_ENV.get("PATH", "")
+    print("PROOF psql on PATH: " + psql_dir)
 
     # cue 3 - the database the whole lecture reads
     run(GITBASH, "-lc", "source %s && /c/vscode/bin/psql -X -w -c 'CREATE DATABASE profile'" % PGENV)
