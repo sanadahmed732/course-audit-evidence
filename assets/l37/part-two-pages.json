@@ -1,0 +1,678 @@
+{
+  "lecture": 37,
+  "part": 2,
+  "footer": "Lecture 37",
+  "cwd": "/c/de-course/lecture-37",
+  "capture_tag": "TESTED on Linux with Python 3.14.6; NOT TESTED on Windows",
+  "pages": [
+    {
+      "id": "q01",
+      "n": 1,
+      "title": "Reconciliation",
+      "type": "slide",
+      "layout": "title",
+      "motion": "title lands, then source and warehouse boxes open on both sides of it, then the part label",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Source vs Warehouse",
+          "ar": "نقارن بعد ما نحمل"
+        },
+        {
+          "cue": 3,
+          "term": "Part Two",
+          "ar": "الجزء التاني من المحاضرة السابعة والثلاثون"
+        }
+      ]
+    },
+    {
+      "id": "q02",
+      "n": 2,
+      "title": "The Balance",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "a scale appears with the source on one side; the quarantined block then the loaded block land on the other until it levels",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Source 200",
+          "ar": "عدد الأوردرات في الأصل"
+        },
+        {
+          "cue": 2,
+          "term": "Quarantined 8",
+          "ar": "المركون بأسبابه"
+        },
+        {
+          "cue": 3,
+          "term": "Loaded 192",
+          "ar": "الباقي في المخزن"
+        }
+      ]
+    },
+    {
+      "id": "q03",
+      "n": 3,
+      "title": "First Comparison",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py q03 . Terminal folder /c/de-course/lecture-37 . reconcile.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python run_reconcile.py , press Enter."
+      ],
+      "see": [
+        "Source 200 | Quarantined 8 | Loaded 192",
+        "[TODO] count gap: not built yet",
+        "[TODO] mismatched: not built yet",
+        "Result: FAIL"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q04",
+      "n": 4,
+      "title": "First Check",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py q04 . Terminal folder /c/de-course/lecture-37 . reconcile.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_37_part_two.py , press Enter."
+      ],
+      "see": [
+        "FAIL - row count",
+        "FAIL - freshness",
+        "0 of 6 passed"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q05",
+      "n": 5,
+      "title": "Row Count",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py q05 . Terminal folder /c/de-course/lecture-37 . reconcile.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# rows that are neither loaded nor quarantined\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "reconcile.py",
+          "after": "# rows that are neither loaded nor quarantined",
+          "text": "gap = source_count - quarantined_count - loaded_count",
+          "chars": 53,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "q06",
+      "n": 6,
+      "title": "Count Agrees",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py q06 . Terminal folder /c/de-course/lecture-37 . reconcile.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_37_part_two.py , press Enter.",
+        "Type: python run_reconcile.py , press Enter."
+      ],
+      "see": [
+        "1 of 6 passed",
+        "[PASS] count gap: 0",
+        "Result: FAIL"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q07",
+      "n": 7,
+      "title": "Hidden Mistakes",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "two rows fall out of the warehouse, two grey rows were already there, then the counter settles at zero",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Missing 2",
+          "ar": "سطور وقعت"
+        },
+        {
+          "cue": 2,
+          "term": "Extra 2",
+          "ar": "سطور مالهاش أصل"
+        },
+        {
+          "cue": 3,
+          "term": "Gap 0",
+          "ar": "العدد متساوي"
+        }
+      ]
+    },
+    {
+      "id": "q08",
+      "n": 8,
+      "title": "Control Total",
+      "type": "slide",
+      "layout": "stack",
+      "motion": "two columns of amounts fold into one total each, the decimals turn into whole cents, then a thin tolerance band appears",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Control Total",
+          "ar": "مجموع عمود واحد عند الاتنين"
+        },
+        {
+          "cue": 2,
+          "term": "Whole cents",
+          "ar": "أرقام صحيحة من غير كسور"
+        },
+        {
+          "cue": 3,
+          "term": "Tolerance",
+          "ar": "فرق مسموح ومكتوب"
+        }
+      ]
+    },
+    {
+      "id": "q09",
+      "n": 9,
+      "title": "Control Total",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py q09 . Terminal folder /c/de-course/lecture-37 . reconcile.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# add up both sides, then subtract\", press Enter, type the three lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the three lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "reconcile.py",
+          "after": "# add up both sides, then subtract",
+          "text": "expected_total = sum(row[\"amount_cents\"] for row in expected.values())",
+          "chars": 70,
+          "cue": 1
+        },
+        {
+          "file": "reconcile.py",
+          "after": "expected_total = sum(row[\"amount_cents\"] for row in expected.values())",
+          "text": "loaded_total = sum(row[\"amount_cents\"] for row in loaded.values())",
+          "chars": 66,
+          "cue": 2
+        },
+        {
+          "file": "reconcile.py",
+          "after": "loaded_total = sum(row[\"amount_cents\"] for row in loaded.values())",
+          "text": "gap = expected_total - loaded_total",
+          "chars": 35,
+          "cue": 3
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "n": 10,
+      "title": "Money Disagrees",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py q10 . Terminal folder /c/de-course/lecture-37 . reconcile.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_37_part_two.py , press Enter.",
+        "Type: python run_reconcile.py , press Enter."
+      ],
+      "see": [
+        "2 of 6 passed",
+        "[PASS] count gap: 0",
+        "[FAIL] amount gap: "
+      ],
+      "typed": []
+    },
+    {
+      "id": "q11",
+      "n": 11,
+      "title": "Key Differences",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "two key lists slide side by side; keys left alone glow on one side, then on the other, then a removed card leaves an outline",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Missing key",
+          "ar": "في المصدر بس"
+        },
+        {
+          "cue": 2,
+          "term": "Extra key",
+          "ar": "في المخزن بس"
+        },
+        {
+          "cue": 3,
+          "term": "Missed delete",
+          "ar": "حذف ماوصلش المخزن"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "n": 12,
+      "title": "Key Differences",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py q12 . Terminal folder /c/de-course/lecture-37 . reconcile.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# compare the keys in both directions\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "reconcile.py",
+          "after": "# compare the keys in both directions",
+          "text": "missing = sorted(expected.keys() - loaded.keys())",
+          "chars": 49,
+          "cue": 1
+        },
+        {
+          "file": "reconcile.py",
+          "after": "missing = sorted(expected.keys() - loaded.keys())",
+          "text": "extra = sorted(loaded.keys() - expected.keys())",
+          "chars": 47,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "n": 13,
+      "title": "Four Names",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py q13 . Terminal folder /c/de-course/lecture-37 . reconcile.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_37_part_two.py , press Enter.",
+        "Type: python run_reconcile.py , press Enter."
+      ],
+      "see": [
+        "3 of 6 passed",
+        "[FAIL] missing keys: 2 O-1017 O-1102",
+        "[FAIL] extra keys: 2 O-0991 O-0992"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q14",
+      "n": 14,
+      "title": "Value Differences",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "the same order card sits on both sides, the small digits fade on the right card, then a rust gap grows between them",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Source 64.99",
+          "ar": "المبلغ الأصلي"
+        },
+        {
+          "cue": 2,
+          "term": "Warehouse 64.00",
+          "ar": "المبلغ بعد التحميل"
+        },
+        {
+          "cue": 3,
+          "term": "Truncation",
+          "ar": "الكسور اتقصت"
+        }
+      ]
+    },
+    {
+      "id": "q15",
+      "n": 15,
+      "title": "Value Differences",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py q15 . Terminal folder /c/de-course/lecture-37 . reconcile.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# compare the values of the shared keys\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "reconcile.py",
+          "after": "# compare the values of the shared keys",
+          "text": "shared = expected.keys() & loaded.keys()",
+          "chars": 40,
+          "cue": 1
+        },
+        {
+          "file": "reconcile.py",
+          "after": "shared = expected.keys() & loaded.keys()",
+          "text": "mismatched = sorted(key for key in shared if expected[key] != loaded[key])",
+          "chars": 74,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "q16",
+      "n": 16,
+      "title": "Five Suspects",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py q16 . Terminal folder /c/de-course/lecture-37 . reconcile.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_37_part_two.py , press Enter.",
+        "Type: python run_reconcile.py , press Enter."
+      ],
+      "see": [
+        "4 of 6 passed",
+        "[FAIL] mismatched: 5 O-1012 O-1035 O-1077 O-1161 O-1190"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q17",
+      "n": 17,
+      "title": "Cutoff",
+      "type": "slide",
+      "layout": "timeline",
+      "motion": "a time line draws with the extract mark, an order changes to the right of it, then the compare mark lands at the end",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Extract 01:00",
+          "ar": "لحظة ما أخدنا النسخة"
+        },
+        {
+          "cue": 2,
+          "term": "Late change 03:12",
+          "ar": "أوردر اتلغى بعدها"
+        },
+        {
+          "cue": 3,
+          "term": "Reconcile 06:00",
+          "ar": "وقت المقارنة"
+        }
+      ]
+    },
+    {
+      "id": "q18",
+      "n": 18,
+      "title": "Cutoff",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py q18 . Terminal folder /c/de-course/lecture-37 . reconcile.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# keep the keys that changed after the extract\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "reconcile.py",
+          "after": "# keep the keys that changed after the extract",
+          "text": "late = {key for key, moment in changed_at.items() if moment > cutoff}",
+          "chars": 69,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "q19",
+      "n": 19,
+      "title": "False Alarms Gone",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py q19 . Terminal folder /c/de-course/lecture-37 . reconcile.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_37_part_two.py , press Enter.",
+        "Type: python run_reconcile.py , press Enter."
+      ],
+      "see": [
+        "5 of 6 passed",
+        "Late rows set aside: 2",
+        "Source 198 | Quarantined 8 | Loaded 190",
+        "[FAIL] mismatched: 3 O-1035 O-1077 O-1161"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q20",
+      "n": 20,
+      "title": "Freshness",
+      "type": "slide",
+      "layout": "gauge",
+      "motion": "a clock marks the newest load, an age needle climbs, then a rust limit line lands at twenty six hours",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Newest load",
+          "ar": "آخر تحميل نجح"
+        },
+        {
+          "cue": 2,
+          "term": "Age",
+          "ar": "الوقت من ساعتها"
+        },
+        {
+          "cue": 3,
+          "term": "Max age 26h",
+          "ar": "يوم وساعتين سماح"
+        }
+      ]
+    },
+    {
+      "id": "q21",
+      "n": 21,
+      "title": "Still Green",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py q21 . Terminal folder /c/de-course/lecture-37 . reconcile.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python run_reconcile.py 2026-03-04T06:00:00 , press Enter."
+      ],
+      "see": [
+        "[PASS] freshness: FRESH"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q22",
+      "n": 22,
+      "title": "Freshness",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py q22 . Terminal folder /c/de-course/lecture-37 . reconcile.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# is the newest load too old, or missing?\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "reconcile.py",
+          "after": "# is the newest load too old, or missing?",
+          "text": "if newest is None or now - newest > MAX_AGE:",
+          "chars": 44,
+          "cue": 1
+        },
+        {
+          "file": "reconcile.py",
+          "after": "if newest is None or now - newest > MAX_AGE:",
+          "text": "status = \"STALE\"",
+          "chars": 16,
+          "cue": 3
+        }
+      ]
+    },
+    {
+      "id": "q23",
+      "n": 23,
+      "title": "Six Of Six",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py q23 . Terminal folder /c/de-course/lecture-37 . reconcile.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_37_part_two.py , press Enter.",
+        "Type: python run_reconcile.py 2026-03-04T06:00:00 , press Enter."
+      ],
+      "see": [
+        "6 of 6 passed",
+        "[FAIL] freshness: STALE",
+        "Result: FAIL"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q24",
+      "n": 24,
+      "title": "Targeted Repair",
+      "type": "slide",
+      "layout": "three cards",
+      "motion": "named rows light up and refill, two leftover rows lift out, then one bracket closes around both moves",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Upsert",
+          "ar": "الناقص والمختلف"
+        },
+        {
+          "cue": 2,
+          "term": "Delete",
+          "ar": "الزيادة في نفس اليوم"
+        },
+        {
+          "cue": 3,
+          "term": "Transaction",
+          "ar": "كله أو ولا حاجة"
+        }
+      ]
+    },
+    {
+      "id": "q25",
+      "n": 25,
+      "title": "Repair And Prove",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py q25 . Terminal folder /c/de-course/lecture-37 . reconcile.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python repair_load.py , press Enter.",
+        "Type: python run_reconcile.py , press Enter."
+      ],
+      "see": [
+        "Upserted: 5",
+        "Deleted:  2",
+        "[PASS] amount gap: 0.00",
+        "[PASS] mismatched: 0",
+        "[PASS] freshness: FRESH",
+        "Result: PASS"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q26",
+      "n": 26,
+      "title": "Safe Rerun",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py q26 . Terminal folder /c/de-course/lecture-37 . reconcile.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python repair_load.py , press Enter."
+      ],
+      "see": [
+        "Upserted: 0",
+        "Deleted:  0"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q27",
+      "n": 27,
+      "title": "Audit Log",
+      "type": "slide",
+      "layout": "labelled card",
+      "motion": "a log card builds field by field: a time stamp, a pass or fail stamp, then the order numbers as evidence",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Time",
+          "ar": "إمتى قسنا"
+        },
+        {
+          "cue": 2,
+          "term": "Status",
+          "ar": "النتيجة"
+        },
+        {
+          "cue": 3,
+          "term": "Detail",
+          "ar": "الدليل"
+        }
+      ]
+    },
+    {
+      "id": "q28",
+      "n": 28,
+      "title": "History Kept",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py q28 . Terminal folder /c/de-course/lecture-37 . reconcile.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: grep keys out/audit_log.csv , press Enter."
+      ],
+      "see": [
+        "missing keys,FAIL,2 O-1017 O-1102",
+        "extra keys,FAIL,2 O-0991 O-0992",
+        "missing keys,PASS,0",
+        "extra keys,PASS,0"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q29",
+      "n": 29,
+      "title": "Alarm To Action",
+      "type": "slide",
+      "layout": "checklist",
+      "motion": "a bell rings alone, a name tag docks to it, a stop or warn switch is set, then a short step list unrolls",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Owner",
+          "ar": "شخص مسؤول عن الفحص"
+        },
+        {
+          "cue": 2,
+          "term": "Stop or warn",
+          "ar": "الدرجة متقررة قبلها"
+        },
+        {
+          "cue": 3,
+          "term": "Runbook",
+          "ar": "خطوات مكتوبة للتصرف"
+        }
+      ]
+    },
+    {
+      "id": "q30",
+      "n": 30,
+      "title": "Your Turn",
+      "type": "slide",
+      "layout": "checklist",
+      "motion": "one value in a file flips to rust, a paper note with a guess slides in, then the result lands beside the guess",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Break a row",
+          "ar": "غير قيمة واحدة"
+        },
+        {
+          "cue": 2,
+          "term": "Predict",
+          "ar": "خمن سبب الرفض"
+        },
+        {
+          "cue": 3,
+          "term": "Compare",
+          "ar": "شغل وراجع توقعك"
+        }
+      ]
+    }
+  ]
+}
