@@ -47,10 +47,51 @@ $bin = $null
 if ($Prefer -eq '18') {
   Say 'STEP=fetch18'
   if (-not (Test-Path (Join-Path $dir 'pgsql\bin\initdb.exe'))) {
-    if (-not (Test-Path $zip) -or (Get-Item $zip).Length -lt 300000000) {
+
+# --- actions cache (the workflow file cannot be edited with this token, so use the cache REST API) ---
+$cacheKey = 'pgsql-18.7-installer'
+$cacheVer = 'l17-pg18-7-v1'
+function CacheRestore($dest) {
+  if (-not $env:ACTIONS_CACHE_URL -or -not $env:ACTIONS_RUNTIME_TOKEN) { Say 'CACHE none'; return $false }
+  $h = @{ Authorization = "Bearer $($env:ACTIONS_RUNTIME_TOKEN)"; Accept = 'application/json;api-version=6.0-preview.1' }
+  try {
+    $u = "$($env:ACTIONS_CACHE_URL)_apis/artifactcache/cache?keys=$cacheKey&version=$cacheVer"
+    $r = Invoke-RestMethod -Uri $u -Headers $h -Method Get -TimeoutSec 30
+    if (-not $r.archiveLocation) { Say 'CACHE miss'; return $false }
+    Say ("CACHE hit key=" + $r.cacheKey)
+    $p = Start-Process -FilePath 'curl.exe' -ArgumentList @('-sL','--fail','-o',$dest,$r.archiveLocation) -PassThru -NoNewWindow
+    if (-not $p.WaitForExit(300000)) { Say 'CACHE-DL-TIMEOUT'; try { $p.Kill() } catch { }; return $false }
+    if ($p.ExitCode -ne 0) { Say ("CACHE-DL rc=" + $p.ExitCode); return $false }
+    Say ("CACHE restored bytes=" + (Get-Item $dest).Length)
+    return $true
+  } catch { Say ("CACHE-RESTORE-ERR " + $_.Exception.Message); return $false }
+}
+function CacheSave($src) {
+  if (-not $env:ACTIONS_CACHE_URL -or -not $env:ACTIONS_RUNTIME_TOKEN) { return }
+  $h = @{ Authorization = "Bearer $($env:ACTIONS_RUNTIME_TOKEN)"; Accept = 'application/json;api-version=6.0-preview.1' }
+  try {
+    $size = (Get-Item $src).Length
+    $body = @{ key = $cacheKey; version = $cacheVer } | ConvertTo-Json -Compress
+    $r = Invoke-RestMethod -Uri "$($env:ACTIONS_CACHE_URL)_apis/artifactcache/caches" -Headers $h -Method Post -ContentType 'application/json' -Body $body -TimeoutSec 30
+    $id = $r.cacheId
+    Say ("CACHE save id=" + $id + " bytes=" + $size)
+    $p = Start-Process -FilePath 'curl.exe' -ArgumentList @('-s','--fail','-X','PATCH','--data-binary',"@$src",'-H','Content-Type: application/octet-stream','-H',"Content-Range: bytes 0-$($size-1)/*",'-H',"Authorization: Bearer $($env:ACTIONS_RUNTIME_TOKEN)",'-H','Accept: application/json;api-version=6.0-preview.1',"$($env:ACTIONS_CACHE_URL)_apis/artifactcache/caches/$id") -PassThru -NoNewWindow
+    if (-not $p.WaitForExit(300000)) { Say 'CACHE-UP-TIMEOUT'; try { $p.Kill() } catch { }; return }
+    Say ("CACHE-UP rc=" + $p.ExitCode)
+    if ($p.ExitCode -ne 0) { return }
+    $c = @{ size = $size } | ConvertTo-Json -Compress
+    Invoke-RestMethod -Uri "$($env:ACTIONS_CACHE_URL)_apis/artifactcache/caches/$id" -Headers $h -Method Post -ContentType 'application/json' -Body $c -TimeoutSec 30 | Out-Null
+    Say 'CACHE committed'
+  } catch { Say ("CACHE-SAVE-ERR " + $_.Exception.Message) }
+}
+
+    $have = (Test-Path $zip) -and ((Get-Item $zip).Length -gt 300000000)
+    if (-not $have) { $have = CacheRestore $zip }
+    if (-not $have) {
       $p = Start-Process -FilePath 'curl.exe' -ArgumentList @('-L','--fail','--retry','2','-o',$zip,$zipUrl) -PassThru -NoNewWindow
       if (-not $p.WaitForExit(600000)) { Say 'CURL-TIMEOUT'; try { $p.Kill() } catch { } }
       else { Say ("CURL rc=" + $p.ExitCode) }
+      if ((Test-Path $zip) -and ((Get-Item $zip).Length -gt 300000000)) { CacheSave $zip }
     }
     if (Test-Path $zip) { Say ("ZIP bytes=" + (Get-Item $zip).Length) }
     if ((Test-Path $zip) -and (Get-Item $zip).Length -gt 300000000) {
