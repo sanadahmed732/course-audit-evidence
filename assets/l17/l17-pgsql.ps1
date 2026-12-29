@@ -103,9 +103,19 @@ function CacheSave($src) {
     }
     if (Test-Path $zip) { Say ("ZIP bytes=" + (Get-Item $zip).Length) }
     if ((Test-Path $zip) -and (Get-Item $zip).Length -gt 300000000) {
-      $p = Start-Process -FilePath 'tar.exe' -ArgumentList @('-xf',$zip,'-C','C:\') -PassThru -NoNewWindow
+      # bsdtar reads "C:\pg18.zip" as host "C" plus a path, so extract from inside C: with relative names
+      Push-Location 'C:\'
+      $p = Start-Process -FilePath 'tar.exe' -ArgumentList @('-xf','pg18.zip','-C','.') -PassThru -NoNewWindow
       if (-not $p.WaitForExit(600000)) { Say 'TAR-TIMEOUT'; try { $p.Kill() } catch { } }
-      else { Say ("TAR rc=" + $p.ExitCode) }
+      else { $p.Refresh(); Say ("TAR rc=" + $p.ExitCode) }
+      Pop-Location
+      if (-not (Test-Path (Join-Path $dir 'pgsql\bin\initdb.exe'))) {
+        Say 'TAR-NO-RESULT trying Expand-Archive'
+        try {
+          Expand-Archive -LiteralPath $zip -DestinationPath 'C:\pg18x' -Force -ErrorAction Stop
+          if (Test-Path 'C:\pg18x\pgsql\bin\initdb.exe') { $dir = 'C:\pg18x'; Say 'EXPAND-OK C:\pg18x' }
+        } catch { Say ('EXPAND-ERR ' + $_.Exception.Message) }
+      }
     }
   }
   if (Test-Path (Join-Path $dir 'pgsql\bin\initdb.exe')) { $bin = Join-Path $dir 'pgsql\bin' }
