@@ -1,0 +1,416 @@
+{
+ "lecture": 22,
+ "session": "l22-p1",
+ "cwd": "/c/course",
+ "warm": "C:/course/19/shop-joins/TASK.md",
+ "prestage": [
+  "git config --global user.name 'Ahmed Sanad' || true",
+  "git config --global user.email 'ahmed@example.com' || true",
+  "reg add 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings' /v NOC_GLOBAL_SETTING_TOASTS_ENABLED /t REG_DWORD /d 0 /f || true",
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-* || true",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course",
+  "rm -rf /c/course/22 /c/course/17 /c/course/18 /c/course/19 /c/course/20 /c/course/21",
+  "mkdir -p /c/course/17/shop-db",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/pg.env /c/course/17/shop-db/pg.env",
+  "printf 'pg.env\\n' > /c/course/17/shop-db/.gitignore",
+  "export PATH=\"$PATH:/c/Program Files/PostgreSQL/17/bin\"; sc qc postgresql-x64-17 | tr -d \"\\r\" || true",
+  "export PATH=\"$PATH:/c/Program Files/PostgreSQL/17/bin\"; D=$(sc qc postgresql-x64-17 | tr -d \"\\r\" | sed -n 's/.*-D *\"\\([^\"]*\\)\".*/\\1/p'); [ -z \"$D\" ] && D=$(ls -d \"/c/Program Files/PostgreSQL/\"*/data 2>/dev/null | head -1); H=\"$(cygpath -u \"$D\")/pg_hba.conf\"; echo \"HBA=$H\"; cp \"$H\" /c/Users/runneradmin/pg_hba.bak; { printf \"host all all 127.0.0.1/32 trust\\nhost all all ::1/128 trust\\n\"; cat /c/Users/runneradmin/pg_hba.bak; } > \"$H\"; grep -n \"^host all all 127\" \"$H\"",
+  "export PATH=\"$PATH:/c/Program Files/PostgreSQL/17/bin\"; sc config postgresql-x64-17 start= auto; net start postgresql-x64-17; sleep 5; psql -U postgres -h 127.0.0.1 -w -c \"SELECT version()\"",
+  "export PATH=\"$PATH:/c/Program Files/PostgreSQL/17/bin\"; psql -U postgres -h 127.0.0.1 -w -v ON_ERROR_STOP=1 -f /d/a/course-audit-evidence/course-audit-evidence/assets/l22/00_password.sql",
+  "export PATH=\"$PATH:/c/Program Files/PostgreSQL/17/bin\"; psql -U postgres -h 127.0.0.1 -w -v ON_ERROR_STOP=1 -f /d/a/course-audit-evidence/course-audit-evidence/assets/l22/01_shop.sql",
+  "export PATH=\"$PATH:/c/Program Files/PostgreSQL/17/bin\"; psql -U postgres -h 127.0.0.1 -w -d shop -v ON_ERROR_STOP=1 -f /d/a/course-audit-evidence/course-audit-evidence/assets/l22/schema.sql",
+  "export PATH=\"$PATH:/c/Program Files/PostgreSQL/17/bin\"; psql -U postgres -h 127.0.0.1 -w -d shop -v ON_ERROR_STOP=1 -f /d/a/course-audit-evidence/course-audit-evidence/assets/l22/fill.sql",
+  "mkdir -p /c/course/18",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_queries.py /c/course/18/",
+  "cd /c/course/18 && python start_queries.py",
+  "mkdir -p /c/course/19",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_joins.py /c/course/19/",
+  "cd /c/course/19 && python start_joins.py",
+  "mkdir -p /c/course/20",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_totals.py /c/course/20/",
+  "cd /c/course/20 && python start_totals.py",
+  "mkdir -p /c/course/21",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_rows.py /c/course/21/",
+  "cd /c/course/21 && python start_rows.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_safe.py /c/course/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/check_safe.py /c/course/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/camera_safe.py /c/course/"
+ ],
+ "beats": [
+  {
+   "id": "P03_MAKE_PROJECT",
+   "page": "03_make_project",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cd /c/course @700",
+    "mkdir 22 @700",
+    "cd 22 @700",
+    "cp ../start_safe.py ../check_safe.py . @900",
+    "python start_safe.py @2200",
+    "cd shop-safe @800",
+    "source ../../17/shop-db/pg.env @700",
+    "psql -d shop -f back.sql @5000"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 43.5,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P04_CODE_OPEN",
+   "page": "04_half_done",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "code -r . @2500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 6.3,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P04_HALF_DONE",
+   "page": "04_half_done",
+   "gui": [
+    "termfocus",
+    "wait:400",
+    "fitcode",
+    "wait:800",
+    "open:C:/course/22/shop-safe/mona.sql",
+    "wait:1500",
+    "key:^{END}",
+    "wait:300",
+    "typeat:INSERT INTO sales.payments (payment_id, order_id, paid_on, amount) VALUES (11, 2, '2026-12-20', 99.50);",
+    "wait:450",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:UPDATE sales.orders SET payed = true WHERE order_id = 2;",
+    "wait:450",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "psql -d shop -f mona.sql @5000",
+    "psql -d shop -c \"SELECT order_id, paid, (SELECT count(*) FROM sales.payments AS p WHERE p.order_id = o.order_id) AS payments FROM sales.orders AS o WHERE order_id = 2\" @6000"
+   ],
+   "setup": [
+    "touch C:/course/22/shop-safe/mona.sql"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 92.9,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P06_BACK",
+   "page": "06_all_or_nothing",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -d shop -f back.sql @5000"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 11.8,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P06_ALL_OR_NOTHING_A",
+   "page": "06_all_or_nothing",
+   "gui": [
+    "termfocus",
+    "wait:400",
+    "fitcode",
+    "wait:800",
+    "open:C:/course/22/shop-safe/mona.sql",
+    "wait:1500",
+    "key:^g",
+    "wait:600",
+    "typeat:1",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "wait:200",
+    "typeat:BEGIN;",
+    "wait:500",
+    "key:{ENTER}",
+    "wait:300",
+    "wait:400",
+    "termfocus",
+    "wait:400",
+    "fitcode",
+    "wait:800",
+    "open:C:/course/22/shop-safe/mona.sql",
+    "wait:1500",
+    "key:^{END}",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:COMMIT;",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "psql -d shop -f mona.sql @5000",
+    "psql -d shop -c \"SELECT order_id, paid, (SELECT count(*) FROM sales.payments AS p WHERE p.order_id = o.order_id) AS payments FROM sales.orders AS o WHERE order_id = 2\" @5000"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 69.85,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P06_ALL_OR_NOTHING_B",
+   "page": "06_all_or_nothing",
+   "gui": [
+    "termfocus",
+    "wait:400",
+    "fitcode",
+    "wait:800",
+    "open:C:/course/22/shop-safe/mona.sql",
+    "wait:1500",
+    "key:^g",
+    "wait:600",
+    "typeat:3",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:UPDATE sales.orders SET paid = true WHERE order_id = 2;",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "psql -d shop -f mona.sql @5000",
+    "psql -d shop -c \"SELECT order_id, paid, (SELECT count(*) FROM sales.payments AS p WHERE p.order_id = o.order_id) AS payments FROM sales.orders AS o WHERE order_id = 2\" @6000"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 73.05,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P07_AFTER_THE_ERROR",
+   "page": "07_after_the_error",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -d shop -c \"BEGIN\" -c \"SELECT 1/0\" -c \"SELECT count(*) FROM sales.orders\" -c \"COMMIT\" @6000"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 26.0,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P10_TRY_AND_RETURN",
+   "page": "10_try_and_return",
+   "gui": [
+    "termfocus",
+    "wait:400",
+    "fitcode",
+    "wait:800",
+    "open:C:/course/22/shop-safe/try.sql",
+    "wait:1500",
+    "key:^{END}",
+    "wait:300",
+    "typeat:BEGIN;",
+    "wait:450",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:DELETE FROM sales.orders WHERE NOT paid;",
+    "wait:450",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:SELECT count(*) FROM sales.orders;",
+    "wait:450",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:ROLLBACK;",
+    "wait:450",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "psql -d shop -f try.sql @5000",
+    "psql -d shop -c \"SELECT count(*) FROM sales.orders\" @5000"
+   ],
+   "setup": [
+    "touch C:/course/22/shop-safe/try.sql"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 56.6,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P11_ONE_STATEMENT",
+   "page": "11_one_statement",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -d shop -c \"UPDATE sales.orders SET amount = amount - 45\" @5000",
+    "psql -d shop -c \"SELECT sum(amount) FROM sales.orders\" @5000"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 35.2,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P21_CHECK_A",
+   "page": "21_check_half_landed",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python ../check_safe.py --part 1 @12000"
+   ],
+   "setup": [
+    "cp /c/course/camera_safe.py /c/course/22/camera_safe.py",
+    "cd /c/course/22 && python /c/course/22/camera_safe.py 1"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 20.4,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P21_CHECK_B",
+   "page": "21_check_half_landed",
+   "gui": [
+    "termfocus",
+    "wait:400",
+    "fitcode",
+    "wait:800",
+    "open:C:/course/22/shop-safe/pay.sql",
+    "wait:1500",
+    "key:^g",
+    "wait:600",
+    "typeat:1",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "wait:200",
+    "typeat:BEGIN;",
+    "wait:500",
+    "key:{ENTER}",
+    "wait:300",
+    "wait:400",
+    "termfocus",
+    "wait:400",
+    "fitcode",
+    "wait:800",
+    "open:C:/course/22/shop-safe/pay.sql",
+    "wait:1500",
+    "key:^{END}",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:COMMIT;",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python ../check_safe.py --part 1 @12000",
+    "git init -b main @1500",
+    "git add . @2000",
+    "git commit -m \"Answer part one\" @3000"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 57.75,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  }
+ ],
+ "declares": {
+  "P03_MAKE_PROJECT": [
+   "C:/course/22",
+   "C:/course/22/shop-safe",
+   "C:/course/22/shop-safe/TASK.md",
+   "C:/course/22/shop-safe/back.sql",
+   "C:/course/22/shop-safe/kill.sql"
+  ],
+  "P04_HALF_DONE": [
+   "C:/course/22/shop-safe/mona.sql"
+  ],
+  "P10_TRY_AND_RETURN": [
+   "C:/course/22/shop-safe/try.sql"
+  ],
+  "P21_CHECK_A": [
+   "C:/course/22/shop-safe/pay.sql"
+  ]
+ }
+}
