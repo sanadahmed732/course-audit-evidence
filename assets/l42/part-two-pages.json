@@ -1,0 +1,802 @@
+{
+  "lecture": 42,
+  "part": 2,
+  "footer": "Lecture 42",
+  "cwd": "/c/de-course/lecture-42",
+  "capture_tag": "TESTED on Linux with Python 3.14.10, deltalake 1.7.0, pyiceberg 0.12.0, duckdb 2.0.1 and pyarrow 27.0.0; NOT TESTED on Windows; NOT TESTED on any cloud service",
+  "pages": [
+    {
+      "id": "q01",
+      "n": 1,
+      "title": "Table Formats & Catalogs",
+      "type": "slide",
+      "layout": "title",
+      "motion": "three table shapes appear side by side, a name card floats above them and drops an arrow, then the part label",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Names, not paths",
+          "ar": "نقرا بالاسم"
+        },
+        {
+          "cue": 3,
+          "term": "Part Two",
+          "ar": "الجزء التاني من المحاضرة الثانية والأربعون"
+        }
+      ]
+    },
+    {
+      "id": "q02",
+      "n": 2,
+      "title": "Three Families",
+      "type": "slide",
+      "layout": "table",
+      "motion": "three rows arrive in turn, each opens a tiny drawer and shows how it keeps its history",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Delta Lake",
+          "ar": "صفحات مرقمة في سجل"
+        },
+        {
+          "cue": 2,
+          "term": "Apache Iceberg",
+          "ar": "سلسلة لقطات وملف وصف"
+        },
+        {
+          "cue": 3,
+          "term": "Apache Hudi",
+          "ar": "خط زمني بكل حركة"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED"
+    },
+    {
+      "id": "q03",
+      "n": 3,
+      "title": "Inside Iceberg",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "a pointer drops to one description file, which opens to a list, then to smaller lists, then to the data files",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Metadata file",
+          "ar": "وصف الجدول ولقطاته"
+        },
+        {
+          "cue": 2,
+          "term": "Manifest list",
+          "ar": "لقطة واحدة فيها إيه"
+        },
+        {
+          "cue": 3,
+          "term": "Data files",
+          "ar": "ملفات البيانات"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED"
+    },
+    {
+      "id": "q04",
+      "n": 4,
+      "title": "The Catalog",
+      "type": "slide",
+      "layout": "labelled card",
+      "motion": "a reader asks for a name, a clerk opens a drawer and hands over one arrow, then the arrow is swapped while the name stays",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Name",
+          "ar": "اللي الناس تعرفه"
+        },
+        {
+          "cue": 2,
+          "term": "Pointer",
+          "ar": "ورقة الوصف الحالية"
+        },
+        {
+          "cue": 3,
+          "term": "Swap",
+          "ar": "السهم يتحرك مرة واحدة"
+        }
+      ]
+    },
+    {
+      "id": "q05",
+      "n": 5,
+      "title": "Our Small Catalog",
+      "type": "slide",
+      "layout": "message card",
+      "motion": "a big server rack is crossed out and a single small notebook takes its place, then a warning line is underlined",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Lesson catalog",
+          "ar": "ملف صغير على جهازك"
+        },
+        {
+          "cue": 2,
+          "term": "Same idea",
+          "ar": "نفس حركة السهم"
+        },
+        {
+          "cue": 3,
+          "term": "Not tested",
+          "ar": "مفيش خدمة سحابية اتجربت"
+        }
+      ]
+    },
+    {
+      "id": "q06",
+      "n": 6,
+      "title": "Same Folder",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . tables.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py q06 .",
+      "do": [
+        "Click the terminal, type: python history.py , press Enter.",
+        "Type: python ../check_lecture_42_part_two.py , press Enter.",
+        "Type: python publish.py , press Enter."
+      ],
+      "see": [
+        "version 4: RESTORE",
+        "0 of 6 passed",
+        "Created  : sales.orders",
+        "Publish  : not built yet"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q07",
+      "n": 7,
+      "title": "Only One Can Win",
+      "type": "slide",
+      "layout": "sequence",
+      "motion": "two hands reach for the same arrow; the first moves it, the second finds it is not where it was and lets go",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Both read v1",
+          "ar": "نفس البداية"
+        },
+        {
+          "cue": 2,
+          "term": "First swaps",
+          "ar": "السهم اتحرك"
+        },
+        {
+          "cue": 3,
+          "term": "Second refused",
+          "ar": "بدايته بقت قديمة"
+        }
+      ]
+    },
+    {
+      "id": "q08",
+      "n": 8,
+      "title": "Swap The Pointer",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . tables.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py q08 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# only when the name still points to the file we started from\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "tables.py",
+          "after": "# only when the name still points to the file we started from",
+          "text": "query = \"UPDATE tables SET location = ? WHERE name = ? AND location = ?\"",
+          "chars": 72,
+          "cue": 1
+        },
+        {
+          "file": "tables.py",
+          "after": "query = \"UPDATE tables SET location = ? WHERE name = ? AND location = ?\"",
+          "text": "swapped = db.execute(query, (new, name, old)).rowcount == 1",
+          "chars": 59,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "q09",
+      "n": 9,
+      "title": "The Race",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . tables.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py q09 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_42_part_two.py , press Enter.",
+        "Type: python race.py , press Enter."
+      ],
+      "see": [
+        "1 of 6 passed",
+        "Writer A: accepted",
+        "Writer B: refused",
+        "The name points to file-2-from-A"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q10",
+      "n": 10,
+      "title": "Publish By Name",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "a silver tray is handed to a clerk, who files it behind a name; readers come to the desk, not to the shelf",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Ask the catalog",
+          "ar": "هات الجدول ده"
+        },
+        {
+          "cue": 2,
+          "term": "Replace the rows",
+          "ar": "محتوى جديد"
+        },
+        {
+          "cue": 3,
+          "term": "Readers follow",
+          "ar": "بنفس الاسم"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "n": 11,
+      "title": "Publish",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . tables.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py q11 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# ask the catalog, never build the path yourself\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "tables.py",
+          "after": "# ask the catalog, never build the path yourself",
+          "text": "table = catalog.load_table(name)",
+          "chars": 32,
+          "cue": 1
+        },
+        {
+          "file": "tables.py",
+          "after": "table = catalog.load_table(name)",
+          "text": "table.overwrite(rows)",
+          "chars": 21,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "n": 12,
+      "title": "Find It",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . tables.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py q12 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_42_part_two.py , press Enter.",
+        "Type: python publish.py , press Enter.",
+        "Type: python find.py sales.orders , press Enter."
+      ],
+      "see": [
+        "2 of 6 passed",
+        "Published: 748 orders in sales.orders",
+        "Pointer  : lake/iceberg/sales/orders/metadata/00001...json",
+        "Metadata : 2 versions, all still there",
+        "Files    : 1 data file(s) in use",
+        "Owner    : nobody"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q13",
+      "n": 13,
+      "title": "Schema Evolution",
+      "type": "slide",
+      "layout": "before / after",
+      "motion": "a new empty column slides onto a table while the data boxes below stay sealed",
+      "items": [
+        {
+          "cue": 1,
+          "term": "New column",
+          "ar": "في الوصف بس"
+        },
+        {
+          "cue": 2,
+          "term": "Old files",
+          "ar": "زي ما هم"
+        },
+        {
+          "cue": 3,
+          "term": "Column ID",
+          "ar": "رقم ثابت لكل عمود"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED"
+    },
+    {
+      "id": "q14",
+      "n": 14,
+      "title": "Add A Column",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . tables.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py q14 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# a change of the metadata only\", press Enter, type the three lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the three lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "tables.py",
+          "after": "# a change of the metadata only",
+          "text": "change = table.update_schema()",
+          "chars": 30,
+          "cue": 1
+        },
+        {
+          "file": "tables.py",
+          "after": "change = table.update_schema()",
+          "text": "change.add_column(name, StringType())",
+          "chars": 37,
+          "cue": 2
+        },
+        {
+          "file": "tables.py",
+          "after": "change.add_column(name, StringType())",
+          "text": "change.commit()",
+          "chars": 15,
+          "cue": 3
+        }
+      ]
+    },
+    {
+      "id": "q15",
+      "n": 15,
+      "title": "Nothing Rewritten",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . tables.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py q15 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_42_part_two.py , press Enter.",
+        "Type: python add_coupon.py , press Enter.",
+        "Type: python find.py sales.orders , press Enter."
+      ],
+      "see": [
+        "3 of 6 passed",
+        "Data files rewritten: 0",
+        "Orders   : 768, coupon unknown for 748",
+        "Metadata : 4 versions, all still there",
+        "Files    : 2 data file(s) in use",
+        "status, updated_at, coupon"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q16",
+      "n": 16,
+      "title": "Snapshots",
+      "type": "slide",
+      "layout": "timeline",
+      "motion": "a row of photographs hangs on a line, each with a long id; picking one develops the table as it was",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Snapshot",
+          "ar": "صورة كاملة للجدول"
+        },
+        {
+          "cue": 2,
+          "term": "ID",
+          "ar": "رقم طويل مش تسلسل"
+        },
+        {
+          "cue": 3,
+          "term": "History",
+          "ar": "الترتيب بالوقت"
+        }
+      ]
+    },
+    {
+      "id": "q17",
+      "n": 17,
+      "title": "Read A Snapshot",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . tables.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py q17 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# the history gives the id, the scan takes it\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "tables.py",
+          "after": "# the history gives the id, the scan takes it",
+          "text": "entry = table.history()[position]",
+          "chars": 33,
+          "cue": 1
+        },
+        {
+          "file": "tables.py",
+          "after": "entry = table.history()[position]",
+          "text": "old = table.scan(snapshot_id=entry.snapshot_id).to_arrow()",
+          "chars": 58,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "q18",
+      "n": 18,
+      "title": "Two Photographs",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . tables.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py q18 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_42_part_two.py , press Enter.",
+        "Type: python snapshots.py , press Enter."
+      ],
+      "see": [
+        "4 of 6 passed",
+        "Snapshot 1: 748 orders",
+        "Snapshot 2: 768 orders"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q19",
+      "n": 19,
+      "title": "Two Jobs At Once",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . tables.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py q19 .",
+      "do": [
+        "Click the terminal, type: python two_writers.py , press Enter."
+      ],
+      "see": [
+        "Before   : 768 orders",
+        "Job one  : committed",
+        "[WARNING] Commit failed due to a concurrent update, retrying (1/4)",
+        "Job two  : committed after it saw the change",
+        "After    : 770 orders, both new ones inside: yes"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q20",
+      "n": 20,
+      "title": "Who Owns It?",
+      "type": "slide",
+      "layout": "labelled card",
+      "motion": "a table without a signature gets a name written on its own first page",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Property",
+          "ar": "معلومة جوه الجدول"
+        },
+        {
+          "cue": 2,
+          "term": "Owner",
+          "ar": "مين نسأله"
+        }
+      ]
+    },
+    {
+      "id": "q21",
+      "n": 21,
+      "title": "Sign The Table",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . tables.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py q21 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# a commit without any data\", press Enter, type the three lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the three lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "tables.py",
+          "after": "# a commit without any data",
+          "text": "change = table.transaction()",
+          "chars": 28,
+          "cue": 1
+        },
+        {
+          "file": "tables.py",
+          "after": "change = table.transaction()",
+          "text": "change.set_properties(owner=owner)",
+          "chars": 34,
+          "cue": 2
+        },
+        {
+          "file": "tables.py",
+          "after": "change.set_properties(owner=owner)",
+          "text": "change.commit_transaction()",
+          "chars": 27,
+          "cue": 3
+        }
+      ]
+    },
+    {
+      "id": "q22",
+      "n": 22,
+      "title": "Signed",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . tables.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py q22 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_42_part_two.py , press Enter.",
+        "Type: python owner.py sales-team , press Enter.",
+        "Type: python find.py sales.orders , press Enter."
+      ],
+      "see": [
+        "5 of 6 passed",
+        "Owner of sales.orders: sales-team",
+        "Metadata : 7 versions, all still there",
+        "Owner    : sales-team"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q23",
+      "n": 23,
+      "title": "One Engine, Two Formats",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "two differently shaped tables slide into one reader, and a single number comes out",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Iceberg",
+          "ar": "الأوردرات"
+        },
+        {
+          "cue": 1,
+          "term": "Delta",
+          "ar": "المبيعات بالمدينة"
+        },
+        {
+          "cue": 2,
+          "term": "DuckDB",
+          "ar": "محرك واحد يسأل الاتنين"
+        },
+        {
+          "cue": 3,
+          "term": "Gap",
+          "ar": "الفرق المفروض صفر"
+        }
+      ]
+    },
+    {
+      "id": "q24",
+      "n": 24,
+      "title": "Compare The Totals",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . tables.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py q24 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# two tables, two formats, one question\", press Enter, type the three lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the three lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "tables.py",
+          "after": "# two tables, two formats, one question",
+          "text": "total = \"SELECT sum(amount) FROM silver WHERE status <> 'cancelled'\"",
+          "chars": 68,
+          "cue": 1
+        },
+        {
+          "file": "tables.py",
+          "after": "total = \"SELECT sum(amount) FROM silver WHERE status <> 'cancelled'\"",
+          "text": "query = f\"SELECT ({total}) - (SELECT sum(sales) FROM gold)\"",
+          "chars": 59,
+          "cue": 2
+        },
+        {
+          "file": "tables.py",
+          "after": "query = f\"SELECT ({total}) - (SELECT sum(sales) FROM gold)\"",
+          "text": "gap = duckdb.sql(query).fetchall()[0][0]",
+          "chars": 40,
+          "cue": 3
+        }
+      ]
+    },
+    {
+      "id": "q25",
+      "n": 25,
+      "title": "They Disagree",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . tables.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py q25 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_42_part_two.py , press Enter.",
+        "Type: python reconcile.py , press Enter."
+      ],
+      "see": [
+        "6 of 6 passed",
+        "Silver   : Iceberg, 770 orders",
+        "Gold     : Delta, 4 cities",
+        "Gap      : 3928.15",
+        "Result   : MISMATCH"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q26",
+      "n": 26,
+      "title": "One Door In",
+      "type": "slide",
+      "layout": "before / after",
+      "motion": "orders sneak in through a side window of the middle floor; the window is bricked up and they walk through the front door",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Side door",
+          "ar": "كتابة مباشرة في النص"
+        },
+        {
+          "cue": 2,
+          "term": "Front door",
+          "ar": "كله يعدي على الخام"
+        },
+        {
+          "cue": 3,
+          "term": "Rebuild",
+          "ar": "المعيار الحقيقي"
+        }
+      ]
+    },
+    {
+      "id": "q27",
+      "n": 27,
+      "title": "Rebuild From Bronze",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . tables.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py q27 .",
+      "do": [
+        "Click the terminal, type: python rebuild.py , press Enter.",
+        "Type: python reconcile.py , press Enter."
+      ],
+      "see": [
+        "Deleted  : lake/silver/orders",
+        "Deleted  : lake/gold/sales_by_city",
+        "Merge    : 748 inserted, 0 updated",
+        "Total       731  137124.25",
+        "Published: 748 orders in sales.orders",
+        "Gap      : 0.00",
+        "Result   : MATCH"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q28",
+      "n": 28,
+      "title": "The Name Survived",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-42 . tables.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_42.py q28 .",
+      "do": [
+        "Click the terminal, type: python find.py sales.orders , press Enter.",
+        "Type: python snapshots.py , press Enter."
+      ],
+      "see": [
+        "Metadata : 8 versions, all still there",
+        "Files    : 1 data file(s) in use",
+        "Owner    : sales-team",
+        "Snapshot 4: 770 orders",
+        "Snapshot 5: 0 orders",
+        "Snapshot 6: 748 orders"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q29",
+      "n": 29,
+      "title": "Copy Or Merge On Read",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "one side rewrites a whole box for one change; the other drops a small note beside the box and tidies up later",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Copy on write",
+          "ar": "نكتب الملف تاني"
+        },
+        {
+          "cue": 2,
+          "term": "Merge on read",
+          "ar": "نكتب التغيير لوحده"
+        },
+        {
+          "cue": 3,
+          "term": "Compaction",
+          "ar": "نلمهم بعدين"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED"
+    },
+    {
+      "id": "q30",
+      "n": 30,
+      "title": "Choosing",
+      "type": "slide",
+      "layout": "checklist",
+      "motion": "three questions tick off one after another, and none of them is about fashion",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Your engines",
+          "ar": "أدواتك بتقرا إيه؟"
+        },
+        {
+          "cue": 2,
+          "term": "Your changes",
+          "ar": "تعديل كتير ولا إضافة؟"
+        },
+        {
+          "cue": 3,
+          "term": "Your team",
+          "ar": "مين هيشغله؟"
+        }
+      ]
+    },
+    {
+      "id": "q31",
+      "n": 31,
+      "title": "Your Turn",
+      "type": "slide",
+      "layout": "checklist",
+      "motion": "an empty fourth day appears, two guesses are written under it, then the counters wait",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Day four",
+          "ar": "يوم جديد من عندك"
+        },
+        {
+          "cue": 2,
+          "term": "Predict",
+          "ar": "كام يدخل وكام يتحدث؟"
+        },
+        {
+          "cue": 3,
+          "term": "Check the gap",
+          "ar": "الفرق لازم صفر"
+        }
+      ]
+    },
+    {
+      "id": "q32",
+      "n": 32,
+      "title": "From Files To Trust",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "the pile of files from the first part is wrapped by a log, then by a name, and a reader walks in without fear",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Log",
+          "ar": "يخليه جدول"
+        },
+        {
+          "cue": 2,
+          "term": "Layers",
+          "ar": "يخليه مفهوم"
+        },
+        {
+          "cue": 3,
+          "term": "Catalog",
+          "ar": "يخليه يتلاقى"
+        }
+      ]
+    }
+  ]
+}
