@@ -7,12 +7,11 @@
   "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
   "export PGDATABASE=shop",
   "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
-  "mkdir -p /c/course/17/shop-db && (grep -q '^export PGDATABASE=' /c/course/17/shop-db/pg.env 2>/dev/null || echo 'export PGDATABASE=shop' >> /c/course/17/shop-db/pg.env) ; true",
+  "mkdir -p /c/course/17/shop-db",
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
   "mkdir -p /c/de-course",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l38/camera_lecture_38.py /d/a/course-audit-evidence/course-audit-evidence/assets/l38/check_lecture_38.py /d/a/course-audit-evidence/course-audit-evidence/assets/l38/check_lecture_38_part_two.py /d/a/course-audit-evidence/course-audit-evidence/assets/l38/start_lecture_38.py /c/de-course/",
-  "cd /c/de-course && python start_lecture_38.py --part 2 --reset",
-  "mkdir -p /c/de-course/lecture-38 && cp /c/de-course/*.py /c/de-course/lecture-38/ ; true",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l38/*.json /c/de-course/ ; true"
+  "cd /c/de-course && python start_lecture_38.py --part 2 --reset"
  ],
  "beats": [
   {
@@ -154,7 +153,7 @@
     "key:13",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:good = [run for run in before if run[\"status\"] == \"success\"]",
     "wait:500",
     "key:^s",
@@ -184,7 +183,7 @@
     "key:14",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:latest = max(good, key=lambda run: run[\"started_at\"], default=None)",
     "wait:500",
     "key:^s",
@@ -193,7 +192,7 @@
    "lines": [],
    "expect": "C:/de-course/lecture-38/investigate.py",
    "expectLines": [
-    "latest = max(good, key=lambda run: run[\"started_at\"], defaul"
+    "latest = max(good, key=lambda run: run[\"started_at\"], default=None)"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -299,7 +298,7 @@
     "key:22",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:changed = {name: (good[name], bad[name]) for name in WATCHED if good[name] != bad[name]}",
     "wait:500",
     "key:^s",
@@ -308,7 +307,7 @@
    "lines": [],
    "expect": "C:/de-course/lecture-38/investigate.py",
    "expectLines": [
-    "changed = {name: (good[name], bad[name]) for name in WATCHED"
+    "changed = {name: (good[name], bad[name]) for name in WATCHED if good[name] != bad[name]}"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -497,7 +496,7 @@
     "key:39",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:bad = [n for n, row in enumerate(rows, start=2) if fails(convert, row[\"amount\"])]",
     "wait:500",
     "key:^s",
@@ -506,7 +505,7 @@
    "lines": [],
    "expect": "C:/de-course/lecture-38/investigate.py",
    "expectLines": [
-    "bad = [n for n, row in enumerate(rows, start=2) if fails(con"
+    "bad = [n for n, row in enumerate(rows, start=2) if fails(convert, row[\"amount\"])]"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -651,7 +650,7 @@
     "key:6",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:text = text.replace(\",\", \"\")",
     "wait:500",
     "key:^s",
@@ -763,7 +762,7 @@
     "key:49",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:new = [t for t in children.get(current, []) if t not in affected]",
     "wait:500",
     "key:^s",
@@ -772,7 +771,7 @@
    "lines": [],
    "expect": "C:/de-course/lecture-38/investigate.py",
    "expectLines": [
-    "new = [t for t in children.get(current, []) if t not in affe"
+    "new = [t for t in children.get(current, []) if t not in affected]"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -793,7 +792,7 @@
     "key:50",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:affected.extend(new)",
     "wait:500",
     "key:^s",
@@ -823,7 +822,7 @@
     "key:51",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:queue.extend(new)",
     "wait:500",
     "key:^s",
@@ -920,7 +919,7 @@
     "key:59",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:start = steps.index(failed_step)",
     "wait:500",
     "key:^s",
@@ -950,7 +949,7 @@
     "key:60",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:plan = steps[start:]",
     "wait:500",
     "key:^s",
@@ -1192,7 +1191,7 @@
     "key:68",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:silent = now - run[\"heartbeat\"]",
     "wait:500",
     "key:^s",
@@ -1222,7 +1221,7 @@
     "key:69",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:hung = run[\"status\"] == \"running\" and silent > MAX_SILENCE",
     "wait:500",
     "key:^s",
