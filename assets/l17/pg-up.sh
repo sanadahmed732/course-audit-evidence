@@ -2,7 +2,9 @@
 # Bring PostgreSQL up without ever holding the harness step's stdout:
 # the setup script runs detached, this step only polls for the server and prints the log.
 R='/d/a/course-audit-evidence/course-audit-evidence/assets/l17'
-powershell -NoProfile -Command "Start-Process -FilePath 'powershell' -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','$R/l17-pgsql.ps1' -WindowStyle Hidden -RedirectStandardOutput 'C:\pg-boot.out' -RedirectStandardError 'C:\pg-boot.err'"
+# powershell.exe needs a Windows path, not the Git Bash one
+RW='D:\a\course-audit-evidence\course-audit-evidence\assets\l17'
+powershell -NoProfile -Command "Start-Process -FilePath 'powershell' -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','$RW\l17-pgsql.ps1' -WindowStyle Hidden -RedirectStandardOutput 'C:\pg-boot.out' -RedirectStandardError 'C:\pg-boot.err'"
 echo "PG-UP launched"
 PSQL='/c/pg18/pgsql/bin/psql.exe'
 [ -x "$PSQL" ] || PSQL='/c/Program Files/PostgreSQL/18/bin/psql.exe'
