@@ -1,0 +1,77 @@
+{
+ "lecture": 9,
+ "session": "l9rs-l9p7",
+ "cwd": "/c/course/09/order-loader",
+ "warm": "C:/course/09/order-loader",
+ "prestage": [
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course/09",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/start_loader.py /c/course/09/start_loader.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/check_prices.py /c/course/09/check_prices.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/prices.py /c/course/09/prices.py",
+  "cd /c/course/09 && python start_loader.py",
+  "mkdir -p $(dirname /c/course/09/order-loader/scripts/env.py) && printf 'import os\\n' > /c/course/09/order-loader/scripts/env.py",
+  "ls /c/course/09/order-loader"
+ ],
+ "beats": [
+  {
+   "id": "P9P10_EDIT15",
+   "page": "9-P10_environment",
+   "cue": "9-P10",
+   "gui": [
+    "open:scripts/env.py",
+    "wait:1200",
+    "key:^{HOME}",
+    "wait:250",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{END}",
+    "wait:150",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:print(os.environ.get(\"SHOP_NAME\"))",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {
+    "scripts/env.py": "60235f4e29ae39c42b749613eb1deacb25c3115327ac4db7d5db1f4820687d11"
+   },
+   "typeMs": 200
+  },
+  {
+   "id": "P9P10_RUN16",
+   "page": "9-P10_environment",
+   "cue": "9-P10",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/env.py",
+    "export SHOP_NAME=Corner",
+    "python scripts/env.py",
+    "SHOP_NAME=Market python scripts/env.py",
+    "python scripts/env.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  }
+ ]
+}
