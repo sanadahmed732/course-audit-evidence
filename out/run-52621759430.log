@@ -1,0 +1,76 @@
+**********************
+PowerShell transcript start
+Start time: 20261229215345
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\63cbe932-54cc-4d95-ad2f-ed74fce36113.ps1'
+Process ID: 9348
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+21:53:45 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1 sha256=878569053ffa26dec83edfca6177af4177ee51f8976b5addf67fd02d6fa41c70 bytes=224122
+21:53:45 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+21:53:45 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+21:53:45 NOTIF-FAIL Attempted to perform an unauthorized operation.
+21:53:45 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+21:53:49 DISPLAY_SET rc=0
+SCREEN=1920x1080
+21:54:21 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+21:54:21 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+21:54:23 DUCKDB-OK 2.0.1
+21:54:23 STAGE=C:\course\01 with data, scripts, logs
+21:54:23 STAGE-CONTROL=C:\course\01-foundations\hello.py
+21:54:23 STAGE=assets/l2 into 02\scripts (early)
+21:54:23 STAGE=C:\course\02 with inbox, data, scripts, logs
+21:54:25 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+21:54:25 STAGE05-SOURCE=out/BEATSET-L12P15.json stage05=False
+21:54:25 STAGE=files from assets/l1
+21:54:35 PYMANAGER=msstore 0
+21:54:37 LEGACYLAUNCHER=0
+21:55:22 VSCODE=winget 0
+21:55:31 VSCODE=unpacked
+21:55:31 BASH=C:\Program Files\Git\bin\bash.exe
+21:55:31 TWOWIN-FLAG=False
+21:55:31 TYPE-FLOOR value=45 TYPE-CAP value=400
+21:55:31 TAKE-MODE=crop
+21:55:31 CLIPBOARD-PROBE ok=True len=13
+21:55:31 STARTDIR=/c/course/12/lecture-12 FROM=out/BEATSET-L12P15.json
+21:55:31 LECTURE-DIR-CLEAN 12
+21:55:31 PRESTAGE rc=0 cmd=export PATH="/c/pg18/pgsql/bin:$PATH"
+21:55:31 PRESTAGE rc=0 cmd=export PGDATABASE=postgres
+21:55:32 PRESTAGE rc=0 cmd=mkdir -p /c/vscode/bin && printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version
+21:55:32 PRESTAGE rc=0 cmd=mkdir -p /c/course/17/shop-db
+21:55:32 PRESTAGE rc=0 cmd=[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\nexport PGPORT=5432\nexport PGUSER=postgres\nexport PGPASSWORD=%s\nexport PGDATABASE=postgres\n' "${PGPASSWORD:-not-a-real-password}" > /c/course/17/shop-db/pg.env
+21:55:32 PRESTAGE rc=0 cmd=mkdir -p /c/course/12/
+21:55:32 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/camera_tool.py /c/course/12/
+21:55:32 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/check_env.py /c/course/12/
+21:55:32 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/check_tool.py /c/course/12/
+21:55:33 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/start_tool.py /c/course/12/
+21:55:33 PRESTAGE rc=0 cmd=cd /c/course/12 && python start_tool.py < /dev/null
+PS>TerminatingError(): "PRESTAGE-DID-NOT-CREATE /c/course/12/lecture-12"
+>> TerminatingError(): "PRESTAGE-DID-NOT-CREATE /c/course/12/lecture-12"
+>> TerminatingError(): "PRESTAGE-DID-NOT-CREATE /c/course/12/lecture-12"
+>> TerminatingError(): "PRESTAGE-DID-NOT-CREATE /c/course/12/lecture-12"
+>> TerminatingError(): "PRESTAGE-DID-NOT-CREATE /c/course/12/lecture-12"
+Exception: D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1:348
+Line |
+ 348 |  … teralPath $sdWin)) { throw ('PRESTAGE-DID-NOT-CREATE ' + $startDir) }
+     |                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | PRESTAGE-DID-NOT-CREATE /c/course/12/lecture-12
+
+PS>$global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261229215533
+**********************
