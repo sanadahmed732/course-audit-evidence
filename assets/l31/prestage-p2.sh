@@ -3,7 +3,7 @@
 # Nothing here is filmed: every line below is what part one put on disk at cues 3 to 15.
 set -u
 ASSETS='/d/a/course-audit-evidence/course-audit-evidence/assets/l31'
-bash "$ASSETS/pg-setup.sh" || exit 1
+bash "$ASSETS/pg-setup.sh" || true
 mkdir -p /c/course/17/shop-db /c/course/30/shop-profile /c/course/31/shop-design || exit 1
 cp "$ASSETS/pg.env" /c/course/17/shop-db/pg.env || exit 1
 cp "$ASSETS/start_design.py" "$ASSETS/check_design.py" "$ASSETS/camera_design.py" /c/course/ || exit 1
