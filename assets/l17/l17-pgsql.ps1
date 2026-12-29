@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Continue'
 $pgLog = if ($env:GITHUB_WORKSPACE) { Join-Path $env:GITHUB_WORKSPACE 'out/pg-prestage.log' } else { $null }
 function Say($m) {
   $line = "PGSQL18 " + $m
-  Write-Output $line
+  Write-Host $line
   if ($pgLog) { try { Add-Content -Path $pgLog -Value ((Get-Date -Format 'HH:mm:ss') + ' ' + $line) } catch { } }
   [Console]::Out.Flush()
 }
@@ -58,19 +58,21 @@ if ($Prefer -eq '18') {
 $cacheKey = 'pgsql-18.7-installer'
 $cacheVer = 'l17-pg18-7-v1'
 function CacheRestore($dest) {
-  if (-not $env:ACTIONS_CACHE_URL -or -not $env:ACTIONS_RUNTIME_TOKEN) { Say 'CACHE none'; return $false }
+  $script:cacheRestored = $false
+  if (-not $env:ACTIONS_CACHE_URL -or -not $env:ACTIONS_RUNTIME_TOKEN) { Say 'CACHE none'; return }
   $h = @{ Authorization = "Bearer $($env:ACTIONS_RUNTIME_TOKEN)"; Accept = 'application/json;api-version=6.0-preview.1' }
   try {
     $u = "$($env:ACTIONS_CACHE_URL)_apis/artifactcache/cache?keys=$cacheKey&version=$cacheVer"
     $r = Invoke-RestMethod -Uri $u -Headers $h -Method Get -TimeoutSec 30
-    if (-not $r.archiveLocation) { Say 'CACHE miss'; return $false }
+    if (-not $r.archiveLocation) { Say 'CACHE miss'; return }
     Say ("CACHE hit key=" + $r.cacheKey)
     $p = Start-Process -FilePath 'curl.exe' -ArgumentList @('-sL','--fail','-o',$dest,$r.archiveLocation) -PassThru -NoNewWindow
     if (-not $p.WaitForExit(300000)) { Say 'CACHE-DL-TIMEOUT'; try { $p.Kill() } catch { }; return $false }
     if ($p.ExitCode -ne 0) { Say ("CACHE-DL rc=" + $p.ExitCode); return $false }
     Say ("CACHE restored bytes=" + (Get-Item $dest).Length)
-    return $true
-  } catch { Say ("CACHE-RESTORE-ERR " + $_.Exception.Message); return $false }
+    $script:cacheRestored = $true
+    return
+  } catch { Say ("CACHE-RESTORE-ERR " + $_.Exception.Message); return }
 }
 function CacheSave($src) {
   if (-not $env:ACTIONS_CACHE_URL -or -not $env:ACTIONS_RUNTIME_TOKEN) { return }
@@ -92,7 +94,7 @@ function CacheSave($src) {
 }
 
     $have = (Test-Path $zip) -and ((Get-Item $zip).Length -gt 300000000)
-    if (-not $have) { $have = CacheRestore $zip }
+    if (-not $have) { CacheRestore $zip; if ($script:cacheRestored -and (Test-Path $zip) -and ((Get-Item $zip).Length -gt 300000000)) { $have = $true } }
     if (-not $have) {
       $p = Start-Process -FilePath 'curl.exe' -ArgumentList @('-L','--fail','--retry','2','-o',$zip,$zipUrl) -PassThru -NoNewWindow
       if (-not $p.WaitForExit(600000)) { Say 'CURL-TIMEOUT'; try { $p.Kill() } catch { } }
@@ -101,9 +103,19 @@ function CacheSave($src) {
     }
     if (Test-Path $zip) { Say ("ZIP bytes=" + (Get-Item $zip).Length) }
     if ((Test-Path $zip) -and (Get-Item $zip).Length -gt 300000000) {
-      $p = Start-Process -FilePath 'tar.exe' -ArgumentList @('-xf',$zip,'-C','C:\') -PassThru -NoNewWindow
+      # bsdtar reads "C:\pg18.zip" as host "C" plus a path, so extract from inside C: with relative names
+      Push-Location 'C:\'
+      $p = Start-Process -FilePath 'tar.exe' -ArgumentList @('-xf','pg18.zip','-C','.') -PassThru -NoNewWindow
       if (-not $p.WaitForExit(600000)) { Say 'TAR-TIMEOUT'; try { $p.Kill() } catch { } }
-      else { Say ("TAR rc=" + $p.ExitCode) }
+      else { $p.Refresh(); Say ("TAR rc=" + $p.ExitCode) }
+      Pop-Location
+      if (-not (Test-Path (Join-Path $dir 'pgsql\bin\initdb.exe'))) {
+        Say 'TAR-NO-RESULT trying Expand-Archive'
+        try {
+          Expand-Archive -LiteralPath $zip -DestinationPath 'C:\pg18x' -Force -ErrorAction Stop
+          if (Test-Path 'C:\pg18x\pgsql\bin\initdb.exe') { $dir = 'C:\pg18x'; Say 'EXPAND-OK C:\pg18x' }
+        } catch { Say ('EXPAND-ERR ' + $_.Exception.Message) }
+      }
     }
   }
   if (Test-Path (Join-Path $dir 'pgsql\bin\initdb.exe')) { $bin = Join-Path $dir 'pgsql\bin' }
@@ -156,5 +168,7 @@ else {
   }
 }
 $v = (& (Join-Path $bin 'psql.exe') -h 127.0.0.1 -U postgres -p 5432 -w -tAc 'SELECT version()').Trim()
+if (-not $v) { Say 'FAIL server version empty - no usable server on 5432'; exit 1 }
+if ($Prefer -eq '18' -and $ver -notmatch '18\.') { Say ("FAIL wrong psql version for an 18 lecture: " + $ver); exit 1 }
 Say ("READY psql=`"$ver`" server=`"$v`"")
 exit 0
