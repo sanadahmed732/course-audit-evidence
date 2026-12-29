@@ -1,6 +1,6 @@
 {
  "lecture": 7,
- "session": "l7-probe-cwd",
+ "session": "l7-probe-counter",
  "cwd": "/c/course",
  "prestage": [
   "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
@@ -8,10 +8,28 @@
  ],
  "beats": [
   {
-   "id": "P01_cwd_a",
-   "page": "p01_cwd_a",
+   "id": "P01_long",
+   "page": "p01_long",
    "lines": [
-    "cd /c/course",
+    "echo 0123456789012345678901234567890123456789012345678901234567890123456789"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:400"
+   ],
+   "setup": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.5,
+   "typeMs": 60,
+   "narrWindow": 8.0,
+   "chars": 74
+  },
+  {
+   "id": "P02_short",
+   "page": "p02_short",
+   "lines": [
     "pwd"
    ],
    "gui": [
@@ -23,29 +41,9 @@
    "expectLines": [],
    "linesAfter": 0,
    "pad": 0.5,
-   "typeMs": 100,
+   "typeMs": 60,
    "narrWindow": 6.0,
-   "chars": 20
-  },
-  {
-   "id": "P02_cwd_b",
-   "page": "p02_cwd_b",
-   "lines": [
-    "pwd",
-    "ls"
-   ],
-   "gui": [
-    "termfocus",
-    "wait:400"
-   ],
-   "setup": [],
-   "expect": "",
-   "expectLines": [],
-   "linesAfter": 0,
-   "pad": 0.5,
-   "typeMs": 100,
-   "narrWindow": 6.0,
-   "chars": 7,
+   "chars": 3,
    "cwd": "/c/course/7"
   }
  ]
