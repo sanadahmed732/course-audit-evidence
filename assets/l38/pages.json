@@ -1,0 +1,658 @@
+{
+  "lecture": 38,
+  "part": 1,
+  "footer": "Lecture 38",
+  "cwd": "/c/de-course/lecture-38",
+  "capture_tag": "TESTED on Linux with Python 3.14.6; NOT TESTED on Windows",
+  "pages": [
+    {
+      "id": "p01",
+      "n": 1,
+      "title": "Diagnosing Run Failures",
+      "type": "slide",
+      "layout": "title",
+      "motion": "the title lands, a run line under it breaks in the middle, then the part label",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Run Failure",
+          "ar": "المحاضرة الثامنة والثلاثون"
+        },
+        {
+          "cue": 3,
+          "term": "Part One",
+          "ar": "نوصل لأصل العطل"
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "n": 2,
+      "title": "The Morning Message",
+      "type": "slide",
+      "layout": "three cards",
+      "motion": "a phone lights up with a failure card, an empty report slides in behind it, then a big rust button starts to pulse",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Run failed",
+          "ar": "رسالة وصلت الصبح"
+        },
+        {
+          "cue": 2,
+          "term": "Empty report",
+          "ar": "مفيش أرقام النهارده"
+        },
+        {
+          "cue": 3,
+          "term": "Rerun button",
+          "ar": "أول حاجة الإيد بتروحلها"
+        }
+      ]
+    },
+    {
+      "id": "p03",
+      "n": 3,
+      "title": "Symptom Or Cause",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "a wet ceiling appears, a camera move goes up to a cracked pipe, then a line of clues joins them",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Symptom",
+          "ar": "اللي ظهر قدامنا"
+        },
+        {
+          "cue": 2,
+          "term": "Root cause",
+          "ar": "السبب الأصلي"
+        },
+        {
+          "cue": 3,
+          "term": "Evidence",
+          "ar": "أثر مكتوب نقدر نثبت بيه"
+        }
+      ]
+    },
+    {
+      "id": "p04",
+      "n": 4,
+      "title": "Three Places To Look",
+      "type": "slide",
+      "layout": "three cards",
+      "motion": "a number stamp, a scrolling log strip, then a stack of past run cards, each lands with its own move",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Exit code",
+          "ar": "صفر نجح وغيره فشل"
+        },
+        {
+          "cue": 2,
+          "term": "Log",
+          "ar": "كل خطوة وقت ما حصلت"
+        },
+        {
+          "cue": 3,
+          "term": "Run history",
+          "ar": "التشغيلات اللي قبل كده"
+        }
+      ]
+    },
+    {
+      "id": "p05",
+      "n": 5,
+      "title": "Watch It Fail",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py p05 . Terminal folder /c/de-course/lecture-38 . diagnose.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python pipeline.py --table orders --day 2026-03-05 , press Enter.",
+        "Type: echo exit code $? , press Enter."
+      ],
+      "see": [
+        "[WARNING] extract: attempt 1 timed out, trying again",
+        "[ERROR] load: LoadError: could not load orders",
+        "[ERROR] report: RuntimeError: no loaded rows for 2026-03-05",
+        "exit code 1"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p06",
+      "n": 6,
+      "title": "One Log Event",
+      "type": "slide",
+      "layout": "labelled card",
+      "motion": "one log line lifts out of the strip and becomes a card; its three fields are outlined in turn",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Run ID",
+          "ar": "رقم التشغيلة"
+        },
+        {
+          "cue": 2,
+          "term": "Step",
+          "ar": "الخطوة اللي كتبت"
+        },
+        {
+          "cue": 3,
+          "term": "Level",
+          "ar": "درجة الرسالة"
+        }
+      ]
+    },
+    {
+      "id": "p07",
+      "n": 7,
+      "title": "The Raw Log",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py p07 . Terminal folder /c/de-course/lecture-38 . diagnose.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: wc -l logs/events.jsonl , press Enter.",
+        "Type: grep -c ERROR logs/events.jsonl , press Enter."
+      ],
+      "see": [
+        "52 logs/events.jsonl",
+        "10"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p08",
+      "n": 8,
+      "title": "First Check",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py p08 . Terminal folder /c/de-course/lecture-38 . diagnose.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_38.py , press Enter."
+      ],
+      "see": [
+        "FAIL - one run",
+        "FAIL - fingerprint",
+        "0 of 6 passed"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p09",
+      "n": 9,
+      "title": "Mixed Runs",
+      "type": "slide",
+      "layout": "timeline",
+      "motion": "two coloured rows of ticks overlap on one time line, then one colour fades and a single clean row stays",
+      "items": [
+        {
+          "cue": 1,
+          "term": "orders run",
+          "ar": "بدأ الساعة اتنين"
+        },
+        {
+          "cue": 2,
+          "term": "customers run",
+          "ar": "بدأ في نفس الدقيقة"
+        },
+        {
+          "cue": 3,
+          "term": "Filter by run",
+          "ar": "تشغيلة واحدة قدامنا"
+        }
+      ]
+    },
+    {
+      "id": "p10",
+      "n": 10,
+      "title": "One Run",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py p10 . Terminal folder /c/de-course/lecture-38 . diagnose.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# keep only the events of this run\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "diagnose.py",
+          "after": "# keep only the events of this run",
+          "text": "selected = [event for event in events if event[\"run_id\"] == run_id]",
+          "chars": 67,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "p11",
+      "n": 11,
+      "title": "Nine Events",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py p11 . Terminal folder /c/de-course/lecture-38 . diagnose.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_38.py , press Enter.",
+        "Type: python run_diagnosis.py R-0305-orders , press Enter."
+      ],
+      "see": [
+        "1 of 6 passed",
+        "Events      : 9 of 52"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p12",
+      "n": 12,
+      "title": "Cascade",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "one domino falls and pushes the next ones; a rust ring then travels back and lands on the first",
+      "items": [
+        {
+          "cue": 1,
+          "term": "First error",
+          "ar": "البداية"
+        },
+        {
+          "cue": 2,
+          "term": "Cascade",
+          "ar": "عطل بيجر عطل"
+        },
+        {
+          "cue": 3,
+          "term": "Last error",
+          "ar": "النتيجة مش السبب"
+        }
+      ]
+    },
+    {
+      "id": "p13",
+      "n": 13,
+      "title": "First Error",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py p13 . Terminal folder /c/de-course/lecture-38 . diagnose.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# find the error that happened before all the others\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "diagnose.py",
+          "after": "# find the error that happened before all the others",
+          "text": "errors = [event for event in events if event[\"level\"] == \"ERROR\"]",
+          "chars": 65,
+          "cue": 1
+        },
+        {
+          "file": "diagnose.py",
+          "after": "errors = [event for event in events if event[\"level\"] == \"ERROR\"]",
+          "text": "first = min(errors, key=lambda event: event[\"time\"], default=None)",
+          "chars": 66,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "p14",
+      "n": 14,
+      "title": "Load Failed First",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py p14 . Terminal folder /c/de-course/lecture-38 . diagnose.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_38.py , press Enter.",
+        "Type: python run_diagnosis.py R-0305-orders , press Enter."
+      ],
+      "see": [
+        "2 of 6 passed",
+        "First error : load at 02:00:08"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p15",
+      "n": 15,
+      "title": "Started, Not Finished",
+      "type": "slide",
+      "layout": "checklist",
+      "motion": "four step rows appear with a start tick each, two get an end tick, the other two stay open in rust",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Started",
+          "ar": "الخطوة بدأت"
+        },
+        {
+          "cue": 2,
+          "term": "Finished",
+          "ar": "الخطوة خلصت"
+        },
+        {
+          "cue": 3,
+          "term": "Unfinished",
+          "ar": "بدأت ومالهاش نهاية"
+        }
+      ]
+    },
+    {
+      "id": "p16",
+      "n": 16,
+      "title": "Unfinished Steps",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py p16 . Terminal folder /c/de-course/lecture-38 . diagnose.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# which steps started but never finished?\", press Enter, type the three lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the three lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "diagnose.py",
+          "after": "# which steps started but never finished?",
+          "text": "started = [e[\"step\"] for e in events if e[\"event\"] == \"started\"]",
+          "chars": 64,
+          "cue": 1
+        },
+        {
+          "file": "diagnose.py",
+          "after": "started = [e[\"step\"] for e in events if e[\"event\"] == \"started\"]",
+          "text": "finished = {e[\"step\"] for e in events if e[\"event\"] == \"finished\"}",
+          "chars": 66,
+          "cue": 2
+        },
+        {
+          "file": "diagnose.py",
+          "after": "finished = {e[\"step\"] for e in events if e[\"event\"] == \"finished\"}",
+          "text": "unfinished = [step for step in started if step not in finished]",
+          "chars": 63,
+          "cue": 3
+        }
+      ]
+    },
+    {
+      "id": "p17",
+      "n": 17,
+      "title": "Two Open Steps",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py p17 . Terminal folder /c/de-course/lecture-38 . diagnose.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_38.py , press Enter.",
+        "Type: python run_diagnosis.py R-0305-orders , press Enter."
+      ],
+      "see": [
+        "3 of 6 passed",
+        "Unfinished  : load, report"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p18",
+      "n": 18,
+      "title": "Chained Traceback",
+      "type": "slide",
+      "layout": "stack",
+      "motion": "two exception blocks stack with a link between them; the reading arrow starts at the top block, not the bottom",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Original exception",
+          "ar": "الأصل فوق"
+        },
+        {
+          "cue": 2,
+          "term": "Cause link",
+          "ar": "جملة بتربط الاتنين"
+        },
+        {
+          "cue": 3,
+          "term": "Wrapper",
+          "ar": "الغلاف تحت"
+        }
+      ]
+    },
+    {
+      "id": "p19",
+      "n": 19,
+      "title": "Root Exception",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py p19 . Terminal folder /c/de-course/lecture-38 . diagnose.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# the original exception is printed first\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "diagnose.py",
+          "after": "# the original exception is printed first",
+          "text": "found = [line for line in trace.splitlines() if EXCEPTION.match(line)]",
+          "chars": 70,
+          "cue": 1
+        },
+        {
+          "file": "diagnose.py",
+          "after": "found = [line for line in trace.splitlines() if EXCEPTION.match(line)]",
+          "text": "root = found[0] if found else None",
+          "chars": 34,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "p20",
+      "n": 20,
+      "title": "The Real Message",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py p20 . Terminal folder /c/de-course/lecture-38 . diagnose.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_38.py , press Enter.",
+        "Type: python run_diagnosis.py R-0305-orders , press Enter."
+      ],
+      "see": [
+        "4 of 6 passed",
+        "Root cause  : ValueError: invalid literal for int() with base 10: '1,250'"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p21",
+      "n": 21,
+      "title": "Transient Or Permanent",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "a cloud passes over a cable and the light returns; a wrong key turns again and again in a lock and never opens",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Transient",
+          "ar": "عطل مؤقت بيعدي"
+        },
+        {
+          "cue": 2,
+          "term": "Permanent",
+          "ar": "هيقع كل مرة"
+        },
+        {
+          "cue": 3,
+          "term": "Unknown",
+          "ar": "مفيش دليل كفاية"
+        }
+      ]
+    },
+    {
+      "id": "p22",
+      "n": 22,
+      "title": "Classify",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py p22 . Terminal folder /c/de-course/lecture-38 . diagnose.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# can the same run pass if we only wait?\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "diagnose.py",
+          "after": "# can the same run pass if we only wait?",
+          "text": "name = root.split(\":\")[0].split(\".\")[-1]",
+          "chars": 40,
+          "cue": 1
+        },
+        {
+          "file": "diagnose.py",
+          "after": "name = root.split(\":\")[0].split(\".\")[-1]",
+          "text": "kind = \"TRANSIENT\" if name in TRANSIENT else \"PERMANENT\"",
+          "chars": 56,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "p23",
+      "n": 23,
+      "title": "Two Different Failures",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py p23 . Terminal folder /c/de-course/lecture-38 . diagnose.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_38.py , press Enter.",
+        "Type: python run_diagnosis.py R-0305-orders , press Enter.",
+        "Type: python run_diagnosis.py R-0305-customers , press Enter."
+      ],
+      "see": [
+        "5 of 6 passed",
+        "Kind        : PERMANENT",
+        "Root cause  : TimeoutError: source did not answer in 30 seconds",
+        "Kind        : TRANSIENT"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p24",
+      "n": 24,
+      "title": "Fingerprint",
+      "type": "slide",
+      "layout": "labelled card",
+      "motion": "two failure messages sit side by side, their changing values blur out, then the two cards snap into one",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Message",
+          "ar": "فيها قيمة بتتغير"
+        },
+        {
+          "cue": 2,
+          "term": "Fingerprint",
+          "ar": "الرسالة من غير القيم"
+        },
+        {
+          "cue": 3,
+          "term": "Same failure",
+          "ar": "عطل واحد اتكرر"
+        }
+      ]
+    },
+    {
+      "id": "p25",
+      "n": 25,
+      "title": "Fingerprint",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py p25 . Terminal folder /c/de-course/lecture-38 . diagnose.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# hide the quoted values, then the numbers\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "diagnose.py",
+          "after": "# hide the quoted values, then the numbers",
+          "text": "masked = re.sub(r\"'[^']*'\", \"'?'\", root)",
+          "chars": 40,
+          "cue": 1
+        },
+        {
+          "file": "diagnose.py",
+          "after": "masked = re.sub(r\"'[^']*'\", \"'?'\", root)",
+          "text": "fingerprint = re.sub(r\"\\d+\", \"#\", masked)",
+          "chars": 41,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "p26",
+      "n": 26,
+      "title": "Six Of Six",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py p26 . Terminal folder /c/de-course/lecture-38 . diagnose.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_38.py , press Enter.",
+        "Type: python run_diagnosis.py R-0305-orders , press Enter."
+      ],
+      "see": [
+        "6 of 6 passed",
+        "Same failure: 3 run(s): R-0305-orders, R-0306-orders, R-0305-orders-2"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p27",
+      "n": 27,
+      "title": "What We Know",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "the clue cards from earlier line up one by one into a short path that ends at an open door",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Where",
+          "ar": "خطوة التحميل"
+        },
+        {
+          "cue": 2,
+          "term": "What",
+          "ar": "فاصلة جوه المبلغ"
+        },
+        {
+          "cue": 3,
+          "term": "Why now?",
+          "ar": "سؤال الجزء التاني"
+        }
+      ]
+    },
+    {
+      "id": "p28",
+      "n": 28,
+      "title": "Your Turn",
+      "type": "slide",
+      "layout": "checklist",
+      "motion": "a blank note opens, a guess is written on it, then the tool output lands beside the guess",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Pick a run",
+          "ar": "تشغيلة العملاء"
+        },
+        {
+          "cue": 2,
+          "term": "Write a guess",
+          "ar": "قبل ما تشغل الأداة"
+        },
+        {
+          "cue": 3,
+          "term": "Compare",
+          "ar": "الأداة ولا إنت؟"
+        }
+      ]
+    }
+  ]
+}
