@@ -28,14 +28,23 @@
     "wait:500"
    ],
    "lines": [
-    "source ../../17/shop-db/pg.env",
-    "cat design.md",
-    "python plan.py loads.csv"
+    "source /c/course/17/shop-db/pg.env",
+    "cat /c/course/31/shop-design/design.md",
+    "python /c/course/31/shop-design/plan.py /c/course/31/shop-design/loads.csv"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "# Design: the orders, from the app to the report",
+    "- source: shop.branches, shop.offers and shop.orders",
+    "- target: the same three names in report",
+    "- runs: every night at 23:45, after the data of 22:00",
+    "PLAN  from shop to report, in the database design",
+    "PLAN  from shop to report, in the database design",
+    "full         branches        3 of       3 lines, all of it",
+    "full         offers        120 of     120 lines, all of it"
+   ],
    "linesAfter": 0,
-   "pad": 9.5,
+   "pad": 5.95,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -55,18 +64,27 @@
     "mkdir 31",
     "mv start_design.py check_design.py camera_design.py 31/",
     "cd 31",
-    "python start_design.py",
+    "python /c/course/31/start_design.py",
     "cd shop-design",
     "git init -b main",
-    "source ../../17/shop-db/pg.env",
+    "source /c/course/17/shop-db/pg.env",
     "psql -c \"CREATE DATABASE design\"",
-    "psql -d design -f tables.sql",
+    "psql -d design -f /c/course/31/shop-design/tables.sql",
     "ls"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "Made  : shop-design",
+    "Yours : map.csv",
+    "Data  : made up",
+    "Initialized empty Git repository in /c/course/31/shop-design/.git/",
+    "CREATE DATABASE",
+    "the app and the empty tables are ready",
+    "TASK.md",
+    "clock.sql"
+   ],
    "linesAfter": 0,
-   "pad": 2.84,
+   "pad": 0.96,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -83,12 +101,16 @@
     "wait:500"
    ],
    "lines": [
-    "psql -d design -f oneshot.sql"
+    "psql -d design -f /c/course/31/shop-design/oneshot.sql"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "orders",
+    "--------",
+    "30921"
+   ],
    "linesAfter": 0,
-   "pad": 11.82,
+   "pad": 10.69,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -105,12 +127,17 @@
     "wait:500"
    ],
    "lines": [
-    "psql -d design -f steps.sql"
+    "psql -d design -f /c/course/31/shop-design/steps.sql"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "step     | lines | orders",
+    "-------------+-------+--------",
+    "1 extract   | 43114 |  35958",
+    "2 transform | 35955 |  35955"
+   ],
    "linesAfter": 0,
-   "pad": 12.62,
+   "pad": 11.5,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -146,21 +173,17 @@
     "wait:500"
    ],
    "lines": [
-    "python plan.py loads.csv"
+    "python /c/course/31/shop-design/plan.py /c/course/31/shop-design/loads.csv"
    ],
    "expect": "C:/course/31/shop-design/config.json",
    "expectLines": [
-    "\"database\": \"design\",",
-    "\"source\": \"shop\",",
-    "\"target\": \"report\",",
-    "\"start_from\": \"2026-01-01\",",
-    "\"days_a_step\": 30",
-    "}",
-    "One line is there, with one brace in it",
-    "The cursor is on line 2, the empty line at the end of the file"
+    "PLAN  from shop to report, in the database design",
+    "PLAN  from shop to report, in the database design",
+    "full         branches        3 of       3 lines, all of it",
+    "full         offers        120 of     120 lines, all of it"
    ],
    "linesAfter": 0,
-   "pad": 4.45,
+   "pad": 2.2,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -177,12 +200,17 @@
     "wait:500"
    ],
    "lines": [
-    "psql -d design -f facts.sql"
+    "psql -d design -f /c/course/31/shop-design/facts.sql"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "source_table | lines | last_day | gone |       date_columns",
+    "--------------+-------+----------+------+---------------------------",
+    "branches     |     3 |          |    0 | (none)",
+    "offers       |   120 |          |    6 | (none)"
+   ],
    "linesAfter": 0,
-   "pad": 13.42,
+   "pad": 12.3,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -212,21 +240,17 @@
     "wait:500"
    ],
    "lines": [
-    "python plan.py loads.csv"
+    "python /c/course/31/shop-design/plan.py /c/course/31/shop-design/loads.csv"
    ],
    "expect": "C:/course/31/shop-design/loads.csv",
    "expectLines": [
-    "branches,full,,3 lines and no date",
-    "offers,full,,the app deletes offers and there is no date",
-    "orders,incremental,written_at,43114 lines and only 146 new ones a day",
-    "One line is there: table,pattern,watermark,why",
-    "The cursor is on line 2, the empty line at the end of the file",
-    "The line is there",
-    "The line is there",
-    "The line is there"
+    "PLAN  from shop to report, in the database design",
+    "PLAN  from shop to report, in the database design",
+    "full         branches        3 of       3 lines, all of it",
+    "full         offers        120 of     120 lines, all of it"
    ],
    "linesAfter": 0,
-   "pad": 2.44,
+   "pad": 0.19,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -272,14 +296,10 @@
    ],
    "expect": "C:/course/31/shop-design/design.md",
    "expectLines": [
-    "- source: shop.branches, shop.offers and shop.orders",
-    "- target: the same three names in report",
-    "- runs: every night at 23:45, after the data of 22:00",
-    "- extract: copies the new lines as they are",
-    "- transform: the rules of map.csv, and nothing else",
-    "- load: writes the rows, and counts them",
-    "- patterns: loads.csv says full or incremental for each table",
-    "- config: config.json, and the password stays in pg.env"
+    "24 files changed, 345 insertions(+)",
+    "create mode 100644 TASK.md",
+    "create mode 100644 clock.sql",
+    "create mode 100644 columns.sql"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -313,23 +333,24 @@
     "wait:500"
    ],
    "lines": [
-    "python ../check_design.py --part 1",
+    "python /c/course/31/check_design.py --part 1",
     "git add .",
     "git commit -m \"Load all the drivers every night\"",
-    "python ../check_design.py --part 1"
+    "python /c/course/31/check_design.py --part 1"
    ],
    "expect": "C:/course/31/shop-design/refundloads.csv",
    "expectLines": [
-    "drivers,full,,only 60 lines and the app deletes some of them",
-    "OK       refundsteps.csv / WRONG    refundloads.csv /          drivers",
-    "Line 3 says drivers, incremental",
-    "Line 3 reads: drivers,full,,only 60 lines and the app deletes some of ",
-    "A new prompt. A warning about LF and CRLF may appear, and it is fine",
-    "1 file changed",
-    "OK       refundsteps.csv / OK       refundloads.csv / OK       refundd"
+    "OK       refundsteps.csv",
+    "WRONG    refundloads.csv",
+    "drivers: it is not incremental",
+    "The app deletes a driver who leaves, and an incremental load never sees that",
+    "1 file changed, 1 insertion(+), 1 deletion(-)",
+    "OK       refundsteps.csv",
+    "WRONG    refundloads.csv",
+    "drivers: it is not incremental"
    ],
    "linesAfter": 0,
-   "pad": 0.54,
+   "pad": 0.0,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
