@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Sync gate: every segment must match its narration, hold no silence, and repeat no footage.
+"""Sync gate: every segment must match its narration and hold no long silence.
+Main, 30 Dec: the silence rule is one rule - nothing 2.0 s or longer at -35 dB, the same
+threshold measure_film uses - so a natural pause between sentences is not a defect.
 Fails the build (exit 1) instead of warning."""
 import json, os, subprocess, sys, re
 
@@ -8,7 +10,7 @@ def dur(p):
                        capture_output=True, text=True)
     return float(r.stdout.strip() or 0)
 
-def silences(p, noise='-40dB', d=0.5):
+def silences(p, noise='-35dB', d=2.0):
     r = subprocess.run(['ffmpeg','-v','error','-i',p,'-af','silencedetect=noise=%s:d=%s'%(noise,d),'-f','null','-'],
                        capture_output=True, text=True)
     txt = (r.stderr or '')
