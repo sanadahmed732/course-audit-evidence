@@ -1,0 +1,62 @@
+16:13:16 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=ffd4cf472fef33cbef78e583881c4d19ddf192d6cfc293dc7f5ee40cdc8440ee bytes=201193
+16:13:16 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+16:13:16 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+16:13:16 NOTIF-FAIL Attempted to perform an unauthorized operation.
+16:13:16 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+16:13:20 DISPLAY_SET rc=0
+SCREEN=1920x1080
+16:14:06 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+16:14:06 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+16:14:09 DUCKDB-OK 2.0.1
+16:14:09 STAGE=C:\course\01 with data, scripts, logs
+16:14:09 STAGE-CONTROL=C:\course\01-foundations\hello.py
+16:14:09 STAGE=assets/l2 into 02\scripts (early)
+16:14:09 STAGE=C:\course\02 with inbox, data, scripts, logs
+16:14:11 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+16:14:11 STAGE05-SOURCE=out/BEATSET-L33P2.json stage05=False
+16:14:11 STAGE=files from assets/l1
+16:14:23 PYMANAGER=msstore 0
+16:14:27 LEGACYLAUNCHER=0
+16:15:21 VSCODE=winget 0
+16:15:33 VSCODE=unpacked
+16:15:33 BASH=C:\Program Files\Git\bin\bash.exe
+16:15:33 TWOWIN-FLAG=False
+16:15:33 TAKE-MODE=crop
+16:15:33 STARTDIR=/c/course/33/shop-inbox FROM=out/BEATSET-L33P2.json
+16:15:33 LECTURE-DIR-CLEAN 33
+16:15:33 PRESTAGE rc=0 cmd=mkdir -p /c/vscode/bin && printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version
+16:16:13 PRESTAGE rc=0 cmd=bash /d/a/course-audit-evidence/course-audit-evidence/assets/l21/pg-setup.sh
+16:16:13 PRESTAGE rc=0 cmd=mkdir -p /c/vscode/bin && for d in /c/Users/runneradmin/pgsql/bin /c/pg18/pgsql/bin /c/tools/pgsql/bin; do if [ -x "$d/psql.exe" ]; then printf '#!/bin/bash\nexec "%s/psql.exe" "$@"\n' "$d" > /c/vscode/bin/psql; break; fi; done; test -f /c/vscode/bin/psql && chmod +x /c/vscode/bin/psql && /c/vscode/bin/psql --version
+16:16:14 PRESTAGE rc=0 cmd=mkdir -p /c/course/33
+16:16:14 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l33/camera_inbox.py /d/a/course-audit-evidence/course-audit-evidence/assets/l33/check_inbox.py /d/a/course-audit-evidence/course-audit-evidence/assets/l33/start_inbox.py /c/course/33/
+16:16:14 PRESTAGE rc=0 cmd=cd /c/course/33 && python start_inbox.py
+16:16:14 PRESTAGE rc=0 cmd=grep -q PGDATABASE /c/course/17/shop-db/pg.env 2>/dev/null || echo 'export PGDATABASE=shop' >> /c/course/17/shop-db/pg.env; cat /c/course/17/shop-db/pg.env 2>/dev/null || true
+16:16:14 PRESTAGE-OK startDir=/c/course/33/shop-inbox
+16:16:14 RC=PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/course/33/shop-inbox | 
+16:16:14 MINTTYRC=C:\Users\runneradmin\.minttyrc FONT=Consolas HEIGHT=28
+16:16:14 RUNNER=C:\Users\RUNNER~1\AppData\Local\Temp\course-run.cmd
+16:16:15 MINTTY_PID=2860
+16:16:18 TERM_HWND=197198 TITLE=GITBASH-CAPTURE                                                  
+16:16:18 MINTTY_CLIENT=1924x776 CELL=17.18x43.11
+16:16:21 TERM_RECT=-8,-8,1928,1040
+16:16:21 MINTTY_CLIENT_MAX=1920x1009
+16:16:21 TERMCLIENT_ORIGIN=0,23 size=1920x1009 take=1920x1009
+16:16:21 CLEARED_LAUNCHER
+16:16:22 GUIPROFILE=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile
+16:16:22 EDITOR-PROFILE-SEED path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=b0fb2063d7331f19 bytes=1198
+16:16:22 EDITOR-PROFILE path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=b0fb2063d7331f19 bytes=1198 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+16:16:22 EDITOR-PROFILE path=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json sha256=b0fb2063d7331f19 bytes=1198 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+16:16:24 WARM-FROM-BEATSET=C:/course
+16:16:34 GUIWARM=hwnd 197218 rect 0,0,1920,1080 FULL=True title course - Visual Studio Code [Administrator]
+16:16:36 SHELL=hidden taskbar+icons
+16:16:36 TASKBAR auto-hide=on hidden-before-recording=true
+16:16:36 CLEAR-AFTER-FIT ctrl-l
+16:16:39 REC=started
+16:16:41 LECTURE-FROM-BRANCH=capture/l33p2
+16:16:41 CUE=GUI LECTURE=33 beatsetCue=True
+16:16:41 BEATSET-PROOF file=out/BEATSET-L33P2.json lecture=33 session=l33p2-capture beats=11 first_page=33-P01_NOTHING_LOST_C33-P01
+16:16:41 GUARD=pass file=out/BEATSET-L33P2.json lecture=33 cwd=/c/course/33/shop-inbox
+16:16:41 DRYRUN-PRESTAGE paths=35
+16:16:41 DRYRUN file=out/BEATSET-L33P2.json cwd=/c/course/33/shop-inbox paths_checked=20 created_by_beats=4 failures=2
+16:16:41 DRYRUN-FAIL beat 33-P10_SEND_IT_BACK_C33-P10: missing C:/course/33/shop-inbox/rejects/  (from: cat rejects/*tanta*)
+16:16:41 DRYRUN-FAIL beat 33-P17_NEWEST_DAY_ONLY_C33-P17: missing C:/course/33/shop-inbox/camera_inbox.py  (from: cd /c/course/33 && python camera_inbox.py 2)
