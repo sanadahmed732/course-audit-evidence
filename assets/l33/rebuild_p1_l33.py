@@ -30,9 +30,7 @@ EDITS = [
     ("load.py",
      "    rows = READERS[path.suffix](path)\n",
      "    rows = READERS[path.suffix](path)\n    save_clean(path, rows)\n    write_log(path, rows)\n"),
-    ("stock.py",
-     'ENDINGS = (".csv", ".jsonl", ".part")',
-     'ENDINGS = (".csv", ".jsonl")'),
+
 ]
 
 
@@ -45,6 +43,14 @@ def main():
     if not PROJECT.is_dir():
         print("STOPPED: there is no %s" % PROJECT)
         return 1
+
+    stock = PROJECT / "stock.py"
+    if not stock.exists() or "ENDINGS" not in stock.read_text(encoding="utf-8"):
+        source = Path("C:/course/33/stock_p1_final.py")
+        if not source.exists():
+            print("STOPPED: there is no %s to write stock.py from" % source)
+            return 1
+        stock.write_text(source.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
 
     for name, old, new in EDITS:
         path = PROJECT / name
