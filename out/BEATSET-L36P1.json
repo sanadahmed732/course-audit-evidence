@@ -1,0 +1,478 @@
+{
+ "lecture": 36,
+ "session": "l36p1-capture",
+ "cwd": "/c/course/36/lecture-36",
+ "warm": "C:/course",
+ "prestage": [
+  "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
+  "export PGDATABASE=shop",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/course/17/shop-db",
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/course/36",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l36/camera_lecture_36.py /d/a/course-audit-evidence/course-audit-evidence/assets/l36/check_lecture_36.py /d/a/course-audit-evidence/course-audit-evidence/assets/l36/check_lecture_36_part_two.py /d/a/course-audit-evidence/course-audit-evidence/assets/l36/start_lecture_36.py /c/course/36/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l36/model_answers_lecture_36.py /d/a/course-audit-evidence/course-audit-evidence/assets/l36/model_answers_lecture_36_part_two.py /c/course/36/ 2>/dev/null || true",
+  "cd /c/course/36 && python start_lecture_36.py"
+ ],
+ "beats": [
+  {
+   "id": "P06_C1",
+   "page": "p06",
+   "cue": 1,
+   "setup": [
+    "cd /c/course/36 && python /c/course/36/camera_lecture_36.py p06"
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/36/lecture-36/watermark_pull.py",
+    "wait:1500",
+    "key:^g",
+    "key:8",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:newer = [r for r in rows if r[\"updated_at\"] > mark]",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python watermark_pull.py"
+   ],
+   "expect": "C:/course/36/lecture-36/watermark_pull.py",
+   "expectLines": [
+    "rows read   : 5",
+    "rows pulled : 2",
+    "customer 2 Karim Adel - Alexandria",
+    "customer 6 Youssef Hany - Zifta"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P06_C2",
+   "page": "p06",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python watermark_pull.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 1.68,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P06_C3",
+   "page": "p06",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python watermark_pull.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 4.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P10_C1",
+   "page": "p10",
+   "cue": 1,
+   "setup": [
+    "cd /c/course/36 && python /c/course/36/camera_lecture_36.py p10"
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/36/lecture-36/snapshot_diff.py",
+    "wait:1500",
+    "key:^g",
+    "key:13",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:inserted = new.keys() - old.keys()",
+    "key:^g",
+    "key:14",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:deleted = old.keys() - new.keys()",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python snapshot_diff.py"
+   ],
+   "expect": "C:/course/36/lecture-36/snapshot_diff.py",
+   "expectLines": [
+    "inserted : ['6']",
+    "deleted  : ['4']",
+    "updated  : ['2', '3']"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P10_C2",
+   "page": "p10",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:C:/course/36/lecture-36/snapshot_diff.py",
+    "wait:1500",
+    "key:^g",
+    "key:15",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:updated = {k for k in both if old[k] != new[k]}",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python snapshot_diff.py"
+   ],
+   "expect": "C:/course/36/lecture-36/snapshot_diff.py",
+   "expectLines": [
+    "inserted : ['6']",
+    "deleted  : ['4']",
+    "updated  : ['2', '3']"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P10_C3",
+   "page": "p10",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python snapshot_diff.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 4.37,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P18_C1",
+   "page": "p18",
+   "cue": 1,
+   "setup": [
+    "cd /c/course/36 && python /c/course/36/camera_lecture_36.py p18"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 6.9,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P18_C2",
+   "page": "p18",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 4.18,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P18_C3",
+   "page": "p18",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 4.54,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P19_C1",
+   "page": "p19",
+   "cue": 1,
+   "setup": [
+    "cd /c/course/36 && python /c/course/36/camera_lecture_36.py p19"
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/36/lecture-36/apply_changes.py",
+    "wait:1500",
+    "key:^g",
+    "key:15",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:seen = event[\"pos\"] <= target[\"last_pos\"]",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python apply_changes.py"
+   ],
+   "expect": "C:/course/36/lecture-36/apply_changes.py",
+   "expectLines": [
+    "applied  : 7",
+    "skipped  : 2",
+    "last pos : 1007",
+    "applied  : 0"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P19_C2",
+   "page": "p19",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:C:/course/36/lecture-36/apply_changes.py",
+    "wait:1500",
+    "key:^g",
+    "key:24",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:target[\"last_pos\"] = event[\"pos\"]",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python apply_changes.py"
+   ],
+   "expect": "C:/course/36/lecture-36/apply_changes.py",
+   "expectLines": [
+    "applied  : 7",
+    "skipped  : 2",
+    "last pos : 1007",
+    "applied  : 0"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P19_C3",
+   "page": "p19",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python apply_changes.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 4.25,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P20_C1",
+   "page": "p20",
+   "cue": 1,
+   "setup": [
+    "cd /c/course/36 && python /c/course/36/camera_lecture_36.py p20"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "!!",
+    "python reconcile.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 3.96,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P20_C2",
+   "page": "p20",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "!!",
+    "python reconcile.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 2.32,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P20_C3",
+   "page": "p20",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "!!",
+    "python reconcile.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 4.64,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P24_C1",
+   "page": "p24",
+   "cue": 1,
+   "setup": [
+    "cd /c/course/36 && python /c/course/36/camera_lecture_36.py p24"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_36.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 2.22,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P24_C2",
+   "page": "p24",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_36.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 1.42,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P24_C3",
+   "page": "p24",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_36.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 3.18,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ],
+ "declares": {}
+}
