@@ -916,6 +916,12 @@ if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
     $script:clientW = ($qb.X - $qa.X) + ($rb.Right - $rb.Left)
     $script:clientH = [math]::Min(($ra.Bottom-$ra.Top), ($rb.Bottom-$rb.Top))
     Log ('TWOWIN-FINAL-CROP=' + $script:clientW + 'x' + $script:clientH + ' at ' + $script:clientOriginX + ',' + $script:clientOriginY)
+    # both windows start the take on a clean screen: the second one carries the junk of its own
+    # launch (smoke 52504928831 filmed a column of wrapped fragments in the right half)
+    try { [Keys]::PostChar($script:winB, [char]12) } catch { }
+    Start-Sleep -Milliseconds 400
+    try { [Keys]::PostChar($termHwnd, [char]12) } catch { }
+    Start-Sleep -Milliseconds 400
   } else { throw ('TWOWIN-FINAL-ALIGN A=' + $qa.X + ',' + $qa.Y + ' B=' + $qb.X + ',' + $qb.Y) }
 }
 if (Test-Path $mkv) { Remove-Item $mkv -Force }
