@@ -60,7 +60,8 @@ python compare.py || exit 1
 python /c/course/34/camera_payments.py 1 || exit 1
 git add . >/dev/null || exit 1
 git commit -q --allow-empty -m "Read all rows" || exit 1
-python ../check_payments.py 1 || { echo "PRESTAGE-L34P2 PART1-CHECK-FAILED"; exit 1; }
+# no check here: part one ends with transfers.py at 1000 rows, and check_payments.py 1
+# expects 2600 - that check belongs inside a part-two page (Main, 20:38).
 # part two opens transfers.py and test_transfers.py, and the kit's setup note says both are
 # "written by camera_payments.py 2" before recording (cue 34-P16). Without this the harness
 # refuses the page with EDITOR-OPEN-MISSING.
