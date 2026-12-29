@@ -1,0 +1,43 @@
+{
+ "lecture": 9,
+ "session": "l9rs-l9p4",
+ "cwd": "/c/course/09/order-loader",
+ "warm": "C:/course/09/order-loader",
+ "prestage": [
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course/09",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/start_loader.py /c/course/09/start_loader.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/check_prices.py /c/course/09/check_prices.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/prices.py /c/course/09/prices.py",
+  "cd /c/course/09 && python start_loader.py",
+  "mkdir -p $(dirname /c/course/09/order-loader/scripts/log_it.py) && printf 'import logging\\nlogging.basicConfig(level=logging.INFO, format=\"%(levelname)s %(message)s\")\\n\\n\\n' > /c/course/09/order-loader/scripts/log_it.py",
+  "ls /c/course/09/order-loader"
+ ],
+ "beats": [
+  {
+   "id": "P9P04_RUN3",
+   "page": "9-P04_log_file",
+   "cue": "9-P04",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/log_it.py",
+    "python scripts/log_it.py",
+    "cat practice.log"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200,
+   "setup": [
+    "touch practice.log"
+   ]
+  }
+ ]
+}
