@@ -8,6 +8,7 @@
   "where psql 2>&1 | head -5; echo PSQL-WHERE-DONE; printf \"%s\\n\" \"$PATH\" | tr \":\" \"\\n\" | grep -i -m3 pg",
   "printf '#!/bin/bash\\nexport PGHOST=localhost PGPORT=5432 PGUSER=postgres PGPASSWORD=\"not-a-real-password\" PGDATABASE=shop\\nexec \"/c/Program Files/PostgreSQL/18/bin/psql.exe\" \"$@\"\\n' > /c/vscode/bin/psql && chmod +x /c/vscode/bin/psql",
   "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l17/pg-up.sh",
+  "where psql 2>&1 | head -5; echo PSQL-WHERE-AFTER-PGUP; ls -d /c/pg18/pgsql/bin /c/Users/runneradmin/pgsql 2>&1 | head -4",
   "mkdir -p /c/course/17/shop-db",
   "printf '%s\\n' '# How to reach PostgreSQL. This file holds a password, so Git leaves it out.' 'export PATH=\"$PATH:/c/Program Files/PostgreSQL/18/bin\"' 'export PGHOST=localhost' 'export PGPORT=5432' 'export PGUSER=postgres' \"export PGPASSWORD='not-a-real-password'\" 'export PGDATABASE=shop' > /c/course/17/shop-db/pg.env",
   "cd /c/course/17/shop-db && source pg.env && psql -d postgres -c \"CREATE DATABASE shop\"",
