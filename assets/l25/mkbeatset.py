@@ -169,13 +169,14 @@ def part_one():
         gui=['wait:600', 'open:erd.md', 'wait:1200', 'key:^{HOME}', 'wait:200',
              'key:{DOWN}', 'wait:80', 'key:{DOWN}', 'wait:80', 'key:{DOWN}', 'wait:80',
              'key:{DOWN}', 'wait:80', 'key:{DOWN}', 'wait:80', 'key:{DOWN}', 'wait:80',
-             'key:{DOWN}', 'wait:80', 'key:{HOME}', 'wait:200', 'key:{ENTER}', 'wait:200',
-             'typeat:    orders ||--o{ payments : "is paid by"', 'wait:400', 'key:^s', 'wait:800',
+             'key:{DOWN}', 'wait:80', 'key:{END}', 'wait:200', 'key:+{HOME}', 'wait:200',
+             'typeat:    orders ||--o{ payments : "is paid by"\n    customers {', 'wait:400', 'key:^s', 'wait:800',
              'termfocus', 'wait:400']))
     beats.append(beat('P20_CHECK2', '20_one_payment', 20,
-        lines=['grep -c "is paid by" erd.md', 'python ../check_model.py --part 1'],
+        lines=['grep -c "is paid by" erd.md', 'grep -c "^    customers {" erd.md',
+               'python ../check_model.py --part 1'],
         expect='READY',
-        expectLines=['1', 'OK', 'READY']))
+        expectLines=['1', '1', 'OK', 'READY']))
     beats.append(beat('P20_GIT', '20_one_payment', 20,
         lines=['git init -b main', 'git add .', 'git commit -m "Answer part one"'],
         expectLines=['Initialized empty Git repository', 'files changed']))

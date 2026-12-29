@@ -430,11 +430,11 @@
     "wait:80",
     "key:{DOWN}",
     "wait:80",
-    "key:{HOME}",
+    "key:{END}",
     "wait:200",
-    "key:{ENTER}",
+    "key:+{HOME}",
     "wait:200",
-    "typeat:    orders ||--o{ payments : \"is paid by\"",
+    "typeat:    orders ||--o{ payments : \"is paid by\"\n    customers {",
     "wait:400",
     "key:^s",
     "wait:800",
@@ -462,12 +462,14 @@
    ],
    "lines": [
     "grep -c \"is paid by\" erd.md",
+    "grep -c \"^    customers {\" erd.md",
     "python ../check_model.py --part 1"
    ],
    "setup": [],
    "verify": "",
    "expect": "READY",
    "expectLines": [
+    "1",
     "1",
     "OK",
     "READY"
