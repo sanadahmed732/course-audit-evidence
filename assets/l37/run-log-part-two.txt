@@ -1,0 +1,301 @@
+Lecture 37, part 2: raw run log, unedited
+TESTED on Linux with Python 3.14.6; NOT TESTED on Windows
+
+$ date -u
+Thu Dec 24 23:42:12 UTC 2026
+[exit 0]
+
+$ uname -srm
+Linux 6.18.44-fc-v5705 x86_64
+[exit 0]
+
+$ python --version
+Python 3.14.6
+[exit 0]
+
+$ bash --version | head -1
+GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+[exit 0]
+
+$ python start_lecture_37.py --part 2 --reset
+wrote reconcile.py
+wrote warehouse.py
+wrote run_reconcile.py
+wrote repair_load.py
+wrote .vscode/settings.json
+wrote data/, out/ and warehouse.db
+Ready: cd lecture-37
+[exit 0]
+
+=== INITIAL STATE: 0 of 6 is expected ===
+$ python ../check_lecture_37_part_two.py
+FAIL - row count (50 = 4 + 46 is balanced)
+FAIL - control total (expected a gap of 50 cents)
+FAIL - key differences (expected missing a, c and extra z, both sorted)
+FAIL - value differences (compare every value, only for keys on both sides, sorted)
+FAIL - cutoff (only a change after the cutoff is late)
+FAIL - freshness (27 hours is older than allowed)
+0 of 6 passed
+[exit 1]
+
+$ python run_reconcile.py
+Late rows set aside: 0
+Source 200 | Quarantined 8 | Loaded 192
+[TODO] count gap: not built yet
+[TODO] amount gap: not built yet
+[TODO] missing keys: not built yet
+[TODO] extra keys: not built yet
+[TODO] mismatched: not built yet
+[PASS] freshness: FRESH
+Result: FAIL
+[exit 1]
+
+=== STEP 1 ===
+$ python ../model_answers_lecture_37_part_two.py --apply --upto 1
+Applied steps: [1]
+[exit 0]
+
+$ python ../check_lecture_37_part_two.py
+PASS - row count
+FAIL - control total (expected a gap of 50 cents)
+FAIL - key differences (expected missing a, c and extra z, both sorted)
+FAIL - value differences (compare every value, only for keys on both sides, sorted)
+FAIL - cutoff (only a change after the cutoff is late)
+FAIL - freshness (27 hours is older than allowed)
+1 of 6 passed
+[exit 1]
+
+$ python run_reconcile.py
+Late rows set aside: 0
+Source 200 | Quarantined 8 | Loaded 192
+[PASS] count gap: 0
+[TODO] amount gap: not built yet
+[TODO] missing keys: not built yet
+[TODO] extra keys: not built yet
+[TODO] mismatched: not built yet
+[PASS] freshness: FRESH
+Result: FAIL
+[exit 1]
+
+=== STEP 2 ===
+$ python ../model_answers_lecture_37_part_two.py --apply --upto 2
+Applied steps: [2]
+[exit 0]
+
+$ python ../check_lecture_37_part_two.py
+PASS - row count
+PASS - control total
+FAIL - key differences (expected missing a, c and extra z, both sorted)
+FAIL - value differences (compare every value, only for keys on both sides, sorted)
+FAIL - cutoff (only a change after the cutoff is late)
+FAIL - freshness (27 hours is older than allowed)
+2 of 6 passed
+[exit 1]
+
+$ python run_reconcile.py
+Late rows set aside: 0
+Source 200 | Quarantined 8 | Loaded 192
+[PASS] count gap: 0
+[FAIL] amount gap: 134.41
+[TODO] missing keys: not built yet
+[TODO] extra keys: not built yet
+[TODO] mismatched: not built yet
+[PASS] freshness: FRESH
+Result: FAIL
+[exit 1]
+
+=== STEP 3 ===
+$ python ../model_answers_lecture_37_part_two.py --apply --upto 3
+Applied steps: [3]
+[exit 0]
+
+$ python ../check_lecture_37_part_two.py
+PASS - row count
+PASS - control total
+PASS - key differences
+FAIL - value differences (compare every value, only for keys on both sides, sorted)
+FAIL - cutoff (only a change after the cutoff is late)
+FAIL - freshness (27 hours is older than allowed)
+3 of 6 passed
+[exit 1]
+
+$ python run_reconcile.py
+Late rows set aside: 0
+Source 200 | Quarantined 8 | Loaded 192
+[PASS] count gap: 0
+[FAIL] amount gap: 134.41
+[FAIL] missing keys: 2 O-1017 O-1102
+[FAIL] extra keys: 2 O-0991 O-0992
+[TODO] mismatched: not built yet
+[PASS] freshness: FRESH
+Result: FAIL
+[exit 1]
+
+=== STEP 4 ===
+$ python ../model_answers_lecture_37_part_two.py --apply --upto 4
+Applied steps: [4]
+[exit 0]
+
+$ python ../check_lecture_37_part_two.py
+PASS - row count
+PASS - control total
+PASS - key differences
+PASS - value differences
+FAIL - cutoff (only a change after the cutoff is late)
+FAIL - freshness (27 hours is older than allowed)
+4 of 6 passed
+[exit 1]
+
+$ python run_reconcile.py
+Late rows set aside: 0
+Source 200 | Quarantined 8 | Loaded 192
+[PASS] count gap: 0
+[FAIL] amount gap: 134.41
+[FAIL] missing keys: 2 O-1017 O-1102
+[FAIL] extra keys: 2 O-0991 O-0992
+[FAIL] mismatched: 5 O-1012 O-1035 O-1077 O-1161 O-1190
+[PASS] freshness: FRESH
+Result: FAIL
+[exit 1]
+
+=== STEP 5 ===
+$ python ../model_answers_lecture_37_part_two.py --apply --upto 5
+Applied steps: [5]
+[exit 0]
+
+$ python ../check_lecture_37_part_two.py
+PASS - row count
+PASS - control total
+PASS - key differences
+PASS - value differences
+PASS - cutoff
+FAIL - freshness (27 hours is older than allowed)
+5 of 6 passed
+[exit 1]
+
+$ python run_reconcile.py
+Late rows set aside: 2
+Source 198 | Quarantined 8 | Loaded 190
+[PASS] count gap: 0
+[FAIL] amount gap: 134.41
+[FAIL] missing keys: 2 O-1017 O-1102
+[FAIL] extra keys: 2 O-0991 O-0992
+[FAIL] mismatched: 3 O-1035 O-1077 O-1161
+[PASS] freshness: FRESH
+Result: FAIL
+[exit 1]
+
+$ python run_reconcile.py 2026-03-04T06:00:00
+Late rows set aside: 2
+Source 198 | Quarantined 8 | Loaded 190
+[PASS] count gap: 0
+[FAIL] amount gap: 134.41
+[FAIL] missing keys: 2 O-1017 O-1102
+[FAIL] extra keys: 2 O-0991 O-0992
+[FAIL] mismatched: 3 O-1035 O-1077 O-1161
+[PASS] freshness: FRESH
+Result: FAIL
+[exit 1]
+
+=== STEP 6 ===
+$ python ../model_answers_lecture_37_part_two.py --apply --upto 6
+Applied steps: [6]
+[exit 0]
+
+$ python ../check_lecture_37_part_two.py
+PASS - row count
+PASS - control total
+PASS - key differences
+PASS - value differences
+PASS - cutoff
+PASS - freshness
+6 of 6 passed
+[exit 0]
+
+=== FINAL STATE ===
+$ python run_reconcile.py
+Late rows set aside: 2
+Source 198 | Quarantined 8 | Loaded 190
+[PASS] count gap: 0
+[FAIL] amount gap: 134.41
+[FAIL] missing keys: 2 O-1017 O-1102
+[FAIL] extra keys: 2 O-0991 O-0992
+[FAIL] mismatched: 3 O-1035 O-1077 O-1161
+[PASS] freshness: FRESH
+Result: FAIL
+[exit 1]
+
+$ python run_reconcile.py 2026-03-04T06:00:00
+Late rows set aside: 2
+Source 198 | Quarantined 8 | Loaded 190
+[PASS] count gap: 0
+[FAIL] amount gap: 134.41
+[FAIL] missing keys: 2 O-1017 O-1102
+[FAIL] extra keys: 2 O-0991 O-0992
+[FAIL] mismatched: 3 O-1035 O-1077 O-1161
+[FAIL] freshness: STALE
+Result: FAIL
+[exit 1]
+
+$ python repair_load.py
+Upserted: 5
+Deleted:  2
+[exit 0]
+
+$ python run_reconcile.py
+Late rows set aside: 2
+Source 198 | Quarantined 8 | Loaded 190
+[PASS] count gap: 0
+[PASS] amount gap: 0.00
+[PASS] missing keys: 0
+[PASS] extra keys: 0
+[PASS] mismatched: 0
+[PASS] freshness: FRESH
+Result: PASS
+[exit 0]
+
+$ python repair_load.py
+Upserted: 0
+Deleted:  0
+[exit 0]
+
+$ grep keys out/audit_log.csv | tail -4
+2026-03-04T06:00:00,2026-03-01,missing keys,FAIL,2 O-1017 O-1102
+2026-03-04T06:00:00,2026-03-01,extra keys,FAIL,2 O-0991 O-0992
+2026-03-02T06:00:00,2026-03-01,missing keys,PASS,0
+2026-03-02T06:00:00,2026-03-01,extra keys,PASS,0
+[exit 0]
+
+=== REHEARSAL OF EVERY CAPTURE PAGE ===
+$ python camera_lecture_37.py --rehearse --part 2
+PASS - q03 First Comparison
+PASS - q04 First Check
+PASS - q05 Row Count
+PASS - q06 Count Agrees
+PASS - q09 Control Total
+PASS - q10 Money Disagrees
+PASS - q12 Key Differences
+PASS - q13 Four Names
+PASS - q15 Value Differences
+PASS - q16 Five Suspects
+PASS - q18 Cutoff
+PASS - q19 False Alarms Gone
+PASS - q21 Still Green
+PASS - q22 Freshness
+PASS - q23 Six Of Six
+PASS - q25 Repair And Prove
+PASS - q26 Safe Rerun
+PASS - q28 History Kept
+18 of 18 capture pages passed
+[exit 0]
+
+=== FINAL CHECK: 6/6 ===
+$ python ../check_lecture_37_part_two.py
+PASS - row count
+PASS - control total
+PASS - key differences
+PASS - value differences
+PASS - cutoff
+PASS - freshness
+6 of 6 passed
+[exit 0]
