@@ -282,6 +282,13 @@ Log ('TWOWIN-FLAG=' + $twoWin)
 $TakeMode = 'crop'
 try { if ($bsPeek.take -eq 'full') { $TakeMode = 'full' } } catch { }
 Log ('TAKE-MODE=' + $TakeMode)
+  # CLIPBOARD-PROBE: the screen reader depends on the clipboard. Test it once before the camera.
+  try {
+    Set-Clipboard -Value 'clip-probe-73'
+    Start-Sleep -Milliseconds 120
+    $cpProbe = Get-Clipboard -Raw
+    Log ('CLIPBOARD-PROBE ok=' + [bool]($cpProbe -and ([string]$cpProbe).Contains('clip-probe-73')) + ' len=' + ([string]$cpProbe).Length)
+  } catch { Log ('CLIPBOARD-PROBE ok=False error=' + $_.Exception.Message) }
   Log ('STARTDIR=' + $startDir + ' FROM=' + $peekSrc)
   # Capture geometry is a parameter, not a capability (Main, 26 Dec): a lecture declares the
   # footage rectangle its pages were drawn for and every take in that lecture must match it, so
@@ -306,7 +313,12 @@ Log ('TAKE-MODE=' + $TakeMode)
   # "mkdir: cannot create directory '04': File exists" while the narration says nothing about it,
   # which is what shipped in lecture four. A capture machine must start clean: if the lecture's
   # own directory is already there, the run fails instead of filming the leftovers.
-  if ($cuePeek -match '^GUI-L(\d+)') {
+  if (($cuePeek -match '^GUI-L(\d+)') -and $bsPeek -and $bsPeek.allow_lecture_dir) {
+    # Explicit opt-out written in the bitset, never a silent skip: a lecture whose beats run
+    # inside its own folder (/c/course/34) and whose kit never films `mkdir 34` cannot start
+    # from a clean machine, so the folder has to exist before the take.
+    Log ('LECTURE-DIR-ALLOWED ' + $matches[1] + ' (bitset allow_lecture_dir)')
+  } elseif ($cuePeek -match '^GUI-L(\d+)') {
     $lecNum = $matches[1]
     $lecPad = $lecNum.PadLeft(2, '0')
     $cands = @(('/c/course/' + $lecNum), ('/c/course/' + $lecPad))
@@ -336,7 +348,11 @@ Log ('TAKE-MODE=' + $TakeMode)
     Log ('PRESTAGE-OK startDir=' + $startDir)
   }
 }
-$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=/c/vscode/bin:`$PATH`ncd $startDir`n"
+$rc = "PS1='\w \$ '`nexport PATH=/c/vscode/bin:`$PATH`ncd $startDir`n"
+# PROMPT-PLAIN (Main, 29 Dec): the prompt carried colour escapes (\e]0;...\a, \e[0m). A mangled byte
+# of that sequence landed on the input line and the next command glued onto it
+# ("$'\201\203[0python ...': command not found", 14 of 18 windows in one take). A prompt with no
+# escape bytes cannot leak one.
 if (Test-Path 'out/rc-extra.sh') {
   $extra = [System.IO.File]::ReadAllText((Resolve-Path 'out/rc-extra.sh').Path)
   $extra = ($extra -replace "`r`n", "`n")
@@ -401,6 +417,7 @@ public class Win {
     if (dv != IntPtr.Zero) { IntPtr lv = FindWindowEx(dv, IntPtr.Zero, "SysListView32", null); if (lv != IntPtr.Zero) { ShowWindow(lv, 0); } }
   }
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
   [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint a, uint b, bool attach);
@@ -753,7 +770,7 @@ Log 'CLEARED_LAUNCHER'
 Start-Sleep -Milliseconds 700
 $udd = Join-Path $env:TEMP 'vscode-editor-profile'
 New-Item -ItemType Directory -Force (Join-Path $udd 'User') | Out-Null
-$settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.tabSize":2,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
+$settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.wordWrap":"on","editor.wordWrapColumn":200,"editor.autoClosingBrackets":"never","editor.autoClosingQuotes":"never","editor.autoClosingOvertype":"never","editor.autoSurround":"never","editor.tabSize":2,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
 [System.IO.File]::WriteAllText((Join-Path $udd 'User\settings.json'), $settings, $u)
   Log ('GUIPROFILE=' + $udd)
   # The warm window runs on $udd, but a beat that TYPES `code .` in the shell starts Code.exe
@@ -1028,6 +1045,14 @@ function Check-Or-Repair([string]$path, $want, [string]$beat) {
   $got = ([System.IO.File]::ReadAllText($path)) -replace "`r`n", "`n"
   $gl = @($got.TrimEnd("`n") -split "`n")
   $wl = @($want)
+  # a page that declares only the lines it writes is not declaring the whole file: when every
+  # wanted line is present, the file is right even though its line count is larger (run 52589267243:
+  # load_new.sql want=1 got=8, refundload.sql want=8 got=17).
+  if ($gl.Count -ne $wl.Count) {
+    $missing = @($wl | Where-Object { $_ -and ($gl -notcontains [string]$_) })
+    if ($missing.Count -eq 0) { Log ('LINEOK-CONTAINS=' + $path + ' want=' + $wl.Count + ' file=' + $gl.Count); return }
+    Log ('LINEMISSING=' + $path + ' missing=' + ($missing -join ' | '))
+  }
   $firstBad = -1
   if ($gl.Count -eq $wl.Count) {
     for ($i = 0; $i -lt $wl.Count; $i++) { if ($gl[$i] -ne $wl[$i]) { $firstBad = $i; break } }
@@ -1719,7 +1744,7 @@ if (Test-Path $bsFile) {
   $sessionBeats = @()
   # fixtures and afterSha used to be dropped here, so no beat in a GUI run was ever checked
   # against its declared hashes: the check ran, found nothing to compare, and stayed silent.
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha; win = [int]$b.win } }
+  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; front = [string]$b.front; frontHold = [double]$b.frontHold; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   if ($l5Cue) {
@@ -2080,14 +2105,37 @@ if ($want -eq 'GUI') {
     $sb = New-Object System.Text.StringBuilder
     foreach ($ch in $t.ToCharArray()) {
       $c = [string]$ch
-      if ('+^%~(){}'.Contains($c)) { [void]$sb.Append('{' + $c + '}') } else { [void]$sb.Append($c) }
+      if ('+^%~(){}[]'.Contains($c)) { [void]$sb.Append('{' + $c + '}') } else { [void]$sb.Append($c) }
     }
     return $sb.ToString()
   }
   # paced typing: a learner has to be able to follow the code as it appears.
   # ~5 characters a second, a short pause before ENTER and a beat after it.
   $script:TypeCharMs = 110
+  # The clipboard probe cannot tell the harness window from a stray VS Code window (it reads
+  # the global clipboard), so it reported opened=True while the typing went to an empty editor
+  # in another window. Refuse to type unless the harness editor owns the foreground.
+  function AssertEditorForeground([string]$where) {
+    $fh = $script:codeHwnd
+    if (-not $fh -or $fh -eq [IntPtr]::Zero) { return }
+    $fg = [Win]::GetForegroundWindow()
+    if ($fg -ne $fh) {
+      Log ('EDITOR-FOREGROUND fail at ' + $where + ' fg=' + $fg + ' want=' + $fh + ' fgtitle=' + [Win]::TitleOf($fg))
+      throw ('EDITOR-FOREGROUND: typing refused, the foreground window is not the harness editor (' + $where + ')')
+    }
+  }
   function TypeText([string]$t, [int]$d = 10) {
+    # CONTROL-BYTE-TYPED (Main, 29 Dec): a terminal showed "$'\201\203[0python': command not found" -
+    # an ANSI control sequence typed as text ahead of the command. Nothing goes into a filmed
+    # terminal except printable ASCII and tab/newline: any byte above 126, or a control byte
+    # below 32 that is not tab/LF/CR, refuses the take and records what it was.
+    $badCh = @([char[]]$t | Where-Object { $c = [int]$_; ($c -gt 126) -or ($c -lt 32 -and $c -ne 9 -and $c -ne 10 -and $c -ne 13) })
+    if ($badCh.Count -gt 0) {
+      $codes = ($badCh | ForEach-Object { [int]$_ } | Select-Object -Unique) -join ','
+      $head = ([string]$t).Substring(0, [Math]::Min(60, ([string]$t).Length)) -replace "`r?`n", ' / '
+      Log ('CONTROL-BYTE-TYPED bytes=' + $badCh.Count + ' codes=' + $codes + ' text=' + $head)
+      throw ('CONTROL-BYTE-TYPED: refusing to type a control or non-ASCII byte into the terminal (codes ' + $codes + ')')
+    }
     $lines = $t -split "`n"
     # A payload ending in a newline splits into its lines plus an empty tail, and the tail
     # used to get its own Enter: every typed line was followed by a blank line, which shifted
@@ -2126,7 +2174,23 @@ if ($want -eq 'GUI') {
     $t = ($t -replace "[ `t]+`n", "`n")
     return $t.TrimEnd("`n", ' ', "`t")
   }
+  # The harness runs VS Code with its own --user-data-dir. Anything that starts the default
+  # profile (a `code .` typed on camera, a stray launch) becomes a SECOND instance with its own
+  # window; open: then lands in that window and the typing goes to an empty editor while the
+  # probe still says opened=True. Close every other VS Code window before touching the editor.
+  function CloseStrayCodeWindows() {
+    try {
+      $mine = $script:codeHwnd
+      $stray = @(Get-Process -Name Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowHandle -ne $mine })
+      foreach ($p in $stray) {
+        Log ('GUI=stray-window pid=' + $p.Id + ' title=' + $p.MainWindowTitle)
+        try { [void][Win]::PostMessage($p.MainWindowHandle, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) } catch { }
+      }
+      if ($stray.Count -gt 0) { Start-Sleep -Milliseconds 900 }
+    } catch { }
+  }
   function FocusCode() {
+    CloseStrayCodeWindows
     $fh = $script:codeHwnd
     if (-not $fh -or $fh -eq [IntPtr]::Zero) { $fh = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code') }
     if (-not $fh -or $fh -eq [IntPtr]::Zero) { return }
@@ -2137,6 +2201,7 @@ if ($want -eq 'GUI') {
     try { [void][Win]::GetWindowRect($fh, [ref]$rq) } catch { }
     if (([Win]::GetForegroundWindow() -eq $fh) -and ($rq.Left -le 2) -and ($rq.Top -le 2) -and (($rq.Right - $rq.Left) -ge 1910) -and (($rq.Bottom - $rq.Top) -ge 1070)) {
       Log ('FOCUSFIT fast=1 rect ' + $rq.Left + ',' + $rq.Top + ',' + $rq.Right + ',' + $rq.Bottom)
+      AssertEditorForeground 'FocusCode'
       return
     }
     # FocusOnly, never SW_RESTORE: restoring a full-screen VS Code drops it back to a window
@@ -2275,6 +2340,14 @@ if ($want -eq 'GUI') {
         [void](Fit-Term $thp)
         Clear-Term $thp
         Clear-Term $thp
+        # two-window mode: the frame shows BOTH terminals, so a page must open with both cleared.
+        # Clearing one left the other showing the previous page's sentinel echo, and once a mangled
+        # echo with "command not found", in shot.
+        if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
+          Clear-Term $script:winB
+          Clear-Term $script:winB
+          Log ('TERMCLEAR-PRE-B=' + $b.id)
+        }
         Start-Sleep -Milliseconds 300
         Log ('TERMCLEAR-PRE=' + $b.id)
       }
@@ -2305,6 +2378,14 @@ if ($want -eq 'GUI') {
           # relative to a root that may be the project folder rather than C:/course
           $rel = [System.IO.Path]::GetFileName($winPath)
           Log ('GUIOPEN target=' + $op + ' exists=' + $exists + ' rel=' + $rel)
+          # a missing target used to take the Ctrl+N route and type into Untitled-1: the learner saw
+          # writing in a file that does not exist (runs 52561651802, 52570303676). Only a page that
+          # saves a new file on camera may open a path that is not there yet.
+          $savesNew = @($b.gui | Where-Object { $_ -match '^key:\^s' }).Count -gt 0
+          if (-not $exists -and -not $savesNew) {
+            Log ('EDITOR-OPEN-MISSING target=' + $op + ' path=' + $winPath)
+            throw ('EDITOR-OPEN-MISSING: refusing to record, this page opens a file that is not on disk: ' + $winPath)
+          }
           if (-not $script:codeHwnd -or $script:codeHwnd -eq [IntPtr]::Zero) {
             $script:codeHwnd = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code')
           }
@@ -2806,6 +2887,19 @@ if ($want -eq 'GUI') {
           Start-Sleep -Milliseconds 1500
           Log ('GUI=pick ' + $matches[1])
         } elseif ($st -match '^key:(.+)$') {
+          # key: goes straight to SendKeys, so a bare word is typed as text: key:Enter wrote the
+          # four letters into the editor and the take was lost.
+          $kv = [string]$matches[1]
+          Log ('KEY=' + $b.id + ' value=' + $kv)
+          if (@([char[]]$kv | Where-Object { $c = [int]$_; ($c -gt 126) -or ($c -lt 32 -and $c -ne 9) }).Count -gt 0) {
+            Log ('CONTROL-BYTE-KEY beat=' + $b.id + ' value=' + $kv)
+            throw ('CONTROL-BYTE-TYPED: the key: value carries a control or non-ASCII byte (' + $b.id + ')')
+          }
+          $outside = [regex]::Replace($kv, '\{[^{}]*\}', '')
+          if ($outside -match '[A-Za-z]{2,}') {
+            Log ('KEY-INVALID beat=' + $b.id + ' value=' + $kv)
+            throw ('KEY-INVALID: key:' + $kv + ' is not a SendKeys key; write {ENTER} or ^s, a bare word types text into the editor')
+          }
           if ($matches[1] -eq '^s' -and $script:openPath) {
             FocusCode
             # did the characters reach the editor at all? ask the clipboard, not the file
@@ -3044,6 +3138,32 @@ if ($want -eq 'GUI') {
         Read-Back $ln
         if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
       }
+      if ($b.front) {
+        # FRONT (Main, 29 Dec): the terminal is HWND_TOPMOST while a terminal page is filmed, so a
+        # window the shell starts opens BEHIND it and never reaches the footage. Raise the named
+        # program's window to the same 1920x777 topmost band for frontHold seconds, then put the
+        # terminal back before the page-close sentinel is typed into it.
+        try {
+          $fp = @(Get-Process -Name ([string]$b.front) -ErrorAction SilentlyContinue |
+                  Where-Object { $_.MainWindowHandle -ne 0 }) | Select-Object -First 1
+          if ($fp) {
+            [void][Win]::SetWindowPos($fp.MainWindowHandle, [IntPtr](-1), 0, 0, 1920, 777, 0x40)
+            Start-Sleep -Milliseconds 700
+            Log ('FRONT=' + $b.front + ' hwnd=' + $fp.MainWindowHandle + ' beat=' + $b.id)
+            $fh = 0.0
+            if ($b.frontHold -and [double]$b.frontHold -gt 0) { $fh = [double]$b.frontHold } else { $fh = [double]$b.pad }
+            if ($fh -gt 0) { Start-Sleep -Milliseconds ([int]($fh * 1000)); Log ('FRONT-HOLD=' + $fh + ' beat=' + $b.id) }
+          } else { Log ('FRONT-NONE ' + $b.front + ' beat=' + $b.id) }
+        } catch { Log ('FRONT-FAIL ' + $b.front + ' ' + $_.Exception.Message) }
+        try {
+          $tpF = Get-Term
+          if ($tpF -ne [IntPtr]::Zero) {
+            [void][Win]::SetWindowPos($tpF, [IntPtr](-1), 0, 0, 1920, 777, 0x40)
+            Start-Sleep -Milliseconds 500
+            Log ('FRONT-RESTORE term=' + $tpF + ' beat=' + $b.id)
+          }
+        } catch { Log ('FRONT-RESTORE-FAIL ' + $_.Exception.Message) }
+      }
       # SEED_FILES: a page may need a file the learner already has from an earlier lecture.
       # Typing a copy through the shell would put a command on screen the narration does not
       # explain, so the harness writes it to disk here and logs bytes and sha256 as proof.
@@ -3125,6 +3245,13 @@ if ($want -eq 'GUI') {
           # so waiting costs runner minutes, not film seconds.
           $closeBudget = 300
           $closeDeadline = (Get-Date).AddSeconds($closeBudget)
+          # SENTINEL-OFF (Main, 29 Dec): the typed echo reached the frame as a broken line in
+          # single-window takes too - "!!" then "cho READY9-7435" then
+          # "bash: $'\201\203...cho': command not found" (run 52584884885). No sentinel is typed
+          # on camera in ANY mode: the page closes on OUTPUT-SETTLE above, and this log is the
+          # record of the close. Nothing on screen but the lesson.
+          Log ('PAGECLOSE=log-settle ' + $b.id + ' twoWin=' + $twoWin)
+          $seen = $true
           for ($attempt = 1; -not $seen -and ((Get-Date) -lt $closeDeadline); $attempt++) {
             try { [void][Win]::ForceForeground($tp2) } catch { }
             try { [void][Win]::FocusOnly($tp2) } catch { }
@@ -3150,6 +3277,9 @@ if ($want -eq 'GUI') {
           }
           if (-not $seen) { Start-Sleep -Seconds 6 }
           }
+          # one more read when the loop broke on a screen change before any text came back: the
+          # page then failed as PAGE-EXPECT-NOREAD although its output was on screen (run 52577499982)
+          if (-not $lastTxt) { try { $lastTxt = [string](Screen-Text $tp2) } catch { } }
           if (-not $seen) { Log ('PAGECLOSE-NO-ECHO ' + $b.id + ' attempts=' + ($attempt - 1) + ' budget=' + $closeBudget) }
           # PAGE-EXPECT (Main, 27 Dec): a terminal page that prints a traceback where the bitset
           # expects a dictionary, or prints nothing where it expects two lines, used to pass as
@@ -3157,9 +3287,26 @@ if ($want -eq 'GUI') {
           # text already read for the sentinel: no extra selection on camera.
           $exp = @()
           if ($b.expectLines) { $exp = @($b.expectLines) }
+          $readProbe = ([string]$lastTxt) -replace "`r?`n", ' / '
+          if ($readProbe.Length -gt 200) { $readProbe = $readProbe.Substring(0, 200) }
           if ($exp.Count -gt 0) {
-            if (-not $lastTxt) {
-              Log ('PAGE-EXPECT-ADVISORY ' + $b.id + ' no readback; declared=' + ($exp -join ' | '))
+            $readWin = ''
+            try { $readWin = ' hwnd=' + $tp2 + ' title=' + ([Win]::TitleOf($tp2)) } catch { }
+            Log ('PAGE-EXPECT-READ ' + $b.id + ' chars=' + ([string]$lastTxt).Length + $readWin + ' text=' + $readProbe)
+          }
+          if ($exp.Count -gt 0) {
+            # an editor page has no terminal to read back: its text is checked by the file gate
+            # (the buffer compared on save). Only a terminal page that declares text and reads
+            # nothing back is a lie about being checked.
+            $isEditorPage = @($b.gui | Where-Object { $_ -match '^(open|typeat):' }).Count -gt 0
+            if ($isEditorPage) {
+              Log ('PAGE-EXPECT-EDITOR ' + $b.id + ' checked by the file gate, lines=' + $exp.Count)
+            } elseif (-not $lastTxt) {
+              # the screen reader copies through the clipboard, and on a runner whose clipboard is
+              # not healthy it returns nothing while the page is good (run 52582175870). A warning,
+              # not a refusal: the film is checked on pixels after the take.
+              Log ('CLIPBOARD-FAIL ' + $b.id + ' the screen read came back empty; the page is not refused for it')
+              Log ('PAGE-EXPECT-NOREAD ' + $b.id + ' declared=' + ($exp -join ' | ') + ' read=' + $readProbe)
             } else {
               $miss = @($exp | Where-Object { $lastTxt.IndexOf([string]$_, [StringComparison]::OrdinalIgnoreCase) -lt 0 })
               if ($miss.Count -gt 0) {
@@ -3463,6 +3610,8 @@ if ($pageCount -like 'UNKNOWN*') { $health = 'fail' }
 if ($takeBytes -like 'UNKNOWN*' -or $takeBytes -eq '0') { $health = 'fail' }
 if (-not $sessionBeats -or $script:beats -ne $sessionBeats.Count) { $health = 'fail' }
 if ($script:expectText -and $script:expectText.Count -gt 0) {
+  # same class as PAGE-EXPECT-NOREAD: this is measured with the screen reader, and on a runner
+  # whose clipboard is dead it reports nothing about a page that is fine. Warning, not refusal.
   Log ('EXPECT-TEXT-NOT-TESTED count=' + $script:expectText.Count + ' beats=' + (($script:expectText | ForEach-Object { $_[0] }) -join ','))
 }
 if ($script:fileFail -ne 0) {
