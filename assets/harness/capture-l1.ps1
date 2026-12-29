@@ -232,8 +232,18 @@ if ((Test-Path $stageSrc) -and $bsStage05) {
     if (-not (Test-Path 'C:\course\05\shop-tools\data\quantities.txt')) { throw 'prep05 did not build 05/shop-tools/data/quantities.txt' }
   }
 }
+# STAGE-L1 (Main, 30 Dec): the lecture-1 tree used to be staged here for every run. Lecture 1 now
+# builds its own tree with start_setup.py, which stops when data/orders.csv is already there
+# ("STOPPED: data/orders.csv is already here"), so the stage made 1/2 fail in prestage and would
+# have filmed that line on 1/1. A beatset says stageL1=false when it builds its own tree; every
+# lecture that does not declare it keeps the old stage.
+$bsStageL1 = $true
+if ($stageSrc -and (Test-Path $stageSrc)) {
+  try { $pkL1 = Get-Content $stageSrc -Raw | ConvertFrom-Json; if ($null -ne $pkL1.stageL1) { $bsStageL1 = [bool]$pkL1.stageL1 } } catch { }
+}
+Log ('STAGEL1=' + $bsStageL1 + ' src=' + $stageSrc)
 $assets = Join-Path (Get-Location) 'assets/l1'
-if (Test-Path $assets) {
+if ($bsStageL1 -and (Test-Path $assets)) {
   Copy-Item (Join-Path $assets 'first_file.py')       (Join-Path $proj '01\scripts\first_file.py') -Force
   Copy-Item (Join-Path $assets 'check_orders.py')     (Join-Path $proj '01\scripts\check_orders.py') -Force
   Copy-Item (Join-Path $assets 'check_environment.py') (Join-Path $proj '01\scripts\check_environment.py') -Force
@@ -982,7 +992,20 @@ try { if (Test-Path 'out/CUE.txt') { $wc0 = (Get-Content 'out/CUE.txt' -Raw).Tri
 $warmList = @(); if ($warmCueFile) { $warmList += $warmCueFile }
 foreach ($wc in ($warmList + @('out/BEATSET-L6P2.json','out/BEATSET-L6.json','out/BEATSET-L5.json','out/BEATSET-L1.json','out/BEATSET.json'))) { if (Test-Path $wc) { try { $wb = Get-Content $wc -Raw | ConvertFrom-Json; if ($wb.warm) { $warmOpen = [string]$wb.warm; Log ('WARM-FROM-BEATSET=' + $warmOpen); break } } catch { } } }
 if (-not (Test-Path -LiteralPath $warmOpen)) { New-Item -ItemType Directory -Force -Path $warmOpen | Out-Null; Log ('WARM-MKDIR=' + $warmOpen) }
-$script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$warmOpen) -PassThru -ErrorAction SilentlyContinue
+# VSCODE-EXE (Main, 30 Dec): the editor was started from a hardcoded C:\vscode\Code.exe. On two
+# runners in one night that path did not exist and the take died at Start-Process with "cannot find
+# the file specified" AFTER the prestage had already built the lecture tree (runs 52640386092 and
+# 52640416659). Find the editor where it actually is, and name the failure when it is nowhere.
+$codeCand = @('C:\vscode\Code.exe', 'C:\Program Files\Microsoft VS Code\Code.exe', (Join-Path $env:LOCALAPPDATA 'Programs\Microsoft VS Code\Code.exe'))
+$codeExe = ''
+foreach ($ce in $codeCand) { if (Test-Path -LiteralPath $ce) { $codeExe = $ce; break } }
+if (-not $codeExe) {
+  $codeCmd = Get-Command code -ErrorAction SilentlyContinue
+  if ($codeCmd) { $ce2 = Join-Path (Split-Path (Split-Path $codeCmd.Source -Parent) -Parent) 'Code.exe'; if (Test-Path -LiteralPath $ce2) { $codeExe = $ce2 } }
+}
+if (-not $codeExe) { throw ('VSCODE-MISSING: no Code.exe at ' + ($codeCand -join ' | ') + ' and code is not on PATH') }
+Log ('VSCODE-EXE=' + $codeExe)
+$script:codeProc = Start-Process $codeExe -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$warmOpen) -PassThru -ErrorAction SilentlyContinue
 for ($wi = 0; $wi -lt 40; $wi++) {
   if ([Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code') -ne [IntPtr]::Zero) { break }
   Start-Sleep -Milliseconds 500
@@ -2073,6 +2096,15 @@ if (Test-Path $bsFile) {
                 if ($dst -eq '.' -or $dst -eq './') { $made += $leaf } else { $made += ($dst + $leaf) }
               }
             } else { $made += $dst }
+          }
+        }
+        # REDIRECT-CREATES (Main, 30 Dec): `echo <b64> | base64 -d > /tmp/prep_q21.py` writes the
+        # file the next line runs. The dry run only knew cp/mkdir/cat, so lecture 41 part two was
+        # refused for a file the beat itself creates (run 52640214624, beat Q21_C1).
+        foreach ($rc in $cmds) {
+          foreach ($rm in [regex]::Matches([string]$rc, '(?:^|\s)>{1,2}\s*([^\s;&|]+)')) {
+            $rt = [string]$rm.Groups[1].Value
+            if ($rt -and $rt -ne '/dev/null' -and $rt -notmatch '^&') { $made += $rt }
           }
         }
         foreach ($mp in $made) {
