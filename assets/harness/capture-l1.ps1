@@ -366,7 +366,7 @@ if (Test-Path 'out/rc-extra.sh') {
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
 Log ("RC=" + ($rc -replace "`n", ' | '))
 
-Add-Type -TypeDefinition @'
+$winCs = @'
 using System;
 using System.Text;
 using System.Collections.Generic;
@@ -387,9 +387,6 @@ public class Win {
   public static string ClassOf(IntPtr h) {
     if (h == IntPtr.Zero) return "";
     StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256); return c.ToString();
-  }
-  public static int PidOf(IntPtr h) {
-    uint p; GetWindowThreadProcessId(h, out p); return (int)p;
   }
   public static IntPtr ByProcessName(string name) {
     IntPtr found = IntPtr.Zero;
@@ -568,6 +565,16 @@ public class Win {
   }
 }
 '@
+# HARNESS-TYPE-CHECK (Main, 29 Dec): C# refuses a duplicate member with a bare CS0111 and the whole
+# Add-Type dies before the dry run, with nothing in the log that names the member (run 52607934413).
+# Name the duplicate here instead, comparing the full signature so a real overload is not a hit.
+$winSigs = [regex]::Matches($winCs, '(?m)^\s*public\s+static\s+[\w<>\[\]]+\s+(\w+)\s*\(([^)]*)\)')
+$winDup = $winSigs | ForEach-Object { $_.Groups[1].Value + '(' + ($_.Groups[2].Value -replace '\s+', '') + ')' } |
+  Group-Object | Where-Object { $_.Count -gt 1 }
+if ($winDup) {
+  throw ('TYPE-DUPLICATE ' + (($winDup | ForEach-Object { $_.Name }) -join ',') + ' - the Win class defines the same member twice, so Add-Type would fail on every take')
+}
+Add-Type -TypeDefinition $winCs -ErrorAction Stop
 
 $env:PATH = "$target;" + $env:PATH
 $env:TERM = 'xterm-256color'
@@ -1184,9 +1191,16 @@ function Check-Lines([string]$path, $want) {
   $got = ([System.IO.File]::ReadAllText($path)) -replace "`r`n","`n"
   $gl = $got.TrimEnd("`n") -split "`n"
   $wl = @($want)
+  # expectLines is a SUBSET rule (Main, 29 Dec): a page declares the lines it writes, not the whole
+  # file, so a file with more lines is right when every declared line is in it. b1be57dd fixed this
+  # in Check-Or-Repair but left this function counting, and the count refused three good takes
+  # (30 shop-profile/map.csv want=2 got=5, 33 shop-inbox/find.py want=1 got=44,
+  # 30 shop-profile/refundprofile.md want=2 got=10).
   if ($gl.Count -ne $wl.Count) {
+    $missing = @($wl | Where-Object { $_ -and ($gl -notcontains [string]$_) })
+    if ($missing.Count -eq 0) { Log ('LINEOK-CONTAINS=' + $path + ' want=' + $wl.Count + ' file=' + $gl.Count); return }
     $script:fileFail++
-    Log ('LINEMISMATCH=' + $path + ' lines want=' + $wl.Count + ' got=' + $gl.Count)
+    Log ('LINEMISSING=' + $path + ' missing=' + ($missing -join ' | '))
     return
   }
   for ($i = 0; $i -lt $wl.Count; $i++) {
