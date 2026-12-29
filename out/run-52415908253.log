@@ -1,0 +1,82 @@
+**********************
+PowerShell transcript start
+Start time: 20261229002038
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\32f69691-8c62-4927-9581-7f3536dfec6d.ps1'
+Process ID: 1556
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+00:20:38 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=b90425e936c04236c47bfea8602e3cfb377c9695ddc2372f275ad06b36d03e39 bytes=189107
+00:20:38 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+00:20:38 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+00:20:38 NOTIF-FAIL Attempted to perform an unauthorized operation.
+00:20:38 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+00:20:43 DISPLAY_SET rc=0
+SCREEN=1920x1080
+00:21:25 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+00:21:25 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+00:21:28 DUCKDB-OK 2.0.1
+00:21:28 STAGE=C:\course\01 with data, scripts, logs
+00:21:28 STAGE-CONTROL=C:\course\01-foundations\hello.py
+00:21:28 STAGE=assets/l2 into 02\scripts (early)
+00:21:28 STAGE=C:\course\02 with inbox, data, scripts, logs
+00:21:32 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+00:21:32 STAGE05-SOURCE=out/BEATSET-L17P1.json stage05=False
+00:21:32 STAGE=files from assets/l1
+00:21:45 PYMANAGER=msstore 0
+00:21:49 LEGACYLAUNCHER=0
+00:22:44 VSCODE=winget 0
+00:23:00 VSCODE=unpacked
+00:23:00 BASH=C:\Program Files\Git\bin\bash.exe
+00:23:00 TAKE-MODE=crop
+00:23:00 STARTDIR=/c/course/17 FROM=out/BEATSET-L17P1.json
+00:23:00 LECTURE-DIR-CLEAN 17
+00:24:14 PRESTAGE rc=1 cmd=powershell -NoProfile -ExecutionPolicy Bypass -File /d/a/course-audit-evidence/course-audit-evidence/assets/l17/l17-pgsql.ps1
+PS>TerminatingError(): "PRESTAGE-FAIL rc=1 powershell -NoProfile -ExecutionPolicy Bypass -File /d/a/course-audit-evidence/course-audit-evidence/assets/l17/l17-pgsql.ps1 :: PGSQL18 STEP=discover | PGSQL18 FOUND bin=C:\Program Files\PostgreSQL\17\bin version=psql (PostgreSQL) 17.12 | PGSQL18 JUNCTION C:\Program Files\PostgreSQL\18 | PGSQL18 STEP=service name=postgresql-x64-17 status=Stopped | The postgresql-x64-17 - PostgreSQL Server 17 service is starting. | The postgresql-x64-17 - PostgreSQL Server 17 service was started successfully. |  | PGSQL18 SERVICE-START rc= | PGSQL18 SERVER-WAIT try=1 psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "postgres" | PGSQL18 SERVER-WAIT try=2 psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "postgres" | PGSQL18 SERVER-WAIT try=3 psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "postgres" | PGSQL18 SERVER-WAIT try=4 psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "postgres" | PGSQL18 SERVER-WAIT try=5 psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "postgres" | PGSQL18 SERVER-WAIT try=6 psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "postgres" | PGSQL18 STEP=initdb | PGSQL18 INITDB rc= | waiting for server to start.... stopped waiting | pg_ctl: could not start server | Examine the log output. | PGSQL18 PGCTL rc= | PGSQL18   log: 2026-12-29 00:23:40.894 UTC [4408] LOG:  starting PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35230, 64-bit | PGSQL18   log: 2026-12-29 00:23:40.897 UTC [4408] LOG:  could not bind IPv6 address "::1": Permission denied | PGSQL18   log: 2026-12-29 00:23:40.897 UTC [4408] LOG:  could not bind IPv4 address "127.0.0.1": Permission denied | PGSQL18   log: 2026-12-29 00:23:40.898 UTC [4408] WARNING:  could not create listen socket for "localhost" | PGSQL18   log: 2026-12-29 00:23:40.898 UTC [4408] FATAL:  could not create any TCP/IP sockets | PGSQL18   log: 2026-12-29 00:23:40.899 UTC [4408] LOG:  database system is shut down | PGSQL18 FAIL no server on 5432 |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=1 powershell -NoProfile -ExecutionPolicy Bypass -File /d/a/course-audit-evidence/course-audit-evidence/assets/l17/l17-pgsql.ps1 :: PGSQL18 STEP=discover | PGSQL18 FOUND bin=C:\Program Files\PostgreSQL\17\bin version=psql (PostgreSQL) 17.12 | PGSQL18 JUNCTION C:\Program Files\PostgreSQL\18 | PGSQL18 STEP=service name=postgresql-x64-17 status=Stopped | The postgresql-x64-17 - PostgreSQL Server 17 service is starting. | The postgresql-x64-17 - PostgreSQL Server 17 service was started successfully. |  | PGSQL18 SERVICE-START rc= | PGSQL18 SERVER-WAIT try=1 psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "postgres" | PGSQL18 SERVER-WAIT try=2 psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "postgres" | PGSQL18 SERVER-WAIT try=3 psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "postgres" | PGSQL18 SERVER-WAIT try=4 psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "postgres" | PGSQL18 SERVER-WAIT try=5 psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "postgres" | PGSQL18 SERVER-WAIT try=6 psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "postgres" | PGSQL18 STEP=initdb | PGSQL18 INITDB rc= | waiting for server to start.... stopped waiting | pg_ctl: could not start server | Examine the log output. | PGSQL18 PGCTL rc= | PGSQL18   log: 2026-12-29 00:23:40.894 UTC [4408] LOG:  starting PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35230, 64-bit | PGSQL18   log: 2026-12-29 00:23:40.897 UTC [4408] LOG:  could not bind IPv6 address "::1": Permission denied | PGSQL18   log: 2026-12-29 00:23:40.897 UTC [4408] LOG:  could not bind IPv4 address "127.0.0.1": Permission denied | PGSQL18   log: 2026-12-29 00:23:40.898 UTC [4408] WARNING:  could not create listen socket for "localhost" | PGSQL18   log: 2026-12-29 00:23:40.898 UTC [4408] FATAL:  could not create any TCP/IP sockets | PGSQL18   log: 2026-12-29 00:23:40.899 UTC [4408] LOG:  database system is shut down | PGSQL18 FAIL no server on 5432 |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=1 powershell -NoProfile -ExecutionPolicy Bypass -File /d/a/course-audit-evidence/course-audit-evidence/assets/l17/l17-pgsql.ps1 :: PGSQL18 STEP=discover | PGSQL18 FOUND bin=C:\Program Files\PostgreSQL\17\bin version=psql (PostgreSQL) 17.12 | PGSQL18 JUNCTION C:\Program Files\PostgreSQL\18 | PGSQL18 STEP=service name=postgresql-x64-17 status=Stopped | The postgresql-x64-17 - PostgreSQL Server 17 service is starting. | The postgresql-x64-17 - PostgreSQL Server 17 service was started successfully. |  | PGSQL18 SERVICE-START rc= | PGSQL18 SERVER-WAIT try=1 psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "postgres" | PGSQL18 SERVER-WAIT try=2 psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "postgres" | PGSQL18 SERVER-WAIT try=3 psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "postgres" | PGSQL18 SERVER-WAIT try=4 psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "postgres" | PGSQL18 SERVER-WAIT try=5 psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "postgres" | PGSQL18 SERVER-WAIT try=6 psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "postgres" | PGSQL18 STEP=initdb | PGSQL18 INITDB rc= | waiting for server to start.... stopped waiting | pg_ctl: could not start server | Examine the log output. | PGSQL18 PGCTL rc= | PGSQL18   log: 2026-12-29 00:23:40.894 UTC [4408] LOG:  starting PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35230, 64-bit | PGSQL18   log: 2026-12-29 00:23:40.897 UTC [4408] LOG:  could not bind IPv6 address "::1": Permission denied | PGSQL18   log: 2026-12-29 00:23:40.897 UTC [4408] LOG:  could not bind IPv4 address "127.0.0.1": Permission denied | PGSQL18   log: 2026-12-29 00:23:40.898 UTC [4408] WARNING:  could not create listen socket for "localhost" | PGSQL18   log: 2026-12-29 00:23:40.898 UTC [4408] FATAL:  could not create any TCP/IP sockets | PGSQL18   log: 2026-12-29 00:23:40.899 UTC [4408] LOG:  database system is shut down | PGSQL18 FAIL no server on 5432 |"
+Exception: D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1:327
+Line |
+ 327 |  … Rc -ne 0) { throw ('PRESTAGE-FAIL rc=' + $pcRc + ' ' + $pcClean + ' : …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | PRESTAGE-FAIL rc=1 powershell -NoProfile -ExecutionPolicy Bypass -File
+     | /d/a/course-audit-evidence/course-audit-evidence/assets/l17/l17-pgsql.ps1 :: PGSQL18 STEP=discover | PGSQL18
+     | FOUND bin=C:\Program Files\PostgreSQL\17\bin version=psql (PostgreSQL) 17.12 | PGSQL18 JUNCTION C:\Program
+     | Files\PostgreSQL\18 | PGSQL18 STEP=service name=postgresql-x64-17 status=Stopped | The postgresql-x64-17 -
+     | PostgreSQL Server 17 service is starting. | The postgresql-x64-17 - PostgreSQL Server 17 service was started
+     | successfully. |  | PGSQL18 SERVICE-START rc= | PGSQL18 SERVER-WAIT try=1 psql: error: connection to server at
+     | "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "postgres" | PGSQL18 SERVER-WAIT
+     | try=2 psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed
+     | for user "postgres" | PGSQL18 SERVER-WAIT try=3 psql: error: connection to server at "127.0.0.1", port 5432
+     | failed: FATAL:  password authentication failed for user "postgres" | PGSQL18 SERVER-WAIT try=4 psql: error:
+     | connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user
+     | "postgres" | PGSQL18 SERVER-WAIT try=5 psql: error: connection to server at "127.0.0.1", port 5432 failed:
+     | FATAL:  password authentication failed for user "postgres" | PGSQL18 SERVER-WAIT try=6 psql: error: connection
+     | to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "postgres" | PGSQL18
+     | STEP=initdb | PGSQL18 INITDB rc= | waiting for server to start.... stopped waiting | pg_ctl: could not start
+     | server | Examine the log output. | PGSQL18 PGCTL rc= | PGSQL18   log: 2026-12-29 00:23:40.894 UTC [4408] LOG: 
+     | starting PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35230, 64-bit | PGSQL18   log: 2026-12-29
+     | 00:23:40.897 UTC [4408] LOG:  could not bind IPv6 address "::1": Permission denied | PGSQL18   log: 2026-12-29
+     | 00:23:40.897 UTC [4408] LOG:  could not bind IPv4 address "127.0.0.1": Permission denied | PGSQL18   log:
+     | 2026-12-29 00:23:40.898 UTC [4408] WARNING:  could not create listen socket for "localhost" | PGSQL18   log:
+     | 2026-12-29 00:23:40.898 UTC [4408] FATAL:  could not create any TCP/IP sockets | PGSQL18   log: 2026-12-29
+     | 00:23:40.899 UTC [4408] LOG:  database system is shut down | PGSQL18 FAIL no server on 5432 |
+
+PS>$global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261229002414
+**********************
