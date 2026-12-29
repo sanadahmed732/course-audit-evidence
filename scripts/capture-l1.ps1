@@ -1662,6 +1662,7 @@ if (Test-Path $bsFile) {
       Log ('DRYRUN-PRESTAGE paths=' + $willExist.Count)
     }
     foreach ($b in $sessionBeats) {
+      if ($twoWin) { Set-ActiveTerm ([int]$b.win) }
       $cmds = @()
       # the dry run has to follow the beat's own cd commands while it walks them: page 02 does
       # cd /c/course, mkdir 06, cd 06, cp ... and judging the copy from the beat's first cwd
@@ -2083,6 +2084,7 @@ if ($want -eq 'GUI') {
 
   $script:gateChecked = $false
   foreach ($b in $sessionBeats) {
+    if ($twoWin) { Set-ActiveTerm ([int]$b.win) }
     # The gate belongs here, not before the loop: the staging beats are what open VS Code and
     # the folder, so a frame taken before them photographs a desktop that is not the take's.
     # It runs once, on the first beat that carries a page - the first frame that will be filmed.
