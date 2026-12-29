@@ -1951,6 +1951,8 @@ if (Test-Path $bsFile) {
     if (([string]$bs.lecture) -ne $lec) { throw ('REFUSING TO RUN: ' + $bsFile + ' declares lecture ' + $bs.lecture + ', not ' + $lec) }
     if ($startDir -ne [string]$bs.cwd) { throw ('REFUSING TO RUN: terminal would start in ' + $startDir + ' but the beatset declares ' + $bs.cwd) }
     Log ('GUARD=pass file=' + $bsFile + ' lecture=' + $bs.lecture + ' cwd=' + $startDir)
+# BEAT-CWD: the terminal starts here; a beat that declares another folder is moved before it starts.
+$script:termCwd = [string]$startDir
 
     # ---- dry run: walk the beats in order; a file may be missing only if an earlier beat creates it ----
     $dryCwd = $startDir -replace '^/c/', 'C:/'
@@ -1982,8 +1984,23 @@ if (Test-Path $bsFile) {
       # cd /c/course, mkdir 06, cd 06, cp ... and judging the copy from the beat's first cwd
       # put check_lists.py in the wrong directory (lecture 7 R2 refused a correct beatset).
       $beatCwd = $dryCwd
-      foreach ($ln in @($b.setup)) { if ($ln) { $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim() } }
-      foreach ($ln in $b.lines) { $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim() }
+      # BEAT-CWD (Main, 30 Dec): a page can open in another folder (12-P16 opens a window in
+      # /c/course/12/stranger after the previous page left one). The dry run judges its paths from
+      # the folder the beat declares, not from wherever the previous page happened to end.
+      if ($b.cwd) { $beatCwd = [string]$b.cwd }
+      # COMMENT-NOT-COMMAND (Main, 30 Dec): `# capture.start: ...` is an instruction to the operator,
+      # not a command. The dry run read it as one and looked for files named inside the prose, which
+      # refused good beatsets on paths nobody ever types (12-P22 and the camera_tool.py line).
+      foreach ($ln in @($b.setup)) {
+        if (-not $ln) { continue }
+        if (([string]$ln).TrimStart().StartsWith('#')) { continue }
+        $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim()
+      }
+      foreach ($ln in $b.lines) {
+        if (-not $ln) { continue }
+        if (([string]$ln).TrimStart().StartsWith('#')) { continue }
+        $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim()
+      }
       if ($b.gui) { foreach ($g in $b.gui) { if ($g -match '^open:(.+)$') { $cmds += ('open:' + $matches[1]) } } }
       # pass 1: what this beat creates
       # an editor save creates the file too: gui save:<path> is a Ctrl+S + Save As, and the
@@ -2070,6 +2087,10 @@ if (Test-Path $bsFile) {
       # pass 2: what this beat needs
       $ranPython = $false
       $beatCwd = $dryCwd
+      # BEAT-CWD (Main, 30 Dec): a page can open in another folder (12-P16 opens a window in
+      # /c/course/12/stranger after the previous page left one). The dry run judges its paths from
+      # the folder the beat declares, not from wherever the previous page happened to end.
+      if ($b.cwd) { $beatCwd = [string]$b.cwd }
       foreach ($c in $cmds) {
         $cdTarget = ''
         # CD-AND (Main, 29 Dec): `cd X && python camera.py 2` is one line, and the cd applies to the
@@ -2176,6 +2197,7 @@ if ($want -eq 'PROBE') {
       if (-not (Test-Path $bashExe)) { $bashExe = 'C:\Program Files\Git\usr\bin\bash.exe' }
       foreach ($sc in @($b.setup)) {
         if (-not $sc) { continue }
+        if (([string]$sc).TrimStart().StartsWith('#')) { continue }
         $scClean = (([string]$sc) -replace '\s*@\d+\s*$','').Trim()
         $scOut = (& $bashExe -lc $scClean 2>&1 | Out-String)
         $scRc = $LASTEXITCODE
@@ -2190,6 +2212,22 @@ if ($want -eq 'PROBE') {
       Log ('TYPE-MS=' + $script:TypeCharMs + ' BEAT=' + $b.id)
       $script:beatTypedMs = 0; $script:beatTypedChars = 0
       $script:curBeat = [string]$b.id; $script:narrWindow = [double]$b.narrWindow
+    }
+    # BEAT-CWD (Main, 30 Dec): the filmed terminal only changes folder by being typed at, and a page
+    # that opens elsewhere has no line that says so. The cd is typed in the gap before BEAT_START, so
+    # its echo falls in the tail of the previous segment that normalize_seg trims to the narration.
+    if ($b.cwd) {
+      $wantCwd = [string]$b.cwd
+      if ($wantCwd -ne $script:termCwd) {
+        foreach ($ch in ('cd ' + $wantCwd).ToCharArray()) {
+          [Keys]::PostChar($termHwnd, [char]$ch)
+          Start-Sleep -Milliseconds 25
+        }
+        [Keys]::PostChar($termHwnd, [char]13)
+        Start-Sleep -Milliseconds 350
+        Log ('BEAT-CWD ' + $b.id + ' from=' + $script:termCwd + ' to=' + $wantCwd)
+        $script:termCwd = $wantCwd
+      }
     }
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
@@ -2525,11 +2563,28 @@ if ($want -eq 'GUI') {
       if (-not (Test-Path $bashExe)) { $bashExe = 'C:\Program Files\Git\usr\bin\bash.exe' }
       foreach ($sc in @($b.setup)) {
         if (-not $sc) { continue }
+        if (([string]$sc).TrimStart().StartsWith('#')) { continue }
         $scClean = (([string]$sc) -replace '\s*@\d+\s*$','').Trim()
         $scOut = (& $bashExe -lc $scClean 2>&1 | Out-String)
         $scRc = $LASTEXITCODE
         Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cmd=' + $scClean)
         if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' ' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
+      }
+    }
+    # BEAT-CWD (Main, 30 Dec): the filmed terminal only changes folder by being typed at, and a page
+    # that opens elsewhere has no line that says so. The cd is typed in the gap before BEAT_START, so
+    # its echo falls in the tail of the previous segment that normalize_seg trims to the narration.
+    if ($b.cwd) {
+      $wantCwd = [string]$b.cwd
+      if ($wantCwd -ne $script:termCwd) {
+        foreach ($ch in ('cd ' + $wantCwd).ToCharArray()) {
+          [Keys]::PostChar($termHwnd, [char]$ch)
+          Start-Sleep -Milliseconds 25
+        }
+        [Keys]::PostChar($termHwnd, [char]13)
+        Start-Sleep -Milliseconds 350
+        Log ('BEAT-CWD ' + $b.id + ' from=' + $script:termCwd + ' to=' + $wantCwd)
+        $script:termCwd = $wantCwd
       }
     }
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
