@@ -24,9 +24,7 @@ EDITS = [
     ("find.py",
      "    agreed = ENDING.get(parts[1])\n",
      "    agreed = ENDING.get(parts[1])\n    return path.suffix == agreed\n"),
-    ("find.py",
-     "    found = []\n",
-     "    done = loaded()\n"),
+
     ("load.py",
      "    rows = READERS[path.suffix](path)\n",
      "    rows = READERS[path.suffix](path)\n    save_clean(path, rows)\n    write_log(path, rows)\n"),
@@ -69,7 +67,22 @@ def main():
         ("load.py",),
         ("load.py",),
     ]
-    for step in steps:
+    for step in steps[:4]:          # arrive 14, arrive 15, find, load - before the last find.py edit
+        rc, out = run(sys.executable, step[0], *step[1:])
+        if rc != 0:
+            print("STOPPED: %s exited %d\n%s" % (" ".join(step), rc, out[-1500:]))
+            return 1
+
+    # cue 14: find.py line 30 - the loaded() list replaces the empty one, only after find.py has run once
+    find = PROJECT / "find.py"
+    text = find.read_text(encoding="utf-8")
+    if "    done = loaded()\n" not in text:
+        if "    found = []\n" not in text:
+            print("STOPPED: find.py does not hold '    found = []' for the cue-14 edit")
+            return 1
+        find.write_text(text.replace("    found = []\n", "    done = loaded()\n", 1), encoding="utf-8", newline="\n")
+
+    for step in steps[4:]:          # the second load.py
         rc, out = run(sys.executable, step[0], *step[1:])
         if rc != 0:
             print("STOPPED: %s exited %d\n%s" % (" ".join(step), rc, out[-1500:]))
