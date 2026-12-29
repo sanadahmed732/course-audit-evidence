@@ -42,3 +42,18 @@ git add . || exit 1
 git commit -q -m "Answer part one" || exit 1
 psql -f clean.sql || exit 1
 echo "PRESTAGE-P2 files=$(ls -1 | wc -l) commit=$(git rev-parse --short HEAD)"
+
+# PROOF: the database the film will connect to must already hold the sales schema and the rows.
+# Part two's pages call psql without sourcing pg.env (page 01 does, and it is filmed last), so the
+# film gets its connection from out/rc-extra.sh; this proves that database is the one built here.
+. /c/course/17/shop-db/pg.env || exit 1
+{
+  echo "db=$(psql -tAc 'SELECT current_database()') user=$(psql -tAc 'SELECT current_user') host=$PGHOST port=$PGPORT"
+  echo "orders=$(psql -tAc 'SELECT count(*) FROM sales.orders')"
+  echo "customers=$(psql -tAc 'SELECT count(*) FROM sales.customers')"
+  echo "lines=$(psql -tAc 'SELECT count(*) FROM sales.lines')"
+  echo "payments=$(psql -tAc 'SELECT count(*) FROM sales.payments')"
+} | tee /d/a/course-audit-evidence/course-audit-evidence/out/prestage-p2-proof.txt
+o=$(psql -tAc 'SELECT count(*) FROM sales.orders' | tr -d '[:space:]')
+[ "$o" = "500000" ] || { echo "PRESTAGE-P2 NOT-BIG orders=$o"; exit 1; }
+echo "PRESTAGE-P2 proof-ok orders=$o"
