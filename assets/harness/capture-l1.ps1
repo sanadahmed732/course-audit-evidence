@@ -276,7 +276,7 @@ if (Test-Path 'out/BEATSET.json') {
 $twoWin = $false
 if ($bsPeek -and ($bsPeek.PSObject.Properties.Name -contains 'windows') -and ([int]$bsPeek.windows -eq 2)) { $twoWin = $true }
 Log ('TWOWIN-FLAG=' + $twoWin)
-Log ('TYPE-FLOOR value=50 TYPE-CAP value=400')
+Log ('TYPE-FLOOR value=45 TYPE-CAP value=400')
 # Main at 18:28: a beatset can declare take=full, meaning the take IS the 1920x1080 screen: no
 # crop, no scale, and the geometry gate expects 1920x1080 instead of 1680x640. Read here, before
 # both the pre-recording window fit and the post-recording crop use it.
@@ -2312,14 +2312,21 @@ if ($want -eq 'GUI') {
         $script:beatTypedChars = [int]$script:beatTypedChars + [int]$ci
       }
       # TYPE-PACE (Main, 29 Dec, from Ahmed): typing on camera has to read at the pace of the
-      # narration, and the real test is the fill check below (TYPE-UNDERFILL). The floor is 50 ms
+      # narration, and the real test is the fill check below (TYPE-UNDERFILL). The floor is 45 ms
       # per character: below that the keystrokes stop reading as typing at all. A page that types
       # faster is refused here instead of shipping a film whose typing races the voice.
       if ($ci -ge 2) {
         $pacePer = [int](($script:steadyMs) / [Math]::Max(1, $script:steadyChars))
         Log ('TYPE-PACE chars=' + $ci + ' steadyMs=' + $script:steadyMs + ' perchar=' + $pacePer + ' typeMs=' + $script:TypeCharMs)
+        if ($pacePer -lt 45) {
+          throw ('TYPE-TOO-FAST ' + $pacePer + ' ms per character; the floor is 45, below that the keystrokes stop reading as typing. Raise typeMs in the beatset.')
+        }
+        # TYPE-PACE-DENSE (Main, 29 Dec): between 45 and 50 the take goes on, but the page is named
+        # in the log and in the report as a content defect - too many characters for its narration
+        # window. One dense page must not stop a whole lecture, and the fault goes back to the
+        # content line with its numbers instead of being absorbed silently.
         if ($pacePer -lt 50) {
-          throw ('TYPE-TOO-FAST ' + $pacePer + ' ms per character; the floor is 50, below that the keystrokes stop reading as typing. Raise typeMs in the beatset.')
+          Log ('TYPE-PACE-DENSE perchar=' + $pacePer + ' chars=' + $ci + ' window=' + $script:narrWindow + ' beat=' + $script:curBeat)
         }
       }
       if ($i -lt ($n - 1) -or $t.EndsWith("`n")) {
