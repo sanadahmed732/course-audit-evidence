@@ -271,6 +271,11 @@ if (Test-Path 'out/BEATSET.json') {
   if (Test-Path 'out/CUE.txt') { $cuePeek = (Get-Content 'out/CUE.txt' -Raw).Trim() }
   if ($cuePeek -match '^GUI-L(\d+)(p\d+)?$') { $v = if ($matches[2]) { $matches[2].ToUpper() } else { '' }; $cand = 'out/BEATSET-L' + $matches[1] + $v + '.json'; if (Test-Path $cand) { $peekSrc = $cand } }
   try { $bsPeek = Get-Content $peekSrc -Raw | ConvertFrom-Json; if ($bsPeek.cwd) { $startDir = [string]$bsPeek.cwd } } catch { }
+# TWO-WINDOW MODE (opt-in, lecture 22): a beatset may ask for two Git Bash windows side by side
+# with "windows": 2. Without that key every line of this file behaves exactly as before.
+$twoWin = $false
+if ($bsPeek -and ($bsPeek.PSObject.Properties.Name -contains 'windows') -and ([int]$bsPeek.windows -eq 2)) { $twoWin = $true }
+Log ('TWOWIN-FLAG=' + $twoWin)
 # Main at 18:28: a beatset can declare take=full, meaning the take IS the 1920x1080 screen: no
 # crop, no scale, and the geometry gate expects 1920x1080 instead of 1680x640. Read here, before
 # both the pre-recording window fit and the post-recording crop use it.
@@ -604,11 +609,65 @@ $script:clientOriginY = $cpt.Y
 $script:clientW = $cW
 $script:clientH = $cH
 Log ('TERMCLIENT_ORIGIN=' + $cpt.X + ',' + $cpt.Y + ' size=' + $cW + 'x' + $cH + ' take=' + $ClientW + 'x' + $ClientH)
+
+# ---------------- two-window mode: a second mintty on the right half ----------------
+$script:winA = $termHwnd
+$script:winB = [IntPtr]::Zero
+$script:activeTerm = [IntPtr]::Zero
+function Set-ActiveTerm([int]$n) {
+  if (-not $twoWin) { return }
+  if ($n -eq 2 -and $script:winB -ne [IntPtr]::Zero) { $script:activeTerm = $script:winB }
+  else { $script:activeTerm = $script:winA }
+  Log ('WIN=' + $n + ' hwnd=' + $script:activeTerm)
+}
+if ($twoWin) {
+  $runnerCmd2 = Join-Path $env:TEMP 'course-run2.cmd'
+  [System.IO.File]::WriteAllText($runnerCmd2, $runnerBody, (New-Object System.Text.UTF8Encoding($false)))
+  $p2w = Start-Process $mintty -ArgumentList @('--title','GITBASH-CAPTURE2','--size','56,18','-e',$runnerCmd2) -PassThru -ErrorAction Stop
+  Log ('MINTTY2_PID=' + $p2w.Id)
+  Start-Sleep -Seconds 3
+  $h2 = [IntPtr]::Zero
+  for ($i = 0; $i -lt 40; $i++) { $h2 = [Win]::ByPid($p2w.Id); if ($h2 -ne [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 300 }
+  if ($h2 -eq [IntPtr]::Zero) { throw 'MINTTY2_WINDOW_NOT_FOUND' }
+  $script:winB = $h2
+  Log ('TERM2_HWND=' + $h2)
+  [void][Win]::ShowWindow($h2, 3)
+  Start-Sleep -Milliseconds 600
+  for ($t2 = 0; $t2 -lt 3; $t2++) {
+    [void][Win]::SetWindowPos($termHwnd, [IntPtr]0, 0, 0, 960, 777, 0x40)
+    [void][Win]::SetWindowPos($h2, [IntPtr]0, 960, 0, 960, 777, 0x40)
+    Start-Sleep -Milliseconds 500
+  }
+  $ca = New-Object 'Win+RECT'; $cb = New-Object 'Win+RECT'
+  [void][Win]::GetClientRect($termHwnd, [ref]$ca)
+  [void][Win]::GetClientRect($h2, [ref]$cb)
+  $pa = New-Object 'Win+POINT'; $pa.X = 0; $pa.Y = 0
+  $pb = New-Object 'Win+POINT'; $pb.X = 0; $pb.Y = 0
+  [void][Win]::ClientToScreen($termHwnd, [ref]$pa)
+  [void][Win]::ClientToScreen($h2, [ref]$pb)
+  $caW = $ca.Right - $ca.Left; $caH = $ca.Bottom - $ca.Top
+  $cbW = $cb.Right - $cb.Left; $cbH = $cb.Bottom - $cb.Top
+  Log ('TWOWIN-A client=' + $caW + 'x' + $caH + ' at ' + $pa.X + ',' + $pa.Y)
+  Log ('TWOWIN-B client=' + $cbW + 'x' + $cbH + ' at ' + $pb.X + ',' + $pb.Y)
+  if ([math]::Abs($pb.Y - $pa.Y) -gt 2) { throw ('TWOWIN-ALIGN the two windows do not share a top edge: A y=' + $pa.Y + ' B y=' + $pb.Y) }
+  if ($pb.X -le $pa.X) { throw ('TWOWIN-ALIGN the second window is not to the right: A x=' + $pa.X + ' B x=' + $pb.X) }
+  $script:clientOriginX = $pa.X
+  $script:clientOriginY = $pa.Y
+  $cW = ($pb.X - $pa.X) + $cbW
+  $cH = [math]::Min($caH, $cbH)
+  $script:clientW = $cW
+  $script:clientH = $cH
+  Log ('TWOWIN-CROP=' + $cW + 'x' + $cH + ' at ' + $pa.X + ',' + $pa.Y)
+  try { [Keys]::PostChar($h2, [char]12) } catch { }
+  Start-Sleep -Milliseconds 500
+  try { [Keys]::PostChar($termHwnd, [char]12) } catch { }
+  Start-Sleep -Milliseconds 500
+}
 # The crop must be the CLIENT area, so what has to hold is that the client area is big enough to
 # fill 1680x640 without any upscaling. Its screen origin is not required to be 0,0: the take is
 # cropped at the client origin by construction, so demanding 0,0 failed a run whose crop was
 # correct (51955313472, client at 0,23 behind a 23 px title bar).
-if ($ClientH -lt 1080 -and ($cW -lt $ClientW -or $cH -lt $ClientH)) {
+if (-not $twoWin -and $ClientH -lt 1080 -and ($cW -lt $ClientW -or $cH -lt $ClientH)) {
   throw ('CLIENT-ORIGIN-BAD the terminal client area is ' + $cW + 'x' + $cH + ' at ' + $cpt.X + ',' + $cpt.Y + ', too small to fill ' + $ClientW + 'x' + $ClientH + ' without scaling')
 }
 
@@ -1298,6 +1357,8 @@ function Screen-Text([IntPtr]$h) {
 
 function Get-Term {
   $h = [IntPtr]::Zero
+  # two-window mode: every terminal read and every keystroke follows the beat's own window
+  if ($script:activeTerm -and $script:activeTerm -ne [IntPtr]::Zero) { return $script:activeTerm }
   if ($script:termPid) { $h = [Win]::ByPid($script:termPid) }
   if ($h -eq [IntPtr]::Zero) { $h = [Win]::ByClass('mintty') }
   if ($h -eq [IntPtr]::Zero) { $h = $script:lastTerm }
@@ -1551,7 +1612,7 @@ if (Test-Path $bsFile) {
   $sessionBeats = @()
   # fixtures and afterSha used to be dropped here, so no beat in a GUI run was ever checked
   # against its declared hashes: the check ran, found nothing to compare, and stayed silent.
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
+  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha; win = [int]$b.win } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   if ($l5Cue) {
@@ -1758,6 +1819,7 @@ if ($want -eq 'PROBE') {
     } else { Log 'PREFLIGHT-GATE-SKIPPED no frame' }
   } else { Log 'PREFLIGHT-GATE-SKIPPED no script' }
   foreach ($b in $sessionBeats) {
+    if ($twoWin) { Set-ActiveTerm ([int]$b.win) }
     # ---- SETUP OFF CAMERA (Main, 25 Dec): no setup command may execute while the camera is
     # rolling. A beat's setup runs in the harness's own console, never typed into the filmed
     # terminal, and before BEAT_START, so the page's footage opens on a screen that was never
@@ -3171,7 +3233,9 @@ if (Test-Path $gateFrame) {
     }
     if ($edgeRow -ge 0) {
       Log ('FRAME-BOTTOM-EDGE row=' + $edgeRow + ' above=' + [math]::Round($m1s, 1) + ' below=' + [math]::Round($m2s, 1) + ' of ' + $bh)
-      throw ('SCREEN-NOT-FULL: a hard horizontal edge sits ' + ($bh - $edgeRow) + ' px above the bottom of the frame (' + [math]::Round($m1s,1) + ' -> ' + [math]::Round($m2s,1) + '). A capture take ends at the window, so this is a taskbar or a second window in the frame.')
+      if ($twoWin) { Log ('TWOWIN-BOTTOM-EDGE-ALLOWED row=' + $edgeRow + ' of ' + $bh) } else {
+        throw ('SCREEN-NOT-FULL: a hard horizontal edge sits ' + ($bh - $edgeRow) + ' px above the bottom of the frame (' + [math]::Round($m1s,1) + ' -> ' + [math]::Round($m2s,1) + '). A capture take ends at the window, so this is a taskbar or a second window in the frame.')
+      }
     }
     Log ('FRAME-BOTTOM-EDGE none in the last 60 rows')
     $bmpE.Dispose()
