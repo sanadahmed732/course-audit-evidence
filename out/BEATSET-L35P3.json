@@ -4,6 +4,7 @@
  "cwd": "/c/course/35",
  "warm": "C:/course",
  "prestage": [
+  "git config --global user.name capture-bot && git config --global user.email capture-bot@users.noreply.github.com",
   "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
   "export PGDATABASE=shop",
   "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
@@ -13,6 +14,30 @@
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l35/camera_daily.py /d/a/course-audit-evidence/course-audit-evidence/assets/l35/check_daily.py /d/a/course-audit-evidence/course-audit-evidence/assets/l35/start_daily.py /c/course/35/"
  ],
  "beats": [
+  {
+   "id": "01_RERUN_SAME_C1",
+   "page": "01_rerun_same",
+   "cue": 1,
+   "setup": [
+    "# capture.start: Record this shot last, after cue 15 and before part two is recorded. A new Git Bash window, in /c/course/35/shop-daily, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/35/shop-daily/load.py, made by start_daily.py at cue 3, and then written in at cue 10 and cue 11. /c/course/35/shop-daily/count.py, made by start_daily.py at cue 3. /c/course/35/shop-daily/engines.py, made by start_daily.py at cue 3. /c/course/35/shop-daily/.venv, made by hand after cue 3 with the commands at the top of TASK.md. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: daily_app and daily_house, both made again by databases.sql at cue 8. daily_house was filled by load.py at cue 11."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python load.py 2026-12-14",
+    "!!",
+    "python count.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 10.35,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
   {
    "id": "03_MAKE_PROJECT_C3",
    "page": "03_make_project",
@@ -42,6 +67,7 @@
    "page": "05_sixteen_days",
    "cue": 5,
    "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/35/shop-daily, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/35/shop-daily/.git, made by hand after cue 3 with git init -b main, the first command of TASK.md. /c/course/35/shop-daily/.venv, made by hand after cue 3 with the commands at the top of TASK.md. /c/course/35/shop-daily/databases.sql, made by start_daily.py at cue 3. /c/course/35/shop-daily/app.sql, made by start_daily.py at cue 3. /c/course/35/shop-daily/data.sql, made by start_daily.py at cue 3. /c/course/35/shop-daily/house.sql, made by start_daily.py at cue 3. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. Making .venv needs the internet and takes some minutes, so nobody films it. PostgreSQL is running.",
     "# capture.start: Same Git Bash window, in /c/course/35/shop-daily, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/35/shop-daily/.git, made by hand after cue 3 with git init -b main, the first command of TASK.md. /c/course/35/shop-daily/.venv, made by hand after cue 3 with the commands at the top of TASK.md. /c/course/35/shop-daily/databases.sql, made by start_daily.py at cue 3. /c/course/35/shop-daily/app.sql, made by start_daily.py at cue 3. /c/course/35/shop-daily/data.sql, made by start_daily.py at cue 3. /c/course/35/shop-daily/house.sql, made by start_daily.py at cue 3. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. Making .venv needs the internet and takes some minutes, so nobody films it. PostgreSQL is running.",
     "cd /c/course/35/shop-daily && (git init -b main -q 2>/dev/null || true) && python -m venv .venv && .venv/Scripts/python.exe -m pip install -q -r needs.txt && printf '#!/bin/bash\\nexport PGHOST=localhost PGPORT=5432 PGUSER=postgres PGPASSWORD=\"not-a-real-password\" PGDATABASE=shop\\nexec \"/c/course/35/shop-daily/.venv/Scripts/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python -c \"import sqlalchemy,psycopg;print('VENV-OK')\""
    ],
@@ -89,11 +115,12 @@
    "page": "08_key_decides",
    "cue": 8,
    "setup": [
-    "# capture.start: Same Git Bash window, in /c/course/35/shop-daily, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/35/shop-daily/house.sql, made by start_daily.py at cue 3, complete except for two words. /c/course/35/shop-daily/databases.sql, made by start_daily.py at cue 3. /c/course/35/shop-daily/app.sql, made by start_daily.py at cue 3. /c/course/35/shop-daily/data.sql, made by start_daily.py at cue 3. /c/course/35/shop-daily/load.py, made by start_daily.py at cue 3. /c/course/35/shop-daily/engines.py, made by start_daily.py at cue 3. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: daily_app and daily_house, made by databases.sql at cue 5. daily_house has the 798 rows of cue 6. Also before recording, off camera, open VS Code on that folder once, and close its question about trusting the authors, its welcome page, and any message that offers an extension. One VS Code window is open on /c/course/35/shop-daily, and no dialog is on the screen. This page creates no file: house.sql already exists, and each save writes to the same path: /c/course/35/shop-daily/house.sql."
+    "# capture.start: Same Git Bash window, in /c/course/35/shop-daily, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/35/shop-daily/house.sql, made by start_daily.py at cue 3, complete except for two words. /c/course/35/shop-daily/databases.sql, made by start_daily.py at cue 3. /c/course/35/shop-daily/app.sql, made by start_daily.py at cue 3. /c/course/35/shop-daily/data.sql, made by start_daily.py at cue 3. /c/course/35/shop-daily/load.py, made by start_daily.py at cue 3. /c/course/35/shop-daily/engines.py, made by start_daily.py at cue 3. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: daily_app and daily_house, made by databases.sql at cue 5. daily_house has the 798 rows of cue 6. Also before recording, off camera, open VS Code on that folder once, and close its question about trusting the authors, its welcome page, and any message that offers an extension. One VS Code window is open on /c/course/35/shop-daily, and no dialog is on the screen. This page creates no file: house.sql already exists, and each save writes to the same path: /c/course/35/shop-daily/house.sql.",
+    "[ -f /c/course/35/shop-daily/house.sql ] || : > /c/course/35/shop-daily/house.sql"
    ],
    "gui": [
     "wait:600",
-    "open:house.sql",
+    "open:C:/course/35/shop-daily/house.sql",
     "wait:1500",
     "key:^g",
     "key:4",
@@ -111,8 +138,14 @@
     "psql -q -f databases.sql",
     "python load.py 2026-12-14"
    ],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/35/shop-daily/house.sql",
+   "expectLines": [
+    "payment_id integer PRIMARY KEY,",
+    "25 lines are there. Scroll until line 4 is in the middle: payment_id i",
+    "Line 4 reads with its spaces: payment_id integer PRIMARY KEY,",
+    "daily_app    6391 messages, 16 days / daily_house  0 payments",
+    "2026-12-14  STOPPED  duplicate key value violates unique constraint \"p"
+   ],
    "linesAfter": 0,
    "pad": 8.14,
    "fixtures": {},
@@ -124,11 +157,12 @@
    "page": "10_one_per_payment",
    "cue": 10,
    "setup": [
-    "# capture.start: Same Git Bash window, in /c/course/35/shop-daily, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/35/shop-daily/load.py, made by start_daily.py at cue 3. /c/course/35/shop-daily/engines.py, made by start_daily.py at cue 3. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: daily_app and daily_house, made again by databases.sql at cue 8. daily_house is empty. The last command in this window is still the one of cue 8. One VS Code window is open on /c/course/35/shop-daily, and no dialog is on the screen. This page creates no file: load.py already exists, and each save writes to the same path: /c/course/35/shop-daily/load.py."
+    "# capture.start: Same Git Bash window, in /c/course/35/shop-daily, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/35/shop-daily/load.py, made by start_daily.py at cue 3. /c/course/35/shop-daily/engines.py, made by start_daily.py at cue 3. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: daily_app and daily_house, made again by databases.sql at cue 8. daily_house is empty. The last command in this window is still the one of cue 8. One VS Code window is open on /c/course/35/shop-daily, and no dialog is on the screen. This page creates no file: load.py already exists, and each save writes to the same path: /c/course/35/shop-daily/load.py.",
+    "[ -f /c/course/35/shop-daily/load.py ] || : > /c/course/35/shop-daily/load.py"
    ],
    "gui": [
     "wait:600",
-    "open:load.py",
+    "open:C:/course/35/shop-daily/load.py",
     "wait:1500",
     "key:^g",
     "key:11",
@@ -146,8 +180,14 @@
     "!!",
     "!!"
    ],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/35/shop-daily/load.py",
+   "expectLines": [
+    "SELECT DISTINCT ON (payment_id)",
+    "37 lines are there. Scroll until line 11 is in the middle: SELECT. The",
+    "Line 11 reads: SELECT DISTINCT ON (payment_id)",
+    "Bash writes python load.py 2026-12-14 and runs it. 2026-12-14  loaded ",
+    "Bash writes python load.py 2026-12-14 and runs it. 2026-12-14  STOPPED"
+   ],
    "linesAfter": 0,
    "pad": 13.81,
    "fixtures": {},
@@ -159,11 +199,12 @@
    "page": "11_update_it",
    "cue": 11,
    "setup": [
-    "# capture.start: Same Git Bash window, in /c/course/35/shop-daily, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/35/shop-daily/load.py, made by start_daily.py at cue 3, and then written in at cue 10. /c/course/35/shop-daily/count.py, made by start_daily.py at cue 3. /c/course/35/shop-daily/engines.py, made by start_daily.py at cue 3. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: daily_app and daily_house, made again by databases.sql at cue 8. daily_house has the 380 rows of cue 10. The last command in this window is still the one of cue 10. One VS Code window is open on /c/course/35/shop-daily, and no dialog is on the screen. This page creates no file: load.py already exists, and each save writes to the same path: /c/course/35/shop-daily/load.py."
+    "# capture.start: Same Git Bash window, in /c/course/35/shop-daily, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/35/shop-daily/load.py, made by start_daily.py at cue 3, and then written in at cue 10. /c/course/35/shop-daily/count.py, made by start_daily.py at cue 3. /c/course/35/shop-daily/engines.py, made by start_daily.py at cue 3. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: daily_app and daily_house, made again by databases.sql at cue 8. daily_house has the 380 rows of cue 10. The last command in this window is still the one of cue 10. One VS Code window is open on /c/course/35/shop-daily, and no dialog is on the screen. This page creates no file: load.py already exists, and each save writes to the same path: /c/course/35/shop-daily/load.py.",
+    "[ -f /c/course/35/shop-daily/load.py ] || : > /c/course/35/shop-daily/load.py"
    ],
    "gui": [
     "wait:600",
-    "open:load.py",
+    "open:C:/course/35/shop-daily/load.py",
     "wait:1500",
     "key:^{END}",
     "key:{ENTER}",
@@ -181,8 +222,17 @@
     "!!",
     "python count.py"
    ],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/35/shop-daily/load.py",
+   "expectLines": [
+    "ON CONFLICT (payment_id) DO UPDATE",
+    "SET amount = EXCLUDED.amount, number = EXCLUDED.number",
+    "37 lines are there. Scroll until line 18 is in the middle: INSERT INTO",
+    "The line is there",
+    "The line is there",
+    "Bash writes python load.py 2026-12-14 and runs it. 2026-12-14  loaded ",
+    "Bash writes python load.py 2026-12-14 and runs it. 2026-12-14  loaded ",
+    "rows      380 / payments  380 / money     83305.00. Hold five seconds"
+   ],
    "linesAfter": 0,
    "pad": 9.42,
    "fixtures": {},
@@ -194,11 +244,12 @@
    "page": "12_total_grows",
    "cue": 12,
    "setup": [
-    "# capture.start: Same Git Bash window, in /c/course/35/shop-daily, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/35/shop-daily/total.py, made by start_daily.py at cue 3. /c/course/35/shop-daily/engines.py, made by start_daily.py at cue 3. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: daily_app and daily_house, made again by databases.sql at cue 8. daily_house has the 380 payments of cue 11, and house.days is empty. One VS Code window is open on /c/course/35/shop-daily, and no dialog is on the screen. This page creates no file: total.py already exists, and each save writes to the same path: /c/course/35/shop-daily/total.py."
+    "# capture.start: Same Git Bash window, in /c/course/35/shop-daily, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/35/shop-daily/total.py, made by start_daily.py at cue 3. /c/course/35/shop-daily/engines.py, made by start_daily.py at cue 3. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: daily_app and daily_house, made again by databases.sql at cue 8. daily_house has the 380 payments of cue 11, and house.days is empty. One VS Code window is open on /c/course/35/shop-daily, and no dialog is on the screen. This page creates no file: total.py already exists, and each save writes to the same path: /c/course/35/shop-daily/total.py.",
+    "[ -f /c/course/35/shop-daily/total.py ] || : > /c/course/35/shop-daily/total.py"
    ],
    "gui": [
     "wait:600",
-    "open:total.py",
+    "open:C:/course/35/shop-daily/total.py",
     "wait:1500",
     "key:^g",
     "key:16",
@@ -217,8 +268,15 @@
     "!!",
     "!!"
    ],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/35/shop-daily/total.py",
+   "expectLines": [
+    "SET money = EXCLUDED.money,",
+    "2026-12-14  380 payments  83305.00 pounds",
+    "Bash writes python total.py 2026-12-14 and runs it. 2026-12-14  380 pa",
+    "31 lines are there. Scroll until line 16 is in the middle: SET money =",
+    "Line 16 reads: SET money = EXCLUDED.money,",
+    "Bash writes python total.py 2026-12-14 and runs it. 2026-12-14  380 pa"
+   ],
    "linesAfter": 0,
    "pad": 12.8,
    "fixtures": {},
@@ -231,11 +289,12 @@
    "cue": 15,
    "setup": [
     "# capture.start: Same Git Bash window, in /c/course/35/shop-daily, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/35/shop-daily/refunds.py, written by camera_daily.py 1. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. To get it there, before recording, off camera, copy camera_daily.py to /c/course/35/camera_daily.py and type python ../camera_daily.py 1. It says Ready to record. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/35/shop-daily, and no dialog is on the screen. This page creates no file: refunds.py already exists, and each save writes to the same path: /c/course/35/shop-daily/refunds.py.",
-    "cd /c/course/35 && python camera_daily.py 1"
+    "cd /c/course/35 && python camera_daily.py 1",
+    "[ -f /c/course/35/shop-daily/refunds.py ] || : > /c/course/35/shop-daily/refunds.py"
    ],
    "gui": [
     "wait:600",
-    "open:refunds.py",
+    "open:C:/course/35/shop-daily/refunds.py",
     "wait:1500",
     "key:^g",
     "key:11",
@@ -255,47 +314,24 @@
     "git commit -m \"Newest first\"",
     "!py"
    ],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/35/shop-daily/refunds.py",
+   "expectLines": [
+    "ORDER BY refund_id, number DESC",
+    "WRONG    refunds.py /          10 March, 240 refunds, and 40 of them c",
+    "32 lines are there. Scroll until line 11 is in the middle: ORDER BY re",
+    "Line 11 reads: ORDER BY refund_id, number DESC",
+    "A new prompt. A warning about LF and CRLF may appear, and it is fine",
+    "1 file changed",
+    "Bash writes python ../check_daily.py 1 and runs it. OK       refunds.p"
+   ],
    "linesAfter": 0,
    "pad": 10.21,
-   "fixtures": {},
-   "afterSha": {},
-   "typeMs": 45
-  },
-  {
-   "id": "01_RERUN_SAME_C1",
-   "page": "01_rerun_same",
-   "cue": 1,
-   "setup": [
-    "# capture.start: Record this shot last, after cue 15 and before part two is recorded. A new Git Bash window, in /c/course/35/shop-daily, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/35/shop-daily/load.py, made by start_daily.py at cue 3, and then written in at cue 10 and cue 11. /c/course/35/shop-daily/count.py, made by start_daily.py at cue 3. /c/course/35/shop-daily/engines.py, made by start_daily.py at cue 3. /c/course/35/shop-daily/.venv, made by hand after cue 3 with the commands at the top of TASK.md. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: daily_app and daily_house, both made again by databases.sql at cue 8. daily_house was filled by load.py at cue 11."
-   ],
-   "gui": [
-    "termfocus",
-    "wait:500"
-   ],
-   "lines": [
-    "python load.py 2026-12-14",
-    "!!",
-    "python count.py"
-   ],
-   "expect": "",
-   "expectLines": [],
-   "linesAfter": 0,
-   "pad": 10.35,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
   }
  ],
  "declares": {
-  "15_OLDEST_KEPT_C15": [
-   "/c/course/35/camera_daily.py",
-   "/c/course/35/shop-daily/camera_daily.py"
-  ],
-  "05_SIXTEEN_DAYS_C5": [
-   "/c/course/35/shop-daily"
-  ],
   "03_MAKE_PROJECT_C3": [
    "/c/course/35/shop-daily/.gitignore",
    "/c/course/35/shop-daily/TASK.md",
