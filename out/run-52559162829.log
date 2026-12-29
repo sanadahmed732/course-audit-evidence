@@ -1,0 +1,67 @@
+**********************
+PowerShell transcript start
+Start time: 20261229160359
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\a6f7a362-4e97-47a4-ad24-71d736be0e52.ps1'
+Process ID: 208
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+16:03:59 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=9a9260a792ffc8f95c50fdef2a5b0ee570011dc3a03d1f966c712e359aa9eba2 bytes=189248
+16:03:59 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+16:03:59 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+16:03:59 NOTIF-FAIL Attempted to perform an unauthorized operation.
+16:03:59 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+16:04:04 DISPLAY_SET rc=0
+SCREEN=1920x1080
+16:04:36 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+16:04:36 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+16:04:38 DUCKDB-OK 2.0.1
+16:04:38 STAGE=C:\course\01 with data, scripts, logs
+16:04:38 STAGE-CONTROL=C:\course\01-foundations\hello.py
+16:04:38 STAGE=assets/l2 into 02\scripts (early)
+16:04:38 STAGE=C:\course\02 with inbox, data, scripts, logs
+16:04:40 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+16:04:40 STAGE05-SOURCE=out/BEATSET-L17P12.json stage05=False
+16:04:40 STAGE=files from assets/l1
+16:04:53 PYMANAGER=msstore 0
+16:04:56 LEGACYLAUNCHER=0
+16:05:42 VSCODE=winget 0
+16:05:52 VSCODE=unpacked
+16:05:52 BASH=C:\Program Files\Git\bin\bash.exe
+16:05:52 TAKE-MODE=crop
+16:05:52 STARTDIR=/c/course/17 FROM=out/BEATSET-L17P12.json
+16:05:52 LECTURE-DIR-CLEAN 17
+16:06:58 PRESTAGE rc=0 cmd=bash /d/a/course-audit-evidence/course-audit-evidence/assets/l17/pg-up.sh
+16:06:58 PRESTAGE rc=0 cmd=bash /d/a/course-audit-evidence/course-audit-evidence/assets/l17/log-push.sh capture/l17p12
+16:06:58 PRESTAGE rc=0 cmd=mkdir -p /c/course/17
+16:06:58 PRESTAGE rc=0 cmd=cd /c/course && git init -q && git config user.name capture-bot && git config user.email capture-bot@users.noreply.github.com && git commit -qm init --allow-empty
+16:06:59 PRESTAGE rc=2 cmd=cd /c/course/17 && python start_db.py
+PS>TerminatingError(): "PRESTAGE-FAIL rc=2 cd /c/course/17 && python start_db.py :: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe: can't open file 'C:\\course\\17\\start_db.py': [Errno 2] No such file or directory |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=2 cd /c/course/17 && python start_db.py :: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe: can't open file 'C:\\course\\17\\start_db.py': [Errno 2] No such file or directory |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=2 cd /c/course/17 && python start_db.py :: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe: can't open file 'C:\\course\\17\\start_db.py': [Errno 2] No such file or directory |"
+Exception: D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1:327
+Line |
+ 327 |  … Rc -ne 0) { throw ('PRESTAGE-FAIL rc=' + $pcRc + ' ' + $pcClean + ' : …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | PRESTAGE-FAIL rc=2 cd /c/course/17 && python start_db.py ::
+     | C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe: can't open file 'C:\\course\\17\\start_db.py': [Errno
+     | 2] No such file or directory |
+
+PS>$global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261229160659
+**********************
