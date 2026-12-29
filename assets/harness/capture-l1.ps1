@@ -366,6 +366,28 @@ if (Test-Path 'out/rc-extra.sh') {
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
 Log ("RC=" + ($rc -replace "`n", ' | '))
 
+# HARNESS-STALE-SENTINEL (Main, 29 Dec): a take on a branch kept a copy of the harness from before
+# the sentinel was deleted, and it typed `echo READY9-<token>` on screen while the log filter saw
+# nothing (take-52609404499, second 251). A branch can always carry an old copy, so the copy checks
+# itself: if this file still contains the statement that types the token, it refuses to run and says
+# so, instead of filming a line that must never be on screen. The needle is assembled at runtime so
+# this check is not itself a match.
+try {
+  $selfPath = $MyInvocation.MyCommand.Path
+  if ($selfPath -and (Test-Path -LiteralPath $selfPath)) {
+    $selfSrc = [System.IO.File]::ReadAllText($selfPath)
+    $sha256 = [System.Security.Cryptography.SHA256]::Create()
+    $selfHash = ([System.BitConverter]::ToString($sha256.ComputeHash([System.IO.File]::ReadAllBytes($selfPath))) -replace '-', '').ToLower()
+    Log ('HARNESS-SHA256=' + $selfHash + ' path=' + $selfPath)
+    $needle = 'echo' + [char]32 + [char]39 + ' + ' + [char]36 + 'token'
+    if ($selfSrc.Contains($needle)) {
+      throw ('HARNESS-STALE-SENTINEL this copy still types the sentinel into the filmed window (found "' + $needle + '"); update it from main before dispatching')
+    }
+  }
+} catch {
+  if ($_.Exception.Message -like 'HARNESS-STALE-SENTINEL*') { throw }
+}
+
 $winCs = @'
 using System;
 using System.Text;
@@ -730,6 +752,18 @@ if ($twoWin) {
     }
   }
   if ($h2 -eq [IntPtr]::Zero) { throw 'MINTTY2_WINDOW_NOT_FOUND' }
+  # MINTTY2-SAME-AS-A (Main, 29 Dec): the launcher's MainWindowHandle can come back as the FIRST
+  # window, and then "window B" is window A: both measure 944, typing named term2 lands in the left
+  # window, and the real right-hand window is never touched (run 52609995319: A=944 B=944 classB=term
+  # while the frame showed a one-character column on the right). Never accept A as B.
+  if ($h2 -eq $termHwnd) {
+    Log ('MINTTY2-SAME-AS-A hwnd=' + $h2 + ' - the launcher reported the first window; walking mintty processes')
+    $h2 = [IntPtr]::Zero
+    foreach ($mp in @(Get-Process mintty -ErrorAction SilentlyContinue)) {
+      if ($mp.MainWindowHandle -ne 0 -and [IntPtr]$mp.MainWindowHandle -ne $termHwnd) { $h2 = [IntPtr]$mp.MainWindowHandle; break }
+    }
+  }
+  if ($h2 -eq [IntPtr]::Zero -or $h2 -eq $termHwnd) { throw ('MINTTY2_WINDOW_NOT_FOUND no second mintty window besides A (hwnd=' + $termHwnd + ')') }
   $script:winB = $h2
   Log ('TERM2_HWND=' + $h2)
   # both windows were maximised (the first one by the fit block above): a maximised window
@@ -2450,6 +2484,9 @@ if ($want -eq 'GUI') {
           [void][Win]::GetClientRect($script:winB, [ref]$twb)
           $wa = $twa.Right - $twa.Left; $wb = $twb.Right - $twb.Left
           Log ('TWOWIN-WIDTHS beat=' + $b.id + ' A=' + $wa + ' B=' + $wb + ' classA=' + (Win-Role $termHwnd) + ' classB=' + (Win-Role $script:winB))
+          if ($script:winB -eq $termHwnd) {
+            throw ('TWOWIN-SAME ' + $b.id + ': window B is window A, so every measurement and every keystroke named term2 is really the left window')
+          }
           if ($wa -lt 400 -or $wb -lt 400) {
             throw ('TWOWIN-THIN ' + $b.id + ': a two-window take needs both halves at least 400 px wide (A=' + $wa + ' B=' + $wb + ')')
           }
