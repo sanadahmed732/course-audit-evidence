@@ -1,64 +1,785 @@
 {
  "lecture": 1,
- "session": "L1-CAP19-34h",
- "cwd": "/c/course/02",
- "staging": "34 built from short printf appends with an ls -l proof; 19 via open: on a project file so the editor comes to the front",
+ "session": "l1p1-capture",
+ "cwd": "/c/course/01",
+ "warm": "C:/course",
+ "prestage": [
+  "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
+  "export PGDATABASE=postgres",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/course/17/shop-db",
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=postgres\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/course/01/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l1/camera_setup.py /c/course/01/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l1/check_setup.py /c/course/01/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l1/start_setup.py /c/course/01/"
+ ],
  "beats": [
   {
-   "id": "L1-RT1",
-   "page": "_stage",
-   "lines": [
-    "cd /c/ @400"
-   ]
-  },
-  {
-   "id": "L1-RT2",
-   "page": "_stage",
-   "lines": [
-    "rm -rf /c/course @600",
-    "mkdir -p /c/course @400",
-    "mkdir -p /c/course/01-foundations @400",
-    "printf 'print(\"hello from a python file\")\\n' > /c/course/01-foundations/hello.py @400"
-   ]
-  },
-  {
-   "id": "L1-PREP",
-   "page": "_stage",
-   "lines": [
-    "cd /c/course @300",
-    "mkdir -p 01/data 01/scripts 01/logs @400",
-    "printf 'import sys, shutil, os\\n' > 01/scripts/check_environment.py",
-    "printf 'ok = True\\n' >> 01/scripts/check_environment.py",
-    "printf 'v = str(sys.version_info[0]) + \".\" + str(sys.version_info[1])\\n' >> 01/scripts/check_environment.py",
-    "printf 'print(\"python\", v)\\n' >> 01/scripts/check_environment.py",
-    "printf 'for p in (\"git\", \"code\", \"py\"):\\n' >> 01/scripts/check_environment.py",
-    "printf '    h = bool(shutil.which(p))\\n' >> 01/scripts/check_environment.py",
-    "printf '    print(p, \"ok\" if h else \"missing\")\\n' >> 01/scripts/check_environment.py",
-    "printf '    ok = ok and h\\n' >> 01/scripts/check_environment.py",
-    "printf 'for d in (\"data\", \"scripts\", \"logs\"):\\n' >> 01/scripts/check_environment.py",
-    "printf '    h = os.path.isdir(d)\\n' >> 01/scripts/check_environment.py",
-    "printf '    print(d, \"ok\" if h else \"missing\")\\n' >> 01/scripts/check_environment.py",
-    "printf '    ok = ok and h\\n' >> 01/scripts/check_environment.py",
-    "printf 'print(\"READY\" if ok else \"NOT READY\")\\n' >> 01/scripts/check_environment.py",
-    "ls -l 01/scripts/check_environment.py @2000"
-   ]
-  },
-  {
-   "id": "L1-19",
-   "page": "19_open_project",
+   "id": "01_TWO_LAPTOPS_C1",
+   "page": "01_two_laptops",
+   "cue": 1,
+   "setup": [],
    "gui": [
-    "open:C:/course/01"
+    "wait:500"
    ],
-   "lines": []
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.56,
+   "clipIndex": 1,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 14.56,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 1 at filming",
+   "chars": 0,
+   "audio": "1.wav"
   },
   {
-   "id": "L1-34",
-   "page": "34_check_environment",
+   "id": "02_ENVIRONMENT_C2",
+   "page": "02_environment",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 12.24,
+   "clipIndex": 2,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 12.24,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 2 at filming",
+   "chars": 0,
+   "audio": "2.wav"
+  },
+  {
+   "id": "03_ENVIRONMENT_PARTS_C3",
+   "page": "03_environment_parts",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 13.64,
+   "clipIndex": 3,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 13.64,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 3 at filming",
+   "chars": 0,
+   "audio": "3.wav"
+  },
+  {
+   "id": "04_PLAN_C4",
+   "page": "04_plan",
+   "cue": 4,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 18.28,
+   "clipIndex": 4,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 18.28,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 4 at filming",
+   "chars": 0,
+   "audio": "4.wav"
+  },
+  {
+   "id": "05_MESSY_DESKTOP_C5",
+   "page": "05_messy_desktop",
+   "cue": 5,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 12.2,
+   "clipIndex": 5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 12.2,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 5 at filming",
+   "chars": 0,
+   "audio": "5.wav"
+  },
+  {
+   "id": "06_PROJECT_FOLDER_C6",
+   "page": "06_project_folder",
+   "cue": 6,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 15.4,
+   "clipIndex": 6,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 15.4,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 6 at filming",
+   "chars": 0,
+   "audio": "6.wav"
+  },
+  {
+   "id": "07_WHY_LOGS_C7",
+   "page": "07_why_logs",
+   "cue": 7,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 12.92,
+   "clipIndex": 7,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 12.92,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 7 at filming",
+   "chars": 0,
+   "audio": "7.wav"
+  },
+  {
+   "id": "08_PATH_C8",
+   "page": "08_path",
+   "cue": 8,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 12.36,
+   "clipIndex": 8,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 12.36,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 8 at filming",
+   "chars": 0,
+   "audio": "8.wav"
+  },
+  {
+   "id": "09_PATH_PLACES_C9",
+   "page": "09_path_places",
+   "cue": 9,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 12.56,
+   "clipIndex": 9,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 12.56,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 9 at filming",
+   "chars": 0,
+   "audio": "9.wav"
+  },
+  {
+   "id": "10_MAKE_FOLDER_C10",
+   "page": "10_make_folder",
+   "cue": 10,
+   "setup": [
+    "# capture.start: File Explorer open on This PC. No folder named course on drive C:."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 13.52,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "clipIndex": 10,
+   "narrWindow": 13.52,
+   "typingSec": 0.0,
+   "chars": 0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 10 at filming",
+   "audio": "10.wav"
+  },
+  {
+   "id": "11_TERMINAL_C11",
+   "page": "11_terminal",
+   "cue": 11,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 12.56,
+   "clipIndex": 11,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 12.56,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 11 at filming",
+   "chars": 0,
+   "audio": "11.wav"
+  },
+  {
+   "id": "12_GIT_BASH_C12",
+   "page": "12_git_bash",
+   "cue": 12,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 12.04,
+   "clipIndex": 12,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 12.04,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 12 at filming",
+   "chars": 0,
+   "audio": "12.wav"
+  },
+  {
+   "id": "13_INSTALL_GIT_C13",
+   "page": "13_install_git",
+   "cue": 13,
+   "setup": [
+    "# capture.start: Browser open on https://git-scm.com/install/windows. Git is not installed."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 12.8,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "clipIndex": 13,
+   "narrWindow": 12.8,
+   "typingSec": 0.0,
+   "chars": 0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 13 at filming",
+   "audio": "13.wav"
+  },
+  {
+   "id": "14_SAME_PATH_C14",
+   "page": "14_same_path",
+   "cue": 14,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 11.16,
+   "clipIndex": 14,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 11.16,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 14 at filming",
+   "chars": 0,
+   "audio": "14.wav"
+  },
+  {
+   "id": "15_GO_TO_FOLDER_C15",
+   "page": "15_go_to_folder",
+   "cue": 15,
+   "setup": [
+    "# capture.start: Desktop, nothing open."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
    "lines": [
-    "cd /c/course/01 @400",
-    "python /c/course/01/scripts/check_environment.py @18000"
-   ]
+    "cd /c/course/01",
+    "pwd"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 6.32,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 400,
+   "clipIndex": 15,
+   "narrWindow": 13.52,
+   "typingSec": 7.2,
+   "chars": 18,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 15 at filming",
+   "audio": "15.wav"
+  },
+  {
+   "id": "16_LIST_FOLDER_C16",
+   "page": "16_list_folder",
+   "cue": 16,
+   "setup": [
+    "# capture.start: Same Git Bash window, right after pwd."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "ls"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 12.72,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 400,
+   "clipIndex": 16,
+   "narrWindow": 13.52,
+   "typingSec": 0.8,
+   "chars": 2,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 16 at filming",
+   "audio": "16.wav"
+  },
+  {
+   "id": "17_EDITOR_C17",
+   "page": "17_editor",
+   "cue": 17,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 13.64,
+   "clipIndex": 17,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 13.64,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 17 at filming",
+   "chars": 0,
+   "audio": "17.wav"
+  },
+  {
+   "id": "18_INSTALL_VSCODE_C18",
+   "page": "18_install_vscode",
+   "cue": 18,
+   "setup": [
+    "# capture.start: Browser open on https://code.visualstudio.com/. VS Code is not installed."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 12.64,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "clipIndex": 18,
+   "narrWindow": 12.64,
+   "typingSec": 0.0,
+   "chars": 0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 18 at filming",
+   "audio": "18.wav"
+  },
+  {
+   "id": "19_OPEN_PROJECT_C19",
+   "page": "19_open_project",
+   "cue": 19,
+   "setup": [
+    "# capture.start: VS Code open with no folder."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.32,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "clipIndex": 19,
+   "narrWindow": 14.32,
+   "typingSec": 0.0,
+   "chars": 0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 19 at filming",
+   "audio": "19.wav"
+  },
+  {
+   "id": "20_PYTHON_C20",
+   "page": "20_python",
+   "cue": 20,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.24,
+   "clipIndex": 20,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 14.24,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 20 at filming",
+   "chars": 0,
+   "audio": "20.wav"
+  },
+  {
+   "id": "21_VERSION_C21",
+   "page": "21_version",
+   "cue": 21,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 12.68,
+   "clipIndex": 21,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 12.68,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 21 at filming",
+   "chars": 0,
+   "audio": "21.wav"
+  },
+  {
+   "id": "22_INSTALL_PYTHON_C22",
+   "page": "22_install_python",
+   "cue": 22,
+   "setup": [
+    "# capture.start: Browser open on https://www.python.org/downloads/. Python is not installed. Git Bash is closed."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "py install 3.14.11"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 9.4,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 400,
+   "clipIndex": 22,
+   "narrWindow": 16.6,
+   "typingSec": 7.2,
+   "chars": 18,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 22 at filming",
+   "audio": "22.wav"
+  },
+  {
+   "id": "23_CHECK_VERSIONS_C23",
+   "page": "23_check_versions",
+   "cue": 23,
+   "setup": [
+    "# capture.start: Same Git Bash window, right after the install."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cd /c/course/01",
+    "python --version",
+    "git --version",
+    "code --version"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.52,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 291,
+   "clipIndex": 23,
+   "narrWindow": 17.4,
+   "typingSec": 16.88,
+   "chars": 58,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 23 at filming",
+   "audio": "23.wav"
+  },
+  {
+   "id": "24_WRITE_FIRST_FILE_C24",
+   "page": "24_write_first_file",
+   "cue": 24,
+   "setup": [
+    "# capture.start: VS Code open on C:\\course\\01, no file open."
+   ],
+   "gui": [
+    "wait:600",
+    "key:^s",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "first_file.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 8.44,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 400,
+   "clipIndex": 24,
+   "narrWindow": 13.64,
+   "typingSec": 5.2,
+   "chars": 13,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 24 at filming",
+   "audio": "24.wav"
+  },
+  {
+   "id": "25_RUN_FIRST_FILE_C25",
+   "page": "25_run_first_file",
+   "cue": 25,
+   "setup": [
+    "# capture.start: Git Bash in /c/course/01."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/first_file.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 3.2,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 400,
+   "clipIndex": 25,
+   "narrWindow": 14.4,
+   "typingSec": 11.2,
+   "chars": 28,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 25 at filming",
+   "audio": "25.wav"
+  },
+  {
+   "id": "26_TEAM_FILES_C26",
+   "page": "26_team_files",
+   "cue": 26,
+   "setup": [
+    "# the project does not exist yet: the lines create it"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python start_setup.py",
+    "ls"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 3.6,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 400,
+   "clipIndex": 26,
+   "narrWindow": 12.8,
+   "typingSec": 9.2,
+   "chars": 23,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 26 at filming",
+   "audio": "26.wav"
+  },
+  {
+   "id": "27_YOUR_TURN_SECOND_C27",
+   "page": "27_your_turn_second",
+   "cue": 27,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.0,
+   "clipIndex": 27,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 14.0,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 27 at filming",
+   "chars": 0,
+   "audio": "27.wav"
+  },
+  {
+   "id": "28_CHECK_SECOND_C28",
+   "page": "28_check_second",
+   "cue": 28,
+   "setup": [
+    "# capture.start: Git Bash in /c/course/01. Before recording, off camera, copy camera_setup.py into /c/course/01 and type python camera_setup.py 1. It writes /c/course/01/scripts/second_file.py and says Ready to record. VS Code is open on C:\\course\\01, with second_file.py on screen.",
+    "cd /c/course/01 && python camera_setup.py 1"
+   ],
+   "gui": [
+    "wait:600",
+    "key:^g",
+    "key:1",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
+    "typeat:print(\"Folder : /c/course/01\")",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python check_setup.py --part 1",
+    "python check_setup.py --part 1"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.54,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 158,
+   "clipIndex": 28,
+   "narrWindow": 14.92,
+   "typingSec": 14.38,
+   "chars": 91,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 28 at filming",
+   "audio": "28.wav"
+  },
+  {
+   "id": "29_YOU_CAN_C29",
+   "page": "29_you_can",
+   "cue": 29,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 11.68,
+   "clipIndex": 29,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 11.68,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 29 at filming",
+   "chars": 0,
+   "audio": "29.wav"
+  },
+  {
+   "id": "30_NEXT_PART_C30",
+   "page": "30_next_part",
+   "cue": 30,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 11.44,
+   "clipIndex": 30,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 11.44,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 30 at filming",
+   "chars": 0,
+   "audio": "30.wav"
   }
  ],
- "warm": "C:/course/01"
+ "declares": {}
 }
