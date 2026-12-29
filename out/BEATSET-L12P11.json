@@ -1,0 +1,597 @@
+{
+ "lecture": 12,
+ "session": "l12-p2",
+ "cwd": "/c/course/12/shop-report",
+ "warm": "C:/course/12/shop-report/report.py",
+ "prestage": [
+  "git config --global user.name 'Ahmed Sanad' || true",
+  "git config --global user.email 'ahmed@example.com' || true",
+  "reg add 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings' /v NOC_GLOBAL_SETTING_TOASTS_ENABLED /t REG_DWORD /d 0 /f || true",
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-* || true",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course",
+  "rm -rf /c/course/12",
+  "mkdir -p /c/course/12",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/start_tool.py /c/course/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/check_env.py /d/a/course-audit-evidence/course-audit-evidence/assets/l12/check_tool.py /d/a/course-audit-evidence/course-audit-evidence/assets/l12/camera_tool.py /c/course/12/",
+  "cd /c/course/12 && cp /c/course/start_tool.py . && python start_tool.py",
+  "cd /c/course/12/shop-report && python -m venv .venv && .venv/Scripts/python -m pip install -q prettytable && .venv/Scripts/python -m pip freeze > requirements.txt && printf 'prettytable>=3.0\\n' > needs.txt",
+  "cd /c/course/12/stock-alert && python -m venv .venv && .venv/Scripts/python -m pip install -q -r needs.txt && .venv/Scripts/python -m pip freeze > requirements.txt",
+  "python -m pip config set global.progress-bar off || true",
+  "python -m pip config set global.disable-pip-version-check true || true",
+  "ls /c/course/12/shop-report"
+ ],
+ "beats": [
+  {
+   "id": "P02_FIRST_ARGS",
+   "page": "12-P02_first_arguments",
+   "gui": [
+    "termfocus",
+    "wait:400",
+    "fitcode",
+    "wait:900",
+    "open:C:/course/12/shop-report/try_args.py",
+    "wait:1400",
+    "key:^{END}",
+    "wait:300",
+    "key:^g",
+    "wait:600",
+    "typeat:5",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "wait:200",
+    "typeat:parser.add_argument(\"path\")",
+    "wait:500",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:parser.add_argument(\"--top\", type=int, default=3)",
+    "wait:500",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^{END}",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:print(args.path, args.top)",
+    "wait:500",
+    "key:^s",
+    "wait:1500",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "source .venv/Scripts/activate @1200",
+    "python try_args.py data/orders.csv --top 2 @3500",
+    "python try_args.py data/orders.csv @4000"
+   ],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/p2/try_args.py C:/course/12/shop-report/try_args.py"
+   ],
+   "verify": "C:/course/12/shop-report/try_args.py",
+   "expect": "",
+   "expectLines": [],
+   "pad": 15.22,
+   "typeMs": 145,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 14.72
+  },
+  {
+   "id": "P04_WRONG_ARG",
+   "page": "12-P04_wrong_argument",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python try_args.py data/orders.csv --top five @3500",
+    "echo $? @1200",
+    "python try_args.py --help @4500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 14.38,
+   "typeMs": 191,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 13.88
+  },
+  {
+   "id": "P06_MOVE_CODE",
+   "page": "12-P06_move_code",
+   "gui": [
+    "termfocus",
+    "wait:400"
+   ],
+   "lines": [
+    "mkdir -p src/shop_report @900",
+    "cp report.py src/shop_report/table.py @900"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 16.94,
+   "typeMs": 215,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 16.44
+  },
+  {
+   "id": "P06_MOVE_CODE_B",
+   "page": "12-P06_move_code",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "open:C:/course/12/shop-report/src/shop_report/__init__.py",
+    "wait:1200",
+    "key:^s",
+    "wait:1200",
+    "open:C:/course/12/shop-report/src/shop_report/table.py",
+    "wait:1600",
+    "key:^{END}",
+    "wait:400",
+    "key:^+k",
+    "wait:600",
+    "key:^s",
+    "wait:1400",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "ls src/shop_report @2500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0.4,
+   "typeMs": 215,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 16.44
+  },
+  {
+   "id": "P07_CLI_FILE",
+   "page": "12-P07_cli_file",
+   "gui": [
+    "termfocus",
+    "wait:400",
+    "fitcode",
+    "wait:900",
+    "open:C:/course/12/shop-report/src/shop_report/cli.py",
+    "wait:1500",
+    "key:^{END}",
+    "wait:300",
+    "key:{UP}",
+    "wait:250",
+    "typeat:    parser.add_argument(\"path\", help=\"the orders file, CSV\")",
+    "wait:600",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:    parser.add_argument(\"--top\", type=int, default=3, help=\"how many products\")",
+    "wait:600",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:    print(make_table(args.path, args.top))",
+    "wait:600",
+    "key:^s",
+    "wait:1600",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/p2/cli_skeleton.py C:/course/12/shop-report/src/shop_report/cli.py"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 15.46,
+   "typeMs": 60,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 14.96
+  },
+  {
+   "id": "P09_PYPROJECT",
+   "page": "12-P09_pyproject",
+   "gui": [
+    "termfocus",
+    "wait:400",
+    "fitcode",
+    "wait:900",
+    "open:C:/course/12/shop-report/pyproject.toml",
+    "wait:1600",
+    "key:^{END}",
+    "wait:400",
+    "typeat:dependencies = [\"prettytable>=3.0,<4\"]",
+    "wait:600",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:[project.scripts]",
+    "wait:500",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:shop-report = \"shop_report.cli:main\"",
+    "wait:600",
+    "key:^s",
+    "wait:1800",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/p2/pyproject_head.toml C:/course/12/shop-report/pyproject.toml"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 15.74,
+   "typeMs": 60,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 15.24
+  },
+  {
+   "id": "P11_INSTALL_TOOL",
+   "page": "12-P11_install_tool",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python -m pip install -e . @8000",
+    "shop-report data/orders.csv --top 2 @5000"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 15.54,
+   "typeMs": 274,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 15.04
+  },
+  {
+   "id": "P13_EDIT_LIVE",
+   "page": "12-P13_edit_live",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "shop-report nothing.csv @4000"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 15.22,
+   "typeMs": 323,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 14.72
+  },
+  {
+   "id": "P13_EDIT_LIVE_B",
+   "page": "12-P13_edit_live",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "open:C:/course/12/shop-report/src/shop_report/cli.py",
+    "wait:1500",
+    "key:^g",
+    "wait:600",
+    "typeat:2",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "wait:200",
+    "typeat:import sys",
+    "wait:500",
+    "key:{ENTER}",
+    "wait:300",
+    "key:^g",
+    "wait:600",
+    "typeat:9",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:200",
+    "typeat:    try:",
+    "wait:500",
+    "key:^{END}",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:        print(make_table(args.path, args.top))",
+    "wait:500",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:    except FileNotFoundError:",
+    "wait:500",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:        sys.exit(f\"No file: {args.path}\")",
+    "wait:600",
+    "key:^s",
+    "wait:1800",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "shop-report nothing.csv @4500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0.4,
+   "typeMs": 323,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 14.72
+  },
+  {
+   "id": "P14_README",
+   "page": "12-P14_readme",
+   "gui": [
+    "termfocus",
+    "wait:400",
+    "fitcode",
+    "wait:900",
+    "open:C:/course/12/shop-report/README.md",
+    "wait:1500",
+    "key:^{END}",
+    "wait:400",
+    "typeat:python -m venv .venv",
+    "wait:500",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:source .venv/Scripts/activate",
+    "wait:500",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:python -m pip install -r requirements.txt -e .",
+    "wait:600",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:shop-report data/orders.csv --top 3",
+    "wait:600",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:```",
+    "wait:400",
+    "key:^s",
+    "wait:1800",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [],
+   "setup": [
+    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/p2/readme_head.md C:/course/12/shop-report/README.md"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 16.98,
+   "typeMs": 60,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 16.48
+  },
+  {
+   "id": "P15_CLONE",
+   "page": "12-P15_clone",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "git init @1500",
+    "git add . @1500",
+    "git commit -m \"Shop report tool\" @2000",
+    "cd .. @800",
+    "git clone shop-report stranger @3000",
+    "ls -A stranger @4500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 15.98,
+   "typeMs": 178,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 15.48
+  },
+  {
+   "id": "P16_FOLLOW",
+   "page": "12-P16_follow",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cd stranger @800",
+    "cat README.md @4000",
+    "python -m venv .venv @5000",
+    "source .venv/Scripts/activate @1400",
+    "python -m pip install -r requirements.txt -e . @9000",
+    "shop-report data/orders.csv --top 3 @5000"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 15.94,
+   "typeMs": 108,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 15.44
+  },
+  {
+   "id": "P19_THE_TASK",
+   "page": "12-P19_the_task",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cd ../stock-alert @800",
+    "source .venv/Scripts/activate @1400",
+    "tail -n 3 stock_alert.py @3000",
+    "cat TASK.md @6000"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 17.58,
+   "typeMs": 221,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 17.08
+  },
+  {
+   "id": "P22_CHECK_TOOL",
+   "page": "12-P22_check_tool",
+   "gui": [
+    "termfocus",
+    "wait:400",
+    "fitcode",
+    "wait:900",
+    "open:C:/course/12/shop-report/../stock-alert/README.md",
+    "wait:1400",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_tool.py @20000"
+   ],
+   "setup": [
+    "( cd /c/course/12/stock-alert && python ../camera_tool.py )"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 18.9,
+   "typeMs": 406,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 18.4
+  },
+  {
+   "id": "P22_CHECK_TOOL_B",
+   "page": "12-P22_check_tool",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "open:C:/course/12/shop-report/../stock-alert/README.md",
+    "wait:1400",
+    "key:^g",
+    "wait:600",
+    "typeat:8",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:200",
+    "typeat:python -m pip install -r requirements.txt -e .",
+    "wait:600",
+    "key:^s",
+    "wait:1600",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python ../check_tool.py @20000"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0.4,
+   "typeMs": 406,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 18.4
+  },
+  {
+   "id": "P23_CHECK_READY",
+   "page": "12-P23_check_ready",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "open:C:/course/12/shop-report/../stock-alert/requirements.txt",
+    "wait:1400",
+    "key:^{END}",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "typeat:wcwidth==0.9.6",
+    "wait:600",
+    "key:^s",
+    "wait:1600",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python ../check_tool.py @20000"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 16.62,
+   "typeMs": 710,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 16.12
+  },
+  {
+   "id": "P01_OPEN_COMMAND",
+   "page": "12-P01_open_command",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cd ../shop-report @800",
+    "shop-report --help @4000",
+    "shop-report data/orders.csv --top 2 @5000"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 16.82,
+   "typeMs": 243,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 16.32
+  }
+ ],
+ "declares": {
+  "P15_CLONE": [
+   "C:/course/12/stranger",
+   "C:/course/12/stranger/README.md"
+  ],
+  "P22_CHECK_TOOL": [
+   "C:/course/12/stock-alert/README.md",
+   "C:/course/12/stock-alert/pyproject.toml",
+   "C:/course/12/stock-alert/src/stock_alert/cli.py",
+   "C:/course/12/stock-alert/src/stock_alert/table.py",
+   "C:/course/12/stock-alert/src/stock_alert/__init__.py"
+  ],
+  "P06_MOVE_CODE": [
+   "C:/course/12/shop-report/src/shop_report/table.py"
+  ]
+ }
+}
