@@ -348,7 +348,11 @@ Log ('TAKE-MODE=' + $TakeMode)
     Log ('PRESTAGE-OK startDir=' + $startDir)
   }
 }
-$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=/c/vscode/bin:`$PATH`ncd $startDir`n"
+$rc = "PS1='\w \$ '`nexport PATH=/c/vscode/bin:`$PATH`ncd $startDir`n"
+# PROMPT-PLAIN (Main, 29 Dec): the prompt carried colour escapes (\e]0;...\a, \e[0m). A mangled byte
+# of that sequence landed on the input line and the next command glued onto it
+# ("$'\201\203[0python ...': command not found", 14 of 18 windows in one take). A prompt with no
+# escape bytes cannot leak one.
 if (Test-Path 'out/rc-extra.sh') {
   $extra = [System.IO.File]::ReadAllText((Resolve-Path 'out/rc-extra.sh').Path)
   $extra = ($extra -replace "`r`n", "`n")
@@ -1041,6 +1045,14 @@ function Check-Or-Repair([string]$path, $want, [string]$beat) {
   $got = ([System.IO.File]::ReadAllText($path)) -replace "`r`n", "`n"
   $gl = @($got.TrimEnd("`n") -split "`n")
   $wl = @($want)
+  # a page that declares only the lines it writes is not declaring the whole file: when every
+  # wanted line is present, the file is right even though its line count is larger (run 52589267243:
+  # load_new.sql want=1 got=8, refundload.sql want=8 got=17).
+  if ($gl.Count -ne $wl.Count) {
+    $missing = @($wl | Where-Object { $_ -and ($gl -notcontains [string]$_) })
+    if ($missing.Count -eq 0) { Log ('LINEOK-CONTAINS=' + $path + ' want=' + $wl.Count + ' file=' + $gl.Count); return }
+    Log ('LINEMISSING=' + $path + ' missing=' + ($missing -join ' | '))
+  }
   $firstBad = -1
   if ($gl.Count -eq $wl.Count) {
     for ($i = 0; $i -lt $wl.Count; $i++) { if ($gl[$i] -ne $wl[$i]) { $firstBad = $i; break } }
@@ -2113,6 +2125,17 @@ if ($want -eq 'GUI') {
     }
   }
   function TypeText([string]$t, [int]$d = 10) {
+    # CONTROL-BYTE-TYPED (Main, 29 Dec): a terminal showed "$'\201\203[0python': command not found" -
+    # an ANSI control sequence typed as text ahead of the command. Nothing goes into a filmed
+    # terminal except printable ASCII and tab/newline: any byte above 126, or a control byte
+    # below 32 that is not tab/LF/CR, refuses the take and records what it was.
+    $badCh = @([char[]]$t | Where-Object { $c = [int]$_; ($c -gt 126) -or ($c -lt 32 -and $c -ne 9 -and $c -ne 10 -and $c -ne 13) })
+    if ($badCh.Count -gt 0) {
+      $codes = ($badCh | ForEach-Object { [int]$_ } | Select-Object -Unique) -join ','
+      $head = ([string]$t).Substring(0, [Math]::Min(60, ([string]$t).Length)) -replace "`r?`n", ' / '
+      Log ('CONTROL-BYTE-TYPED bytes=' + $badCh.Count + ' codes=' + $codes + ' text=' + $head)
+      throw ('CONTROL-BYTE-TYPED: refusing to type a control or non-ASCII byte into the terminal (codes ' + $codes + ')')
+    }
     $lines = $t -split "`n"
     # A payload ending in a newline splits into its lines plus an empty tail, and the tail
     # used to get its own Enter: every typed line was followed by a blank line, which shifted
@@ -2867,6 +2890,11 @@ if ($want -eq 'GUI') {
           # key: goes straight to SendKeys, so a bare word is typed as text: key:Enter wrote the
           # four letters into the editor and the take was lost.
           $kv = [string]$matches[1]
+          Log ('KEY=' + $b.id + ' value=' + $kv)
+          if (@([char[]]$kv | Where-Object { $c = [int]$_; ($c -gt 126) -or ($c -lt 32 -and $c -ne 9) }).Count -gt 0) {
+            Log ('CONTROL-BYTE-KEY beat=' + $b.id + ' value=' + $kv)
+            throw ('CONTROL-BYTE-TYPED: the key: value carries a control or non-ASCII byte (' + $b.id + ')')
+          }
           $outside = [regex]::Replace($kv, '\{[^{}]*\}', '')
           if ($outside -match '[A-Za-z]{2,}') {
             Log ('KEY-INVALID beat=' + $b.id + ' value=' + $kv)
@@ -3217,12 +3245,13 @@ if ($want -eq 'GUI') {
           # so waiting costs runner minutes, not film seconds.
           $closeBudget = 300
           $closeDeadline = (Get-Date).AddSeconds($closeBudget)
-          # two-window mode: a sentinel typed into either half is in shot, and its echo was what
-          # leaked into the next page. Skip it; the take is verified from this log and the pixels.
-          if ($twoWin) {
-            Log ('PAGECLOSE=twowin-nosentinel ' + $b.id)
-            $seen = $true
-          }
+          # SENTINEL-OFF (Main, 29 Dec): the typed echo reached the frame as a broken line in
+          # single-window takes too - "!!" then "cho READY9-7435" then
+          # "bash: $'\201\203...cho': command not found" (run 52584884885). No sentinel is typed
+          # on camera in ANY mode: the page closes on OUTPUT-SETTLE above, and this log is the
+          # record of the close. Nothing on screen but the lesson.
+          Log ('PAGECLOSE=log-settle ' + $b.id + ' twoWin=' + $twoWin)
+          $seen = $true
           for ($attempt = 1; -not $seen -and ((Get-Date) -lt $closeDeadline); $attempt++) {
             try { [void][Win]::ForceForeground($tp2) } catch { }
             try { [void][Win]::FocusOnly($tp2) } catch { }
