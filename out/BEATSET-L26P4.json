@@ -1,0 +1,270 @@
+{
+ "lecture": 26,
+ "session": "l26p4-capture",
+ "cwd": "/c/course/26/shop-star",
+ "warm": "C:/course/26/shop-star",
+ "prestage": [
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l26/prestage-p4.sh",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l26/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "cd /c/course/26/shop-star && ls -1"
+ ],
+ "beats": [
+  {
+   "id": "P10_DIMS",
+   "page": "10_wide_dimension",
+   "cue": 10,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d star -f dims.sql"
+   ],
+   "expect": "mart has 3 dimensions",
+   "expectLines": [
+    "mart has 3 dimensions"
+   ],
+   "linesAfter": 0,
+   "pad": 5.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P10_PRODUCT",
+   "page": "10_wide_dimension",
+   "cue": 10,
+   "gui": [
+    "wait:600",
+    "open:product.sql",
+    "wait:1500",
+    "key:^{END}",
+    "wait:250",
+    "typeat:DROP TABLE IF EXISTS mart.dim_product CASCADE;\nCREATE TABLE mart.dim_product (\n    product_key integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    product_id integer NOT NULL UNIQUE,\n    product text NOT NULL,\n    unit text NOT NULL,\n    category text NOT NULL,\n    department text NOT NULL\n);\nINSERT INTO mart.dim_product (product_id, product, unit, category, department)\nSELECT p.product_id, p.name, p.unit, c.name, d.name\nFROM sales.products AS p\nJOIN sales.categories AS c ON c.category_id = p.category_id\nJOIN sales.departments AS d ON d.department_id = c.department_id\nORDER BY p.product_id;",
+    "wait:600",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 9.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P10_RUN",
+   "page": "10_wide_dimension",
+   "cue": 10,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d star -f product.sql",
+    "psql -d star -c \"SELECT * FROM mart.dim_product ORDER BY product_key\""
+   ],
+   "expect": "INSERT 0 5",
+   "expectLines": [
+    "INSERT 0 5",
+    "Rice"
+   ],
+   "linesAfter": 0,
+   "pad": 5.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P12_FACT",
+   "page": "12_missing_sales",
+   "cue": 12,
+   "gui": [
+    "wait:600",
+    "open:fact.sql",
+    "wait:1500",
+    "key:^{END}",
+    "wait:250",
+    "typeat:DROP TABLE IF EXISTS mart.fact_sales;\nCREATE TABLE mart.fact_sales (\n    order_id integer NOT NULL,\n    product_key integer NOT NULL REFERENCES mart.dim_product,\n    day date NOT NULL REFERENCES mart.dim_day,\n    customer_key integer NOT NULL REFERENCES mart.dim_customer,\n    branch_key integer NOT NULL REFERENCES mart.dim_branch,\n    quantity integer NOT NULL,\n    amount numeric(10,2) NOT NULL,\n    PRIMARY KEY (order_id, product_key)\n);\nINSERT INTO mart.fact_sales (order_id, product_key, day, customer_key, branch_key, quantity, amount)\nSELECT l.order_id, p.product_key, o.ordered_on, c.customer_key, b.branch_key, l.quantity, l.quantity * l.price\nFROM sales.lines AS l\nJOIN sales.orders AS o ON o.order_id = l.order_id\nJOIN mart.dim_product AS p ON p.product_id = l.product_id\nJOIN mart.dim_customer AS c ON c.customer_id = o.customer_id\nJOIN mart.dim_branch AS b ON b.branch_id = o.branch_id;",
+    "wait:600",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 10.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P12_RUN1",
+   "page": "12_missing_sales",
+   "cue": 12,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d star -f fact.sql",
+    "psql -d star -c \"SELECT count(*), sum(quantity * price) FROM sales.lines\""
+   ],
+   "expect": "INSERT 0 16",
+   "expectLines": [
+    "INSERT 0 16",
+    "1797.00"
+   ],
+   "linesAfter": 0,
+   "pad": 5.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P12_FIX",
+   "page": "12_missing_sales",
+   "cue": 12,
+   "gui": [
+    "open:fact.sql",
+    "wait:1200",
+    "key:^{HOME}",
+    "wait:250",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{HOME}",
+    "wait:100",
+    "key:{HOME}",
+    "wait:100",
+    "key:+{END}",
+    "wait:180",
+    "typeat:JOIN mart.dim_customer AS c ON c.customer_id = coalesce(o.customer_id, 0)",
+    "wait:400",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 5.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P12_RUN2",
+   "page": "12_missing_sales",
+   "cue": 12,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d star -f fact.sql",
+    "psql -d star -c \"SELECT count(*), sum(amount) FROM mart.fact_sales\""
+   ],
+   "expect": "INSERT 0 19",
+   "expectLines": [
+    "INSERT 0 19"
+   ],
+   "linesAfter": 0,
+   "pad": 1.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P14_SHORT",
+   "page": "14_ask_again",
+   "cue": 14,
+   "gui": [
+    "wait:600",
+    "open:short.sql",
+    "wait:1500",
+    "key:^{END}",
+    "wait:250",
+    "typeat:SELECT d.month, p.department, sum(f.amount) AS sales\nFROM mart.fact_sales AS f\nJOIN mart.dim_day AS d ON d.day = f.day\nJOIN mart.dim_product AS p ON p.product_key = f.product_key\nGROUP BY d.month, p.department\nORDER BY month, department;",
+    "wait:600",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 8.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P14_RUN",
+   "page": "14_ask_again",
+   "cue": 14,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d star -f short.sql",
+    "psql -d star -f long.sql > out/long.txt",
+    "psql -d star -f short.sql > out/short.txt",
+    "diff out/long.txt out/short.txt",
+    "psql -d star -f week.sql"
+   ],
+   "expect": "4 rows",
+   "expectLines": [
+    "4 rows",
+    "Tanta"
+   ],
+   "linesAfter": 0,
+   "pad": 7.12,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ]
+}
