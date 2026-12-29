@@ -1,0 +1,425 @@
+{
+ "lecture": 23,
+ "session": "l23-p1-full",
+ "cwd": "/c/course",
+ "warm": "C:/course",
+ "prestage": [
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l23/prestage-p1.sh",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l21/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "ls /c/course"
+ ],
+ "seed": [],
+ "beats": [
+  {
+   "id": "C03_MAKE_PROJECT",
+   "page": "03_make_project",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cd /c/course @2500",
+    "mkdir 23 @2500",
+    "cd 23 @2500",
+    "cp ../start_fast.py ../check_fast.py . @2500",
+    "ls @3000",
+    "python start_fast.py @3500",
+    "cd shop-fast @2500",
+    "source ../../17/shop-db/pg.env @2500",
+    "psql -f big.sql @90000",
+    "psql -c \"SELECT count(*) FROM sales.orders\" @4000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "start_fast.py",
+    "check_fast.py",
+    "Made : shop-fast",
+    "Data : made up",
+    "only the indexes of the keys are left",
+    "shop is big",
+    "500000",
+    "(1 row)"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C04_HOW_LONG",
+   "page": "04_how_long",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -c \"\\timing\" -c \"SELECT count(*) FROM sales.orders WHERE customer_id = 4242\" @6000",
+    "psql -c \"\\timing\" -c \"SELECT count(*) FROM sales.orders WHERE customer_id = 4242\" @6000",
+    "psql -c \"\\timing\" -c \"SELECT count(*) FROM sales.orders WHERE order_id = 4242\" @5000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "Time:",
+    "(1 row)"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C05_OPEN_CODE",
+   "page": "05_ask_the_plan",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "code . @6000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C05_ASK_THE_PLAN",
+   "page": "05_ask_the_plan",
+   "gui": [
+    "termfocus",
+    "wait:500",
+    "key:^n",
+    "wait:700",
+    "save:one.sql",
+    "wait:1600",
+    "typeat:EXPLAIN",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:SELECT order_id, ordered_on, amount",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:FROM sales.orders",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:WHERE customer_id = 4242;",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "psql -f one.sql @8000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "Seq Scan on orders",
+    "Filter: (customer_id = 4242)"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C07_NOW_MEASURE",
+   "page": "07_now_measure",
+   "gui": [
+    "open:one.sql",
+    "wait:1500",
+    "key:^g",
+    "wait:400",
+    "typeat:1",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:150",
+    "key:+{END}",
+    "wait:200",
+    "typeat:EXPLAIN ANALYZE",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "psql -f one.sql @9000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "Seq Scan on orders",
+    "Rows Removed by Filter: 499975",
+    "Buffers: shared",
+    "Execution Time"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C09_IT_REALLY_RUNS",
+   "page": "09_it_really_runs",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -c \"EXPLAIN DELETE FROM sales.payments WHERE payment_id = 8\" -c \"SELECT count(*) FROM sales.payments WHERE payment_id = 8\" @7000",
+    "psql -c \"BEGIN\" -c \"EXPLAIN ANALYZE DELETE FROM sales.payments WHERE payment_id = 8\" -c \"SELECT count(*) FROM sales.payments WHERE payment_id = 8\" -c \"ROLLBACK\" @9000",
+    "psql -c \"SELECT count(*) FROM sales.payments WHERE payment_id = 8\" @5000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "Delete on payments",
+    "BEGIN",
+    "ROLLBACK",
+    "Execution Time"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C11_KEY_HAS_ONE",
+   "page": "11_key_has_one",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -c \"EXPLAIN ANALYZE SELECT * FROM sales.orders WHERE order_id = 4242\" @7000",
+    "psql -c \"SELECT indexname FROM pg_indexes WHERE schemaname = 'sales' AND tablename = 'orders'\" @6000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "Index Scan using orders_pkey",
+    "Index Cond: (order_id = 4242)",
+    "orders_pkey"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C13_MAKE_INDEX",
+   "page": "13_make_index",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -c \"CREATE INDEX orders_customer_id ON sales.orders (customer_id)\" @6000",
+    "psql -f one.sql @9000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "CREATE INDEX",
+    "Bitmap Heap Scan on orders",
+    "Bitmap Index Scan on orders_customer_id",
+    "Execution Time"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C15_WRITES_PAY",
+   "page": "15_writes_pay",
+   "gui": [
+    "termfocus",
+    "wait:500",
+    "key:^n",
+    "wait:700",
+    "save:add.sql",
+    "wait:1600",
+    "typeat:\\timing on",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:BEGIN;",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:INSERT INTO sales.lines (line_id, order_id, product, region, amount)",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:SELECT 2000000 + n, n * 5, 'Tea', 'Cairo', n FROM generate_series(1, 100000) AS n;",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:ROLLBACK;",
+    "key:{ENTER}",
+    "wait:250",
+    "key:^s",
+    "wait:900",
+    "wait:150",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "psql -f add.sql @15000",
+    "psql -c \"CREATE INDEX lines_order_id ON sales.lines (order_id)\" @6000",
+    "psql -c \"CREATE INDEX lines_product ON sales.lines (product)\" @6000",
+    "psql -c \"CREATE INDEX lines_region ON sales.lines (region, amount)\" @6000",
+    "psql -f add.sql @18000",
+    "psql -c \"SELECT pg_size_pretty(pg_table_size('sales.lines')) AS rows, pg_size_pretty(pg_indexes_size('sales.lines')) AS indexes\" @6000",
+    "psql -f clean.sql @9000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "INSERT 0 100000",
+    "Time:",
+    "CREATE INDEX",
+    "only the indexes of the keys are left"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C17_DROP_IT",
+   "page": "17_drop_it",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -c \"CREATE INDEX orders_customer_id ON sales.orders (customer_id)\" @6000",
+    "psql -c \"DROP INDEX orders_customer_id\" @5000",
+    "psql -c \"DROP INDEX sales.orders_customer_id\" @5000",
+    "psql -f one.sql @9000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "CREATE INDEX",
+    "does not exist",
+    "DROP INDEX",
+    "Seq Scan on orders"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C21_CHECK",
+   "page": "21_check_the_claim",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python ../check_fast.py --part 1 @180000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "PostgreSQL",
+    "WRONG",
+    "NOT READY: order.sql"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200,
+   "setup": [
+    "export PATH=\"/c/Users/runneradmin/pgsql/bin:$PATH\"; cp /c/course/camera_fast.py /c/course/23/camera_fast.py && cd /c/course/23 && . /c/course/17/shop-db/pg.env && python camera_fast.py 1"
+   ]
+  },
+  {
+   "id": "C21_NUMBERS",
+   "page": "21_check_the_claim",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "grep Execution before/order.txt after/order.txt @4000",
+    "b=$(grep 'Execution Time' before/order.txt | grep -o '[0-9][0-9.]*') @1200",
+    "a=$(grep 'Execution Time' after/order.txt | grep -o '[0-9][0-9.]*') @1200",
+    "sed -i \"2s/.*/order,2,$b,$a/\" claims.csv @1800"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "Execution Time"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C21_READY",
+   "page": "21_check_the_claim",
+   "gui": [
+    "open:claims.csv",
+    "wait:2500",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python ../check_fast.py --part 1 @180000",
+    "git init -b main @4000",
+    "git add . @4000",
+    "git commit -m \"Answer part one\" @6000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "READY",
+    "order.sql",
+    "files changed"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "C01_TWO_WAYS",
+   "page": "01_two_ways",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "source ../../17/shop-db/pg.env @2500",
+    "psql -f one.sql @9000",
+    "psql -c \"CREATE INDEX orders_customer_id ON sales.orders (customer_id)\" @6000",
+    "psql -f one.sql @9000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "Seq Scan on orders",
+    "Rows Removed by Filter: 499975",
+    "CREATE INDEX",
+    "Bitmap Heap Scan on orders",
+    "Bitmap Index Scan on orders_customer_id"
+   ],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  }
+ ],
+ "declares": {}
+}
