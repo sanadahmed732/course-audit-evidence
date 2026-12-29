@@ -71,8 +71,8 @@ def main():
         return 1
 
     # cue 3 - the database the whole lecture reads
-    run(GITBASH, "-lc", "export PATH=/c/vscode/bin:$PATH; source %s && psql -X -w -c 'CREATE DATABASE profile'" % PGENV)
-    rc, out = run(GITBASH, "-lc", "export PATH=/c/vscode/bin:$PATH; source %s && psql -X -w -d profile -f tables.sql" % PGENV)
+    run(GITBASH, "-lc", "source %s && /c/vscode/bin/psql -X -w -c 'CREATE DATABASE profile'" % PGENV)
+    rc, out = run(GITBASH, "-lc", "source %s && /c/vscode/bin/psql -X -w -d profile -f tables.sql" % PGENV)
     if rc != 0:
         print("STOPPED: tables.sql exited %d\n%s" % (rc, out[-1200:]))
         return 1
@@ -92,7 +92,7 @@ def main():
     size = read("size.sql").splitlines()
     if SIZE_BLOCK[0] not in size:
         write("size.sql", "\n".join(size + SIZE_BLOCK) + "\n")
-    rc, out = run(GITBASH, "-lc", "export PATH=/c/vscode/bin:$PATH; source %s && psql -X -w -d profile -f size.sql" % PGENV)
+    rc, out = run(GITBASH, "-lc", "source %s && /c/vscode/bin/psql -X -w -d profile -f size.sql" % PGENV)
     if rc != 0:
         print("STOPPED: size.sql exited %d\n%s" % (rc, out[-1200:]))
         return 1
@@ -129,7 +129,7 @@ def main():
     map_now = read("map.csv").splitlines()
     _, glog = run("git", "log", "--oneline")
     commits = len([l for l in glog.splitlines() if l.strip()])
-    _, tables = run(GITBASH, "-lc", "export PATH=/c/vscode/bin:$PATH; source %s && psql -X -w -d profile -At -c \"SELECT count(*) FROM information_schema.tables WHERE table_schema='shop'\"" % PGENV)
+    _, tables = run(GITBASH, "-lc", "source %s && /c/vscode/bin/psql -X -w -d profile -At -c \"SELECT count(*) FROM information_schema.tables WHERE table_schema='shop'\"" % PGENV)
     shop_tables = tables.strip().splitlines()[-1] if tables.strip() else "?"
 
     proof = [
