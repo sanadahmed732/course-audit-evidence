@@ -6,11 +6,14 @@
  "prestage": [
   "git config --global user.name capture-bot && git config --global user.email capture-bot@users.noreply.github.com",
   "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
-  "export PGDATABASE=shop",
+  "export PGDATABASE={db}",
   "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
   "mkdir -p /c/course/17/shop-db",
-  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l32/camera_courier.py /d/a/course-audit-evidence/course-audit-evidence/assets/l32/check_courier.py /d/a/course-audit-evidence/course-audit-evidence/assets/l32/start_courier.py /c/course/"
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE={db}\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/course/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l32/camera_courier.py /c/course/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l32/check_courier.py /c/course/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l32/start_courier.py /c/course/"
  ],
  "beats": [
   {
@@ -28,17 +31,26 @@
     "mkdir 32",
     "mv start_courier.py check_courier.py 32/",
     "cd 32",
-    "python start_courier.py",
+    "python /c/course/32/start_courier.py",
     "cd shop-courier",
     "git init -b main",
     "python -m venv .venv",
     "source .venv/Scripts/activate",
-    "python -m pip install -r needs.txt"
+    "python -m pip install -r /c/course/32/shop-courier/needs.txt"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "Made  : shop-courier",
+    "Data  : made up",
+    "Token : a fake one, in courier.env",
+    "Initialized empty Git repository in /c/course/32/shop-courier/.git/",
+    "Collecting requests<3,>=2.32 (from -r needs.txt (line 1))",
+    "Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)",
+    "Collecting charset_normalizer<4,>=2 (from requests<3,>=2.32->-r needs.txt (line 1))",
+    "Downloading charset_normalizer-3.5.3-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)"
+   ],
    "linesAfter": 0,
-   "pad": 4.29,
+   "pad": 2.53,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -56,12 +68,17 @@
     "wait:500"
    ],
    "lines": [
-    "cat API.md"
+    "cat /c/course/32/shop-courier/API.md"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "# The courier API, version 1",
+    "Address  http://127.0.0.1:8032",
+    "Token    in a header, with each question:  Authorization: Bearer YOUR-TOKEN",
+    "GET /v1/shipments       the oldest change comes first"
+   ],
    "linesAfter": 0,
-   "pad": 12.11,
+   "pad": 10.94,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -79,13 +96,13 @@
    ],
    "lines": [
     "source .venv/Scripts/activate",
-    "python courier_api.py",
+    "python /c/course/32/shop-courier/courier_api.py",
     "curl -i \"http://127.0.0.1:8032/v1/shipments\""
    ],
    "expect": "",
    "expectLines": [],
    "linesAfter": 0,
-   "pad": 8.81,
+   "pad": 7.64,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -102,16 +119,23 @@
     "wait:500"
    ],
    "lines": [
-    "cat courier.env",
-    "source courier.env",
+    "cat /c/course/32/shop-courier/courier.env",
+    "source /c/course/32/shop-courier/courier.env",
     "git check-ignore courier.env",
     "curl -s -H \"Authorization: Bearer $COURIER_TOKEN\" \"http://127.0.0.1:8032/v1/shipments?limit=1\"",
     "curl -s -H \"Authorization: Bearer $COURIER_TOKEN\" -w \"%{http_code}\\n\" \"http://127.0.0.1:8032/v1/invoices\""
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "# The token of the courier. This file holds a secret, so Git leaves it out.",
+    "export COURIER_TOKEN='not-a-real-token'",
+    "courier.env",
+    "{\"items\": [{\"shipment_id\": 5003, \"order_id\": 88009, \"city\": \"Zefta\", \"status\": \"delivered\", \"fee\": 65, \"updated_at\": \"2026-12-01T18:42:03Z\"}], \"next\": \"MjAyNi0xMi0wMVQxODo0MjowM1p8NTAwMw==\"}",
+    "{\"error\": \"your token may not read invoices\"}",
+    "403"
+   ],
    "linesAfter": 0,
-   "pad": 0.38,
+   "pad": 0.0,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -153,13 +177,17 @@
     "wait:500"
    ],
    "lines": [
-    "python first.py"
+    "python /c/course/32/shop-courier/first.py"
    ],
    "expect": "C:/course/32/shop-courier/client.py",
    "expectLines": [
-    "lines in the answer: 100",
-    "the first one      : 5003 Zefta delivered 2026-12-01T18:42:03Z",
-    "next               : MjAyNi0xMi0wNFQxNTozMjozOFp8NTA5OA=="
+    "def once(path, params):",
+    "    return requests.get(config[\"address\"] + path, headers=HEADERS, params=params, timeout=config[\"timeout\"])",
+    "def ask(path, params):",
+    "    answer = once(path, params)",
+    "    if answer.status_code != 200:",
+    "        sys.exit(f\"STOPPED  {answer.status_code}: {answer.text.strip()}\")",
+    "    return answer.json()"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -179,12 +207,15 @@
     "wait:500"
    ],
    "lines": [
-    "python drift.py"
+    "python /c/course/32/shop-courier/drift.py"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "by page number  730 lines, never seen: [5202]",
+    "by cursor       731 lines, never seen: nobody"
+   ],
    "linesAfter": 0,
-   "pad": 13.8,
+   "pad": 12.63,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -227,21 +258,21 @@
     "wait:500"
    ],
    "lines": [
-    "python extract.py",
-    "python same.py shipments",
+    "python /c/course/32/shop-courier/extract.py",
+    "python /c/course/32/shop-courier/same.py shipments",
     "git add .",
     "git commit -m \"Bring all the shipments, page by page\""
    ],
    "expect": "C:/course/32/shop-courier/extract.py",
    "expectLines": [
-    "lines on this page: 100",
-    "lines on this page: 100",
-    "lines on this page: 100",
-    "lines on this page: 100",
-    "landing   1 files, 730 lines",
-    "ours      730 shipments, until 2026-12-18T19:32:38Z, 40140 pounds",
-    "theirs    730 shipments, until 2026-12-18T19:32:38Z, 40140 pounds",
-    "SAME"
+    "rows, cursor = [], None",
+    "while True:",
+    "    page = ask(\"/v1/shipments\", {\"limit\": 100, \"cursor\": cursor})",
+    "    rows += page[\"items\"]",
+    "    print(\"lines on this page:\", len(page[\"items\"]))",
+    "    cursor = page[\"next\"]",
+    "    if cursor is None:",
+    "        break"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -274,24 +305,17 @@
     "wait:500"
    ],
    "lines": [
-    "python ../check_courier.py --part 1",
+    "python /c/course/32/check_courier.py --part 1",
     "git add .",
     "git commit -m \"Stop when the courier says so\"",
-    "python ../check_courier.py --part 1"
+    "python /c/course/32/check_courier.py --part 1"
    ],
    "expect": "C:/course/32/shop-courier/claims.py",
    "expectLines": [
-    "WRONG    claims.py",
-    "Expected 119 claims. Found 81. Missing: 101, 102, 103, 104 and more",
-    "Page 2 is short, and it is not the last one. Only more says that there is another page",
-    "OK       Git",
-    "1 file changed, 1 insertion(+), 1 deletion(-)",
-    "WRONG    claims.py",
-    "Expected 119 claims. Found 81. Missing: 101, 102, 103, 104 and more",
-    "Page 2 is short, and it is not the last one. Only more says that there is another page"
+    "    if not page[\"more\"]:"
    ],
    "linesAfter": 0,
-   "pad": 1.02,
+   "pad": 0.0,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -309,14 +333,23 @@
    ],
    "lines": [
     "source .venv/Scripts/activate",
-    "source courier.env",
-    "python extract.py",
-    "python same.py shipments"
+    "source /c/course/32/shop-courier/courier.env",
+    "python /c/course/32/shop-courier/extract.py",
+    "python /c/course/32/shop-courier/same.py shipments"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "lines on this page: 100",
+    "lines on this page: 100",
+    "lines on this page: 100",
+    "lines on this page: 100",
+    "landing   1 files, 730 lines",
+    "ours      730 shipments, until 2026-12-18T19:32:38Z, 40140 pounds",
+    "theirs    730 shipments, until 2026-12-18T19:32:38Z, 40140 pounds",
+    "SAME"
+   ],
    "linesAfter": 0,
-   "pad": 8.46,
+   "pad": 4.95,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
