@@ -902,6 +902,21 @@ if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
     [void][Win]::SetWindowPos($script:winB, [IntPtr]0, 960, 0, 960, 777, 0x40)
     Start-Sleep -Milliseconds 500
   }
+  # the 16 px seam between the two window rects kept stale pixels of an earlier layout
+  # (smoke 52508823115 filmed a column of fragments between the halves): minimising both
+  # windows makes the desktop repaint that strip, then they go back to the same place
+  try { [void][Win]::ShowWindow($script:winB, 6) } catch { }
+  try { [void][Win]::ShowWindow($termHwnd, 6) } catch { }
+  Start-Sleep -Milliseconds 700
+  try { [void][Win]::ShowWindow($termHwnd, 9) } catch { }
+  try { [void][Win]::ShowWindow($script:winB, 9) } catch { }
+  Start-Sleep -Milliseconds 600
+  for ($t3b = 0; $t3b -lt 2; $t3b++) {
+    [void][Win]::SetWindowPos($termHwnd, [IntPtr]0, 0, 0, 960, 777, 0x40)
+    [void][Win]::SetWindowPos($script:winB, [IntPtr]0, 960, 0, 960, 777, 0x40)
+    Start-Sleep -Milliseconds 400
+  }
+  Log 'TWOWIN-REPAINT both windows minimised and replaced'
   $ra = New-Object 'Win+RECT'; $rb = New-Object 'Win+RECT'
   [void][Win]::GetClientRect($termHwnd, [ref]$ra)
   [void][Win]::GetClientRect($script:winB, [ref]$rb)
