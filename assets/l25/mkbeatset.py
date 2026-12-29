@@ -114,7 +114,7 @@ def part_one():
     # cue 9 - two tables (editor: whole file typed, then run)
     beats.append(beat('P09_CODE', '09_two_tables', 9,
         gui=['termfocus', 'wait:500', 'wait:400'],
-        lines=['code .']))
+        lines=['code -r .']))
     beats.append(beat('P09_WRITE', '09_two_tables', 9,
         gui=['wait:900', 'newfile', 'wait:900', 'type:' + TABLES_SQL, 'wait:500',
              'save:tables.sql', 'wait:1200', 'termfocus', 'wait:500'],
@@ -244,7 +244,7 @@ def part_two():
         expectLines=['does not exist']))
 
     beats.append(beat('P07_CODE', '25-P07_into_rows', '25-P07',
-        gui=['termfocus', 'wait:500', 'wait:400'], lines=['code .']))
+        gui=['termfocus', 'wait:500', 'wait:400'], lines=['code -r .']))
     beats.append(beat('P07_WRITE', '25-P07_into_rows', '25-P07',
         gui=['wait:900', 'newfile', 'wait:900', 'type:' + FIRST_SQL, 'wait:500',
              'save:first.sql', 'wait:1200', 'termfocus', 'wait:500'],
