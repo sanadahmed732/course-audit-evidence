@@ -2678,6 +2678,14 @@ if ($want -eq 'GUI') {
           Start-Sleep -Milliseconds 1500
           Log ('GUI=pick ' + $matches[1])
         } elseif ($st -match '^key:(.+)$') {
+          # key: goes straight to SendKeys, so a bare word is typed as text: key:Enter wrote the
+          # four letters into the editor and the take was lost.
+          $kv = [string]$matches[1]
+          $outside = [regex]::Replace($kv, '\{[^{}]*\}', '')
+          if ($outside -match '[A-Za-z]{2,}') {
+            Log ('KEY-INVALID beat=' + $b.id + ' value=' + $kv)
+            throw ('KEY-INVALID: key:' + $kv + ' is not a SendKeys key; write {ENTER} or ^s, a bare word types text into the editor')
+          }
           if ($matches[1] -eq '^s' -and $script:openPath) {
             FocusCode
             # did the characters reach the editor at all? ask the clipboard, not the file
@@ -3044,7 +3052,9 @@ if ($want -eq 'GUI') {
           if ($b.expectLines) { $exp = @($b.expectLines) }
           if ($exp.Count -gt 0) {
             if (-not $lastTxt) {
-              Log ('PAGE-EXPECT-ADVISORY ' + $b.id + ' no readback; declared=' + ($exp -join ' | '))
+              # an advisory here means the page says it is checked and is not: the take stops
+              Log ('PAGE-EXPECT-NOREAD ' + $b.id + ' no readback; declared=' + ($exp -join ' | '))
+              throw ('PAGE-EXPECT-NOREAD ' + $b.id + ': the page declares expected text but nothing was read back to compare it with')
             } else {
               $miss = @($exp | Where-Object { $lastTxt.IndexOf([string]$_, [StringComparison]::OrdinalIgnoreCase) -lt 0 })
               if ($miss.Count -gt 0) {
@@ -3339,6 +3349,8 @@ if ($takeBytes -like 'UNKNOWN*' -or $takeBytes -eq '0') { $health = 'fail' }
 if (-not $sessionBeats -or $script:beats -ne $sessionBeats.Count) { $health = 'fail' }
 if ($script:expectText -and $script:expectText.Count -gt 0) {
   Log ('EXPECT-TEXT-NOT-TESTED count=' + $script:expectText.Count + ' beats=' + (($script:expectText | ForEach-Object { $_[0] }) -join ','))
+  $health = 'fail'
+  throw ('EXPECT-TEXT-NOT-TESTED: ' + $script:expectText.Count + ' beat(s) declare text that was never tested: ' + (($script:expectText | ForEach-Object { $_[0] }) -join ','))
 }
 if ($script:fileFail -ne 0) {
   throw ('FILE-GATE: ' + $script:fileFail + ' file check(s) failed on this take; a take whose saved file does not match what was asked for is not delivered')
