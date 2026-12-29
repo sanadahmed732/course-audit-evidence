@@ -388,9 +388,6 @@ public class Win {
     if (h == IntPtr.Zero) return "";
     StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256); return c.ToString();
   }
-  public static int PidOf(IntPtr h) {
-    uint p; GetWindowThreadProcessId(h, out p); return (int)p;
-  }
   public static IntPtr ByProcessName(string name) {
     IntPtr found = IntPtr.Zero;
     EnumWindows(delegate(IntPtr h, IntPtr l) {
