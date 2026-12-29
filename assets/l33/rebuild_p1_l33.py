@@ -123,7 +123,7 @@ def main():
         "PROOF lecture 33 part one end state",
         "loads.csv rows (with header): %d  expected 8" % loads_rows,
         "clean/ files: %d  expected 7" % len(clean),
-        "rejects/ exists: %s  expected True" % rejects_dir,
+        "rejects/ exists: %s  (part one rejects nothing, so it may be absent; part two creates it)" % rejects_dir,
         "git commits: %d  expected >= 1" % commits,
         "stock.py line 9: %s  expected ENDINGS = (\".csv\", \".jsonl\")" % stock_line9,
         "check_inbox 1 exit: %d  expected 0" % rc,
@@ -141,8 +141,6 @@ def main():
         bad.append("loads.csv rows %d != 8" % loads_rows)
     if len(clean) != 7:
         bad.append("clean/ files %d != 7" % len(clean))
-    if not rejects_dir:
-        bad.append("rejects/ is missing")
     if commits < 1:
         bad.append("no git commit")
     if stock_line9 != 'ENDINGS = (".csv", ".jsonl")':
