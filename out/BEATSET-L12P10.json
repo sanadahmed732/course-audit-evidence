@@ -1,0 +1,306 @@
+{
+ "lecture": 12,
+ "session": "l12-p1",
+ "cwd": "/c/course",
+ "warm": "C:/course/start_tool.py",
+ "prestage": [
+  "reg add 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings' /v NOC_GLOBAL_SETTING_TOASTS_ENABLED /t REG_DWORD /d 0 /f || true",
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-* || true",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course",
+  "rm -rf /c/course/12",
+  "rm -f /c/course/start_tool.py /c/course/check_env.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/start_tool.py /c/course/start_tool.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/check_env.py /c/course/check_env.py",
+  "python -m pip config set global.progress-bar off || true",
+  "python -m pip config set global.disable-pip-version-check true || true",
+  "ls /c/course"
+ ],
+ "beats": [
+  {
+   "id": "P02_MAKE_PROJECT",
+   "page": "02_make_project",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "mkdir 12 @700",
+    "cd 12 @700",
+    "cp ../start_tool.py ../check_env.py . @800",
+    "python start_tool.py @1800",
+    "cd shop-report @800",
+    "ls @2600"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 15.94,
+   "typeMs": 180,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 14.72
+  },
+  {
+   "id": "P03_MISSING",
+   "page": "03_missing",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "code . @4000"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 13.54,
+   "typeMs": 913,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 18.76
+  },
+  {
+   "id": "P03_MISSING_B",
+   "page": "03_missing",
+   "gui": [
+    "fitcode",
+    "wait:1200",
+    "open:C:/course/12/shop-report/report.py",
+    "wait:1800",
+    "key:^{HOME}",
+    "wait:600",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python report.py @5000"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0.3,
+   "typeMs": 913,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 18.76
+  },
+  {
+   "id": "P05_MAKE_VENV",
+   "page": "05_make_venv",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python -m venv .venv @4500",
+    "ls -A @2600",
+    "source .venv/Scripts/activate @1200",
+    "which python @4500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 17.34,
+   "typeMs": 283,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 17.48
+  },
+  {
+   "id": "P07_INSTALL",
+   "page": "07_install",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python -m pip install prettytable @6000",
+    "python report.py @4500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 14.86,
+   "typeMs": 328,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 14.96
+  },
+  {
+   "id": "P09_TWO_DOORS",
+   "page": "09_two_doors",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "deactivate @1000",
+    "python report.py @3500",
+    "source .venv/Scripts/activate @1200",
+    "python report.py @3500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 15.06,
+   "typeMs": 216,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 15.24
+  },
+  {
+   "id": "P10_RANGE_MOVES",
+   "page": "10_range_moves",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "newfile",
+    "wait:1000",
+    "typeat:prettytable>=3.0",
+    "wait:600",
+    "save:C:/course/12/shop-report/needs.txt",
+    "wait:1800",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [
+    "python -m pip install --dry-run --ignore-installed --uploaded-prior-to 2024-01-01 -r needs.txt @5500",
+    "python -m pip install --dry-run --ignore-installed --uploaded-prior-to 2025-07-01 -r needs.txt @5500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 16.86,
+   "typeMs": 83,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 14.68
+  },
+  {
+   "id": "P12_FREEZE",
+   "page": "12_freeze",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python -m pip freeze > requirements.txt @1200",
+    "cat requirements.txt @4500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 14.86,
+   "typeMs": 292,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 16.0
+  },
+  {
+   "id": "P14_UV_MAKE",
+   "page": "14_uv_make",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "deactivate @900",
+    "python -m pip install uv @6500",
+    "python -m uv venv --python 3.14.11 fresh @4500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 14.54,
+   "typeMs": 249,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 16.48
+  },
+  {
+   "id": "P15_UV_FILL",
+   "page": "15_uv_fill",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python -m uv pip install --python fresh -r requirements.txt @6500",
+    "fresh/Scripts/python report.py @4500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 14.58,
+   "typeMs": 187,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 15.48
+  },
+  {
+   "id": "P19_CHECK_ENV",
+   "page": "19_check_env",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cd ../stock-alert @900",
+    "source .venv/Scripts/activate @1400",
+    "cat requirements.txt @2600",
+    "python ../check_env.py @6500",
+    "python -m pip freeze > requirements.txt @1400",
+    "python ../check_env.py @6500"
+   ],
+   "setup": [
+    "( cd /c/course/12/stock-alert && python -m venv .venv && .venv/Scripts/python -m pip install -q -r needs.txt && cp needs.txt requirements.txt )"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 15.94,
+   "typeMs": 119,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 17.08
+  },
+  {
+   "id": "P01_OPEN_TWICE",
+   "page": "01_open_twice",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "deactivate @900",
+    "cd ../shop-report @900",
+    "python report.py @3500",
+    "source .venv/Scripts/activate @1400",
+    "python report.py @4500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 15.14,
+   "typeMs": 188,
+   "fixtures": {},
+   "afterSha": {},
+   "narrWindow": 16.32
+  }
+ ],
+ "declares": {
+  "P02_MAKE_PROJECT": [
+   "C:/course/12/start_tool.py",
+   "C:/course/12/check_env.py",
+   "C:/course/12/shop-report/report.py",
+   "C:/course/12/shop-report/data/orders.csv",
+   "C:/course/12/stock-alert/stock_alert.py",
+   "C:/course/12/stock-alert/needs.txt",
+   "C:/course/12/stock-alert/data/stock.csv",
+   "C:/course/12/stock-alert/TASK.md"
+  ]
+ }
+}
