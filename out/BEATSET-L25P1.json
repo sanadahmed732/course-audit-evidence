@@ -1,0 +1,558 @@
+{
+ "lecture": 25,
+ "session": "l25-p1",
+ "cwd": "/c/course",
+ "warm": "C:/course",
+ "prestage": [
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l25/pg-setup.sh",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l25/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course/17/shop-db",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l25/pg.env /c/course/17/shop-db/pg.env",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l25/start_model.py /d/a/course-audit-evidence/course-audit-evidence/assets/l25/check_model.py /c/course/",
+  "mkdir -p /c/course/25",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l25/camera_model.py /c/course/25/camera_model.py",
+  "ls /c/course /c/course/17/shop-db /c/course/25"
+ ],
+ "beats": [
+  {
+   "id": "P03_MAKE",
+   "page": "03_make_project",
+   "cue": 3,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cd /c/course",
+    "mkdir 25",
+    "cd 25",
+    "cp ../start_model.py .",
+    "cp ../check_model.py .",
+    "python start_model.py",
+    "cd shop-model",
+    "source ../../17/shop-db/pg.env",
+    "ls"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "Made : shop-model",
+   "expectLines": [
+    "Made : shop-model",
+    "Data : made up",
+    "buying",
+    "erd.md",
+    "TASK.md"
+   ],
+   "linesAfter": 0,
+   "pad": 14.48,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45,
+   "declares": [
+    "C:/course/25/shop-model/sheet.csv",
+    "C:/course/25/shop-model/sheet.sql",
+    "C:/course/25/shop-model/buying.csv",
+    "C:/course/25/shop-model/buying.sql",
+    "C:/course/25/shop-model/by_phone.sql",
+    "C:/course/25/shop-model/few.sql",
+    "C:/course/25/shop-model/move.sql",
+    "C:/course/25/shop-model/again.sql",
+    "C:/course/25/shop-model/lost.sql",
+    "C:/course/25/shop-model/erd.md",
+    "C:/course/25/shop-model/draw_erd.py",
+    "C:/course/25/shop-model/TASK.md",
+    "C:/course/25/shop-model/.gitignore"
+   ]
+  },
+  {
+   "id": "P04_SHEET",
+   "page": "04_one_sheet",
+   "cue": 4,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cat sheet.csv",
+    "grep C01 sheet.csv"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "C01",
+    "010-0001",
+    "010-0009"
+   ],
+   "linesAfter": 0,
+   "pad": 15.4,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P07_KEY",
+   "page": "07_key_that_moves",
+   "cue": 7,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -c \"CREATE DATABASE tanta\"",
+    "psql -d tanta -f by_phone.sql",
+    "psql -d tanta -c \"SELECT * FROM try.orders\"",
+    "psql -d tanta -c \"UPDATE try.customers SET phone = '010-0009' WHERE phone = '010-0001'\""
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "violates foreign key constraint",
+   "expectLines": [
+    "CREATE DATABASE",
+    "CREATE TABLE",
+    "010-0001",
+    "violates foreign key constraint"
+   ],
+   "linesAfter": 0,
+   "pad": 13.64,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P09_CODE",
+   "page": "09_two_tables",
+   "cue": 9,
+   "gui": [
+    "termfocus",
+    "wait:500",
+    "wait:400"
+   ],
+   "lines": [
+    "code ."
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.84,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P09_WRITE",
+   "page": "09_two_tables",
+   "cue": 9,
+   "gui": [
+    "wait:900",
+    "newfile",
+    "wait:900",
+    "type:DROP SCHEMA IF EXISTS sales CASCADE;\nCREATE SCHEMA sales;\nCREATE TABLE sales.customers (\n    customer_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    card text NOT NULL UNIQUE,\n    name text NOT NULL,\n    phone text NOT NULL\n);\nCREATE TABLE sales.orders (\n    order_id integer PRIMARY KEY,\n    customer_id integer NOT NULL REFERENCES sales.customers,\n    ordered_on date NOT NULL\n);",
+    "wait:500",
+    "save:tables.sql",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.84,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45,
+   "declares": [
+    "C:/course/25/shop-model/tables.sql"
+   ]
+  },
+  {
+   "id": "P09_RUN",
+   "page": "09_two_tables",
+   "cue": 9,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d tanta -f tables.sql",
+    "psql -d tanta -c \"INSERT INTO sales.customers (card, name, phone) VALUES ('C01', 'Mona', '010-0001')\"",
+    "psql -d tanta -c \"INSERT INTO sales.orders (order_id, customer_id, ordered_on) VALUES (1, 1, '2026-12-01')\"",
+    "psql -d tanta -c \"UPDATE sales.customers SET phone = '010-0009' WHERE customer_id = 1\"",
+    "psql -d tanta -c \"SELECT * FROM sales.orders\""
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "CREATE TABLE",
+    "INSERT 0 1",
+    "UPDATE 1"
+   ],
+   "linesAfter": 0,
+   "pad": 14.84,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P10_OWNER",
+   "page": "10_no_owner",
+   "cue": 10,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d tanta -c \"INSERT INTO sales.orders (order_id, customer_id, ordered_on) VALUES (2, 99, '2026-12-03')\"",
+    "psql -d tanta -c \"DELETE FROM sales.customers WHERE customer_id = 1\""
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "violates foreign key constraint",
+   "expectLines": [
+    "violates foreign key constraint",
+    "is not present in table",
+    "still referenced"
+   ],
+   "linesAfter": 0,
+   "pad": 13.76,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P13_WRITE",
+   "page": "13_line_between",
+   "cue": 13,
+   "gui": [
+    "open:tables.sql",
+    "wait:1200",
+    "key:^{END}",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:150",
+    "typeat:CREATE TABLE sales.products (\n    product_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    name text NOT NULL UNIQUE,\n    unit text NOT NULL\n);\nCREATE TABLE sales.lines (\n    order_id integer REFERENCES sales.orders ON DELETE CASCADE,\n    product_id integer REFERENCES sales.products,\n    quantity integer NOT NULL CHECK (quantity > 0),\n    price numeric(10,2) NOT NULL,\n    PRIMARY KEY (order_id, product_id)\n);",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.6,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P13_RUN",
+   "page": "13_line_between",
+   "cue": 13,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "grep -c \"^);$\" tables.sql",
+    "psql -d tanta -f tables.sql",
+    "psql -d tanta -f few.sql",
+    "psql -d tanta -c \"INSERT INTO sales.lines (order_id, product_id, quantity, price) VALUES (1, 1, 3, 30.00)\"",
+    "psql -d tanta -c \"DELETE FROM sales.orders WHERE order_id = 1\"",
+    "psql -d tanta -c \"SELECT count(*) FROM sales.lines\""
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "4",
+    "CREATE TABLE",
+    "violates unique constraint",
+    "DELETE 1"
+   ],
+   "linesAfter": 0,
+   "pad": 14.6,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P16_DRAW",
+   "page": "16_draw_with_words",
+   "cue": 16,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python draw_erd.py",
+    "start msedge erd.html"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "tables",
+    "links"
+   ],
+   "linesAfter": 0,
+   "pad": 16.52,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P16_LINKS",
+   "page": "16_draw_with_words",
+   "cue": 16,
+   "gui": [
+    "wait:600",
+    "open:erd.md",
+    "wait:1200",
+    "key:^{HOME}",
+    "wait:200",
+    "key:{DOWN}",
+    "wait:80",
+    "key:{DOWN}",
+    "wait:80",
+    "key:{DOWN}",
+    "wait:80",
+    "key:{END}",
+    "wait:200",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:    customers ||--o{ orders : places\n    orders ||--|{ lines : holds\n    products ||--o{ lines : \"is in\"",
+    "wait:500",
+    "key:^{END}",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:150",
+    "typeat:    lines {\n        int order_id PK, FK\n        int product_id PK, FK\n        int quantity\n        numeric price\n    }",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 16.52,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P16_REDRAW",
+   "page": "16_draw_with_words",
+   "cue": 16,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "grep -c \"^    }\" erd.md",
+    "python draw_erd.py",
+    "start msedge erd.html"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "4",
+    "4 tables",
+    "3 links"
+   ],
+   "linesAfter": 0,
+   "pad": 16.52,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P20_CHECK",
+   "page": "20_one_payment",
+   "cue": 20,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_model.py --part 1"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "NOT READY",
+   "expectLines": [
+    "WRONG",
+    "NOT READY"
+   ],
+   "linesAfter": 0,
+   "pad": 13.52,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P20_FIX",
+   "page": "20_one_payment",
+   "cue": 20,
+   "gui": [
+    "wait:600",
+    "open:erd.md",
+    "wait:1200",
+    "key:^{HOME}",
+    "wait:200",
+    "key:{DOWN}",
+    "wait:80",
+    "key:{DOWN}",
+    "wait:80",
+    "key:{DOWN}",
+    "wait:80",
+    "key:{DOWN}",
+    "wait:80",
+    "key:{DOWN}",
+    "wait:80",
+    "key:{DOWN}",
+    "wait:80",
+    "key:{DOWN}",
+    "wait:80",
+    "key:{END}",
+    "wait:200",
+    "key:+{HOME}",
+    "wait:200",
+    "typeat:    orders ||--o{ payments : \"is paid by\"\n    customers {",
+    "wait:400",
+    "key:^s",
+    "wait:800",
+    "termfocus",
+    "wait:400"
+   ],
+   "lines": [],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 13.52,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P20_CHECK2",
+   "page": "20_one_payment",
+   "cue": 20,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "grep -c \"is paid by\" erd.md",
+    "grep -c \"^    customers {\" erd.md",
+    "python ../check_model.py --part 1"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "READY",
+   "expectLines": [
+    "1",
+    "1",
+    "OK",
+    "READY"
+   ],
+   "linesAfter": 0,
+   "pad": 13.52,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P20_GIT",
+   "page": "20_one_payment",
+   "cue": 20,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "git init -b main",
+    "git add .",
+    "git commit -m \"Answer part one\""
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "Initialized empty Git repository",
+    "files changed"
+   ],
+   "linesAfter": 0,
+   "pad": 13.52,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P01_WHOLE",
+   "page": "01_the_whole_picture",
+   "cue": 1,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "source ../../17/shop-db/pg.env",
+    "python draw_erd.py",
+    "start msedge erd.html",
+    "psql -d tanta -c \"INSERT INTO sales.orders (order_id, customer_id, ordered_on) VALUES (50, 99, '2026-12-23')\""
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "violates foreign key constraint",
+   "expectLines": [
+    "tables",
+    "links",
+    "violates foreign key constraint"
+   ],
+   "linesAfter": 0,
+   "pad": 13.8,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ],
+ "declares": {
+  "P03_MAKE": [
+   "C:/course/25/shop-model/sheet.csv",
+   "C:/course/25/shop-model/sheet.sql",
+   "C:/course/25/shop-model/buying.csv",
+   "C:/course/25/shop-model/buying.sql",
+   "C:/course/25/shop-model/by_phone.sql",
+   "C:/course/25/shop-model/few.sql",
+   "C:/course/25/shop-model/move.sql",
+   "C:/course/25/shop-model/again.sql",
+   "C:/course/25/shop-model/lost.sql",
+   "C:/course/25/shop-model/erd.md",
+   "C:/course/25/shop-model/draw_erd.py",
+   "C:/course/25/shop-model/TASK.md",
+   "C:/course/25/shop-model/.gitignore"
+  ],
+  "P09_WRITE": [
+   "C:/course/25/shop-model/tables.sql"
+  ]
+ }
+}
