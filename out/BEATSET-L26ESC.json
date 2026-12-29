@@ -1,0 +1,118 @@
+{
+ "lecture": 26,
+ "session": "l26esc",
+ "cwd": "/c/course/26/shop-star",
+ "warm": "C:/course/26/shop-star",
+ "prestage": [
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l26/prestage-p2.sh",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l26/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "cd /c/course/26/shop-star && : > t1.sql && : > t2.sql && : > t3.sql && : > t4.sql && ls -1"
+ ],
+ "beats": [
+  {
+   "id": "T1",
+   "page": "esc_test",
+   "cue": "esc",
+   "gui": [
+    "wait:600",
+    "open:t1.sql",
+    "wait:1200",
+    "key:^{END}",
+    "wait:250",
+    "typeat:SELECT 1;\nSELECT 2;",
+    "wait:600",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 4.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "T2",
+   "page": "esc_test",
+   "cue": "esc",
+   "gui": [
+    "wait:600",
+    "open:t2.sql",
+    "wait:1200",
+    "key:^{END}",
+    "wait:250",
+    "typeat:DROP TABLE IF EXISTS mart.fact_stock;\nCREATE TABLE mart.fact_stock (\n    day date NOT NULL REFERENCES mart.dim_day,\n    branch_key integer NOT NULL REFERENCES mart.dim_branch,\n    product_key integer NOT NULL REFERENCES mart.dim_product,\n    on_hand integer NOT NULL,\n    PRIMARY KEY (day, branch_key, product_key)\n);\nINSERT INTO mart.fact_stock (day, branch_key, product_key, on_hand)\nSELECT s.counted_on, b.branch_key, p.product_key, s.on_hand\nFROM sales.stock AS s\nJOIN mart.dim_branch AS b ON b.branch_id = s.branch_id\nJOIN mart.dim_product AS p ON p.product_id = s.product_id;",
+    "wait:600",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 4.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "T3",
+   "page": "esc_test",
+   "cue": "esc",
+   "gui": [
+    "wait:600",
+    "open:t3.sql",
+    "wait:1200",
+    "key:^{END}",
+    "wait:250",
+    "typeat:DROP TABLE IF EXISTS mart.fact_stock;\nCREATE TABLE mart.fact_stock (\n    day date NOT NULL REFERENCES mart.dim_day,\n    branch_key integer NOT NULL REFERENCES mart.dim_branch,\n    product_key integer NOT NULL REFERENCES mart.dim_product,\n    on_hand integer NOT NULL,\n    PRIMARY KEY (day, branch_key, product_key)\n);\nINSERT INTO mart.fact_stock (day, branch_key, product_key, on_hand)\nSELECT s.counted_on, b.branch_key, p.product_key, s.on_hand\nFROM sales.stock AS s\nJOIN mart.dim_branch AS b ON b.branch_id = s.branch_id\nJOIN mart.dim_product AS p ON p.product_id = s.product_id;\n",
+    "wait:600",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 4.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "T4",
+   "page": "esc_test",
+   "cue": "esc",
+   "gui": [
+    "wait:600",
+    "open:t4.sql",
+    "wait:1200",
+    "key:^{END}",
+    "wait:250",
+    "typeat:line one (a)\nline two {b}\nline three [c]\nline four + ^ % ~ ;",
+    "wait:600",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 4.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ]
+}
