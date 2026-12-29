@@ -10,6 +10,8 @@
   "mkdir -p /c/course/33",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l33/camera_inbox.py /d/a/course-audit-evidence/course-audit-evidence/assets/l33/check_inbox.py /d/a/course-audit-evidence/course-audit-evidence/assets/l33/start_inbox.py /c/course/33/",
   "cd /c/course/33 && python start_inbox.py",
+  "cd /c/course/33/shop-inbox && git config --global user.email capture@local && git config --global user.name capture && (git rev-parse --git-dir >/dev/null 2>&1 || (git init -q -b main && git add -A && git commit -q -m \"Start\"))",
+  "/c/vscode/bin/python -m pip install -q pyarrow && /c/vscode/bin/python -c \"import pyarrow; print(pyarrow.__version__)\"",
   "grep -q PGDATABASE /c/course/17/shop-db/pg.env 2>/dev/null || echo 'export PGDATABASE=shop' >> /c/course/17/shop-db/pg.env; cat /c/course/17/shop-db/pg.env 2>/dev/null || true"
  ],
  "beats": [
@@ -257,7 +259,7 @@
    "cue": "33-P17",
    "setup": [
     "# capture.start: Same Git Bash window, in /c/course/33/shop-inbox, after source .venv/Scripts/activate. On disk before recording, off camera: /c/course/33/shop-inbox/stock.py, written by camera_inbox.py 2. To get it there, before recording, off camera, copy camera_inbox.py to /c/course/33/camera_inbox.py and type python ../camera_inbox.py 2. It says Ready to record. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/33/shop-inbox, and no dialog is on the screen. This page creates no file: stock.py already exists, and each save writes to the same path: /c/course/33/shop-inbox/stock.py.",
-    "cd /c/course/33 && python camera_inbox.py 2"
+    "cd /c/course/33 && python /c/course/33/camera_inbox.py 2"
    ],
    "gui": [
     "wait:600",
