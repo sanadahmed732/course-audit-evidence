@@ -1,3 +1,3 @@
 | beat | starts at (s) | lines |
 |---|---|---|
-| DOCKER_CHECK | 7.793 | wait:500 ; docker --version @1500 ; docker run --rm hello-world @4000 |
+| P13_STAR | 8.03 | termfocus ; wait:500 ; python draw_star.py mart.fact_sales ; "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --no-first-run --no-default-browser-check --new-window "file:///C:/course/26/shop-star/star.html" & |
