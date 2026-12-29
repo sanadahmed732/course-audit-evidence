@@ -1,0 +1,1393 @@
+{
+ "lecture": 13,
+ "session": "l13p1-capture",
+ "cwd": "/c/course",
+ "warm": "C:/course",
+ "prestage": [
+  "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
+  "export PGDATABASE=postgres",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/course/17/shop-db",
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=postgres\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/course/13/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l13/camera_tests.py /c/course/13/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l13/check_tests.py /c/course/13/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l13/start_tests.py /c/course/13/"
+ ],
+ "beats": [
+  {
+   "id": "01_ONE_DOT_C1",
+   "page": "01_one_dot",
+   "cue": 1,
+   "setup": [
+    "# capture.start: Record this shot last, before part two is recorded. A Git Bash window in /c/course/13/shop-tests. (.venv) shows above the prompt. VS Code is open on the same folder, with convert.py on screen."
+   ],
+   "gui": [
+    "wait:600",
+    "key:^g",
+    "key:3",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
+    "typeat:    number = float(text.replace(\"EGP\", \"\").replace(\",\", \".\"))",
+    "key:^g",
+    "key:3",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
+    "typeat:    number = float(text.replace(\"EGP\", \"\").replace(\",\", \"\"))",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python -m pytest -q",
+    "python -m pytest -q --tb=no",
+    "python -m pytest -q"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.436,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 74,
+   "clipIndex": 1,
+   "narrWindow": 14.2,
+   "typingSec": 13.764,
+   "chars": 186,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 1 at filming"
+  },
+  {
+   "id": "02_MAKE_PROJECT_C2",
+   "page": "02_make_project",
+   "cue": 2,
+   "setup": [
+    "# the project does not exist yet: the lines create it"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cd /c/course",
+    "mkdir -p 13",
+    "cd 13",
+    "python /c/course/13/start_tests.py",
+    "cd shop-tests",
+    "ls"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.477,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 199,
+   "clipIndex": 2,
+   "narrWindow": 15.8,
+   "typingSec": 15.323,
+   "chars": 77,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 2 at filming"
+  },
+  {
+   "id": "03_INSTALL_PYTEST_C3",
+   "page": "03_install_pytest",
+   "cue": 3,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/13/shop-tests."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python -m venv .venv",
+    "source .venv/Scripts/activate",
+    "python -m pip install -e /c/course/13/shop-tests pytest"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.472,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 117,
+   "clipIndex": 3,
+   "narrWindow": 12.64,
+   "typingSec": 12.168,
+   "chars": 104,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 3 at filming"
+  },
+  {
+   "id": "04_QUIET_MISTAKE_C4",
+   "page": "04_quiet_mistake",
+   "cue": 4,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/13/shop-tests. (.venv) shows above the prompt."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "code /c/course/13/shop-tests",
+    "python /c/course/13/shop-tests/demo.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.508,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 222,
+   "clipIndex": 4,
+   "narrWindow": 15.16,
+   "typingSec": 14.652,
+   "chars": 66,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 4 at filming"
+  },
+  {
+   "id": "05_FIRST_TEST_C5",
+   "page": "05_first_test",
+   "cue": 5,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/13/shop-tests. VS Code is open on the same folder. (.venv) shows above the prompt.",
+    "mkdir -p /c/course/13/shop-tests/tests && [ -f /c/course/13/shop-tests/tests/test_convert.py ] || : > /c/course/13/shop-tests/tests/test_convert.py"
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/13/shop-tests/tests/test_convert.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:from shop_convert.convert import to_number",
+    "key:{ENTER}",
+    "typeat:def test_plain_price():",
+    "key:{ENTER}",
+    "typeat:    assert to_number(\"45.50 EGP\") == 45.5",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python -m pytest"
+   ],
+   "expect": "C:/course/13/shop-tests/test_convert.py",
+   "expectLines": [
+    "from shop_convert.convert import to_number",
+    "def test_plain_price():",
+    "    assert to_number(\"45.50 EGP\") == 45.5"
+   ],
+   "linesAfter": 0,
+   "pad": 0.524,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 118,
+   "clipIndex": 5,
+   "narrWindow": 14.92,
+   "typingSec": 14.396,
+   "chars": 122,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 5 at filming"
+  },
+  {
+   "id": "06_UNIT_TEST_C6",
+   "page": "06_unit_test",
+   "cue": 6,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 16.04,
+   "clipIndex": 6,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 16.04,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 6 at filming"
+  },
+  {
+   "id": "07_ASSERTION_C7",
+   "page": "07_assertion",
+   "cue": 7,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 15.92,
+   "clipIndex": 7,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 15.92,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 7 at filming"
+  },
+  {
+   "id": "08_THOUSANDS_C8",
+   "page": "08_thousands",
+   "cue": 8,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/13/shop-tests. VS Code is open on the same folder. (.venv) shows above the prompt."
+   ],
+   "gui": [
+    "wait:600",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:def test_thousands():",
+    "key:{ENTER}",
+    "typeat:    assert to_number(\"1,250 EGP\") == 1250",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python -m pytest"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.482,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 201,
+   "clipIndex": 8,
+   "narrWindow": 16.16,
+   "typingSec": 15.678,
+   "chars": 78,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 8 at filming"
+  },
+  {
+   "id": "09_READ_FAILURE_C9",
+   "page": "09_read_failure",
+   "cue": 9,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 20.08,
+   "clipIndex": 9,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 20.08,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 9 at filming"
+  },
+  {
+   "id": "10_CODE_IS_WRONG_C10",
+   "page": "10_code_is_wrong",
+   "cue": 10,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/13/shop-tests. VS Code is open on the same folder. (.venv) shows above the prompt."
+   ],
+   "gui": [
+    "wait:600",
+    "key:^g",
+    "key:3",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
+    "typeat:    number = float(text.replace(\"EGP\", \"\").replace(\",\", \"\"))",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cat /c/course/13/shop-tests/README.md",
+    "python -m pytest"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.505,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 135,
+   "clipIndex": 10,
+   "narrWindow": 15.76,
+   "typingSec": 15.255,
+   "chars": 113,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 10 at filming"
+  },
+  {
+   "id": "11_TEST_IS_WRONG_C11",
+   "page": "11_test_is_wrong",
+   "cue": 11,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/13/shop-tests. VS Code is open on the same folder. (.venv) shows above the prompt."
+   ],
+   "gui": [
+    "wait:600",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:def test_big_order():",
+    "key:{ENTER}",
+    "typeat:    assert to_number(\"12,000 EGP\") == 1200",
+    "key:^g",
+    "key:7",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
+    "typeat:    assert to_number(\"12,000 EGP\") == 12000",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python -m pytest",
+    "python -m pytest"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.554,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 107,
+   "clipIndex": 11,
+   "narrWindow": 15.32,
+   "typingSec": 14.766,
+   "chars": 138,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 11 at filming"
+  },
+  {
+   "id": "12_WHO_IS_WRONG_C12",
+   "page": "12_who_is_wrong",
+   "cue": 12,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 15.84,
+   "clipIndex": 12,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 15.84,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 12 at filming"
+  },
+  {
+   "id": "13_PARAMETRIZE_C13",
+   "page": "13_parametrize",
+   "cue": 13,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/13/shop-tests. VS Code is open on the same folder. (.venv) shows above the prompt.",
+    "mkdir -p /c/course/13/shop-tests/tests && [ -f /c/course/13/shop-tests/tests/test_prices.py ] || : > /c/course/13/shop-tests/tests/test_prices.py"
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/13/shop-tests/tests/test_prices.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:import pytest",
+    "key:{ENTER}",
+    "typeat:from shop_convert.convert import to_number",
+    "key:{ENTER}",
+    "typeat:@pytest.mark.parametrize(\"text, number\", [",
+    "key:{ENTER}",
+    "typeat:    (\"45.50 EGP\", 45.5),",
+    "key:{ENTER}",
+    "typeat:    (\"1,250 EGP\", 1250),",
+    "key:{ENTER}",
+    "typeat:    (\"1,250.50 EGP\", 1250.5),",
+    "key:{ENTER}",
+    "typeat:    (\"0 EGP\", 0)])",
+    "key:{ENTER}",
+    "typeat:def test_good_prices(text, number):",
+    "key:{ENTER}",
+    "typeat:    assert to_number(text) == number",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python -m pytest /c/course/13/shop-tests/tests/test_prices.py -v"
+   ],
+   "expect": "C:/course/13/shop-tests/test_prices.py",
+   "expectLines": [
+    "import pytest",
+    "from shop_convert.convert import to_number",
+    "@pytest.mark.parametrize(\"text, number\", [",
+    "    (\"45.50 EGP\", 45.5),",
+    "    (\"1,250 EGP\", 1250),",
+    "    (\"1,250.50 EGP\", 1250.5),",
+    "    (\"0 EGP\", 0)])",
+    "def test_good_prices(text, number):"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45,
+   "clipIndex": 13,
+   "narrWindow": 14.0,
+   "typingSec": 14.715,
+   "chars": 327,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 13 at filming"
+  },
+  {
+   "id": "14_PARAMETRIZE_PAGE_C14",
+   "page": "14_parametrize_page",
+   "cue": 14,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 16.36,
+   "clipIndex": 14,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 16.36,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 14 at filming"
+  },
+  {
+   "id": "15_BAD_PRICES_C15",
+   "page": "15_bad_prices",
+   "cue": 15,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/13/shop-tests. VS Code is open on the same folder. (.venv) shows above the prompt."
+   ],
+   "gui": [
+    "wait:600",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:@pytest.mark.parametrize(\"text\", [\"\", \"free\", \"-5 EGP\"])",
+    "key:{ENTER}",
+    "typeat:def test_bad_prices(text):",
+    "key:{ENTER}",
+    "typeat:    with pytest.raises(ValueError):",
+    "key:{ENTER}",
+    "typeat:        to_number(text)",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python -m pytest"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.564,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 101,
+   "clipIndex": 15,
+   "narrWindow": 16.32,
+   "typingSec": 15.756,
+   "chars": 156,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 15 at filming"
+  },
+  {
+   "id": "16_SHOULD_FAIL_C16",
+   "page": "16_should_fail",
+   "cue": 16,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.8,
+   "clipIndex": 16,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 14.8,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 16 at filming"
+  },
+  {
+   "id": "17_REFUSE_C17",
+   "page": "17_refuse",
+   "cue": 17,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/13/shop-tests. VS Code is open on the same folder. (.venv) shows above the prompt."
+   ],
+   "gui": [
+    "wait:600",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:    if number < 0:",
+    "key:{ENTER}",
+    "typeat:        raise ValueError(f\"Not a price: {text}\")",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python -m pytest"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.49,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 155,
+   "clipIndex": 17,
+   "narrWindow": 13.2,
+   "typingSec": 12.71,
+   "chars": 82,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 17 at filming"
+  },
+  {
+   "id": "18_WHEN_IT_STOPS_C18",
+   "page": "18_when_it_stops",
+   "cue": 18,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 15.8,
+   "clipIndex": 18,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 15.8,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 18 at filming"
+  },
+  {
+   "id": "19_YOUR_TURN_WEIGHT_C19",
+   "page": "19_your_turn_weight",
+   "cue": 19,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 16.2,
+   "clipIndex": 19,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 16.2,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 19 at filming"
+  },
+  {
+   "id": "20_GREEN_IS_NOT_ENOUGH_C20",
+   "page": "20_green_is_not_enough",
+   "cue": 20,
+   "setup": [
+    "# capture.start: A Git Bash window in /c/course/13/parcel-tests. Before recording, off camera, type these in it: python -m venv .venv, then source .venv/Scripts/activate, then python -m pip install -e . pytest. Then copy camera_tests.py into /c/course/13 and type python ../camera_tests.py 1. It says Ready to record. (.venv) shows above the prompt.",
+    "cd /c/course/13 && python /c/course/13/camera_tests.py 1"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python -m pytest -q",
+    "python /c/course/13/check_tests.py --part 1"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.524,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 258,
+   "clipIndex": 20,
+   "narrWindow": 16.52,
+   "typingSec": 15.996,
+   "chars": 62,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 20 at filming"
+  },
+  {
+   "id": "21_CHECK_READY_C21",
+   "page": "21_check_ready",
+   "cue": 21,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/13/parcel-tests. (.venv) shows above the prompt. VS Code is open on the same folder, with test_weight.py and src/parcel/weight.py in two tabs.",
+    "cd /c/course/13 && python /c/course/13/camera_tests.py 1"
+   ],
+   "gui": [
+    "wait:600",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:    (\"2.5 kg\", 2500),",
+    "key:^g",
+    "key:10",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
+    "typeat:        return round(number * 1000)",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python -m pytest -q",
+    "python /c/course/13/check_tests.py --part 1"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 130,
+   "clipIndex": 21,
+   "narrWindow": 15.84,
+   "typingSec": 15.34,
+   "chars": 118,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 21 at filming"
+  },
+  {
+   "id": "22_YOU_CAN_C22",
+   "page": "22_you_can",
+   "cue": 22,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.24,
+   "clipIndex": 22,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 14.24,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 22 at filming"
+  },
+  {
+   "id": "23_NEXT_PART_C23",
+   "page": "23_next_part",
+   "cue": 23,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 18.56,
+   "clipIndex": 23,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 18.56,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 23 at filming"
+  },
+  {
+   "id": "13-P01_NO_NETWORK_C13-P01",
+   "page": "13-P01_no_network",
+   "cue": "13-P01",
+   "setup": [
+    "# capture.start: Record this shot last, on the finished project. A Git Bash window in /c/course/13/shop-tests. (.venv) shows above the prompt."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/13/shop-tests/demo_rate.py",
+    "python -m pytest -q"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.472,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 244,
+   "clipIndex": 1,
+   "narrWindow": 15.6,
+   "typingSec": 15.128,
+   "chars": 62,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 1 at filming"
+  },
+  {
+   "id": "13-P02_DATA_MOVED_C13-P02",
+   "page": "13-P02_data_moved",
+   "cue": "13-P02",
+   "setup": [
+    "# capture.start: A new Git Bash window in /c/course/13/shop-tests, the project from part one. VS Code is open on the same folder.",
+    "mkdir -p /c/course/13/shop-tests/tests && [ -f /c/course/13/shop-tests/tests/test_table.py ] || : > /c/course/13/shop-tests/tests/test_table.py"
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/13/shop-tests/tests/test_table.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:from shop_convert.table import read_prices",
+    "key:{ENTER}",
+    "typeat:def test_three_products():",
+    "key:{ENTER}",
+    "typeat:    assert len(read_prices(\"data/prices.csv\")) == 3",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "source .venv/Scripts/activate",
+    "python -m pytest /c/course/13/shop-tests/tests/test_table.py",
+    "echo \"Honey,90 EGP\" >> data/prices.csv",
+    "python -m pytest /c/course/13/shop-tests/tests/test_table.py"
+   ],
+   "expect": "C:/course/13/shop-tests/test_table.py",
+   "expectLines": [
+    "from shop_convert.table import read_prices",
+    "def test_three_products():",
+    "    assert len(read_prices(\"data/prices.csv\")) == 3"
+   ],
+   "linesAfter": 0,
+   "pad": 0.444,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 46,
+   "clipIndex": 2,
+   "narrWindow": 14.52,
+   "typingSec": 14.076,
+   "chars": 306,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 2 at filming"
+  },
+  {
+   "id": "13-P03_TEST_DATA_C13-P03",
+   "page": "13-P03_test_data",
+   "cue": "13-P03",
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 16.72,
+   "clipIndex": 3,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 16.72,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 3 at filming"
+  },
+  {
+   "id": "13-P04_FIXTURE_C13-P04",
+   "page": "13-P04_fixture",
+   "cue": "13-P04",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/13/shop-tests. VS Code is open on the same folder. (.venv) shows above the prompt."
+   ],
+   "gui": [
+    "wait:600",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:import pytest",
+    "key:{ENTER}",
+    "typeat:@pytest.fixture",
+    "key:{ENTER}",
+    "typeat:def prices_file(tmp_path):",
+    "key:{ENTER}",
+    "typeat:    path = tmp_path / \"prices.csv\"",
+    "key:{ENTER}",
+    "typeat:    path.write_text('product,price\\nTea,45.50 EGP\\nRice,\"1,250 EGP\"\\n', encoding=\"utf-8\")",
+    "key:{ENTER}",
+    "typeat:    return path",
+    "key:^g",
+    "key:8",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
+    "typeat:def test_reads_prices(prices_file):",
+    "key:^g",
+    "key:9",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
+    "typeat:    assert read_prices(prices_file) == {\"Tea\": 45.5, \"Rice\": 1250}",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python -m pytest /c/course/13/shop-tests/tests/test_table.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.362,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 46,
+   "clipIndex": 4,
+   "narrWindow": 16.6,
+   "typingSec": 16.238,
+   "chars": 353,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 4 at filming"
+  },
+  {
+   "id": "13-P05_FRESH_EVERY_TIME_C13-P05",
+   "page": "13-P05_fresh_every_time",
+   "cue": "13-P05",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/13/shop-tests. VS Code is open on the same folder. (.venv) shows above the prompt."
+   ],
+   "gui": [
+    "wait:600",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:def test_empty_file(prices_file):",
+    "key:{ENTER}",
+    "typeat:    prices_file.write_text(\"product,price\\n\", encoding=\"utf-8\")",
+    "key:{ENTER}",
+    "typeat:    assert read_prices(prices_file) == {}",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python -m pytest /c/course/13/shop-tests/tests/test_table.py -v"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.6,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 70,
+   "clipIndex": 5,
+   "narrWindow": 14.6,
+   "typingSec": 14.0,
+   "chars": 200,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 5 at filming"
+  },
+  {
+   "id": "13-P06_FIXTURE_PAGE_C13-P06",
+   "page": "13-P06_fixture_page",
+   "cue": "13-P06",
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 17.44,
+   "clipIndex": 6,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 17.44,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 6 at filming"
+  },
+  {
+   "id": "13-P07_OUTSIDE_C13-P07",
+   "page": "13-P07_outside",
+   "cue": "13-P07",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/13/shop-tests. VS Code is open on the same folder. (.venv) shows above the prompt.",
+    "mkdir -p /c/course/13/shop-tests/tests && [ -f /c/course/13/shop-tests/tests/test_money.py ] || : > /c/course/13/shop-tests/tests/test_money.py"
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/13/shop-tests/tests/test_money.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:from shop_convert.money import to_egp",
+    "key:{ENTER}",
+    "typeat:def test_ten_dollars():",
+    "key:{ENTER}",
+    "typeat:    assert to_egp(10, \"USD\") == 500",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cat /c/course/13/shop-tests/src/shop_convert/rates.py",
+    "python /c/course/13/shop-tests/demo_rate.py",
+    "python -m pytest /c/course/13/shop-tests/tests/test_money.py --tb=no"
+   ],
+   "expect": "C:/course/13/shop-tests/test_money.py",
+   "expectLines": [
+    "from shop_convert.money import to_egp",
+    "def test_ten_dollars():",
+    "    assert to_egp(10, \"USD\") == 500"
+   ],
+   "linesAfter": 0,
+   "pad": 0.372,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 52,
+   "clipIndex": 7,
+   "narrWindow": 13.84,
+   "typingSec": 13.468,
+   "chars": 259,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 7 at filming"
+  },
+  {
+   "id": "13-P08_OUTSIDE_SOURCE_C13-P08",
+   "page": "13-P08_outside_source",
+   "cue": "13-P08",
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 15.92,
+   "clipIndex": 8,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 15.92,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 8 at filming"
+  },
+  {
+   "id": "13-P09_MOCK_C13-P09",
+   "page": "13-P09_mock",
+   "cue": "13-P09",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/13/shop-tests. VS Code is open on the same folder. (.venv) shows above the prompt."
+   ],
+   "gui": [
+    "wait:600",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:from unittest.mock import patch",
+    "key:^g",
+    "key:4",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
+    "typeat:    with patch(\"shop_convert.money.fetch_rate\", return_value=50.0) as fake:",
+    "key:{ENTER}",
+    "typeat:        assert to_egp(10, \"USD\") == 500",
+    "key:{ENTER}",
+    "typeat:    fake.assert_called_once_with(\"USD\")",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python -m pytest /c/course/13/shop-tests/tests/test_money.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.4,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 60,
+   "clipIndex": 9,
+   "narrWindow": 15.04,
+   "typingSec": 14.64,
+   "chars": 244,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 9 at filming"
+  },
+  {
+   "id": "13-P10_MOCK_PAGE_C13-P10",
+   "page": "13-P10_mock_page",
+   "cue": "13-P10",
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 15.16,
+   "clipIndex": 10,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 15.16,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 10 at filming"
+  },
+  {
+   "id": "13-P11_WRONG_PLACE_C13-P11",
+   "page": "13-P11_wrong_place",
+   "cue": "13-P11",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/13/shop-tests. VS Code is open on the same folder. (.venv) shows above the prompt."
+   ],
+   "gui": [
+    "wait:600",
+    "key:^g",
+    "key:4",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
+    "typeat:    with patch(\"shop_convert.rates.fetch_rate\", return_value=50.0) as fake:",
+    "key:^g",
+    "key:4",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
+    "typeat:    with patch(\"shop_convert.money.fetch_rate\", return_value=50.0) as fake:",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python -m pytest /c/course/13/shop-tests/tests/test_money.py --tb=no",
+    "python -m pytest /c/course/13/shop-tests/tests/test_money.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.616,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 48,
+   "clipIndex": 11,
+   "narrWindow": 13.96,
+   "typingSec": 13.344,
+   "chars": 278,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 11 at filming"
+  },
+  {
+   "id": "13-P12_NOT_SAID_C13-P12",
+   "page": "13-P12_not_said",
+   "cue": "13-P12",
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.0,
+   "clipIndex": 12,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 14.0,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 12 at filming"
+  },
+  {
+   "id": "13-P13_WHEN_IT_STOPS_C13-P13",
+   "page": "13-P13_when_it_stops",
+   "cue": "13-P13",
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 17.08,
+   "clipIndex": 13,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 17.08,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 13 at filming"
+  },
+  {
+   "id": "13-P14_THE_TASK_C13-P14",
+   "page": "13-P14_the_task",
+   "cue": "13-P14",
+   "setup": [
+    "# capture.start: A Git Bash window in /c/course/13/parcel-tests, with part one of the exercise finished. (.venv) shows above the prompt."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cat /c/course/13/parcel-tests/src/parcel/cost.py",
+    "cat /c/course/13/parcel-tests/TASK.md"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.52,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 184,
+   "clipIndex": 14,
+   "narrWindow": 16.16,
+   "typingSec": 15.64,
+   "chars": 85,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 14 at filming"
+  },
+  {
+   "id": "13-P15_BUILD_ORDER_C13-P15",
+   "page": "13-P15_build_order",
+   "cue": "13-P15",
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 16.0,
+   "clipIndex": 15,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 16.0,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 15 at filming"
+  },
+  {
+   "id": "13-P16_YOUR_TURN_COST_C13-P16",
+   "page": "13-P16_your_turn_cost",
+   "cue": "13-P16",
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.2,
+   "clipIndex": 16,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 14.2,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 16 at filming"
+  },
+  {
+   "id": "13-P17_CAUGHT_OUTSIDE_C13-P17",
+   "page": "13-P17_caught_outside",
+   "cue": "13-P17",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/13/parcel-tests. (.venv) shows above the prompt. Before recording, off camera, copy camera_tests.py into /c/course/13 and type python ../camera_tests.py 2. It says Ready to record. Then open VS Code on parcel-tests, with test_cost.py on screen.",
+    "cd /c/course/13 && python /c/course/13/camera_tests.py 2"
+   ],
+   "gui": [
+    "wait:600",
+    "key:^g",
+    "key:4",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
+    "typeat:    with patch(\"parcel.cost.fetch_price\", return_value=40.0) as fake:",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/13/check_tests.py --part 2",
+    "python /c/course/13/check_tests.py --part 2"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 100,
+   "clipIndex": 17,
+   "narrWindow": 16.0,
+   "typingSec": 15.5,
+   "chars": 155,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 17 at filming"
+  },
+  {
+   "id": "13-P18_CHECK_READY_C13-P18",
+   "page": "13-P18_check_ready",
+   "cue": "13-P18",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/13/parcel-tests. (.venv) shows above the prompt. VS Code is open on the same folder.",
+    "cd /c/course/13 && python /c/course/13/camera_tests.py 2"
+   ],
+   "gui": [
+    "wait:600",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:    fake.assert_called_once_with(\"Tanta\")",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/13/check_tests.py --part 2"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.472,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 162,
+   "clipIndex": 18,
+   "narrWindow": 14.08,
+   "typingSec": 13.608,
+   "chars": 84,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 18 at filming"
+  },
+  {
+   "id": "13-P19_YOU_CAN_C13-P19",
+   "page": "13-P19_you_can",
+   "cue": "13-P19",
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 17.0,
+   "clipIndex": 19,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 17.0,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 19 at filming"
+  },
+  {
+   "id": "13-P20_NEXT_PANDAS_C13-P20",
+   "page": "13-P20_next_pandas",
+   "cue": "13-P20",
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.44,
+   "clipIndex": 20,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 14.44,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 20 at filming"
+  }
+ ],
+ "declares": {
+  "02_MAKE_PROJECT_C2": [
+   "C:/course/13/parcel-tests/",
+   "C:/course/13/parcel-tests/.gitignore",
+   "C:/course/13/parcel-tests/TASK.md",
+   "C:/course/13/parcel-tests/pyproject.toml",
+   "C:/course/13/parcel-tests/src/",
+   "C:/course/13/parcel-tests/src/parcel/",
+   "C:/course/13/parcel-tests/src/parcel/__init__.py",
+   "C:/course/13/parcel-tests/src/parcel/cost.py",
+   "C:/course/13/parcel-tests/src/parcel/prices.py",
+   "C:/course/13/parcel-tests/src/parcel/weight.py",
+   "C:/course/13/parcel-tests/tests/",
+   "C:/course/13/shop-tests/",
+   "C:/course/13/shop-tests/.gitignore",
+   "C:/course/13/shop-tests/README.md",
+   "C:/course/13/shop-tests/data/",
+   "C:/course/13/shop-tests/data/prices.csv",
+   "C:/course/13/shop-tests/demo.py",
+   "C:/course/13/shop-tests/demo_rate.py",
+   "C:/course/13/shop-tests/pyproject.toml",
+   "C:/course/13/shop-tests/src/",
+   "C:/course/13/shop-tests/src/shop_convert/",
+   "C:/course/13/shop-tests/src/shop_convert/__init__.py",
+   "C:/course/13/shop-tests/src/shop_convert/convert.py",
+   "C:/course/13/shop-tests/src/shop_convert/money.py",
+   "C:/course/13/shop-tests/src/shop_convert/rates.py",
+   "C:/course/13/shop-tests/src/shop_convert/table.py",
+   "C:/course/13/shop-tests/tests/"
+  ]
+ }
+}
