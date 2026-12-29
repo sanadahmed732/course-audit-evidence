@@ -1,0 +1,288 @@
+Lecture 37, part 1: raw run log, unedited
+TESTED on Linux with Python 3.14.6; NOT TESTED on Windows
+
+$ date -u
+Thu Dec 24 23:42:11 UTC 2026
+[exit 0]
+
+$ uname -srm
+Linux 6.18.44-fc-v5705 x86_64
+[exit 0]
+
+$ python --version
+Python 3.14.6
+[exit 0]
+
+$ bash --version | head -1
+GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+[exit 0]
+
+$ python start_lecture_37.py --part 1 --reset
+wrote quality.py
+wrote run_quality.py
+wrote .vscode/settings.json
+wrote data/ (4 order files and customers.csv)
+Ready: cd lecture-37
+[exit 0]
+
+=== INITIAL STATE: 0 of 6 is expected ===
+$ python ../check_lecture_37.py
+FAIL - schema gate (a missing column was not reported)
+FAIL - completeness (a value made of spaces is still empty)
+FAIL - validity (quantity '0' was accepted)
+FAIL - uniqueness (expected only T-1 (empty ids belong to the completeness check))
+FAIL - referential integrity (an unknown customer was accepted)
+FAIL - quality gate (6 percent must stop the file)
+0 of 6 passed
+[exit 1]
+
+$ python run_quality.py data/orders_2026-03-01.csv
+File: orders_2026-03-01.csv
+WARN extra column: coupon_code
+Rows read: 200
+Accepted:  198
+Rejected:  2 (1.0%)
+  inconsistent_amount: 1
+  invalid_status: 1
+Decision: LOAD
+[exit 0]
+
+=== STEP 1 ===
+$ python ../model_answers_lecture_37.py --apply --upto 1
+Applied steps: [1]
+[exit 0]
+
+$ python ../check_lecture_37.py
+PASS - schema gate
+FAIL - completeness (a value made of spaces is still empty)
+FAIL - validity (quantity '0' was accepted)
+FAIL - uniqueness (expected only T-1 (empty ids belong to the completeness check))
+FAIL - referential integrity (an unknown customer was accepted)
+FAIL - quality gate (6 percent must stop the file)
+1 of 6 passed
+[exit 1]
+
+$ python run_quality.py data/orders_2026-03-01.csv
+File: orders_2026-03-01.csv
+WARN extra column: coupon_code
+Rows read: 200
+Accepted:  198
+Rejected:  2 (1.0%)
+  inconsistent_amount: 1
+  invalid_status: 1
+Decision: LOAD
+[exit 0]
+
+$ python run_quality.py data/orders_2026-03-03.csv
+File: orders_2026-03-03.csv
+ERROR missing columns: quantity
+Decision: STOP
+[exit 1]
+
+=== STEP 2 ===
+$ python ../model_answers_lecture_37.py --apply --upto 2
+Applied steps: [2]
+[exit 0]
+
+$ python ../check_lecture_37.py
+PASS - schema gate
+PASS - completeness
+FAIL - validity (quantity '0' was accepted)
+FAIL - uniqueness (expected only T-1 (empty ids belong to the completeness check))
+FAIL - referential integrity (an unknown customer was accepted)
+FAIL - quality gate (6 percent must stop the file)
+2 of 6 passed
+[exit 1]
+
+$ python run_quality.py data/orders_2026-03-01.csv
+File: orders_2026-03-01.csv
+WARN extra column: coupon_code
+Rows read: 200
+Accepted:  197
+Rejected:  3 (1.5%)
+  inconsistent_amount: 1
+  invalid_status: 1
+  missing_customer_id: 1
+Decision: LOAD
+[exit 0]
+
+=== STEP 3 ===
+$ python ../model_answers_lecture_37.py --apply --upto 3
+Applied steps: [3]
+[exit 0]
+
+$ python ../check_lecture_37.py
+PASS - schema gate
+PASS - completeness
+PASS - validity
+FAIL - uniqueness (expected only T-1 (empty ids belong to the completeness check))
+FAIL - referential integrity (an unknown customer was accepted)
+FAIL - quality gate (6 percent must stop the file)
+3 of 6 passed
+[exit 1]
+
+$ python run_quality.py data/orders_2026-03-01.csv
+File: orders_2026-03-01.csv
+WARN extra column: coupon_code
+Rows read: 200
+Accepted:  195
+Rejected:  5 (2.5%)
+  inconsistent_amount: 1
+  invalid_quantity: 2
+  invalid_status: 1
+  missing_customer_id: 1
+Decision: LOAD
+[exit 0]
+
+=== STEP 4 ===
+$ python ../model_answers_lecture_37.py --apply --upto 4
+Applied steps: [4]
+[exit 0]
+
+$ python ../check_lecture_37.py
+PASS - schema gate
+PASS - completeness
+PASS - validity
+PASS - uniqueness
+FAIL - referential integrity (an unknown customer was accepted)
+FAIL - quality gate (6 percent must stop the file)
+4 of 6 passed
+[exit 1]
+
+$ python run_quality.py data/orders_2026-03-01.csv
+File: orders_2026-03-01.csv
+WARN extra column: coupon_code
+Rows read: 200
+Accepted:  193
+Rejected:  7 (3.5%)
+  duplicate_order_id: 2
+  inconsistent_amount: 1
+  invalid_quantity: 2
+  invalid_status: 1
+  missing_customer_id: 1
+Decision: LOAD
+[exit 0]
+
+=== STEP 5 ===
+$ python ../model_answers_lecture_37.py --apply --upto 5
+Applied steps: [5]
+[exit 0]
+
+$ python ../check_lecture_37.py
+PASS - schema gate
+PASS - completeness
+PASS - validity
+PASS - uniqueness
+PASS - referential integrity
+FAIL - quality gate (6 percent must stop the file)
+5 of 6 passed
+[exit 1]
+
+$ python run_quality.py data/orders_2026-03-01.csv
+File: orders_2026-03-01.csv
+WARN extra column: coupon_code
+Rows read: 200
+Accepted:  192
+Rejected:  8 (4.0%)
+  duplicate_order_id: 2
+  inconsistent_amount: 1
+  invalid_quantity: 2
+  invalid_status: 1
+  missing_customer_id: 1
+  unknown_customer: 1
+Decision: LOAD
+[exit 0]
+
+=== STEP 6 ===
+$ python ../model_answers_lecture_37.py --apply --upto 6
+Applied steps: [6]
+[exit 0]
+
+$ python ../check_lecture_37.py
+PASS - schema gate
+PASS - completeness
+PASS - validity
+PASS - uniqueness
+PASS - referential integrity
+PASS - quality gate
+6 of 6 passed
+[exit 0]
+
+=== FINAL STATE ===
+$ python run_quality.py data/orders_2026-03-01.csv
+File: orders_2026-03-01.csv
+WARN extra column: coupon_code
+Rows read: 200
+Accepted:  192
+Rejected:  8 (4.0%)
+  duplicate_order_id: 2
+  inconsistent_amount: 1
+  invalid_quantity: 2
+  invalid_status: 1
+  missing_customer_id: 1
+  unknown_customer: 1
+Decision: LOAD
+[exit 0]
+
+$ cut -d, -f1-3 out/quarantine_2026-03-01.csv
+line_number,reasons,order_id
+24,missing_customer_id,O-1023
+42,invalid_quantity,O-1041
+67,invalid_quantity,O-1066
+90,invalid_status,O-1089
+105,inconsistent_amount,O-1104
+118,duplicate_order_id,O-1117
+119,duplicate_order_id,O-1117
+151,unknown_customer,O-1150
+[exit 0]
+
+$ python run_quality.py data/orders_2026-03-02.csv && echo LOADED
+File: orders_2026-03-02.csv
+Rows read: 200
+Accepted:  170
+Rejected:  30 (15.0%)
+  unknown_customer: 30
+Decision: STOP
+[exit 1]
+
+$ python run_quality.py data/orders_2026-03-04.csv; echo exit code $?
+File: orders_2026-03-04.csv
+Rows read: 0
+Accepted:  0
+Rejected:  0 (0.0%)
+Decision: STOP
+exit code 1
+[exit 0]
+
+=== REHEARSAL OF EVERY CAPTURE PAGE ===
+$ python camera_lecture_37.py --rehearse --part 1
+PASS - p07 Before The Checks
+PASS - p08 First Check
+PASS - p10 Schema Gate
+PASS - p11 Renamed Column
+PASS - p13 Completeness
+PASS - p14 Missing Customer
+PASS - p16 Validity
+PASS - p17 Bad Quantities
+PASS - p19 Uniqueness
+PASS - p20 Both Copies Out
+PASS - p22 Referential Integrity
+PASS - p23 The Eighth Row
+PASS - p25 Quarantine File
+PASS - p27 Quality Gate
+PASS - p28 Six Of Six
+PASS - p29 Stop The Next Step
+PASS - p30 Empty File
+17 of 17 capture pages passed
+[exit 0]
+
+=== FINAL CHECK: 6/6 ===
+$ python ../check_lecture_37.py
+PASS - schema gate
+PASS - completeness
+PASS - validity
+PASS - uniqueness
+PASS - referential integrity
+PASS - quality gate
+6 of 6 passed
+[exit 0]
