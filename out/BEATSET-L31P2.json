@@ -1,0 +1,285 @@
+{
+ "lecture": 31,
+ "session": "l31p2-capture",
+ "cwd": "/c/course/31/shop-design",
+ "warm": "C:/course",
+ "prestage": [
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Program Files/PostgreSQL/18/bin/psql.exe\" \"$@\"\\n' > /c/vscode/bin/psql && chmod +x /c/vscode/bin/psql && /c/vscode/bin/psql --version",
+  "grep -q '^export PGDATABASE=' /c/course/17/shop-db/pg.env || echo 'export PGDATABASE=shop' >> /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/course/31",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l31/camera_design.py /d/a/course-audit-evidence/course-audit-evidence/assets/l31/check_design.py /d/a/course-audit-evidence/course-audit-evidence/assets/l31/start_design.py /c/course/31/",
+  "cd /c/course/31",
+  "python start_design.py"
+ ],
+ "beats": [
+  {
+   "id": "31-P01_SAME_ANSWER_C31-P01",
+   "page": "31-P01_same_answer",
+   "cue": "31-P01",
+   "setup": [
+    "# capture.start: Record this shot last, after 31-P15. A new Git Bash window, in /c/course/31/shop-design. On disk before recording, off camera: /c/course/31/shop-design/same.sql, made by start_design.py at cue 3. The database design is there too, made by tables.sql at cue 3. The table report.orders is full until 19 December, written by run.py at 31-P11."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "source ../../17/shop-db/pg.env",
+    "psql -d design -f same.sql",
+    "psql -d design -c \"SELECT * FROM control.watermarks ORDER BY table_name\""
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 6.76,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "31-P03_WHICH_COLUMN_C31-P03",
+   "page": "31-P03_which_column",
+   "cue": "31-P03",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/31/shop-design, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/31/shop-design/columns.sql, made by start_design.py at cue 3. The database design is there too, made by tables.sql at cue 3."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d design -f columns.sql"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 13.02,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "31-P05_CLOCK_LIES_C31-P05",
+   "page": "31-P05_clock_lies",
+   "cue": "31-P05",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/31/shop-design, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/31/shop-design/clock.sql, made by start_design.py at cue 3. The database design is there too, made by tables.sql at cue 3."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d design -f clock.sql"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 11.9,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "31-P07_FINISH_DESIGN_C31-P07",
+   "page": "31-P07_finish_design",
+   "cue": "31-P07",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/31/shop-design, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/31/shop-design/design.md, made by start_design.py at cue 3, and then written in at cue 13. One VS Code window is open on /c/course/31/shop-design, and no dialog is on the screen. This page creates no file: design.md already exists, and each save writes to the same path: /c/course/31/shop-design/design.md."
+   ],
+   "gui": [
+    "wait:600",
+    "open:design.md",
+    "key:^{END}",
+    "typeat:- watermark: the largest written_at that we loaded, never the clock",
+    "typeat:- watermark_moves: after the load, in the same transaction",
+    "typeat:- quiet_night: the watermark stays where it is",
+    "typeat:- checkpoint: one for each step of 30 days in the first load",
+    "typeat:- after_a_failure: the broken step leaves nothing, and we go on after the last checkpoint",
+    "typeat:- not_seen: a line that the app deletes from orders",
+    "key:^s",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "git add .",
+    "git commit -m \"Finish the design before the code\""
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "31-P08_WRITE_CODE_C31-P08",
+   "page": "31-P08_write_code",
+   "cue": "31-P08",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/31/shop-design, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/31/shop-design/extract.sql, made by start_design.py at cue 3. /c/course/31/shop-design/load_new.sql, made by start_design.py at cue 3. /c/course/31/shop-design/design.md, made by start_design.py at cue 3, and then written in at 31-P07. One VS Code window is open on /c/course/31/shop-design, and no dialog is on the screen. This page creates no file: extract.sql and load_new.sql already exist, and each save writes to the same path: /c/course/31/shop-design/extract.sql and /c/course/31/shop-design/load_new.sql."
+   ],
+   "gui": [
+    "wait:600",
+    "open:extract.sql",
+    "key:^{END}",
+    "typeat:WHERE written_at > :'after' AND written_at <= :'until';",
+    "key:^s",
+    "open:load_new.sql",
+    "key:^{END}",
+    "typeat:INSERT INTO :target.orders",
+    "typeat:SELECT * FROM work.clean_orders",
+    "typeat:ON CONFLICT (order_id) DO UPDATE SET status = EXCLUDED.status, items_amount = EXCLUDED.items_amount;",
+    "typeat:UPDATE control.watermarks",
+    "typeat:SET watermark = coalesce((SELECT max(written_at) FROM work.new_orders), watermark)",
+    "typeat:WHERE table_name = 'orders';",
+    "key:^s",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "git commit -m \"Extract the new lines and load them\""
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "31-P09_STEP_FIVE_C31-P09",
+   "page": "31-P09_step_five",
+   "cue": "31-P09",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/31/shop-design, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/31/shop-design/extract.sql, made by start_design.py at cue 3, and then written in at 31-P08. /c/course/31/shop-design/load_new.sql, made by start_design.py at cue 3, and then written in at 31-P08. /c/course/31/shop-design/transform.sql, made by start_design.py at cue 3. /c/course/31/shop-design/run.py, made by start_design.py at cue 3. /c/course/31/shop-design/config.json, made by start_design.py at cue 3, and then written in at cue 8. The database design is there too, made by tables.sql at cue 3."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python run.py --first --break-at 5",
+    "psql -d design -c \"SELECT * FROM control.checkpoints\"",
+    "psql -d design -c \"SELECT count(*) AS orders, max(order_day) AS last_day FROM report.orders\""
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 6.18,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "31-P10_GO_ON_C31-P10",
+   "page": "31-P10_go_on",
+   "cue": "31-P10",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/31/shop-design, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/31/shop-design/extract.sql, made by start_design.py at cue 3, and then written in at 31-P08. /c/course/31/shop-design/load_new.sql, made by start_design.py at cue 3, and then written in at 31-P08. /c/course/31/shop-design/transform.sql, made by start_design.py at cue 3. /c/course/31/shop-design/run.py, made by start_design.py at cue 3. The database design is there too, made by tables.sql at cue 3. The table control.checkpoints holds 2026-05-01, written by run.py at 31-P09."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python run.py --first"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 13.69,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "31-P11_ONE_NIGHT_C31-P11",
+   "page": "31-P11_one_night",
+   "cue": "31-P11",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/31/shop-design, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/31/shop-design/extract.sql, made by start_design.py at cue 3, and then written in at 31-P08. /c/course/31/shop-design/load_new.sql, made by start_design.py at cue 3, and then written in at 31-P08. /c/course/31/shop-design/transform.sql, made by start_design.py at cue 3. /c/course/31/shop-design/run.py, made by start_design.py at cue 3. /c/course/31/shop-design/nextday.sql, made by start_design.py at cue 3. /c/course/31/shop-design/loads.csv, made by start_design.py at cue 3, and then written in at cue 12. The database design is there too, made by tables.sql at cue 3. The table report.orders is full until 18 December, written by run.py at 31-P10."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d design -f nextday.sql",
+    "python run.py",
+    "python run.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 11.96,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "31-P12_COMPARE_ALL_C31-P12",
+   "page": "31-P12_compare_all",
+   "cue": "31-P12",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/31/shop-design, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/31/shop-design/same.sql, made by start_design.py at cue 3. The database design is there too, made by tables.sql at cue 3. The table report.orders is full until 19 December, written by run.py at 31-P11."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d design -f same.sql"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 13.31,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "31-P15_LARGEST_OF_NOTHING_C31-P15",
+   "page": "31-P15_largest_of_nothing",
+   "cue": "31-P15",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/31/shop-design, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/31/shop-design/refunddesign.md, written by camera_design.py 2. /c/course/31/shop-design/refundload.sql, written by camera_design.py 2. The database design is there too, made by tables.sql at cue 3. To get them there, before recording, off camera, copy camera_design.py to /c/course/31/camera_design.py and type python ../camera_design.py 2. It says Ready to record. One VS Code window is open on /c/course/31/shop-design, and no dialog is on the screen. This page creates no file: refundload.sql already exists, and each save writes to the same path: /c/course/31/shop-design/refundload.sql.",
+    "cd /c/course/31 && python camera_design.py 2"
+   ],
+   "gui": [
+    "wait:600",
+    "open:refundload.sql",
+    "typeat:SET watermark = coalesce((SELECT max(written_at) FROM new_refunds), watermark)",
+    "key:^s",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_design.py --part 2",
+    "git commit -m \"Keep the watermark in a quiet night\"",
+    "python ../check_design.py --part 2"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 1.8,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ],
+ "declares": {}
+}
