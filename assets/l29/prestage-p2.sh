@@ -58,9 +58,9 @@ cat > refunds.md <<'MD'
 - max_age_hours: 10
 MD
 git add . >/dev/null || exit 1
-git commit -q -m "Write the page of the weekly sales" || exit 1
+git commit -q --allow-empty -m "Write the page of the weekly sales" || exit 1
 git add . >/dev/null || exit 1
-git commit -q -m "Say the day and the hour" || exit 1
+git commit -q --allow-empty -m "Say the day and the hour" || exit 1
 python ../check_spec.py --part 1 || { echo "PRESTAGE-L29P2 PART1-CHECK-FAILED"; exit 1; }
 {
   echo "db=$(psql -d delivery -tAc 'SELECT current_database()')"
