@@ -4,7 +4,7 @@
  "cwd": "/c/course/17",
  "prestage": [
   "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l17/pg-up.sh",
-  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l17/log-push.sh capture/l17p7",
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l17/log-push.sh capture/l17p10",
   "mkdir -p /c/course/17",
   "cd /c/course && git init -q && git config user.name capture-bot && git config user.email capture-bot@users.noreply.github.com && git commit -qm init --allow-empty",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l17/start_db.py /d/a/course-audit-evidence/course-audit-evidence/assets/l17/check_db.py /c/course/"
@@ -80,28 +80,28 @@
    "typeMs": 200
   },
   {
-   "id": "13_MAKE_DATABASE",
+   "id": "13a_MAKE_DATABASE",
    "page": "13_make_database",
-   "gui": [
-    "open:pg.env",
-    "wait:1600",
-    "key:^g",
-    "typeat:6",
-    "key:{ENTER}",
-    "wait:400",
-    "key:^{END}",
-    "wait:400",
-    "typeat:export PGDATABASE=shop",
-    "wait:400",
-    "key:^s",
-    "wait:1400",
-    "termfocus",
-    "wait:400"
-   ],
+   "gui": [],
    "lines": [
-    "psql -c \"CREATE DATABASE shop\" @3000",
-    "source pg.env @3000",
-    "psql -c \"SELECT current_database()\" @3000"
+    "psql -c \"CREATE DATABASE shop\" @3000"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "13b_ADD_DATABASE_LINE",
+   "page": "13_make_database",
+   "gui": [],
+   "lines": [
+    "echo \"export PGDATABASE=shop\" >> pg.env @2000",
+    "cat pg.env @3000",
+    "source pg.env @2000",
+    "psql -c \"SELECT current_database()\" @3500"
    ],
    "expect": "",
    "expectLines": [],
