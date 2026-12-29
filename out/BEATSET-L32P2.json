@@ -9,7 +9,8 @@
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l32/camera_courier.py /d/a/course-audit-evidence/course-audit-evidence/assets/l32/check_courier.py /d/a/course-audit-evidence/course-audit-evidence/assets/l32/start_courier.py /c/course/32/",
   "mkdir -p /c/course/32 && cp /d/a/course-audit-evidence/course-audit-evidence/assets/l32/camera_courier.py /d/a/course-audit-evidence/course-audit-evidence/assets/l32/check_courier.py /d/a/course-audit-evidence/course-audit-evidence/assets/l32/start_courier.py /c/course/32/",
   "cd /c/course/32 && python start_courier.py",
-  "cd /c/course/32/shop-courier && python -m venv .venv && .venv/Scripts/python.exe -m pip install -q -r needs.txt"
+  "cd /c/course/32/shop-courier && python -m venv .venv && .venv/Scripts/python.exe -m pip install -q -r needs.txt",
+  "curl -s -o /dev/null --max-time 1 http://127.0.0.1:8032/ || powershell -NoProfile -Command \"Start-Process -FilePath 'C:\\course\\32\\shop-courier\\.venv\\Scripts\\python.exe' -ArgumentList 'courier_api.py' -WorkingDirectory 'C:\\course\\32\\shop-courier' -WindowStyle Hidden\"; for i in $(seq 1 24); do curl -s -o /dev/null --max-time 1 http://127.0.0.1:8032/ && break; sleep 0.5; done; echo API-READY"
  ],
  "beats": [
   {
