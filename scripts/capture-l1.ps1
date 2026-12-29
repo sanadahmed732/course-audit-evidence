@@ -652,7 +652,9 @@ if ($twoWin) {
   Start-Sleep -Milliseconds 800
   for ($t2 = 0; $t2 -lt 3; $t2++) {
     [void][Win]::SetWindowPos($termHwnd, [IntPtr]0, 0, 0, 960, 777, 0x40)
-    [void][Win]::SetWindowPos($h2, [IntPtr]0, 960, 0, 960, 777, 0x40)
+    # 952, not 960: the right window's own frame then covers the left window's right border, so
+    # the frame carries one clean 8 px divider instead of a 16 px gap of stale pixels (Main, 29 Dec)
+    [void][Win]::SetWindowPos($h2, [IntPtr]0, 952, 0, 960, 777, 0x40)
     Start-Sleep -Milliseconds 500
   }
   $ca = New-Object 'Win+RECT'; $cb = New-Object 'Win+RECT'
@@ -675,10 +677,10 @@ if ($twoWin) {
   $script:clientW = $cW
   $script:clientH = $cH
   Log ('TWOWIN-CROP=' + $cW + 'x' + $cH + ' at ' + $pa.X + ',' + $pa.Y)
-  try { [Keys]::PostChar($h2, [char]12) } catch { }
-  Start-Sleep -Milliseconds 500
-  try { [Keys]::PostChar($termHwnd, [char]12) } catch { }
-  Start-Sleep -Milliseconds 500
+  # no ctrl-L here: the Keys type is declared further down, so a PostChar at this point threw into
+  # the catch and cleared nothing (smoke 52508823115 kept the launch junk). Both windows are
+  # cleared by typing `clear` at the final placement instead.
+  Log 'TWOWIN-LAUNCH both windows placed, clear happens after the typing helpers are defined'
 }
 # The crop must be the CLIENT area, so what has to hold is that the client area is big enough to
 # fill 1680x640 without any upscaling. Its screen origin is not required to be 0,0: the take is
@@ -899,7 +901,7 @@ if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
   Start-Sleep -Milliseconds 800
   for ($t3 = 0; $t3 -lt 3; $t3++) {
     [void][Win]::SetWindowPos($termHwnd, [IntPtr]0, 0, 0, 960, 777, 0x40)
-    [void][Win]::SetWindowPos($script:winB, [IntPtr]0, 960, 0, 960, 777, 0x40)
+    [void][Win]::SetWindowPos($script:winB, [IntPtr]0, 952, 0, 960, 777, 0x40)
     Start-Sleep -Milliseconds 500
   }
   # the 16 px seam between the two window rects kept stale pixels of an earlier layout
@@ -913,7 +915,7 @@ if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
   Start-Sleep -Milliseconds 600
   for ($t3b = 0; $t3b -lt 2; $t3b++) {
     [void][Win]::SetWindowPos($termHwnd, [IntPtr]0, 0, 0, 960, 777, 0x40)
-    [void][Win]::SetWindowPos($script:winB, [IntPtr]0, 960, 0, 960, 777, 0x40)
+    [void][Win]::SetWindowPos($script:winB, [IntPtr]0, 952, 0, 960, 777, 0x40)
     Start-Sleep -Milliseconds 400
   }
   Log 'TWOWIN-REPAINT both windows minimised and replaced'
@@ -935,11 +937,10 @@ if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
     $script:termRect = @([int]$qa.X, [int]$qa.Y, [int]($qb.X + ($rb.Right - $rb.Left)), [int]($qa.Y + $script:clientH))
     Log ('TWOWIN-FINAL-CROP=' + $script:clientW + 'x' + $script:clientH + ' at ' + $script:clientOriginX + ',' + $script:clientOriginY)
     # both windows start the take on a clean screen: the second one carries the junk of its own
-    # launch (smoke 52504928831 filmed a column of wrapped fragments in the right half)
-    try { [Keys]::PostChar($script:winB, [char]12) } catch { }
-    Start-Sleep -Milliseconds 400
-    try { [Keys]::PostChar($termHwnd, [char]12) } catch { }
-    Start-Sleep -Milliseconds 400
+    # launch (smoke 52504928831 filmed a column of wrapped fragments in the right half), and only
+    # a typed clear wipes it
+    Clear-ByTyping $script:winB
+    Clear-ByTyping $termHwnd
   } else { throw ('TWOWIN-FINAL-ALIGN A=' + $qa.X + ',' + $qa.Y + ' B=' + $qb.X + ',' + $qb.Y) }
 }
 if (Test-Path $mkv) { Remove-Item $mkv -Force }
@@ -1332,7 +1333,7 @@ function Fit-Term([IntPtr]$h) {
     try { [void][Win]::ShowWindow($script:winB, 9) } catch { }
     Start-Sleep -Milliseconds 300
     try { [void][Win]::SetWindowPos($script:winA, [IntPtr]0, 0, 0, 960, 777, 0x40) } catch { }
-    try { [void][Win]::SetWindowPos($script:winB, [IntPtr]0, 960, 0, 960, 777, 0x40) } catch { }
+    try { [void][Win]::SetWindowPos($script:winB, [IntPtr]0, 952, 0, 960, 777, 0x40) } catch { }
     Start-Sleep -Milliseconds 500
     try {
       $ra = New-Object 'Win+RECT'
@@ -1345,7 +1346,7 @@ function Fit-Term([IntPtr]$h) {
       # the crop stage reads termRect as the frame to cut out; in this mode that frame is the
       # union of the two halves, measured here (smoke 52507772145 had no termRect and cut nothing)
       $script:termRect = @([int]$ra.Left, [int]$ra.Top, [int]$rb.Right, [int]$rb.Bottom)
-      if ($ra.Left -le 8 -and $ra.Top -le 8 -and $wa -ge 940 -and $ra.Bottom -ge 700 -and ($rb.Left - $ra.Left) -eq 960 -and $rb.Top -le 8 -and $wb -ge 940) { return $true }
+      if ($ra.Left -le 8 -and $ra.Top -le 8 -and $wa -ge 940 -and $ra.Bottom -ge 700 -and ($rb.Left - $ra.Left) -eq 952 -and $rb.Top -le 8 -and $wb -ge 940) { return $true }
       return $false
     } catch { return $false }
   }
@@ -2953,7 +2954,7 @@ if ($want -eq 'GUI') {
             try { [void][Win]::ShowWindow($termHwnd, 9) } catch { }
             Start-Sleep -Milliseconds 300
             try { [void][Win]::SetWindowPos($termHwnd, [IntPtr]0, 0, 0, 960, 777, 0x40) } catch { }
-            try { [void][Win]::SetWindowPos($script:winB, [IntPtr]0, 960, 0, 960, 777, 0x40) } catch { }
+            try { [void][Win]::SetWindowPos($script:winB, [IntPtr]0, 952, 0, 960, 777, 0x40) } catch { }
           } elseif ($TakeMode -eq 'full') {
             # full take: the terminal covers the whole screen, taskbar auto-hidden (TASKBAR log line)
             try { [void][Win]::SetWindowPos($th, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
@@ -2971,7 +2972,7 @@ if ($want -eq 'GUI') {
               # either half of the union is a pass: the left window ends at 960, the right one
               # starts at 960 and ends at 1920 (smoke 52506047682 threw on the right one)
               $tfw = $tr.Right - $tr.Left
-              if ($tfw -ge 940 -and $tfw -le 980 -and $tr.Top -le 8 -and $tr.Bottom -ge 700 -and ($tr.Left -le 8 -or [math]::Abs($tr.Left - 960) -le 8)) { $tfOk = $true; break }
+              if ($tfw -ge 940 -and $tfw -le 980 -and $tr.Top -le 8 -and $tr.Bottom -ge 700 -and ($tr.Left -le 8 -or [math]::Abs($tr.Left - 952) -le 8)) { $tfOk = $true; break }
             } elseif ($TakeMode -eq 'full') {
               if ($tr.Left -le 2 -and $tr.Top -le 2 -and $tr.Right -ge 1918 -and $tr.Bottom -ge 1076) { $tfOk = $true; break }
             } elseif ($tr.Left -le 8 -and $tr.Top -le 8 -and $tr.Right -ge 1912 -and $tr.Bottom -ge 760 -and $tr.Bottom -le 800) { $tfOk = $true; break }
