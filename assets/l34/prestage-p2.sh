@@ -22,7 +22,7 @@ cd /c/course/34 && python start_payments.py || exit 1
 cd /c/course/34/shop-payments || exit 1
 git init -q -b main || exit 1
 git add . >/dev/null || exit 1
-git commit -q -m "Start the project of the payments" || exit 1
+git commit -q --allow-empty -m "Start the project of the payments" || exit 1
 . /c/course/17/shop-db/pg.env || exit 1
 psql -d postgres -q -f databases.sql || exit 1
 python - <<'PY' || exit 1
@@ -56,7 +56,7 @@ python move.py || exit 1
 python compare.py || exit 1
 python /c/course/34/camera_payments.py 1 || exit 1
 git add . >/dev/null || exit 1
-git commit -q -m "Read all rows" || exit 1
+git commit -q --allow-empty -m "Read all rows" || exit 1
 python ../check_payments.py 1 || { echo "PRESTAGE-L34P2 PART1-CHECK-FAILED"; exit 1; }
 # part two opens transfers.py and test_transfers.py, and the kit's setup note says both are
 # "written by camera_payments.py 2" before recording (cue 34-P16). Without this the harness
