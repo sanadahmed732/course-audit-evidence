@@ -5,9 +5,8 @@ usage: precheck.py <BEATSET.json> [--lecture N]
 Hard failures (exit 1), and only these:
   1. dup_gate.py (the shared one on main) finds repeated footage.
   2. a typing beat's typeMs is outside the harness floor/cap (45..400), or is 0 while it types.
-  3. a beat's length (typingSec + pad) is more than 0.3 s away from its narrWindow.
-
-Warnings (printed as WARN, exit stays 0): anything about paths. The harness owns how open:/save:
+Warnings (printed as WARN, exit stays 0): a beat's length (typingSec + pad) against its narrWindow
+- that is not the finished segment, so sync_gate owns it - and anything about paths. The harness owns how open:/save:
 targets are resolved - relative to the beat's cwd, through .., sometimes created by a program the
 plan cannot model - so a path the tool cannot place is a hint, never a refusal. A tool that cries
 wolf teaches a line to ignore it, and then it ignores the real thing too.
@@ -72,7 +71,8 @@ def main(path, lecture=None):
                         info.append('%s runs %.2f s over its narration and spills into the hold %s'
                                     % (b['id'], diff, nxt['id']))
                     else:
-                        hard.append('%s beat %.2f s vs narration %.2f s (off by %+.2f)'
+                        # the finished segment is what sync_gate measures; this is only a hint
+                        warn.append('%s beat %.2f s vs narration %.2f s (off by %+.2f)'
                                     % (b['id'], total, win, diff))
 
     # paths: warnings only
