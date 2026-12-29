@@ -1,0 +1,68 @@
+**********************
+PowerShell transcript start
+Start time: 20261229155821
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\366116e9-33dc-414c-952f-0897c508ff57.ps1'
+Process ID: 7812
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+15:58:21 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=4f2e5cf539f0086d83e19779ddcb7eb5d67cbbc17eb52aea75c1528f463b7d01 bytes=189032
+15:58:21 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+15:58:21 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+15:58:21 NOTIF-FAIL Attempted to perform an unauthorized operation.
+15:58:21 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+15:58:26 DISPLAY_SET rc=0
+SCREEN=1920x1080
+15:59:02 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+15:59:02 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+15:59:06 DUCKDB-OK 2.0.1
+15:59:06 STAGE=C:\course\01 with data, scripts, logs
+15:59:06 STAGE-CONTROL=C:\course\01-foundations\hello.py
+15:59:06 STAGE=assets/l2 into 02\scripts (early)
+15:59:06 STAGE=C:\course\02 with inbox, data, scripts, logs
+15:59:08 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+15:59:08 STAGE05-SOURCE=out/BEATSET-L38P2.json stage05=False
+15:59:08 STAGE=files from assets/l1
+15:59:27 PYMANAGER=msstore 0
+15:59:31 LEGACYLAUNCHER=0
+16:00:25 VSCODE=winget 0
+16:00:34 VSCODE=unpacked
+16:00:34 BASH=C:\Program Files\Git\bin\bash.exe
+16:00:34 TAKE-MODE=crop
+16:00:34 STARTDIR=/c/de-course/lecture-38 FROM=out/BEATSET-L38P2.json
+16:00:34 LECTURE-DIR-CLEAN 38
+16:00:35 PRESTAGE rc=0 cmd=mkdir -p /c/vscode/bin && printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version
+16:00:35 PRESTAGE rc=0 cmd=mkdir -p /c/de-course
+16:00:35 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l38/camera_lecture_38.py /d/a/course-audit-evidence/course-audit-evidence/assets/l38/check_lecture_38.py /d/a/course-audit-evidence/course-audit-evidence/assets/l38/check_lecture_38_part_two.py /d/a/course-audit-evidence/course-audit-evidence/assets/l38/start_lecture_38.py /c/de-course/
+16:00:35 PRESTAGE rc=0 cmd=cd /c/de-course
+16:00:35 PRESTAGE rc=2 cmd=python start_lecture_38.py --part 2 --reset
+PS>TerminatingError(): "PRESTAGE-FAIL rc=2 python start_lecture_38.py --part 2 --reset :: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe: can't open file 'D:\\a\\course-audit-evidence\\course-audit-evidence\\start_lecture_38.py': [Errno 2] No such file or directory |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=2 python start_lecture_38.py --part 2 --reset :: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe: can't open file 'D:\\a\\course-audit-evidence\\course-audit-evidence\\start_lecture_38.py': [Errno 2] No such file or directory |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=2 python start_lecture_38.py --part 2 --reset :: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe: can't open file 'D:\\a\\course-audit-evidence\\course-audit-evidence\\start_lecture_38.py': [Errno 2] No such file or directory |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=2 python start_lecture_38.py --part 2 --reset :: C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe: can't open file 'D:\\a\\course-audit-evidence\\course-audit-evidence\\start_lecture_38.py': [Errno 2] No such file or directory |"
+Exception: D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1:327
+Line |
+ 327 |  … Rc -ne 0) { throw ('PRESTAGE-FAIL rc=' + $pcRc + ' ' + $pcClean + ' : …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | PRESTAGE-FAIL rc=2 python start_lecture_38.py --part 2 --reset ::
+     | C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe: can't open file
+     | 'D:\\a\\course-audit-evidence\\course-audit-evidence\\start_lecture_38.py': [Errno 2] No such file or directory |
+
+PS>$global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261229160035
+**********************
