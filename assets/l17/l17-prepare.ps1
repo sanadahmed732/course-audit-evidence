@@ -140,5 +140,17 @@ $env:PGPASSWORD = 'not-a-real-password'
 if (WaitServer $bin 'existing') { }
 else {
 if (-not $bin) { Say 'FAIL no 18 binaries'; exit 1 }
+
+$data = 'C:\Users\runneradmin\pg18'
+if (-not (Test-Path (Join-Path $data 'PG_VERSION'))) {
+  $cmd = "@echo off`r`n`"$bin\initdb.exe`" -D `"$data`" -U postgres -A trust -E UTF8 --locale=C > C:\initdb.out 2>&1`r`necho INITDB_EXIT=%ERRORLEVEL% >> C:\initdb.out`r`n"
+  Set-Content -Path 'C:\pg-initdb.cmd' -Value $cmd -Encoding ASCII
+  $p = Start-Process -FilePath 'cmd.exe' -ArgumentList @('/c','C:\pg-initdb.cmd') -PassThru -NoNewWindow
+  if (-not $p.WaitForExit(240000)) { Say 'INITDB-TIMEOUT'; try { $p.Kill() } catch { }; exit 1 }
+  $p.Refresh(); Say ("INITDB rc=" + $p.ExitCode)
+  if (Test-Path 'C:\initdb.out') { Get-Content 'C:\initdb.out' -Tail 3 | ForEach-Object { Say ('  initdb: ' + $_) } }
+}
+if (Test-Path (Join-Path $data 'PG_VERSION')) { Say ("DATA-OK " + $data) } else { Say 'FAIL no data dir'; exit 1 }
+
 Say ("PREP-OK bin=$bin")
 exit 0
