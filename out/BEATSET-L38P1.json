@@ -7,12 +7,11 @@
   "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
   "export PGDATABASE=shop",
   "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
-  "mkdir -p /c/course/17/shop-db && (grep -q '^export PGDATABASE=' /c/course/17/shop-db/pg.env 2>/dev/null || echo 'export PGDATABASE=shop' >> /c/course/17/shop-db/pg.env) ; true",
+  "mkdir -p /c/course/17/shop-db",
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
   "mkdir -p /c/de-course",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l38/camera_lecture_38.py /d/a/course-audit-evidence/course-audit-evidence/assets/l38/check_lecture_38.py /d/a/course-audit-evidence/course-audit-evidence/assets/l38/check_lecture_38_part_two.py /d/a/course-audit-evidence/course-audit-evidence/assets/l38/start_lecture_38.py /c/de-course/",
-  "cd /c/de-course && python start_lecture_38.py --part 1 --reset",
-  "mkdir -p /c/de-course/lecture-38 && cp /c/de-course/*.py /c/de-course/lecture-38/ ; true",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l38/*.json /c/de-course/ ; true"
+  "cd /c/de-course && python start_lecture_38.py --part 1 --reset"
  ],
  "beats": [
   {
@@ -222,7 +221,7 @@
     "key:13",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:selected = [event for event in events if event[\"run_id\"] == run_id]",
     "wait:500",
     "key:^s",
@@ -231,7 +230,7 @@
    "lines": [],
    "expect": "C:/de-course/lecture-38/diagnose.py",
    "expectLines": [
-    "selected = [event for event in events if event[\"run_id\"] == "
+    "selected = [event for event in events if event[\"run_id\"] == run_id]"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -355,7 +354,7 @@
     "key:21",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:errors = [event for event in events if event[\"level\"] == \"ERROR\"]",
     "wait:500",
     "key:^s",
@@ -364,7 +363,7 @@
    "lines": [],
    "expect": "C:/de-course/lecture-38/diagnose.py",
    "expectLines": [
-    "errors = [event for event in events if event[\"level\"] == \"ER"
+    "errors = [event for event in events if event[\"level\"] == \"ERROR\"]"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -385,7 +384,7 @@
     "key:22",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:first = min(errors, key=lambda event: event[\"time\"], default=None)",
     "wait:500",
     "key:^s",
@@ -394,7 +393,7 @@
    "lines": [],
    "expect": "C:/de-course/lecture-38/diagnose.py",
    "expectLines": [
-    "first = min(errors, key=lambda event: event[\"time\"], default"
+    "first = min(errors, key=lambda event: event[\"time\"], default=None)"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -500,7 +499,7 @@
     "key:30",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:started = [e[\"step\"] for e in events if e[\"event\"] == \"started\"]",
     "wait:500",
     "key:^s",
@@ -509,7 +508,7 @@
    "lines": [],
    "expect": "C:/de-course/lecture-38/diagnose.py",
    "expectLines": [
-    "started = [e[\"step\"] for e in events if e[\"event\"] == \"start"
+    "started = [e[\"step\"] for e in events if e[\"event\"] == \"started\"]"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -530,7 +529,7 @@
     "key:31",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:finished = {e[\"step\"] for e in events if e[\"event\"] == \"finished\"}",
     "wait:500",
     "key:^s",
@@ -539,7 +538,7 @@
    "lines": [],
    "expect": "C:/de-course/lecture-38/diagnose.py",
    "expectLines": [
-    "finished = {e[\"step\"] for e in events if e[\"event\"] == \"fini"
+    "finished = {e[\"step\"] for e in events if e[\"event\"] == \"finished\"}"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -560,7 +559,7 @@
     "key:32",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:unfinished = [step for step in started if step not in finished]",
     "wait:500",
     "key:^s",
@@ -569,7 +568,7 @@
    "lines": [],
    "expect": "C:/de-course/lecture-38/diagnose.py",
    "expectLines": [
-    "unfinished = [step for step in started if step not in finish"
+    "unfinished = [step for step in started if step not in finished]"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -657,7 +656,7 @@
     "key:40",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:found = [line for line in trace.splitlines() if EXCEPTION.match(line)]",
     "wait:500",
     "key:^s",
@@ -666,7 +665,7 @@
    "lines": [],
    "expect": "C:/de-course/lecture-38/diagnose.py",
    "expectLines": [
-    "found = [line for line in trace.splitlines() if EXCEPTION.ma"
+    "found = [line for line in trace.splitlines() if EXCEPTION.match(line)]"
    ],
    "linesAfter": 0,
    "pad": 0.13,
@@ -687,7 +686,7 @@
     "key:41",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:root = found[0] if found else None",
     "wait:500",
     "key:^s",
@@ -802,7 +801,7 @@
     "key:51",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:name = root.split(\":\")[0].split(\".\")[-1]",
     "wait:500",
     "key:^s",
@@ -832,7 +831,7 @@
     "key:52",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:kind = \"TRANSIENT\" if name in TRANSIENT else \"PERMANENT\"",
     "wait:500",
     "key:^s",
@@ -950,7 +949,7 @@
     "key:62",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:masked = re.sub(r\"'[^']*'\", \"'?'\", root)",
     "wait:500",
     "key:^s",
@@ -980,7 +979,7 @@
     "key:63",
     "key:Enter",
     "key:^{END}",
-    "key:{ENTER}",
+    "key:Enter",
     "typeat:fingerprint = re.sub(r\"\\d+\", \"#\", masked)",
     "wait:500",
     "key:^s",
