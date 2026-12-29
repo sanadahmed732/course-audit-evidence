@@ -1,0 +1,618 @@
+{
+ "lecture": 22,
+ "session": "l22-p2",
+ "cwd": "/c/course/22/shop-safe",
+ "windows": 2,
+ "warm": "C:/course/22/shop-safe/TASK.md",
+ "prestage": [
+  "git config --global user.name 'Ahmed Sanad' || true",
+  "git config --global user.email 'ahmed@example.com' || true",
+  "reg add 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings' /v NOC_GLOBAL_SETTING_TOASTS_ENABLED /t REG_DWORD /d 0 /f || true",
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-* || true",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course",
+  "rm -rf /c/course/17 /c/course/18 /c/course/19 /c/course/20 /c/course/21 /c/course/22",
+  "mkdir -p /c/course/17/shop-db",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/pg.env /c/course/17/shop-db/pg.env",
+  "printf 'pg.env\\n' > /c/course/17/shop-db/.gitignore",
+  "export PATH=\"$PATH:/c/Program Files/PostgreSQL/17/bin\"; sc qc postgresql-x64-17 | tr -d \"\\r\" || true",
+  "export PATH=\"$PATH:/c/Program Files/PostgreSQL/17/bin\"; D=$(sc qc postgresql-x64-17 | tr -d \"\\r\" | sed -n 's/.*-D *\"\\([^\"]*\\)\".*/\\1/p'); [ -z \"$D\" ] && D=$(ls -d \"/c/Program Files/PostgreSQL/\"*/data 2>/dev/null | head -1); H=\"$(cygpath -u \"$D\")/pg_hba.conf\"; echo \"HBA=$H\"; cp \"$H\" /c/Users/runneradmin/pg_hba.bak; { printf \"host all all 127.0.0.1/32 trust\\nhost all all ::1/128 trust\\n\"; cat /c/Users/runneradmin/pg_hba.bak; } > \"$H\"; grep -n \"^host all all 127\" \"$H\"",
+  "export PATH=\"$PATH:/c/Program Files/PostgreSQL/17/bin\"; sc config postgresql-x64-17 start= auto; net start postgresql-x64-17; sleep 5; psql -U postgres -h 127.0.0.1 -w -c \"SELECT version()\"",
+  "export PATH=\"$PATH:/c/Program Files/PostgreSQL/17/bin\"; psql -U postgres -h 127.0.0.1 -w -v ON_ERROR_STOP=1 -f /d/a/course-audit-evidence/course-audit-evidence/assets/l22/00_password.sql",
+  "export PATH=\"$PATH:/c/Program Files/PostgreSQL/17/bin\"; psql -U postgres -h 127.0.0.1 -w -v ON_ERROR_STOP=1 -f /d/a/course-audit-evidence/course-audit-evidence/assets/l22/01_shop.sql",
+  "export PATH=\"$PATH:/c/Program Files/PostgreSQL/17/bin\"; psql -U postgres -h 127.0.0.1 -w -d shop -v ON_ERROR_STOP=1 -f /d/a/course-audit-evidence/course-audit-evidence/assets/l22/schema.sql",
+  "export PATH=\"$PATH:/c/Program Files/PostgreSQL/17/bin\"; psql -U postgres -h 127.0.0.1 -w -d shop -v ON_ERROR_STOP=1 -f /d/a/course-audit-evidence/course-audit-evidence/assets/l22/fill.sql",
+  "mkdir -p /c/course/18",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_queries.py /c/course/18/",
+  "cd /c/course/18 && python start_queries.py",
+  "mkdir -p /c/course/19",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_joins.py /c/course/19/",
+  "cd /c/course/19 && python start_joins.py",
+  "mkdir -p /c/course/20",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_totals.py /c/course/20/",
+  "cd /c/course/20 && python start_totals.py",
+  "mkdir -p /c/course/21",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_rows.py /c/course/21/",
+  "cd /c/course/21 && python start_rows.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_safe.py /d/a/course-audit-evidence/course-audit-evidence/assets/l22/check_safe.py /d/a/course-audit-evidence/course-audit-evidence/assets/l22/camera_safe.py /c/course/",
+  "mkdir -p /c/course/22",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_safe.py /d/a/course-audit-evidence/course-audit-evidence/assets/l22/check_safe.py /d/a/course-audit-evidence/course-audit-evidence/assets/l22/camera_safe.py /c/course/22/",
+  "cd /c/course/22 && python start_safe.py",
+  "export PATH=\"$PATH:/c/Program Files/PostgreSQL/17/bin\"; cd /c/course/22/shop-safe && psql -U postgres -h 127.0.0.1 -w -d shop -v ON_ERROR_STOP=1 -f back.sql"
+ ],
+ "beats": [
+  {
+   "id": "P08_ENV_L",
+   "page": "08_not_yet",
+   "win": 1,
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "source ../../17/shop-db/pg.env @700"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 8.7,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P08_ENV_R",
+   "page": "08_not_yet",
+   "win": 2,
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "source ../../17/shop-db/pg.env @700"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 8.7,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P08_MAKE_SLOW",
+   "page": "08_not_yet",
+   "win": 1,
+   "gui": [
+    "termfocus",
+    "wait:400",
+    "fitcode",
+    "wait:800",
+    "open:C:/course/22/shop-safe/slow.sql",
+    "wait:1500",
+    "key:^{END}",
+    "wait:300",
+    "typeat:BEGIN;",
+    "wait:450",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:UPDATE sales.orders SET paid = true WHERE order_id = 3;",
+    "wait:450",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:SELECT pg_sleep(20);",
+    "wait:450",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:COMMIT;",
+    "wait:450",
+    "key:{ENTER}",
+    "wait:250"
+   ],
+   "lines": [],
+   "setup": [
+    "touch C:/course/22/shop-safe/slow.sql"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 28.3,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P08_RUN_SLOW",
+   "page": "08_not_yet",
+   "win": 1,
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -d shop -f slow.sql @9000"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 27.0,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P08_ASK_1",
+   "page": "08_not_yet",
+   "win": 2,
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -d shop -c \"SELECT order_id, paid FROM sales.orders WHERE order_id = 3\" @4500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 6.0,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P08_WAIT",
+   "page": "08_not_yet",
+   "win": 1,
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 18.0,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P08_ASK_2",
+   "page": "08_not_yet",
+   "win": 2,
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -d shop -c \"SELECT order_id, paid FROM sales.orders WHERE order_id = 3\" @4500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 6.0,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P13_MAKE_DIES",
+   "page": "13_connection_dies",
+   "win": 1,
+   "gui": [
+    "termfocus",
+    "wait:400",
+    "fitcode",
+    "wait:800",
+    "open:C:/course/22/shop-safe/dies.sql",
+    "wait:1500",
+    "key:^{END}",
+    "wait:300",
+    "typeat:BEGIN;",
+    "wait:450",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:INSERT INTO sales.payments (payment_id, order_id, paid_on, amount) VALUES (12, 8, '2026-12-21', 320.00);",
+    "wait:450",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:SELECT pg_sleep(60);",
+    "wait:450",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:UPDATE sales.orders SET paid = true WHERE order_id = 8;",
+    "wait:450",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:COMMIT;",
+    "wait:450",
+    "key:{ENTER}",
+    "wait:250"
+   ],
+   "lines": [],
+   "setup": [
+    "touch C:/course/22/shop-safe/dies.sql"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 50.15,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P13_RUN_DIES",
+   "page": "13_connection_dies",
+   "win": 1,
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -d shop -f dies.sql @7000"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 9.0,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P13_KILL",
+   "page": "13_connection_dies",
+   "win": 2,
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -d shop -f kill.sql @4500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 6.0,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P13_WAIT",
+   "page": "13_connection_dies",
+   "win": 1,
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 9.0,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P13_ASK",
+   "page": "13_connection_dies",
+   "win": 2,
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -d shop -c \"SELECT order_id, paid, (SELECT count(*) FROM sales.payments AS p WHERE p.order_id = o.order_id) AS payments FROM sales.orders AS o WHERE order_id = 8\" @4500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 6.0,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P15_MAKE_TWICE",
+   "page": "15_changes_under_you",
+   "win": 1,
+   "gui": [
+    "termfocus",
+    "wait:400",
+    "fitcode",
+    "wait:800",
+    "open:C:/course/22/shop-safe/twice.sql",
+    "wait:1500",
+    "key:^{END}",
+    "wait:300",
+    "typeat:BEGIN;",
+    "wait:450",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:SELECT sum(amount) FROM sales.orders;",
+    "wait:450",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:SELECT pg_sleep(20);",
+    "wait:450",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:SELECT sum(amount) FROM sales.orders;",
+    "wait:450",
+    "key:{ENTER}",
+    "wait:250",
+    "typeat:COMMIT;",
+    "wait:450",
+    "key:{ENTER}",
+    "wait:250"
+   ],
+   "lines": [],
+   "setup": [
+    "touch C:/course/22/shop-safe/twice.sql"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 33.15,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P15_RUN",
+   "page": "15_changes_under_you",
+   "win": 1,
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -d shop -f twice.sql @9000"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 8.0,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P15_UPDATE",
+   "page": "15_changes_under_you",
+   "win": 2,
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -d shop -c \"UPDATE sales.orders SET amount = amount + 100 WHERE order_id = 10\" @4500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 6.0,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P15_WAIT",
+   "page": "15_changes_under_you",
+   "win": 1,
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 20.0,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P17_EDIT",
+   "page": "17_one_picture",
+   "win": 1,
+   "gui": [
+    "termfocus",
+    "wait:400",
+    "fitcode",
+    "wait:800",
+    "open:C:/course/22/shop-safe/twice.sql",
+    "wait:1500",
+    "key:^g",
+    "wait:600",
+    "typeat:1",
+    "wait:400",
+    "key:{ENTER}",
+    "wait:500",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:250",
+    "typeat:BEGIN ISOLATION LEVEL REPEATABLE READ;",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:600"
+   ],
+   "lines": [],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 20.45,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P17_RUN",
+   "page": "17_one_picture",
+   "win": 1,
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -d shop -f twice.sql @9000"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 8.0,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P17_UPDATE",
+   "page": "17_one_picture",
+   "win": 2,
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -d shop -c \"UPDATE sales.orders SET amount = amount + 100 WHERE order_id = 10\" @4500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 6.0,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P17_WAIT",
+   "page": "17_one_picture",
+   "win": 1,
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 20.0,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P17_OUTSIDE",
+   "page": "17_one_picture",
+   "win": 2,
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -d shop -c \"SELECT sum(amount) FROM sales.orders\" @4500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 6.0,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P01_RUN_DIES",
+   "page": "01_cut_in_the_middle",
+   "win": 1,
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -d shop -f dies.sql @7000"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 9.0,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P01_KILL",
+   "page": "01_cut_in_the_middle",
+   "win": 2,
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -d shop -f kill.sql @4500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 6.0,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P01_WAIT",
+   "page": "01_cut_in_the_middle",
+   "win": 1,
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 9.0,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  },
+  {
+   "id": "P01_ASK",
+   "page": "01_cut_in_the_middle",
+   "win": 2,
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "psql -d shop -c \"SELECT order_id, paid, (SELECT count(*) FROM sales.payments AS p WHERE p.order_id = o.order_id) AS payments FROM sales.orders AS o WHERE order_id = 8\" @4500"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 6.0,
+   "typeMs": 200,
+   "fixtures": {},
+   "afterSha": {}
+  }
+ ],
+ "declares": {
+  "P08_MAKE_SLOW": [
+   "C:/course/22/shop-safe/slow.sql"
+  ],
+  "P13_MAKE_DIES": [
+   "C:/course/22/shop-safe/dies.sql"
+  ],
+  "P15_MAKE_TWICE": [
+   "C:/course/22/shop-safe/twice.sql"
+  ]
+ }
+}
