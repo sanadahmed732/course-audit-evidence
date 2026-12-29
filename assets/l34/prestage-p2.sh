@@ -14,8 +14,11 @@ for d in /c/Users/runneradmin/pgsql/bin /c/pg18/pgsql/bin '/c/Program Files/Post
   [ -x "$d/psql.exe" ] && { PGBIN="$d"; break; }
 done
 [ -n "$PGBIN" ] || { echo "PRESTAGE-L34 NO-PSQL-BIN"; exit 1; }
-export PATH="$PGBIN:$PATH"
+export PATH="/c/vscode/bin:$PGBIN:$PATH"
 psql --version || exit 1
+# the shim /c/vscode/bin/python is the interpreter pip installed into; the runner's own
+# python is a different one and has no sqlalchemy (run 52585264174 died there).
+python -c "import sqlalchemy, psycopg" || { echo "PRESTAGE-L34 WRONG-PYTHON $(command -v python)"; exit 1; }
 mkdir -p /c/course/34 || exit 1
 cp "$R/assets/l34/camera_payments.py" "$R/assets/l34/check_payments.py" "$R/assets/l34/start_payments.py" /c/course/34/ || exit 1
 cd /c/course/34 && python start_payments.py || exit 1
