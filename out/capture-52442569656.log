@@ -1,0 +1,456 @@
+03:39:32 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=4f2e5cf539f0086d83e19779ddcb7eb5d67cbbc17eb52aea75c1528f463b7d01 bytes=189032
+03:39:32 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+03:39:32 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+03:39:32 NOTIF-FAIL Attempted to perform an unauthorized operation.
+03:39:32 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+03:39:36 DISPLAY_SET rc=0
+SCREEN=1920x1080
+03:40:22 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+03:40:22 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+03:40:25 DUCKDB-OK 2.0.1
+03:40:25 STAGE=C:\course\01 with data, scripts, logs
+03:40:25 STAGE-CONTROL=C:\course\01-foundations\hello.py
+03:40:25 STAGE=assets/l2 into 02\scripts (early)
+03:40:25 STAGE=C:\course\02 with inbox, data, scripts, logs
+03:40:30 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+03:40:30 STAGE05-SOURCE=out/BEATSET-L20P2.json stage05=False
+03:40:30 STAGE=files from assets/l1
+03:40:42 PYMANAGER=msstore 0
+03:40:46 LEGACYLAUNCHER=0
+03:41:40 VSCODE=winget 0
+03:41:52 VSCODE=unpacked
+03:41:52 BASH=C:\Program Files\Git\bin\bash.exe
+03:41:52 TAKE-MODE=crop
+03:41:52 STARTDIR=/c/course/20/shop-totals FROM=out/BEATSET-L20P2.json
+03:41:52 LECTURE-DIR-CLEAN 20
+03:41:52 PRESTAGE rc=0 cmd=mkdir -p /c/course/17/shop-db
+03:41:52 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l20/17-pg_env /c/course/17/shop-db/pg.env
+03:41:53 PRESTAGE rc=0 cmd=printf "\nexport PATH=\"/c/Users/runneradmin/pgsql/bin:$PATH\"\n" >> /c/course/17/shop-db/pg.env
+03:42:09 PRESTAGE rc=0 cmd=bash /d/a/course-audit-evidence/course-audit-evidence/assets/l20/pg-setup.sh
+03:42:09 PRESTAGE rc=0 cmd=mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User
+03:42:09 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l20/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json
+03:42:10 PRESTAGE rc=0 cmd=mkdir -p /c/course/20
+03:42:10 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l20/start_totals.py /c/course/20/start_totals.py
+03:42:10 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l20/check_totals.py /c/course/20/check_totals.py
+03:42:10 PRESTAGE rc=0 cmd=cd /c/course/20 && python start_totals.py
+03:42:11 PRESTAGE rc=0 cmd=cd /c/course/20/shop-totals && git init -q -b main && git config user.email capture@local && git config user.name capture && git add . && git commit -q -m "Answer part one"
+03:42:11 PRESTAGE rc=0 cmd=ls /c/course/20/shop-totals
+03:42:11 PRESTAGE-OK startDir=/c/course/20/shop-totals
+03:42:11 RC=PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/course/20/shop-totals | 
+03:42:11 MINTTYRC=C:\Users\runneradmin\.minttyrc FONT=Consolas HEIGHT=28
+03:42:11 RUNNER=C:\Users\RUNNER~1\AppData\Local\Temp\course-run.cmd
+03:42:12 MINTTY_PID=6544
+03:42:15 TERM_HWND=262504 TITLE=GITBASH-CAPTURE                                                  
+03:42:15 MINTTY_CLIENT=1924x776 CELL=17.18x43.11
+03:42:18 TERM_RECT=-8,-8,1928,1040
+03:42:18 MINTTY_CLIENT_MAX=1920x1009
+03:42:18 TERMCLIENT_ORIGIN=0,23 size=1920x1009 take=1920x1009
+03:42:18 CLEARED_LAUNCHER
+03:42:19 GUIPROFILE=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile
+03:42:19 EDITOR-PROFILE-SEED path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=f541b3bfc723e64c bytes=1059
+03:42:19 EDITOR-PROFILE path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=f541b3bfc723e64c bytes=1059 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+03:42:19 EDITOR-PROFILE path=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json sha256=f541b3bfc723e64c bytes=1059 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+03:42:21 WARM-FROM-BEATSET=C:/course/20/shop-totals
+03:42:31 GUIWARM=hwnd 197274 rect 0,0,1920,1080 FULL=True title shop-totals - Visual Studio Code [Administrator]
+03:42:33 SHELL=hidden taskbar+icons
+03:42:33 TASKBAR auto-hide=on hidden-before-recording=true
+03:42:33 CLEAR-AFTER-FIT ctrl-l
+03:42:36 REC=started
+03:42:37 LECTURE-FROM-BRANCH=capture/l20p2
+03:42:37 CUE=GUI LECTURE=20 beatsetCue=True
+03:42:37 BEATSET-PROOF file=out/BEATSET-L20P2.json lecture=20 session=l20p2-capture beats=13 first_page=P2_RUN1
+03:42:37 GUARD=pass file=out/BEATSET-L20P2.json lecture=20 cwd=/c/course/20/shop-totals
+03:42:37 DRYRUN-PRESTAGE paths=8
+03:42:37 DRYRUN file=out/BEATSET-L20P2.json cwd=/c/course/20/shop-totals paths_checked=4 created_by_beats=7 failures=0
+03:42:37 BEATSET=l20p2-capture BEATS=13
+03:42:37 NEXT_CAPTURE=GUI LINES=0
+03:42:40 PREFLIGHT-GATE-FRAME out\gui-gate.png
+03:42:41 PREFLIGHT-GATE raw={"frame": "out\\gui-gate.png", "ok": true, "reasons": [], "editor_inked": 0.085, "tab_inked": 0.62} | 
+03:42:41 PREFLIGHT-GATE pass reasons=0
+03:42:41 BEAT_START=P2_RUN1 AT=7.977
+03:42:41 FIXTURE-OK P2_RUN1
+03:42:42 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+03:42:42 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:42:43 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:42:43 TERMCLEAR-PRE=P2_RUN1
+03:42:43 TYPE-MS beat=P2_RUN1 ms=73
+03:42:44 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:42:45 GUI=wait 500
+03:42:47 TERMFIT rect=0,0,1920,777 ok=True
+03:42:47 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:42:47 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:42:48 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:42:48 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:42:48 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:42:48 PROMPTWAIT=prompt waited=0.69
+03:42:49 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:42:49 LINE-CLEAR skip clean prompt
+03:42:50 TYPED=psql -f lines.sql T=17.23
+03:42:52 PROMPT-ROW-TOP y=119 green=39 cand=4,4,26,39
+03:42:52 PROMPT-ROW-TOP y=119 green=39 cand=4,4,26,39
+03:42:52 PROMPT-ROW-TOP y=119 green=39 cand=26,39,17,18
+03:42:52 PROMPTWAIT=prompt waited=0.74
+03:42:53 PROMPT-ROW-TOP y=119 green=39 cand=26,39,17,18
+03:42:53 LINE-CLEAR skip clean prompt
+03:42:57 TYPED=psql -P null=NULL -c "SELECT * FROM sales.lines" T=23.678
+03:42:58 PROMPT-ROW-TOP y=205 green=39 cand=4,4,26,39
+03:42:59 PROMPT-ROW-TOP y=205 green=39 cand=4,4,26,39
+03:42:59 PROMPT-ROW-TOP y=205 green=39 cand=26,39,17,18
+03:42:59 PROMPTWAIT=prompt waited=0.67
+03:42:59 PROMPT-ROW-TOP y=205 green=39 cand=26,39,17,18
+03:42:59 LINE-CLEAR skip clean prompt
+03:43:03 TYPED=psql -c "SELECT sum(amount) FROM sales.lines" T=29.82
+03:43:05 BEAT_START=P3_RUN2 AT=32.243
+03:43:05 FIXTURE-OK P3_RUN2
+03:43:06 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+03:43:06 PROMPT-ROW-TOP y=291 green=39 cand=4,4,26,39
+03:43:07 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:43:07 TERMCLEAR-PRE=P3_RUN2
+03:43:07 TYPE-MS beat=P3_RUN2 ms=63
+03:43:08 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:43:09 GUI=wait 500
+03:43:11 TERMFIT rect=0,0,1920,777 ok=True
+03:43:11 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:43:11 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:43:12 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:43:12 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:43:13 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:43:13 PROMPTWAIT=prompt waited=0.66
+03:43:13 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:43:13 LINE-CLEAR skip clean prompt
+03:43:16 TYPED=psql -c "SELECT avg(amount) FROM sales.orders" T=43.143
+03:43:18 PROMPT-ROW-TOP y=119 green=39 cand=4,4,26,39
+03:43:18 PROMPT-ROW-TOP y=119 green=39 cand=4,4,26,39
+03:43:18 PROMPT-ROW-TOP y=119 green=39 cand=26,39,17,18
+03:43:18 PROMPTWAIT=prompt waited=0.65
+03:43:18 PROMPT-ROW-TOP y=119 green=39 cand=26,39,17,18
+03:43:18 LINE-CLEAR skip clean prompt
+03:43:28 TYPED=psql -c "SELECT order_id, amount FROM sales.orders WHERE amount > (SELECT avg(amount) FROM sales.orders) ORDER BY amount DESC, order_id" T=54.719
+03:43:30 BEAT_START=P5_RUN3 AT=57.128
+03:43:30 FIXTURE-OK P5_RUN3
+03:43:31 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+03:43:31 PROMPT-ROW-TOP y=249 green=37 cand=4,37,24,15
+03:43:32 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:43:32 TERMCLEAR-PRE=P5_RUN3
+03:43:32 TYPE-MS beat=P5_RUN3 ms=45
+03:43:33 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:43:34 GUI=wait 500
+03:43:36 TERMFIT rect=0,0,1920,777 ok=True
+03:43:36 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:43:36 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:43:37 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:43:37 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:43:37 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:43:37 PROMPTWAIT=prompt waited=0.69
+03:43:38 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:43:38 LINE-CLEAR skip clean prompt
+03:43:44 TYPED=psql -c "SELECT order_id, amount FROM sales.orders WHERE order_id NOT IN (SELECT order_id FROM sales.payments) ORDER BY order_id" T=70.971
+03:43:45 PROMPT-ROW-TOP y=163 green=37 cand=4,37,24,15
+03:43:46 PROMPT-ROW-TOP y=163 green=37 cand=4,37,24,15
+03:43:46 PROMPT-ROW-TOP y=163 green=37 cand=37,24,15,20
+03:43:46 PROMPTWAIT=prompt waited=0.68
+03:43:46 PROMPT-ROW-TOP y=163 green=37 cand=37,24,15,20
+03:43:46 LINE-CLEAR skip clean prompt
+03:43:54 TYPED=psql -c "SELECT order_id, amount FROM sales.orders WHERE order_id NOT IN (SELECT order_id FROM sales.payments WHERE order_id IS NOT NULL) ORDER BY order_id" T=80.946
+03:43:57 BEAT_START=P6_RUN4 AT=83.367
+03:43:57 FIXTURE-OK P6_RUN4
+03:43:57 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+03:43:58 PROMPT-ROW-TOP y=291 green=39 cand=4,4,26,39
+03:43:58 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:43:59 TERMCLEAR-PRE=P6_RUN4
+03:43:59 TYPE-MS beat=P6_RUN4 ms=47
+03:43:59 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:44:00 GUI=wait 500
+03:44:02 TERMFIT rect=0,0,1920,777 ok=True
+03:44:02 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:44:02 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:44:03 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:44:03 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:44:04 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:44:04 PROMPTWAIT=prompt waited=0.7
+03:44:04 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:44:04 LINE-CLEAR skip clean prompt
+03:44:12 TYPED=psql -c "SELECT order_id, round(100 * amount / (SELECT sum(amount) FROM sales.orders), 1) AS share FROM sales.orders ORDER BY share DESC, order_id LIMIT 3" T=98.922
+03:44:13 PROMPT-ROW-TOP y=163 green=37 cand=4,37,24,15
+03:44:14 PROMPT-ROW-TOP y=163 green=37 cand=4,37,24,15
+03:44:14 PROMPT-ROW-TOP y=163 green=37 cand=37,24,15,20
+03:44:14 PROMPTWAIT=prompt waited=0.67
+03:44:14 PROMPT-ROW-TOP y=163 green=37 cand=37,24,15,20
+03:44:14 LINE-CLEAR skip clean prompt
+03:44:21 TYPED=psql -c "SELECT order_id FROM sales.orders WHERE amount > (SELECT amount FROM sales.orders WHERE customer_id = 4)" T=107.282
+03:44:23 BEAT_START=P7_RUN5 AT=109.704
+03:44:23 FIXTURE-OK P7_RUN5
+03:44:24 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+03:44:24 PROMPT-ROW-TOP y=291 green=39 cand=4,4,26,39
+03:44:24 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:44:25 TERMCLEAR-PRE=P7_RUN5
+03:44:25 TYPE-MS beat=P7_RUN5 ms=91
+03:44:26 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:44:26 GUI=wait 500
+03:44:28 TERMFIT rect=0,0,1920,777 ok=True
+03:44:28 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:44:29 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:44:29 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:44:30 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:44:30 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:44:30 PROMPTWAIT=prompt waited=0.74
+03:44:30 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:44:30 LINE-CLEAR skip clean prompt
+03:44:46 TYPED=psql -c "SELECT sum(o.amount) AS ours, sum(p.amount) AS received FROM sales.orders AS o JOIN sales.payments AS p ON p.order_id = o.order_id WHERE o.order_id = 5" T=132.776
+03:44:49 SETUP-OFFCAMERA rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l20/inside.sql /c/course/20/shop-totals/inside.sql
+03:44:49 BEAT_START=P8_RUN6 AT=135.399
+03:44:49 FIXTURE-OK P8_RUN6
+03:44:49 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+03:44:50 PROMPT-ROW-TOP y=163 green=37 cand=4,37,24,15
+03:44:50 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:44:51 TERMCLEAR-PRE=P8_RUN6
+03:44:51 TYPE-MS beat=P8_RUN6 ms=200
+03:44:51 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:44:52 GUI=wait 500
+03:44:54 TERMFIT rect=0,0,1920,777 ok=True
+03:44:54 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:44:54 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:44:55 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:44:55 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:44:56 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:44:56 PROMPTWAIT=prompt waited=0.72
+03:44:56 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:44:56 LINE-CLEAR skip clean prompt
+03:45:00 TYPED=psql -f inside.sql T=146.927
+03:45:03 SETUP-OFFCAMERA rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l20/named.sql /c/course/20/shop-totals/named.sql
+03:45:03 BEAT_START=P10_RUN7 AT=149.545
+03:45:03 FIXTURE-OK P10_RUN7
+03:45:04 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+03:45:04 PROMPT-ROW-TOP y=119 green=39 cand=4,4,26,39
+03:45:04 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:45:05 TERMCLEAR-PRE=P10_RUN7
+03:45:05 TYPE-MS beat=P10_RUN7 ms=200
+03:45:06 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:45:06 GUI=wait 500
+03:45:08 TERMFIT rect=0,0,1920,777 ok=True
+03:45:08 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:45:08 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:45:09 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:45:10 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:45:10 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:45:10 PROMPTWAIT=prompt waited=0.69
+03:45:10 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:45:10 LINE-CLEAR skip clean prompt
+03:45:14 TYPED=psql -f named.sql T=160.746
+03:45:17 SETUP-OFFCAMERA rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l20/above_average.sql /c/course/20/shop-totals/above_average.sql
+03:45:17 BEAT_START=P12_RUN8 AT=163.346
+03:45:17 FIXTURE-OK P12_RUN8
+03:45:17 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+03:45:17 PROMPT-ROW-TOP y=119 green=39 cand=4,4,26,39
+03:45:18 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:45:19 TERMCLEAR-PRE=P12_RUN8
+03:45:19 TYPE-MS beat=P12_RUN8 ms=200
+03:45:19 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:45:20 GUI=wait 500
+03:45:22 TERMFIT rect=0,0,1920,777 ok=True
+03:45:22 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:45:22 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:45:23 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:45:23 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:45:24 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:45:24 PROMPTWAIT=prompt waited=0.69
+03:45:24 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:45:24 LINE-CLEAR skip clean prompt
+03:45:29 TYPED=psql -f above_average.sql T=176.181
+03:45:32 BEAT_START=P14_RUN9 AT=178.589
+03:45:32 FIXTURE-OK P14_RUN9
+03:45:33 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+03:45:33 PROMPT-ROW-TOP y=119 green=39 cand=4,4,26,39
+03:45:33 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:45:34 TERMCLEAR-PRE=P14_RUN9
+03:45:34 TYPE-MS beat=P14_RUN9 ms=117
+03:45:35 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:45:35 GUI=wait 500
+03:45:37 TERMFIT rect=0,0,1920,777 ok=True
+03:45:37 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:45:37 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:45:38 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:45:39 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:45:39 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:45:39 PROMPTWAIT=prompt waited=0.64
+03:45:39 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:45:39 LINE-CLEAR skip clean prompt
+03:45:53 TYPED=psql -P null=NULL -c "SELECT region, count(*), sum(amount) FROM sales.lines GROUP BY region ORDER BY region" T=199.794
+03:45:56 SETUP-OFFCAMERA rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l20/camera_totals.py /c/course/20/camera_totals.py
+03:45:56 SETUP-OFFCAMERA rc=0 cmd=python /c/course/20/camera_totals.py 2
+03:45:56 BEAT_START=P19_RUN10 AT=202.897
+03:45:56 FIXTURE-OK P19_RUN10
+03:45:57 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+03:45:57 PROMPT-ROW-TOP y=205 green=39 cand=26,39,17,18
+03:45:57 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:45:58 TERMCLEAR-PRE=P19_RUN10
+03:45:58 TYPE-MS beat=P19_RUN10 ms=45
+03:45:59 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:45:59 GUI=wait 500
+03:46:02 TERMFIT rect=0,0,1920,777 ok=True
+03:46:02 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:46:02 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:46:03 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:46:03 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:46:03 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:46:03 PROMPTWAIT=prompt waited=0.73
+03:46:03 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:46:03 LINE-CLEAR skip clean prompt
+03:46:06 TYPED=python ../check_totals.py --part 2 T=212.304
+03:46:08 OUTPUT-SETTLE P19_RUN10 ticks=3 stable=3 changed=False
+03:46:09 PAGECLOSE-FOCUS try=1 fg=262504 term=262504
+03:46:33 PAGECLOSE-FOCUS try=2 fg=262504 term=262504
+03:46:57 PAGECLOSE-FOCUS try=3 fg=262504 term=262504
+03:47:00 PAGECLOSE=sentinel-screen P19_RUN10
+03:47:01 BEAT_START=P19_EDIT11 AT=267.87
+03:47:01 FIXTURE-OK P19_EDIT11
+03:47:01 TYPE-MS beat=P19_EDIT11 ms=200
+03:47:01 GUIOPEN target=report.sql exists=True rel=report.sql
+03:47:09 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+03:47:10 GUI=cli-open target=C:\course\20\shop-totals\report.sql
+03:47:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+03:47:13 GUI=cli-open report.sql opened=True
+03:47:13 GUIWINDOW=0,0,1920,1080 FULL=True title report.sql - shop-totals - Visual Studio Code [Administrator]
+03:47:13 GUI=open report.sql route=quickopen-or-newfile
+03:47:14 GUIWINDOW=0,0,1920,1080 HWND=197274
+03:47:18 FOCUSFIT fast=1 rect 0,0,1920,1080
+03:47:18 GUI=open report.sql refullscreen=asserted
+03:47:18 FOCUSFIT fast=1 rect 0,0,1920,1080
+03:47:19 GUI=overlay-dismiss esc=2
+03:47:20 SHOT=out\gui-preflight.png
+03:47:20 PREFLIGHT-VISUAL PASS
+03:47:21 GUI=wait 1200
+03:47:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+03:47:22 GUI=key ^{HOME}
+03:47:22 GUI=wait 250
+03:47:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+03:47:23 GUI=key {DOWN}
+03:47:23 GUI=wait 60
+03:47:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+03:47:24 GUI=key {DOWN}
+03:47:24 GUI=wait 60
+03:47:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+03:47:25 GUI=key {DOWN}
+03:47:25 GUI=wait 60
+03:47:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+03:47:26 GUI=key {DOWN}
+03:47:26 GUI=wait 60
+03:47:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+03:47:27 GUI=key {DOWN}
+03:47:27 GUI=wait 60
+03:47:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+03:47:28 GUI=key {DOWN}
+03:47:28 GUI=wait 60
+03:47:28 FOCUSFIT fast=1 rect 0,0,1920,1080
+03:47:29 GUI=key {DOWN}
+03:47:29 GUI=wait 60
+03:47:29 FOCUSFIT fast=1 rect 0,0,1920,1080
+03:47:30 GUI=key {DOWN}
+03:47:30 GUI=wait 60
+03:47:30 FOCUSFIT fast=1 rect 0,0,1920,1080
+03:47:30 GUI=key {DOWN}
+03:47:30 GUI=wait 60
+03:47:30 FOCUSFIT fast=1 rect 0,0,1920,1080
+03:47:31 GUI=key {DOWN}
+03:47:31 GUI=wait 60
+03:47:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+03:47:32 GUI=key {DOWN}
+03:47:32 GUI=wait 60
+03:47:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+03:47:33 GUI=key {DOWN}
+03:47:33 GUI=wait 60
+03:47:33 FOCUSFIT fast=1 rect 0,0,1920,1080
+03:47:34 GUI=key {END}
+03:47:34 GUI=wait 150
+03:47:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+03:47:35 GUI=key +{END}
+03:47:35 GUI=selection len=22 text=WHERE total > 336.08 | 
+03:47:36 GUI=wait 200
+03:47:36 FOCUSFIT fast=1 rect 0,0,1920,1080
+03:47:46 GUI=typeat len=43
+03:47:46 GUI=wait 300
+03:47:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+03:47:47 GUI=typed len=468 path=C:\course\20\shop-totals\report.sql
+03:47:49 GUI=savecheck path=C:\course\20\shop-totals\report.sql bytes=454
+03:47:49 GUI=file-after path=C:\course\20\shop-totals\report.sql chars=454 sha=2ec54c072d6fba2b52dd30f7f6e8b1b78ab7d26765f12462174e8ba0bdd5085d
+03:47:49 GUI=file-text WITH sold AS ( |     SELECT |         to_char(o.ordered_on, 'YYYY-MM') AS month, |         l.product, |         COALESCE(l.region, 'unknown') AS region, |         sum(l.amount) AS total |     FROM sales.lines AS l |     JOIN sales.orders AS o ON o.order_id = l.order_id |     GROUP BY month, l.product, l.region | ) | SELECT month, product, region, total | FROM sold | WHERE total > 336.08WHERE total > (SELECT avg(total) FROM sold) | ORDER BY month, total DESC, product, region; | 
+03:47:50 GUI=wait 900
+03:47:51 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:47:51 GUI=wait 500
+03:47:53 BEAT_START=P19_GIT12 AT=319.316
+03:47:53 FIXTURE-OK P19_GIT12
+03:47:53 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+03:47:53 PROMPT-ROW-TOP y=413 green=28 cand=24,15,20,28
+03:47:54 PROMPT-ROW-TOP y=35 green=26 cand=0,4,4,26
+03:47:55 TERMCLEAR-PRE=P19_GIT12
+03:47:55 TYPE-MS beat=P19_GIT12 ms=45
+03:47:55 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:47:56 GUI=wait 500
+03:47:58 TERMFIT rect=0,0,1920,777 ok=True
+03:47:58 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:47:59 TRANSITION-CLEAR P19_GIT12
+03:47:59 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:48:00 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:48:00 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:48:01 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:48:01 PROMPTWAIT=prompt waited=0.73
+03:48:01 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:48:01 LINE-CLEAR skip clean prompt
+03:48:02 TYPED=git add . T=328.554
+03:48:03 PROMPTWAIT=prompt waited=0.47
+03:48:04 LINE-CLEAR skip clean prompt
+03:48:07 TYPED=git commit -m "Take the average from the same step" T=333.275
+03:48:09 PROMPTWAIT=prompt waited=1.11
+03:48:09 LINE-CLEAR skip clean prompt
+03:48:11 TYPED=python ../check_totals.py --part 2 T=337.821
+03:48:26 OUTPUT-SETTLE P19_GIT12 ticks=30 stable=0 changed=True
+03:48:26 PAGECLOSE-FOCUS try=1 fg=262504 term=262504
+03:48:29 PAGECLOSE=sentinel-screen P19_GIT12
+03:48:29 PAGE-EXPECT-ADVISORY P19_GIT12 no readback; declared=1 file changed
+03:48:30 BEAT_START=P1_RUN13 AT=357.015
+03:48:30 FIXTURE-OK P1_RUN13
+03:48:31 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+03:48:32 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:48:32 TERMCLEAR-PRE=P1_RUN13
+03:48:32 TYPE-MS beat=P1_RUN13 ms=165
+03:48:33 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:48:33 GUI=wait 500
+03:48:36 TERMFIT rect=0,0,1920,777 ok=True
+03:48:36 TERMFOCUS=True fg=262504 term=262504 editor=197274
+03:48:37 TRANSITION-CLEAR P1_RUN13
+03:48:37 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:48:38 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:48:38 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:48:38 PROMPT-ROW-TOP y=33 green=39 cand=4,4,26,39
+03:48:38 PROMPTWAIT=prompt waited=0.75
+03:48:39 PROMPT-ROW-TOP y=33 green=39 cand=26,39,17,18
+03:48:39 LINE-CLEAR skip clean prompt
+03:48:44 TYPED=source ../../17/shop-db/pg.env T=370.908
+03:48:45 PROMPT-ROW-TOP y=77 green=37 cand=4,37,24,15
+03:48:46 PROMPT-ROW-TOP y=77 green=37 cand=4,37,24,15
+03:48:46 PROMPT-ROW-TOP y=77 green=37 cand=37,24,15,20
+03:48:46 PROMPTWAIT=prompt waited=0.7
+03:48:46 PROMPT-ROW-TOP y=77 green=37 cand=37,24,15,20
+03:48:46 LINE-CLEAR skip clean prompt
+03:48:51 TYPED=psql -f above_average.sql T=377.772
+03:48:53 VERIFY-COUNT expected=0 got=0
+03:48:54 REC_EXITED=True MKV_BYTES=8801380
+03:48:54 CROP-GEOM effective=1920x1009 fullscreen=False take=1680x640
+03:48:54 CROP-CLIENT-ASSERT crop=0,23 client=0,23
+03:48:54 CROP=crop=1908:726:0:23,scale=1680:640
+03:49:38 TAKE-GEOM=1680,640
+03:49:38 TAKE=out\L1-REHEARSAL.mp4 BYTES=7090169
+03:49:38 CAPTAKE=out\GUI.mp4 EXISTS=True BYTES=7090169
+03:49:39 FRAME=t3 AT=3 FILE=out\L1-REHEARSAL-t3.png
+03:49:39 FRAME=t15 AT=8 FILE=out\L1-REHEARSAL-t15.png
+03:49:39 FRAME=t30 AT=378.7 FILE=out\L1-REHEARSAL-t30.png
+03:49:39 FRAME-GATE edge_wallpaper_frac=0 bottom3=checked right3=checked
+03:49:39 FRAME-BOTTOM-EDGE none in the last 60 rows
+03:49:39 BASH-CAPTURE: harness ran | screen=1920x1080 | terminal=mintty Consolas 28px from .minttyrc | take=1680,640 duration=380.166667 | python=Python 3.14.11
+03:49:39 EVIDENCE=out\direct-python-52442569656.txt out\resolution-52442569656.txt
+03:49:39 CAPTURE_COMMITTED=GUI | cue GUI | run 52442569656 | command appears at 17.23s | 2026-12-29 03:49:39 |  |
+03:49:39 STATE-DUMP=none
+03:49:43 API_UPLOAD=fail Response status code does not indicate success: 401 (Unauthorized).
+03:49:43 GIT_PUSH=0
+03:49:43 TAKE-HEALTH=pass beats=13/13 pages=11 opened_ok=1 opened_fail=0 verify_fail=0 files_checked=0 files_fail=0 clip=out\GUI.mp4 bytes=7090169 inputs=main@c4393816cabcacc37c420e9520e53b8584fbc00b run=52442569656
+03:49:43 BASH-CAPTURE-DONE
