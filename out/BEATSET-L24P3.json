@@ -1,0 +1,148 @@
+{
+ "lecture": 24,
+ "cwd": "/c/course",
+ "session": "l24-p3",
+ "warm": "C:/course",
+ "prestage": [
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l24/prestage-p2.sh",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/vscode/bin && for d in /c/Users/runneradmin/pgsql/bin /c/tools/pgsql/bin; do if [ -x \"$d/psql.exe\" ]; then printf '#!/bin/bash\\nexec \"%s/psql.exe\" \"$@\"\\n' \"$d\" > /c/vscode/bin/psql; fi; done; chmod +x /c/vscode/bin/psql && /c/vscode/bin/psql --version",
+  "grep -q PGDATABASE /c/course/17/shop-db/pg.env || echo 'export PGDATABASE=shop' >> /c/course/17/shop-db/pg.env; cat /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l21/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "ls /c/course"
+ ],
+ "seed": [],
+ "declares": {
+  "P10_MAP_ONE": [
+   "C:/course/24/shop-flow/bank.csv"
+  ],
+  "P10_MAP_TWO": [
+   "C:/course/24/shop-flow/bank.csv"
+  ]
+ },
+ "beats": [
+  {
+   "id": "P10_CD",
+   "page": "24-P10_draw_the_map",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cd /c/course/24/shop-flow @2500",
+    "source /c/course/17/shop-db/pg.env @2500"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P10_BANK_CSV",
+   "page": "24-P10_draw_the_map",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "newfile",
+    "wait:1200",
+    "save:C:/course/24/shop-flow/bank.csv",
+    "wait:1000",
+    "typeat:from,to,how",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:bank,lake,batch",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:warehouse,accountant,batch",
+    "wait:300",
+    "key:^s",
+    "wait:1400",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P10_MAP_ONE",
+   "page": "24-P10_draw_the_map",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python show_map.py bank.csv @5000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 4,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P10_MAP_LINE",
+   "page": "24-P10_draw_the_map",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "open:C:/course/24/shop-flow/bank.csv",
+    "wait:1600",
+    "key:^{HOME}",
+    "wait:300",
+    "key:{DOWN 1}",
+    "wait:300",
+    "key:{END}",
+    "wait:250",
+    "key:{ENTER}",
+    "wait:350",
+    "typeat:lake,warehouse,batch",
+    "wait:400",
+    "key:^s",
+    "wait:1400",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P10_MAP_TWO",
+   "page": "24-P10_draw_the_map",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python show_map.py bank.csv @5000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  }
+ ]
+}
