@@ -1,0 +1,40 @@
+20:32:59 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1 sha256=e3214bc62de29857aecabd1ee90bdb93b41aec1f0a94ced9265d06bdf1a91aba bytes=211980
+20:32:59 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+20:32:59 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+20:32:59 NOTIF-FAIL Attempted to perform an unauthorized operation.
+20:32:59 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+20:33:03 DISPLAY_SET rc=0
+SCREEN=1920x1080
+20:33:31 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+20:33:31 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+20:33:33 DUCKDB-OK 2.0.1
+20:33:33 STAGE=C:\course\01 with data, scripts, logs
+20:33:33 STAGE-CONTROL=C:\course\01-foundations\hello.py
+20:33:33 STAGE=assets/l2 into 02\scripts (early)
+20:33:33 STAGE=C:\course\02 with inbox, data, scripts, logs
+20:33:35 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+20:33:35 STAGE05-SOURCE=out/BEATSET-L31P1.json stage05=False
+20:33:35 STAGE=files from assets/l1
+20:33:47 PYMANAGER=msstore 0
+20:33:50 LEGACYLAUNCHER=0
+20:34:36 VSCODE=winget 0
+20:34:48 VSCODE=unpacked
+20:34:48 BASH=C:\Program Files\Git\bin\bash.exe
+20:34:48 TWOWIN-FLAG=False
+20:34:48 TAKE-MODE=crop
+20:34:48 CLIPBOARD-PROBE ok=True len=13
+20:34:48 STARTDIR=/c/course FROM=out/BEATSET-L31P1.json
+20:34:48 LECTURE-DIR-CLEAN 31
+20:34:49 PRESTAGE rc=0 cmd=git config --global user.email capture@local && git config --global user.name capture
+20:34:49 PRESTAGE rc=0 cmd=echo DIAG_WHERE_PSQL=$(where psql 2>&1 | tr '\n' ';') DIAG_PG18=$(ls -d /c/pg18/pgsql/bin 2>/dev/null) DIAG_UR=$(ls -d /c/Users/runneradmin/pgsql/bin 2>/dev/null)
+20:35:23 PRESTAGE rc=0 cmd=bash /d/a/course-audit-evidence/course-audit-evidence/assets/l31/pg-setup.sh
+20:35:23 PRESTAGE rc=0 cmd=export PATH="/c/pg18/pgsql/bin:$PATH" && mkdir -p /c/vscode/bin /c/course/17/shop-db /c/course/30/shop-profile
+20:35:23 PRESTAGE rc=0 cmd=printf '#!/bin/bash\nexec "/c/pg18/pgsql/bin/psql.exe" "$@"\n' > /c/vscode/bin/psql && chmod +x /c/vscode/bin/psql && /c/vscode/bin/psql --version
+20:35:24 PRESTAGE rc=0 cmd=printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version
+20:35:24 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l31/pg.env /c/course/17/shop-db/pg.env && (grep -q '^export PGDATABASE=' /c/course/17/shop-db/pg.env || echo 'export PGDATABASE=shop' >> /c/course/17/shop-db/pg.env)
+20:35:24 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l31/map.csv /c/course/30/shop-profile/map.csv
+20:35:24 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l31/camera_design.py /d/a/course-audit-evidence/course-audit-evidence/assets/l31/check_design.py /d/a/course-audit-evidence/course-audit-evidence/assets/l31/start_design.py /c/course/
+20:35:25 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l31/input-design/design.md /d/a/course-audit-evidence/course-audit-evidence/assets/l31/input-design/plan.py /d/a/course-audit-evidence/course-audit-evidence/assets/l31/input-design/loads.csv /c/course/
+20:35:25 PRESTAGE-OK startDir=/c/course
+20:35:25 RC-EXTRA lines=7
+20:35:25 RC=PS1='\w \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/course | export PATH="/c/Users/runneradmin/pgsql/bin:$PATH" | set -a | . /c/course/17/shop-db/pg.env | set +a | export PGDATABASE=shop | export PSQL_PAGER=cat | export PAGER=cat | 
