@@ -1041,6 +1041,14 @@ function Check-Or-Repair([string]$path, $want, [string]$beat) {
   $got = ([System.IO.File]::ReadAllText($path)) -replace "`r`n", "`n"
   $gl = @($got.TrimEnd("`n") -split "`n")
   $wl = @($want)
+  # a page that declares only the lines it writes is not declaring the whole file: when every
+  # wanted line is present, the file is right even though its line count is larger (run 52589267243:
+  # load_new.sql want=1 got=8, refundload.sql want=8 got=17).
+  if ($gl.Count -ne $wl.Count) {
+    $missing = @($wl | Where-Object { $_ -and ($gl -notcontains [string]$_) })
+    if ($missing.Count -eq 0) { Log ('LINEOK-CONTAINS=' + $path + ' want=' + $wl.Count + ' file=' + $gl.Count); return }
+    Log ('LINEMISSING=' + $path + ' missing=' + ($missing -join ' | '))
+  }
   $firstBad = -1
   if ($gl.Count -eq $wl.Count) {
     for ($i = 0; $i -lt $wl.Count; $i++) { if ($gl[$i] -ne $wl[$i]) { $firstBad = $i; break } }
