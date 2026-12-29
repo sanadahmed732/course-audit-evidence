@@ -1,0 +1,597 @@
+{
+ "lecture": 25,
+ "session": "l25-p2",
+ "cwd": "/c/course",
+ "warm": "C:/course",
+ "prestage": [
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l25/prestage-p2.sh"
+ ],
+ "beats": [
+  {
+   "id": "P03_SHEET",
+   "page": "25-P03_break_the_sheet",
+   "cue": "25-P03",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d tanta -f sheet.sql",
+    "psql -d tanta -c \"SELECT card, count(DISTINCT phone) FROM old.sheet GROUP BY card ORDER BY card\"",
+    "psql -d tanta -c \"SELECT phone FROM old.sheet WHERE card = 'C04'\" -c \"BEGIN\" -c \"DELETE FROM old.sheet WHERE order_id = 4\" -c \"SELECT phone FROM old.sheet WHERE card = 'C04'\" -c \"ROLLBACK\""
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "CREATE TABLE",
+    "C01",
+    "ROLLBACK"
+   ],
+   "linesAfter": 0,
+   "pad": 14.64,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P05_NOTHIRD",
+   "page": "25-P05_no_third_place",
+   "cue": "25-P05",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d tanta -c \"UPDATE old.sheet SET item_3 = 'Tea' WHERE order_id = 1\"",
+    "psql -d tanta -c \"SELECT count(*) FROM old.sheet WHERE item_1 = 'Oil'\"",
+    "psql -d tanta -c \"SELECT count(*) FROM old.sheet WHERE item_1 = 'Oil' OR item_2 = 'Oil'\""
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "does not exist",
+   "expectLines": [
+    "does not exist"
+   ],
+   "linesAfter": 0,
+   "pad": 14.6,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P07_CODE",
+   "page": "25-P07_into_rows",
+   "cue": "25-P07",
+   "gui": [
+    "termfocus",
+    "wait:500",
+    "wait:400"
+   ],
+   "lines": [
+    "code ."
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 15.76,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P07_WRITE",
+   "page": "25-P07_into_rows",
+   "cue": "25-P07",
+   "gui": [
+    "wait:900",
+    "newfile",
+    "wait:900",
+    "typeat:DROP TABLE IF EXISTS old.first;\nCREATE TABLE old.first AS\nSELECT order_id, ordered_on, card, customer, phone, item_1 AS product, unit_1 AS unit, qty_1 AS quantity, price_1 AS price\nFROM old.sheet\nUNION ALL\nSELECT order_id, ordered_on, card, customer, phone, item_2, unit_2, qty_2, price_2\nFROM old.sheet\nWHERE item_2 IS NOT NULL;\nALTER TABLE old.first ADD PRIMARY KEY (order_id, product);",
+    "wait:500",
+    "save:first.sql",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 15.76,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45,
+   "declares": [
+    "C:/course/25/shop-model/first.sql"
+   ]
+  },
+  {
+   "id": "P07_RUN",
+   "page": "25-P07_into_rows",
+   "cue": "25-P07",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d tanta -f first.sql",
+    "psql -d tanta -c \"SELECT count(*) FROM old.first WHERE product = 'Oil'\"",
+    "psql -d tanta -c \"SELECT order_id, customer, phone, product, unit, quantity, price FROM old.first ORDER BY order_id, product\""
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "CREATE TABLE",
+    "ALTER TABLE"
+   ],
+   "linesAfter": 0,
+   "pad": 15.76,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P09_SUGAR",
+   "page": "25-P09_sugar_has_a_place",
+   "cue": "25-P09",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d tanta -c \"INSERT INTO old.first (product, unit) VALUES ('Sugar', 'kg')\""
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "violates not-null constraint",
+   "expectLines": [
+    "violates not-null constraint"
+   ],
+   "linesAfter": 0,
+   "pad": 17.12,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P09_WRITE",
+   "page": "25-P09_sugar_has_a_place",
+   "cue": "25-P09",
+   "gui": [
+    "wait:600",
+    "newfile",
+    "wait:900",
+    "typeat:DROP TABLE IF EXISTS old.products, old.lines, old.orders;\nCREATE TABLE old.products AS SELECT DISTINCT product, unit FROM old.first;\nCREATE TABLE old.lines AS SELECT order_id, product, quantity, price FROM old.first;\nCREATE TABLE old.orders AS SELECT DISTINCT order_id, ordered_on, card, customer, phone FROM old.first;\nALTER TABLE old.products ADD PRIMARY KEY (product);\nALTER TABLE old.orders ADD PRIMARY KEY (order_id);",
+    "wait:500",
+    "save:second.sql",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 17.12,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45,
+   "declares": [
+    "C:/course/25/shop-model/second.sql"
+   ]
+  },
+  {
+   "id": "P09_RUN",
+   "page": "25-P09_sugar_has_a_place",
+   "cue": "25-P09",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d tanta -f second.sql",
+    "psql -d tanta -c \"INSERT INTO old.products (product, unit) VALUES ('Sugar', 'kg')\"",
+    "psql -d tanta -c \"SELECT * FROM old.products ORDER BY product\""
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "CREATE TABLE",
+    "INSERT 0 1",
+    "Sugar"
+   ],
+   "linesAfter": 0,
+   "pad": 17.12,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P11_WRITE",
+   "page": "25-P11_two_monas",
+   "cue": "25-P11",
+   "gui": [
+    "wait:600",
+    "newfile",
+    "wait:900",
+    "typeat:BEGIN;\nDROP TABLE IF EXISTS old.customers;\nCREATE TABLE old.customers AS\nSELECT DISTINCT card, customer, phone FROM old.orders;\nALTER TABLE old.customers ADD PRIMARY KEY (card);\nALTER TABLE old.orders DROP COLUMN customer, DROP COLUMN phone;\nCOMMIT;",
+    "wait:500",
+    "save:third.sql",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 15.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45,
+   "declares": [
+    "C:/course/25/shop-model/third.sql"
+   ]
+  },
+  {
+   "id": "P11_FAIL",
+   "page": "25-P11_two_monas",
+   "cue": "25-P11",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d tanta -f third.sql"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "is duplicated",
+   "expectLines": [
+    "could not create unique index",
+    "is duplicated",
+    "ROLLBACK"
+   ],
+   "linesAfter": 0,
+   "pad": 15.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P11_FIX",
+   "page": "25-P11_two_monas",
+   "cue": "25-P11",
+   "gui": [
+    "wait:600",
+    "open:third.sql",
+    "wait:1200",
+    "key:^{HOME}",
+    "wait:200",
+    "key:{DOWN}",
+    "wait:80",
+    "key:{DOWN}",
+    "wait:80",
+    "key:{DOWN}",
+    "wait:80",
+    "key:{END}",
+    "wait:200",
+    "key:+{HOME}",
+    "wait:200",
+    "typeat:SELECT DISTINCT ON (card) card, customer, phone FROM old.orders ORDER BY card, ordered_on DESC;",
+    "wait:400",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 15.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P11_RUN",
+   "page": "25-P11_two_monas",
+   "cue": "25-P11",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d tanta -f third.sql",
+    "psql -d tanta -c \"SELECT * FROM old.customers ORDER BY card\""
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "ALTER TABLE",
+    "COMMIT"
+   ],
+   "linesAfter": 0,
+   "pad": 15.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P12_LOST",
+   "page": "25-P12_nothing_lost",
+   "cue": "25-P12",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d tanta -f tables.sql",
+    "psql -d tanta -f move.sql",
+    "psql -d tanta -c \"SELECT count(*), sum(quantity * price) FROM old.first\"",
+    "psql -d tanta -c \"SELECT count(*), sum(quantity * price) FROM sales.lines\"",
+    "psql -d tanta -f lost.sql"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "CREATE TABLE",
+    "1100.00",
+    "010-0001"
+   ],
+   "linesAfter": 0,
+   "pad": 17.32,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P17_CHECK",
+   "page": "25-P17_phone_twice",
+   "cue": "25-P17",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_model.py --part 2"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "NOT READY",
+   "expectLines": [
+    "WRONG",
+    "NOT READY"
+   ],
+   "linesAfter": 0,
+   "pad": 13.48,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P17_FIX1",
+   "page": "25-P17_phone_twice",
+   "cue": "25-P17",
+   "gui": [
+    "wait:600",
+    "open:buying/tables.sql",
+    "wait:1200",
+    "key:^{HOME}",
+    "wait:200",
+    "key:{DOWN}",
+    "wait:70",
+    "key:{DOWN}",
+    "wait:70",
+    "key:{DOWN}",
+    "wait:70",
+    "key:{DOWN}",
+    "wait:70",
+    "key:{DOWN}",
+    "wait:70",
+    "key:{DOWN}",
+    "wait:70",
+    "key:{DOWN}",
+    "wait:70",
+    "key:{DOWN}",
+    "wait:70",
+    "key:{DOWN}",
+    "wait:70",
+    "key:{DOWN}",
+    "wait:70",
+    "key:{DOWN}",
+    "wait:70",
+    "key:{DOWN}",
+    "wait:70",
+    "key:{DOWN}",
+    "wait:70",
+    "key:{DOWN}",
+    "wait:70",
+    "key:{END}",
+    "wait:200",
+    "key:+{HOME}",
+    "wait:200",
+    "typeat:    code text NOT NULL REFERENCES buying.suppliers",
+    "wait:400",
+    "key:{DOWN}",
+    "wait:150",
+    "key:+{END}",
+    "wait:150",
+    "key:{BACKSPACE}",
+    "wait:200",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:400"
+   ],
+   "lines": [],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 13.48,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P17_FIX2",
+   "page": "25-P17_phone_twice",
+   "cue": "25-P17",
+   "gui": [
+    "wait:600",
+    "open:buying/fill.sql",
+    "wait:1200",
+    "key:^{HOME}",
+    "wait:200",
+    "key:{DOWN}",
+    "wait:70",
+    "key:{DOWN}",
+    "wait:70",
+    "key:{DOWN}",
+    "wait:70",
+    "key:{DOWN}",
+    "wait:70",
+    "key:{DOWN}",
+    "wait:70",
+    "key:{DOWN}",
+    "wait:70",
+    "key:{DOWN}",
+    "wait:70",
+    "key:{DOWN}",
+    "wait:70",
+    "key:{END}",
+    "wait:200",
+    "key:+{HOME}",
+    "wait:200",
+    "typeat:INSERT INTO buying.buys (buy_id, bought_on, code)",
+    "wait:400",
+    "key:{DOWN}",
+    "wait:150",
+    "key:{END}",
+    "wait:150",
+    "key:+{HOME}",
+    "wait:200",
+    "typeat:SELECT buy_id, bought_on, code FROM old.buying;",
+    "wait:400",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 13.48,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P17_GIT",
+   "page": "25-P17_phone_twice",
+   "cue": "25-P17",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "git add .",
+    "git commit -m \"Keep the phone in one place\""
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "files changed"
+   ],
+   "linesAfter": 0,
+   "pad": 13.48,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P17_CHECK2",
+   "page": "25-P17_phone_twice",
+   "cue": "25-P17",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_model.py --part 2"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "READY",
+   "expectLines": [
+    "OK",
+    "READY"
+   ],
+   "linesAfter": 0,
+   "pad": 13.48,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P01_EVERYWHERE",
+   "page": "25-P01_once_everywhere",
+   "cue": "25-P01",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "source ../../17/shop-db/pg.env",
+    "psql -d tanta -f again.sql",
+    "psql -d tanta -c \"UPDATE sales.customers SET phone = '010-0011' WHERE card = 'C01'\"",
+    "psql -d tanta -f again.sql"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "UPDATE 1",
+    "010-0011"
+   ],
+   "linesAfter": 0,
+   "pad": 13.16,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ],
+ "declares": {
+  "P07_WRITE": [
+   "C:/course/25/shop-model/first.sql"
+  ],
+  "P09_WRITE": [
+   "C:/course/25/shop-model/second.sql"
+  ],
+  "P11_WRITE": [
+   "C:/course/25/shop-model/third.sql"
+  ]
+ }
+}
