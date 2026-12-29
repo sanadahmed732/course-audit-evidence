@@ -1,0 +1,103 @@
+**********************
+PowerShell transcript start
+Start time: 20261229012336
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\b33eafae-0715-42bd-805c-ed0a25ac1e51.ps1'
+Process ID: 9124
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+01:23:36 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=4f2e5cf539f0086d83e19779ddcb7eb5d67cbbc17eb52aea75c1528f463b7d01 bytes=189032
+01:23:36 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+01:23:36 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+01:23:36 NOTIF-FAIL Attempted to perform an unauthorized operation.
+01:23:36 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+01:23:40 DISPLAY_SET rc=0
+SCREEN=1920x1080
+01:24:10 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+01:24:10 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+01:24:13 DUCKDB-OK 2.0.1
+01:24:13 STAGE=C:\course\01 with data, scripts, logs
+01:24:13 STAGE-CONTROL=C:\course\01-foundations\hello.py
+01:24:13 STAGE=assets/l2 into 02\scripts (early)
+01:24:13 STAGE=C:\course\02 with inbox, data, scripts, logs
+01:24:16 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+01:24:16 STAGE05-SOURCE=out/BEATSET-L18P2.json stage05=False
+01:24:16 STAGE=files from assets/l1
+01:24:26 PYMANAGER=msstore 0
+01:24:29 LEGACYLAUNCHER=0
+01:25:13 VSCODE=winget 0
+01:25:24 VSCODE=unpacked
+01:25:24 BASH=C:\Program Files\Git\bin\bash.exe
+01:25:24 TAKE-MODE=crop
+01:25:24 STARTDIR=/c/course/18/shop-queries FROM=out/BEATSET-L18P2.json
+01:25:24 LECTURE-DIR-CLEAN 18
+01:25:24 PRESTAGE rc=0 cmd=mkdir -p /c/pgsql
+01:25:25 PRESTAGE rc=0 cmd=[ -f /c/pgsql/bin/psql.exe ] || curl -L --fail --max-time 600 -o /c/pg18.zip "https://sbp.enterprisedb.com/getfile.jsp?fileid=1260725"
+01:25:26 PRESTAGE rc=0 cmd=[ -f /c/pgsql/bin/psql.exe ] || ls -l /c/pg18.zip
+01:25:26 PRESTAGE rc=0 cmd=[ -f /c/pgsql/bin/psql.exe ] || rm -rf /c/pgx
+01:25:26 PRESTAGE rc=0 cmd=[ -f /c/pgsql/bin/psql.exe ] || mkdir -p /c/pgx
+01:25:50 PRESTAGE rc=0 cmd=[ -f /c/pgsql/bin/psql.exe ] || /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe -c "import zipfile;zipfile.ZipFile('C:/pg18.zip').extractall('C:/pgx')"
+01:26:12 PRESTAGE rc=0 cmd=[ -f /c/pgsql/bin/psql.exe ] || cp -r /c/pgx/pgsql/. /c/pgsql/
+01:26:12 PRESTAGE rc=0 cmd=ls -l /c/pgsql/bin/psql.exe
+01:26:20 PRESTAGE rc=0 cmd=[ -f /c/pgdata/PG_VERSION ] || /c/pgsql/bin/initdb.exe -D /c/pgdata -U postgres -A trust -E UTF8
+01:26:20 PRESTAGE rc=0 cmd=/c/pgsql/bin/pg_ctl.exe -D /c/pgdata -l /c/pgdata/server.log -o "-p 5432" -w -t 60 start > /dev/null 2>&1 < /dev/null
+01:26:24 PRESTAGE rc=0 cmd=sleep 4
+01:26:24 PRESTAGE rc=0 cmd=export PGPASSWORD='write-your-password-here'
+01:26:25 PRESTAGE rc=0 cmd=export PGPASSWORD='write-your-password-here'
+01:26:25 PRESTAGE rc=0 cmd=/c/pgsql/bin/psql.exe -h localhost -U postgres -d postgres -c "ALTER USER postgres PASSWORD 'write-your-password-here'"
+01:26:25 PRESTAGE rc=0 cmd=/c/pgsql/bin/createdb.exe -h localhost -U postgres shop
+01:26:25 PRESTAGE rc=0 cmd=mkdir -p /c/course
+01:26:25 PRESTAGE rc=0 cmd=mkdir -p /c/vscode/bin && printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version
+01:26:26 PRESTAGE rc=0 cmd=rm -rf /c/course/18 /c/course/17
+01:26:26 PRESTAGE rc=0 cmd=mkdir -p /c/course/17
+01:26:26 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l17/start_db.py /c/course/17/
+01:26:26 PRESTAGE rc=0 cmd=cd /c/course/17 && /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe start_db.py
+01:26:26 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l18/start_queries.py /d/a/course-audit-evidence/course-audit-evidence/assets/l18/check_queries.py /d/a/course-audit-evidence/course-audit-evidence/assets/l18/camera_queries.py /c/course/
+01:26:27 PRESTAGE rc=0 cmd=export PATH="/c/pgsql/bin:$PATH"; export PGPASSWORD='write-your-password-here'; psql -h localhost -U postgres -d shop -v ON_ERROR_STOP=1 -c "DROP SCHEMA IF EXISTS sales CASCADE" && psql -h localhost -U postgres -d shop -v ON_ERROR_STOP=1 -c "CREATE SCHEMA sales" && psql -h localhost -U postgres -d shop -v ON_ERROR_STOP=1 -c "CREATE TABLE sales.customers (customer_id integer PRIMARY KEY, name text NOT NULL, card text UNIQUE, joined_on date NOT NULL)" && psql -h localhost -U postgres -d shop -v ON_ERROR_STOP=1 -c "CREATE TABLE sales.orders (order_id integer PRIMARY KEY, customer_id integer NOT NULL REFERENCES sales.customers, ordered_on date NOT NULL, amount numeric(10,2) NOT NULL CHECK (amount > 0), paid boolean NOT NULL DEFAULT false)"
+01:26:27 PRESTAGE rc=0 cmd=export PATH="/c/pgsql/bin:$PATH"; psql -h localhost -U postgres -d shop -c "SELECT count(*) FROM sales.customers"
+01:26:27 PRESTAGE rc=0 cmd=mkdir -p /c/course/18
+01:26:27 PRESTAGE rc=0 cmd=cp /c/course/start_queries.py /c/course/check_queries.py /c/course/camera_queries.py /c/course/18/
+01:26:27 PRESTAGE rc=0 cmd=cd /c/course/18 && /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe start_queries.py
+01:26:28 PRESTAGE rc=0 cmd=export PATH="/c/pgsql/bin:$PATH"; export PGPASSWORD='write-your-password-here'; cd /c/course/18/shop-queries && psql -h localhost -U postgres -d shop -v ON_ERROR_STOP=1 -f fill.sql
+01:26:28 PRESTAGE rc=0 cmd=cd /c/course/18/shop-queries && /c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe ../camera_queries.py 1
+01:26:28 PRESTAGE rc=0 cmd=cd /c/course/18/shop-queries && printf 'SELECT order_id, amount\nFROM sales.orders\nORDER BY amount DESC, order_id\nLIMIT 3;\n' > top_three.sql
+01:26:29 PRESTAGE rc=128 cmd=cd /c/course/18/shop-queries && git init -b main && git add . && git commit -m "Answer part one"
+PS>TerminatingError(): "PRESTAGE-FAIL rc=128 cd /c/course/18/shop-queries && git init -b main && git add . && git commit -m "Answer part one" :: Initialized empty Git repository in C:/course/18/shop-queries/.git/ | warning: in the working copy of 'TASK.md', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of 'buyers.sql', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of 'discount.sql', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of 'fill.sql', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of 'top_three.sql', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of 'two_customers.sql', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of 'two_weeks.sql', LF will be replaced by CRLF the next time Git touches it | Author identity unknown |  | *** Please tell me who you are. |  | Run |  |   git config --global user.email "you@example.com" |   git config --global user.name "Your Name" |  | to set your account's default identity. | Omit --global to set the identity only in this repository. |  | fatal: unable to auto-detect email address (got 'runneradmin@runnervm8z2it.(none)') |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=128 cd /c/course/18/shop-queries && git init -b main && git add . && git commit -m "Answer part one" :: Initialized empty Git repository in C:/course/18/shop-queries/.git/ | warning: in the working copy of 'TASK.md', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of 'buyers.sql', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of 'discount.sql', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of 'fill.sql', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of 'top_three.sql', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of 'two_customers.sql', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of 'two_weeks.sql', LF will be replaced by CRLF the next time Git touches it | Author identity unknown |  | *** Please tell me who you are. |  | Run |  |   git config --global user.email "you@example.com" |   git config --global user.name "Your Name" |  | to set your account's default identity. | Omit --global to set the identity only in this repository. |  | fatal: unable to auto-detect email address (got 'runneradmin@runnervm8z2it.(none)') |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=128 cd /c/course/18/shop-queries && git init -b main && git add . && git commit -m "Answer part one" :: Initialized empty Git repository in C:/course/18/shop-queries/.git/ | warning: in the working copy of 'TASK.md', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of 'buyers.sql', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of 'discount.sql', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of 'fill.sql', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of 'top_three.sql', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of 'two_customers.sql', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of 'two_weeks.sql', LF will be replaced by CRLF the next time Git touches it | Author identity unknown |  | *** Please tell me who you are. |  | Run |  |   git config --global user.email "you@example.com" |   git config --global user.name "Your Name" |  | to set your account's default identity. | Omit --global to set the identity only in this repository. |  | fatal: unable to auto-detect email address (got 'runneradmin@runnervm8z2it.(none)') |"
+Exception: D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1:327
+Line |
+ 327 |  … Rc -ne 0) { throw ('PRESTAGE-FAIL rc=' + $pcRc + ' ' + $pcClean + ' : …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | PRESTAGE-FAIL rc=128 cd /c/course/18/shop-queries && git init -b main && git add . && git commit -m "Answer part
+     | one" :: Initialized empty Git repository in C:/course/18/shop-queries/.git/ | warning: in the working copy of
+     | 'TASK.md', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of
+     | 'buyers.sql', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of
+     | 'discount.sql', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of
+     | 'fill.sql', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of
+     | 'top_three.sql', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of
+     | 'two_customers.sql', LF will be replaced by CRLF the next time Git touches it | warning: in the working copy of
+     | 'two_weeks.sql', LF will be replaced by CRLF the next time Git touches it | Author identity unknown |  | ***
+     | Please tell me who you are. |  | Run |  |   git config --global user.email "you@example.com" |   git config
+     | --global user.name "Your Name" |  | to set your account's default identity. | Omit --global to set the identity
+     | only in this repository. |  | fatal: unable to auto-detect email address (got
+     | 'runneradmin@runnervm8z2it.(none)') |
+
+PS>$global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261229012629
+**********************
