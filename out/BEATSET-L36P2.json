@@ -1,0 +1,664 @@
+{
+ "lecture": 36,
+ "session": "l36p2-capture",
+ "cwd": "/c/course/36/lecture-36",
+ "warm": "C:/course",
+ "prestage": [
+  "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
+  "export PGDATABASE=shop",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/course/17/shop-db",
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/course/36/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l36/camera_lecture_36.py /c/course/36/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l36/check_lecture_36.py /c/course/36/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l36/check_lecture_36_part_two.py /c/course/36/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l36/start_lecture_36.py /c/course/36/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l36/model_answers_lecture_36.py /c/course/36/ 2>/dev/null || true",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l36/model_answers_lecture_36_part_two.py /c/course/36/ 2>/dev/null || true",
+  "cd /c/course/36 && python start_lecture_36.py --reset"
+ ],
+ "beats": [
+  {
+   "id": "Q03_C1",
+   "page": "q03",
+   "cue": 1,
+   "setup": [
+    "cd /c/course/36 && python /c/course/36/camera_lecture_36.py q03"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/36/lecture-36/load_customers.py /c/course/36/lecture-36/incoming/day_renamed.csv"
+   ],
+   "expect": "",
+   "expectLines": [
+    "loaded      : 5 rows",
+    "empty phone : 5 rows"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q03_C2",
+   "page": "q03",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/36/lecture-36/load_customers.py /c/course/36/lecture-36/incoming/day_renamed.csv"
+   ],
+   "expect": "",
+   "expectLines": [
+    "loaded      : 5 rows",
+    "empty phone : 5 rows"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q03_C3",
+   "page": "q03",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/36/lecture-36/load_customers.py /c/course/36/lecture-36/incoming/day_renamed.csv"
+   ],
+   "expect": "",
+   "expectLines": [
+    "loaded      : 5 rows",
+    "empty phone : 5 rows"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q10_C1",
+   "page": "q10",
+   "cue": 1,
+   "setup": [
+    "cd /c/course/36 && python /c/course/36/camera_lecture_36.py q10"
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/36/lecture-36/detect_schema.py",
+    "wait:1500",
+    "key:^g",
+    "key:48",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:added = [c for c in actual if c not in expected]",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/course/36/lecture-36/detect_schema.py",
+   "expectLines": [
+    "added = [c for c in actual if c not in expected]"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q10_C2",
+   "page": "q10",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:C:/course/36/lecture-36/detect_schema.py",
+    "wait:1500",
+    "key:^g",
+    "key:49",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:removed = [c for c in expected if c not in actual]",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/course/36/lecture-36/detect_schema.py",
+   "expectLines": [
+    "removed = [c for c in expected if c not in actual]"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q10_C3",
+   "page": "q10",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 3.74,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q11_C1",
+   "page": "q11",
+   "cue": 1,
+   "setup": [
+    "cd /c/course/36 && python /c/course/36/camera_lecture_36.py q11"
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/36/lecture-36/detect_schema.py",
+    "wait:1500",
+    "key:^g",
+    "key:54",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:breaking = bool(removed or retyped)",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/36/lecture-36/detect_schema.py /c/course/36/lecture-36/incoming/day_added.csv"
+   ],
+   "expect": "C:/course/36/lecture-36/detect_schema.py",
+   "expectLines": [
+    "breaking = bool(removed or retyped)"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q11_C2",
+   "page": "q11",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/36/lecture-36/detect_schema.py /c/course/36/lecture-36/incoming/day_added.csv"
+   ],
+   "expect": "",
+   "expectLines": [
+    "file     : incoming/day_added.csv",
+    "expected : version 1",
+    "added    : email",
+    "removed  : none"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q11_C3",
+   "page": "q11",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/36/lecture-36/detect_schema.py /c/course/36/lecture-36/incoming/day_added.csv"
+   ],
+   "expect": "",
+   "expectLines": [
+    "file     : incoming/day_added.csv",
+    "expected : version 1",
+    "added    : email",
+    "removed  : none"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q12_C1",
+   "page": "q12",
+   "cue": 1,
+   "setup": [
+    "cd /c/course/36 && python /c/course/36/camera_lecture_36.py q12"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/36/lecture-36/detect_schema.py /c/course/36/lecture-36/incoming/day_renamed.csv",
+    "echo $?"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q12_C2",
+   "page": "q12",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/36/lecture-36/detect_schema.py /c/course/36/lecture-36/incoming/day_renamed.csv",
+    "echo $?"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q12_C3",
+   "page": "q12",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/36/lecture-36/detect_schema.py /c/course/36/lecture-36/incoming/day_renamed.csv",
+    "echo $?"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.1,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q13_C1",
+   "page": "q13",
+   "cue": 1,
+   "setup": [
+    "cd /c/course/36 && python /c/course/36/camera_lecture_36.py q13"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/36/lecture-36/detect_schema.py /c/course/36/lecture-36/incoming/day_renamed.csv && python /c/course/36/lecture-36/load_customers.py /c/course/36/lecture-36/incoming/day_renamed.csv",
+    "python /c/course/36/lecture-36/detect_schema.py /c/course/36/lecture-36/incoming/day_ok.csv && python /c/course/36/lecture-36/load_customers.py /c/course/36/lecture-36/incoming/day_ok.csv"
+   ],
+   "expect": "",
+   "expectLines": [
+    "file     : incoming/day_renamed.csv",
+    "expected : version 1",
+    "added    : mobile",
+    "removed  : phone",
+    "file     : incoming/day_ok.csv",
+    "expected : version 1",
+    "added    : none",
+    "removed  : none"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q13_C2",
+   "page": "q13",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/36/lecture-36/detect_schema.py /c/course/36/lecture-36/incoming/day_renamed.csv && python /c/course/36/lecture-36/load_customers.py /c/course/36/lecture-36/incoming/day_renamed.csv",
+    "python /c/course/36/lecture-36/detect_schema.py /c/course/36/lecture-36/incoming/day_ok.csv && python /c/course/36/lecture-36/load_customers.py /c/course/36/lecture-36/incoming/day_ok.csv"
+   ],
+   "expect": "",
+   "expectLines": [
+    "file     : incoming/day_renamed.csv",
+    "expected : version 1",
+    "added    : mobile",
+    "removed  : phone",
+    "file     : incoming/day_ok.csv",
+    "expected : version 1",
+    "added    : none",
+    "removed  : none"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q13_C3",
+   "page": "q13",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/36/lecture-36/detect_schema.py /c/course/36/lecture-36/incoming/day_renamed.csv && python /c/course/36/lecture-36/load_customers.py /c/course/36/lecture-36/incoming/day_renamed.csv",
+    "python /c/course/36/lecture-36/detect_schema.py /c/course/36/lecture-36/incoming/day_ok.csv && python /c/course/36/lecture-36/load_customers.py /c/course/36/lecture-36/incoming/day_ok.csv"
+   ],
+   "expect": "",
+   "expectLines": [
+    "file     : incoming/day_renamed.csv",
+    "expected : version 1",
+    "added    : mobile",
+    "removed  : phone",
+    "file     : incoming/day_ok.csv",
+    "expected : version 1",
+    "added    : none",
+    "removed  : none"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q14_C1",
+   "page": "q14",
+   "cue": 1,
+   "setup": [
+    "cd /c/course/36 && python /c/course/36/camera_lecture_36.py q14"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/36/lecture-36/detect_schema.py /c/course/36/lecture-36/incoming/day_retyped.csv"
+   ],
+   "expect": "",
+   "expectLines": [
+    "file     : incoming/day_retyped.csv",
+    "expected : version 1",
+    "added    : none",
+    "removed  : none"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q14_C2",
+   "page": "q14",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/36/lecture-36/detect_schema.py /c/course/36/lecture-36/incoming/day_retyped.csv"
+   ],
+   "expect": "",
+   "expectLines": [
+    "file     : incoming/day_retyped.csv",
+    "expected : version 1",
+    "added    : none",
+    "removed  : none"
+   ],
+   "linesAfter": 0,
+   "pad": 0.44,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q14_C3",
+   "page": "q14",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/36/lecture-36/detect_schema.py /c/course/36/lecture-36/incoming/day_retyped.csv"
+   ],
+   "expect": "",
+   "expectLines": [
+    "file     : incoming/day_retyped.csv",
+    "expected : version 1",
+    "added    : none",
+    "removed  : none"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q15_C1",
+   "page": "q15",
+   "cue": 1,
+   "setup": [
+    "cd /c/course/36 && python /c/course/36/camera_lecture_36.py q15"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/36/lecture-36/detect_schema.py /c/course/36/lecture-36/incoming/day_added.csv --accept",
+    "python /c/course/36/lecture-36/detect_schema.py /c/course/36/lecture-36/incoming/day_added.csv"
+   ],
+   "expect": "",
+   "expectLines": [
+    "file     : incoming/day_added.csv",
+    "expected : version 1",
+    "added    : email",
+    "removed  : none",
+    "file     : incoming/day_added.csv",
+    "expected : version 1",
+    "added    : email",
+    "removed  : none"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q15_C2",
+   "page": "q15",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/36/lecture-36/detect_schema.py /c/course/36/lecture-36/incoming/day_added.csv --accept",
+    "python /c/course/36/lecture-36/detect_schema.py /c/course/36/lecture-36/incoming/day_added.csv"
+   ],
+   "expect": "",
+   "expectLines": [
+    "file     : incoming/day_added.csv",
+    "expected : version 1",
+    "added    : email",
+    "removed  : none",
+    "file     : incoming/day_added.csv",
+    "expected : version 1",
+    "added    : email",
+    "removed  : none"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q15_C3",
+   "page": "q15",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/36/lecture-36/detect_schema.py /c/course/36/lecture-36/incoming/day_added.csv --accept",
+    "python /c/course/36/lecture-36/detect_schema.py /c/course/36/lecture-36/incoming/day_added.csv"
+   ],
+   "expect": "",
+   "expectLines": [
+    "file     : incoming/day_added.csv",
+    "expected : version 1",
+    "added    : email",
+    "removed  : none",
+    "file     : incoming/day_added.csv",
+    "expected : version 1",
+    "added    : email",
+    "removed  : none"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q19_C1",
+   "page": "q19",
+   "cue": 1,
+   "setup": [
+    "cd /c/course/36 && python /c/course/36/camera_lecture_36.py q19"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/36/check_lecture_36_part_two.py"
+   ],
+   "expect": "",
+   "expectLines": [
+    "PASS - same schema: continue",
+    "PASS - added column: continue and review",
+    "PASS - renamed column: stop",
+    "PASS - changed type: stop"
+   ],
+   "linesAfter": 0,
+   "pad": 1.64,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q19_C2",
+   "page": "q19",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/36/check_lecture_36_part_two.py"
+   ],
+   "expect": "",
+   "expectLines": [
+    "PASS - same schema: continue",
+    "PASS - added column: continue and review",
+    "PASS - renamed column: stop",
+    "PASS - changed type: stop"
+   ],
+   "linesAfter": 0,
+   "pad": 2.16,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q19_C3",
+   "page": "q19",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/36/check_lecture_36_part_two.py"
+   ],
+   "expect": "",
+   "expectLines": [
+    "PASS - same schema: continue",
+    "PASS - added column: continue and review",
+    "PASS - renamed column: stop",
+    "PASS - changed type: stop"
+   ],
+   "linesAfter": 0,
+   "pad": 2.68,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ],
+ "declares": {}
+}
