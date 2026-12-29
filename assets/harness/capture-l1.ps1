@@ -3217,12 +3217,13 @@ if ($want -eq 'GUI') {
           # so waiting costs runner minutes, not film seconds.
           $closeBudget = 300
           $closeDeadline = (Get-Date).AddSeconds($closeBudget)
-          # two-window mode: a sentinel typed into either half is in shot, and its echo was what
-          # leaked into the next page. Skip it; the take is verified from this log and the pixels.
-          if ($twoWin) {
-            Log ('PAGECLOSE=twowin-nosentinel ' + $b.id)
-            $seen = $true
-          }
+          # SENTINEL-OFF (Main, 29 Dec): the typed echo reached the frame as a broken line in
+          # single-window takes too - "!!" then "cho READY9-7435" then
+          # "bash: $'\201\203...cho': command not found" (run 52584884885). No sentinel is typed
+          # on camera in ANY mode: the page closes on OUTPUT-SETTLE above, and this log is the
+          # record of the close. Nothing on screen but the lesson.
+          Log ('PAGECLOSE=log-settle ' + $b.id + ' twoWin=' + $twoWin)
+          $seen = $true
           for ($attempt = 1; -not $seen -and ((Get-Date) -lt $closeDeadline); $attempt++) {
             try { [void][Win]::ForceForeground($tp2) } catch { }
             try { [void][Win]::FocusOnly($tp2) } catch { }
