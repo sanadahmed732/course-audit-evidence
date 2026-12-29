@@ -16,7 +16,10 @@ import json, os, re, subprocess, sys
 
 FLOOR, CAP, PAD_MAX = 45, 400, 0.3
 SYNC_MAX = 0.3
-DUP_GATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dup_gate.py')
+HERE = os.path.dirname(os.path.abspath(__file__))
+DUP_GATE = next((c for c in (os.path.join(HERE, 'dup_gate.py'),
+                             os.path.join(HERE, 'gates', 'dup_gate.py'),
+                             '/workspace/gates/dup_gate.py') if os.path.exists(c)), None)
 
 
 def dirs_from(paths):
@@ -35,10 +38,13 @@ def main(path, lecture=None):
     beats = d.get('beats') or []
     problems, notes = [], []
 
-    r = subprocess.run(['python3', DUP_GATE, path], capture_output=True, text=True)
-    notes.append('dup_gate: %s (exit %d)' % (r.stdout.strip(), r.returncode))
-    if r.returncode:
-        problems.append('dup_gate found repeated footage')
+    if DUP_GATE is None:
+        problems.append('dup_gate.py not found next to precheck.py')
+    else:
+        r = subprocess.run(['python3', DUP_GATE, path], capture_output=True, text=True)
+        notes.append('dup_gate: %s (exit %d)' % (r.stdout.strip(), r.returncode))
+        if r.returncode:
+            problems.append('dup_gate found repeated footage')
 
     prestage = d.get('prestage') or []
     declares = d.get('declares') or {}
