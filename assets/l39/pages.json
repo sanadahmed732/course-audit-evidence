@@ -1,0 +1,668 @@
+{
+  "lecture": 39,
+  "part": 1,
+  "footer": "Lecture 39",
+  "cwd": "/c/de-course/lecture-39",
+  "capture_tag": "TESTED on Linux with Python 3.14.6; NOT TESTED on Windows",
+  "pages": [
+    {
+      "id": "p01",
+      "n": 1,
+      "title": "Reliable Ingestion Pipeline",
+      "type": "slide",
+      "layout": "title",
+      "motion": "the title lands, a pipe draws from a shop to a warehouse, then the part label",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Project One",
+          "ar": "المحاضرة التاسعة والثلاثون"
+        },
+        {
+          "cue": 3,
+          "term": "Part One",
+          "ar": "نبني الخط لحد أول تحميل"
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "n": 2,
+      "title": "The Request",
+      "type": "slide",
+      "layout": "message card",
+      "motion": "a chat bubble from a manager types itself, then two demands get underlined in rust one after the other",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Orders every morning",
+          "ar": "كل الأوردرات قبل الشغل"
+        },
+        {
+          "cue": 2,
+          "term": "Nothing lost",
+          "ar": "مفيش أوردر يضيع"
+        },
+        {
+          "cue": 3,
+          "term": "Nothing twice",
+          "ar": "ولا يتحسب مرتين"
+        }
+      ]
+    },
+    {
+      "id": "p03",
+      "n": 3,
+      "title": "What Reliable Means",
+      "type": "slide",
+      "layout": "three cards",
+      "motion": "a wire is cut and rejoins, a card is pressed twice but stamped once, then a magnifier finds a written trail",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Recovers",
+          "ar": "يقوم بعد ما يقع"
+        },
+        {
+          "cue": 2,
+          "term": "Repeatable",
+          "ar": "الإعادة آمنة"
+        },
+        {
+          "cue": 3,
+          "term": "Traceable",
+          "ar": "كل حاجة ليها أثر"
+        }
+      ]
+    },
+    {
+      "id": "p04",
+      "n": 4,
+      "title": "The Path",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "five stations light one by one along a pipe, an order card travels through, a side tray opens at the third station",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Extract",
+          "ar": "نسحب من المصدر"
+        },
+        {
+          "cue": 1,
+          "term": "Land",
+          "ar": "نحفظ الخام زي ما هو"
+        },
+        {
+          "cue": 2,
+          "term": "Check",
+          "ar": "نفرز السطور"
+        },
+        {
+          "cue": 3,
+          "term": "Load",
+          "ar": "نكتب في المخزن"
+        },
+        {
+          "cue": 3,
+          "term": "Mark",
+          "ar": "نسجل وصلنا لفين"
+        }
+      ]
+    },
+    {
+      "id": "p05",
+      "n": 5,
+      "title": "A Clean Start",
+      "type": "capture",
+      "start": "Before recording, off camera, one time only: python start_lecture_39.py . Terminal folder /c/de-course/lecture-39 . ingest.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: ls , press Enter.",
+        "Type: python status.py , press Enter."
+      ],
+      "see": [
+        "contract.json",
+        "guard.py",
+        "ingest.py",
+        "pipeline.py",
+        "Runs       : 0",
+        "Mark       : none",
+        "Orders     : 0"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p06",
+      "n": 6,
+      "title": "Run One",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-39 . ingest.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_39.py p06 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_39.py , press Enter.",
+        "Type: python pipeline.py --day 2026-04-01 , press Enter."
+      ],
+      "see": [
+        "0 of 6 passed",
+        "Run 1 for 2026-04-01",
+        "[ERROR] extract: got 0 of 120 rows",
+        "Run 1: FAILED"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p07",
+      "n": 7,
+      "title": "Pages",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "a long list folds into three sheets, an arrow hops from one sheet to the next, then the arrow disappears on the last",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Page",
+          "ar": "حتة من النتيجة"
+        },
+        {
+          "cue": 2,
+          "term": "Next",
+          "ar": "عنوان الحتة اللي بعدها"
+        },
+        {
+          "cue": 3,
+          "term": "Total",
+          "ar": "العدد اللي لازم نوصله"
+        }
+      ]
+    },
+    {
+      "id": "p08",
+      "n": 8,
+      "title": "All Pages",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-39 . ingest.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_39.py p08 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# keep the rows, then follow the next page\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "ingest.py",
+          "after": "# keep the rows, then follow the next page",
+          "text": "rows.extend(page[\"items\"])",
+          "chars": 26,
+          "cue": 1
+        },
+        {
+          "file": "ingest.py",
+          "after": "rows.extend(page[\"items\"])",
+          "text": "cursor = page[\"next\"]",
+          "chars": 21,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "p09",
+      "n": 9,
+      "title": "Run Two",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-39 . ingest.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_39.py p09 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_39.py , press Enter.",
+        "Type: python pipeline.py --day 2026-04-01 , press Enter."
+      ],
+      "see": [
+        "1 of 6 passed",
+        "Run 2 for 2026-04-01",
+        "[ERROR] extract: HTTP 503, gave up after 1 attempt(s)",
+        "Run 2: FAILED"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p10",
+      "n": 10,
+      "title": "Retry With Limits",
+      "type": "slide",
+      "layout": "gauge",
+      "motion": "a knock on a door, a short wait, a second knock after a longer wait, then a hand stops at the fourth",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Temporary error",
+          "ar": "عطل بيعدي لوحده"
+        },
+        {
+          "cue": 2,
+          "term": "Backoff",
+          "ar": "كل انتظار أطول من اللي قبله"
+        },
+        {
+          "cue": 3,
+          "term": "Max attempts",
+          "ar": "أربع محاولات وبس"
+        }
+      ]
+    },
+    {
+      "id": "p11",
+      "n": 11,
+      "title": "Retry",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-39 . ingest.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_39.py p11 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# a temporary answer, and attempts are left\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "ingest.py",
+          "after": "# a temporary answer, and attempts are left",
+          "text": "retry = status in RETRY_STATUS and attempt < MAX_ATTEMPTS",
+          "chars": 57,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "p12",
+      "n": 12,
+      "title": "Run Three",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-39 . ingest.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_39.py p12 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_39.py , press Enter.",
+        "Type: python pipeline.py --day 2026-04-01 , press Enter."
+      ],
+      "see": [
+        "2 of 6 passed",
+        "[WARNING] extract: HTTP 503, attempt 1, next one in 1s",
+        "[INFO] extract: 120 rows in 3 page(s)",
+        "[ERROR] land: not built yet",
+        "Run 3: FAILED"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p13",
+      "n": 13,
+      "title": "Raw Landing",
+      "type": "slide",
+      "layout": "before / after",
+      "motion": "a file is written halfway and a plug is pulled, then the same write happens on a side sheet that slides into place whole",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Raw copy",
+          "ar": "الرد زي ما وصل"
+        },
+        {
+          "cue": 2,
+          "term": "Temporary file",
+          "ar": "نكتب على جنب الأول"
+        },
+        {
+          "cue": 3,
+          "term": "Atomic swap",
+          "ar": "يظهر كامل أو مايظهرش"
+        }
+      ]
+    },
+    {
+      "id": "p14",
+      "n": 14,
+      "title": "Safe Landing",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-39 . ingest.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_39.py p14 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# write beside it first, then swap in one move\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "ingest.py",
+          "after": "# write beside it first, then swap in one move",
+          "text": "temporary.write_text(text, encoding=\"utf-8\", newline=\"\\n\")",
+          "chars": 58,
+          "cue": 1
+        },
+        {
+          "file": "ingest.py",
+          "after": "temporary.write_text(text, encoding=\"utf-8\", newline=\"\\n\")",
+          "text": "temporary.replace(path)",
+          "chars": 23,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "p15",
+      "n": 15,
+      "title": "Run Four",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-39 . ingest.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_39.py p15 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_39.py , press Enter.",
+        "Type: python pipeline.py --day 2026-04-01 , press Enter.",
+        "Type: ls landing , press Enter."
+      ],
+      "see": [
+        "3 of 6 passed",
+        "[INFO] land: landing/run_004_2026-04-01.json",
+        "[ERROR] check: 0 of 120 rows accounted for",
+        "Run 4: FAILED",
+        "run_004_2026-04-01.json"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p16",
+      "n": 16,
+      "title": "Two Sides",
+      "type": "slide",
+      "layout": "decision fork",
+      "motion": "order cards roll to a fork; good ones go straight, others drop into a tray with a note pinned on each",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Clean",
+          "ar": "يكمل طريقه"
+        },
+        {
+          "cue": 2,
+          "term": "Quarantine",
+          "ar": "يتركن ومعاه السبب"
+        },
+        {
+          "cue": 3,
+          "term": "Every row",
+          "ar": "العدد لازم يقفل"
+        }
+      ]
+    },
+    {
+      "id": "p17",
+      "n": 17,
+      "title": "Split The Rows",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-39 . ingest.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_39.py p17 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# choose the side, and keep the reasons with the row\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "ingest.py",
+          "after": "# choose the side, and keep the reasons with the row",
+          "text": "target = quarantine if problems else clean",
+          "chars": 42,
+          "cue": 1
+        },
+        {
+          "file": "ingest.py",
+          "after": "target = quarantine if problems else clean",
+          "text": "target.append({**row, \"reasons\": \";\".join(problems)})",
+          "chars": 53,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "p18",
+      "n": 18,
+      "title": "Run Five",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-39 . ingest.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_39.py p18 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_39.py , press Enter.",
+        "Type: python pipeline.py --day 2026-04-01 , press Enter."
+      ],
+      "see": [
+        "4 of 6 passed",
+        "[INFO] check: 116 accepted, 4 quarantined",
+        "[ERROR] load: not built yet",
+        "Run 5: FAILED"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p19",
+      "n": 19,
+      "title": "Newer Only",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "two versions of one order card face each other; the older one slides away, then the same version arrives again and is waved past",
+      "items": [
+        {
+          "cue": 1,
+          "term": "New order",
+          "ar": "مالوش نسخة عندنا"
+        },
+        {
+          "cue": 2,
+          "term": "Newer version",
+          "ar": "اتغير بعد نسختنا"
+        },
+        {
+          "cue": 3,
+          "term": "Same or older",
+          "ar": "نسيبه مكانه"
+        }
+      ]
+    },
+    {
+      "id": "p20",
+      "n": 20,
+      "title": "Newer Only",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-39 . ingest.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_39.py p20 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# write it when it is new to us, or changed after our copy\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "ingest.py",
+          "after": "# write it when it is new to us, or changed after our copy",
+          "text": "newer = known is None or row[\"updated_at\"] > known",
+          "chars": 50,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "p21",
+      "n": 21,
+      "title": "Run Six",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-39 . ingest.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_39.py p21 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_39.py , press Enter.",
+        "Type: python pipeline.py --day 2026-04-01 , press Enter.",
+        "Type: python status.py , press Enter."
+      ],
+      "see": [
+        "5 of 6 passed",
+        "[INFO] load: 116 written, 0 skipped",
+        "[ERROR] mark: not built yet, the load is rolled back",
+        "Run 6: FAILED",
+        "Runs       : 6",
+        "Orders     : 0"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p22",
+      "n": 22,
+      "title": "One Transaction",
+      "type": "slide",
+      "layout": "sequence",
+      "motion": "the rows and the mark walk through a gate tied together; when one trips, both step back",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Rows",
+          "ar": "اللي كتبناه"
+        },
+        {
+          "cue": 2,
+          "term": "Mark",
+          "ar": "وصلنا لحد فين"
+        },
+        {
+          "cue": 3,
+          "term": "Together",
+          "ar": "الاتنين أو ولا واحد"
+        }
+      ]
+    },
+    {
+      "id": "p23",
+      "n": 23,
+      "title": "The Mark",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-39 . ingest.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_39.py p23 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# the newest time we have ever seen\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "ingest.py",
+          "after": "# the newest time we have ever seen",
+          "text": "new_mark = max([mark, *(row[\"updated_at\"] for row in rows)])",
+          "chars": 60,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "p24",
+      "n": 24,
+      "title": "Run Seven",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-39 . ingest.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_39.py p24 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_39.py , press Enter.",
+        "Type: python pipeline.py --day 2026-04-01 , press Enter.",
+        "Type: python status.py , press Enter."
+      ],
+      "see": [
+        "6 of 6 passed",
+        "[INFO] load: 116 written, 0 skipped",
+        "[INFO] mark: 2026-04-01T21:53:00",
+        "Run 7: SUCCESS",
+        "Runs       : 7 (success 1, failed 6",
+        "Orders     : 116",
+        "Quarantine : 4 open"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p25",
+      "n": 25,
+      "title": "Overlap Window",
+      "type": "slide",
+      "layout": "timeline",
+      "motion": "a mark sits on a line, a shaded band opens ten minutes to its left, and a late card lands inside the band",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Mark",
+          "ar": "آخر وقت وصلناله"
+        },
+        {
+          "cue": 2,
+          "term": "Ten minutes back",
+          "ar": "نبدأ قبله بشوية"
+        },
+        {
+          "cue": 3,
+          "term": "Late commit",
+          "ar": "سطر ظهر متأخر"
+        }
+      ]
+    },
+    {
+      "id": "p26",
+      "n": 26,
+      "title": "Run Eight",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-39 . ingest.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_39.py p26 .",
+      "do": [
+        "Click the terminal, type: python pipeline.py --day 2026-04-01 , press Enter."
+      ],
+      "see": [
+        "Run 8 for 2026-04-01",
+        "[INFO] extract: 2 rows in 1 page(s)",
+        "[INFO] load: 0 written, 2 skipped",
+        "[INFO] mark: 2026-04-01T21:53:00",
+        "Run 8: SUCCESS"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p27",
+      "n": 27,
+      "title": "Run Nine",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-39 . ingest.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_39.py p27 .",
+      "do": [
+        "Click the terminal, type: python pipeline.py --day 2026-04-02 , press Enter.",
+        "Type: python status.py , press Enter."
+      ],
+      "see": [
+        "[INFO] extract: 45 rows in 1 page(s)",
+        "[INFO] load: 43 written, 2 skipped",
+        "Run 9: SUCCESS",
+        "Runs       : 9 (success 3, failed 6",
+        "Orders     : 157",
+        "Quarantine : 3 open"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p28",
+      "n": 28,
+      "title": "Halfway",
+      "type": "slide",
+      "layout": "checklist",
+      "motion": "six ticks land on a list, then the list turns over and shows blank lines with small storm icons",
+      "items": [
+        {
+          "cue": 1,
+          "term": "It loads",
+          "ar": "بيحمل صح"
+        },
+        {
+          "cue": 2,
+          "term": "It repeats",
+          "ar": "وبيتعاد بأمان"
+        },
+        {
+          "cue": 3,
+          "term": "Bad days",
+          "ar": "لسه ماجربناش الأيام الوحشة"
+        }
+      ]
+    }
+  ]
+}
