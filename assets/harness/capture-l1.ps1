@@ -1832,7 +1832,7 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
       # PROMPT-INK (Main, 30 Dec): the green test is a colour assumption about this image's prompt,
       # and when it misses, every line of every beat burns the whole timeout. A row that holds ink
       # and has not changed for 1.2 s is an idle shell whatever colour it is painted.
-      if (($row.ink -ge 6) -and ($stable -ge 1200)) { Log ('PROMPTWAIT=settled-ink waited=' + $waited + ' green=' + $row.green + ' ink=' + $row.ink); $script:beatReadyOk = $true; return }
+      if (($row.ink -ge 3) -and ($stable -ge 900)) { Log ('PROMPTWAIT=settled-ink waited=' + $waited + ' green=' + $row.green + ' ink=' + $row.ink); $script:beatReadyOk = $true; return }
       if ((-not $wantPrompt) -and ($stable -ge 700)) { Log ('PROMPTWAIT=settled waited=' + $waited); $script:beatReadyOk = $true; return }
       if ($wantPrompt -and ($stable -ge 3500)) {
         Log ('PROMPTWAIT=settled-no-prompt waited=' + $waited + ' green=' + $row.green)
@@ -1843,8 +1843,10 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
       }
       Start-Sleep -Milliseconds 180
     }
-    Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2))
-    if ($wantPrompt) { throw ('the shell prompt did not come back within the wait - a program is still running') }
+    Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' budget=' + $timeoutMs)
+    # READBACK (Main, 30 Dec): a 2 s budget is the short wait after this beat already read the
+    # window, so running out of it says nothing about a program. Only the full first wait does.
+    if ($wantPrompt -and $timeoutMs -ge 4000) { throw ('the shell prompt did not come back within the wait - a program is still running') }
   } catch {
     Log ('PROMPTWAIT=error ' + $_.Exception.Message)
     # The guards below exist to stop a beat from typing into a running program. Swallowing the
