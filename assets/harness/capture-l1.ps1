@@ -2317,6 +2317,14 @@ if ($want -eq 'GUI') {
         [void](Fit-Term $thp)
         Clear-Term $thp
         Clear-Term $thp
+        # two-window mode: the frame shows BOTH terminals, so a page must open with both cleared.
+        # Clearing one left the other showing the previous page's sentinel echo, and once a mangled
+        # echo with "command not found", in shot.
+        if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
+          Clear-Term $script:winB
+          Clear-Term $script:winB
+          Log ('TERMCLEAR-PRE-B=' + $b.id)
+        }
         Start-Sleep -Milliseconds 300
         Log ('TERMCLEAR-PRE=' + $b.id)
       }
@@ -3209,6 +3217,12 @@ if ($want -eq 'GUI') {
           # so waiting costs runner minutes, not film seconds.
           $closeBudget = 300
           $closeDeadline = (Get-Date).AddSeconds($closeBudget)
+          # two-window mode: a sentinel typed into either half is in shot, and its echo was what
+          # leaked into the next page. Skip it; the take is verified from this log and the pixels.
+          if ($twoWin) {
+            Log ('PAGECLOSE=twowin-nosentinel ' + $b.id)
+            $seen = $true
+          }
           for ($attempt = 1; -not $seen -and ((Get-Date) -lt $closeDeadline); $attempt++) {
             try { [void][Win]::ForceForeground($tp2) } catch { }
             try { [void][Win]::FocusOnly($tp2) } catch { }
