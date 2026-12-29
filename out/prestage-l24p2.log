@@ -82,9 +82,37 @@ Data : made up
 + psql -q -f back.sql
 only the indexes of the keys are left
 shop is back
-+ cp /d/a/course-audit-evidence/course-audit-evidence/assets/l24/start_flow.py /d/a/course-audit-evidence/course-audit-evidence/assets/l24/check_flow.py /d/a/course-audit-evidence/course-audit-evidence/assets/l24/camera_flow.py /c/course/
 + mkdir -p /c/course/24
++ cp /d/a/course-audit-evidence/course-audit-evidence/assets/l24/start_flow.py /d/a/course-audit-evidence/course-audit-evidence/assets/l24/check_flow.py /d/a/course-audit-evidence/course-audit-evidence/assets/l24/camera_flow.py /c/course/24/
 + cd /c/course/24
 + python start_flow.py
-C:\hostedtoolcache\windows\Python\3.12.10\x64\python.exe: can't open file 'C:\\course\\24\\start_flow.py': [Errno 2] No such file or directory
+Made : shop-flow
+Data : made up
++ cd /c/course/24/shop-flow
++ source /c/course/17/shop-db/pg.env
+++ export PGHOST=127.0.0.1
+++ PGHOST=127.0.0.1
+++ export PGPORT=5432
+++ PGPORT=5432
+++ export PGUSER=shop
+++ PGUSER=shop
+++ export PGPASSWORD=not-a-real-password
+++ PGPASSWORD=not-a-real-password
++ psql -c 'CREATE DATABASE warehouse'
+CREATE DATABASE
++ psql -q -d warehouse -f warehouse.sql
+warehouse is empty
++ cp /d/a/course-audit-evidence/course-audit-evidence/assets/l24/p2files/extract.sql /d/a/course-audit-evidence/course-audit-evidence/assets/l24/p2files/load.sql /d/a/course-audit-evidence/course-audit-evidence/assets/l24/p2files/transform.sql /d/a/course-audit-evidence/course-audit-evidence/assets/l24/p2files/products.sql .
++ psql -q -f extract.sql
++ psql -q -d warehouse -f load.sql
++ psql -q -d warehouse -f transform.sql
+psql:transform.sql:2: NOTICE:  table "months" does not exist, skipping
++ psql -q -d warehouse -f products.sql
++ python ../camera_flow.py 1
+Ready to record
++ python -
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+AssertionError: join line not found
++ grep -n 'LEFT JOIN raw.orders' bank/transform.sql
 + exit 1
