@@ -2541,6 +2541,12 @@ if ($want -eq 'GUI') {
     # per-page typing pace (Main, 27 Dec): a page whose typed footage would run past its
     # narration sets typeMs in the 45-120 range. Lines, order and steps stay the kit's.
     if ($b.typeMs -and $b.typeMs -ge 45 -and $b.typeMs -le 400) { $script:TypeCharMs = [int]$b.typeMs; Log ('TYPE-MS beat=' + $b.id + ' ms=' + $b.typeMs) }
+    # the per-beat counters have to reset on the path a real take takes, not only on the other one:
+    # without this the typing time of every earlier page is added to the current page's fill check
+    $script:beatTypedMs = 0; $script:beatTypedChars = 0
+    $script:curBeat = [string]$b.id
+    $script:narrWindow = 0
+    if ($b.narrWindow) { $script:narrWindow = [double]$b.narrWindow }
     if ($b.gui -and $b.gui.Count -gt 0) {
       foreach ($st in $b.gui) {
         if ($st -match '^open:(.+)$') {
