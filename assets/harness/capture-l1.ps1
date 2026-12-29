@@ -366,7 +366,7 @@ if (Test-Path 'out/rc-extra.sh') {
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
 Log ("RC=" + ($rc -replace "`n", ' | '))
 
-Add-Type -TypeDefinition @'
+$winCs = @'
 using System;
 using System.Text;
 using System.Collections.Generic;
@@ -565,6 +565,16 @@ public class Win {
   }
 }
 '@
+# HARNESS-TYPE-CHECK (Main, 29 Dec): C# refuses a duplicate member with a bare CS0111 and the whole
+# Add-Type dies before the dry run, with nothing in the log that names the member (run 52607934413).
+# Name the duplicate here instead, comparing the full signature so a real overload is not a hit.
+$winSigs = [regex]::Matches($winCs, '(?m)^\s*public\s+static\s+[\w<>\[\]]+\s+(\w+)\s*\(([^)]*)\)')
+$winDup = $winSigs | ForEach-Object { $_.Groups[1].Value + '(' + ($_.Groups[2].Value -replace '\s+', '') + ')' } |
+  Group-Object | Where-Object { $_.Count -gt 1 }
+if ($winDup) {
+  throw ('TYPE-DUPLICATE ' + (($winDup | ForEach-Object { $_.Name }) -join ',') + ' - the Win class defines the same member twice, so Add-Type would fail on every take')
+}
+Add-Type -TypeDefinition $winCs -ErrorAction Stop
 
 $env:PATH = "$target;" + $env:PATH
 $env:TERM = 'xterm-256color'
