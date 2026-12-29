@@ -1062,7 +1062,9 @@ if (-not $twoWin) {
   try {
     $span1 = Get-TextSpan $script:clientOriginX $script:clientOriginY $script:clientW $script:clientH
     Log ('WINDOW-SPAN ' + $span1 + ' px of ' + $script:clientW)
-    if ($span1 -ge 0 -and $span1 -lt 400) {
+    # 60, not 400: a healthy window showing only its prompt measured 210 px in the two-window
+    # take (A=210 B=0). The failure this catches is 0, a window that draws nothing at all.
+    if ($span1 -ge 0 -and $span1 -lt 60) {
       throw ('WINDOW-BLANK the terminal draws only ' + $span1 + ' px of text inside ' + $script:clientW + ' px; the take would be a black rectangle')
     }
   } catch {
