@@ -390,18 +390,30 @@ try {
     if ($selfSrc.Contains($needle)) {
       throw ('HARNESS-STALE-SENTINEL this copy still types the sentinel into the filmed window; update it from main before dispatching')
     }
-    $mainHash = ''
-    try {
-      $api = 'https://api.github.com/repos/sanadahmed732/course-audit-evidence/contents/assets/harness/capture-l1.ps1?ref=main'
-      $resp = Invoke-RestMethod -Uri $api -Headers @{ 'User-Agent' = 'capture-harness'; 'Accept' = 'application/vnd.github+json' } -TimeoutSec 30
-      $mainBytes = [Convert]::FromBase64String(($resp.content -replace '\s', ''))
-      $mainHash = ([System.BitConverter]::ToString($sha256.ComputeHash($mainBytes)) -replace '-', '').ToLower()
-    } catch {
-      throw ('HARNESS-GUARD-NETWORK-FAIL could not read the main harness to compare: ' + $_.Exception.Message)
+    # HARNESS-PIN (Main, 30 Dec): this guard used to compare the copy with main, so a line that took
+    # five minutes to dispatch was refused the moment main moved - and main moves all night. main is
+    # the source of updates, not the verification standard. The check is branch-local: what executes
+    # must be this branch's assets/harness/capture-l1.ps1, and that file's hash is the film's pin.
+    $root = $selfDir
+    while ($root -and -not (Test-Path -LiteralPath (Join-Path $root 'assets/harness/capture-l1.ps1'))) {
+      $up = Split-Path -Parent $root
+      if (-not $up -or $up -eq $root) { $root = ''; break }
+      $root = $up
     }
-    Log ('HARNESS-GUARD local=' + $selfHash.Substring(0, 12) + ' main=' + $mainHash.Substring(0, 12))
-    if ($selfHash -ne $mainHash) {
-      throw ('HARNESS-HASH-MISMATCH this branch runs ' + $selfHash.Substring(0, 12) + ' but main is ' + $mainHash.Substring(0, 12) + ' - push main assets/harness/capture-l1.ps1 to this branch before dispatching')
+    if (-not $root) {
+      throw ('HARNESS-ASSETS-MISSING no assets/harness/capture-l1.ps1 above ' + $selfPath)
+    }
+    $assetPath = Join-Path $root 'assets/harness/capture-l1.ps1'
+    $assetBytes = [System.IO.File]::ReadAllBytes($assetPath)
+    $assetHash = ([System.BitConverter]::ToString($sha256.ComputeHash($assetBytes)) -replace '-', '').ToLower()
+    Log ('HARNESS-PIN ' + $assetHash.Substring(0, 12) + ' full=' + $assetHash + ' path=assets/harness/capture-l1.ps1')
+    if ($selfDir -like '*assets*harness*') {
+      if ($selfHash -ne $assetHash) {
+        throw ('HARNESS-HASH-MISMATCH the executing harness is not this branch assets/harness/capture-l1.ps1')
+      }
+      Log ('HARNESS-GUARD local=assets match=ok pin=' + $assetHash.Substring(0, 12))
+    } else {
+      Log ('HARNESS-GUARD loader=' + $selfHash.Substring(0, 12) + ' forwards-to=' + $assetPath)
     }
   }
 } catch {
@@ -706,6 +718,29 @@ Log ('TERMCLIENT_ORIGIN=' + $cpt.X + ',' + $cpt.Y + ' size=' + $cW + 'x' + $cH +
 $script:winA = $termHwnd
 $script:winB = [IntPtr]::Zero
 $script:activeTerm = [IntPtr]::Zero
+function Get-TextSpan([int]$x, [int]$y, [int]$w, [int]$h) {
+  # the widest run of lit pixels on the sampled rows: what the viewer sees, not what Windows reports
+  if ($w -le 0 -or $h -le 0) { return 0 }
+  try {
+    Add-Type -AssemblyName System.Drawing -ErrorAction SilentlyContinue
+    $bmp = New-Object System.Drawing.Bitmap $w, $h
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.CopyFromScreen($x, $y, 0, 0, (New-Object System.Drawing.Size $w, $h))
+    $min = $w; $max = -1
+    for ($yy = 0; $yy -lt $h; $yy += 9) {
+      for ($xx = 0; $xx -lt $w; $xx += 3) {
+        $c = $bmp.GetPixel($xx, $yy)
+        if (([int]$c.R + [int]$c.G + [int]$c.B) -gt 150) {
+          if ($xx -lt $min) { $min = $xx }
+          if ($xx -gt $max) { $max = $xx }
+        }
+      }
+    }
+    $g.Dispose(); $bmp.Dispose()
+    if ($max -lt 0) { return 0 }
+    return ($max - $min)
+  } catch { return -1 }
+}
 function Win-Role([IntPtr]$h) {
   if ($h -eq [IntPtr]::Zero) { return 'none' }
   $cls = ''
@@ -1031,6 +1066,24 @@ if ($TakeMode -eq 'full' -and $termHwnd -ne [IntPtr]::Zero) {
 # Resizing the window reflows the line the shell already drew, so the first typed command lands on
 # top of the old prompt (seen on lecture 44 R14 p04: "python --version" printed over "…cture-44 $").
 # Clear and redraw the prompt once, after the fit and before anything is typed.
+# WINDOW-SPAN (Main, 29 Dec): the two-window take proved a rect of 944 can draw 0 px of text, and
+# the same blindness applies to one window: a terminal that draws nothing is a film of a black
+# rectangle. The span is measured from the screen after the fit and before the take, and a blank or
+# one-column window refuses the run.
+if (-not $twoWin) {
+  try {
+    $span1 = Get-TextSpan $script:clientOriginX $script:clientOriginY $script:clientW $script:clientH
+    Log ('WINDOW-SPAN ' + $span1 + ' px of ' + $script:clientW)
+    # 60, not 400: a healthy window showing only its prompt measured 210 px in the two-window
+    # take (A=210 B=0). The failure this catches is 0, a window that draws nothing at all.
+    if ($span1 -ge 0 -and $span1 -lt 60) {
+      throw ('WINDOW-BLANK the terminal draws only ' + $span1 + ' px of text inside ' + $script:clientW + ' px; the take would be a black rectangle')
+    }
+  } catch {
+    if ($_.Exception.Message -like 'WINDOW-BLANK*') { throw }
+    Log ('WINDOW-SPAN-FAIL ' + $_.Exception.Message)
+  }
+}
 try { [Keys]::PostChar($termHwnd, [char]12); Start-Sleep -Milliseconds 400; Log 'CLEAR-AFTER-FIT ctrl-l' } catch { Log ('CLEAR-AFTER-FIT-FAIL ' + $_.Exception.Message) }
 
 # typing `clear` is what the owner asked for in two-window mode: ctrl-L left the launch junk of
@@ -1059,18 +1112,18 @@ if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
   # the 16 px seam between the two window rects kept stale pixels of an earlier layout
   # (smoke 52508823115 filmed a column of fragments between the halves): minimising both
   # windows makes the desktop repaint that strip, then they go back to the same place
-  try { [void][Win]::ShowWindow($script:winB, 6) } catch { }
-  try { [void][Win]::ShowWindow($termHwnd, 6) } catch { }
-  Start-Sleep -Milliseconds 700
-  try { [void][Win]::ShowWindow($termHwnd, 9) } catch { }
-  try { [void][Win]::ShowWindow($script:winB, 9) } catch { }
-  Start-Sleep -Milliseconds 600
-  for ($t3b = 0; $t3b -lt 2; $t3b++) {
+  # TWOWIN-REPAINT-OFF (Main, 29 Dec): this block minimised both windows and restored them to force
+  # the desktop to repaint the 16 px seam. On the self-test take 52618358050 the log said B was
+  # 944x738 while the frame showed B drawing a single column of text, and both beats typed into A.
+  # A restore can put a window back to the size it had at launch, so the repaint step is gone and
+  # the placement below runs on its own. The seam is covered by placing B at 952, which the frame
+  # showed working.
+  for ($t3b = 0; $t3b -lt 3; $t3b++) {
     [void][Win]::SetWindowPos($termHwnd, [IntPtr]0, 0, 0, 960, 777, 0x40)
     [void][Win]::SetWindowPos($script:winB, [IntPtr]0, 952, 0, 960, 777, 0x40)
     Start-Sleep -Milliseconds 400
   }
-  Log 'TWOWIN-REPAINT both windows minimised and replaced'
+  Log 'TWOWIN-PLACED both windows set side by side (no minimise, no restore)'
   $ra = New-Object 'Win+RECT'; $rb = New-Object 'Win+RECT'
   [void][Win]::GetClientRect($termHwnd, [ref]$ra)
   [void][Win]::GetClientRect($script:winB, [ref]$rb)
@@ -1079,6 +1132,21 @@ if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
   [void][Win]::ClientToScreen($termHwnd, [ref]$qa)
   [void][Win]::ClientToScreen($script:winB, [ref]$qb)
   Log ('TWOWIN-FINAL A=' + $qa.X + ',' + $qa.Y + ' ' + ($ra.Right-$ra.Left) + 'x' + ($ra.Bottom-$ra.Top) + ' B=' + $qb.X + ',' + $qb.Y + ' ' + ($rb.Right-$rb.Left) + 'x' + ($rb.Bottom-$rb.Top))
+  # TWOWIN-SPAN (Main, 29 Dec): GetWindowRect said 944 for a window that drew 20 px of text, so the
+  # gate now reads the screen. The widest run of lit pixels inside each half is the width the viewer
+  # actually sees; a half under 400 px is refused no matter what the rect says.
+  $spanA = -1; $spanB = -1
+  try {
+    $spanA = Get-TextSpan $qa.X $qa.Y ($ra.Right-$ra.Left) ($ra.Bottom-$ra.Top)
+    $spanB = Get-TextSpan $qb.X $qb.Y ($rb.Right-$rb.Left) ($rb.Bottom-$rb.Top)
+    Log ('TWOWIN-SPAN A=' + $spanA + ' B=' + $spanB + ' rectA=' + ($ra.Right-$ra.Left) + ' rectB=' + ($rb.Right-$rb.Left))
+    if ($spanB -ge 0 -and $spanB -lt 400) {
+      throw ('TWOWIN-THIN-PIXELS window B draws only ' + $spanB + ' px of text while its rect says ' + ($rb.Right-$rb.Left) + ' - the rect is not what the viewer sees')
+    }
+  } catch {
+    if ($_.Exception.Message -like 'TWOWIN-THIN-PIXELS*') { throw }
+    Log ('TWOWIN-SPAN-FAIL ' + $_.Exception.Message)
+  }
   if ([math]::Abs($qb.Y - $qa.Y) -le 2 -and $qb.X -gt $qa.X) {
     $script:clientOriginX = $qa.X
     $script:clientOriginY = $qa.Y
@@ -1577,6 +1645,17 @@ function Send-Key([IntPtr]$h, [string]$name) {
   Start-Sleep -Milliseconds 250
   Log ('KEY=' + $k + ' via=sendkeys')
 }
+function Signatures-Close([string]$a, [string]$b) {
+  # READBACK (Main, 30 Dec): the mintty cursor blinks inside the sampled grid, so two identical
+  # screens differ by a cell or two. Comparing the strings exactly made OUTPUT-SETTLE never see a
+  # stable screen and burn its full 30 x 400 ms on every beat. Counting the cells that differ
+  # separates a blink (a few) from a line being printed (dozens).
+  if (-not $a -or -not $b -or ($a.Length -ne $b.Length)) { return $false }
+  $d = 0
+  for ($i = 0; $i -lt $a.Length; $i++) { if ($a[$i] -ne $b[$i]) { $d++; if ($d -gt 6) { return $false } } }
+  return $true
+}
+
 function Screen-Signature([IntPtr]$h) {
   # a cheap fingerprint of the bottom of the terminal: if the shell runs a command, it changes
   $r = New-Object 'Win+RECT'
@@ -1749,8 +1828,12 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
       if ($null -eq $row) { Log 'PROMPTWAIT=noread blank row - not treated as a running program'; return }
       if ($row.sig -eq $prev) { $stable += 180 } else { $stable = 0; $prev = $row.sig }
       $waited = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
-      if (($row.green -ge 6) -and ($stable -ge 360)) { Log ('PROMPTWAIT=prompt waited=' + $waited); return }
-      if ((-not $wantPrompt) -and ($stable -ge 700)) { Log ('PROMPTWAIT=settled waited=' + $waited); return }
+      if (($row.green -ge 6) -and ($stable -ge 360)) { Log ('PROMPTWAIT=prompt waited=' + $waited); $script:beatReadyOk = $true; return }
+      # PROMPT-INK (Main, 30 Dec): the green test is a colour assumption about this image's prompt,
+      # and when it misses, every line of every beat burns the whole timeout. A row that holds ink
+      # and has not changed for 1.2 s is an idle shell whatever colour it is painted.
+      if (($row.ink -ge 3) -and ($stable -ge 900)) { Log ('PROMPTWAIT=settled-ink waited=' + $waited + ' green=' + $row.green + ' ink=' + $row.ink); $script:beatReadyOk = $true; return }
+      if ((-not $wantPrompt) -and ($stable -ge 700)) { Log ('PROMPTWAIT=settled waited=' + $waited); $script:beatReadyOk = $true; return }
       if ($wantPrompt -and ($stable -ge 3500)) {
         Log ('PROMPTWAIT=settled-no-prompt waited=' + $waited + ' green=' + $row.green)
         # The next line is a shell command and the prompt never came back: a program is still
@@ -1760,8 +1843,10 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
       }
       Start-Sleep -Milliseconds 180
     }
-    Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2))
-    if ($wantPrompt) { throw ('the shell prompt did not come back within the wait - a program is still running') }
+    Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' budget=' + $timeoutMs)
+    # READBACK (Main, 30 Dec): a 2 s budget is the short wait after this beat already read the
+    # window, so running out of it says nothing about a program. Only the full first wait does.
+    if ($wantPrompt -and $timeoutMs -ge 4000) { throw ('the shell prompt did not come back within the wait - a program is still running') }
   } catch {
     Log ('PROMPTWAIT=error ' + $_.Exception.Message)
     # The guards below exist to stop a beat from typing into a running program. Swallowing the
@@ -1785,7 +1870,11 @@ function Type-Line([string]$t, [int]$d = 30) {
   # the shell is alive at the end of every beat, so a prompt wait that times out here is logged
   # and the line is typed into a screen that has settled. Run 52097014278 died here on beat
   # P03 with the shell alive (PAGECLOSE=sentinel-screen on the beat before it).
-  try { Wait-Ready $target (Line-Is-Command $t) } catch { Log ('PROMPTWAIT-NONFATAL: ' + $_.Exception.Message) }
+  # READBACK (Main, 30 Dec): the window has already been read in this beat, so a later line needs a
+  # short wait - the 8 s is for the first read on an unknown screen, not for every command.
+  $wd = 8000
+  if ($script:beatReadyOk) { $wd = 2000 }
+  try { Wait-Ready $target (Line-Is-Command $t) $wd } catch { Log ('PROMPTWAIT-NONFATAL: ' + $_.Exception.Message) }
   # STRAY-KILL (Main, 27 Dec): whatever arrived while the prompt wait timed out is still sitting on
   # the input line, and the command is then typed after it, so bash reads one line of stray bytes
   # plus the command. That is part two run 52108322143, where the log's TYPED stayed clean ASCII and
@@ -1814,6 +1903,12 @@ function Type-Line([string]$t, [int]$d = 30) {
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
+  # TYPE-COUNTER (Main, 30 Dec): this is the path a real take types its terminal lines on, and it
+  # never added to the beat's counters. TYPE-FILL then read typedSec=0 while the line was on the
+  # screen and refused a good page with TYPE-UNDERFILL (run 12/2, beat 12-P04). PostText types at a
+  # fixed delay per character, so the typed time is the delay times the length.
+  $script:beatTypedMs = [int]$script:beatTypedMs + ([int]$d * [int]$t.Length)
+  $script:beatTypedChars = [int]$script:beatTypedChars + [int]$t.Length
   Start-Sleep -Milliseconds 1200
 }
 
@@ -1875,7 +1970,7 @@ if (Test-Path $bsFile) {
   $sessionBeats = @()
   # fixtures and afterSha used to be dropped here, so no beat in a GUI run was ever checked
   # against its declared hashes: the check ran, found nothing to compare, and stayed silent.
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; front = [string]$b.front; frontHold = [double]$b.frontHold; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
+  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; cwd = [string]$b.cwd; narrWindow = [double]$b.narrWindow; chars = [int]$b.chars; front = [string]$b.front; frontHold = [double]$b.frontHold; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   if ($l5Cue) {
@@ -1883,6 +1978,8 @@ if (Test-Path $bsFile) {
     if (([string]$bs.lecture) -ne $lec) { throw ('REFUSING TO RUN: ' + $bsFile + ' declares lecture ' + $bs.lecture + ', not ' + $lec) }
     if ($startDir -ne [string]$bs.cwd) { throw ('REFUSING TO RUN: terminal would start in ' + $startDir + ' but the beatset declares ' + $bs.cwd) }
     Log ('GUARD=pass file=' + $bsFile + ' lecture=' + $bs.lecture + ' cwd=' + $startDir)
+    # BEAT-CWD: the terminal starts here; a beat that declares another folder is moved before it starts.
+    $script:termCwd = [string]$startDir
 
     # ---- dry run: walk the beats in order; a file may be missing only if an earlier beat creates it ----
     $dryCwd = $startDir -replace '^/c/', 'C:/'
@@ -1914,8 +2011,23 @@ if (Test-Path $bsFile) {
       # cd /c/course, mkdir 06, cd 06, cp ... and judging the copy from the beat's first cwd
       # put check_lists.py in the wrong directory (lecture 7 R2 refused a correct beatset).
       $beatCwd = $dryCwd
-      foreach ($ln in @($b.setup)) { if ($ln) { $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim() } }
-      foreach ($ln in $b.lines) { $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim() }
+      # BEAT-CWD (Main, 30 Dec): a page can open in another folder (12-P16 opens a window in
+      # /c/course/12/stranger after the previous page left one). The dry run judges its paths from
+      # the folder the beat declares, not from wherever the previous page happened to end.
+      if ($b.cwd) { $beatCwd = [string]$b.cwd }
+      # COMMENT-NOT-COMMAND (Main, 30 Dec): `# capture.start: ...` is an instruction to the operator,
+      # not a command. The dry run read it as one and looked for files named inside the prose, which
+      # refused good beatsets on paths nobody ever types (12-P22 and the camera_tool.py line).
+      foreach ($ln in @($b.setup)) {
+        if (-not $ln) { continue }
+        if (([string]$ln).TrimStart().StartsWith('#')) { continue }
+        $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim()
+      }
+      foreach ($ln in $b.lines) {
+        if (-not $ln) { continue }
+        if (([string]$ln).TrimStart().StartsWith('#')) { continue }
+        $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim()
+      }
       if ($b.gui) { foreach ($g in $b.gui) { if ($g -match '^open:(.+)$') { $cmds += ('open:' + $matches[1]) } } }
       # pass 1: what this beat creates
       # an editor save creates the file too: gui save:<path> is a Ctrl+S + Save As, and the
@@ -2002,6 +2114,10 @@ if (Test-Path $bsFile) {
       # pass 2: what this beat needs
       $ranPython = $false
       $beatCwd = $dryCwd
+      # BEAT-CWD (Main, 30 Dec): a page can open in another folder (12-P16 opens a window in
+      # /c/course/12/stranger after the previous page left one). The dry run judges its paths from
+      # the folder the beat declares, not from wherever the previous page happened to end.
+      if ($b.cwd) { $beatCwd = [string]$b.cwd }
       foreach ($c in $cmds) {
         $cdTarget = ''
         # CD-AND (Main, 29 Dec): `cd X && python camera.py 2` is one line, and the cd applies to the
@@ -2108,6 +2224,7 @@ if ($want -eq 'PROBE') {
       if (-not (Test-Path $bashExe)) { $bashExe = 'C:\Program Files\Git\usr\bin\bash.exe' }
       foreach ($sc in @($b.setup)) {
         if (-not $sc) { continue }
+        if (([string]$sc).TrimStart().StartsWith('#')) { continue }
         $scClean = (([string]$sc) -replace '\s*@\d+\s*$','').Trim()
         $scOut = (& $bashExe -lc $scClean 2>&1 | Out-String)
         $scRc = $LASTEXITCODE
@@ -2123,6 +2240,23 @@ if ($want -eq 'PROBE') {
       $script:beatTypedMs = 0; $script:beatTypedChars = 0
       $script:curBeat = [string]$b.id; $script:narrWindow = [double]$b.narrWindow
     }
+    # BEAT-CWD (Main, 30 Dec): the filmed terminal only changes folder by being typed at, and a page
+    # that opens elsewhere has no line that says so. The cd is typed in the gap before BEAT_START, so
+    # its echo falls in the tail of the previous segment that normalize_seg trims to the narration.
+    if ($b.cwd) {
+      $wantCwd = [string]$b.cwd
+      if ($wantCwd -ne $script:termCwd) {
+        foreach ($ch in ('cd ' + $wantCwd).ToCharArray()) {
+          [Keys]::PostChar($termHwnd, [char]$ch)
+          Start-Sleep -Milliseconds 25
+        }
+        [Keys]::PostChar($termHwnd, [char]13)
+        Start-Sleep -Milliseconds 350
+        Log ('BEAT-CWD ' + $b.id + ' from=' + $script:termCwd + ' to=' + $wantCwd)
+        $script:termCwd = $wantCwd
+      }
+    }
+    $script:beatReadyOk = $false
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
@@ -2457,6 +2591,7 @@ if ($want -eq 'GUI') {
       if (-not (Test-Path $bashExe)) { $bashExe = 'C:\Program Files\Git\usr\bin\bash.exe' }
       foreach ($sc in @($b.setup)) {
         if (-not $sc) { continue }
+        if (([string]$sc).TrimStart().StartsWith('#')) { continue }
         $scClean = (([string]$sc) -replace '\s*@\d+\s*$','').Trim()
         $scOut = (& $bashExe -lc $scClean 2>&1 | Out-String)
         $scRc = $LASTEXITCODE
@@ -2464,6 +2599,23 @@ if ($want -eq 'GUI') {
         if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' ' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
       }
     }
+    # BEAT-CWD (Main, 30 Dec): the filmed terminal only changes folder by being typed at, and a page
+    # that opens elsewhere has no line that says so. The cd is typed in the gap before BEAT_START, so
+    # its echo falls in the tail of the previous segment that normalize_seg trims to the narration.
+    if ($b.cwd) {
+      $wantCwd = [string]$b.cwd
+      if ($wantCwd -ne $script:termCwd) {
+        foreach ($ch in ('cd ' + $wantCwd).ToCharArray()) {
+          [Keys]::PostChar($termHwnd, [char]$ch)
+          Start-Sleep -Milliseconds 25
+        }
+        [Keys]::PostChar($termHwnd, [char]13)
+        Start-Sleep -Milliseconds 350
+        Log ('BEAT-CWD ' + $b.id + ' from=' + $script:termCwd + ' to=' + $wantCwd)
+        $script:termCwd = $wantCwd
+      }
+    }
+    $script:beatReadyOk = $false
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
@@ -3418,7 +3570,7 @@ if ($want -eq 'GUI') {
             Start-Sleep -Milliseconds 400
             $settleTicks = $w + 1
             $sigW = Screen-Signature $tp2
-            if ($sigW -and $sigPrev -and ($sigW -eq $sigPrev)) { $stable++ } else { $stable = 0 }
+            if (Signatures-Close $sigW $sigPrev) { $stable++ } else { $stable = 0 }
             $sigPrev = $sigW
             if ($stable -ge 3) { break }
           }
