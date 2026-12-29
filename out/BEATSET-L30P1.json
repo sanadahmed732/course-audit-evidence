@@ -5,9 +5,10 @@
  "warm": "C:/course",
  "prestage": [
   "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
-  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Program Files/PostgreSQL/18/bin/psql.exe\" \"$@\"\\n' > /c/vscode/bin/psql && chmod +x /c/vscode/bin/psql && /c/vscode/bin/psql --version",
-  "grep -q '^export PGDATABASE=' /c/course/17/shop-db/pg.env || echo 'export PGDATABASE=shop' >> /c/course/17/shop-db/pg.env",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l30/camera_profile.py /d/a/course-audit-evidence/course-audit-evidence/assets/l30/check_profile.py /d/a/course-audit-evidence/course-audit-evidence/assets/l30/start_profile.py /c/course/"
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l21/pg-setup.sh",
+  "mkdir -p /c/vscode/bin && for d in /c/Users/runneradmin/pgsql/bin /c/pg18/pgsql/bin /c/tools/pgsql/bin; do if [ -x \"$d/psql.exe\" ]; then printf '#!/bin/bash\\nexec \"%s/psql.exe\" \"$@\"\\n' \"$d\" > /c/vscode/bin/psql; break; fi; done; test -f /c/vscode/bin/psql && chmod +x /c/vscode/bin/psql && /c/vscode/bin/psql --version",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l30/camera_profile.py /d/a/course-audit-evidence/course-audit-evidence/assets/l30/check_profile.py /d/a/course-audit-evidence/course-audit-evidence/assets/l30/start_profile.py /c/course/",
+  "grep -q PGDATABASE /c/course/17/shop-db/pg.env 2>/dev/null || echo 'export PGDATABASE=shop' >> /c/course/17/shop-db/pg.env; cat /c/course/17/shop-db/pg.env 2>/dev/null || true"
  ],
  "beats": [
   {
