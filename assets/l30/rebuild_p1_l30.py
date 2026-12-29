@@ -22,6 +22,8 @@ PROJECT = Path("C:/course/30/shop-profile")
 HOME30 = Path("C:/course/30")
 PROOF = PROJECT / "PROOF.txt"
 PGENV = "/c/course/17/shop-db/pg.env"
+# Windows `bash` on PATH is WSL bash, which cannot see /c/... ; the psql calls must go through Git Bash.
+GITBASH = "C:/Program Files/Git/bin/bash.exe"
 
 MAP_FIX = {
     1: "target,source,rule,known,seen",
@@ -69,8 +71,8 @@ def main():
         return 1
 
     # cue 3 - the database the whole lecture reads
-    run("bash", "-lc", "source %s && psql -X -w -c 'CREATE DATABASE profile'" % PGENV)
-    rc, out = run("bash", "-lc", "source %s && psql -X -w -d profile -f tables.sql" % PGENV)
+    run(GITBASH, "-lc", "source %s && psql -X -w -c 'CREATE DATABASE profile'" % PGENV)
+    rc, out = run(GITBASH, "-lc", "source %s && psql -X -w -d profile -f tables.sql" % PGENV)
     if rc != 0:
         print("STOPPED: tables.sql exited %d\n%s" % (rc, out[-1200:]))
         return 1
@@ -90,7 +92,7 @@ def main():
     size = read("size.sql").splitlines()
     if SIZE_BLOCK[0] not in size:
         write("size.sql", "\n".join(size + SIZE_BLOCK) + "\n")
-    rc, out = run("bash", "-lc", "source %s && psql -X -w -d profile -f size.sql" % PGENV)
+    rc, out = run(GITBASH, "-lc", "source %s && psql -X -w -d profile -f size.sql" % PGENV)
     if rc != 0:
         print("STOPPED: size.sql exited %d\n%s" % (rc, out[-1200:]))
         return 1
@@ -127,7 +129,7 @@ def main():
     map_now = read("map.csv").splitlines()
     _, glog = run("git", "log", "--oneline")
     commits = len([l for l in glog.splitlines() if l.strip()])
-    _, tables = run("bash", "-lc", "source %s && psql -X -w -d profile -At -c \"SELECT count(*) FROM information_schema.tables WHERE table_schema='shop'\"" % PGENV)
+    _, tables = run(GITBASH, "-lc", "source %s && psql -X -w -d profile -At -c \"SELECT count(*) FROM information_schema.tables WHERE table_schema='shop'\"" % PGENV)
     shop_tables = tables.strip().splitlines()[-1] if tables.strip() else "?"
 
     proof = [
