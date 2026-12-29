@@ -1,0 +1,321 @@
+{
+ "lecture": 31,
+ "part": 1,
+ "beats": [
+  {
+   "id": "P03_MAKE",
+   "page": "03_make_project",
+   "cue": 3,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "mkdir 31",
+    "mv start_design.py check_design.py 31/",
+    "cd 31",
+    "python start_design.py",
+    "cd shop-design",
+    "git init -b main",
+    "source ../../17/shop-db/pg.env",
+    "psql -c \"CREATE DATABASE design\"",
+    "psql -d design -f tables.sql",
+    "ls"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "Made  : shop-design",
+    "CREATE DATABASE",
+    "ready"
+   ],
+   "linesAfter": 0,
+   "pad": 15.12,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45,
+   "declares": [
+    "C:/course/31/shop-design/tables.sql",
+    "C:/course/31/shop-design/facts.sql",
+    "C:/course/31/shop-design/oneshot.sql",
+    "C:/course/31/shop-design/steps.sql",
+    "C:/course/31/shop-design/config.json",
+    "C:/course/31/shop-design/loads.csv",
+    "C:/course/31/shop-design/design.md",
+    "C:/course/31/shop-design/map.csv",
+    "C:/course/31/shop-design/plan.py",
+    "C:/course/31/shop-design/run.py",
+    "C:/course/31/shop-design/extract.sql",
+    "C:/course/31/shop-design/transform.sql",
+    "C:/course/31/shop-design/load_new.sql",
+    "C:/course/31/shop-design/load_full.sql",
+    "C:/course/31/shop-design/same.sql",
+    "C:/course/31/shop-design/clock.sql",
+    "C:/course/31/shop-design/columns.sql",
+    "C:/course/31/shop-design/TASK.md"
+   ]
+  },
+  {
+   "id": "P05_ONESHOT",
+   "page": "05_all_in_one",
+   "cue": 5,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d design -f oneshot.sql"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "report"
+   ],
+   "linesAfter": 0,
+   "pad": 13.92,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P06_STEPS",
+   "page": "06_count_each",
+   "cue": 6,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d design -f steps.sql"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "report"
+   ],
+   "linesAfter": 0,
+   "pad": 14.64,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P08_CONFIG",
+   "page": "08_write_config",
+   "cue": 8,
+   "gui": [
+    "wait:600",
+    "open:config.json",
+    "wait:1200",
+    "key:^{END}",
+    "wait:200",
+    "typeat:\n    \"database\": \"design\",\n    \"source\": \"shop\",\n    \"target\": \"report\",\n    \"start_from\": \"2026-01-01\",\n    \"days_a_step\": 30\n}",
+    "wait:500",
+    "key:^s",
+    "wait:1000",
+    "termfocus",
+    "wait:400"
+   ],
+   "lines": [
+    "python plan.py loads.csv"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "nights"
+   ],
+   "linesAfter": 0,
+   "pad": 14.72,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P10_FACTS",
+   "page": "10_ask_table",
+   "cue": 10,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d design -f facts.sql"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "report"
+   ],
+   "linesAfter": 0,
+   "pad": 15.44,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P12_LOADS",
+   "page": "12_write_loads",
+   "cue": 12,
+   "gui": [
+    "wait:600",
+    "open:loads.csv",
+    "wait:1200",
+    "key:^{END}",
+    "wait:200",
+    "typeat:\nbranches,full,,3 lines and no date\noffers,full,,the app deletes offers and there is no date\norders,incremental,written_at,43114 lines and only 146 new ones a day",
+    "wait:500",
+    "key:^s",
+    "wait:1000",
+    "termfocus",
+    "wait:400"
+   ],
+   "lines": [
+    "python plan.py loads.csv"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "nights"
+   ],
+   "linesAfter": 0,
+   "pad": 15.28,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P13_DESIGN",
+   "page": "13_write_design",
+   "cue": 13,
+   "gui": [
+    "wait:600",
+    "open:design.md",
+    "wait:1200",
+    "key:^{END}",
+    "wait:200",
+    "typeat:\n- source: shop.branches, shop.offers and shop.orders\n- target: the same three names in report\n- runs: every night at 23:45, after the data of 22:00\n- extract: copies the new lines as they are\n- transform: the rules of map.csv, and nothing else\n- load: writes the rows, and counts them\n- patterns: loads.csv says full or incremental for each table\n- config: config.json, and the password stays in pg.env",
+    "wait:500",
+    "key:^s",
+    "wait:1000",
+    "termfocus",
+    "wait:400"
+   ],
+   "lines": [
+    "git add .",
+    "git commit -m \"Write the first half of the design\""
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "files changed"
+   ],
+   "linesAfter": 0,
+   "pad": 13.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P15_CHECK",
+   "page": "15_date_not_enough",
+   "cue": 15,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_design.py --part 1"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "NOT READY",
+   "expectLines": [
+    "drivers"
+   ],
+   "linesAfter": 0,
+   "pad": 14.36,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P15_FIX",
+   "page": "15_date_not_enough",
+   "cue": 15,
+   "gui": [
+    "wait:600",
+    "open:refundloads.csv",
+    "wait:1200",
+    "key:^{HOME}",
+    "wait:200",
+    "key:{DOWN}",
+    "wait:80",
+    "key:{DOWN}",
+    "wait:80",
+    "key:{END}",
+    "wait:200",
+    "key:+{HOME}",
+    "wait:200",
+    "typeat:drivers,full,,only 60 lines and the app deletes some of them",
+    "wait:400",
+    "key:^s",
+    "wait:1000",
+    "termfocus",
+    "wait:400"
+   ],
+   "lines": [
+    "git add .",
+    "git commit -m \"Load all the drivers every night\"",
+    "python ../check_design.py --part 1"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "READY",
+   "expectLines": [
+    "OK",
+    "READY"
+   ],
+   "linesAfter": 0,
+   "pad": 14.36,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P01_WHOLE",
+   "page": "01_one_page",
+   "cue": 1,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "source ../../17/shop-db/pg.env",
+    "cat design.md",
+    "python plan.py loads.csv"
+   ],
+   "setup": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [
+    "Design:",
+    "nights"
+   ],
+   "linesAfter": 0,
+   "pad": 13.92,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ],
+ "prestage": [
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l31/prestage.sh"
+ ]
+}
