@@ -1,0 +1,333 @@
+{
+ "lecture": 32,
+ "session": "l32p2-capture",
+ "cwd": "/c/course/32/shop-courier",
+ "warm": "C:/course",
+ "prestage": [
+  "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
+  "export PGDATABASE=shop",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/course/17/shop-db",
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/course/32",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l32/camera_courier.py /d/a/course-audit-evidence/course-audit-evidence/assets/l32/check_courier.py /d/a/course-audit-evidence/course-audit-evidence/assets/l32/start_courier.py /c/course/32/",
+  "cd /c/course/32 && python start_courier.py"
+ ],
+ "beats": [
+  {
+   "id": "32-P01_STILL_THE_SAME_C32-P01",
+   "page": "32-P01_still_the_same",
+   "cue": "32-P01",
+   "setup": [
+    "# capture.start: Record this shot last, after 32-P14. A new Git Bash window, in /c/course/32/shop-courier. On disk before recording, off camera: /c/course/32/shop-courier/extract.py, made by start_courier.py at cue 3, and then written in at cue 13 and 32-P08. /c/course/32/shop-courier/client.py, made by start_courier.py at cue 3, and then written in at cue 9 and 32-P06. /c/course/32/shop-courier/marks.json, written by extract.py at 32-P10. /c/course/32/shop-courier/landing, filled by extract.py at 32-P08 and 32-P10. /c/course/32/shop-courier/same.py, made by start_courier.py at cue 3. /c/course/32/shop-courier/.venv, made at cue 3. The courier runs in the other Git Bash window, out of the shot: python courier_api.py. It is at 19 December, calm."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "source .venv/Scripts/activate",
+    "source courier.env",
+    "cat marks.json",
+    "python same.py shipments"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 8.59,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "32-P02_BUSY_HOUR_C32-P02",
+   "page": "32-P02_busy_hour",
+   "cue": "32-P02",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/32/shop-courier, after source .venv/Scripts/activate and source courier.env. On disk before recording, off camera: /c/course/32/shop-courier/practice.py, made by start_courier.py at cue 3. /c/course/32/shop-courier/extract.py, made by start_courier.py at cue 3, and then written in at cue 13. /c/course/32/shop-courier/client.py, made by start_courier.py at cue 3, and then written in at cue 9. The courier runs in the other Git Bash window, out of the shot, since cue 5: python courier_api.py. It is at 18 December, calm."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python practice.py busy",
+    "python extract.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 11.5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "32-P04_FIVE_ONLY_C32-P04",
+   "page": "32-P04_five_only",
+   "cue": "32-P04",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/32/shop-courier, after source .venv/Scripts/activate and source courier.env. On disk before recording, off camera: /c/course/32/shop-courier/burst.py, made by start_courier.py at cue 3. /c/course/32/shop-courier/client.py, made by start_courier.py at cue 3, and then written in at cue 9. The courier runs in the other Git Bash window, out of the shot, since cue 5: python courier_api.py. It is at 18 December, busy. Wait two seconds or more after the last question, and then type."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python burst.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 11.88,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "32-P06_PATIENT_ONE_C32-P06",
+   "page": "32-P06_patient_one",
+   "cue": "32-P06",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/32/shop-courier, after source .venv/Scripts/activate and source courier.env. On disk before recording, off camera: /c/course/32/shop-courier/client.py, made by start_courier.py at cue 3, and then written in at cue 9. /c/course/32/shop-courier/extract.py, made by start_courier.py at cue 3, and then written in at cue 13. The courier runs in the other Git Bash window, out of the shot, since cue 5: python courier_api.py. It is at 18 December, busy. One VS Code window is open on /c/course/32/shop-courier, and no dialog is on the screen. This page creates no file: client.py already exists, and each save writes to the same path: /c/course/32/shop-courier/client.py."
+   ],
+   "gui": [
+    "wait:600",
+    "open:client.py",
+    "wait:1500",
+    "key:^g",
+    "key:21",
+    "key:Enter",
+    "key:{HOME}",
+    "key:+{END}",
+    "typeat:answer = patient(path, params)",
+    "key:^{END}",
+    "key:Enter",
+    "key:Enter",
+    "key:Enter",
+    "typeat:def patient(path, params):",
+    "key:Enter",
+    "typeat:for wait in (1, 2, 4, 8):",
+    "key:Enter",
+    "typeat:try:",
+    "key:Enter",
+    "typeat:answer = once(path, params)",
+    "key:Enter",
+    "typeat:if answer.status_code not in (429, 500, 502, 503, 504):",
+    "key:Enter",
+    "typeat:return answer",
+    "key:Enter",
+    "typeat:wait = int(answer.headers.get(\"Retry-After\", wait))",
+    "key:Enter",
+    "typeat:print(f\"{answer.status_code}: wait {wait} s\", flush=True)",
+    "key:Enter",
+    "typeat:except (requests.Timeout, requests.ConnectionError):",
+    "key:Enter",
+    "typeat:print(f\"no answer: wait {wait} s\", flush=True)",
+    "key:Enter",
+    "typeat:time.sleep(wait)",
+    "key:Enter",
+    "typeat:return once(path, params)",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python extract.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "32-P08_SINCE_WHEN_C32-P08",
+   "page": "32-P08_since_when",
+   "cue": "32-P08",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/32/shop-courier, after source .venv/Scripts/activate and source courier.env. On disk before recording, off camera: /c/course/32/shop-courier/design.md, made by start_courier.py at cue 3. /c/course/32/shop-courier/extract.py, made by start_courier.py at cue 3, and then written in at cue 13. /c/course/32/shop-courier/client.py, made by start_courier.py at cue 3, and then written in at cue 9 and 32-P06. /c/course/32/shop-courier/landing.py, made by start_courier.py at cue 3. /c/course/32/shop-courier/practice.py, made by start_courier.py at cue 3. The courier runs in the other Git Bash window, out of the shot, since cue 5: python courier_api.py. It is at 18 December, busy. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/32/shop-courier, and no dialog is on the screen. This page creates no file: extract.py already exists, and each save writes to the same path: /c/course/32/shop-courier/extract.py."
+   ],
+   "gui": [
+    "wait:600",
+    "open:extract.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:Enter",
+    "typeat:since = read_mark(\"shipments\")",
+    "key:^g",
+    "key:8",
+    "key:Enter",
+    "key:{HOME}",
+    "key:+{END}",
+    "typeat:page = ask(\"/v1/shipments\", {\"limit\": 100, \"cursor\": cursor, \"updated_since\": since})",
+    "key:^g",
+    "key:14",
+    "key:Enter",
+    "key:{HOME}",
+    "key:+{END}",
+    "typeat:if rows:",
+    "key:^{END}",
+    "key:Enter",
+    "typeat:save(\"shipments\", since, rows)",
+    "key:Enter",
+    "typeat:write_mark(\"shipments\", max(row[\"updated_at\"] for row in rows))",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python practice.py calm",
+    "cat design.md",
+    "python extract.py",
+    "git add .",
+    "git commit -m \"Wait, try again, and bring only what is new\""
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "32-P09_BROKEN_NIGHT_C32-P09",
+   "page": "32-P09_broken_night",
+   "cue": "32-P09",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/32/shop-courier, after source .venv/Scripts/activate and source courier.env. On disk before recording, off camera: /c/course/32/shop-courier/extract.py, made by start_courier.py at cue 3, and then written in at cue 13 and 32-P08. /c/course/32/shop-courier/client.py, made by start_courier.py at cue 3, and then written in at cue 9 and 32-P06. /c/course/32/shop-courier/practice.py, made by start_courier.py at cue 3. /c/course/32/shop-courier/marks.json, written by extract.py at 32-P08. The courier runs in the other Git Bash window, out of the shot, since cue 5: python courier_api.py. It is at 18 December, calm."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python practice.py nextday",
+    "python practice.py down",
+    "python extract.py",
+    "cat marks.json"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 10.98,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "32-P10_BACK_AGAIN_C32-P10",
+   "page": "32-P10_back_again",
+   "cue": "32-P10",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/32/shop-courier, after source .venv/Scripts/activate and source courier.env. On disk before recording, off camera: /c/course/32/shop-courier/extract.py, made by start_courier.py at cue 3, and then written in at cue 13 and 32-P08. /c/course/32/shop-courier/client.py, made by start_courier.py at cue 3, and then written in at cue 9 and 32-P06. /c/course/32/shop-courier/practice.py, made by start_courier.py at cue 3. /c/course/32/shop-courier/marks.json, written by extract.py at 32-P08. The courier runs in the other Git Bash window, out of the shot, since cue 5: python courier_api.py. It is at 19 December, down."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python practice.py calm",
+    "python extract.py",
+    "python extract.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 11.12,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "32-P11_FILE_EACH_C32-P11",
+   "page": "32-P11_file_each",
+   "cue": "32-P11",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/32/shop-courier, after source .venv/Scripts/activate and source courier.env. On disk before recording, off camera: /c/course/32/shop-courier/landing, filled by extract.py at 32-P08 and 32-P10. /c/course/32/shop-courier/same.py, made by start_courier.py at cue 3. /c/course/32/shop-courier/client.py, made by start_courier.py at cue 3, and then written in at cue 9 and 32-P06. The courier runs in the other Git Bash window, out of the shot, since cue 5: python courier_api.py. It is at 19 December, calm."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "ls landing",
+    "python same.py shipments"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 12.65,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "32-P14_MOVED_EARLY_C32-P14",
+   "page": "32-P14_moved_early",
+   "cue": "32-P14",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/32/shop-courier, after source .venv/Scripts/activate and source courier.env. On disk before recording, off camera: /c/course/32/shop-courier/claims.py, written by camera_courier.py 2. /c/course/32/shop-courier/errors.csv, written by camera_courier.py 2. /c/course/32/shop-courier/client.py, made by start_courier.py at cue 3, and then written in at cue 9 and 32-P06. The courier runs in the other Git Bash window, out of the shot, since cue 5: python courier_api.py. It is at 19 December, calm. To get the first two there, before recording, off camera, copy camera_courier.py to /c/course/32/camera_courier.py and type python ../camera_courier.py 2. It says Ready to record. One VS Code window is open on /c/course/32/shop-courier, and no dialog is on the screen. This page creates no file: claims.py already exists, and each save writes to the same path: /c/course/32/shop-courier/claims.py.",
+    "cd /c/course/32 && python camera_courier.py 2"
+   ],
+   "gui": [
+    "wait:600",
+    "open:claims.py",
+    "wait:1500",
+    "# line 10",
+    "key:^+k",
+    "key:^{END}",
+    "key:Enter",
+    "typeat:write_mark(\"claims\", max(claim[\"changed_at\"] for claim in claims))",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_courier.py --part 2",
+    "git add .",
+    "git commit -m \"Move the watermark after the file is complete\"",
+    "python ../check_courier.py --part 2"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ],
+ "declares": {
+  "32-P01_STILL_THE_SAME_C32-P01": [
+   "/c/course/32/shop-courier/.gitignore",
+   "/c/course/32/shop-courier/API.md",
+   "/c/course/32/shop-courier/TASK.md",
+   "/c/course/32/shop-courier/burst.py",
+   "/c/course/32/shop-courier/claims.py",
+   "/c/course/32/shop-courier/client.py",
+   "/c/course/32/shop-courier/config.json",
+   "/c/course/32/shop-courier/courier.env",
+   "/c/course/32/shop-courier/courier_api.py",
+   "/c/course/32/shop-courier/design.md",
+   "/c/course/32/shop-courier/drift.py",
+   "/c/course/32/shop-courier/errors.csv",
+   "/c/course/32/shop-courier/extract.py",
+   "/c/course/32/shop-courier/first.py",
+   "/c/course/32/shop-courier/landing.py",
+   "/c/course/32/shop-courier/needs.txt",
+   "/c/course/32/shop-courier/practice.py",
+   "/c/course/32/shop-courier/same.py",
+   "/c/course/32/shop-courier/.venv"
+  ]
+ }
+}
