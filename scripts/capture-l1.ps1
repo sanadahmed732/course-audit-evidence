@@ -633,10 +633,14 @@ if ($twoWin) {
     Start-Sleep -Milliseconds 300
   }
   if ($h2 -eq [IntPtr]::Zero) {
-    # the second mintty's window may be owned by a child process: take any mintty window that is
-    # not the first one (run 52496601069 died on ByPid alone)
-    $hc = [Win]::ByClass('mintty')
-    if ($hc -ne [IntPtr]::Zero -and $hc -ne $termHwnd) { $h2 = $hc }
+    # the second mintty's window is not reachable through the launcher's pid (run 52497450557:
+    # Get-Process on it said the process was gone while its window was up), so walk every mintty
+    # process and take the window that is not the first one
+    $procs = @(Get-Process mintty -ErrorAction SilentlyContinue)
+    Log ('MINTTY2-PROCS=' + (($procs | ForEach-Object { $_.Id.ToString() + ':' + $_.MainWindowHandle.ToString() }) -join ','))
+    foreach ($mp in $procs) {
+      if ($mp.MainWindowHandle -ne 0 -and [IntPtr]$mp.MainWindowHandle -ne $termHwnd) { $h2 = [IntPtr]$mp.MainWindowHandle; break }
+    }
   }
   if ($h2 -eq [IntPtr]::Zero) { throw 'MINTTY2_WINDOW_NOT_FOUND' }
   $script:winB = $h2
