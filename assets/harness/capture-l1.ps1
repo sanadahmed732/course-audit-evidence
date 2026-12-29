@@ -1809,6 +1809,12 @@ if (Test-Path $bsFile) {
           if ($t -match '^/') { $beatCwd = $t } else { $beatCwd = ($beatCwd.TrimEnd('/') + '/' + $t) }
         }
         $made = @()
+        $lineBase1 = $beatCwd
+        while ($c -match '^\s*cd\s+([\w./-]+)\s*&&\s*(.+)$') {
+          $t = $matches[1]
+          if ($t -match '^/') { $lineBase1 = $t } else { $lineBase1 = ($lineBase1.TrimEnd('/') + '/' + $t) }
+          $c = $matches[2]
+        }
         if ($c -match '^mkdir\s+(.+)$') { $made += ($matches[1] -split '\s+') }
         elseif ($c -match '^touch\s+(.+)$') { $made += ($matches[1] -split '\s+') }
         elseif ($c -match '>\s*([\w./-]+)\s*$') { $made += $matches[1] }
@@ -1829,7 +1835,7 @@ if (Test-Path $bsFile) {
         foreach ($mp in $made) {
           if (-not $mp) { continue }
           $ma = $mp
-          if ($ma -notmatch '^/' -and $ma -notmatch '^[A-Za-z]:') { $ma = "$beatCwd/$ma" }
+          if ($ma -notmatch '^/' -and $ma -notmatch '^[A-Za-z]:') { $ma = "$lineBase1/$ma" }
           $ma = ($ma -replace '^/c/','C:/') -replace '//','/'
           try { $ma = ([System.IO.Path]::GetFullPath($ma)) -replace '\\','/' } catch { }
           $willExist[$ma.ToLower()] = 1
@@ -1867,6 +1873,15 @@ if (Test-Path $bsFile) {
       $beatCwd = $dryCwd
       foreach ($c in $cmds) {
         $cdTarget = ''
+        # CD-AND (Main, 29 Dec): `cd X && python camera.py 2` is one line, and the cd applies to the
+        # rest of that line. Reading only `cd X` on its own line made the dry run look for
+        # camera.py under the beatset cwd and refuse a good beatset (line 30's setup).
+        $lineBase = $beatCwd
+        while ($c -match '^\s*cd\s+([\w./-]+)\s*&&\s*(.+)$') {
+          $t = $matches[1]
+          if ($t -match '^/') { $lineBase = $t } else { $lineBase = ($lineBase.TrimEnd('/') + '/' + $t) }
+          $c = $matches[2]
+        }
         if ($c -match '^cd\s+([\w./-]+)\s*$') {
           $t = $matches[1]
           if ($t -match '^/') { $cdTarget = $t } else { $cdTarget = ($beatCwd.TrimEnd('/') + '/' + $t) }
@@ -1882,7 +1897,7 @@ if (Test-Path $bsFile) {
         if ($c -match '^python\s') { $ranPython = $true }
         foreach ($rel in $needed) {
           $abs = $rel
-          if ($abs -notmatch '^/' -and $abs -notmatch '^[A-Za-z]:') { $abs = "$beatCwd/$abs" }
+          if ($abs -notmatch '^/' -and $abs -notmatch '^[A-Za-z]:') { $abs = "$lineBase/$abs" }
           $abs = $abs -replace '^/c/','C:/'
           try { $abs = ([System.IO.Path]::GetFullPath($abs)) -replace '\\','/' } catch { }
           $checked++
@@ -2350,6 +2365,18 @@ if ($want -eq 'GUI') {
         }
         Start-Sleep -Milliseconds 300
         Log ('TERMCLEAR-PRE=' + $b.id)
+        # TWOWIN-THIN (Main, 29 Dec): a two-window take once recorded a right-hand window one
+        # character wide and nothing in the log complained. Measure both halves on every beat.
+        if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
+          $twa = New-Object 'Win+RECT'; $twb = New-Object 'Win+RECT'
+          [void][Win]::GetClientRect($termHwnd, [ref]$twa)
+          [void][Win]::GetClientRect($script:winB, [ref]$twb)
+          $wa = $twa.Right - $twa.Left; $wb = $twb.Right - $twb.Left
+          Log ('TWOWIN-WIDTHS beat=' + $b.id + ' A=' + $wa + ' B=' + $wb)
+          if ($wa -lt 400 -or $wb -lt 400) {
+            throw ('TWOWIN-THIN ' + $b.id + ': a two-window take needs both halves at least 400 px wide (A=' + $wa + ' B=' + $wb + ')')
+          }
+        }
       }
     }
     # per-page typing pace (Main, 27 Dec): a page whose typed footage would run past its
@@ -3251,35 +3278,20 @@ if ($want -eq 'GUI') {
           # on camera in ANY mode: the page closes on OUTPUT-SETTLE above, and this log is the
           # record of the close. Nothing on screen but the lesson.
           Log ('PAGECLOSE=log-settle ' + $b.id + ' twoWin=' + $twoWin)
+          # SENTINEL-OFF (Main, 29 Dec): no sentinel is typed on camera in ANY mode. The page
+          # closes on OUTPUT-SETTLE above; this log is the record of the close. The typed
+          # `echo READY9-<token>` is deleted outright: on harness 81b1544 it reached the frame as a
+          # broken line (run 52584884885), and in 35/1 it sat on screen at 420s with no log trace.
+          Log ('SENTINEL=off ' + $b.id + ' PAGECLOSE=log-settle twoWin=' + $twoWin)
           $seen = $true
-          for ($attempt = 1; -not $seen -and ((Get-Date) -lt $closeDeadline); $attempt++) {
-            try { [void][Win]::ForceForeground($tp2) } catch { }
-            try { [void][Win]::FocusOnly($tp2) } catch { }
-            Start-Sleep -Milliseconds 250
-            try { Log ('PAGECLOSE-FOCUS try=' + $attempt + ' fg=' + [Win]::GetForegroundWindow() + ' term=' + $tp2) } catch { }
-            $token = 'READY9-' + (Get-Random -Minimum 1000 -Maximum 9999)
-            $before = Screen-Signature $tp2
-            [Keys]::PostText($tp2, ('echo ' + $token), 26)
-            Start-Sleep -Milliseconds 200
-            [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-          for ($k = 0; $k -lt 8; $k++) {
-            Start-Sleep -Milliseconds 600
-            $txt = Screen-Text $tp2
-            if ($txt) { $lastTxt = $txt }
-            if ($txt -and ($txt -match "command not found|syntax error|\`$'")) {
-              $script:screenJunk++
-              Log ('SCREEN-JUNK beat=' + $b.id + ' at page close')
-              throw ('SCREEN-JUNK ' + $b.id + ': the window received something other than the command')
-            }
-            if ($txt -and $txt.Contains($token)) { Log ('PAGECLOSE=sentinel-token ' + $b.id); $script:needTransition = $true; $seen = $true; break }
-            $after = Screen-Signature $tp2
-            if ($after -and $before -and ($after -ne $before)) { Log ('PAGECLOSE=sentinel-screen ' + $b.id); $script:needTransition = $true; $seen = $true; break }
-          }
-          if (-not $seen) { Start-Sleep -Seconds 6 }
-          }
           # one more read when the loop broke on a screen change before any text came back: the
           # page then failed as PAGE-EXPECT-NOREAD although its output was on screen (run 52577499982)
           if (-not $lastTxt) { try { $lastTxt = [string](Screen-Text $tp2) } catch { } }
+          # SENTINEL-ON-SCREEN (Main, 29 Dec): a sentinel that reached the frame is a film defect,
+          # not a cosmetic one - refuse the take instead of shipping it.
+          if ($lastTxt -and ([string]$lastTxt) -match 'READY9-') {
+            throw ('SENTINEL-ON-SCREEN ' + $b.id + ': a sentinel was typed into the filmed terminal')
+          }
           if (-not $seen) { Log ('PAGECLOSE-NO-ECHO ' + $b.id + ' attempts=' + ($attempt - 1) + ' budget=' + $closeBudget) }
           # PAGE-EXPECT (Main, 27 Dec): a terminal page that prints a traceback where the bitset
           # expects a dictionary, or prints nothing where it expects two lines, used to pass as
