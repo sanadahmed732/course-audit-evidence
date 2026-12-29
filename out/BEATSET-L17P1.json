@@ -9,11 +9,12 @@
   "cd /c/course && git init -q && git config user.name capture-bot && git config user.email capture-bot@users.noreply.github.com && git commit -qm init --allow-empty",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l17/start_db.py /d/a/course-audit-evidence/course-audit-evidence/assets/l17/check_db.py /c/course/",
   "cd /c/course/17 && python start_db.py",
+  "echo 'export PGDATABASE=shop' >> /c/course/17/shop-db/pg.env",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l17/p1-schema.sql /c/course/17/shop-db/schema.sql",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l17/p1-data.sql /c/course/17/shop-db/data.sql",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l17/p1-stock_schema.sql /c/course/17/shop-db/stock_schema.sql",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l17/p1-stock_data.sql /c/course/17/shop-db/stock_data.sql",
-  "cd /c/course/17/shop-db && source pg.env && psql -c \"CREATE DATABASE shop\" && psql -f schema.sql -f data.sql"
+  "cd /c/course/17/shop-db && source pg.env && psql -d postgres -c \"CREATE DATABASE shop\" && psql -d shop -c \"SELECT current_database()\""
  ],
  "warm": null,
  "beats": [
