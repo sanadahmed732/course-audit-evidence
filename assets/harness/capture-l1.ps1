@@ -366,7 +366,7 @@ if (Test-Path 'out/rc-extra.sh') {
 [System.IO.File]::WriteAllText((Join-Path $proj '.rc'), $rc, $u)
 Log ("RC=" + ($rc -replace "`n", ' | '))
 
-Add-Type -TypeDefinition @'
+$winCs = @'
 using System;
 using System.Text;
 using System.Collections.Generic;
@@ -381,6 +381,29 @@ public class Win {
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int ht, uint f);
   [DllImport("user32.dll")] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr c, string cls, string win);
+  // WIN-BY-ROLE (Main, 29 Dec): a beat names the window it wants by role, and the harness proves
+  // the window it is about to type into is that kind of window. A take once recorded a "terminal"
+  // that was really VS Code, and another recorded a one-character-wide column.
+  public static string ClassOf(IntPtr h) {
+    if (h == IntPtr.Zero) return "";
+    StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256); return c.ToString();
+  }
+  public static IntPtr ByProcessName(string name) {
+    IntPtr found = IntPtr.Zero;
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      if (!IsWindowVisible(h)) return true;
+      uint wp; GetWindowThreadProcessId(h, out wp);
+      StringBuilder c = new StringBuilder(256); GetClassName(h, c, 256);
+      string cls = c.ToString();
+      if (cls != "Chrome_WidgetWin_1" && cls != "Chrome_WidgetWin_0") return true;
+      try {
+        var p = System.Diagnostics.Process.GetProcessById((int)wp);
+        if (p.ProcessName == name) { found = h; return false; }
+      } catch { }
+      return true;
+    }, IntPtr.Zero);
+    return found;
+  }
   public static IntPtr ByPid(int pid) {
     IntPtr found = IntPtr.Zero;
     EnumWindows(delegate(IntPtr h, IntPtr l) {
@@ -542,6 +565,16 @@ public class Win {
   }
 }
 '@
+# HARNESS-TYPE-CHECK (Main, 29 Dec): C# refuses a duplicate member with a bare CS0111 and the whole
+# Add-Type dies before the dry run, with nothing in the log that names the member (run 52607934413).
+# Name the duplicate here instead, comparing the full signature so a real overload is not a hit.
+$winSigs = [regex]::Matches($winCs, '(?m)^\s*public\s+static\s+[\w<>\[\]]+\s+(\w+)\s*\(([^)]*)\)')
+$winDup = $winSigs | ForEach-Object { $_.Groups[1].Value + '(' + ($_.Groups[2].Value -replace '\s+', '') + ')' } |
+  Group-Object | Where-Object { $_.Count -gt 1 }
+if ($winDup) {
+  throw ('TYPE-DUPLICATE ' + (($winDup | ForEach-Object { $_.Name }) -join ',') + ' - the Win class defines the same member twice, so Add-Type would fail on every take')
+}
+Add-Type -TypeDefinition $winCs -ErrorAction Stop
 
 $env:PATH = "$target;" + $env:PATH
 $env:TERM = 'xterm-256color'
@@ -631,6 +664,43 @@ Log ('TERMCLIENT_ORIGIN=' + $cpt.X + ',' + $cpt.Y + ' size=' + $cW + 'x' + $cH +
 $script:winA = $termHwnd
 $script:winB = [IntPtr]::Zero
 $script:activeTerm = [IntPtr]::Zero
+function Win-Role([IntPtr]$h) {
+  if ($h -eq [IntPtr]::Zero) { return 'none' }
+  $cls = ''
+  try { $cls = [Win]::ClassOf($h) } catch { }
+  if ($cls -eq 'mintty') { return 'term' }
+  if ($cls -like 'Chrome_WidgetWin*') {
+    $pr = ''
+    try { $pr = (Get-Process -Id ([Win]::PidOf($h)) -ErrorAction Stop).ProcessName } catch { }
+    if ($pr -eq 'Code') { return 'editor' }
+    return 'chrome-like'
+  }
+  return $cls
+}
+# WIN-BY-ROLE (Main, 29 Dec): `win` in a beatset names a role - term1, term2 or editor - and the
+# harness refuses the beat when the window at that handle is not that kind of window. The numeric
+# form (1, 2) still resolves to term1/term2, but a two-window take that pointed `win 2` at VS Code
+# now stops with WIN-WRONG-CLASS instead of filming the wrong window.
+function Set-ActiveWin([object]$target, [string]$beatId) {
+  $want = ([string]$target).Trim()
+  if (-not $want) { return }
+  $role = ''
+  if ($want -eq '1' -or $want -eq 'term1') { $role = 'term1' }
+  elseif ($want -eq '2' -or $want -eq 'term2') { $role = 'term2' }
+  elseif ($want -eq 'editor' -or $want -eq 'code') { $role = 'editor' }
+  else { throw ('WIN-TARGET-UNKNOWN beat=' + $beatId + ' win=' + $want + ' - name a window by role: term1, term2 or editor') }
+  $h = [IntPtr]::Zero
+  if ($role -eq 'term1') { $h = $script:winA }
+  elseif ($role -eq 'term2') { $h = $script:winB }
+  else { try { $h = [Win]::ByProcessName('Code') } catch { } }
+  if ($h -eq [IntPtr]::Zero) { throw ('WIN-MISSING beat=' + $beatId + ' want=' + $role + ' - that window is not open') }
+  $got = Win-Role $h
+  $kind = 'term'
+  if ($role -eq 'editor') { $kind = 'editor' }
+  if ($got -ne $kind) { throw ('WIN-WRONG-CLASS beat=' + $beatId + ' want=' + $role + ' got=' + $got) }
+  $script:activeTerm = $h
+  Log ('WIN=' + $role + ' hwnd=' + $h + ' class=' + $got)
+}
 function Set-ActiveTerm([int]$n) {
   if (-not $twoWin) { return }
   if ($n -eq 2 -and $script:winB -ne [IntPtr]::Zero) { $script:activeTerm = $script:winB }
@@ -1777,7 +1847,7 @@ if (Test-Path $bsFile) {
       Log ('DRYRUN-PRESTAGE paths=' + $willExist.Count)
     }
     foreach ($b in $sessionBeats) {
-      if ($twoWin) { Set-ActiveTerm ([int]$b.win) }
+      Set-ActiveWin $b.win $b.id
       $cmds = @()
       # the dry run has to follow the beat's own cd commands while it walks them: page 02 does
       # cd /c/course, mkdir 06, cd 06, cp ... and judging the copy from the beat's first cwd
@@ -1809,6 +1879,12 @@ if (Test-Path $bsFile) {
           if ($t -match '^/') { $beatCwd = $t } else { $beatCwd = ($beatCwd.TrimEnd('/') + '/' + $t) }
         }
         $made = @()
+        $lineBase1 = $beatCwd
+        while ($c -match '^\s*cd\s+([\w./-]+)\s*&&\s*(.+)$') {
+          $t = $matches[1]
+          if ($t -match '^/') { $lineBase1 = $t } else { $lineBase1 = ($lineBase1.TrimEnd('/') + '/' + $t) }
+          $c = $matches[2]
+        }
         if ($c -match '^mkdir\s+(.+)$') { $made += ($matches[1] -split '\s+') }
         elseif ($c -match '^touch\s+(.+)$') { $made += ($matches[1] -split '\s+') }
         elseif ($c -match '>\s*([\w./-]+)\s*$') { $made += $matches[1] }
@@ -1829,7 +1905,7 @@ if (Test-Path $bsFile) {
         foreach ($mp in $made) {
           if (-not $mp) { continue }
           $ma = $mp
-          if ($ma -notmatch '^/' -and $ma -notmatch '^[A-Za-z]:') { $ma = "$beatCwd/$ma" }
+          if ($ma -notmatch '^/' -and $ma -notmatch '^[A-Za-z]:') { $ma = "$lineBase1/$ma" }
           $ma = ($ma -replace '^/c/','C:/') -replace '//','/'
           try { $ma = ([System.IO.Path]::GetFullPath($ma)) -replace '\\','/' } catch { }
           $willExist[$ma.ToLower()] = 1
@@ -1867,6 +1943,15 @@ if (Test-Path $bsFile) {
       $beatCwd = $dryCwd
       foreach ($c in $cmds) {
         $cdTarget = ''
+        # CD-AND (Main, 29 Dec): `cd X && python camera.py 2` is one line, and the cd applies to the
+        # rest of that line. Reading only `cd X` on its own line made the dry run look for
+        # camera.py under the beatset cwd and refuse a good beatset (line 30's setup).
+        $lineBase = $beatCwd
+        while ($c -match '^\s*cd\s+([\w./-]+)\s*&&\s*(.+)$') {
+          $t = $matches[1]
+          if ($t -match '^/') { $lineBase = $t } else { $lineBase = ($lineBase.TrimEnd('/') + '/' + $t) }
+          $c = $matches[2]
+        }
         if ($c -match '^cd\s+([\w./-]+)\s*$') {
           $t = $matches[1]
           if ($t -match '^/') { $cdTarget = $t } else { $cdTarget = ($beatCwd.TrimEnd('/') + '/' + $t) }
@@ -1882,7 +1967,7 @@ if (Test-Path $bsFile) {
         if ($c -match '^python\s') { $ranPython = $true }
         foreach ($rel in $needed) {
           $abs = $rel
-          if ($abs -notmatch '^/' -and $abs -notmatch '^[A-Za-z]:') { $abs = "$beatCwd/$abs" }
+          if ($abs -notmatch '^/' -and $abs -notmatch '^[A-Za-z]:') { $abs = "$lineBase/$abs" }
           $abs = $abs -replace '^/c/','C:/'
           try { $abs = ([System.IO.Path]::GetFullPath($abs)) -replace '\\','/' } catch { }
           $checked++
@@ -1952,7 +2037,7 @@ if ($want -eq 'PROBE') {
     } else { Log 'PREFLIGHT-GATE-SKIPPED no frame' }
   } else { Log 'PREFLIGHT-GATE-SKIPPED no script' }
   foreach ($b in $sessionBeats) {
-    if ($twoWin) { Set-ActiveTerm ([int]$b.win) }
+    Set-ActiveWin $b.win $b.id
     # ---- SETUP OFF CAMERA (Main, 25 Dec): no setup command may execute while the camera is
     # rolling. A beat's setup runs in the harness's own console, never typed into the filmed
     # terminal, and before BEAT_START, so the page's footage opens on a screen that was never
@@ -2239,7 +2324,7 @@ if ($want -eq 'GUI') {
 
   $script:gateChecked = $false
   foreach ($b in $sessionBeats) {
-    if ($twoWin) { Set-ActiveTerm ([int]$b.win) }
+    Set-ActiveWin $b.win $b.id
     # The gate belongs here, not before the loop: the staging beats are what open VS Code and
     # the folder, so a frame taken before them photographs a desktop that is not the take's.
     # It runs once, on the first beat that carries a page - the first frame that will be filmed.
@@ -2350,6 +2435,18 @@ if ($want -eq 'GUI') {
         }
         Start-Sleep -Milliseconds 300
         Log ('TERMCLEAR-PRE=' + $b.id)
+        # TWOWIN-THIN (Main, 29 Dec): a two-window take once recorded a right-hand window one
+        # character wide and nothing in the log complained. Measure both halves on every beat.
+        if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
+          $twa = New-Object 'Win+RECT'; $twb = New-Object 'Win+RECT'
+          [void][Win]::GetClientRect($termHwnd, [ref]$twa)
+          [void][Win]::GetClientRect($script:winB, [ref]$twb)
+          $wa = $twa.Right - $twa.Left; $wb = $twb.Right - $twb.Left
+          Log ('TWOWIN-WIDTHS beat=' + $b.id + ' A=' + $wa + ' B=' + $wb + ' classA=' + (Win-Role $termHwnd) + ' classB=' + (Win-Role $script:winB))
+          if ($wa -lt 400 -or $wb -lt 400) {
+            throw ('TWOWIN-THIN ' + $b.id + ': a two-window take needs both halves at least 400 px wide (A=' + $wa + ' B=' + $wb + ')')
+          }
+        }
       }
     }
     # per-page typing pace (Main, 27 Dec): a page whose typed footage would run past its
@@ -3251,35 +3348,20 @@ if ($want -eq 'GUI') {
           # on camera in ANY mode: the page closes on OUTPUT-SETTLE above, and this log is the
           # record of the close. Nothing on screen but the lesson.
           Log ('PAGECLOSE=log-settle ' + $b.id + ' twoWin=' + $twoWin)
+          # SENTINEL-OFF (Main, 29 Dec): no sentinel is typed on camera in ANY mode. The page
+          # closes on OUTPUT-SETTLE above; this log is the record of the close. The typed
+          # `echo READY9-<token>` is deleted outright: on harness 81b1544 it reached the frame as a
+          # broken line (run 52584884885), and in 35/1 it sat on screen at 420s with no log trace.
+          Log ('SENTINEL=off ' + $b.id + ' PAGECLOSE=log-settle twoWin=' + $twoWin)
           $seen = $true
-          for ($attempt = 1; -not $seen -and ((Get-Date) -lt $closeDeadline); $attempt++) {
-            try { [void][Win]::ForceForeground($tp2) } catch { }
-            try { [void][Win]::FocusOnly($tp2) } catch { }
-            Start-Sleep -Milliseconds 250
-            try { Log ('PAGECLOSE-FOCUS try=' + $attempt + ' fg=' + [Win]::GetForegroundWindow() + ' term=' + $tp2) } catch { }
-            $token = 'READY9-' + (Get-Random -Minimum 1000 -Maximum 9999)
-            $before = Screen-Signature $tp2
-            [Keys]::PostText($tp2, ('echo ' + $token), 26)
-            Start-Sleep -Milliseconds 200
-            [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-          for ($k = 0; $k -lt 8; $k++) {
-            Start-Sleep -Milliseconds 600
-            $txt = Screen-Text $tp2
-            if ($txt) { $lastTxt = $txt }
-            if ($txt -and ($txt -match "command not found|syntax error|\`$'")) {
-              $script:screenJunk++
-              Log ('SCREEN-JUNK beat=' + $b.id + ' at page close')
-              throw ('SCREEN-JUNK ' + $b.id + ': the window received something other than the command')
-            }
-            if ($txt -and $txt.Contains($token)) { Log ('PAGECLOSE=sentinel-token ' + $b.id); $script:needTransition = $true; $seen = $true; break }
-            $after = Screen-Signature $tp2
-            if ($after -and $before -and ($after -ne $before)) { Log ('PAGECLOSE=sentinel-screen ' + $b.id); $script:needTransition = $true; $seen = $true; break }
-          }
-          if (-not $seen) { Start-Sleep -Seconds 6 }
-          }
           # one more read when the loop broke on a screen change before any text came back: the
           # page then failed as PAGE-EXPECT-NOREAD although its output was on screen (run 52577499982)
           if (-not $lastTxt) { try { $lastTxt = [string](Screen-Text $tp2) } catch { } }
+          # SENTINEL-ON-SCREEN (Main, 29 Dec): a sentinel that reached the frame is a film defect,
+          # not a cosmetic one - refuse the take instead of shipping it.
+          if ($lastTxt -and ([string]$lastTxt) -match 'READY9-') {
+            throw ('SENTINEL-ON-SCREEN ' + $b.id + ': a sentinel was typed into the filmed terminal')
+          }
           if (-not $seen) { Log ('PAGECLOSE-NO-ECHO ' + $b.id + ' attempts=' + ($attempt - 1) + ' budget=' + $closeBudget) }
           # PAGE-EXPECT (Main, 27 Dec): a terminal page that prints a traceback where the bitset
           # expects a dictionary, or prints nothing where it expects two lines, used to pass as
