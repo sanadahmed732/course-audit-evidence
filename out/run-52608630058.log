@@ -1,0 +1,89 @@
+**********************
+PowerShell transcript start
+Start time: 20261229203705
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\ff9541f5-9ad9-4fe8-8cc3-3ce8168e5b8c.ps1'
+Process ID: 4556
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+20:37:05 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=6b25a04e99c24e9887e950186c8dc60545244eefb5fb319c88f813351b5c4b34 bytes=215691
+20:37:05 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+20:37:05 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+20:37:05 NOTIF-FAIL Attempted to perform an unauthorized operation.
+20:37:05 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+20:37:10 DISPLAY_SET rc=0
+SCREEN=1920x1080
+20:37:49 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+20:37:49 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+20:37:52 DUCKDB-OK 2.0.1
+20:37:52 STAGE=C:\course\01 with data, scripts, logs
+20:37:52 STAGE-CONTROL=C:\course\01-foundations\hello.py
+20:37:52 STAGE=assets/l2 into 02\scripts (early)
+20:37:52 STAGE=C:\course\02 with inbox, data, scripts, logs
+20:37:54 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+20:37:54 STAGE05-SOURCE=out/BEATSET-L27P1.json stage05=False
+20:37:54 STAGE=files from assets/l1
+20:38:02 PYMANAGER=msstore 0
+20:38:06 LEGACYLAUNCHER=0
+20:39:00 VSCODE=winget 0
+20:39:14 VSCODE=unpacked
+20:39:14 BASH=C:\Program Files\Git\bin\bash.exe
+20:39:14 TWOWIN-FLAG=False
+20:39:14 TAKE-MODE=crop
+20:39:14 CLIPBOARD-PROBE ok=True len=13
+20:39:14 STARTDIR=/c/course FROM=out/BEATSET-L27P1.json
+20:39:14 LECTURE-DIR-CLEAN 27
+20:39:15 PRESTAGE rc=0 cmd=export PATH="/c/pg18/pgsql/bin:$PATH"
+20:39:15 PRESTAGE rc=0 cmd=export PGDATABASE=history
+20:39:15 PRESTAGE rc=0 cmd=mkdir -p /c/vscode/bin && printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version
+20:39:15 PRESTAGE rc=0 cmd=mkdir -p /c/course/17/shop-db
+20:39:15 PRESTAGE rc=0 cmd=[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\nexport PGPORT=5432\nexport PGUSER=postgres\nexport PGPASSWORD=%s\nexport PGDATABASE=history\n' "${PGPASSWORD:-not-a-real-password}" > /c/course/17/shop-db/pg.env
+20:39:15 PRESTAGE rc=0 cmd=mkdir -p /c/course/
+20:39:16 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l27/camera_history.py /c/course/
+20:39:16 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l27/check_history.py /c/course/
+20:39:16 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l27/start_history.py /c/course/
+20:39:16 PRESTAGE-OK startDir=/c/course
+20:39:16 RC-EXTRA lines=10
+20:39:16 RC=PS1='\w \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/course | for d in /c/Users/runneradmin/pgsql/bin /c/pg18/pgsql/bin "/c/Program Files/PostgreSQL/18/bin"; do |   if [ -x "$d/psql.exe" ]; then export PATH="$d:$PATH"; break; fi | done | export PGHOST=localhost | export PGPORT=5432 | export PGUSER=postgres | export PGPASSWORD=not-a-real-password | export PGDATABASE=shop | export PSQL_PAGER=cat | export PAGER=cat |
+PS>TerminatingError(Add-Type): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: (106,21): error CS0111: Type 'Win' already defines a member called 'PidOf' with the same parameter types
+  public static int PidOf(IntPtr h) { uint p; GetWindowThreadProcessId(h, out p); return (int)p; }
+                    ^
+"
+>> TerminatingError(Add-Type): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: (106,21): error CS0111: Type 'Win' already defines a member called 'PidOf' with the same parameter types
+  public static int PidOf(IntPtr h) { uint p; GetWindowThreadProcessId(h, out p); return (int)p; }
+                    ^
+"
+>> TerminatingError(Add-Type): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: (106,21): error CS0111: Type 'Win' already defines a member called 'PidOf' with the same parameter types
+  public static int PidOf(IntPtr h) { uint p; GetWindowThreadProcessId(h, out p); return (int)p; }
+                    ^
+"
+>> TerminatingError(Add-Type): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: (106,21): error CS0111: Type 'Win' already defines a member called 'PidOf' with the same parameter types
+  public static int PidOf(IntPtr h) { uint p; GetWindowThreadProcessId(h, out p); return (int)p; }
+                    ^
+"
+Add-Type: D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1:369
+Line |
+ 369 |  Add-Type -TypeDefinition @'
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | (106,21): error CS0111: Type 'Win' already defines a member called 'PidOf' with the same parameter types  
+     | public static int PidOf(IntPtr h) { uint p; GetWindowThreadProcessId(h, out p); return (int)p; }                
+     | ^
+
+PS>$global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261229203916
+**********************
