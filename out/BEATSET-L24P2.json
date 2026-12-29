@@ -1,0 +1,317 @@
+{
+ "lecture": 24,
+ "cwd": "/c/course",
+ "session": "l24-p2-full",
+ "warm": "C:/course",
+ "prestage": [
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l24/prestage-p2.sh",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l21/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "ls /c/course"
+ ],
+ "seed": [],
+ "declares": {
+  "P05_ONE_BY_ONE": [
+   "C:/course/24/shop-flow/lake/many.csv",
+   "C:/course/24/shop-flow/lake/many.sql"
+  ],
+  "P08_LAKE_SAYS_YES": [
+   "C:/course/24/shop-flow/lake/bad.csv"
+  ],
+  "P10_MAP_ONE": [
+   "C:/course/24/shop-flow/bank.csv"
+  ],
+  "P10_MAP_TWO": [
+   "C:/course/24/shop-flow/bank.csv"
+  ]
+ },
+ "beats": [
+  {
+   "id": "P06_STOPPED_AND_BACK",
+   "page": "24-P06_stopped_and_back",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python till.py @9000",
+    "python stream.py --sales 4 @9000",
+    "cat out/position.txt @2500",
+    "python stream.py --sales 2 @9000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 4,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P02_ALL_TOGETHER",
+   "page": "24-P02_all_together",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python till.py --new @8000",
+    "python batch.py @9000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P05_ONE_BY_ONE",
+   "page": "24-P05_one_by_one",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python many.py @6000",
+    "time psql -q -d warehouse -f lake/many.sql @120000",
+    "time psql -d warehouse -c \"\\copy raw.sales FROM 'lake/many.csv' CSV HEADER\" @6000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 4,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P08_LAKE_SAYS_YES",
+   "page": "24-P08_lake_says_yes",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "cat bad.csv @2500",
+    "cp bad.csv lake/ @2500",
+    "ls lake @3000",
+    "psql -d warehouse -c \"\\copy raw.orders FROM 'lake/bad.csv' CSV HEADER\" @6000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 4,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P10_BANK_CSV",
+   "page": "24-P10_draw_the_map",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "newfile",
+    "wait:1200",
+    "save:C:/course/24/shop-flow/bank.csv",
+    "wait:1000",
+    "typeat:from,to,how",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:bank,lake,batch",
+    "wait:300",
+    "key:{ENTER}",
+    "wait:200",
+    "typeat:warehouse,accountant,batch",
+    "wait:300",
+    "key:^s",
+    "wait:1400",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P10_MAP_ONE",
+   "page": "24-P10_draw_the_map",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python show_map.py bank.csv @5000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 4,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P10_MAP_LINE",
+   "page": "24-P10_draw_the_map",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "open:C:/course/24/shop-flow/bank.csv",
+    "wait:1600",
+    "key:^{HOME}",
+    "wait:300",
+    "key:{DOWN 2}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:250",
+    "key:{ENTER}",
+    "wait:350",
+    "typeat:lake,warehouse,batch",
+    "wait:400",
+    "key:^s",
+    "wait:1400",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P10_MAP_TWO",
+   "page": "24-P10_draw_the_map",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python show_map.py bank.csv @5000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P14_CHECK_WRONG",
+   "page": "24-P14_a_reason_of_his",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python ../check_flow.py --part 2 @15000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P14_FIX_DESIGN",
+   "page": "24-P14_a_reason_of_his",
+   "gui": [
+    "fitcode",
+    "wait:900",
+    "open:C:/course/24/shop-flow/design.csv",
+    "wait:1600",
+    "key:^{HOME}",
+    "wait:300",
+    "key:{DOWN 1}",
+    "wait:300",
+    "key:{HOME}",
+    "wait:200",
+    "key:{HOME}",
+    "wait:200",
+    "key:+{END}",
+    "wait:200",
+    "typeat:manager,pace,batch,every morning at 8",
+    "wait:400",
+    "key:^s",
+    "wait:1400",
+    "key:{HOME}",
+    "wait:150",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P14_COMMIT",
+   "page": "24-P14_a_reason_of_his",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "git add . @4000",
+    "git commit -m \"Let the request decide\" @6000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P14_CHECK_READY",
+   "page": "24-P14_a_reason_of_his",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python ../check_flow.py --part 2 @15000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 3,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P14_MAP",
+   "page": "24-P14_a_reason_of_his",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python show_map.py map.csv @5000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  }
+ ]
+}
