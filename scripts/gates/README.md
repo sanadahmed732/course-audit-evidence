@@ -59,3 +59,21 @@ cries wolf teaches a line to ignore it, and then it ignores the real thing too.
 Prints `PRECHECK OK` and exits 0, or lists the problems and exits 1.
 
 Order: precheck (before dispatch) -> capture -> build -> normalize_seg -> sync_gate -> assemble.
+
+## takecheck.py — screen errors in the raw take
+
+    python3 scripts/gates/takecheck.py path/to/take.mp4 [every_seconds] [--pattern REGEX]
+
+Samples the take every N seconds (default 10), OCRs each sample and prints the timestamps that
+carry a shell or database error. `TAKE-HEALTH=pass` only says the harness finished; this says the
+screen is clean. Exit 0 = clean, 1 = error frames (listed), 2 = the take could not be read.
+
+## dialogscan.py — Windows leaking into the frame
+
+    python3 scripts/gates/dialogscan.py path/to/film.mp4 [--fps 2] [--start S] [--duration S]
+
+Any Windows dialog or taskbar in any frame rejects the film, even when the content is fine. It
+OCRs every sampled frame against a phrase blacklist and checks that the bottom 40 px strip never
+changes from the first sampled frame. Prints `DIALOGSCAN frames= ocr_read= dialog_hits=
+taskbar_hits= pass|FAIL|INCOMPLETE`. `INCOMPLETE` when OCR read under 90% of the frames - a gate
+that cannot read is not a pass. Exit 0 = clean, 1 = a hit or an incomplete read.
