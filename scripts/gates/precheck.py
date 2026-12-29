@@ -37,6 +37,18 @@ def main(path, lecture=None):
         if r.returncode:
             hard.append('dup_gate: repeated footage in one page')
 
+    # HARNESS-PIN (Main, 30 Dec): the hash of the harness this take will run, so the upload report
+    # can say which version filmed it. Read from the checkout the precheck runs in, never from main.
+    import hashlib
+    for cand in ('assets/harness/capture-l1.ps1', os.path.join('..', 'assets', 'harness', 'capture-l1.ps1')):
+        if os.path.exists(cand):
+            hb = open(cand, 'rb').read()
+            hh = hashlib.sha256(hb).hexdigest()
+            print('HARNESS-PIN %s full=%s path=%s' % (hh[:12], hh, cand))
+            break
+    else:
+        print('HARNESS-PIN none - assets/harness/capture-l1.ps1 not found from ' + os.getcwd())
+
     measurable = any((b.get('chars') or b.get('typingSec') or b.get('narrWindow')) for b in beats)
     if not measurable:
         print('PRECHECK: speed/length checks SKIPPED - beatset has no chars/typingSec/narrWindow')
