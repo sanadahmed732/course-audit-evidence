@@ -892,6 +892,17 @@ if ($TakeMode -eq 'full' -and $termHwnd -ne [IntPtr]::Zero) {
 # Clear and redraw the prompt once, after the fit and before anything is typed.
 try { [Keys]::PostChar($termHwnd, [char]12); Start-Sleep -Milliseconds 400; Log 'CLEAR-AFTER-FIT ctrl-l' } catch { Log ('CLEAR-AFTER-FIT-FAIL ' + $_.Exception.Message) }
 
+# typing `clear` is what the owner asked for in two-window mode: ctrl-L left the launch junk of
+# the second window on screen (smoke 52508823115). This has to be defined after the Keys type.
+function Clear-ByTyping([IntPtr]$h) {
+  if ($h -eq [IntPtr]::Zero) { return }
+  try {
+    foreach ($ch in 'clear'.ToCharArray()) { [Keys]::PostChar($h, [char]$ch); Start-Sleep -Milliseconds 70 }
+    [Keys]::PostChar($h, [char]13)
+    Start-Sleep -Milliseconds 700
+    Log ('CLEAR-TYPED hwnd=' + $h)
+  } catch { Log ('CLEAR-TYPED-FAIL ' + $_.Exception.Message) }
+}
 # two-window mode: the fit block above maximises the first window again, which covers the second
 # one (smoke 52502617739 filmed a single maximised window). Place both halves once more, last,
 # and re-measure the union the recorder crops.
