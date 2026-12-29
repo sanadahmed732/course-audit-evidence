@@ -9,9 +9,10 @@
   "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
   "mkdir -p /c/course/17/shop-db",
   "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l30/start_profile.py /c/course/",
+  "mkdir -p /c/course/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l30/camera_profile.py /c/course/",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l30/check_profile.py /c/course/",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l30/camera_profile.py /c/course/"
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l30/start_profile.py /c/course/"
  ],
  "beats": [
   {
@@ -64,7 +65,7 @@
     "git commit -m \"Start with the map of lecture 29\"",
     "git tag lecture29",
     "source /c/course/17/shop-db/pg.env",
-    "psql -c \"CREATE DATABASE profile\"",
+    "psql -d postgres -c \"CREATE DATABASE profile\"",
     "psql -d profile -f /c/course/30/shop-profile/tables.sql",
     "cat /c/course/30/shop-profile/map.csv"
    ],
@@ -150,10 +151,8 @@
    ],
    "expect": "C:/course/30/shop-profile/map.csv",
    "expectLines": [
-    "OK      week_start comes from shop.orders.ordered_at",
-    "OK      branch comes from shop.branches.name",
-    "OK      sales comes from shop.orders.items_amount",
-    "ASK     goal: Who keeps the goal of each branch?"
+    "target,source,rule,known,seen",
+    "sales,shop.orders.items_amount,add up the orders that are not cancelled,yes,amount holds the delivery fee in all 1969 lines"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -176,9 +175,9 @@
     "key:{ENTER}",
     "typeat:SELECT count(*) AS lines, count(DISTINCT order_id) AS orders,",
     "key:{ENTER}",
-    "typeat:min(ordered_at)::date AS first_day, max(ordered_at)::date AS last_day,",
+    "typeat:    min(ordered_at)::date AS first_day, max(ordered_at)::date AS last_day,",
     "key:{ENTER}",
-    "typeat:count(DISTINCT order_id) / count(DISTINCT ordered_at::date) AS orders_a_day",
+    "typeat:    count(DISTINCT order_id) / count(DISTINCT ordered_at::date) AS orders_a_day",
     "key:{ENTER}",
     "typeat:FROM shop.orders;",
     "wait:500",
@@ -192,9 +191,10 @@
    ],
    "expect": "C:/course/30/shop-profile/size.sql",
    "expectLines": [
-    "lines | orders | first_day  |  last_day  | orders_a_day",
-    "-------+--------+------------+------------+--------------",
-    "1969 |   1786 | 2026-11-01 | 2026-12-18 |           37"
+    "SELECT count(*) AS lines, count(DISTINCT order_id) AS orders,",
+    "    min(ordered_at)::date AS first_day, max(ordered_at)::date AS last_day,",
+    "    count(DISTINCT order_id) / count(DISTINCT ordered_at::date) AS orders_a_day",
+    "FROM shop.orders;"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -316,10 +316,7 @@
    ],
    "expect": "C:/course/30/shop-profile/map.csv",
    "expectLines": [
-    "OK      week_start comes from shop.orders.ordered_at",
-    "OK      branch comes from shop.branches.name",
-    "OK      sales comes from shop.orders.items_amount",
-    "ASK     goal: Who keeps the goal of each branch?"
+    "week_start,shop.orders.ordered_at,the Saturday on or before the day in Cairo time,yes,the first hour is 8 and we open at 10: it is UTC"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -370,7 +367,14 @@
    ],
    "expect": "C:/course/30/shop-profile/profile.md",
    "expectLines": [
-    "3 files changed, 17 insertions(+), 3 deletions(-)"
+    "- one_line: one step of one order",
+    "- lines: 1969",
+    "- orders: 1786",
+    "- arrives: every night at 23:30",
+    "- missing_nights: 2",
+    "- clock: ordered_at is UTC",
+    "- asked_age_hours: 9",
+    "- age_hours: 11"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -383,6 +387,7 @@
    "page": "16_arrived_or_until",
    "cue": 16,
    "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/30/shop-profile, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/30/shop-profile/refundsize.sql, written by camera_profile.py 1. /c/course/30/shop-profile/refundprofile.md, written by camera_profile.py 1. The database profile is there too, made by tables.sql at cue 3. To get them there, before recording, off camera, copy camera_profile.py to /c/course/30/camera_profile.py and type python ../camera_profile.py 1. It says Ready to record. One VS Code window is open on /c/course/30/shop-profile, and no dialog is on the screen. This page creates no file: refundsize.sql and refundprofile.md already exist, and each save writes to the same path: /c/course/30/shop-profile/refundsize.sql and /c/course/30/shop-profile/refundprofile.md.",
     "cp /c/course/camera_profile.py /c/course/30/ && cd /c/course/30 && python camera_profile.py 1"
    ],
    "gui": [
@@ -394,7 +399,7 @@
     "key:{ENTER}",
     "key:{HOME}",
     "key:+{END}",
-    "typeat:SELECT max(data_until) AS data_until",
+    "typeat:    SELECT max(data_until) AS data_until",
     "key:^s",
     "open:C:/course/30/shop-profile/refundprofile.md",
     "wait:1500",
@@ -418,14 +423,8 @@
    ],
    "expect": "C:/course/30/shop-profile/refundprofile.md",
    "expectLines": [
-    "OK       PostgreSQL         18.7",
-    "WRONG    refundsize.sql",
-    "Every refund came once",
-    "data_until: Expected 2031-01-31 21:00:00. Found 2031-01-31 23:00:00",
-    "2 files changed, 2 insertions(+), 2 deletions(-)",
-    "OK       PostgreSQL         18.7",
-    "WRONG    refundsize.sql",
-    "Every refund came once"
+    "    SELECT max(data_until) AS data_until",
+    "- age_hours: 13"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -434,22 +433,5 @@
    "typeMs": 45
   }
  ],
- "declares": {
-  "03_MAKE_PROJECT_C3": [
-   "C:/course/30/shop-profile/",
-   "C:/course/30/shop-profile/map.csv",
-   "C:/course/30/shop-profile/sources.py",
-   "C:/course/30/shop-profile/tables.sql",
-   "C:/course/30/shop-profile/profile.md",
-   "C:/course/30/shop-profile/spec.md",
-   "C:/course/30/shop-profile/before.sql",
-   "C:/course/30/shop-profile/after.sql"
-  ],
-  "16_ARRIVED_OR_UNTIL_C16": [
-   "C:/course/30/camera_profile.py",
-   "C:/course/30/shop-profile/camera_profile.py",
-   "C:/course/30/shop-profile/refundsize.sql",
-   "C:/course/30/shop-profile/refundprofile.md"
-  ]
- }
+ "declares": {}
 }
