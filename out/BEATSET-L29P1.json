@@ -1,0 +1,238 @@
+{
+ "lecture": 29,
+ "session": "l29p1-capture",
+ "cwd": "/c/course",
+ "warm": "C:/course",
+ "prestage": [
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l29/prestage-pg.sh",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l29/camera_spec.py /d/a/course-audit-evidence/course-audit-evidence/assets/l29/check_spec.py /d/a/course-audit-evidence/course-audit-evidence/assets/l29/start_spec.py /c/course/"
+ ],
+ "beats": [
+  {
+   "id": "03_MAKE_PROJECT_C3",
+   "page": "03_make_project",
+   "cue": 3,
+   "setup": [
+    "# the project does not exist yet: the lines create it",
+    "cd /c/course"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "mkdir 29",
+    "mv start_spec.py check_spec.py 29/",
+    "cd 29",
+    "python start_spec.py",
+    "cd shop-spec",
+    "git init -b main",
+    "source ../../17/shop-db/pg.env",
+    "psql -c \"CREATE DATABASE delivery\"",
+    "psql -d delivery -f tables.sql",
+    "ls"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 3.62,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "05_WHAT_COUNTS_C5",
+   "page": "05_what_counts",
+   "cue": 5,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/29/shop-spec, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/29/shop-spec/sales.sql, made by start_spec.py. The database delivery is there too, made by tables.sql."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d delivery -f sales.sql"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 12.5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "06_WRITE_MEANING_C6",
+   "page": "06_write_meaning",
+   "cue": 6,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/29/shop-spec, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/29/shop-spec/spec.md, made by start_spec.py. Also before recording, off camera, open VS Code on that folder once, and close its question about trusting the authors and its welcome page. One VS Code window is open on /c/course/29/shop-spec, and no dialog is on the screen. This page creates no file: spec.md already exists, and each save writes to the same path: /c/course/29/shop-spec/spec.md."
+   ],
+   "gui": [
+    "wait:600",
+    "open:spec.md",
+    "key:^{END}",
+    "typeat:leave it empty",
+    "typeat:- question: How much did each branch sell each week?",
+    "typeat:- decision: Every Saturday the owner sends more stock to the branch that sold the most.",
+    "typeat:- reader: the owner",
+    "typeat:- metric: sales, the amount of the orders that are not cancelled",
+    "typeat:- excludes: cancelled orders, refunds and delivery fees",
+    "typeat:- unit: EGP",
+    "key:^s",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "08_WHICH_WEEK_C8",
+   "page": "08_which_week",
+   "cue": 8,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/29/shop-spec, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/29/shop-spec/week.sql, made by start_spec.py. The database delivery is there too, made by tables.sql."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d delivery -f week.sql"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 13.38,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "10_AGE_OF_DATA_C10",
+   "page": "10_age_of_data",
+   "cue": 10,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/29/shop-spec, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/29/shop-spec/fresh.sql, made by start_spec.py. The database delivery is there too, made by tables.sql."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d delivery -v now='2026-12-19 09:00' -f fresh.sql"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 10.57,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "11_WRITE_SHAPE_C11",
+   "page": "11_write_shape",
+   "cue": 11,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/29/shop-spec, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/29/shop-spec/spec.md, with the 6 lines of cue 6 in it. One VS Code window is open on /c/course/29/shop-spec, and no dialog is on the screen. This page creates no file: spec.md already exists, and each save writes to the same path: /c/course/29/shop-spec/spec.md."
+   ],
+   "gui": [
+    "wait:600",
+    "open:spec.md",
+    "key:^{END}",
+    "typeat:- grain: one branch in one week",
+    "typeat:- key: week_start branch",
+    "typeat:- week: starts on Saturday",
+    "typeat:- ready_by: Saturday 09:00",
+    "typeat:- max_age_hours: 9",
+    "key:^s",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "git commit -m \"Write the page of the weekly sales\""
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 2.99,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "14_REAL_TIME_C14",
+   "page": "14_real_time",
+   "cue": 14,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/29/shop-spec, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/29/shop-spec/refunds.md, with the recording answers in it. To get them there, before recording, off camera, camera_spec.py sits in /c/course/ and the setup command below runs it from shop-spec. It says Ready to record. One VS Code window is open on /c/course/29/shop-spec, and no dialog is on the screen. This page creates no file: refunds.md already exists, and each save writes to the same path: /c/course/29/shop-spec/refunds.md.",
+    "cp /c/course/camera_spec.py /c/course/29/camera_spec.py && cd /c/course/29/shop-spec && python /c/course/29/camera_spec.py 1"
+   ],
+   "gui": [
+    "wait:600",
+    "open:refunds.md",
+    "typeat:- ready_by: day 1 10:00",
+    "typeat:- max_age_hours: 10",
+    "key:^s",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_spec.py --part 1",
+    "git commit -m \"Say the day and the hour\"",
+    "python ../check_spec.py --part 1"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 5.37,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "01_THREE_NUMBERS_C1",
+   "page": "01_three_numbers",
+   "cue": 1,
+   "setup": [
+    "# capture.start: Record this shot last, after cue 14 and before part two is recorded. A new Git Bash window, in /c/course/29/shop-spec. On disk before recording, off camera: /c/course/29/shop-spec/sales.sql, made by start_spec.py, and /c/course/29/shop-spec/spec.md, with the 11 lines that cue 6 and cue 11 wrote in it. The database delivery is there too."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "source ../../17/shop-db/pg.env",
+    "psql -d delivery -f sales.sql",
+    "cat spec.md"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 9.57,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ],
+ "declares": {
+  "14_REAL_TIME_C14": [
+   "/c/course/29/camera_spec.py"
+  ]
+ }
+}
