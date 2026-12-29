@@ -1903,6 +1903,12 @@ function Type-Line([string]$t, [int]$d = 30) {
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
+  # TYPE-COUNTER (Main, 30 Dec): this is the path a real take types its terminal lines on, and it
+  # never added to the beat's counters. TYPE-FILL then read typedSec=0 while the line was on the
+  # screen and refused a good page with TYPE-UNDERFILL (run 12/2, beat 12-P04). PostText types at a
+  # fixed delay per character, so the typed time is the delay times the length.
+  $script:beatTypedMs = [int]$script:beatTypedMs + ([int]$d * [int]$t.Length)
+  $script:beatTypedChars = [int]$script:beatTypedChars + [int]$t.Length
   Start-Sleep -Milliseconds 1200
 }
 
