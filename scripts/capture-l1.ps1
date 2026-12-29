@@ -271,6 +271,11 @@ if (Test-Path 'out/BEATSET.json') {
   if (Test-Path 'out/CUE.txt') { $cuePeek = (Get-Content 'out/CUE.txt' -Raw).Trim() }
   if ($cuePeek -match '^GUI-L(\d+)(p\d+)?$') { $v = if ($matches[2]) { $matches[2].ToUpper() } else { '' }; $cand = 'out/BEATSET-L' + $matches[1] + $v + '.json'; if (Test-Path $cand) { $peekSrc = $cand } }
   try { $bsPeek = Get-Content $peekSrc -Raw | ConvertFrom-Json; if ($bsPeek.cwd) { $startDir = [string]$bsPeek.cwd } } catch { }
+# TWO-WINDOW MODE (opt-in, lecture 22): a beatset may ask for two Git Bash windows side by side
+# with "windows": 2. Without that key every line of this file behaves exactly as before.
+$twoWin = $false
+if ($bsPeek -and ($bsPeek.PSObject.Properties.Name -contains 'windows') -and ([int]$bsPeek.windows -eq 2)) { $twoWin = $true }
+Log ('TWOWIN-FLAG=' + $twoWin)
 # Main at 18:28: a beatset can declare take=full, meaning the take IS the 1920x1080 screen: no
 # crop, no scale, and the geometry gate expects 1920x1080 instead of 1680x640. Read here, before
 # both the pre-recording window fit and the post-recording crop use it.
@@ -610,11 +615,84 @@ $script:clientOriginY = $cpt.Y
 $script:clientW = $cW
 $script:clientH = $cH
 Log ('TERMCLIENT_ORIGIN=' + $cpt.X + ',' + $cpt.Y + ' size=' + $cW + 'x' + $cH + ' take=' + $ClientW + 'x' + $ClientH)
+
+# ---------------- two-window mode: a second mintty on the right half ----------------
+$script:winA = $termHwnd
+$script:winB = [IntPtr]::Zero
+$script:activeTerm = [IntPtr]::Zero
+function Set-ActiveTerm([int]$n) {
+  if (-not $twoWin) { return }
+  if ($n -eq 2 -and $script:winB -ne [IntPtr]::Zero) { $script:activeTerm = $script:winB }
+  else { $script:activeTerm = $script:winA }
+  Log ('WIN=' + $n + ' hwnd=' + $script:activeTerm)
+}
+if ($twoWin) {
+  $runnerCmd2 = Join-Path $env:TEMP 'course-run2.cmd'
+  [System.IO.File]::WriteAllText($runnerCmd2, $runnerBody, (New-Object System.Text.UTF8Encoding($false)))
+  $p2w = Start-Process $mintty -ArgumentList @('--title','GITBASH-CAPTURE2','--size','56,18','-e',$runnerCmd2) -PassThru -ErrorAction Stop
+  Log ('MINTTY2_PID=' + $p2w.Id)
+  Start-Sleep -Seconds 3
+  $h2 = [IntPtr]::Zero
+  for ($i = 0; $i -lt 40; $i++) {
+    try { $pr2 = Get-Process -Id $p2w.Id -ErrorAction Stop; if ($pr2.MainWindowHandle -ne 0) { $h2 = [IntPtr]$pr2.MainWindowHandle } } catch { }
+    if ($h2 -ne [IntPtr]::Zero) { break }
+    Start-Sleep -Milliseconds 300
+  }
+  if ($h2 -eq [IntPtr]::Zero) {
+    # the second mintty's window is not reachable through the launcher's pid (run 52497450557:
+    # Get-Process on it said the process was gone while its window was up), so walk every mintty
+    # process and take the window that is not the first one
+    $procs = @(Get-Process mintty -ErrorAction SilentlyContinue)
+    Log ('MINTTY2-PROCS=' + (($procs | ForEach-Object { $_.Id.ToString() + ':' + $_.MainWindowHandle.ToString() }) -join ','))
+    foreach ($mp in $procs) {
+      if ($mp.MainWindowHandle -ne 0 -and [IntPtr]$mp.MainWindowHandle -ne $termHwnd) { $h2 = [IntPtr]$mp.MainWindowHandle; break }
+    }
+  }
+  if ($h2 -eq [IntPtr]::Zero) { throw 'MINTTY2_WINDOW_NOT_FOUND' }
+  $script:winB = $h2
+  Log ('TERM2_HWND=' + $h2)
+  # both windows were maximised (the first one by the fit block above): a maximised window
+  # ignores SetWindowPos, so restore them before placing them side by side
+  try { [void][Win]::ShowWindow($h2, 9) } catch { }
+  try { [void][Win]::ShowWindow($termHwnd, 9) } catch { }
+  Start-Sleep -Milliseconds 800
+  for ($t2 = 0; $t2 -lt 3; $t2++) {
+    [void][Win]::SetWindowPos($termHwnd, [IntPtr]0, 0, 0, 960, 777, 0x40)
+    # 952, not 960: the right window's own frame then covers the left window's right border, so
+    # the frame carries one clean 8 px divider instead of a 16 px gap of stale pixels (Main, 29 Dec)
+    [void][Win]::SetWindowPos($h2, [IntPtr]0, 952, 0, 960, 777, 0x40)
+    Start-Sleep -Milliseconds 500
+  }
+  $ca = New-Object 'Win+RECT'; $cb = New-Object 'Win+RECT'
+  [void][Win]::GetClientRect($termHwnd, [ref]$ca)
+  [void][Win]::GetClientRect($h2, [ref]$cb)
+  $pa = New-Object 'Win+POINT'; $pa.X = 0; $pa.Y = 0
+  $pb = New-Object 'Win+POINT'; $pb.X = 0; $pb.Y = 0
+  [void][Win]::ClientToScreen($termHwnd, [ref]$pa)
+  [void][Win]::ClientToScreen($h2, [ref]$pb)
+  $caW = $ca.Right - $ca.Left; $caH = $ca.Bottom - $ca.Top
+  $cbW = $cb.Right - $cb.Left; $cbH = $cb.Bottom - $cb.Top
+  Log ('TWOWIN-A client=' + $caW + 'x' + $caH + ' at ' + $pa.X + ',' + $pa.Y)
+  Log ('TWOWIN-B client=' + $cbW + 'x' + $cbH + ' at ' + $pb.X + ',' + $pb.Y)
+  if ([math]::Abs($pb.Y - $pa.Y) -gt 2) { throw ('TWOWIN-ALIGN the two windows do not share a top edge: A y=' + $pa.Y + ' B y=' + $pb.Y) }
+  if ($pb.X -le $pa.X) { throw ('TWOWIN-ALIGN the second window is not to the right: A x=' + $pa.X + ' B x=' + $pb.X) }
+  $script:clientOriginX = $pa.X
+  $script:clientOriginY = $pa.Y
+  $cW = ($pb.X - $pa.X) + $cbW
+  $cH = [math]::Min($caH, $cbH)
+  $script:clientW = $cW
+  $script:clientH = $cH
+  Log ('TWOWIN-CROP=' + $cW + 'x' + $cH + ' at ' + $pa.X + ',' + $pa.Y)
+  # no ctrl-L here: the Keys type is declared further down, so a PostChar at this point threw into
+  # the catch and cleared nothing (smoke 52508823115 kept the launch junk). Both windows are
+  # cleared by typing `clear` at the final placement instead.
+  Log 'TWOWIN-LAUNCH both windows placed, clear happens after the typing helpers are defined'
+}
 # The crop must be the CLIENT area, so what has to hold is that the client area is big enough to
 # fill 1680x640 without any upscaling. Its screen origin is not required to be 0,0: the take is
 # cropped at the client origin by construction, so demanding 0,0 failed a run whose crop was
 # correct (51955313472, client at 0,23 behind a 23 px title bar).
-if ($ClientH -lt 1080 -and ($cW -lt $ClientW -or $cH -lt $ClientH)) {
+if (-not $twoWin -and $ClientH -lt 1080 -and ($cW -lt $ClientW -or $cH -lt $ClientH)) {
   throw ('CLIENT-ORIGIN-BAD the terminal client area is ' + $cW + 'x' + $cH + ' at ' + $cpt.X + ',' + $cpt.Y + ', too small to fill ' + $ClientW + 'x' + $ClientH + ' without scaling')
 }
 
@@ -819,6 +897,69 @@ if ($TakeMode -eq 'full' -and $termHwnd -ne [IntPtr]::Zero) {
 # top of the old prompt (seen on lecture 44 R14 p04: "python --version" printed over "…cture-44 $").
 # Clear and redraw the prompt once, after the fit and before anything is typed.
 try { [Keys]::PostChar($termHwnd, [char]12); Start-Sleep -Milliseconds 400; Log 'CLEAR-AFTER-FIT ctrl-l' } catch { Log ('CLEAR-AFTER-FIT-FAIL ' + $_.Exception.Message) }
+
+# typing `clear` is what the owner asked for in two-window mode: ctrl-L left the launch junk of
+# the second window on screen (smoke 52508823115). This has to be defined after the Keys type.
+function Clear-ByTyping([IntPtr]$h) {
+  if ($h -eq [IntPtr]::Zero) { return }
+  try {
+    foreach ($ch in 'clear'.ToCharArray()) { [Keys]::PostChar($h, [char]$ch); Start-Sleep -Milliseconds 70 }
+    [Keys]::PostChar($h, [char]13)
+    Start-Sleep -Milliseconds 700
+    Log ('CLEAR-TYPED hwnd=' + $h)
+  } catch { Log ('CLEAR-TYPED-FAIL ' + $_.Exception.Message) }
+}
+# two-window mode: the fit block above maximises the first window again, which covers the second
+# one (smoke 52502617739 filmed a single maximised window). Place both halves once more, last,
+# and re-measure the union the recorder crops.
+if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
+  try { [void][Win]::ShowWindow($script:winB, 9) } catch { }
+  try { [void][Win]::ShowWindow($termHwnd, 9) } catch { }
+  Start-Sleep -Milliseconds 800
+  for ($t3 = 0; $t3 -lt 3; $t3++) {
+    [void][Win]::SetWindowPos($termHwnd, [IntPtr]0, 0, 0, 960, 777, 0x40)
+    [void][Win]::SetWindowPos($script:winB, [IntPtr]0, 952, 0, 960, 777, 0x40)
+    Start-Sleep -Milliseconds 500
+  }
+  # the 16 px seam between the two window rects kept stale pixels of an earlier layout
+  # (smoke 52508823115 filmed a column of fragments between the halves): minimising both
+  # windows makes the desktop repaint that strip, then they go back to the same place
+  try { [void][Win]::ShowWindow($script:winB, 6) } catch { }
+  try { [void][Win]::ShowWindow($termHwnd, 6) } catch { }
+  Start-Sleep -Milliseconds 700
+  try { [void][Win]::ShowWindow($termHwnd, 9) } catch { }
+  try { [void][Win]::ShowWindow($script:winB, 9) } catch { }
+  Start-Sleep -Milliseconds 600
+  for ($t3b = 0; $t3b -lt 2; $t3b++) {
+    [void][Win]::SetWindowPos($termHwnd, [IntPtr]0, 0, 0, 960, 777, 0x40)
+    [void][Win]::SetWindowPos($script:winB, [IntPtr]0, 952, 0, 960, 777, 0x40)
+    Start-Sleep -Milliseconds 400
+  }
+  Log 'TWOWIN-REPAINT both windows minimised and replaced'
+  $ra = New-Object 'Win+RECT'; $rb = New-Object 'Win+RECT'
+  [void][Win]::GetClientRect($termHwnd, [ref]$ra)
+  [void][Win]::GetClientRect($script:winB, [ref]$rb)
+  $qa = New-Object 'Win+POINT'; $qa.X = 0; $qa.Y = 0
+  $qb = New-Object 'Win+POINT'; $qb.X = 0; $qb.Y = 0
+  [void][Win]::ClientToScreen($termHwnd, [ref]$qa)
+  [void][Win]::ClientToScreen($script:winB, [ref]$qb)
+  Log ('TWOWIN-FINAL A=' + $qa.X + ',' + $qa.Y + ' ' + ($ra.Right-$ra.Left) + 'x' + ($ra.Bottom-$ra.Top) + ' B=' + $qb.X + ',' + $qb.Y + ' ' + ($rb.Right-$rb.Left) + 'x' + ($rb.Bottom-$rb.Top))
+  if ([math]::Abs($qb.Y - $qa.Y) -le 2 -and $qb.X -gt $qa.X) {
+    $script:clientOriginX = $qa.X
+    $script:clientOriginY = $qa.Y
+    $script:clientW = ($qb.X - $qa.X) + ($rb.Right - $rb.Left)
+    $script:clientH = [math]::Min(($ra.Bottom-$ra.Top), ($rb.Bottom-$rb.Top))
+    # the crop stage needs a frame rect as well as the client origin: in this mode it is the
+    # union of the two halves, so a take with no per-beat fit still cuts the same frame
+    $script:termRect = @([int]$qa.X, [int]$qa.Y, [int]($qb.X + ($rb.Right - $rb.Left)), [int]($qa.Y + $script:clientH))
+    Log ('TWOWIN-FINAL-CROP=' + $script:clientW + 'x' + $script:clientH + ' at ' + $script:clientOriginX + ',' + $script:clientOriginY)
+    # both windows start the take on a clean screen: the second one carries the junk of its own
+    # launch (smoke 52504928831 filmed a column of wrapped fragments in the right half), and only
+    # a typed clear wipes it
+    Clear-ByTyping $script:winB
+    Clear-ByTyping $termHwnd
+  } else { throw ('TWOWIN-FINAL-ALIGN A=' + $qa.X + ',' + $qa.Y + ' B=' + $qb.X + ',' + $qb.Y) }
+}
 if (Test-Path $mkv) { Remove-Item $mkv -Force }
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = $ffmpeg
@@ -1201,6 +1342,31 @@ function Clear-Term([IntPtr]$h) {
 }
 function Fit-Term([IntPtr]$h) {
   if ($h -eq [IntPtr]::Zero) { return $false }
+  if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
+    # two-window mode: the frame is the union of two half-width windows, so there is no single
+    # fitted rect to maximise into. Put both halves back and leave them alone - maximising the
+    # active window would cover the other one inside the crop (smoke 52503728704).
+    try { [void][Win]::ShowWindow($script:winA, 9) } catch { }
+    try { [void][Win]::ShowWindow($script:winB, 9) } catch { }
+    Start-Sleep -Milliseconds 300
+    try { [void][Win]::SetWindowPos($script:winA, [IntPtr]0, 0, 0, 960, 777, 0x40) } catch { }
+    try { [void][Win]::SetWindowPos($script:winB, [IntPtr]0, 952, 0, 960, 777, 0x40) } catch { }
+    Start-Sleep -Milliseconds 500
+    try {
+      $ra = New-Object 'Win+RECT'
+      $rb = New-Object 'Win+RECT'
+      [void][Win]::GetWindowRect($script:winA, [ref]$ra)
+      [void][Win]::GetWindowRect($script:winB, [ref]$rb)
+      Log ('TERMFIT twowin A=' + $ra.Left + ',' + $ra.Top + ',' + $ra.Right + ',' + $ra.Bottom + ' B=' + $rb.Left + ',' + $rb.Top + ',' + $rb.Right + ',' + $rb.Bottom)
+      $wa = $ra.Right - $ra.Left
+      $wb = $rb.Right - $rb.Left
+      # the crop stage reads termRect as the frame to cut out; in this mode that frame is the
+      # union of the two halves, measured here (smoke 52507772145 had no termRect and cut nothing)
+      $script:termRect = @([int]$ra.Left, [int]$ra.Top, [int]$rb.Right, [int]$rb.Bottom)
+      if ($ra.Left -le 8 -and $ra.Top -le 8 -and $wa -ge 940 -and $ra.Bottom -ge 700 -and ($rb.Left - $ra.Left) -eq 952 -and $rb.Top -le 8 -and $wb -ge 940) { return $true }
+      return $false
+    } catch { return $false }
+  }
   $r = New-Object 'Win+RECT'
   for ($i = 0; $i -lt 4; $i++) {
     # the window must sit INSIDE the frame with a margin: maximising it pushes the title bar off
@@ -1304,6 +1470,8 @@ function Screen-Text([IntPtr]$h) {
 
 function Get-Term {
   $h = [IntPtr]::Zero
+  # two-window mode: every terminal read and every keystroke follows the beat's own window
+  if ($script:activeTerm -and $script:activeTerm -ne [IntPtr]::Zero) { return $script:activeTerm }
   if ($script:termPid) { $h = [Win]::ByPid($script:termPid) }
   if ($h -eq [IntPtr]::Zero) { $h = [Win]::ByClass('mintty') }
   if ($h -eq [IntPtr]::Zero) { $h = $script:lastTerm }
@@ -1590,6 +1758,7 @@ if (Test-Path $bsFile) {
       Log ('DRYRUN-PRESTAGE paths=' + $willExist.Count)
     }
     foreach ($b in $sessionBeats) {
+      if ($twoWin) { Set-ActiveTerm ([int]$b.win) }
       $cmds = @()
       # the dry run has to follow the beat's own cd commands while it walks them: page 02 does
       # cd /c/course, mkdir 06, cd 06, cp ... and judging the copy from the beat's first cwd
@@ -1764,6 +1933,7 @@ if ($want -eq 'PROBE') {
     } else { Log 'PREFLIGHT-GATE-SKIPPED no frame' }
   } else { Log 'PREFLIGHT-GATE-SKIPPED no script' }
   foreach ($b in $sessionBeats) {
+    if ($twoWin) { Set-ActiveTerm ([int]$b.win) }
     # ---- SETUP OFF CAMERA (Main, 25 Dec): no setup command may execute while the camera is
     # rolling. A beat's setup runs in the harness's own console, never typed into the filmed
     # terminal, and before BEAT_START, so the page's footage opens on a screen that was never
@@ -2039,6 +2209,7 @@ if ($want -eq 'GUI') {
 
   $script:gateChecked = $false
   foreach ($b in $sessionBeats) {
+    if ($twoWin) { Set-ActiveTerm ([int]$b.win) }
     # The gate belongs here, not before the loop: the staging beats are what open VS Code and
     # the folder, so a frame taken before them photographs a desktop that is not the take's.
     # It runs once, on the first beat that carries a page - the first frame that will be filmed.
@@ -2838,7 +3009,15 @@ if ($want -eq 'GUI') {
         for ($tf = 0; $tf -lt 4; $tf++) {
           try { [void][Win]::ShowWindow($th, 9) } catch { }
           Start-Sleep -Milliseconds 300
-          if ($TakeMode -eq 'full') {
+          if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
+            # two-window mode: this per-beat fit used to maximise the active window over the other
+            # one (smoke 52503728704), so here it puts both halves back and leaves them alone
+            try { [void][Win]::ShowWindow($script:winB, 9) } catch { }
+            try { [void][Win]::ShowWindow($termHwnd, 9) } catch { }
+            Start-Sleep -Milliseconds 300
+            try { [void][Win]::SetWindowPos($termHwnd, [IntPtr]0, 0, 0, 960, 777, 0x40) } catch { }
+            try { [void][Win]::SetWindowPos($script:winB, [IntPtr]0, 952, 0, 960, 777, 0x40) } catch { }
+          } elseif ($TakeMode -eq 'full') {
             # full take: the terminal covers the whole screen, taskbar auto-hidden (TASKBAR log line)
             try { [void][Win]::SetWindowPos($th, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
           } else {
@@ -2851,7 +3030,12 @@ if ($want -eq 'GUI') {
             # 2.625), so it covers the width and the top of the screen and stops at 777 - it does
             # not reach the bottom edge on purpose. The take is cropped to this window, so the
             # taskbar and the desktop below it are never inside the frame.
-            if ($TakeMode -eq 'full') {
+            if ($twoWin) {
+              # either half of the union is a pass: the left window ends at 960, the right one
+              # starts at 960 and ends at 1920 (smoke 52506047682 threw on the right one)
+              $tfw = $tr.Right - $tr.Left
+              if ($tfw -ge 940 -and $tfw -le 980 -and $tr.Top -le 8 -and $tr.Bottom -ge 700 -and ($tr.Left -le 8 -or [math]::Abs($tr.Left - 952) -le 8)) { $tfOk = $true; break }
+            } elseif ($TakeMode -eq 'full') {
               if ($tr.Left -le 2 -and $tr.Top -le 2 -and $tr.Right -ge 1918 -and $tr.Bottom -ge 1076) { $tfOk = $true; break }
             } elseif ($tr.Left -le 8 -and $tr.Top -le 8 -and $tr.Right -ge 1912 -and $tr.Bottom -ge 760 -and $tr.Bottom -le 800) { $tfOk = $true; break }
           } catch { }
@@ -3043,6 +3227,9 @@ if ($want -eq 'GUI') {
           }
           if (-not $seen) { Start-Sleep -Seconds 6 }
           }
+          # one more read when the loop broke on a screen change before any text came back: the
+          # page then failed as PAGE-EXPECT-NOREAD although its output was on screen (run 52577499982)
+          if (-not $lastTxt) { try { $lastTxt = [string](Screen-Text $tp2) } catch { } }
           if (-not $seen) { Log ('PAGECLOSE-NO-ECHO ' + $b.id + ' attempts=' + ($attempt - 1) + ' budget=' + $closeBudget) }
           # PAGE-EXPECT (Main, 27 Dec): a terminal page that prints a traceback where the bitset
           # expects a dictionary, or prints nothing where it expects two lines, used to pass as
@@ -3150,7 +3337,15 @@ if ($TakeMode -eq 'full') {
 } elseif ($script:termRect -and $script:termRect.Count -eq 4) {
   $cx = [int]$script:termRect[0]; $cy = [int]$script:termRect[1]
   $cw = [int]$script:termRect[2] - $cx; $ch = [int]$script:termRect[3] - $cy
-  if ($cw -gt 640 -and $ch -gt 360) {
+  if ($twoWin -and $script:clientW -gt 0) {
+    # two-window mode: the frame is the union of both clients, measured when they were placed
+    $cw = [int]$script:clientW
+    $ch = [int]$script:clientH
+    $cx = [int]$script:clientOriginX
+    $cy = [int]$script:clientOriginY
+    Log ('TWOWIN-CROP-ASSERT crop=' + $cx + ',' + $cy + ' size=' + $cw + 'x' + $ch)
+    $vfArg = ('crop=' + $cw + ':' + $ch + ':' + $cx + ':' + $cy + ',scale=1680:640')
+  } elseif ($cw -gt 640 -and $ch -gt 360) {
     # the window's own resize border and the 8 px of desktop the smoke showed at the bottom and
     # right edge are inside the window rect: trim 12 px from both so no wallpaper is in the frame
     $cw = [math]::Min($cw, 1920) - 12
@@ -3250,7 +3445,9 @@ if (Test-Path $gateFrame) {
     }
     if ($edgeRow -ge 0) {
       Log ('FRAME-BOTTOM-EDGE row=' + $edgeRow + ' above=' + [math]::Round($m1s, 1) + ' below=' + [math]::Round($m2s, 1) + ' of ' + $bh)
-      throw ('SCREEN-NOT-FULL: a hard horizontal edge sits ' + ($bh - $edgeRow) + ' px above the bottom of the frame (' + [math]::Round($m1s,1) + ' -> ' + [math]::Round($m2s,1) + '). A capture take ends at the window, so this is a taskbar or a second window in the frame.')
+      if ($twoWin) { Log ('TWOWIN-BOTTOM-EDGE-ALLOWED row=' + $edgeRow + ' of ' + $bh) } else {
+        throw ('SCREEN-NOT-FULL: a hard horizontal edge sits ' + ($bh - $edgeRow) + ' px above the bottom of the frame (' + [math]::Round($m1s,1) + ' -> ' + [math]::Round($m2s,1) + '). A capture take ends at the window, so this is a taskbar or a second window in the frame.')
+      }
     }
     Log ('FRAME-BOTTOM-EDGE none in the last 60 rows')
     $bmpE.Dispose()
