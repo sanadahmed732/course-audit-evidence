@@ -1,0 +1,1459 @@
+{
+ "lecture": 39,
+ "session": "l39p2-capture",
+ "cwd": "/c/de-course/lecture-39",
+ "warm": "C:/de-course",
+ "prestage": [
+  "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
+  "export PGDATABASE=shop",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/course/17/shop-db",
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/de-course",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l39/camera_lecture_39.py /d/a/course-audit-evidence/course-audit-evidence/assets/l39/check_lecture_39.py /d/a/course-audit-evidence/course-audit-evidence/assets/l39/check_lecture_39_part_two.py /d/a/course-audit-evidence/course-audit-evidence/assets/l39/start_lecture_39.py /c/de-course/",
+  "cd /c/de-course && python start_lecture_39.py"
+ ],
+ "beats": [
+  {
+   "id": "Q02_C1",
+   "page": "q02",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python camera_lecture_39.py q02"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python status.py",
+    "python ../check_lecture_39_part_two.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.91,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q02_C2",
+   "page": "q02",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python status.py",
+    "python ../check_lecture_39_part_two.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.43,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q02_C3",
+   "page": "q02",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python status.py",
+    "python ../check_lecture_39_part_two.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 1.71,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q04_C1",
+   "page": "q04",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python camera_lecture_39.py q04"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python pipeline.py --day 2026-04-03 --crash-after land",
+    "python status.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 1.35,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q04_C2",
+   "page": "q04",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python pipeline.py --day 2026-04-03 --crash-after land",
+    "python status.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 1.47,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q04_C3",
+   "page": "q04",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python pipeline.py --day 2026-04-03 --crash-after land",
+    "python status.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q05_C1",
+   "page": "q05",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python camera_lecture_39.py q05"
+   ],
+   "gui": [
+    "wait:600",
+    "open:guard.py",
+    "wait:1500",
+    "key:^g",
+    "key:14",
+    "key:Enter",
+    "key:{END}",
+    "key:Enter",
+    "typeat:landed = batch is not None and batch[\"status\"] == \"landed\"",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-39/guard.py",
+   "expectLines": [
+    "landed = batch is not None and batch[\"status\"] == \"landed\""
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q05_C2",
+   "page": "q05",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:guard.py",
+    "wait:1500",
+    "key:^g",
+    "key:15",
+    "key:Enter",
+    "key:{END}",
+    "key:Enter",
+    "typeat:first = \"check\" if landed and not fresh else \"extract\"",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-39/guard.py",
+   "expectLines": [
+    "first = \"check\" if landed and not fresh else \"extract\""
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q05_C3",
+   "page": "q05",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 3.06,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q06_C1",
+   "page": "q06",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python camera_lecture_39.py q06"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_39_part_two.py",
+    "python pipeline.py --day 2026-04-03"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q06_C2",
+   "page": "q06",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_39_part_two.py",
+    "python pipeline.py --day 2026-04-03"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q06_C3",
+   "page": "q06",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_39_part_two.py",
+    "python pipeline.py --day 2026-04-03"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.02,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q08_C1",
+   "page": "q08",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python camera_lecture_39.py q08"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python pipeline.py --day 2026-04-04 --dry-run"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 2.01,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q08_C2",
+   "page": "q08",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python pipeline.py --day 2026-04-04 --dry-run"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.73,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q08_C3",
+   "page": "q08",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python pipeline.py --day 2026-04-04 --dry-run"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 2.09,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q09_C1",
+   "page": "q09",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python camera_lecture_39.py q09"
+   ],
+   "gui": [
+    "wait:600",
+    "open:guard.py",
+    "wait:1500",
+    "key:^g",
+    "key:23",
+    "key:Enter",
+    "key:{END}",
+    "key:Enter",
+    "typeat:missing = sorted(agreed - arrived)",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-39/guard.py",
+   "expectLines": [
+    "missing = sorted(agreed - arrived)"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q09_C2",
+   "page": "q09",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:guard.py",
+    "wait:1500",
+    "key:^g",
+    "key:24",
+    "key:Enter",
+    "key:{END}",
+    "key:Enter",
+    "typeat:extra = sorted(arrived - agreed)",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-39/guard.py",
+   "expectLines": [
+    "extra = sorted(arrived - agreed)"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q09_C3",
+   "page": "q09",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 3.02,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q10_C1",
+   "page": "q10",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python camera_lecture_39.py q10"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_39_part_two.py",
+    "python pipeline.py --day 2026-04-04"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q10_C2",
+   "page": "q10",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_39_part_two.py",
+    "python pipeline.py --day 2026-04-04"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.3,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q10_C3",
+   "page": "q10",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_39_part_two.py",
+    "python pipeline.py --day 2026-04-04"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q12_C1",
+   "page": "q12",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python camera_lecture_39.py q12"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python contract.py rename total amount",
+    "python pipeline.py --day 2026-04-04"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q12_C2",
+   "page": "q12",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python contract.py rename total amount",
+    "python pipeline.py --day 2026-04-04"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q12_C3",
+   "page": "q12",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python contract.py rename total amount",
+    "python pipeline.py --day 2026-04-04"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q14_C1",
+   "page": "q14",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python camera_lecture_39.py q14"
+   ],
+   "gui": [
+    "wait:600",
+    "open:guard.py",
+    "wait:1500",
+    "key:^g",
+    "key:32",
+    "key:Enter",
+    "key:{END}",
+    "key:Enter",
+    "typeat:share = rejected / total if total else 0",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-39/guard.py",
+   "expectLines": [
+    "share = rejected / total if total else 0"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q14_C2",
+   "page": "q14",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:guard.py",
+    "wait:1500",
+    "key:^g",
+    "key:33",
+    "key:Enter",
+    "key:{END}",
+    "key:Enter",
+    "typeat:too_many = share > MAX_REJECT_SHARE",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-39/guard.py",
+   "expectLines": [
+    "too_many = share > MAX_REJECT_SHARE"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q14_C3",
+   "page": "q14",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 4.54,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q15_C1",
+   "page": "q15",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python camera_lecture_39.py q15"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_39_part_two.py",
+    "python pipeline.py --day 2026-04-05"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q15_C2",
+   "page": "q15",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_39_part_two.py",
+    "python pipeline.py --day 2026-04-05"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q15_C3",
+   "page": "q15",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_39_part_two.py",
+    "python pipeline.py --day 2026-04-05"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q17_C1",
+   "page": "q17",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python camera_lecture_39.py q17"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python practice_api.py --fix 2026-04-05",
+    "python pipeline.py --day 2026-04-05 --fresh"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.25,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q17_C2",
+   "page": "q17",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python practice_api.py --fix 2026-04-05",
+    "python pipeline.py --day 2026-04-05 --fresh"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q17_C3",
+   "page": "q17",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python practice_api.py --fix 2026-04-05",
+    "python pipeline.py --day 2026-04-05 --fresh"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q19_C1",
+   "page": "q19",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python camera_lecture_39.py q19"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python pipeline.py --day 2026-04-06",
+    "python reconcile.py --day 2026-04-06"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q19_C2",
+   "page": "q19",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python pipeline.py --day 2026-04-06",
+    "python reconcile.py --day 2026-04-06"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q19_C3",
+   "page": "q19",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python pipeline.py --day 2026-04-06",
+    "python reconcile.py --day 2026-04-06"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q20_C1",
+   "page": "q20",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python camera_lecture_39.py q20"
+   ],
+   "gui": [
+    "wait:600",
+    "open:guard.py",
+    "wait:1500",
+    "key:^g",
+    "key:41",
+    "key:Enter",
+    "key:{END}",
+    "key:Enter",
+    "typeat:keys = source.keys() | target.keys()",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-39/guard.py",
+   "expectLines": [
+    "keys = source.keys() | target.keys()"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q20_C2",
+   "page": "q20",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:guard.py",
+    "wait:1500",
+    "key:^g",
+    "key:42",
+    "key:Enter",
+    "key:{END}",
+    "key:Enter",
+    "typeat:wrong = sorted(k for k in keys if source.get(k) != target.get(k))",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-39/guard.py",
+   "expectLines": [
+    "wrong = sorted(k for k in keys if source.get(k) != target.get(k))"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q20_C3",
+   "page": "q20",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 3.78,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q21_C1",
+   "page": "q21",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python camera_lecture_39.py q21"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_39_part_two.py",
+    "python reconcile.py --day 2026-04-06"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q21_C2",
+   "page": "q21",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_39_part_two.py",
+    "python reconcile.py --day 2026-04-06"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.21,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q21_C3",
+   "page": "q21",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_39_part_two.py",
+    "python reconcile.py --day 2026-04-06"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q23_C1",
+   "page": "q23",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python camera_lecture_39.py q23"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python reconcile.py --day 2026-04-06 --repair",
+    "python reconcile.py --day 2026-04-06"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q23_C2",
+   "page": "q23",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python reconcile.py --day 2026-04-06 --repair",
+    "python reconcile.py --day 2026-04-06"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q23_C3",
+   "page": "q23",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python reconcile.py --day 2026-04-06 --repair",
+    "python reconcile.py --day 2026-04-06"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q25_C1",
+   "page": "q25",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python camera_lecture_39.py q25"
+   ],
+   "gui": [
+    "wait:600",
+    "open:guard.py",
+    "wait:1500",
+    "key:^g",
+    "key:50",
+    "key:Enter",
+    "key:{END}",
+    "key:Enter",
+    "typeat:todo = [day for day in calendar if day not in finished]",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-39/guard.py",
+   "expectLines": [
+    "todo = [day for day in calendar if day not in finished]"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q25_C2",
+   "page": "q25",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 2.82,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q25_C3",
+   "page": "q25",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 3.62,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q26_C1",
+   "page": "q26",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python camera_lecture_39.py q26"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_39_part_two.py",
+    "python pipeline.py --catch-up 2026-04-09"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q26_C2",
+   "page": "q26",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_39_part_two.py",
+    "python pipeline.py --catch-up 2026-04-09"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q26_C3",
+   "page": "q26",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_39_part_two.py",
+    "python pipeline.py --catch-up 2026-04-09"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.67,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q28_C1",
+   "page": "q28",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python camera_lecture_39.py q28"
+   ],
+   "gui": [
+    "wait:600",
+    "open:guard.py",
+    "wait:1500",
+    "key:^g",
+    "key:58",
+    "key:Enter",
+    "key:{END}",
+    "key:Enter",
+    "typeat:fresh = age <= MAX_AGE",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-39/guard.py",
+   "expectLines": [
+    "fresh = age <= MAX_AGE"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q28_C2",
+   "page": "q28",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:guard.py",
+    "wait:1500",
+    "key:^g",
+    "key:59",
+    "key:Enter",
+    "key:{END}",
+    "key:Enter",
+    "typeat:healthy = fresh and status == \"success\" and not wrong",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/de-course/lecture-39/guard.py",
+   "expectLines": [
+    "healthy = fresh and status == \"success\" and not wrong"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q28_C3",
+   "page": "q28",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 2.74,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q29_C1",
+   "page": "q29",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python camera_lecture_39.py q29"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_39_part_two.py",
+    "python health.py --now 2026-04-10T06:00:00"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q29_C2",
+   "page": "q29",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_39_part_two.py",
+    "python health.py --now 2026-04-10T06:00:00"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.38,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q29_C3",
+   "page": "q29",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_lecture_39_part_two.py",
+    "python health.py --now 2026-04-10T06:00:00"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q30_C1",
+   "page": "q30",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python camera_lecture_39.py q30"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python reconcile.py --day 2026-04-09",
+    "python health.py --now 2026-04-10T06:00:00"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q30_C2",
+   "page": "q30",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python reconcile.py --day 2026-04-09",
+    "python health.py --now 2026-04-10T06:00:00"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q30_C3",
+   "page": "q30",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python reconcile.py --day 2026-04-09",
+    "python health.py --now 2026-04-10T06:00:00"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q31_C1",
+   "page": "q31",
+   "cue": 1,
+   "setup": [
+    "cd /c/de-course && python camera_lecture_39.py q31"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python pipeline.py --catch-up 2026-04-09",
+    "python status.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.26,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q31_C2",
+   "page": "q31",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python pipeline.py --catch-up 2026-04-09",
+    "python status.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 2.3,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "Q31_C3",
+   "page": "q31",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python pipeline.py --catch-up 2026-04-09",
+    "python status.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 1.34,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ],
+ "declares": {}
+}
