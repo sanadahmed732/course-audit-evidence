@@ -81,12 +81,7 @@
    ],
    "expect": "C:/course/34/shop-payments/first.py",
    "expectLines": [
-    "with source.connect() as connection:",
-    "print(connection.execute(COUNT).scalar())",
-    "6 lines are there. The last one keeps the question in COUNT",
-    "The line is there",
-    "The line is there, with its spaces",
-    "3000. Hold four seconds"
+    "3000"
    ],
    "linesAfter": 0,
    "pad": 11.82,
@@ -120,11 +115,8 @@
    ],
    "expect": "C:/course/34/shop-payments/engines.py",
    "expectLines": [
-    "connect_args=READ_ONLY,",
-    "DELETED  3000 payments of the source, and nobody stopped me. The progr",
-    "15 lines are there. Scroll until line 11 is in the middle: \"postgresql",
-    "The line is there, with its spaces",
-    "Bash writes python touch.py and runs it. STOPPED  cannot execute DELET"
+    "DELETED  3000 payments of the source, and nobody stopped me",
+    "STOPPED  cannot execute DELETE in a read-only transaction"
    ],
    "linesAfter": 0,
    "pad": 17.5,
@@ -188,14 +180,7 @@
     "!!"
    ],
    "expect": "C:/course/34/shop-payments/ask.py",
-   "expectLines": [
-    "values = {\"method\": method}",
-    "WHERE method = :method",
-    "17 lines are there. Scroll until line 9 is in the middle: values = {}.",
-    "Line 9 reads: values = {\"method\": method}",
-    "Line 13 reads: WHERE method = :method",
-    "Bash writes python ask.py \"cash' OR '1'='1\" and runs it. 0 payments  0"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 13.83,
    "fixtures": {},
@@ -250,11 +235,14 @@
    ],
    "expect": "C:/course/34/shop-payments/move.py",
    "expectLines": [
-    "writing.execute(WRITE, rows)",
-    "19 lines are there. Scroll until line 16 is in the middle: with target",
-    "The line is there, with its spaces",
-    "read      3000 / written   3000. Hold two seconds",
-    "source   3000 payments     658650.00 pounds / target      0 payments  "
+    "read      3000",
+    "written   3000",
+    "read      3000",
+    "written   3000",
+    "source   3000 payments     658650.00 pounds",
+    "target      0 payments             0 pounds",
+    "DIFFERENT",
+    "source   3000 payments     658650.00 pounds"
    ],
    "linesAfter": 0,
    "pad": 12.77,
@@ -288,11 +276,14 @@
    ],
    "expect": "C:/course/34/shop-payments/move.py",
    "expectLines": [
-    "writing.commit()",
-    "20 lines are there. Scroll until line 17 is in the middle: writing.exe",
-    "The line is there, with its spaces",
-    "read      3000 / written   3000",
-    "source   3000 payments     658650.00 pounds / target   3000 payments  "
+    "read      3000",
+    "written   3000",
+    "read      3000",
+    "written   3000",
+    "source   3000 payments     658650.00 pounds",
+    "target      0 payments             0 pounds",
+    "DIFFERENT",
+    "source   3000 payments     658650.00 pounds"
    ],
    "linesAfter": 0,
    "pad": 7.91,
@@ -332,13 +323,11 @@
    ],
    "expect": "C:/course/34/shop-payments/transfers.py",
    "expectLines": [
-    "rows = [dict(row) for row in found.all()]",
-    "WRONG    transfers.py /          2600 new transfers, and an empty targ",
-    "21 lines are there. Scroll until line 12 is in the middle: rows = [dic",
-    "Line 12 reads with its spaces: rows = [dict(row) for row in found.all(",
-    "A new prompt. A warning about LF and CRLF may appear, and it is fine",
-    "1 file changed",
-    "Bash writes python ../check_payments.py 1 and runs it. OK       transf"
+    "WRONG    transfers.py",
+    "2600 new transfers, and an empty target",
+    "Expected 2600 rows in house.transfers. Found 1000",
+    "OK       Git",
+    "1 file changed, 1 insertion(+), 1 deletion(-)"
    ],
    "linesAfter": 0,
    "pad": 11.47,

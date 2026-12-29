@@ -7,6 +7,15 @@ set -u
 R='/d/a/course-audit-evidence/course-audit-evidence'
 echo "PRESTAGE-L34P2 start"
 bash "$R/assets/l34/prestage-pg.sh" || exit 1
+# prestage-pg.sh exports PATH inside its own shell, so the binaries are not on PATH here:
+# the first run of this script died on `psql: command not found` at the first CREATE DATABASE.
+PGBIN=''
+for d in /c/Users/runneradmin/pgsql/bin /c/pg18/pgsql/bin '/c/Program Files/PostgreSQL/18/bin'; do
+  [ -x "$d/psql.exe" ] && { PGBIN="$d"; break; }
+done
+[ -n "$PGBIN" ] || { echo "PRESTAGE-L34 NO-PSQL-BIN"; exit 1; }
+export PATH="$PGBIN:$PATH"
+psql --version || exit 1
 mkdir -p /c/course/34 || exit 1
 cp "$R/assets/l34/camera_payments.py" "$R/assets/l34/check_payments.py" "$R/assets/l34/start_payments.py" /c/course/34/ || exit 1
 cd /c/course/34 && python start_payments.py || exit 1
