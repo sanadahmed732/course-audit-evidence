@@ -6,12 +6,14 @@
  "prestage": [
   "git config --global user.name capture-bot && git config --global user.email capture-bot@users.noreply.github.com",
   "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
-  "export PGDATABASE=shop",
+  "export PGDATABASE={db}",
   "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
   "mkdir -p /c/course/17/shop-db",
-  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
-  "mkdir -p /c/course/35",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l35/camera_daily.py /d/a/course-audit-evidence/course-audit-evidence/assets/l35/check_daily.py /d/a/course-audit-evidence/course-audit-evidence/assets/l35/start_daily.py /c/course/35/"
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE={db}\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/course/35/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l35/camera_daily.py /c/course/35/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l35/check_daily.py /c/course/35/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l35/start_daily.py /c/course/35/"
  ],
  "beats": [
   {
@@ -26,14 +28,21 @@
     "wait:500"
    ],
    "lines": [
-    "python start_daily.py",
+    "python /c/course/35/start_daily.py",
     "cd shop-daily",
-    "head -n 7 TASK.md"
+    "head -n 7 /c/course/35/shop-daily/TASK.md"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "Made  : shop-daily",
+    "Data  : made up",
+    "# Shop daily: the task",
+    "Before anything else, in shop-daily, with the internet on. It brings two libraries, and it can take some minutes:",
+    "git init -b main",
+    "python -m venv .venv"
+   ],
    "linesAfter": 0,
-   "pad": 11.47,
+   "pad": 9.8,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -51,12 +60,12 @@
     "wait:500"
    ],
    "lines": [
-    "psql -d postgres -q -f databases.sql"
+    "psql -d postgres -q -f /c/course/35/shop-daily/databases.sql"
    ],
    "expect": "",
    "expectLines": [],
    "linesAfter": 0,
-   "pad": 11.28,
+   "pad": 9.66,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -73,14 +82,23 @@
     "wait:500"
    ],
    "lines": [
-    "python load.py 2026-12-14",
+    "python /c/course/35/shop-daily/load.py 2026-12-14",
     "!!",
-    "python count.py"
+    "python /c/course/35/shop-daily/count.py"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "2026-12-14  loaded 399",
+    "2026-12-14  loaded 399",
+    "2026-12-14  STOPPED  duplicate key value violates unique constraint \"payments_pkey\"",
+    "2026-12-14  loaded 380",
+    "rows      798",
+    "payments  380",
+    "money     174210.00",
+    "rows      380"
+   ],
    "linesAfter": 0,
-   "pad": 18.35,
+   "pad": 16.19,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -101,7 +119,7 @@
     "key:{ENTER}",
     "key:{HOME}",
     "key:+{END}",
-    "typeat:payment_id integer PRIMARY KEY,",
+    "typeat:    payment_id integer PRIMARY KEY,",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -109,18 +127,15 @@
     "wait:500"
    ],
    "lines": [
-    "psql -d postgres -q -f databases.sql",
-    "python load.py 2026-12-14"
+    "psql -d postgres -q -f /c/course/35/shop-daily/databases.sql",
+    "python /c/course/35/shop-daily/load.py 2026-12-14"
    ],
    "expect": "C:/course/35/shop-daily/house.sql",
    "expectLines": [
-    "2026-12-14  loaded 399",
-    "2026-12-14  loaded 399",
-    "2026-12-14  STOPPED  duplicate key value violates unique constraint \"payments_pkey\"",
-    "2026-12-14  loaded 380"
+    "    payment_id integer PRIMARY KEY,"
    ],
    "linesAfter": 0,
-   "pad": 8.14,
+   "pad": 5.26,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -153,7 +168,9 @@
     "!!"
    ],
    "expect": "C:/course/35/shop-daily/load.py",
-   "expectLines": [],
+   "expectLines": [
+    "SELECT DISTINCT ON (payment_id)"
+   ],
    "linesAfter": 0,
    "pad": 13.81,
    "fixtures": {},
@@ -171,9 +188,16 @@
     "wait:600",
     "open:C:/course/35/shop-daily/load.py",
     "wait:1500",
-    "key:^{END}",
+    "key:^g",
+    "key:19",
+    "key:{ENTER}",
+    "key:{END}",
     "key:{ENTER}",
     "typeat:ON CONFLICT (payment_id) DO UPDATE",
+    "key:^g",
+    "key:20",
+    "key:{ENTER}",
+    "key:{END}",
     "key:{ENTER}",
     "typeat:SET amount = EXCLUDED.amount, number = EXCLUDED.number",
     "wait:500",
@@ -185,17 +209,15 @@
    "lines": [
     "!!",
     "!!",
-    "python count.py"
+    "python /c/course/35/shop-daily/count.py"
    ],
    "expect": "C:/course/35/shop-daily/load.py",
    "expectLines": [
-    "rows      798",
-    "payments  380",
-    "money     174210.00",
-    "rows      380"
+    "ON CONFLICT (payment_id) DO UPDATE",
+    "SET amount = EXCLUDED.amount, number = EXCLUDED.number"
    ],
    "linesAfter": 0,
-   "pad": 9.42,
+   "pad": 8.34,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -224,18 +246,16 @@
     "wait:500"
    ],
    "lines": [
-    "python total.py 2026-12-14",
+    "python /c/course/35/shop-daily/total.py 2026-12-14",
     "!!",
     "!!"
    ],
    "expect": "C:/course/35/shop-daily/total.py",
    "expectLines": [
-    "2026-12-14  380 payments  83305.00 pounds",
-    "2026-12-14  380 payments  166610.00 pounds",
-    "2026-12-14  380 payments  83305.00 pounds"
+    "SET money = EXCLUDED.money,"
    ],
    "linesAfter": 0,
-   "pad": 12.8,
+   "pad": 11.71,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -265,21 +285,17 @@
     "wait:500"
    ],
    "lines": [
-    "python ../check_daily.py 1",
+    "python /c/course/35/check_daily.py 1",
     "git add .",
     "git commit -m \"Newest first\"",
     "!py"
    ],
    "expect": "C:/course/35/shop-daily/refunds.py",
    "expectLines": [
-    "WRONG    refunds.py",
-    "10 March, 240 refunds, and 40 of them came twice",
-    "Refund 6, number: Expected 241. Found 6",
-    "The biggest number is the newest message",
-    "1 file changed, 1 insertion(+), 1 deletion(-)"
+    "ORDER BY refund_id, number DESC"
    ],
    "linesAfter": 0,
-   "pad": 10.21,
+   "pad": 9.77,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -296,14 +312,23 @@
     "wait:500"
    ],
    "lines": [
-    "python load.py 2026-12-14",
+    "python /c/course/35/shop-daily/load.py 2026-12-14",
     "!!",
-    "python count.py"
+    "python /c/course/35/shop-daily/count.py"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "2026-12-14  loaded 399",
+    "2026-12-14  loaded 399",
+    "2026-12-14  STOPPED  duplicate key value violates unique constraint \"payments_pkey\"",
+    "2026-12-14  loaded 380",
+    "rows      798",
+    "payments  380",
+    "money     174210.00",
+    "rows      380"
+   ],
    "linesAfter": 0,
-   "pad": 10.35,
+   "pad": 8.19,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
