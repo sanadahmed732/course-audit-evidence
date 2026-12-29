@@ -1,0 +1,288 @@
+{
+ "lecture": 33,
+ "session": "l33p2-capture",
+ "cwd": "/c/course/33/shop-inbox",
+ "warm": "C:/course",
+ "prestage": [
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/vscode/bin && for d in /c/Users/runneradmin/pgsql/bin /c/tools/pgsql/bin; do if [ -x \"$d/psql.exe\" ]; then printf '#!/bin/bash\\nexec \"%s/psql.exe\" \"$@\"\\n' \"$d\" > /c/vscode/bin/psql; fi; done; chmod +x /c/vscode/bin/psql && /c/vscode/bin/psql --version",
+  "mkdir -p /c/course/33",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l33/camera_inbox.py /d/a/course-audit-evidence/course-audit-evidence/assets/l33/check_inbox.py /d/a/course-audit-evidence/course-audit-evidence/assets/l33/start_inbox.py /c/course/33/",
+  "cd /c/course/33",
+  "python start_inbox.py",
+  "grep -q PGDATABASE /c/course/17/shop-db/pg.env || echo 'export PGDATABASE=shop' >> /c/course/17/shop-db/pg.env; cat /c/course/17/shop-db/pg.env"
+ ],
+ "beats": [
+  {
+   "id": "33-P01_NOTHING_LOST_C33-P01",
+   "page": "33-P01_nothing_lost",
+   "cue": "33-P01",
+   "setup": [
+    "# capture.start: Record this shot last, after 33-P17. A new Git Bash window, in /c/course/33/shop-inbox, after source .venv/Scripts/activate, typed off camera. On disk before recording, off camera: /c/course/33/shop-inbox/loads.csv, written by nightly.py at 33-P08, 33-P09 and 33-P14. /c/course/33/shop-inbox/late.py, made by start_inbox.py at cue 3. /c/course/33/shop-inbox/clean, filled by nightly.py at 33-P08, 33-P09 and 33-P14. /c/course/33/shop-inbox/total.py, made by start_inbox.py at cue 3. /c/course/33/shop-inbox/.venv, made by hand after cue 3 with the commands at the top of TASK.md. Use a wide window, so that each line stays on one line.",
+    "cd /c/course/33 && python camera_inbox.py 33-P01_nothing_lost"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python late.py",
+    "python total.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 9.76,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "33-P02_TEXT_NOT_MONEY_C33-P02",
+   "page": "33-P02_text_not_money",
+   "cue": "33-P02",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/33/shop-inbox, after source .venv/Scripts/activate. On disk before recording, off camera: /c/course/33/shop-inbox/total.py, made by start_inbox.py at cue 3. /c/course/33/shop-inbox/clean, filled by load.py at cue 13.",
+    "cd /c/course/33 && python camera_inbox.py 33-P02_text_not_money"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python total.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 12.72,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "33-P04_CLEAN_OR_REASON_C33-P04",
+   "page": "33-P04_clean_or_reason",
+   "cue": "33-P04",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/33/shop-inbox, after source .venv/Scripts/activate. On disk before recording, off camera: /c/course/33/shop-inbox/check.py, made by start_inbox.py at cue 3, complete except for this line and the two lines of 33-P05. /c/course/33/shop-inbox/products.csv, made by start_inbox.py at cue 3. /c/course/33/shop-inbox/try_check.py, made by start_inbox.py at cue 3. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/33/shop-inbox, and no dialog is on the screen. This page creates no file: check.py already exists, and each save writes to the same path: /c/course/33/shop-inbox/check.py.",
+    "cd /c/course/33 && python camera_inbox.py 33-P04_clean_or_reason"
+   ],
+   "gui": [
+    "wait:600",
+    "open:check.py",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 10.94,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "33-P05_RIGHT_NUMBER_WRONG_DAY_C33-P05",
+   "page": "33-P05_right_number_wrong_day",
+   "cue": "33-P05",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/33/shop-inbox, after source .venv/Scripts/activate. On disk before recording, off camera: /c/course/33/shop-inbox/check.py, made by start_inbox.py at cue 3, and then written in at 33-P04. /c/course/33/shop-inbox/try_check.py, made by start_inbox.py at cue 3. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/33/shop-inbox, and no dialog is on the screen. This page creates no file: check.py already exists, and each save writes to the same path: /c/course/33/shop-inbox/check.py.",
+    "cd /c/course/33 && python camera_inbox.py 33-P05_right_number_wrong_day"
+   ],
+   "gui": [
+    "wait:600",
+    "open:check.py",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 12.54,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "33-P07_KEEP_THE_REASON_C33-P07",
+   "page": "33-P07_keep_the_reason",
+   "cue": "33-P07",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/33/shop-inbox, after source .venv/Scripts/activate. Nothing is typed in it on this page. On disk before recording, off camera: /c/course/33/shop-inbox/nightly.py, made by start_inbox.py at cue 3, complete except for these two lines. One VS Code window is open on /c/course/33/shop-inbox, and no dialog is on the screen. This page creates no file: nightly.py already exists, and each save writes to the same path: /c/course/33/shop-inbox/nightly.py.",
+    "cd /c/course/33 && python camera_inbox.py 33-P07_keep_the_reason"
+   ],
+   "gui": [
+    "wait:600",
+    "open:nightly.py",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.06,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "33-P08_FROM_ZERO_C33-P08",
+   "page": "33-P08_from_zero",
+   "cue": "33-P08",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/33/shop-inbox, after source .venv/Scripts/activate. On disk before recording, off camera: /c/course/33/shop-inbox/nightly.py, made by start_inbox.py at cue 3, and then written in at 33-P07. /c/course/33/shop-inbox/check.py, made by start_inbox.py at cue 3, and then written in at 33-P04 and 33-P05. /c/course/33/shop-inbox/readers.py, made by start_inbox.py at cue 3, and then written in at cue 8. /c/course/33/shop-inbox/find.py, made by start_inbox.py at cue 3, and then written in at cue 12 and cue 14. /c/course/33/shop-inbox/keep.py, made by start_inbox.py at cue 3. /c/course/33/shop-inbox/loads.csv, written by load.py at cue 13. /c/course/33/shop-inbox/total.py, made by start_inbox.py at cue 3. /c/course/33/shop-inbox/inbox, filled by arrive.py 14 at cue 5 and arrive.py 15 at cue 9. Use a wide window, so that each line stays on one line.",
+    "cd /c/course/33 && python camera_inbox.py 33-P08_from_zero"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "rm loads.csv",
+    "python nightly.py",
+    "python total.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 10.26,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "33-P09_BAD_DAY_C33-P09",
+   "page": "33-P09_bad_day",
+   "cue": "33-P09",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/33/shop-inbox, after source .venv/Scripts/activate. On disk before recording, off camera: /c/course/33/shop-inbox/arrive.py, made by start_inbox.py at cue 3. /c/course/33/shop-inbox/nightly.py, made by start_inbox.py at cue 3, and then written in at 33-P07. /c/course/33/shop-inbox/check.py, made by start_inbox.py at cue 3, and then written in at 33-P04 and 33-P05. /c/course/33/shop-inbox/readers.py, made by start_inbox.py at cue 3, and then written in at cue 8. /c/course/33/shop-inbox/find.py, made by start_inbox.py at cue 3, and then written in at cue 12 and cue 14. /c/course/33/shop-inbox/keep.py, made by start_inbox.py at cue 3. /c/course/33/shop-inbox/loads.csv, written by nightly.py at 33-P08. Use a wide window, so that each line stays on one line.",
+    "cd /c/course/33 && python camera_inbox.py 33-P09_bad_day"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python arrive.py 16",
+    "python nightly.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 10.12,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "33-P10_SEND_IT_BACK_C33-P10",
+   "page": "33-P10_send_it_back",
+   "cue": "33-P10",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/33/shop-inbox, after source .venv/Scripts/activate. On disk before recording, off camera: /c/course/33/shop-inbox/rejects, filled by nightly.py at 33-P09. /c/course/33/shop-inbox/peek.py, made by start_inbox.py at cue 3. /c/course/33/shop-inbox/inbox, filled by arrive.py 14 at cue 5 and arrive.py 15 at cue 9 and arrive.py 16 at 33-P09. Use a very wide window, or let the long lines wrap.",
+    "cd /c/course/33 && python camera_inbox.py 33-P10_send_it_back"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cat rejects/*tanta*",
+    "python peek.py tanta 16 8"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.12,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "33-P13_THE_TABLE_C33-P13",
+   "page": "33-P13_the_table",
+   "cue": "33-P13",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/33/shop-inbox, after source .venv/Scripts/activate. On disk before recording, off camera: /c/course/33/shop-inbox/late.py, made by start_inbox.py at cue 3. /c/course/33/shop-inbox/sources.csv, made by start_inbox.py at cue 3. /c/course/33/shop-inbox/loads.csv, written by nightly.py at 33-P08 and 33-P09. Use a wide window, so that each line stays on one line.",
+    "cd /c/course/33 && python camera_inbox.py 33-P13_the_table"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python late.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.65,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "33-P14_SAME_NAME_AGAIN_C33-P14",
+   "page": "33-P14_same_name_again",
+   "cue": "33-P14",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/33/shop-inbox, after source .venv/Scripts/activate. On disk before recording, off camera: /c/course/33/shop-inbox/arrive.py, made by start_inbox.py at cue 3. /c/course/33/shop-inbox/nightly.py, made by start_inbox.py at cue 3, and then written in at 33-P07. /c/course/33/shop-inbox/late.py, made by start_inbox.py at cue 3. /c/course/33/shop-inbox/loads.csv, written by nightly.py at 33-P08 and 33-P09. Use a wide window, so that each line stays on one line.",
+    "cd /c/course/33 && python camera_inbox.py 33-P14_same_name_again"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python arrive.py 17",
+    "python nightly.py",
+    "python late.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 10.71,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "33-P17_NEWEST_DAY_ONLY_C33-P17",
+   "page": "33-P17_newest_day_only",
+   "cue": "33-P17",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/33/shop-inbox, after source .venv/Scripts/activate. On disk before recording, off camera: /c/course/33/shop-inbox/stock.py, written by camera_inbox.py 2. To get it there, before recording, off camera, copy camera_inbox.py to /c/course/33/camera_inbox.py and type python ../camera_inbox.py 2. It says Ready to record. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/33/shop-inbox, and no dialog is on the screen. This page creates no file: stock.py already exists, and each save writes to the same path: /c/course/33/shop-inbox/stock.py.",
+    "cd /c/course/33 && python camera_inbox.py 33-P17_newest_day_only"
+   ],
+   "gui": [
+    "wait:600",
+    "open:stock.py",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_inbox.py 2",
+    "git commit -m \"Load any day\"",
+    "!py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 8.22,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ],
+ "declares": {}
+}
