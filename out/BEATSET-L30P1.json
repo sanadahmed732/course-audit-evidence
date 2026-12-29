@@ -8,7 +8,10 @@
   "export PGDATABASE=shop",
   "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
   "mkdir -p /c/course/17/shop-db",
-  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env"
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l30/start_profile.py /c/course/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l30/check_profile.py /c/course/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l30/camera_profile.py /c/course/"
  ],
  "beats": [
   {
@@ -380,8 +383,7 @@
    "page": "16_arrived_or_until",
    "cue": 16,
    "setup": [
-    "cd /c/course/30 && python camera_profile.py 1",
-    "cp /c/course/camera_profile.py /c/course/30/ && cd /c/course/30 && python /c/course/30/camera_profile.py 1"
+    "cp /c/course/camera_profile.py /c/course/30/ && cd /c/course/30 && python camera_profile.py 1"
    ],
    "gui": [
     "wait:600",
