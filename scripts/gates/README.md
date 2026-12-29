@@ -78,3 +78,18 @@ OCRs every sampled frame against a phrase blacklist and checks that the bottom 4
 changes from the first sampled frame. Prints `DIALOGSCAN frames= ocr_read= dialog_hits=
 taskbar_hits= pass|FAIL|INCOMPLETE`. `INCOMPLETE` when OCR read under 90% of the frames - a gate
 that cannot read is not a pass. Exit 0 = clean, 1 = a hit or an incomplete read.
+
+## text_scan.py — what the screen actually says
+
+    python3 scripts/gates/text_scan.py <take.mp4> <outdir> [crop] [fps]
+
+Reads the take's screen with OCR, as-is and negated, and fails on error text the other gates cannot
+see: `Traceback`, `SyntaxError`, `ModuleNotFoundError`, `NameError`, `TypeError`, `ValueError`,
+`command not found`, `No such file or directory`, `psql: error`, `ERROR:`, `FATAL:`, `does not exist`,
+`Permission denied`, `fatal: not a git repository`, `STOPPED:`, and `GUIOPEN exists=False`.
+`crop` defaults to the one-window terminal box `1680:640:120:190`; a two-window take uses
+`1896:738:8:31`. Prints `ERR t=<sec>s <pattern> | <text>` and a final `TAKECHECK=OK|FAIL`.
+Exit 0 = clean, 1 = something on screen, 2 = could not run.
+
+Mandatory on every film: a take that shows an error is thrown away and re-filmed, never repaired
+after the fact.
