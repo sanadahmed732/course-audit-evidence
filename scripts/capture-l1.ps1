@@ -2609,13 +2609,15 @@ if ($want -eq 'GUI') {
           $lp = Resolve-RunPath $sp
           Log ('GUI=save-path ' + $sp + ' -> ' + $lp + ' runCwd=' + $script:runCwd)
           $saved = $false
-          for ($attempt = 1; $attempt -le 2; $attempt++) {
+          # run 52525993786: on a slow runner the Save As dialog had not appeared 4 s after ^s, so
+          # the path went into the document and no file was written. Wait longer, try three times.
+          for ($attempt = 1; $attempt -le 3; $attempt++) {
             [System.Windows.Forms.SendKeys]::SendWait('^s')
-            Start-Sleep -Milliseconds 4000
+            Start-Sleep -Milliseconds (3000 + 2000 * $attempt)
             TypeText $lp
-            Start-Sleep -Milliseconds 1200
+            Start-Sleep -Milliseconds 1500
             [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-            Start-Sleep -Milliseconds 3000
+            Start-Sleep -Milliseconds 4000
             if (Test-Path -LiteralPath $lp) { Log ('GUI=save ' + $sp + ' attempt=' + $attempt + ' EXISTS=True'); $saved = $true; break }
             Log ('GUI=save ' + $sp + ' attempt=' + $attempt + ' EXISTS=False')
             FocusCode
