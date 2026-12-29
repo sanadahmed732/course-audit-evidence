@@ -1,0 +1,56 @@
+{
+ "lecture": 24,
+ "cwd": "/c/course",
+ "session": "l24p6-capture",
+ "warm": "C:/course",
+ "windows": 2,
+ "prestage": [
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l24/prestage-p2.sh",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/vscode/bin && for d in /c/Users/runneradmin/pgsql/bin /c/tools/pgsql/bin; do if [ -x \"$d/psql.exe\" ]; then printf '#!/bin/bash\\nexec \"%s/psql.exe\" \"$@\"\\n' \"$d\" > /c/vscode/bin/psql; fi; done; chmod +x /c/vscode/bin/psql && /c/vscode/bin/psql --version",
+  "grep -q PGDATABASE /c/course/17/shop-db/pg.env || echo 'export PGDATABASE=shop' >> /c/course/17/shop-db/pg.env; cat /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l21/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "ls /c/course"
+ ],
+ "seed": [],
+ "declares": {},
+ "beats": [
+  {
+   "id": "P03_STREAM",
+   "page": "24-P03_beside_the_till",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python stream.py & @3000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 1,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200,
+   "win": 1
+  },
+  {
+   "id": "P03_TILL",
+   "page": "24-P03_beside_the_till",
+   "gui": [
+    "termfocus"
+   ],
+   "lines": [
+    "python till.py @9000"
+   ],
+   "verify": "",
+   "expect": "",
+   "expectLines": [],
+   "pad": 5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200,
+   "win": 2
+  }
+ ]
+}
