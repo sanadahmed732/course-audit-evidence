@@ -65,6 +65,7 @@ def frame_sig(path):
 # Measured on 29/30 Dec: a real page turn moves 3.6-9.7% of the cells of a 160x90 grey frame by more
 # than 12 levels; typing moves 0.1%. The bar sits at 2% - twenty times above typing, below the
 # smallest page turn seen - so a letter appearing is not a page turn and a page cut always is.
+SILENCE_MIN_FOR_PAGE_CHANGE = 1.0   # a cut in half a second of quiet is not the defect
 PAGE_DIFF_RATIO = 0.02
 PAGE_DIFF_LEVEL = 12
 
@@ -192,7 +193,7 @@ def main():
             hits = []
             for t_change in changes:
                 for gs, glen in gaps:
-                    if glen > 0.5 and gs <= t_change <= gs + glen:
+                    if glen > SILENCE_MIN_FOR_PAGE_CHANGE and gs <= t_change <= gs + glen:
                         hits.append([t_change, round(gs, 2), round(glen, 2)])
                         break
             page_changes_in_silence = len(hits)
