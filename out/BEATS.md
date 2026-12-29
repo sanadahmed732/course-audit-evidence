@@ -1,3 +1,4 @@
 | beat | starts at (s) | lines |
 |---|---|---|
-| DOCKER_CHECK | 7.793 | wait:500 ; docker --version @1500 ; docker run --rm hello-world @4000 |
+| SELFTEST_LEFT | 7.996 | termfocus ; wait:500 ; cd /c/course ; echo LEFT-OK |
+| SELFTEST_RIGHT | 50.784 | wait:500 ; cd /c/course/25 ; echo RIGHT-OK |
