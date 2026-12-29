@@ -6,13 +6,15 @@
  "prestage": [
   "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
   "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l21/pg-setup.sh",
-  "mkdir -p /c/vscode/bin && for d in /c/Users/runneradmin/pgsql/bin /c/pg18/pgsql/bin /c/tools/pgsql/bin \"/c/Program Files/PostgreSQL/18/bin\"; do if [ -x \"$d/psql.exe\" ]; then printf '#!/bin/bash\\nexec \"%s/psql.exe\" \"$@\"\\n' \"$d\" > /c/vscode/bin/psql; break; fi; done; test -f /c/vscode/bin/psql && chmod +x /c/vscode/bin/psql && /c/vscode/bin/psql --version",
+  "mkdir -p /c/vscode/bin && for d in /c/Users/runneradmin/pgsql/bin /c/pg18/pgsql/bin /c/tools/pgsql/bin \"/c/Program Files/PostgreSQL/18/bin\"; do if [ -x \"$d/psql.exe\" ]; then printf '#!/bin/bash\\nexec \"%s/psql.exe\" \"$@\"\\n' \"$d\" > /c/vscode/bin/psql; chmod +x /c/vscode/bin/psql; break; fi; done && command -v psql",
   "export PGDATABASE=shop",
   "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
   "mkdir -p /c/course/17/shop-db",
   "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
-  "mkdir -p /c/course/30",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l30/camera_profile.py /d/a/course-audit-evidence/course-audit-evidence/assets/l30/check_profile.py /d/a/course-audit-evidence/course-audit-evidence/assets/l30/start_profile.py /c/course/30/",
+  "mkdir -p /c/course/30/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l30/camera_profile.py /c/course/30/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l30/check_profile.py /c/course/30/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l30/start_profile.py /c/course/30/",
   "cd /c/course/30 && python start_profile.py",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l30/rebuild_p1_l30.py /c/course/30/",
   "cd /c/course/30/shop-profile && /c/vscode/bin/python /c/course/30/rebuild_p1_l30.py"
@@ -196,10 +198,13 @@
    ],
    "expect": "C:/course/30/shop-profile/values.sql",
    "expectLines": [
-    "problem     | lines",
-    "-----------------+-------",
-    "no branch       |   261",
-    "repeated lines  |   183"
+    "SELECT 'no branch' AS problem, count(*) AS lines FROM shop.orders WHERE branch_id IS NULL",
+    "UNION ALL",
+    "SELECT 'repeated lines', count(*) - count(DISTINCT order_id) FROM shop.orders",
+    "UNION ALL",
+    "SELECT 'other spellings', count(*) FROM shop.orders WHERE status IN ('canceled', 'Cancelled')",
+    "UNION ALL",
+    "SELECT 'test lines', count(*) FROM shop.orders WHERE channel = 'test';"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -242,14 +247,8 @@
    ],
    "expect": "C:/course/30/shop-profile/map.csv",
    "expectLines": [
-    "OK      week_start comes from shop.orders.ordered_at",
-    "OK      branch comes from shop.branches.name",
-    "OK      sales comes from shop.orders.items_amount",
-    "ASK     goal: Who keeps the goal of each branch?",
-    "diff --git a/map.csv b/map.csv",
-    "index 36377b9..17b1dfc 100644",
-    "--- a/map.csv",
-    "+++ b/map.csv"
+    "branch,shop.branches.name,left join on branch_id and no branch is Web,yes,261 lines have no branch and all are web",
+    "sales,shop.orders.items_amount,add up the last line of each order without cancelled in 3 spellings and without test,yes,183 repeated lines and 89 other spellings and 3 test lines"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -326,11 +325,12 @@
    ],
    "expect": "C:/course/30/shop-profile/profile.md",
    "expectLines": [
-    "# Source profile: the orders of the app",
-    "- one_line: one step of one order",
-    "- lines: 1969",
-    "- orders: 1786",
-    "3 files changed, 15 insertions(+), 2 deletions(-)"
+    "- no_branch: 261",
+    "- repeated_lines: 183",
+    "- other_spellings: 89",
+    "- test_lines: 3",
+    "- largest_real: 8400.00",
+    "- to_ask: The spec asks for 9 hours and the source has 11. Which one do we change?"
    ],
    "linesAfter": 0,
    "pad": 0.0,
