@@ -627,7 +627,17 @@ if ($twoWin) {
   Log ('MINTTY2_PID=' + $p2w.Id)
   Start-Sleep -Seconds 3
   $h2 = [IntPtr]::Zero
-  for ($i = 0; $i -lt 40; $i++) { $h2 = [Win]::ByPid($p2w.Id); if ($h2 -ne [IntPtr]::Zero) { break }; Start-Sleep -Milliseconds 300 }
+  for ($i = 0; $i -lt 40; $i++) {
+    try { $pr2 = Get-Process -Id $p2w.Id -ErrorAction Stop; if ($pr2.MainWindowHandle -ne 0) { $h2 = [IntPtr]$pr2.MainWindowHandle } } catch { }
+    if ($h2 -ne [IntPtr]::Zero) { break }
+    Start-Sleep -Milliseconds 300
+  }
+  if ($h2 -eq [IntPtr]::Zero) {
+    # the second mintty's window may be owned by a child process: take any mintty window that is
+    # not the first one (run 52496601069 died on ByPid alone)
+    $hc = [Win]::ByClass('mintty')
+    if ($hc -ne [IntPtr]::Zero -and $hc -ne $termHwnd) { $h2 = $hc }
+  }
   if ($h2 -eq [IntPtr]::Zero) { throw 'MINTTY2_WINDOW_NOT_FOUND' }
   $script:winB = $h2
   Log ('TERM2_HWND=' + $h2)
