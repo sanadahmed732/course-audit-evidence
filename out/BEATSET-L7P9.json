@@ -1,30 +1,32 @@
 {
  "lecture": 7,
- "session": "l7-probe-counter2",
+ "session": "l7-probe-roots",
  "cwd": "/c/course",
  "prestage": [
-  "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
-  "mkdir -p /c/course/7"
+  "export PATH=\"/c/pg18/pgsql/bin:$PATH\""
  ],
  "beats": [
   {
-   "id": "P01_prog",
-   "page": "p01_prog",
+   "id": "P01_roots",
+   "page": "p01_roots",
    "lines": [
-    "python -c \"print(1234567890)\""
+    "pwd"
    ],
    "gui": [
     "termfocus",
     "wait:400"
    ],
-   "setup": [],
+   "setup": [
+    "test -d /c/course",
+    "test -d /c/de-course"
+   ],
    "expect": "",
    "expectLines": [],
    "linesAfter": 0,
    "pad": 0.5,
    "typeMs": 60,
-   "narrWindow": 8.0,
-   "chars": 30
+   "narrWindow": 6.0,
+   "chars": 3
   }
  ]
 }
