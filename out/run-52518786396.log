@@ -1,0 +1,457 @@
+**********************
+PowerShell transcript start
+Start time: 20261229121804
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\1cfa9d2c-1f01-407a-b084-4bf520f37308.ps1'
+Process ID: 7112
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+12:18:04 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=b384596e2ddb7591a79878144d81dba994ebf971a8baf52b2659c131af08ede3 bytes=201052
+12:18:04 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+12:18:04 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+12:18:04 NOTIF-FAIL Attempted to perform an unauthorized operation.
+12:18:04 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+12:18:08 DISPLAY_SET rc=0
+SCREEN=1920x1080
+12:18:44 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+12:18:44 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+12:18:47 DUCKDB-OK 2.0.1
+12:18:47 STAGE=C:\course\01 with data, scripts, logs
+12:18:47 STAGE-CONTROL=C:\course\01-foundations\hello.py
+12:18:47 STAGE=assets/l2 into 02\scripts (early)
+12:18:47 STAGE=C:\course\02 with inbox, data, scripts, logs
+12:18:51 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+12:18:51 STAGE05-SOURCE=out/BEATSET-L22P3.json stage05=False
+12:18:51 STAGE=files from assets/l1
+12:19:02 PYMANAGER=msstore 0
+12:19:05 LEGACYLAUNCHER=0
+12:20:03 VSCODE=winget 0
+12:20:14 VSCODE=unpacked
+12:20:14 BASH=C:\Program Files\Git\bin\bash.exe
+12:20:14 TWOWIN-FLAG=True
+12:20:14 TAKE-MODE=crop
+12:20:14 STARTDIR=/c/course/22/shop-safe FROM=out/BEATSET-L22P3.json
+12:20:14 LECTURE-DIR-CLEAN 22
+12:20:14 PRESTAGE rc=0 cmd=git config --global user.name 'Ahmed Sanad' || true
+12:20:14 PRESTAGE rc=0 cmd=git config --global user.email 'ahmed@example.com' || true
+12:20:14 PRESTAGE rc=0 cmd=reg add 'HKCU\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings' /v NOC_GLOBAL_SETTING_TOASTS_ENABLED /t REG_DWORD /d 0 /f || true
+12:20:15 PRESTAGE rc=0 cmd=rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-* || true
+12:20:15 PRESTAGE rc=0 cmd=mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User
+12:20:15 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json
+12:20:15 PRESTAGE rc=0 cmd=mkdir -p /c/course
+12:20:15 PRESTAGE rc=0 cmd=rm -rf /c/course/17 /c/course/18 /c/course/19 /c/course/20 /c/course/21 /c/course/22
+12:20:15 PRESTAGE rc=0 cmd=mkdir -p /c/course/17/shop-db
+12:20:16 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/pg.env /c/course/17/shop-db/pg.env
+12:20:16 PRESTAGE rc=0 cmd=printf 'pg.env\n' > /c/course/17/shop-db/.gitignore
+12:20:16 PRESTAGE rc=0 cmd=export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; sc qc postgresql-x64-17 | tr -d "\r" || true
+12:20:16 PRESTAGE rc=0 cmd=export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; D=$(sc qc postgresql-x64-17 | tr -d "\r" | sed -n 's/.*-D *"\([^"]*\)".*/\1/p'); [ -z "$D" ] && D=$(ls -d "/c/Program Files/PostgreSQL/"*/data 2>/dev/null | head -1); H="$(cygpath -u "$D")/pg_hba.conf"; echo "HBA=$H"; cp "$H" /c/Users/runneradmin/pg_hba.bak; { printf "host all all 127.0.0.1/32 trust\nhost all all ::1/128 trust\n"; cat /c/Users/runneradmin/pg_hba.bak; } > "$H"; grep -n "^host all all 127" "$H"
+12:20:27 PRESTAGE rc=0 cmd=export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; sc config postgresql-x64-17 start= auto; net start postgresql-x64-17; sleep 5; psql -U postgres -h 127.0.0.1 -w -c "SELECT version()"
+12:20:27 PRESTAGE rc=0 cmd=export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; psql -U postgres -h 127.0.0.1 -w -v ON_ERROR_STOP=1 -f /d/a/course-audit-evidence/course-audit-evidence/assets/l22/00_password.sql
+12:20:30 PRESTAGE rc=0 cmd=export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; psql -U postgres -h 127.0.0.1 -w -v ON_ERROR_STOP=1 -f /d/a/course-audit-evidence/course-audit-evidence/assets/l22/01_shop.sql
+12:20:30 PRESTAGE rc=0 cmd=export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; psql -U postgres -h 127.0.0.1 -w -d shop -v ON_ERROR_STOP=1 -f /d/a/course-audit-evidence/course-audit-evidence/assets/l22/schema.sql
+12:20:30 PRESTAGE rc=0 cmd=export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; psql -U postgres -h 127.0.0.1 -w -d shop -v ON_ERROR_STOP=1 -f /d/a/course-audit-evidence/course-audit-evidence/assets/l22/fill.sql
+12:20:30 PRESTAGE rc=0 cmd=mkdir -p /c/course/18
+12:20:31 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_queries.py /c/course/18/
+12:20:31 PRESTAGE rc=0 cmd=cd /c/course/18 && python start_queries.py
+12:20:31 PRESTAGE rc=0 cmd=mkdir -p /c/course/19
+12:20:31 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_joins.py /c/course/19/
+12:20:31 PRESTAGE rc=0 cmd=cd /c/course/19 && python start_joins.py
+12:20:31 PRESTAGE rc=0 cmd=mkdir -p /c/course/20
+12:20:32 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_totals.py /c/course/20/
+12:20:32 PRESTAGE rc=0 cmd=cd /c/course/20 && python start_totals.py
+12:20:32 PRESTAGE rc=0 cmd=mkdir -p /c/course/21
+12:20:32 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_rows.py /c/course/21/
+12:20:32 PRESTAGE rc=0 cmd=cd /c/course/21 && python start_rows.py
+12:20:32 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_safe.py /d/a/course-audit-evidence/course-audit-evidence/assets/l22/check_safe.py /d/a/course-audit-evidence/course-audit-evidence/assets/l22/camera_safe.py /c/course/
+12:20:33 PRESTAGE rc=0 cmd=mkdir -p /c/course/22
+12:20:33 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l22/start_safe.py /d/a/course-audit-evidence/course-audit-evidence/assets/l22/check_safe.py /d/a/course-audit-evidence/course-audit-evidence/assets/l22/camera_safe.py /c/course/22/
+12:20:33 PRESTAGE rc=0 cmd=cd /c/course/22 && python start_safe.py
+12:20:33 PRESTAGE rc=0 cmd=export PATH="$PATH:/c/Program Files/PostgreSQL/17/bin"; cd /c/course/22/shop-safe && psql -U postgres -h 127.0.0.1 -w -d shop -v ON_ERROR_STOP=1 -f back.sql
+12:20:33 PRESTAGE rc=0 cmd=cd /c/course/22/shop-safe && { echo 'BEGIN;'; echo "INSERT INTO sales.payments (payment_id, order_id, paid_on, amount) VALUES (12, 8, '2026-12-21', 320.00);"; echo 'SELECT pg_sleep(60);'; echo 'UPDATE sales.orders SET paid = true WHERE order_id = 8;'; echo 'COMMIT;'; } > dies.sql && cat dies.sql
+12:20:33 PRESTAGE-OK startDir=/c/course/22/shop-safe
+12:20:33 RC=PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/course/22/shop-safe |
+12:20:33 MINTTYRC=C:\Users\runneradmin\.minttyrc FONT=Consolas HEIGHT=28
+12:20:33 RUNNER=C:\Users\RUNNER~1\AppData\Local\Temp\course-run.cmd
+12:20:34 MINTTY_PID=4448
+12:20:37 TERM_HWND=589866 TITLE=GITBASH-CAPTURE
+12:20:37 MINTTY_CLIENT=1924x776 CELL=17.18x43.11
+12:20:40 TERM_RECT=-8,-8,1928,1040
+12:20:40 MINTTY_CLIENT_MAX=1920x1009
+12:20:40 TERMCLIENT_ORIGIN=0,23 size=1920x1009 take=1920x1009
+12:20:40 MINTTY2_PID=9088
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+PS>TerminatingError(Get-Process): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find a process with the process identifier 9088."
+12:20:56 MINTTY2-PROCS=3420:0,5208:589866,7264:328322,9100:0
+12:20:56 TERM2_HWND=328322
+12:20:58 TWOWIN-A client=944x738 at 8,31
+12:20:58 TWOWIN-B client=944x738 at 960,31
+12:20:58 TWOWIN-CROP=1896x738 at 8,31
+12:20:58 TWOWIN-LAUNCH both windows placed, clear happens after the typing helpers are defined
+12:20:58 CLEARED_LAUNCHER
+12:20:59 GUIPROFILE=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile
+12:20:59 EDITOR-PROFILE-SEED path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=f541b3bfc723e64c bytes=1059
+12:20:59 EDITOR-PROFILE path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=f541b3bfc723e64c bytes=1059 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+12:20:59 EDITOR-PROFILE path=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json sha256=f541b3bfc723e64c bytes=1059 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+12:21:01 WARM-FROM-BEATSET=C:/course/22/shop-safe/TASK.md
+12:21:10 GUIWARM=hwnd 197262 rect 0,0,1920,1080 FULL=True title TASK.md - Visual Studio Code [Administrator]
+12:21:12 SHELL=hidden taskbar+icons
+12:21:12 TASKBAR auto-hide=on hidden-before-recording=true
+12:21:13 CLEAR-AFTER-FIT ctrl-l
+12:21:17 TWOWIN-REPAINT both windows minimised and replaced
+12:21:17 TWOWIN-FINAL A=8,31 944x738 B=960,31 944x738
+12:21:17 TWOWIN-FINAL-CROP=1896x738 at 8,31
+12:21:18 CLEAR-TYPED hwnd=328322
+12:21:19 CLEAR-TYPED hwnd=589866
+12:21:22 REC=started
+12:21:23 LECTURE-FROM-BRANCH=capture/l22p3
+12:21:23 CUE=GUI LECTURE=22 beatsetCue=True
+12:21:23 BEATSET-PROOF file=out/BEATSET-L22P3.json lecture=22 session=l22-p3 beats=6 first_page=P01_ENV_L
+12:21:23 GUARD=pass file=out/BEATSET-L22P3.json lecture=22 cwd=/c/course/22/shop-safe
+12:21:23 DRYRUN-PRESTAGE paths=15
+12:21:23 WIN=1 hwnd=589866
+12:21:23 WIN=2 hwnd=328322
+12:21:23 WIN=1 hwnd=589866
+12:21:23 WIN=2 hwnd=328322
+12:21:23 WIN=1 hwnd=589866
+12:21:23 WIN=2 hwnd=328322
+12:21:23 DRYRUN file=out/BEATSET-L22P3.json cwd=/c/course/22/shop-safe paths_checked=0 created_by_beats=1 failures=0
+12:21:23 BEATSET=l22-p3 BEATS=6
+12:21:23 NEXT_CAPTURE=GUI LINES=0
+12:21:26 WIN=1 hwnd=589866
+12:21:27 PREFLIGHT-GATE-FRAME out\gui-gate.png
+12:21:27 PREFLIGHT-GATE raw={"frame": "out\\gui-gate.png", "ok": true, "reasons": [], "editor_inked": 0.551, "tab_inked": 0.7} |
+12:21:27 PREFLIGHT-GATE pass reasons=0
+12:21:27 BEAT_START=P01_ENV_L AT=7.809
+12:21:27 FIXTURE-OK P01_ENV_L
+12:21:28 TERMFIT twowin A=0,0,960,777 B=952,0,1912,777
+12:21:28 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:28 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:29 TERMCLEAR-PRE=P01_ENV_L
+12:21:29 TYPE-MS beat=P01_ENV_L ms=200
+12:21:30 TERMFOCUS=True fg=589866 term=589866 editor=197262
+12:21:32 TERMFIT rect=0,0,960,777 ok=True
+12:21:32 TERMFOCUS=True fg=589866 term=589866 editor=197262
+12:21:33 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:33 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:34 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:21:34 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:21:34 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:34 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:35 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:35 PROMPTWAIT=prompt waited=1.44
+12:21:35 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:21:35 LINE-CLEAR ctrl-u source ../../17/shop-db/pg.env
+12:21:42 TYPED=source ../../17/shop-db/pg.env T=22.704
+12:21:44 DWELL=700 AFTER=source ../../17/shop-db/pg.env
+12:21:45 WIN=2 hwnd=328322
+12:21:45 BEAT_START=P01_ENV_R AT=25.851
+12:21:45 FIXTURE-OK P01_ENV_R
+12:21:46 TERMFIT twowin A=0,0,960,777 B=952,0,1912,777
+12:21:46 PROMPT-ROW-TOP y=33 green=34 cand=4,4,22,34
+12:21:46 PROMPT-ROW-TOP y=33 green=34 cand=4,4,22,34
+12:21:47 TERMCLEAR-PRE=P01_ENV_R
+12:21:47 TYPE-MS beat=P01_ENV_R ms=200
+12:21:48 TERMFOCUS=True fg=589866 term=589866 editor=197262
+12:21:50 TERMFIT rect=952,0,1912,777 ok=True
+12:21:50 TERMFOCUS=True fg=328322 term=328322 editor=197262
+12:21:50 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:51 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:52 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:52 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:21:52 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:21:52 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:53 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:53 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:21:53 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:21:53 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:54 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:54 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:21:54 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:21:54 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:55 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:55 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:21:55 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:21:56 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:56 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:56 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:21:56 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:21:57 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:57 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:57 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:21:57 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:21:58 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:58 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:58 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:21:59 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:21:59 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:59 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:21:59 PROMPTWAIT=timeout waited=8.05
+12:21:59 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+12:21:59 PROMPTWAIT-NONFATAL: the shell prompt did not come back within the wait - a program is still running
+12:21:59 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:00 LINE-CLEAR ctrl-u source ../../17/shop-db/pg.env
+12:22:06 TYPED=source ../../17/shop-db/pg.env T=47.188
+12:22:08 DWELL=700 AFTER=source ../../17/shop-db/pg.env
+12:22:10 WIN=1 hwnd=589866
+12:22:10 BEAT_START=P01_RUN_DIES AT=50.305
+12:22:10 FIXTURE-OK P01_RUN_DIES
+12:22:10 TERMFIT twowin A=0,0,960,777 B=952,0,1912,777
+12:22:10 PROMPT-ROW-TOP y=119 green=34 cand=4,4,22,34
+12:22:11 PROMPT-ROW-TOP y=33 green=34 cand=4,4,22,34
+12:22:11 TERMCLEAR-PRE=P01_RUN_DIES
+12:22:11 TYPE-MS beat=P01_RUN_DIES ms=200
+12:22:12 TERMFOCUS=True fg=589866 term=589866 editor=197262
+12:22:15 TERMFIT rect=0,0,960,777 ok=True
+12:22:15 TERMFOCUS=True fg=589866 term=589866 editor=197262
+12:22:15 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:15 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:15 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:16 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:16 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:16 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:16 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:17 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:17 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:17 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:17 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:18 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:18 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:18 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:18 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:19 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:19 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:19 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:20 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:20 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:20 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:20 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:21 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:21 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:21 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:21 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:22 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:22 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:22 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:22 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:23 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:23 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:23 PROMPTWAIT=timeout waited=8.16
+12:22:23 PROMPTWAIT=error the shell prompt did not come back within the wait - a program is still running
+PS>TerminatingError(): "the shell prompt did not come back within the wait - a program is still running"
+12:22:23 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:24 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:24 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:24 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:25 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:25 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:25 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:26 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:26 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:26 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:26 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:27 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:27 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:27 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:27 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:28 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:28 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:28 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:28 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:29 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:29 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:29 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:29 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:30 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:30 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:30 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:31 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:31 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:31 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:31 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:32 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:32 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:32 PROMPTWAIT=timeout waited=8.16
+12:22:32 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:33 LINE-CLEAR ctrl-u psql -f dies.sql
+12:22:37 TYPED=psql -f dies.sql T=77.231
+12:22:45 DWELL=7000 AFTER=psql -f dies.sql
+12:22:46 WIN=2 hwnd=328322
+12:22:46 BEAT_START=P01_KILL AT=86.654
+12:22:46 FIXTURE-OK P01_KILL
+12:22:47 TERMFIT twowin A=0,0,960,777 B=952,0,1912,777
+12:22:47 PROMPT-ROW-TOP y=119 green=34 cand=4,4,22,34
+12:22:47 PROMPT-ROW-TOP y=33 green=34 cand=4,4,22,34
+12:22:48 TERMCLEAR-PRE=P01_KILL
+12:22:48 TYPE-MS beat=P01_KILL ms=200
+12:22:49 TERMFOCUS=True fg=589866 term=589866 editor=197262
+12:22:51 TERMFIT rect=952,0,1912,777 ok=True
+12:22:51 TERMFOCUS=True fg=328322 term=328322 editor=197262
+12:22:51 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:52 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:52 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:53 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:53 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:53 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:53 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:54 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:54 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:54 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:54 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:55 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:55 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:55 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:56 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:56 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:56 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:56 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:57 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:57 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:57 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:57 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:58 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:58 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:58 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:58 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:59 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:22:59 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:59 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:22:59 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:23:00 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:23:00 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:23:00 PROMPTWAIT=timeout waited=8.04
+12:23:00 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:23:01 LINE-CLEAR ctrl-u psql -f kill.sql
+12:23:04 TYPED=psql -f kill.sql T=105.131
+12:23:10 DWELL=4500 AFTER=psql -f kill.sql
+12:23:11 WIN=1 hwnd=589866
+12:23:11 BEAT_START=P01_WAIT AT=112.05
+12:23:11 FIXTURE-OK P01_WAIT
+12:23:11 TYPE-MS beat=P01_WAIT ms=200
+12:23:12 TERMFOCUS=True fg=589866 term=589866 editor=197262
+12:23:13 WIN=2 hwnd=328322
+12:23:13 BEAT_START=P01_ASK AT=113.981
+12:23:13 FIXTURE-OK P01_ASK
+12:23:14 TERMFIT twowin A=0,0,960,777 B=952,0,1912,777
+12:23:14 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+12:23:14 PROMPTWAIT=skip not-foreground
+12:23:14 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+12:23:14 PROMPTWAIT=skip not-foreground
+12:23:14 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+12:23:15 CLEAR-FALLBACK ctrl-l ink 324->279 noread=2
+12:23:15 PROMPT-ROW-TOP y=33 green=34 cand=4,4,22,34
+12:23:16 TERMCLEAR-PRE=P01_ASK
+12:23:16 TYPE-MS beat=P01_ASK ms=200
+12:23:16 TERMFOCUS=True fg=589866 term=589866 editor=197262
+12:23:19 TERMFIT rect=952,0,1912,777 ok=True
+12:23:19 TERMFOCUS=True fg=328322 term=328322 editor=197262
+12:23:19 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:23:20 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:23:20 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:23:20 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:23:21 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:23:21 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:23:21 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:23:21 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:23:22 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:23:22 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:23:22 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:23:22 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:23:23 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:23:23 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:23:23 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:23:23 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:23:24 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:23:24 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:23:24 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:23:25 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:23:25 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:23:25 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:23:25 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:23:26 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:23:26 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:23:26 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:23:26 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:23:27 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:23:27 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:23:27 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:23:27 PROMPT-ROW-TOP y=33 green=34 cand=22,34,16,15
+12:23:28 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:23:28 PROMPTWAIT=timeout waited=8.17
+12:23:28 PROMPT-ROW-TOP y=39 green=4 cand=0,0,4,4
+12:23:29 LINE-CLEAR ctrl-u psql -c "SELECT order_id, paid, (SELECT count(*) FROM sales.payments AS p WHERE p.order_id = o.order_id) AS payments FROM sales.orders AS o WHERE order_id = 8"
+12:24:02 TYPED=psql -c "SELECT order_id, paid, (SELECT count(*) FROM sales.payments AS p WHERE p.order_id = o.order_id) AS payments FROM sales.orders AS o WHERE order_id = 8" T=162.524
+12:24:08 DWELL=4500 AFTER=psql -c "SELECT order_id, paid, (SELECT count(*) FROM sales.payments AS p WHERE p.order_id = o.order_id) AS payments FROM sales.orders AS o WHERE order_id = 8"
+12:24:09 VERIFY-COUNT expected=0 got=0
+12:24:09 REC_EXITED=True MKV_BYTES=3863711
+12:24:09 CROP-GEOM effective=1896x738 fullscreen=False take=1680x640
+12:24:09 TWOWIN-CROP-ASSERT crop=8,31 size=1896x738
+12:24:09 CROP=crop=1896:738:8:31,scale=1680:640
+12:24:25 TAKE-GEOM=1680,640
+12:24:25 TAKE=out\L1-REHEARSAL.mp4 BYTES=2968721
+12:24:25 CAPTAKE=out\GUI.mp4 EXISTS=True BYTES=2968721
+12:24:25 BEATS_WRITTEN
+12:24:25 FRAME=t3 AT=3 FILE=out\L1-REHEARSAL-t3.png
+12:24:25 FRAME=t15 AT=8 FILE=out\L1-REHEARSAL-t15.png
+12:24:25 FRAME=t30 AT=168.1 FILE=out\L1-REHEARSAL-t30.png
+12:24:25 FRAME-GATE edge_wallpaper_frac=0 bottom3=checked right3=checked
+12:24:25 FRAME-BOTTOM-EDGE row=598 above=36.6 below=13.9 of 640
+12:24:25 TWOWIN-BOTTOM-EDGE-ALLOWED row=598 of 640
+12:24:25 FRAME-BOTTOM-EDGE none in the last 60 rows
+12:24:25 BASH-CAPTURE: harness ran | screen=1920x1080 | terminal=mintty Consolas 28px from .minttyrc | take=1680,640 duration=169.6 | python=Python 3.14.11
+12:24:25 EVIDENCE=out\direct-python-52518786396.txt out\resolution-52518786396.txt
+12:24:25 CAPTURE_COMMITTED=GUI | cue GUI | run 52518786396 | command appears at 22.704s | 2026-12-29 12:24:25 |  |
+**********************
+PowerShell transcript end
+End time: 20261229122425
+**********************
