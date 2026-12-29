@@ -1,0 +1,117 @@
+{
+ "lecture": 26,
+ "session": "l26p5-capture",
+ "cwd": "/c/course/26/shop-star",
+ "warm": "C:/course/26/shop-star",
+ "prestage": [
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l26/prestage-p2.sh",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l26/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "cd /c/course/26/shop-star && : > stock.sql && : > orders.sql && ls -1"
+ ],
+ "beats": [
+  {
+   "id": "P03_WRITE",
+   "page": "26-P03_bag_counted_again",
+   "cue": "26-P03",
+   "gui": [
+    "wait:600",
+    "open:stock.sql",
+    "wait:1500",
+    "key:^{END}",
+    "wait:250",
+    "typeat:DROP TABLE IF EXISTS mart.fact_stock;\nCREATE TABLE mart.fact_stock (\n    day date NOT NULL REFERENCES mart.dim_day,\n    branch_key integer NOT NULL REFERENCES mart.dim_branch,\n    product_key integer NOT NULL REFERENCES mart.dim_product,\n    on_hand integer NOT NULL,\n    PRIMARY KEY (day, branch_key, product_key)\n);\nINSERT INTO mart.fact_stock (day, branch_key, product_key, on_hand)\nSELECT s.counted_on, b.branch_key, p.product_key, s.on_hand\nFROM sales.stock AS s\nJOIN mart.dim_branch AS b ON b.branch_id = s.branch_id\nJOIN mart.dim_product AS p ON p.product_id = s.product_id;",
+    "wait:600",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 9.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P03_RUN",
+   "page": "26-P03_bag_counted_again",
+   "cue": "26-P03",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d star -f stock.sql",
+    "psql -d star -c \"SELECT f.day, sum(f.on_hand) FROM mart.fact_stock AS f JOIN mart.dim_product AS p ON p.product_key = f.product_key WHERE p.product = 'Rice' GROUP BY f.day ORDER BY f.day\"",
+    "psql -d star -c \"SELECT sum(f.on_hand) FROM mart.fact_stock AS f JOIN mart.dim_product AS p ON p.product_key = f.product_key WHERE p.product = 'Rice'\""
+   ],
+   "expect": "INSERT 0 16",
+   "expectLines": [
+    "INSERT 0 16",
+    "2026-12-20",
+    "207"
+   ],
+   "linesAfter": 0,
+   "pad": 5.92,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P06_WRITE",
+   "page": "26-P06_order_walks",
+   "cue": "26-P06",
+   "gui": [
+    "wait:600",
+    "open:orders.sql",
+    "wait:1500",
+    "key:^{END}",
+    "wait:250",
+    "typeat:DROP TABLE IF EXISTS mart.fact_orders;\nCREATE TABLE mart.fact_orders (\n    order_id integer PRIMARY KEY,\n    customer_key integer NOT NULL REFERENCES mart.dim_customer,\n    branch_key integer NOT NULL REFERENCES mart.dim_branch,\n    ordered_on date NOT NULL REFERENCES mart.dim_day,\n    packed_on date REFERENCES mart.dim_day,\n    delivered_on date REFERENCES mart.dim_day,\n    delivery_fee numeric(10,2) NOT NULL\n);\nINSERT INTO mart.fact_orders (order_id, customer_key, branch_key, ordered_on, packed_on, delivered_on, delivery_fee)\nSELECT o.order_id, c.customer_key, b.branch_key, o.ordered_on, o.packed_on, o.delivered_on, o.delivery_fee\nFROM sales.orders AS o\nJOIN mart.dim_customer AS c ON c.customer_id = coalesce(o.customer_id, 0)\nJOIN mart.dim_branch AS b ON b.branch_id = o.branch_id;",
+    "wait:600",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 10.5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "P06_RUN",
+   "page": "26-P06_order_walks",
+   "cue": "26-P06",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -d star -f orders.sql",
+    "psql -d star -c \"SELECT order_id, ordered_on, packed_on, delivered_on FROM mart.fact_orders ORDER BY order_id DESC LIMIT 3\"",
+    "psql -d star -c \"UPDATE mart.fact_orders SET delivered_on = '2026-12-21' WHERE order_id = 10\"",
+    "psql -d star -c \"SELECT count(*) AS orders, sum(delivery_fee) AS fees, round(avg(delivered_on - ordered_on), 1) AS days FROM mart.fact_orders\""
+   ],
+   "expect": "INSERT 0 10",
+   "expectLines": [
+    "INSERT 0 10",
+    "UPDATE 1",
+    "175.00"
+   ],
+   "linesAfter": 0,
+   "pad": 6.74,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ]
+}
