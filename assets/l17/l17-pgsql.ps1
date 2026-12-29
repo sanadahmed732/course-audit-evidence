@@ -144,30 +144,43 @@ else {
   $data = 'C:\Users\runneradmin\pg18'
   $log = 'C:\Users\runneradmin\pg18.log'
   if (-not (Test-Path (Join-Path $data 'PG_VERSION'))) {
-    $p = Start-Process -FilePath (Join-Path $bin 'initdb.exe') -ArgumentList @('-D',$data,'-U','postgres','-A','trust','-E','UTF8','--locale=C') -PassThru -NoNewWindow -RedirectStandardOutput 'C:\Users\runneradmin\initdb.log' -RedirectStandardError 'C:\Users\runneradmin\initdb.err'
+    # run initdb through a .cmd that redirects its own output: a child that inherits the step's
+    # stdout pipe keeps the harness waiting for EOF long after the script has finished
+    $cmd = "@echo off`r`n`"$bin\initdb.exe`" -D `"$data`" -U postgres -A trust -E UTF8 --locale=C > C:\initdb.out 2>&1`r`necho INITDB_EXIT=%ERRORLEVEL% >> C:\initdb.out`r`n"
+    Set-Content -Path 'C:\pg-initdb.cmd' -Value $cmd -Encoding ASCII
+    $p = Start-Process -FilePath 'cmd.exe' -ArgumentList @('/c','C:\pg-initdb.cmd') -PassThru -NoNewWindow
     if (-not $p.WaitForExit(240000)) { Say 'INITDB-TIMEOUT'; try { $p.Kill() } catch { }; exit 1 }
-    Say ("INITDB rc=" + $p.ExitCode)
-    if ($p.ExitCode -ne 0 -and (Test-Path 'C:\Users\runneradmin\initdb.err')) { Get-Content 'C:\Users\runneradmin\initdb.err' -Tail 10 | ForEach-Object { Say ('  ' + $_) } }
+    $p.Refresh(); Say ("INITDB rc=" + $p.ExitCode)
+    if (Test-Path 'C:\initdb.out') { Get-Content 'C:\initdb.out' -Tail 4 | ForEach-Object { Say ('  initdb: ' + $_) } }
   }
   TrustHba $data
-  $p = Start-Process -FilePath (Join-Path $bin 'pg_ctl.exe') -ArgumentList @('-D',$data,'-l',$log,'-o','"-p 5432"','-w','start') -PassThru -NoNewWindow
-  if (-not $p.WaitForExit(180000)) { Say 'PGCTL-TIMEOUT'; try { $p.Kill() } catch { } } else { Say ("PGCTL rc=" + $p.ExitCode) }
+  $cmd = "@echo off`r`n`"$bin\pg_ctl.exe`" -D `"$data`" -l `"$log`" -o `"-p 5432`" -w start > C:\pgctl.out 2>&1`r`necho PGCTL_EXIT=%ERRORLEVEL% >> C:\pgctl.out`r`n"
+  Set-Content -Path 'C:\pg-start.cmd' -Value $cmd -Encoding ASCII
+  $p = Start-Process -FilePath 'cmd.exe' -ArgumentList @('/c','C:\pg-start.cmd') -PassThru -NoNewWindow
+  if (-not $p.WaitForExit(180000)) { Say 'PGCTL-TIMEOUT'; try { $p.Kill() } catch { } }
+  else { $p.Refresh(); Say ("PGCTL rc=" + $p.ExitCode) }
+  if (Test-Path 'C:\pgctl.out') { Get-Content 'C:\pgctl.out' -Tail 5 | ForEach-Object { Say ('  pgctl: ' + $_) } }
   Start-Sleep -Seconds 3
   if (-not (WaitServer $bin 'own')) {
     if (Test-Path $log) { Get-Content $log -Tail 15 | ForEach-Object { Say ('  log: ' + $_) } }
-    # last resort: the image's own service with trust
     $b17 = GetBin17
     if ($b17) {
       Say 'STEP=service17-trust'
       $d17 = Join-Path (Split-Path (Split-Path $b17 -Parent) -Parent) 'data'
       TrustHba $d17
       $svc = Get-Service -Name 'postgresql-x64-*' -ErrorAction SilentlyContinue | Select-Object -First 1
-      if ($svc) { & sc.exe config $svc.Name start= auto | Out-Null; $q = Start-Process -FilePath 'net.exe' -ArgumentList @('start',$svc.Name) -PassThru -NoNewWindow; if (-not $q.WaitForExit(90000)) { try { $q.Kill() } catch { } }; Start-Sleep -Seconds 4 }
+      if ($svc) {
+        & sc.exe config $svc.Name start= auto | Out-Null
+        $cmd = "@echo off`r`nnet.exe start $($svc.Name) > C:\svc.out 2>&1`r`necho SVC_EXIT=%ERRORLEVEL% >> C:\svc.out`r`n"
+        Set-Content -Path 'C:\pg-svc.cmd' -Value $cmd -Encoding ASCII
+        $q = Start-Process -FilePath 'cmd.exe' -ArgumentList @('/c','C:\pg-svc.cmd') -PassThru -NoNewWindow
+        if (-not $q.WaitForExit(90000)) { try { $q.Kill() } catch { } }
+        Start-Sleep -Seconds 4
+      }
       if (-not (WaitServer $b17 'svc17')) { Say 'FAIL no server on 5432'; exit 1 }
     } else { Say 'FAIL no server on 5432'; exit 1 }
   }
 }
-$v = (& (Join-Path $bin 'psql.exe') -h 127.0.0.1 -U postgres -p 5432 -w -tAc 'SELECT version()').Trim()
 if (-not $v) { Say 'FAIL server version empty - no usable server on 5432'; exit 1 }
 if ($Prefer -eq '18' -and $ver -notmatch '18\.') { Say ("FAIL wrong psql version for an 18 lecture: " + $ver); exit 1 }
 Say ("READY psql=`"$ver`" server=`"$v`"")
