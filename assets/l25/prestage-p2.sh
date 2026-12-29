@@ -6,6 +6,9 @@ bash "$ASSETS/pg-setup.sh" || exit 1
 mkdir -p /c/course/17/shop-db /c/course/25 || exit 1
 cp "$ASSETS/pg.env" /c/course/17/shop-db/pg.env || exit 1
 cp "$ASSETS/start_model.py" "$ASSETS/check_model.py" /c/course/25/ || exit 1
+# the dry run resolves `python ../check_model.py` against the beatset's cwd (/c/course), so the same
+# files also have to sit there or the take is refused before it starts (run 52557728646)
+cp "$ASSETS/start_model.py" "$ASSETS/check_model.py" /c/course/ || exit 1
 cp "$ASSETS/camera_model.py" /c/course/25/camera_model.py || exit 1
 cd /c/course/25 || exit 1
 python start_model.py || exit 1
@@ -22,6 +25,7 @@ source ../../17/shop-db/pg.env
 "$PSQL" -d tanta -f sheet.sql >/dev/null 2>"$PWD/.sheet.err" || { echo "PRESTAGE-P2 sheet.sql failed"; tail -5 "$PWD/.sheet.err"; exit 1; }
 "$PSQL" -d tanta -f tables.sql >/dev/null 2>&1 || { echo "PRESTAGE-P2 tables.sql failed"; exit 1; }
 "$PSQL" -d tanta -f buying.sql >/dev/null 2>&1 || { echo "PRESTAGE-P2 buying.sql failed"; exit 1; }
+python ../camera_model.py 2 || exit 1
 git init -q -b main || exit 1
 git add . || exit 1
 git commit -q -m "Answer part one" || exit 1
