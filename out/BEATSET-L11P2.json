@@ -1,398 +1,789 @@
 {
  "lecture": 11,
- "session": "l11-p2",
- "cwd": "/c/course",
- "warm": "C:/course/11/big-day/scripts/meter.py",
+ "session": "l11p2-capture",
+ "cwd": "/c/course/11/big-day",
+ "warm": "C:/course",
  "prestage": [
-  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
-  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
-  "mkdir -p /c/course",
-  "rm -rf /c/course/11",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/start_stream.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/check_stream.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/camera_stream.py /c/course/",
-  "cd /c/course && mkdir -p 11 && cd 11 && cp ../start_stream.py ../check_stream.py . && python start_stream.py",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/readers.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/batches.py C:/course/11/big-day/scripts/",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/forgot_stage.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/forgot.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/door.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/door_fail.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/steps_clean.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/steps_broken.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/steps.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/half.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/load_day.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/stream_broken.py /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/stream_final.py /c/course/11/",
-  "ls /c/course/11"
+  "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
+  "export PGDATABASE=postgres",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/course/17/shop-db",
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=postgres\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/course/11/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/camera_stream.py /c/course/11/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/check_batches.py /c/course/11/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/check_stream.py /c/course/11/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/start_stream.py /c/course/11/",
+  "cd /c/course/11 && python start_stream.py"
  ],
  "beats": [
   {
-   "id": "P02_NEVER_CLOSED",
-   "page": "11-P02_never_closed",
-   "gui": [
-    "termfocus"
-   ],
-   "lines": [
-    "python scripts/forgot.py @1500"
-   ],
+   "id": "11-P01_OPEN_DAY_C11-P01",
+   "page": "11-P01_open_day",
+   "cue": "11-P01",
    "setup": [
-    "cd /c/course/11/big-day",
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/forgot_stage.py C:/course/11/big-day/scripts/forgot.py"
+    "# capture.start: Record this shot last, on the finished project. One Git Bash window in /c/course/11/big-day."
    ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 5.08,
-   "typeMs": 400,
-   "fixtures": {},
-   "afterSha": {}
-  },
-  {
-   "id": "P03_WITH_CLOSES",
-   "page": "11-P03_with_closes",
    "gui": [
-    "termfocus"
-   ],
-   "lines": [
-    "python scripts/forgot.py @1500"
-   ],
-   "setup": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/forgot.py C:/course/11/big-day/scripts/forgot.py"
-   ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 2.04,
-   "typeMs": 400,
-   "fixtures": {},
-   "afterSha": {}
-  },
-  {
-   "id": "P04_DOOR",
-   "page": "11-P04_door",
-   "gui": [
-    "termfocus"
-   ],
-   "lines": [
-    "python scripts/door.py @1500"
-   ],
-   "setup": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/door.py C:/course/11/big-day/scripts/door.py"
-   ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 3.72,
-   "typeMs": 400,
-   "fixtures": {},
-   "afterSha": {}
-  },
-  {
-   "id": "P05_DOOR_FAILS",
-   "page": "11-P05_door_fails",
-   "gui": [
-    "termfocus"
-   ],
-   "lines": [
-    "python scripts/door.py @1500"
-   ],
-   "setup": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/door_fail.py C:/course/11/big-day/scripts/door.py"
-   ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 7.76,
-   "typeMs": 400,
-   "fixtures": {},
-   "afterSha": {}
-  },
-  {
-   "id": "P07_WITH_YIELD",
-   "page": "11-P07_with_yield",
-   "gui": [
-    "termfocus"
-   ],
-   "lines": [
-    "python scripts/steps.py @1500"
-   ],
-   "setup": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/steps_broken.py C:/course/11/big-day/scripts/steps.py",
-    "cd /c/course/11/big-day && sed -i '/int(\"two\")/d' scripts/steps.py"
-   ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 3.16,
-   "typeMs": 400,
-   "fixtures": {},
-   "afterSha": {}
-  },
-  {
-   "id": "P08_NO_FINALLY",
-   "page": "11-P08_no_finally",
-   "gui": [
-    "fitcode",
-    "wait:900",
-    "open:C:/course/11/big-day/scripts/steps.py",
-    "wait:1400",
-    "key:^g",
-    "wait:400",
-    "typeat:5",
-    "wait:300",
-    "key:{ENTER}",
-    "wait:300",
-    "key:{HOME}",
-    "wait:200",
-    "key:+{END}",
-    "wait:200",
-    "typeat:    try:\n        yield\n    finally:",
-    "key:^s",
-    "wait:1400",
-    "key:{HOME}",
-    "wait:150",
     "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/11/big-day/run_day.py",
+    "head -n 3 /c/course/11/big-day/out/big.csv",
+    "ls out"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.53,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 158,
+   "clipIndex": 1,
+   "narrWindow": 14.12,
+   "typingSec": 13.59,
+   "chars": 86,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 1 at filming"
+  },
+  {
+   "id": "11-P02_NEVER_CLOSED_C11-P02",
+   "page": "11-P02_never_closed",
+   "cue": "11-P02",
+   "setup": [
+    "# capture.start: A Git Bash window in /c/course/11/big-day, the project from part one. VS Code is open on the same folder."
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/11/big-day/scripts/forgot.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:from pathlib import Path",
+    "key:{ENTER}",
+    "typeat:file = Path(\"data/orders.csv\").open(encoding=\"utf-8\")",
+    "key:{ENTER}",
+    "typeat:try:",
+    "key:{ENTER}",
+    "typeat:    print(next(file).strip())",
+    "key:{ENTER}",
+    "typeat:    int(\"two\")",
+    "key:{ENTER}",
+    "typeat:    file.close()",
+    "key:{ENTER}",
+    "typeat:except ValueError:",
+    "key:{ENTER}",
+    "typeat:    print(\"Closed :\", file.closed)",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/11/big-day/scripts/forgot.py"
+   ],
+   "expect": "C:/course/11/big-day/forgot.py",
+   "expectLines": [
+    "from pathlib import Path",
+    "file = Path(\"data/orders.csv\").open(encoding=\"utf-8\")",
+    "try:",
+    "    print(next(file).strip())",
+    "    int(\"two\")",
+    "    file.close()",
+    "except ValueError:",
+    "    print(\"Closed :\", file.closed)"
+   ],
+   "linesAfter": 0,
+   "pad": 0.56,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 68,
+   "clipIndex": 2,
+   "narrWindow": 16.68,
+   "typingSec": 16.12,
+   "chars": 237,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 2 at filming"
+  },
+  {
+   "id": "11-P03_WITH_CLOSES_C11-P03",
+   "page": "11-P03_with_closes",
+   "cue": "11-P03",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/11/big-day. VS Code is open on the same folder."
+   ],
+   "gui": [
+    "wait:600",
+    "key:^g",
+    "key:4",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
+    "typeat:    with file:",
+    "key:^g",
+    "key:5",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
+    "typeat:        print(next(file).strip())",
+    "key:^g",
+    "key:6",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
+    "typeat:        int(\"two\")",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/11/big-day/scripts/forgot.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.55,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 119,
+   "clipIndex": 3,
+   "narrWindow": 13.64,
+   "typingSec": 13.09,
+   "chars": 110,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 3 at filming"
+  },
+  {
+   "id": "11-P04_DOOR_C11-P04",
+   "page": "11-P04_door",
+   "cue": "11-P04",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/11/big-day. VS Code is open on the same folder."
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/11/big-day/scripts/door.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:class Door:",
+    "key:{ENTER}",
+    "typeat:    def __enter__(self):",
+    "key:{ENTER}",
+    "typeat:        print(\"Open\")",
+    "key:{ENTER}",
+    "typeat:        return self",
+    "key:{ENTER}",
+    "typeat:    def __exit__(self, kind, error, trace):",
+    "key:{ENTER}",
+    "typeat:        print(\"Close\")",
+    "key:{ENTER}",
+    "typeat:with Door():",
+    "key:{ENTER}",
+    "typeat:    print(\"Work\")",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/11/big-day/scripts/door.py"
+   ],
+   "expect": "C:/course/11/big-day/door.py",
+   "expectLines": [
+    "class Door:",
+    "    def __enter__(self):",
+    "        print(\"Open\")",
+    "        return self",
+    "    def __exit__(self, kind, error, trace):",
+    "        print(\"Close\")",
+    "with Door():",
+    "    print(\"Work\")"
+   ],
+   "linesAfter": 0,
+   "pad": 0.53,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 66,
+   "clipIndex": 4,
+   "narrWindow": 14.52,
+   "typingSec": 13.99,
+   "chars": 212,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 4 at filming"
+  },
+  {
+   "id": "11-P05_DOOR_FAILS_C11-P05",
+   "page": "11-P05_door_fails",
+   "cue": "11-P05",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/11/big-day. VS Code is open on the same folder."
+   ],
+   "gui": [
+    "wait:600",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:    int(\"two\")",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/11/big-day/scripts/door.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.49,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 317,
+   "clipIndex": 5,
+   "narrWindow": 18.56,
+   "typingSec": 18.07,
+   "chars": 57,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 5 at filming"
+  },
+  {
+   "id": "11-P06_CONTEXT_MANAGER_C11-P06",
+   "page": "11-P06_context_manager",
+   "cue": "11-P06",
+   "setup": [],
+   "gui": [
     "wait:500"
    ],
    "lines": [],
-   "setup": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/steps_broken.py C:/course/11/big-day/scripts/steps.py"
-   ],
-   "verify": "",
    "expect": "",
    "expectLines": [],
-   "pad": 15.02,
-   "typeMs": 400,
+   "linesAfter": 0,
+   "pad": 18.24,
+   "clipIndex": 6,
    "fixtures": {},
-   "afterSha": {}
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 18.24,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 6 at filming"
   },
   {
-   "id": "P08_NO_FINALLY_B",
+   "id": "11-P07_WITH_YIELD_C11-P07",
+   "page": "11-P07_with_yield",
+   "cue": "11-P07",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/11/big-day. VS Code is open on the same folder."
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/11/big-day/scripts/steps.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:from contextlib import contextmanager",
+    "key:{ENTER}",
+    "typeat:@contextmanager",
+    "key:{ENTER}",
+    "typeat:def step(name):",
+    "key:{ENTER}",
+    "typeat:    print(\"Start :\", name)",
+    "key:{ENTER}",
+    "typeat:    yield",
+    "key:{ENTER}",
+    "typeat:    print(\"End   :\", name)",
+    "key:{ENTER}",
+    "typeat:with step(\"load\"):",
+    "key:{ENTER}",
+    "typeat:    print(\"Loading\")",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/11/big-day/scripts/steps.py"
+   ],
+   "expect": "C:/course/11/big-day/steps.py",
+   "expectLines": [
+    "from contextlib import contextmanager",
+    "@contextmanager",
+    "def step(name):",
+    "    print(\"Start :\", name)",
+    "    yield",
+    "    print(\"End   :\", name)",
+    "with step(\"load\"):",
+    "    print(\"Loading\")"
+   ],
+   "linesAfter": 0,
+   "pad": 0.5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 66,
+   "clipIndex": 7,
+   "narrWindow": 14.36,
+   "typingSec": 13.86,
+   "chars": 210,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 7 at filming"
+  },
+  {
+   "id": "11-P08_NO_FINALLY_C11-P08",
    "page": "11-P08_no_finally",
+   "cue": "11-P08",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/11/big-day. VS Code is open on the same folder."
+   ],
    "gui": [
-    "termfocus"
+    "wait:600",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:    int(\"two\")",
+    "key:^g",
+    "key:5",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
+    "typeat:    try:",
+    "key:{ENTER}",
+    "typeat:        yield",
+    "key:{ENTER}",
+    "typeat:    finally:",
+    "key:^g",
+    "key:8",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
+    "typeat:        print(\"End   :\", name)",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
    ],
    "lines": [
-    "python scripts/steps.py @1500"
+    "python /c/course/11/big-day/scripts/steps.py",
+    "python /c/course/11/big-day/scripts/steps.py"
    ],
-   "setup": [],
-   "verify": "",
    "expect": "",
    "expectLines": [],
-   "pad": 4.32,
-   "typeMs": 400,
+   "linesAfter": 0,
+   "pad": 0.5,
    "fixtures": {},
-   "afterSha": {}
+   "afterSha": {},
+   "typeMs": 91,
+   "clipIndex": 8,
+   "narrWindow": 15.52,
+   "typingSec": 15.02,
+   "chars": 165,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 8 at filming"
   },
   {
-   "id": "P10_HALF_REPORT",
+   "id": "11-P09_CLOSE_IN_FINALLY_C11-P09",
+   "page": "11-P09_close_in_finally",
+   "cue": "11-P09",
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 13.88,
+   "clipIndex": 9,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 13.88,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 9 at filming"
+  },
+  {
+   "id": "11-P10_HALF_REPORT_C11-P10",
    "page": "11-P10_half_report",
+   "cue": "11-P10",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/11/big-day. VS Code is open on the same folder."
+   ],
    "gui": [
-    "termfocus"
+    "wait:600",
+    "open:C:/course/11/big-day/scripts/half.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:from pathlib import Path",
+    "key:{ENTER}",
+    "typeat:with Path(\"out/report.csv\").open(\"w\", encoding=\"utf-8\", newline=\"\") as file:",
+    "key:{ENTER}",
+    "typeat:    file.write(\"order,quantity\\n\")",
+    "key:{ENTER}",
+    "typeat:    file.write(\"1,3\\n\")",
+    "key:{ENTER}",
+    "typeat:    int(\"two\")",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
    ],
    "lines": [
-    "cat out/report.csv @900",
-    "python scripts/half.py @1200",
-    "cat out/report.csv @1500"
+    "cat /c/course/11/big-day/out/report.csv",
+    "python /c/course/11/big-day/scripts/half.py",
+    "cat /c/course/11/big-day/out/report.csv"
    ],
-   "setup": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/half.py C:/course/11/big-day/scripts/half.py",
-    "cd /c/course/11/big-day && printf 'order,quantity\\n91,5\\n92,2\\n93,7\\n' > out/report.csv"
+   "expect": "C:/course/11/big-day/half.py",
+   "expectLines": [
+    "from pathlib import Path",
+    "with Path(\"out/report.csv\").open(\"w\", encoding=\"utf-8\", newline=\"\") as file:",
+    "    file.write(\"order,quantity\\n\")",
+    "    file.write(\"1,3\\n\")",
+    "    int(\"two\")"
    ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 0.0,
-   "typeMs": 191,
+   "linesAfter": 0,
+   "pad": 0.56,
    "fixtures": {},
-   "afterSha": {}
+   "afterSha": {},
+   "typeMs": 50,
+   "clipIndex": 10,
+   "narrWindow": 15.16,
+   "typingSec": 14.6,
+   "chars": 292,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 10 at filming"
   },
   {
-   "id": "P12_REUSE",
+   "id": "11-P11_SAFE_WRITE_C11-P11",
+   "page": "11-P11_safe_write",
+   "cue": "11-P11",
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.6,
+   "clipIndex": 11,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 14.6,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 11 at filming"
+  },
+  {
+   "id": "11-P12_REUSE_C11-P12",
    "page": "11-P12_reuse",
+   "cue": "11-P12",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/11/big-day. VS Code is open on the same folder."
+   ],
    "gui": [
-    "termfocus"
+    "wait:600",
+    "# line 11",
+    "key:^+k",
+    "# line 10",
+    "key:^+k",
+    "# line 9",
+    "key:^+k",
+    "open:C:/course/11/big-day/scripts/load_day.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:from batches import in_batches",
+    "key:{ENTER}",
+    "typeat:from readers import read_lines",
+    "key:{ENTER}",
+    "typeat:from steps import step",
+    "key:{ENTER}",
+    "typeat:with step(\"load\"):",
+    "key:{ENTER}",
+    "typeat:    for batch in in_batches(read_lines(\"data/orders.csv\"), 4):",
+    "key:{ENTER}",
+    "typeat:        print(len(batch), \"lines\")",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
    ],
    "lines": [
-    "cat scripts/load_day.py @900",
-    "python scripts/load_day.py @1500"
+    "python /c/course/11/big-day/scripts/load_day.py"
    ],
-   "setup": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/steps.py C:/course/11/big-day/scripts/steps.py",
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/load_day.py C:/course/11/big-day/scripts/load_day.py"
+   "expect": "C:/course/11/big-day/load_day.py",
+   "expectLines": [
+    "from batches import in_batches",
+    "from readers import read_lines",
+    "from steps import step",
+    "with step(\"load\"):",
+    "    for batch in in_batches(read_lines(\"data/orders.csv\"), 4):",
+    "        print(len(batch), \"lines\")"
    ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 0.01,
-   "typeMs": 255,
+   "linesAfter": 0,
+   "pad": 0.58,
    "fixtures": {},
-   "afterSha": {}
+   "afterSha": {},
+   "typeMs": 61,
+   "clipIndex": 12,
+   "narrWindow": 15.4,
+   "typingSec": 14.82,
+   "chars": 243,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 12 at filming"
   },
   {
-   "id": "P15_THE_TASK",
+   "id": "11-P13_REUSABLE_C11-P13",
+   "page": "11-P13_reusable",
+   "cue": "11-P13",
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 16.8,
+   "clipIndex": 13,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 16.8,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 13 at filming"
+  },
+  {
+   "id": "11-P14_WHEN_IT_STOPS_C11-P14",
+   "page": "11-P14_when_it_stops",
+   "cue": "11-P14",
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 16.36,
+   "clipIndex": 14,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 16.36,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 14 at filming"
+  },
+  {
+   "id": "11-P15_THE_TASK_C11-P15",
    "page": "11-P15_the_task",
+   "cue": "11-P15",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/11/big-day. VS Code is open on the same folder."
+   ],
    "gui": [
-    "termfocus"
+    "termfocus",
+    "wait:500"
    ],
    "lines": [
-    "python run_day.py @1200",
-    "cat run_day.py @1200",
-    "cat README.md @1500"
+    "python /c/course/11/big-day/run_day.py",
+    "cat /c/course/11/big-day/run_day.py",
+    "cat /c/course/11/big-day/README.md"
    ],
-   "setup": [
-    "rm -f /c/course/11/big-day/stream.py"
-   ],
-   "verify": "",
    "expect": "",
    "expectLines": [],
-   "pad": 0.02,
-   "typeMs": 275,
+   "linesAfter": 0,
+   "pad": 0.47,
    "fixtures": {},
-   "afterSha": {}
+   "afterSha": {},
+   "typeMs": 150,
+   "clipIndex": 15,
+   "narrWindow": 16.52,
+   "typingSec": 16.05,
+   "chars": 107,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 15 at filming"
   },
   {
-   "id": "P18_CHECK_STREAM",
-   "page": "11-P18_check_stream",
+   "id": "11-P16_BUILD_ORDER_C11-P16",
+   "page": "11-P16_build_order",
+   "cue": "11-P16",
+   "setup": [],
    "gui": [
-    "termfocus"
+    "wait:500"
    ],
-   "lines": [
-    "python ../check_stream.py @1500"
-   ],
-   "setup": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/stream_broken.py C:/course/11/big-day/scripts/stream.py",
-    "cp /c/course/check_stream.py /c/course/11/check_stream.py"
-   ],
-   "verify": "",
+   "lines": [],
    "expect": "",
    "expectLines": [],
-   "pad": 7.04,
-   "typeMs": 400,
+   "linesAfter": 0,
+   "pad": 16.64,
+   "clipIndex": 16,
    "fixtures": {},
-   "afterSha": {}
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 16.64,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 16 at filming"
   },
   {
-   "id": "P18_CHECK_STREAM_B",
-   "page": "11-P18_check_stream",
+   "id": "11-P17_YOUR_TURN_STREAM_C11-P17",
+   "page": "11-P17_your_turn_stream",
+   "cue": "11-P17",
+   "setup": [],
    "gui": [
-    "fitcode",
-    "wait:900",
-    "open:C:/course/11/big-day/scripts/stream.py",
-    "wait:1400",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 15.52,
+   "clipIndex": 17,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 15.52,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 17 at filming"
+  },
+  {
+   "id": "11-P18_CHECK_STREAM_C11-P18",
+   "page": "11-P18_check_stream",
+   "cue": "11-P18",
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/11/big-day. Before recording, off camera, copy camera_stream.py into /c/course/11 and type python ../camera_stream.py. It says Ready to record. Then open VS Code on big-day, and File Explorer on the folder holding check_stream.py.",
+    "cd /c/course/11 && python camera_stream.py"
+   ],
+   "gui": [
+    "wait:600",
     "key:^g",
-    "wait:400",
-    "typeat:10",
-    "wait:300",
+    "key:11",
     "key:{ENTER}",
-    "wait:300",
     "key:{HOME}",
-    "wait:200",
     "key:+{END}",
-    "wait:200",
+    "key:{DELETE}",
     "typeat:        for row in csv.DictReader(file):",
+    "wait:500",
     "key:^s",
-    "wait:1400",
-    "key:{HOME}",
-    "wait:150",
+    "wait:1200",
     "termfocus",
     "wait:500"
    ],
    "lines": [
-    "python ../check_stream.py @1500"
+    "python /c/course/11/big-day/run_day.py",
+    "python /c/course/11/check_stream.py",
+    "python /c/course/11/check_stream.py"
    ],
-   "setup": [],
-   "verify": "",
    "expect": "",
    "expectLines": [],
-   "pad": 7.04,
-   "typeMs": 400,
+   "linesAfter": 0,
+   "pad": 0.54,
    "fixtures": {},
-   "afterSha": {}
+   "afterSha": {},
+   "typeMs": 125,
+   "clipIndex": 18,
+   "narrWindow": 19.04,
+   "typingSec": 18.5,
+   "chars": 148,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 18 at filming"
   },
   {
-   "id": "P19_CHECK_READY",
+   "id": "11-P19_CHECK_READY_C11-P19",
    "page": "11-P19_check_ready",
-   "gui": [
-    "termfocus"
-   ],
-   "lines": [
-    "python ../check_stream.py @1200"
-   ],
-   "setup": [],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 4.14,
-   "typeMs": 400,
-   "fixtures": {},
-   "afterSha": {}
-  },
-  {
-   "id": "P19_CHECK_READY_B",
-   "page": "11-P19_check_ready",
-   "gui": [
-    "fitcode",
-    "wait:900",
-    "open:C:/course/11/big-day/scripts/stream.py",
-    "wait:1400",
-    "key:^g",
-    "wait:400",
-    "typeat:18",
-    "wait:300",
-    "key:{ENTER}",
-    "wait:300",
-    "key:{HOME}",
-    "wait:200",
-    "key:+{END}",
-    "wait:200",
-    "typeat:    try:\n        yield file\n    finally:",
-    "key:^s",
-    "wait:1400",
-    "key:{HOME}",
-    "wait:150",
-    "termfocus",
-    "wait:500"
-   ],
-   "lines": [
-    "python ../check_stream.py @1500"
-   ],
-   "setup": [],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 3.84,
-   "typeMs": 400,
-   "fixtures": {},
-   "afterSha": {}
-  },
-  {
-   "id": "P01_OPEN_DAY",
-   "page": "11-P01_open_day",
-   "gui": [
-    "termfocus"
-   ],
-   "lines": [
-    "python run_day.py @1200",
-    "head -n 3 out/big.csv @1200",
-    "ls out @900"
-   ],
+   "cue": "11-P19",
    "setup": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p2/stream_final.py C:/course/11/big-day/scripts/stream.py",
-    "rm -f /c/course/11/big-day/out/big.csv"
+    "# capture.start: Same Git Bash window, in /c/course/11/big-day. VS Code is open on the same folder.",
+    "cd /c/course/11 && python camera_stream.py"
    ],
-   "verify": "",
+   "gui": [
+    "wait:600",
+    "key:^g",
+    "key:19",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
+    "typeat:    try:",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:        yield file",
+    "key:{ENTER}",
+    "typeat:    finally:",
+    "key:^g",
+    "key:22",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
+    "typeat:        file.close()",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/11/check_stream.py",
+    "python /c/course/11/check_stream.py"
+   ],
    "expect": "",
    "expectLines": [],
-   "pad": 0.0,
-   "typeMs": 235,
+   "linesAfter": 0,
+   "pad": 0.48,
    "fixtures": {},
-   "afterSha": {}
+   "afterSha": {},
+   "typeMs": 120,
+   "clipIndex": 19,
+   "narrWindow": 15.84,
+   "typingSec": 15.36,
+   "chars": 128,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 19 at filming"
+  },
+  {
+   "id": "11-P20_YOU_CAN_C11-P20",
+   "page": "11-P20_you_can",
+   "cue": "11-P20",
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 13.68,
+   "clipIndex": 20,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 13.68,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 20 at filming"
+  },
+  {
+   "id": "11-P21_NEXT_CLI_C11-P21",
+   "page": "11-P21_next_cli",
+   "cue": "11-P21",
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 15.12,
+   "clipIndex": 21,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 15.12,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 21 at filming"
   }
  ],
- "declares": {
-  "P15_THE_TASK": [
-   "C:/course/11/big-day/run_day.py",
-   "C:/course/11/big-day/README.md"
-  ],
-  "P10_HALF_REPORT": [
-   "C:/course/11/big-day/out/report.csv"
-  ],
-  "P01_OPEN_DAY": [
-   "C:/course/11/big-day/run_day.py"
-  ],
-  "P12_REUSE": [
-   "C:/course/11/big-day/scripts/load_day.py"
-  ]
- }
+ "declares": {}
 }
