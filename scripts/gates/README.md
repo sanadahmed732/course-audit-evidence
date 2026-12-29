@@ -22,7 +22,8 @@ for every cue, compares the segment length with the cue audio length and looks f
 silence inside the segment.
 
 - sync: |segment − audio| must be <= 0.3 s.
-- silence: no gap longer than 0.5 s at -40 dB inside the segment.
+- silence: no gap of 2.0 s or longer at -35 dB inside the segment (the same single rule
+  measure_film applies to the finished film).
 
 Writes `sync-gate.json` next to the segments with one row per cue
 (`cue`, `page`, `seg`, `audio`, `delta`, `silences`, `state`) and prints
