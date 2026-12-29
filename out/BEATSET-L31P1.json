@@ -28,7 +28,7 @@
     "wait:500"
    ],
    "lines": [
-    "source ../../17/shop-db/pg.env",
+    "source 17/shop-db/pg.env",
     "cat design.md",
     "python plan.py loads.csv"
    ],
@@ -45,8 +45,7 @@
    "page": "03_make_project",
    "cue": 3,
    "setup": [
-    "# the project does not exist yet: the lines create it",
-    "cd /c/course"
+    "# the project does not exist yet: the lines create it"
    ],
    "gui": [
     "termfocus",
@@ -54,7 +53,7 @@
    ],
    "lines": [
     "mkdir 31",
-    "mv start_design.py check_design.py camera_design.py 31/",
+    "mv start_design.py check_design.py 31/",
     "cd 31",
     "python start_design.py",
     "cd shop-design",
@@ -125,24 +124,34 @@
    ],
    "gui": [
     "wait:600",
-    "open:31/shop-design/config.json",
+    "open:config.json",
+    "wait:1500",
     "key:^{END}",
+    "key:Enter",
     "typeat:\"database\": \"design\",",
+    "key:Enter",
     "typeat:\"source\": \"shop\",",
+    "key:Enter",
     "typeat:\"target\": \"report\",",
+    "key:Enter",
     "typeat:\"start_from\": \"2026-01-01\",",
+    "key:Enter",
     "typeat:\"days_a_step\": 30",
+    "key:Enter",
     "typeat:}",
-    "key:^s",
     "wait:500",
     "key:^s",
-    "wait:1200"
+    "wait:1200",
+    "termfocus",
+    "wait:500"
    ],
-   "lines": [],
+   "lines": [
+    "python plan.py loads.csv"
+   ],
    "expect": "",
    "expectLines": [],
    "linesAfter": 0,
-   "pad": 7.83,
+   "pad": 4.45,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -178,21 +187,28 @@
    ],
    "gui": [
     "wait:600",
-    "open:31/shop-design/loads.csv",
+    "open:loads.csv",
+    "wait:1500",
     "key:^{END}",
+    "key:Enter",
     "typeat:branches,full,,3 lines and no date",
+    "key:Enter",
     "typeat:offers,full,,the app deletes offers and there is no date",
+    "key:Enter",
     "typeat:orders,incremental,written_at,43114 lines and only 146 new ones a day",
-    "key:^s",
     "wait:500",
     "key:^s",
-    "wait:1200"
+    "wait:1200",
+    "termfocus",
+    "wait:500"
    ],
-   "lines": [],
+   "lines": [
+    "python plan.py loads.csv"
+   ],
    "expect": "",
    "expectLines": [],
    "linesAfter": 0,
-   "pad": 5.82,
+   "pad": 2.44,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -206,18 +222,26 @@
    ],
    "gui": [
     "wait:600",
-    "open:31/shop-design/design.md",
+    "open:design.md",
+    "wait:1500",
     "key:^{END}",
-    "typeat:leave it empty",
+    "key:Enter",
+    "key:Enter",
     "typeat:- source: shop.branches, shop.offers and shop.orders",
+    "key:Enter",
     "typeat:- target: the same three names in report",
+    "key:Enter",
     "typeat:- runs: every night at 23:45, after the data of 22:00",
+    "key:Enter",
     "typeat:- extract: copies the new lines as they are",
+    "key:Enter",
     "typeat:- transform: the rules of map.csv, and nothing else",
+    "key:Enter",
     "typeat:- load: writes the rows, and counts them",
+    "key:Enter",
     "typeat:- patterns: loads.csv says full or incremental for each table",
+    "key:Enter",
     "typeat:- config: config.json, and the password stays in pg.env",
-    "key:^s",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -225,6 +249,7 @@
     "wait:500"
    ],
    "lines": [
+    "git add .",
     "git commit -m \"Write the first half of the design\""
    ],
    "expect": "",
@@ -242,13 +267,18 @@
    "setup": [
     "# capture.start: Same Git Bash window, in /c/course/31/shop-design, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/31/shop-design/refundsteps.csv, written by camera_design.py 1. /c/course/31/shop-design/refundloads.csv, written by camera_design.py 1. /c/course/31/shop-design/refunddesign.md, written by camera_design.py 1. The database design is there too, made by tables.sql at cue 3. To get them there, before recording, off camera, copy camera_design.py to /c/course/31/camera_design.py and type python ../camera_design.py 1. It says Ready to record. One VS Code window is open on /c/course/31/shop-design, and no dialog is on the screen. This page creates no file: refundloads.csv already exists, and each save writes to the same path: /c/course/31/shop-design/refundloads.csv.",
     "# keep only refundloads.csv: the rest are written on camera",
-    "cd /c/course/31 && python /c/course/31/camera_design.py 1 && rm -f shop-design/refundsteps.csv shop-design/refunddesign.md"
+    "cd /c/course/31 && python camera_design.py 1 && rm -f shop-design/refundsteps.csv shop-design/refunddesign.md"
    ],
    "gui": [
     "wait:600",
-    "open:31/shop-design/refundloads.csv",
+    "open:refundloads.csv",
+    "wait:1500",
+    "key:^g",
+    "key:3",
+    "key:Enter",
+    "key:{HOME}",
+    "key:+{END}",
     "typeat:drivers,full,,only 60 lines and the app deletes some of them",
-    "key:^s",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -257,13 +287,14 @@
    ],
    "lines": [
     "python ../check_design.py --part 1",
+    "git add .",
     "git commit -m \"Load all the drivers every night\"",
     "python ../check_design.py --part 1"
    ],
    "expect": "",
    "expectLines": [],
    "linesAfter": 0,
-   "pad": 2.74,
+   "pad": 0.54,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
