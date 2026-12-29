@@ -6,12 +6,14 @@
  "prestage": [
   "git config --global user.name capture-bot && git config --global user.email capture-bot@users.noreply.github.com",
   "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
-  "export PGDATABASE=shop",
+  "export PGDATABASE={db}",
   "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
   "mkdir -p /c/course/17/shop-db",
-  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
-  "mkdir -p /c/course/32",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l32/camera_courier.py /d/a/course-audit-evidence/course-audit-evidence/assets/l32/check_courier.py /d/a/course-audit-evidence/course-audit-evidence/assets/l32/start_courier.py /c/course/32/",
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE={db}\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/course/32/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l32/camera_courier.py /c/course/32/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l32/check_courier.py /c/course/32/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l32/start_courier.py /c/course/32/",
   "cd /c/course/32 && python start_courier.py",
   "cd /c/course/32/shop-courier && (git init -b main -q 2>/dev/null || true) && python -m venv .venv && .venv/Scripts/python.exe -m pip install -q -r needs.txt",
   "curl -s -o /dev/null --max-time 1 http://127.0.0.1:8032/ || powershell -NoProfile -Command \"Start-Process -FilePath 'C:\\course\\32\\shop-courier\\.venv\\Scripts\\python.exe' -ArgumentList 'courier_api.py' -WorkingDirectory 'C:\\course\\32\\shop-courier' -WindowStyle Hidden\"; for i in $(seq 1 24); do curl -s -o /dev/null --max-time 1 http://127.0.0.1:8032/ && break; sleep 0.5; done; echo API-READY"
@@ -30,14 +32,21 @@
    ],
    "lines": [
     "source .venv/Scripts/activate",
-    "source courier.env",
-    "cat marks.json",
-    "python same.py shipments"
+    "source /c/course/32/shop-courier/courier.env",
+    "cat /c/course/32/shop-courier/marks.json",
+    "python /c/course/32/shop-courier/same.py shipments"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "{\"shipments\": \"2026-12-18T19:32:38Z\"}",
+    "{\"shipments\": \"2026-12-19T19:04:00Z\"}",
+    "landing   1 files, 730 lines",
+    "ours      730 shipments, until 2026-12-18T19:32:38Z, 40140 pounds",
+    "theirs    730 shipments, until 2026-12-18T19:32:38Z, 40140 pounds",
+    "SAME"
+   ],
    "linesAfter": 0,
-   "pad": 8.59,
+   "pad": 5.08,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -54,13 +63,19 @@
     "wait:500"
    ],
    "lines": [
-    "python practice.py busy",
-    "python extract.py"
+    "python /c/course/32/shop-courier/practice.py busy",
+    "python /c/course/32/shop-courier/extract.py"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "The courier: 18 December, busy",
+    "lines on this page: 100",
+    "lines on this page: 100",
+    "lines on this page: 100",
+    "lines on this page: 100"
+   ],
    "linesAfter": 0,
-   "pad": 11.5,
+   "pad": 9.16,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -77,12 +92,17 @@
     "wait:500"
    ],
    "lines": [
-    "python burst.py"
+    "python /c/course/32/shop-courier/burst.py"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "1 200 Retry-After: -",
+    "2 200 Retry-After: -",
+    "3 200 Retry-After: -",
+    "4 200 Retry-After: -"
+   ],
    "linesAfter": 0,
-   "pad": 11.88,
+   "pad": 10.71,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -114,7 +134,7 @@
     "key:{ENTER}",
     "typeat:        try:",
     "key:{ENTER}",
-    "typeat:    answer = once(path, params)",
+    "typeat:            answer = once(path, params)",
     "key:{ENTER}",
     "typeat:            if answer.status_code not in (429, 500, 502, 503, 504):",
     "key:{ENTER}",
@@ -138,14 +158,18 @@
     "wait:500"
    ],
    "lines": [
-    "python extract.py"
+    "python /c/course/32/shop-courier/extract.py"
    ],
    "expect": "C:/course/32/shop-courier/client.py",
    "expectLines": [
-    "lines on this page: 100",
-    "lines on this page: 100",
-    "lines on this page: 100",
-    "lines on this page: 100"
+    "    answer = patient(path, params)",
+    "def patient(path, params):",
+    "    for wait in (1, 2, 4, 8):",
+    "        try:",
+    "            answer = once(path, params)",
+    "            if answer.status_code not in (429, 500, 502, 503, 504):",
+    "                return answer",
+    "            wait = int(answer.headers.get(\"Retry-After\", wait))"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -191,22 +215,19 @@
     "wait:500"
    ],
    "lines": [
-    "python practice.py calm",
-    "cat design.md",
-    "python extract.py",
+    "python /c/course/32/shop-courier/practice.py calm",
+    "cat /c/course/32/shop-courier/design.md",
+    "python /c/course/32/shop-courier/extract.py",
     "git add .",
     "git commit -m \"Wait, try again, and bring only what is new\""
    ],
    "expect": "C:/course/32/shop-courier/extract.py",
    "expectLines": [
-    "The courier: 18 December, calm",
-    "The courier: 19 December, calm",
-    "# Design: the shipments, from the courier to landing",
-    "- source: GET /v1/shipments, as API.md describes it",
-    "- target: landing/, one JSON object in each line, exactly as it came",
-    "- pattern: incremental, by updated_since",
-    "lines on this page: 100",
-    "lines on this page: 100"
+    "since = read_mark(\"shipments\")",
+    "    page = ask(\"/v1/shipments\", {\"limit\": 100, \"cursor\": cursor, \"updated_since\": since})",
+    "if rows:",
+    "    save(\"shipments\", since, rows)",
+    "    write_mark(\"shipments\", max(row[\"updated_at\"] for row in rows))"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -226,15 +247,24 @@
     "wait:500"
    ],
    "lines": [
-    "python practice.py nextday",
-    "python practice.py down",
-    "python extract.py",
-    "cat marks.json"
+    "python /c/course/32/shop-courier/practice.py nextday",
+    "python /c/course/32/shop-courier/practice.py down",
+    "python /c/course/32/shop-courier/extract.py",
+    "cat /c/course/32/shop-courier/marks.json"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "The courier: 19 December, calm",
+    "The courier: 19 December, down",
+    "lines on this page: 100",
+    "lines on this page: 100",
+    "lines on this page: 100",
+    "lines on this page: 100",
+    "{\"shipments\": \"2026-12-18T19:32:38Z\"}",
+    "{\"shipments\": \"2026-12-19T19:04:00Z\"}"
+   ],
    "linesAfter": 0,
-   "pad": 10.98,
+   "pad": 6.3,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -251,14 +281,23 @@
     "wait:500"
    ],
    "lines": [
-    "python practice.py calm",
-    "python extract.py",
-    "python extract.py"
+    "python /c/course/32/shop-courier/practice.py calm",
+    "python /c/course/32/shop-courier/extract.py",
+    "python /c/course/32/shop-courier/extract.py"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "The courier: 18 December, calm",
+    "The courier: 19 December, calm",
+    "lines on this page: 100",
+    "lines on this page: 100",
+    "lines on this page: 100",
+    "lines on this page: 100",
+    "lines on this page: 100",
+    "lines on this page: 100"
+   ],
    "linesAfter": 0,
-   "pad": 11.12,
+   "pad": 7.61,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -276,12 +315,20 @@
    ],
    "lines": [
     "ls landing",
-    "python same.py shipments"
+    "python /c/course/32/shop-courier/same.py shipments"
    ],
    "expect": "",
-   "expectLines": [],
+   "expectLines": [
+    "shipments_2026-12-18T19-32-38Z.jsonl",
+    "shipments_2026-12-19T19-04-00Z.jsonl",
+    "shipments_start.jsonl",
+    "landing   1 files, 730 lines",
+    "ours      730 shipments, until 2026-12-18T19:32:38Z, 40140 pounds",
+    "theirs    730 shipments, until 2026-12-18T19:32:38Z, 40140 pounds",
+    "SAME"
+   ],
    "linesAfter": 0,
-   "pad": 12.65,
+   "pad": 11.48,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -310,21 +357,14 @@
     "wait:500"
    ],
    "lines": [
-    "python ../check_courier.py --part 2",
+    "python /c/course/32/check_courier.py --part 2",
     "git add .",
     "git commit -m \"Move the watermark after the file is complete\"",
-    "python ../check_courier.py --part 2"
+    "python /c/course/32/check_courier.py --part 2"
    ],
    "expect": "C:/course/32/shop-courier/claims.py",
    "expectLines": [
-    "OK       errors.csv",
-    "six nights with claims.py. Wait a little",
-    "WRONG    claims.py",
-    "Night 3, a big one, and it breaks after the first page",
-    "1 file changed, 1 insertion(+), 1 deletion(-)",
-    "OK       errors.csv",
-    "six nights with claims.py. Wait a little",
-    "WRONG    claims.py"
+    "    write_mark(\"claims\", max(claim[\"changed_at\"] for claim in claims))"
    ],
    "linesAfter": 0,
    "pad": 0.0,
