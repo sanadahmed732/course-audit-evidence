@@ -348,7 +348,11 @@ Log ('TAKE-MODE=' + $TakeMode)
     Log ('PRESTAGE-OK startDir=' + $startDir)
   }
 }
-$rc = "PS1='\[\e]0;GITBASH-CAPTURE\a\]\[\e[1;32m\]\w\[\e[0m\] \$ '`nexport PATH=/c/vscode/bin:`$PATH`ncd $startDir`n"
+$rc = "PS1='\w \$ '`nexport PATH=/c/vscode/bin:`$PATH`ncd $startDir`n"
+# PROMPT-PLAIN (Main, 29 Dec): the prompt carried colour escapes (\e]0;...\a, \e[0m). A mangled byte
+# of that sequence landed on the input line and the next command glued onto it
+# ("$'\201\203[0python ...': command not found", 14 of 18 windows in one take). A prompt with no
+# escape bytes cannot leak one.
 if (Test-Path 'out/rc-extra.sh') {
   $extra = [System.IO.File]::ReadAllText((Resolve-Path 'out/rc-extra.sh').Path)
   $extra = ($extra -replace "`r`n", "`n")
