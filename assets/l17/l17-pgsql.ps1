@@ -4,7 +4,13 @@
 # -Prefer 17 uses the image's own PostgreSQL service instead (needs trust auth on 127.0.0.1).
 param([string]$Prefer = '18')
 $ErrorActionPreference = 'Continue'
-function Say($m) { Write-Output ("PGSQL18 " + $m); [Console]::Out.Flush() }
+$pgLog = if ($env:GITHUB_WORKSPACE) { Join-Path $env:GITHUB_WORKSPACE 'out/pg-prestage.log' } else { $null }
+function Say($m) {
+  $line = "PGSQL18 " + $m
+  Write-Output $line
+  if ($pgLog) { try { Add-Content -Path $pgLog -Value ((Get-Date -Format 'HH:mm:ss') + ' ' + $line) } catch { } }
+  [Console]::Out.Flush()
+}
 $root = 'C:\Program Files\PostgreSQL'
 $zipUrl = 'https://get.enterprisedb.com/postgresql/postgresql-18.7-4-windows-x64-binaries.zip'
 $zip = 'C:\pg18.zip'
