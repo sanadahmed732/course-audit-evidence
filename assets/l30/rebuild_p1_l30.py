@@ -103,6 +103,21 @@ def main():
     PSQL_ENV["PATH"] = psql_dir + ";" + "C:/vscode/bin;" + PSQL_ENV.get("PATH", "")
     print("PROOF psql on PATH: " + psql_dir)
 
+    # cue 3 also opens the project's history, and cue 16's camera_profile.py commits into it:
+    # a shop-profile that is not a repo makes camera_profile.py stop with
+    # "fatal: not a git repository (or any of the parent directories): .git"
+    run("git", "init", "-b", "main")
+    run("git", "config", "user.name", "Ahmed Sanad")
+    run("git", "config", "user.email", "sanadahmed732@users.noreply.github.com")
+    run("git", "config", "init.defaultBranch", "main")
+    run("git", "add", ".")
+    run("git", "commit", "--allow-empty", "-m", "Start with the map of lecture 29")
+    run("git", "tag", "lecture29")
+    rc, out = run("git", "log", "--oneline")
+    if not out.strip():
+        print("STOPPED: git init left no commit in %s" % PROJECT)
+        return 1
+
     # cue 3 - the database the whole lecture reads
     run(GITBASH, "-lc", "source %s && /c/vscode/bin/psql -X -w -c 'CREATE DATABASE profile'" % PGENV)
     rc, out = run(GITBASH, "-lc", "source %s && /c/vscode/bin/psql -X -w -d profile -f tables.sql" % PGENV)
