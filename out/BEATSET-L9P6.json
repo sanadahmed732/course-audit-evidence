@@ -1,0 +1,126 @@
+{
+ "lecture": 9,
+ "session": "l9rs-l9p6",
+ "cwd": "/c/course/09/order-loader",
+ "warm": "C:/course/09/order-loader",
+ "prestage": [
+  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l5p2/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "mkdir -p /c/course/09",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/start_loader.py /c/course/09/start_loader.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/check_prices.py /c/course/09/check_prices.py",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l9/prices.py /c/course/09/prices.py",
+  "cd /c/course/09 && python start_loader.py",
+  "mkdir -p $(dirname /c/course/09/order-loader/scripts/log_it.py) && printf 'import logging\\nlogging.basicConfig(level=logging.INFO, format=\"%(levelname)s %(message)s\")\\n\\n\\n' > /c/course/09/order-loader/scripts/log_it.py",
+  "mkdir -p $(dirname /c/course/09/order-loader/scripts/settings.py) && printf 'import tomllib\\nfrom pathlib import Path\\n\\nprint(config[\"orders_file\"], config[\"max_quantity\"])' > /c/course/09/order-loader/scripts/settings.py",
+  "mkdir -p $(dirname /c/course/09/order-loader/config.toml) && printf '# Settings of the order loader\\norders_file = \"data/orders.csv\"\\nlog_file = \"loader.log\"\\nmax_quantity = 50\\n' > /c/course/09/order-loader/config.toml",
+  "ls /c/course/09/order-loader"
+ ],
+ "beats": [
+  {
+   "id": "P9P09_EDIT11",
+   "page": "9-P09_broken_config",
+   "cue": "9-P09",
+   "gui": [
+    "open:config.toml",
+    "wait:1200",
+    "key:^{HOME}",
+    "wait:250",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{END}",
+    "wait:150",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:orders_file = data/orders.csv",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {
+    "config.toml": "6259936db00a4e927a76abb43b1a81ecf9b85a785e6c89ecd8200a6737cd541a"
+   },
+   "typeMs": 200
+  },
+  {
+   "id": "P9P09_RUN12",
+   "page": "9-P09_broken_config",
+   "cue": "9-P09",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/settings.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  },
+  {
+   "id": "P9P09_EDIT13",
+   "page": "9-P09_broken_config",
+   "cue": "9-P09",
+   "gui": [
+    "key:^{HOME}",
+    "wait:250",
+    "key:{DOWN}",
+    "wait:60",
+    "key:{END}",
+    "wait:150",
+    "wait:500",
+    "key:{HOME}",
+    "key:{HOME}",
+    "key:+{END}",
+    "wait:200",
+    "typeat:orders_file = \"data/orders.csv\"",
+    "wait:300",
+    "key:^s",
+    "wait:900",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {
+    "config.toml": "173e75bfa8e7559bb82063cacd30660a2eed84af18ea5bd8a6e9443f2c842d0f"
+   },
+   "typeMs": 200
+  },
+  {
+   "id": "P9P09_RUN14",
+   "page": "9-P09_broken_config",
+   "cue": "9-P09",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python scripts/settings.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "pad": 0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 200
+  }
+ ]
+}
