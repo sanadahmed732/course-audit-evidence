@@ -1,0 +1,729 @@
+{
+  "lecture": 37,
+  "part": 1,
+  "footer": "Lecture 37",
+  "cwd": "/c/de-course/lecture-37",
+  "capture_tag": "TESTED on Linux with Python 3.14.6; NOT TESTED on Windows",
+  "pages": [
+    {
+      "id": "p01",
+      "n": 1,
+      "title": "Data Quality",
+      "type": "slide",
+      "layout": "title",
+      "motion": "title lands, then the three words of the full name open under it, then the part label",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Tests, Validation & Reconciliation",
+          "ar": "المحاضرة السابعة والثلاثون"
+        },
+        {
+          "cue": 3,
+          "term": "Part One",
+          "ar": "نفحص قبل ما نحمل"
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "n": 2,
+      "title": "Green Job",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "a green job light turns on, a row counter stops at the usual number, then one report bar drops below zero in rust",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Job status: Success",
+          "ar": "التشغيل خلص سليم"
+        },
+        {
+          "cue": 2,
+          "term": "200 rows",
+          "ar": "العدد المعتاد"
+        },
+        {
+          "cue": 3,
+          "term": "Negative sales",
+          "ar": "مبيعات بالسالب"
+        }
+      ]
+    },
+    {
+      "id": "p03",
+      "n": 3,
+      "title": "Three Jobs",
+      "type": "slide",
+      "layout": "three cards",
+      "motion": "one guard card appears at a door, then a pass or fail stamp card, then a card with two linked boxes",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Validation",
+          "ar": "هل السطر ده مقبول؟"
+        },
+        {
+          "cue": 2,
+          "term": "Data test",
+          "ar": "شرط نتيجته نجح أو فشل"
+        },
+        {
+          "cue": 3,
+          "term": "Reconciliation",
+          "ar": "هل الطرفين متفقين؟"
+        }
+      ]
+    },
+    {
+      "id": "p04",
+      "n": 4,
+      "title": "Value Checks",
+      "type": "slide",
+      "layout": "three cards",
+      "motion": "one order card stays in the middle; an empty field, a wrong field, then two fields that disagree glow in turn",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Completeness",
+          "ar": "القيمة المطلوبة موجودة"
+        },
+        {
+          "cue": 2,
+          "term": "Validity",
+          "ar": "القيمة ماشية مع القاعدة"
+        },
+        {
+          "cue": 3,
+          "term": "Consistency",
+          "ar": "القيم متفقة مع بعضها"
+        }
+      ]
+    },
+    {
+      "id": "p05",
+      "n": 5,
+      "title": "Row Checks",
+      "type": "slide",
+      "layout": "three cards",
+      "motion": "the order card shrinks into a table; a twin row glows, a broken link swings, then a calendar page ages",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Uniqueness",
+          "ar": "المفتاح مايتكررش"
+        },
+        {
+          "cue": 2,
+          "term": "Referential integrity",
+          "ar": "المرجع موجود فعلا"
+        },
+        {
+          "cue": 3,
+          "term": "Freshness",
+          "ar": "الداتا جديدة كفاية"
+        }
+      ]
+    },
+    {
+      "id": "p06",
+      "n": 6,
+      "title": "Check Order",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "three gates light one by one; a file passes the first, rows split at the second, a decision lamp lights at the third",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Schema gate",
+          "ar": "شكل الملف"
+        },
+        {
+          "cue": 2,
+          "term": "Row checks",
+          "ar": "سطر سطر"
+        },
+        {
+          "cue": 3,
+          "term": "Quality gate",
+          "ar": "قرار على الملف كله"
+        }
+      ]
+    },
+    {
+      "id": "p07",
+      "n": 7,
+      "title": "Before The Checks",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py p07 . Terminal folder /c/de-course/lecture-37 . quality.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python run_quality.py data/orders_2026-03-01.csv , press Enter."
+      ],
+      "see": [
+        "Rows read: 200",
+        "Accepted:  198",
+        "Rejected:  2 (1.0%)",
+        "Decision: LOAD"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p08",
+      "n": 8,
+      "title": "First Check",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py p08 . Terminal folder /c/de-course/lecture-37 . quality.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_37.py , press Enter."
+      ],
+      "see": [
+        "FAIL - schema gate",
+        "FAIL - quality gate",
+        "0 of 6 passed"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p09",
+      "n": 9,
+      "title": "Schema Gate",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "a file header slides over a template; the missing column leaves a rust hole, the extra column slides aside in grey, then two severity labels dock",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Missing column",
+          "ar": "خطأ يوقف الملف"
+        },
+        {
+          "cue": 2,
+          "term": "Extra column",
+          "ar": "تنبيه ونكمل"
+        },
+        {
+          "cue": 3,
+          "term": "Severity",
+          "ar": "درجة خطورة المشكلة"
+        }
+      ]
+    },
+    {
+      "id": "p10",
+      "n": 10,
+      "title": "Schema Gate",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py p10 . Terminal folder /c/de-course/lecture-37 . quality.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# list the required columns the file does not have\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "quality.py",
+          "after": "# list the required columns the file does not have",
+          "text": "missing = [name for name in REQUIRED_COLUMNS if name not in header]",
+          "chars": 67,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "p11",
+      "n": 11,
+      "title": "Renamed Column",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py p11 . Terminal folder /c/de-course/lecture-37 . quality.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_37.py , press Enter.",
+        "Type: python run_quality.py data/orders_2026-03-03.csv , press Enter."
+      ],
+      "see": [
+        "1 of 6 passed",
+        "ERROR missing columns: quantity",
+        "Decision: STOP",
+        "no output line says Rows read"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p12",
+      "n": 12,
+      "title": "Completeness",
+      "type": "slide",
+      "layout": "three cards",
+      "motion": "three field boxes open: one empty, one with only faint space dots, one marked with a required pin",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Empty text",
+          "ar": "مفيش ولا حرف"
+        },
+        {
+          "cue": 2,
+          "term": "Blank spaces",
+          "ar": "مسافات بس"
+        },
+        {
+          "cue": 3,
+          "term": "Required value",
+          "ar": "قيمة ماينفعش تغيب"
+        }
+      ]
+    },
+    {
+      "id": "p13",
+      "n": 13,
+      "title": "Completeness",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py p13 . Terminal folder /c/de-course/lecture-37 . quality.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# report every required value that is empty\", press Enter, type the three lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the three lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "quality.py",
+          "after": "# report every required value that is empty",
+          "text": "for name in REQUIRED_VALUES:",
+          "chars": 28,
+          "cue": 1
+        },
+        {
+          "file": "quality.py",
+          "after": "for name in REQUIRED_VALUES:",
+          "text": "if row[name].strip() == \"\":",
+          "chars": 27,
+          "cue": 2
+        },
+        {
+          "file": "quality.py",
+          "after": "if row[name].strip() == \"\":",
+          "text": "problems.append(f\"missing_{name}\")",
+          "chars": 34,
+          "cue": 3
+        }
+      ]
+    },
+    {
+      "id": "p14",
+      "n": 14,
+      "title": "Missing Customer",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py p14 . Terminal folder /c/de-course/lecture-37 . quality.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_37.py , press Enter.",
+        "Type: python run_quality.py data/orders_2026-03-01.csv , press Enter."
+      ],
+      "see": [
+        "2 of 6 passed",
+        "Rejected:  3 (1.5%)",
+        "missing_customer_id: 1"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p15",
+      "n": 15,
+      "title": "Validity",
+      "type": "slide",
+      "layout": "stack",
+      "motion": "a value drops through two sieves, first type then range; three bad values pile up beside them in rust",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Type",
+          "ar": "عدد صحيح"
+        },
+        {
+          "cue": 2,
+          "term": "Range",
+          "ar": "أكبر من صفر"
+        },
+        {
+          "cue": 3,
+          "term": "two, -3, 0",
+          "ar": "كلهم مرفوضين"
+        }
+      ]
+    },
+    {
+      "id": "p16",
+      "n": 16,
+      "title": "Validity",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py p16 . Terminal folder /c/de-course/lecture-37 . quality.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# reject anything that is not a whole number above zero\", press Enter, type the three lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the three lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "quality.py",
+          "after": "# reject anything that is not a whole number above zero",
+          "text": "quantity = to_int(row[\"quantity\"])",
+          "chars": 34,
+          "cue": 1
+        },
+        {
+          "file": "quality.py",
+          "after": "quantity = to_int(row[\"quantity\"])",
+          "text": "if quantity is None or quantity <= 0:",
+          "chars": 37,
+          "cue": 2
+        },
+        {
+          "file": "quality.py",
+          "after": "if quantity is None or quantity <= 0:",
+          "text": "problems.append(\"invalid_quantity\")",
+          "chars": 35,
+          "cue": 3
+        }
+      ]
+    },
+    {
+      "id": "p17",
+      "n": 17,
+      "title": "Bad Quantities",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py p17 . Terminal folder /c/de-course/lecture-37 . quality.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_37.py , press Enter.",
+        "Type: python run_quality.py data/orders_2026-03-01.csv , press Enter."
+      ],
+      "see": [
+        "3 of 6 passed",
+        "Rejected:  5 (2.5%)",
+        "invalid_quantity: 2"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p18",
+      "n": 18,
+      "title": "Uniqueness",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "one order card appears, its twin slides in with other values, then both move together into a side tray",
+      "items": [
+        {
+          "cue": 1,
+          "term": "O-1117, new, 45.75",
+          "ar": "النسخة الأولى"
+        },
+        {
+          "cue": 2,
+          "term": "O-1117, paid, 920.00",
+          "ar": "النسخة التانية"
+        },
+        {
+          "cue": 3,
+          "term": "Quarantine both",
+          "ar": "نركن الاتنين"
+        }
+      ]
+    },
+    {
+      "id": "p19",
+      "n": 19,
+      "title": "Uniqueness",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py p19 . Terminal folder /c/de-course/lecture-37 . quality.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# count every order id, keep the repeated ones\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "quality.py",
+          "after": "# count every order id, keep the repeated ones",
+          "text": "counts = Counter(row[\"order_id\"] for row in rows if row[\"order_id\"])",
+          "chars": 68,
+          "cue": 1
+        },
+        {
+          "file": "quality.py",
+          "after": "counts = Counter(row[\"order_id\"] for row in rows if row[\"order_id\"])",
+          "text": "duplicates = {key for key, times in counts.items() if times > 1}",
+          "chars": 64,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "p20",
+      "n": 20,
+      "title": "Both Copies Out",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py p20 . Terminal folder /c/de-course/lecture-37 . quality.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_37.py , press Enter.",
+        "Type: python run_quality.py data/orders_2026-03-01.csv , press Enter."
+      ],
+      "see": [
+        "4 of 6 passed",
+        "Rejected:  7 (3.5%)",
+        "duplicate_order_id: 2"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p21",
+      "n": 21,
+      "title": "Referential Integrity",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "an order points at a customers list, the pointer searches and finds a gap, then the order drifts loose",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Order customer C-999",
+          "ar": "المكتوب في الأوردر"
+        },
+        {
+          "cue": 2,
+          "term": "Customers list",
+          "ar": "مفيهاش الرقم ده"
+        },
+        {
+          "cue": 3,
+          "term": "Orphan row",
+          "ar": "سطر بيشاور على حاجة مش موجودة"
+        }
+      ]
+    },
+    {
+      "id": "p22",
+      "n": 22,
+      "title": "Referential Integrity",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py p22 . Terminal folder /c/de-course/lecture-37 . quality.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# is this customer in the customers list?\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "quality.py",
+          "after": "# is this customer in the customers list?",
+          "text": "if row[\"customer_id\"] and row[\"customer_id\"] not in customer_ids:",
+          "chars": 65,
+          "cue": 1
+        },
+        {
+          "file": "quality.py",
+          "after": "if row[\"customer_id\"] and row[\"customer_id\"] not in customer_ids:",
+          "text": "problems.append(\"unknown_customer\")",
+          "chars": 35,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "p23",
+      "n": 23,
+      "title": "The Eighth Row",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py p23 . Terminal folder /c/de-course/lecture-37 . quality.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_37.py , press Enter.",
+        "Type: python run_quality.py data/orders_2026-03-01.csv , press Enter."
+      ],
+      "see": [
+        "5 of 6 passed",
+        "Accepted:  192",
+        "Rejected:  8 (4.0%)",
+        "unknown_customer: 1"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p24",
+      "n": 24,
+      "title": "Quarantine",
+      "type": "slide",
+      "layout": "labelled card",
+      "motion": "one rejected row lands on a card, a reason label is pinned to it, then its line number is stamped in rust",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Original row",
+          "ar": "السطر زي ما وصل"
+        },
+        {
+          "cue": 2,
+          "term": "Reason",
+          "ar": "سبب الرفض"
+        },
+        {
+          "cue": 3,
+          "term": "Line number",
+          "ar": "مكانه في الملف"
+        }
+      ]
+    },
+    {
+      "id": "p25",
+      "n": 25,
+      "title": "Quarantine File",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py p25 . Terminal folder /c/de-course/lecture-37 . quality.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: cut -d, -f1-3 out/quarantine_2026-03-01.csv , press Enter."
+      ],
+      "see": [
+        "line_number,reasons,order_id",
+        "24,missing_customer_id,O-1023",
+        "118,duplicate_order_id,O-1117",
+        "119,duplicate_order_id,O-1117"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p26",
+      "n": 26,
+      "title": "Quality Gate",
+      "type": "slide",
+      "layout": "gauge",
+      "motion": "a gauge needle rests at four percent, a rust limit line drops at five, then an empty file turns the lamp to stop",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Reject rate",
+          "ar": "نسبة المرفوض من الكل"
+        },
+        {
+          "cue": 2,
+          "term": "Threshold 5%",
+          "ar": "حد متفق عليه"
+        },
+        {
+          "cue": 3,
+          "term": "Empty file",
+          "ar": "نوقفه برضه"
+        }
+      ]
+    },
+    {
+      "id": "p27",
+      "n": 27,
+      "title": "Quality Gate",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py p27 . Terminal folder /c/de-course/lecture-37 . quality.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# stop when the file is empty or too many rows are bad\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "quality.py",
+          "after": "# stop when the file is empty or too many rows are bad",
+          "text": "if total == 0 or rejected / total > MAX_REJECT_RATE:",
+          "chars": 52,
+          "cue": 1
+        },
+        {
+          "file": "quality.py",
+          "after": "if total == 0 or rejected / total > MAX_REJECT_RATE:",
+          "text": "decision = \"STOP\"",
+          "chars": 17,
+          "cue": 3
+        }
+      ]
+    },
+    {
+      "id": "p28",
+      "n": 28,
+      "title": "Six Of Six",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py p28 . Terminal folder /c/de-course/lecture-37 . quality.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_37.py , press Enter.",
+        "Type: python run_quality.py data/orders_2026-03-01.csv , press Enter."
+      ],
+      "see": [
+        "6 of 6 passed",
+        "Rejected:  8 (4.0%)",
+        "Decision: LOAD"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p29",
+      "n": 29,
+      "title": "Stop The Next Step",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py p29 . Terminal folder /c/de-course/lecture-37 . quality.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python run_quality.py data/orders_2026-03-02.csv && echo LOADED , press Enter."
+      ],
+      "see": [
+        "Rejected:  30 (15.0%)",
+        "unknown_customer: 30",
+        "Decision: STOP",
+        "no output line says LOADED"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p30",
+      "n": 30,
+      "title": "Empty File",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_37.py p30 . Terminal folder /c/de-course/lecture-37 . quality.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python run_quality.py data/orders_2026-03-04.csv; echo exit code $? , press Enter."
+      ],
+      "see": [
+        "Rows read: 0",
+        "Rejected:  0 (0.0%)",
+        "Decision: STOP",
+        "exit code 1"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p31",
+      "n": 31,
+      "title": "Valid Or Accurate",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "an order passes every gate, then a customer note with another number appears beside it, then two linked boxes close the page",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Valid",
+          "ar": "ماشي مع القواعد"
+        },
+        {
+          "cue": 2,
+          "term": "Accurate",
+          "ar": "مطابق للحقيقة"
+        },
+        {
+          "cue": 3,
+          "term": "Reconciliation",
+          "ar": "نقارن الطرفين"
+        }
+      ]
+    }
+  ]
+}
