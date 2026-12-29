@@ -645,8 +645,11 @@ if ($twoWin) {
   if ($h2 -eq [IntPtr]::Zero) { throw 'MINTTY2_WINDOW_NOT_FOUND' }
   $script:winB = $h2
   Log ('TERM2_HWND=' + $h2)
-  [void][Win]::ShowWindow($h2, 3)
-  Start-Sleep -Milliseconds 600
+  # both windows were maximised (the first one by the fit block above): a maximised window
+  # ignores SetWindowPos, so restore them before placing them side by side
+  try { [void][Win]::ShowWindow($h2, 9) } catch { }
+  try { [void][Win]::ShowWindow($termHwnd, 9) } catch { }
+  Start-Sleep -Milliseconds 800
   for ($t2 = 0; $t2 -lt 3; $t2++) {
     [void][Win]::SetWindowPos($termHwnd, [IntPtr]0, 0, 0, 960, 777, 0x40)
     [void][Win]::SetWindowPos($h2, [IntPtr]0, 960, 0, 960, 777, 0x40)
