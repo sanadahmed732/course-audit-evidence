@@ -1,0 +1,322 @@
+{
+ "lecture": 34,
+ "session": "l34p1-capture",
+ "cwd": "/c/course/34",
+ "warm": "C:/course",
+ "prestage": [
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l34/prestage-pg.sh",
+  "mkdir -p /c/course/34 && cp /d/a/course-audit-evidence/course-audit-evidence/assets/l34/camera_payments.py /d/a/course-audit-evidence/course-audit-evidence/assets/l34/check_payments.py /d/a/course-audit-evidence/course-audit-evidence/assets/l34/start_payments.py /c/course/34/"
+ ],
+ "beats": [
+  {
+   "id": "03_MAKE_PROJECT_C3",
+   "page": "03_make_project",
+   "cue": 3,
+   "setup": [
+    "# the project does not exist yet: the lines create it",
+    "cd /c/course/34"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python start_payments.py",
+    "cd shop-payments",
+    "head -n 7 TASK.md"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 10.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "05_TWO_DATABASES_C5",
+   "page": "05_two_databases",
+   "cue": 5,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/.git, made by hand after cue 3 with git init -b main, the first command of TASK.md. /c/course/34/shop-payments/.venv, made by hand after cue 3 with the commands at the top of TASK.md. /c/course/34/shop-payments/databases.sql, made by start_payments.py at cue 3. /c/course/34/shop-payments/app.sql, made by start_payments.py at cue 3. /c/course/34/shop-payments/data.sql, made by start_payments.py at cue 3. /c/course/34/shop-payments/house.sql, made by start_payments.py at cue 3. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. Making .venv needs the internet and takes some minutes, so nobody films it. PostgreSQL is running."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "psql -q -f databases.sql"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 10.36,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "07_FIRST_QUESTION_C7",
+   "page": "07_first_question",
+   "cue": 7,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/first.py, made by start_payments.py at cue 3, complete except for its last two lines. /c/course/34/shop-payments/engines.py, made by start_payments.py at cue 3. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: payments_app and payments_house, made by databases.sql at cue 5. Also before recording, off camera, open VS Code on that folder once, and close its question about trusting the authors, its welcome page, and any message that offers an extension. One VS Code window is open on /c/course/34/shop-payments, and no dialog is on the screen. This page creates no file: first.py already exists, and each save writes to the same path: /c/course/34/shop-payments/first.py."
+   ],
+   "gui": [
+    "wait:600",
+    "open:first.py",
+    "typeat:with source.connect() as connection:",
+    "typeat:print(connection.execute(COUNT).scalar())",
+    "key:^s",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.8,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "08_HANDS_OFF_SOURCE_C8",
+   "page": "08_hands_off_source",
+   "cue": 8,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/touch.py, made by start_payments.py at cue 3. /c/course/34/shop-payments/engines.py, made by start_payments.py at cue 3, complete except for one line. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: payments_app and payments_house, made by databases.sql at cue 5. One VS Code window is open on /c/course/34/shop-payments, and no dialog is on the screen. This page creates no file: engines.py already exists, and each save writes to the same path: /c/course/34/shop-payments/engines.py."
+   ],
+   "gui": [
+    "wait:600",
+    "open:engines.py",
+    "typeat:connect_args=READ_ONLY,",
+    "key:^s",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python touch.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 19.39,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "09_TEXT_BECAME_ORDER_C9",
+   "page": "09_text_became_order",
+   "cue": 9,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/ask.py, made by start_payments.py at cue 3. /c/course/34/shop-payments/engines.py, made by start_payments.py at cue 3, and then written in at cue 8. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: payments_app and payments_house, made by databases.sql at cue 5."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ask.py cash",
+    "python ask.py \"cash' OR '1'='1\""
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 16.77,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "11_ASK_SAFELY_C11",
+   "page": "11_ask_safely",
+   "cue": 11,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/ask.py, made by start_payments.py at cue 3. /c/course/34/shop-payments/engines.py, made by start_payments.py at cue 3, and then written in at cue 8. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: payments_app and payments_house, made by databases.sql at cue 5. The last command in this window is still the one of cue 9. One VS Code window is open on /c/course/34/shop-payments, and no dialog is on the screen. This page creates no file: ask.py already exists, and each save writes to the same path: /c/course/34/shop-payments/ask.py."
+   ],
+   "gui": [
+    "wait:600",
+    "open:ask.py",
+    "typeat:values = {\"method\": method}",
+    "typeat:WHERE method = :method",
+    "key:^s",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 16.22,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "12_THREE_WAYS_C12",
+   "page": "12_three_ways",
+   "cue": 12,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/race.py, made by start_payments.py at cue 3. /c/course/34/shop-payments/engines.py, made by start_payments.py at cue 3, and then written in at cue 8. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: payments_app and payments_house, made by databases.sql at cue 5. The seconds are different on each machine, and nobody says them."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python race.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.05,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "14_WRITTEN_OR_NOT_C14",
+   "page": "14_written_or_not",
+   "cue": 14,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/move.py, made by start_payments.py at cue 3, complete except for this line and the line of cue 15. /c/course/34/shop-payments/compare.py, made by start_payments.py at cue 3. /c/course/34/shop-payments/engines.py, made by start_payments.py at cue 3, and then written in at cue 8. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: payments_app and payments_house, made by databases.sql at cue 5. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/34/shop-payments, and no dialog is on the screen. This page creates no file: move.py already exists, and each save writes to the same path: /c/course/34/shop-payments/move.py."
+   ],
+   "gui": [
+    "wait:600",
+    "open:move.py",
+    "typeat:writing.execute(WRITE, rows)",
+    "key:^s",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python compare.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 15.2,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "15_MAKE_IT_STAY_C15",
+   "page": "15_make_it_stay",
+   "cue": 15,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/move.py, made by start_payments.py at cue 3, and then written in at cue 14. /c/course/34/shop-payments/compare.py, made by start_payments.py at cue 3. /c/course/34/shop-payments/engines.py, made by start_payments.py at cue 3, and then written in at cue 8. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: payments_app and payments_house, made by databases.sql at cue 5. payments_house is still empty. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/34/shop-payments, and no dialog is on the screen. This page creates no file: move.py already exists, and each save writes to the same path: /c/course/34/shop-payments/move.py."
+   ],
+   "gui": [
+    "wait:600",
+    "open:move.py",
+    "typeat:writing.commit()",
+    "key:^s",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python compare.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 10.34,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "17_FIRST_THOUSAND_C17",
+   "page": "17_first_thousand",
+   "cue": 17,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/transfers.py, written by camera_payments.py 1. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. To get it there, before recording, off camera, camera_payments.py sits in /c/course/34/ and the setup command below runs it from shop-payments. It says Ready to record. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/34/shop-payments, and no dialog is on the screen. This page creates no file: transfers.py already exists, and each save writes to the same path: /c/course/34/shop-payments/transfers.py.",
+    "cd /c/course/34/shop-payments && python /c/course/34/camera_payments.py 1"
+   ],
+   "gui": [
+    "wait:600",
+    "open:transfers.py",
+    "typeat:rows = [dict(row) for row in found.all()]",
+    "key:^s",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python ../check_payments.py 1",
+    "git commit -m \"Read all rows\"",
+    "!py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 13.67,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  },
+  {
+   "id": "01_BOTH_SIDES_SAME_C1",
+   "page": "01_both_sides_same",
+   "cue": 1,
+   "setup": [
+    "# capture.start: Record this shot last, after cue 17 and before part two is recorded. A new Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/compare.py, made by start_payments.py at cue 3. /c/course/34/shop-payments/engines.py, made by start_payments.py at cue 3, and then written in at cue 8. /c/course/34/shop-payments/.venv, made by hand after cue 3 with the commands at the top of TASK.md. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. In PostgreSQL before recording, off camera: payments_app and payments_house, both made by databases.sql at cue 5. payments_house was filled by move.py at cue 15. Use a wide window, so that each line stays on one line."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python compare.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 12.48,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ],
+ "declares": {
+  "03_MAKE_PROJECT_C3": [
+   "/c/course/34/shop-payments/pytest.ini",
+   "/c/course/34/shop-payments/compare.py",
+   "/c/course/34/shop-payments/first.py",
+   "/c/course/34/shop-payments/house.sql",
+   "/c/course/34/shop-payments/TASK.md",
+   "/c/course/34/shop-payments/databases.sql",
+   "/c/course/34/shop-payments/conftest.py",
+   "/c/course/34/shop-payments/touch.py",
+   "/c/course/34/shop-payments/app.sql",
+   "/c/course/34/shop-payments/test_night.py",
+   "/c/course/34/shop-payments/move.py",
+   "/c/course/34/shop-payments/race.py",
+   "/c/course/34/shop-payments/ask.py",
+   "/c/course/34/shop-payments/engines.py",
+   "/c/course/34/shop-payments/night.py",
+   "/c/course/34/shop-payments/play.py",
+   "/c/course/34/shop-payments/data.sql",
+   "/c/course/34/shop-payments/needs.txt",
+   "/c/course/34/shop-payments/transfers.py",
+   "/c/course/34/shop-payments/.gitignore"
+  ]
+ },
+ "allow_lecture_dir": true
+}
