@@ -1,0 +1,73 @@
+**********************
+PowerShell transcript start
+Start time: 20261229221425
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\188165c1-f7d6-41ef-a142-d061b1c6ab93.ps1'
+Process ID: 7252
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+22:14:25 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1 sha256=841ced4e610182004e4f92faa028496c6dfc699958161928caeb35219200e6ce bytes=225706
+22:14:25 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+22:14:25 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+22:14:25 NOTIF-FAIL Attempted to perform an unauthorized operation.
+22:14:25 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+22:14:29 DISPLAY_SET rc=0
+SCREEN=1920x1080
+22:15:00 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+22:15:00 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+22:15:02 DUCKDB-OK 2.0.1
+22:15:02 STAGE=C:\course\01 with data, scripts, logs
+22:15:02 STAGE-CONTROL=C:\course\01-foundations\hello.py
+22:15:02 STAGE=assets/l2 into 02\scripts (early)
+22:15:02 STAGE=C:\course\02 with inbox, data, scripts, logs
+22:15:06 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+22:15:06 STAGE05-SOURCE=out/BEATSET-L7.json stage05=False
+22:15:06 STAGE=files from assets/l1
+22:15:19 PYMANAGER=msstore 0
+22:15:22 LEGACYLAUNCHER=0
+22:16:08 VSCODE=winget 0
+22:16:18 VSCODE=unpacked
+22:16:18 BASH=C:\Program Files\Git\bin\bash.exe
+22:16:18 TWOWIN-FLAG=False
+22:16:18 TYPE-FLOOR value=45 TYPE-CAP value=400
+22:16:18 TAKE-MODE=crop
+22:16:18 CLIPBOARD-PROBE ok=True len=13
+22:16:18 STARTDIR=/c/course/7 FROM=out/BEATSET-L7.json
+22:16:18 LECTURE-DIR-CLEAN 7
+22:16:18 PRESTAGE rc=0 cmd=export PATH="/c/pg18/pgsql/bin:$PATH"
+22:16:18 PRESTAGE rc=0 cmd=export PGDATABASE=postgres
+22:16:18 PRESTAGE rc=0 cmd=mkdir -p /c/vscode/bin && printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version
+22:16:19 PRESTAGE rc=0 cmd=mkdir -p /c/course/17/shop-db
+22:16:19 PRESTAGE rc=0 cmd=[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\nexport PGPORT=5432\nexport PGUSER=postgres\nexport PGPASSWORD=%s\nexport PGDATABASE=postgres\n' "${PGPASSWORD:-not-a-real-password}" > /c/course/17/shop-db/pg.env
+22:16:19 PRESTAGE rc=0 cmd=mkdir -p /c/course/7/7/
+22:16:19 PRESTAGE rc=1 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l7/camera_split.py /c/course/7/7/
+PS>TerminatingError(): "PRESTAGE-FAIL rc=1 cp /d/a/course-audit-evidence/course-audit-evidence/assets/l7/camera_split.py /c/course/7/7/ :: cp: cannot stat '/d/a/course-audit-evidence/course-audit-evidence/assets/l7/camera_split.py': No such file or directory |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=1 cp /d/a/course-audit-evidence/course-audit-evidence/assets/l7/camera_split.py /c/course/7/7/ :: cp: cannot stat '/d/a/course-audit-evidence/course-audit-evidence/assets/l7/camera_split.py': No such file or directory |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=1 cp /d/a/course-audit-evidence/course-audit-evidence/assets/l7/camera_split.py /c/course/7/7/ :: cp: cannot stat '/d/a/course-audit-evidence/course-audit-evidence/assets/l7/camera_split.py': No such file or directory |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=1 cp /d/a/course-audit-evidence/course-audit-evidence/assets/l7/camera_split.py /c/course/7/7/ :: cp: cannot stat '/d/a/course-audit-evidence/course-audit-evidence/assets/l7/camera_split.py': No such file or directory |"
+Exception: D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1:345
+Line |
+ 345 |  … Rc -ne 0) { throw ('PRESTAGE-FAIL rc=' + $pcRc + ' ' + $pcClean + ' : …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | PRESTAGE-FAIL rc=1 cp /d/a/course-audit-evidence/course-audit-evidence/assets/l7/camera_split.py /c/course/7/7/
+     | :: cp: cannot stat '/d/a/course-audit-evidence/course-audit-evidence/assets/l7/camera_split.py': No such file or
+     | directory |
+
+PS>$global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261229221619
+**********************
