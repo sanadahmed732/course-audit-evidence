@@ -1,4 +1,4 @@
-﻿param(
+param(
   [string]$Clips = 'L1-REHEARSAL',
   [string]$OutDir = 'out',
   [int]$ClientW = 1680,
