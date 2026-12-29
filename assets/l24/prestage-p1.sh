@@ -15,6 +15,16 @@ bash "$A/l21/pg-setup.sh" || exit 1
 # pg-setup.sh exports PATH only inside its own shell; the calls below need psql here
 export PATH="$PATH:/c/Users/runneradmin/pgsql/bin"
 command -v psql || { echo "PRESTAGE-P1 NO-PSQL"; exit 1; }
+# the filmed terminal connects as the role shop, and the lecture 23 files truncate and index the
+# sales tables: give that role the tables themselves, not only the row privileges pg-setup grants
+psql -d shop -c "ALTER SCHEMA sales OWNER TO shop" || exit 1
+for t in $(psql -d shop -tAc "SELECT tablename FROM pg_tables WHERE schemaname='sales'"); do
+  psql -q -d shop -c "ALTER TABLE sales.$t OWNER TO shop" || exit 1
+done
+psql -q -d shop -c "GRANT ALL ON ALL TABLES IN SCHEMA sales TO shop" || exit 1
+psql -q -d shop -c "GRANT TRUNCATE, REFERENCES, TRIGGER ON ALL TABLES IN SCHEMA sales TO shop" || exit 1
+psql -q -d shop -c "ALTER DEFAULT PRIVILEGES IN SCHEMA sales GRANT ALL ON TABLES TO shop" || exit 1
+echo "PRESTAGE-P1 grants done"
 mkdir -p /c/course/17/shop-db /c/course/18 /c/course/19 /c/course/20 /c/course/21 || exit 1
 cp "$A/l21/pg.env" /c/course/17/shop-db/pg.env || exit 1
 cp "$A/l18/start_queries.py" /c/course/18/ || exit 1
