@@ -1,396 +1,859 @@
 {
  "lecture": 11,
- "session": "l11-p1",
+ "session": "l11p1-capture",
  "cwd": "/c/course",
- "warm": "C:/course/start_stream.py",
+ "warm": "C:/course",
  "prestage": [
-  "rm -rf /c/Users/runneradmin/.vscode/extensions/github.copilot-* /c/Users/runneradmin/.vscode/extensions/github.copilot-chat-*",
-  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
-  "mkdir -p /c/course",
-  "rm -rf /c/course/11",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/start_stream.py /c/course/start_stream.py",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/check_batches.py /c/course/check_batches.py",
-  "ls /c/course"
+  "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
+  "export PGDATABASE=postgres",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/course/17/shop-db",
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=postgres\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/course/11/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/camera_stream.py /c/course/11/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/check_batches.py /c/course/11/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/check_stream.py /c/course/11/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/start_stream.py /c/course/11/"
  ],
  "beats": [
   {
-   "id": "P02_MAKE_PROJECT",
-   "page": "02_make_project",
-   "gui": [
-    "termfocus"
-   ],
-   "lines": [
-    "mkdir 11 @600",
-    "cd 11 @500",
-    "cp ../*.py . @500",
-    "python start_stream.py @900",
-    "cd big-day @500"
-   ],
-   "setup": [],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 0.01,
-   "typeMs": 231,
-   "fixtures": {},
-   "afterSha": {}
-  },
-  {
-   "id": "P03_HINTS",
-   "page": "03_hints",
-   "gui": [
-    "termfocus"
-   ],
-   "lines": [
-    "code . @900"
-   ],
+   "id": "01_OPEN_STREAM_C1",
+   "page": "01_open_stream",
+   "cue": 1,
    "setup": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/hints_stage.py C:/course/11/big-day/scripts/hints.py"
+    "# capture.start: Record this shot last, before part two is recorded. One Git Bash window in /c/course/11/big-day."
    ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 9.84,
-   "typeMs": 400,
-   "fixtures": {},
-   "afterSha": {}
-  },
-  {
-   "id": "P03_HINTS_B",
-   "page": "03_hints",
    "gui": [
-    "fitcode",
-    "wait:900",
-    "open:C:/course/11/big-day/scripts/hints.py",
-    "wait:1400",
-    "key:^{END}",
-    "wait:300",
-    "key:{ENTER}",
-    "wait:250",
-    "typeat:print(total_price(\"45.5\", 2))",
-    "key:^s",
-    "wait:1400",
-    "key:{HOME}",
-    "wait:150",
     "termfocus",
     "wait:500"
    ],
    "lines": [
-    "python scripts/hints.py @1200"
+    "cat /c/course/11/big-day/scripts/readers.py",
+    "python /c/course/11/big-day/scripts/compare.py"
    ],
-   "setup": [],
-   "verify": "",
    "expect": "",
    "expectLines": [],
-   "pad": 2.74,
-   "typeMs": 400,
+   "linesAfter": 0,
+   "pad": 0.47,
    "fixtures": {},
-   "afterSha": {}
+   "afterSha": {},
+   "typeMs": 170,
+   "clipIndex": 1,
+   "narrWindow": 15.6,
+   "typingSec": 15.13,
+   "chars": 89,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 1 at filming"
   },
   {
-   "id": "P05_READ_ALL",
-   "page": "05_read_all",
+   "id": "02_MAKE_PROJECT_C2",
+   "page": "02_make_project",
+   "cue": 2,
+   "setup": [
+    "# the project does not exist yet: the lines create it"
+   ],
    "gui": [
-    "fitcode",
-    "wait:900",
-    "open:C:/course/11/big-day/scripts/readers.py",
-    "wait:1400",
-    "key:^{END}",
-    "wait:300",
-    "key:{ENTER}",
-    "wait:250",
-    "typeat:        return [line.rstrip(\"\\n\") for line in file]",
-    "key:^s",
-    "wait:1400",
-    "key:{HOME}",
-    "wait:150",
     "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cd /c/course",
+    "mkdir -p 11",
+    "cd 11",
+    "python /c/course/11/start_stream.py",
+    "cd big-day",
+    "ls",
+    "wc -l data/big_orders.csv"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 149,
+   "clipIndex": 2,
+   "narrWindow": 15.4,
+   "typingSec": 14.9,
+   "chars": 100,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 2 at filming"
+  },
+  {
+   "id": "03_HINTS_C3",
+   "page": "03_hints",
+   "cue": 3,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/11/big-day. VS Code is open on the same folder."
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/11/big-day/scripts/hints.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:def total_price(price: float, quantity: int) -> float:",
+    "key:{ENTER}",
+    "typeat:    return price * quantity",
+    "key:{ENTER}",
+    "typeat:print(total_price(45.5, 2))",
+    "key:{ENTER}",
+    "typeat:print(total_price(\"45.5\", 2))",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "code /c/course/11/big-day",
+    "python /c/course/11/big-day/scripts/hints.py"
+   ],
+   "expect": "C:/course/11/big-day/hints.py",
+   "expectLines": [
+    "def total_price(price: float, quantity: int) -> float:",
+    "    return price * quantity",
+    "print(total_price(45.5, 2))",
+    "print(total_price(\"45.5\", 2))"
+   ],
+   "linesAfter": 0,
+   "pad": 0.53,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 72,
+   "clipIndex": 3,
+   "narrWindow": 15.36,
+   "typingSec": 14.83,
+   "chars": 206,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 3 at filming"
+  },
+  {
+   "id": "04_TYPE_HINTS_C4",
+   "page": "04_type_hints",
+   "cue": 4,
+   "setup": [],
+   "gui": [
     "wait:500"
    ],
    "lines": [],
-   "setup": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/readers_stage1.py C:/course/11/big-day/scripts/readers.py",
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/compare_stage1.py C:/course/11/big-day/scripts/compare.py"
-   ],
-   "verify": "",
    "expect": "",
    "expectLines": [],
-   "pad": 18.06,
-   "typeMs": 400,
+   "linesAfter": 0,
+   "pad": 17.64,
+   "clipIndex": 4,
    "fixtures": {},
-   "afterSha": {}
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 17.64,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 4 at filming"
   },
   {
-   "id": "P05_READ_ALL_B",
+   "id": "05_READ_ALL_C5",
    "page": "05_read_all",
-   "gui": [
-    "termfocus"
-   ],
-   "lines": [
-    "python scripts/compare.py @1500"
-   ],
-   "setup": [],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 6.56,
-   "typeMs": 400,
-   "fixtures": {},
-   "afterSha": {}
-  },
-  {
-   "id": "P06_BY_HAND",
-   "page": "06_by_hand",
-   "gui": [
-    "termfocus"
-   ],
-   "lines": [
-    "python scripts/by_hand.py @1500"
-   ],
+   "cue": 5,
    "setup": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/by_hand.py C:/course/11/big-day/scripts/by_hand.py"
+    "# capture.start: Same Git Bash window, in /c/course/11/big-day. VS Code is open on the same folder."
    ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 6.24,
-   "typeMs": 400,
-   "fixtures": {},
-   "afterSha": {}
-  },
-  {
-   "id": "P08_FIRST_YIELD",
-   "page": "08_first_yield",
    "gui": [
-    "termfocus"
-   ],
-   "lines": [
-    "python scripts/slow.py @1500"
-   ],
-   "setup": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/slow.py C:/course/11/big-day/scripts/slow.py"
-   ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 4.72,
-   "typeMs": 400,
-   "fixtures": {},
-   "afterSha": {}
-  },
-  {
-   "id": "P10_READ_LINES",
-   "page": "10_read_lines",
-   "gui": [
-    "fitcode",
-    "wait:900",
+    "wait:600",
     "open:C:/course/11/big-day/scripts/readers.py",
-    "wait:1400",
+    "wait:1500",
     "key:^{END}",
-    "wait:300",
     "key:{ENTER}",
-    "wait:250",
+    "typeat:from pathlib import Path",
+    "key:{ENTER}",
+    "typeat:def read_all(path: str) -> list[str]:",
+    "key:{ENTER}",
+    "typeat:    with Path(path).open(encoding=\"utf-8\") as file:",
+    "key:{ENTER}",
+    "typeat:        return [line.rstrip(\"\\n\") for line in file]",
+    "open:C:/course/11/big-day/scripts/compare.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:from meter import measure",
+    "key:^g",
+    "key:1",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:from readers import read_all",
+    "key:^g",
+    "key:2",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "typeat:print(\"List      :\", measure(read_all, \"data/big_orders.csv\"))",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/11/big-day/scripts/compare.py"
+   ],
+   "expect": "C:/course/11/big-day/compare.py",
+   "expectLines": [
+    "from pathlib import Path",
+    "def read_all(path: str) -> list[str]:",
+    "    with Path(path).open(encoding=\"utf-8\") as file:",
+    "        return [line.rstrip(\"\\n\") for line in file]",
+    "from meter import measure",
+    "from readers import read_all",
+    "print(\"List      :\", measure(read_all, \"data/big_orders.csv\"))"
+   ],
+   "linesAfter": 0,
+   "pad": 0.57,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 48,
+   "clipIndex": 5,
+   "narrWindow": 16.12,
+   "typingSec": 15.55,
+   "chars": 324,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 5 at filming"
+  },
+  {
+   "id": "06_BY_HAND_C6",
+   "page": "06_by_hand",
+   "cue": 6,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/11/big-day. VS Code is open on the same folder."
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/11/big-day/scripts/by_hand.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:orders = iter([\"Rice\", \"Tea\"])",
+    "key:{ENTER}",
+    "typeat:print(next(orders))",
+    "key:{ENTER}",
+    "typeat:print(next(orders))",
+    "key:{ENTER}",
+    "typeat:print(next(orders))",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/11/big-day/scripts/by_hand.py"
+   ],
+   "expect": "C:/course/11/big-day/by_hand.py",
+   "expectLines": [
+    "orders = iter([\"Rice\", \"Tea\"])",
+    "print(next(orders))",
+    "print(next(orders))",
+    "print(next(orders))"
+   ],
+   "linesAfter": 0,
+   "pad": 0.51,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 127,
+   "clipIndex": 6,
+   "narrWindow": 17.4,
+   "typingSec": 16.89,
+   "chars": 133,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 6 at filming"
+  },
+  {
+   "id": "07_ITERATOR_C7",
+   "page": "07_iterator",
+   "cue": 7,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.04,
+   "clipIndex": 7,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 14.04,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 7 at filming"
+  },
+  {
+   "id": "08_FIRST_YIELD_C8",
+   "page": "08_first_yield",
+   "cue": 8,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/11/big-day. VS Code is open on the same folder."
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/11/big-day/scripts/slow.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:def steps():",
+    "key:{ENTER}",
+    "typeat:    print(\"Working on 1\")",
+    "key:{ENTER}",
+    "typeat:    yield 1",
+    "key:{ENTER}",
+    "typeat:    print(\"Working on 2\")",
+    "key:{ENTER}",
+    "typeat:    yield 2",
+    "key:{ENTER}",
+    "typeat:numbers = steps()",
+    "key:{ENTER}",
+    "typeat:print(\"Nothing yet\")",
+    "key:{ENTER}",
+    "typeat:print(\"Got\", next(numbers))",
+    "key:{ENTER}",
+    "typeat:print(\"Got\", next(numbers))",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/11/big-day/scripts/slow.py"
+   ],
+   "expect": "C:/course/11/big-day/slow.py",
+   "expectLines": [
+    "def steps():",
+    "    print(\"Working on 1\")",
+    "    yield 1",
+    "    print(\"Working on 2\")",
+    "    yield 2",
+    "numbers = steps()",
+    "print(\"Nothing yet\")",
+    "print(\"Got\", next(numbers))"
+   ],
+   "linesAfter": 0,
+   "pad": 0.58,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 68,
+   "clipIndex": 8,
+   "narrWindow": 15.4,
+   "typingSec": 14.82,
+   "chars": 218,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 8 at filming"
+  },
+  {
+   "id": "09_GENERATOR_C9",
+   "page": "09_generator",
+   "cue": 9,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.64,
+   "clipIndex": 9,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 14.64,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 9 at filming"
+  },
+  {
+   "id": "10_READ_LINES_C10",
+   "page": "10_read_lines",
+   "cue": 10,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/11/big-day. VS Code is open on the same folder."
+   ],
+   "gui": [
+    "wait:600",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:from collections.abc import Iterator",
+    "key:{ENTER}",
+    "typeat:def read_lines(path: str) -> Iterator[str]:",
+    "key:{ENTER}",
+    "typeat:    with Path(path).open(encoding=\"utf-8\") as file:",
+    "key:{ENTER}",
+    "typeat:        for line in file:",
+    "key:{ENTER}",
     "typeat:            yield line.rstrip(\"\\n\")",
     "key:^s",
-    "wait:1400",
-    "key:{HOME}",
-    "wait:150",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.53,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 77,
+   "clipIndex": 10,
+   "narrWindow": 15.16,
+   "typingSec": 14.63,
+   "chars": 190,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 10 at filming"
+  },
+  {
+   "id": "11_TWO_LINES_C11",
+   "page": "11_two_lines",
+   "cue": 11,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/11/big-day. VS Code is open on the same folder."
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/11/big-day/scripts/two_lines.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:from readers import read_lines",
+    "key:{ENTER}",
+    "typeat:lines = read_lines(\"data/big_orders.csv\")",
+    "key:{ENTER}",
+    "typeat:print(next(lines))",
+    "key:{ENTER}",
+    "typeat:print(next(lines))",
+    "key:{ENTER}",
+    "typeat:print(lines)",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
     "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/11/big-day/scripts/two_lines.py"
+   ],
+   "expect": "C:/course/11/big-day/two_lines.py",
+   "expectLines": [
+    "from readers import read_lines",
+    "lines = read_lines(\"data/big_orders.csv\")",
+    "print(next(lines))",
+    "print(next(lines))",
+    "print(lines)"
+   ],
+   "linesAfter": 0,
+   "pad": 0.45,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 78,
+   "clipIndex": 11,
+   "narrWindow": 13.48,
+   "typingSec": 13.03,
+   "chars": 167,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 11 at filming"
+  },
+  {
+   "id": "12_COMPARE_C12",
+   "page": "12_compare",
+   "cue": 12,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/11/big-day. VS Code is open on the same folder."
+   ],
+   "gui": [
+    "wait:600",
+    "key:^g",
+    "key:2",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
+    "typeat:from readers import read_all, read_lines",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:print(\"Generator :\", measure(read_lines, \"data/big_orders.csv\"))",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/11/big-day/scripts/compare.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.43,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 91,
+   "clipIndex": 12,
+   "narrWindow": 14.08,
+   "typingSec": 13.65,
+   "chars": 150,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 12 at filming"
+  },
+  {
+   "id": "13_WHY_SMALL_C13",
+   "page": "13_why_small",
+   "cue": 13,
+   "setup": [],
+   "gui": [
     "wait:500"
    ],
    "lines": [],
-   "setup": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/readers_stage2.py C:/course/11/big-day/scripts/readers.py"
-   ],
-   "verify": "",
    "expect": "",
    "expectLines": [],
-   "pad": 14.66,
-   "typeMs": 400,
+   "linesAfter": 0,
+   "pad": 17.96,
+   "clipIndex": 13,
    "fixtures": {},
-   "afterSha": {}
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 17.96,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 13 at filming"
   },
   {
-   "id": "P11_TWO_LINES",
-   "page": "11_two_lines",
-   "gui": [
-    "termfocus"
-   ],
-   "lines": [
-    "python scripts/two_lines.py @1200"
-   ],
-   "setup": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/two_lines.py C:/course/11/big-day/scripts/two_lines.py"
-   ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 2.1,
-   "typeMs": 400,
-   "fixtures": {},
-   "afterSha": {}
-  },
-  {
-   "id": "P12_COMPARE",
-   "page": "12_compare",
-   "gui": [
-    "termfocus"
-   ],
-   "lines": [
-    "python scripts/compare.py @1500"
-   ],
-   "setup": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/compare.py C:/course/11/big-day/scripts/compare.py"
-   ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 3.4,
-   "typeMs": 400,
-   "fixtures": {},
-   "afterSha": {}
-  },
-  {
-   "id": "P14_STOP_EARLY",
+   "id": "14_STOP_EARLY_C14",
    "page": "14_stop_early",
-   "gui": [
-    "termfocus"
-   ],
-   "lines": [
-    "python scripts/first_big.py @1500"
-   ],
+   "cue": 14,
    "setup": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/first_big.py C:/course/11/big-day/scripts/first_big.py"
+    "# capture.start: Same Git Bash window, in /c/course/11/big-day. VS Code is open on the same folder."
    ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 3.56,
-   "typeMs": 400,
-   "fixtures": {},
-   "afterSha": {}
-  },
-  {
-   "id": "P16_CHAIN",
-   "page": "16_chain",
    "gui": [
-    "termfocus"
-   ],
-   "lines": [
-    "python scripts/chain.py @1500"
-   ],
-   "setup": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/chain.py C:/course/11/big-day/scripts/chain.py"
-   ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 5.44,
-   "typeMs": 400,
-   "fixtures": {},
-   "afterSha": {}
-  },
-  {
-   "id": "P18_USED_ONCE",
-   "page": "18_used_once",
-   "gui": [
-    "termfocus"
-   ],
-   "lines": [
-    "python scripts/once.py @1200"
-   ],
-   "setup": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/once.py C:/course/11/big-day/scripts/once.py"
-   ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 8.54,
-   "typeMs": 400,
-   "fixtures": {},
-   "afterSha": {}
-  },
-  {
-   "id": "P18_USED_ONCE_B",
-   "page": "18_used_once",
-   "gui": [
-    "termfocus"
-   ],
-   "lines": [
-    "python scripts/once.py @1200"
-   ],
-   "setup": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/once_fixed.py C:/course/11/big-day/scripts/once.py"
-   ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 8.54,
-   "typeMs": 400,
-   "fixtures": {},
-   "afterSha": {}
-  },
-  {
-   "id": "P21_CHECK_BATCHES",
-   "page": "21_check_batches",
-   "gui": [
-    "termfocus"
-   ],
-   "lines": [
-    "python ../check_batches.py @1500"
-   ],
-   "setup": [
-    "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l11/p1/batches_broken.py C:/course/11/big-day/scripts/batches.py"
-   ],
-   "verify": "",
-   "expect": "",
-   "expectLines": [],
-   "pad": 2.72,
-   "typeMs": 400,
-   "fixtures": {},
-   "afterSha": {}
-  },
-  {
-   "id": "P21_CHECK_BATCHES_B",
-   "page": "21_check_batches",
-   "gui": [
-    "fitcode",
-    "wait:900",
-    "open:C:/course/11/big-day/scripts/batches.py",
-    "wait:1400",
+    "wait:600",
+    "open:C:/course/11/big-day/scripts/first_big.py",
+    "wait:1500",
     "key:^{END}",
-    "wait:300",
     "key:{ENTER}",
-    "wait:250",
-    "typeat:    if batch:",
+    "typeat:from readers import read_lines",
     "key:{ENTER}",
-    "wait:250",
-    "typeat:        yield batch",
+    "typeat:count = 0",
+    "key:{ENTER}",
+    "typeat:for line in read_lines(\"data/big_orders.csv\"):",
+    "key:{ENTER}",
+    "typeat:    count += 1",
+    "key:{ENTER}",
+    "typeat:    if line.endswith(\",20\"):",
+    "key:{ENTER}",
+    "typeat:        break",
+    "key:{ENTER}",
+    "typeat:print(line)",
+    "key:{ENTER}",
+    "typeat:print(\"Lines read :\", count)",
+    "wait:500",
     "key:^s",
-    "wait:1400",
-    "key:{HOME}",
-    "wait:150",
+    "wait:1200",
     "termfocus",
     "wait:500"
    ],
    "lines": [
-    "python ../check_batches.py @1500"
+    "python /c/course/11/big-day/scripts/first_big.py"
    ],
+   "expect": "C:/course/11/big-day/first_big.py",
+   "expectLines": [
+    "from readers import read_lines",
+    "count = 0",
+    "for line in read_lines(\"data/big_orders.csv\"):",
+    "    count += 1",
+    "    if line.endswith(\",20\"):",
+    "        break",
+    "print(line)",
+    "print(\"Lines read :\", count)"
+   ],
+   "linesAfter": 0,
+   "pad": 0.4,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 68,
+   "clipIndex": 14,
+   "narrWindow": 15.84,
+   "typingSec": 15.44,
+   "chars": 227,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 14 at filming"
+  },
+  {
+   "id": "15_LAZY_C15",
+   "page": "15_lazy",
+   "cue": 15,
    "setup": [],
-   "verify": "",
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
    "expect": "",
    "expectLines": [],
-   "pad": 2.72,
-   "typeMs": 400,
+   "linesAfter": 0,
+   "pad": 17.28,
+   "clipIndex": 15,
    "fixtures": {},
-   "afterSha": {}
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 17.28,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 15 at filming"
+  },
+  {
+   "id": "16_CHAIN_C16",
+   "page": "16_chain",
+   "cue": 16,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/11/big-day. VS Code is open on the same folder."
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/11/big-day/scripts/chain.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:import csv",
+    "key:{ENTER}",
+    "typeat:from readers import read_lines",
+    "key:{ENTER}",
+    "typeat:def only(rows, product):",
+    "key:{ENTER}",
+    "typeat:    for row in rows:",
+    "key:{ENTER}",
+    "typeat:        if row[\"product\"] == product:",
+    "key:{ENTER}",
+    "typeat:            yield row",
+    "key:{ENTER}",
+    "typeat:rows = csv.DictReader(read_lines(\"data/big_orders.csv\"))",
+    "key:{ENTER}",
+    "typeat:tea = only(rows, \"Tea 250 g\")",
+    "key:{ENTER}",
+    "typeat:print(\"Tea units :\", sum(int(row[\"quantity\"]) for row in tea))",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/11/big-day/scripts/chain.py"
+   ],
+   "expect": "C:/course/11/big-day/chain.py",
+   "expectLines": [
+    "import csv",
+    "from readers import read_lines",
+    "def only(rows, product):",
+    "    for row in rows:",
+    "        if row[\"product\"] == product:",
+    "            yield row",
+    "rows = csv.DictReader(read_lines(\"data/big_orders.csv\"))",
+    "tea = only(rows, \"Tea 250 g\")"
+   ],
+   "linesAfter": 0,
+   "pad": 0.34,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 48,
+   "clipIndex": 16,
+   "narrWindow": 16.32,
+   "typingSec": 15.98,
+   "chars": 333,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 16 at filming"
+  },
+  {
+   "id": "17_WHO_ASKS_C17",
+   "page": "17_who_asks",
+   "cue": 17,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.88,
+   "clipIndex": 17,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 14.88,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 17 at filming"
+  },
+  {
+   "id": "18_USED_ONCE_C18",
+   "page": "18_used_once",
+   "cue": 18,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/11/big-day. VS Code is open on the same folder."
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/11/big-day/scripts/once.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:from readers import read_lines",
+    "key:{ENTER}",
+    "typeat:lines = read_lines(\"data/orders.csv\")",
+    "key:{ENTER}",
+    "typeat:print(len(list(lines)))",
+    "key:{ENTER}",
+    "typeat:print(len(list(lines)))",
+    "key:^g",
+    "key:4",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
+    "typeat:print(len(list(read_lines(\"data/orders.csv\"))))",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python /c/course/11/big-day/scripts/once.py",
+    "python /c/course/11/big-day/scripts/once.py"
+   ],
+   "expect": "C:/course/11/big-day/once.py",
+   "expectLines": [
+    "from readers import read_lines",
+    "lines = read_lines(\"data/orders.csv\")",
+    "print(len(list(lines)))",
+    "print(len(list(lines)))",
+    "print(len(list(read_lines(\"data/orders.csv\"))))"
+   ],
+   "linesAfter": 0,
+   "pad": 0.38,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 57,
+   "clipIndex": 18,
+   "narrWindow": 14.4,
+   "typingSec": 14.02,
+   "chars": 246,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 18 at filming"
+  },
+  {
+   "id": "19_WHEN_IT_STOPS_C19",
+   "page": "19_when_it_stops",
+   "cue": 19,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 17.96,
+   "clipIndex": 19,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 17.96,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 19 at filming"
+  },
+  {
+   "id": "20_YOUR_TURN_BATCHES_C20",
+   "page": "20_your_turn_batches",
+   "cue": 20,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 16.88,
+   "clipIndex": 20,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 16.88,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 20 at filming"
+  },
+  {
+   "id": "21_CHECK_BATCHES_C21",
+   "page": "21_check_batches",
+   "cue": 21,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/11/big-day. VS Code is open on the same folder. Before recording, off camera, save scripts/batches.py with these eight lines, spaces included: from collections.abc import Iterable, Iterator | def in_batches(items: Iterable, size: int) -> Iterator[list]: |     batch = [] |     for item in items: |         batch.append(item) |         if len(batch) == size: |             yield batch |             batch = []"
+   ],
+   "gui": [
+    "wait:600",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:    if batch:",
+    "key:{ENTER}",
+    "typeat:        yield batch",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cat /c/course/11/big-day/scripts/batches.py",
+    "python /c/course/11/check_batches.py",
+    "python /c/course/11/check_batches.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 0.52,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 111,
+   "clipIndex": 21,
+   "narrWindow": 16.84,
+   "typingSec": 16.32,
+   "chars": 147,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 21 at filming"
+  },
+  {
+   "id": "22_YOU_CAN_C22",
+   "page": "22_you_can",
+   "cue": 22,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 15.76,
+   "clipIndex": 22,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 15.76,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 22 at filming"
+  },
+  {
+   "id": "23_NEXT_PART_C23",
+   "page": "23_next_part",
+   "cue": 23,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.32,
+   "clipIndex": 23,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 14.32,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 23 at filming"
   }
  ],
- "declares": {
-  "P02_MAKE_PROJECT": [
-   "C:/course/11/start_stream.py",
-   "C:/course/11/check_batches.py"
-  ]
- }
+ "declares": {}
 }
