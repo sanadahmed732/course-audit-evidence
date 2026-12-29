@@ -150,7 +150,7 @@
     "wait:900",
     "newfile",
     "wait:900",
-    "typeat:DROP SCHEMA IF EXISTS sales CASCADE;\nCREATE SCHEMA sales;\nCREATE TABLE sales.customers (\n    customer_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    card text NOT NULL UNIQUE,\n    name text NOT NULL,\n    phone text NOT NULL\n);\nCREATE TABLE sales.orders (\n    order_id integer PRIMARY KEY,\n    customer_id integer NOT NULL REFERENCES sales.customers,\n    ordered_on date NOT NULL\n);",
+    "type:DROP SCHEMA IF EXISTS sales CASCADE;\nCREATE SCHEMA sales;\nCREATE TABLE sales.customers (\n    customer_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    card text NOT NULL UNIQUE,\n    name text NOT NULL,\n    phone text NOT NULL\n);\nCREATE TABLE sales.orders (\n    order_id integer PRIMARY KEY,\n    customer_id integer NOT NULL REFERENCES sales.customers,\n    ordered_on date NOT NULL\n);",
     "wait:500",
     "save:tables.sql",
     "wait:1200",
@@ -264,6 +264,7 @@
     "wait:500"
    ],
    "lines": [
+    "grep -c \"^);$\" tables.sql",
     "psql -d tanta -f tables.sql",
     "psql -d tanta -f few.sql",
     "psql -d tanta -c \"INSERT INTO sales.lines (order_id, product_id, quantity, price) VALUES (1, 1, 3, 30.00)\"",
@@ -274,6 +275,7 @@
    "verify": "",
    "expect": "",
    "expectLines": [
+    "4",
     "CREATE TABLE",
     "violates unique constraint",
     "DELETE 1"
@@ -362,6 +364,7 @@
     "wait:500"
    ],
    "lines": [
+    "grep -c \"^    }\" erd.md",
     "python draw_erd.py",
     "start erd.html"
    ],
@@ -369,6 +372,7 @@
    "verify": "",
    "expect": "",
    "expectLines": [
+    "4",
     "4 tables",
     "3 links"
    ],
@@ -457,12 +461,14 @@
     "wait:500"
    ],
    "lines": [
+    "grep -c \"is paid by\" erd.md",
     "python ../check_model.py --part 1"
    ],
    "setup": [],
    "verify": "",
    "expect": "READY",
    "expectLines": [
+    "1",
     "OK",
     "READY"
    ],

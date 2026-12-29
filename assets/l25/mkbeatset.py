@@ -116,7 +116,7 @@ def part_one():
         gui=['termfocus', 'wait:500', 'wait:400'],
         lines=['code .']))
     beats.append(beat('P09_WRITE', '09_two_tables', 9,
-        gui=['wait:900', 'newfile', 'wait:900', 'typeat:' + TABLES_SQL, 'wait:500',
+        gui=['wait:900', 'newfile', 'wait:900', 'type:' + TABLES_SQL, 'wait:500',
              'save:tables.sql', 'wait:1200', 'termfocus', 'wait:500'],
         declares=['C:/course/25/shop-model/tables.sql']))
     beats.append(beat('P09_RUN', '09_two_tables', 9,
@@ -139,11 +139,11 @@ def part_one():
         gui=['open:tables.sql', 'wait:1200', 'key:^{END}', 'wait:300', 'key:{ENTER}', 'wait:150',
              'typeat:' + TABLES_ADD, 'wait:500', 'key:^s', 'wait:1200', 'termfocus', 'wait:500']))
     beats.append(beat('P13_RUN', '13_line_between', 13,
-        lines=['psql -d tanta -f tables.sql', 'psql -d tanta -f few.sql',
+        lines=['grep -c "^);$" tables.sql', 'psql -d tanta -f tables.sql', 'psql -d tanta -f few.sql',
                'psql -d tanta -c "INSERT INTO sales.lines (order_id, product_id, quantity, price) VALUES (1, 1, 3, 30.00)"',
                'psql -d tanta -c "DELETE FROM sales.orders WHERE order_id = 1"',
                'psql -d tanta -c "SELECT count(*) FROM sales.lines"'],
-        expectLines=['CREATE TABLE', 'violates unique constraint', 'DELETE 1']))
+        expectLines=['4', 'CREATE TABLE', 'violates unique constraint', 'DELETE 1']))
 
     # cue 16 - draw with words
     beats.append(beat('P16_DRAW', '16_draw_with_words', 16,
@@ -157,8 +157,8 @@ def part_one():
              'key:{ENTER}', 'wait:150', 'typeat:' + ERD_LINES_BLOCK, 'wait:500',
              'key:^s', 'wait:1200', 'termfocus', 'wait:500']))
     beats.append(beat('P16_REDRAW', '16_draw_with_words', 16,
-        lines=['python draw_erd.py', 'start erd.html'],
-        expectLines=['4 tables', '3 links']))
+        lines=['grep -c "^    }" erd.md', 'python draw_erd.py', 'start erd.html'],
+        expectLines=['4', '4 tables', '3 links']))
 
     # cue 20 - one payment (check, fix, check, git)
     beats.append(beat('P20_CHECK', '20_one_payment', 20,
@@ -173,9 +173,9 @@ def part_one():
              'typeat:    orders ||--o{ payments : "is paid by"', 'wait:400', 'key:^s', 'wait:800',
              'termfocus', 'wait:400']))
     beats.append(beat('P20_CHECK2', '20_one_payment', 20,
-        lines=['python ../check_model.py --part 1'],
+        lines=['grep -c "is paid by" erd.md', 'python ../check_model.py --part 1'],
         expect='READY',
-        expectLines=['OK', 'READY']))
+        expectLines=['1', 'OK', 'READY']))
     beats.append(beat('P20_GIT', '20_one_payment', 20,
         lines=['git init -b main', 'git add .', 'git commit -m "Answer part one"'],
         expectLines=['Initialized empty Git repository', 'files changed']))
@@ -245,7 +245,7 @@ def part_two():
     beats.append(beat('P07_CODE', '25-P07_into_rows', '25-P07',
         gui=['termfocus', 'wait:500', 'wait:400'], lines=['code .']))
     beats.append(beat('P07_WRITE', '25-P07_into_rows', '25-P07',
-        gui=['wait:900', 'newfile', 'wait:900', 'typeat:' + FIRST_SQL, 'wait:500',
+        gui=['wait:900', 'newfile', 'wait:900', 'type:' + FIRST_SQL, 'wait:500',
              'save:first.sql', 'wait:1200', 'termfocus', 'wait:500'],
         declares=['C:/course/25/shop-model/first.sql']))
     beats.append(beat('P07_RUN', '25-P07_into_rows', '25-P07',
@@ -259,7 +259,7 @@ def part_two():
         expect='violates not-null constraint',
         expectLines=['violates not-null constraint']))
     beats.append(beat('P09_WRITE', '25-P09_sugar_has_a_place', '25-P09',
-        gui=['wait:600', 'newfile', 'wait:900', 'typeat:' + SECOND_SQL, 'wait:500',
+        gui=['wait:600', 'newfile', 'wait:900', 'type:' + SECOND_SQL, 'wait:500',
              'save:second.sql', 'wait:1200', 'termfocus', 'wait:500'],
         declares=['C:/course/25/shop-model/second.sql']))
     beats.append(beat('P09_RUN', '25-P09_sugar_has_a_place', '25-P09',
@@ -269,7 +269,7 @@ def part_two():
         expectLines=['CREATE TABLE', 'INSERT 0 1', 'Sugar']))
 
     beats.append(beat('P11_WRITE', '25-P11_two_monas', '25-P11',
-        gui=['wait:600', 'newfile', 'wait:900', 'typeat:' + THIRD_SQL, 'wait:500',
+        gui=['wait:600', 'newfile', 'wait:900', 'type:' + THIRD_SQL, 'wait:500',
              'save:third.sql', 'wait:1200', 'termfocus', 'wait:500'],
         declares=['C:/course/25/shop-model/third.sql']))
     beats.append(beat('P11_FAIL', '25-P11_two_monas', '25-P11',
