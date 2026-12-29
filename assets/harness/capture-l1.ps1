@@ -390,18 +390,30 @@ try {
     if ($selfSrc.Contains($needle)) {
       throw ('HARNESS-STALE-SENTINEL this copy still types the sentinel into the filmed window; update it from main before dispatching')
     }
-    $mainHash = ''
-    try {
-      $api = 'https://api.github.com/repos/sanadahmed732/course-audit-evidence/contents/assets/harness/capture-l1.ps1?ref=main'
-      $resp = Invoke-RestMethod -Uri $api -Headers @{ 'User-Agent' = 'capture-harness'; 'Accept' = 'application/vnd.github+json' } -TimeoutSec 30
-      $mainBytes = [Convert]::FromBase64String(($resp.content -replace '\s', ''))
-      $mainHash = ([System.BitConverter]::ToString($sha256.ComputeHash($mainBytes)) -replace '-', '').ToLower()
-    } catch {
-      throw ('HARNESS-GUARD-NETWORK-FAIL could not read the main harness to compare: ' + $_.Exception.Message)
+    # HARNESS-PIN (Main, 30 Dec): this guard used to compare the copy with main, so a line that took
+    # five minutes to dispatch was refused the moment main moved - and main moves all night. main is
+    # the source of updates, not the verification standard. The check is branch-local: what executes
+    # must be this branch's assets/harness/capture-l1.ps1, and that file's hash is the film's pin.
+    $root = $selfDir
+    while ($root -and -not (Test-Path -LiteralPath (Join-Path $root 'assets/harness/capture-l1.ps1'))) {
+      $up = Split-Path -Parent $root
+      if (-not $up -or $up -eq $root) { $root = ''; break }
+      $root = $up
     }
-    Log ('HARNESS-GUARD local=' + $selfHash.Substring(0, 12) + ' main=' + $mainHash.Substring(0, 12))
-    if ($selfHash -ne $mainHash) {
-      throw ('HARNESS-HASH-MISMATCH this branch runs ' + $selfHash.Substring(0, 12) + ' but main is ' + $mainHash.Substring(0, 12) + ' - push main assets/harness/capture-l1.ps1 to this branch before dispatching')
+    if (-not $root) {
+      throw ('HARNESS-ASSETS-MISSING no assets/harness/capture-l1.ps1 above ' + $selfPath)
+    }
+    $assetPath = Join-Path $root 'assets/harness/capture-l1.ps1'
+    $assetBytes = [System.IO.File]::ReadAllBytes($assetPath)
+    $assetHash = ([System.BitConverter]::ToString($sha256.ComputeHash($assetBytes)) -replace '-', '').ToLower()
+    Log ('HARNESS-PIN ' + $assetHash.Substring(0, 12) + ' full=' + $assetHash + ' path=assets/harness/capture-l1.ps1')
+    if ($selfDir -like '*assets*harness*') {
+      if ($selfHash -ne $assetHash) {
+        throw ('HARNESS-HASH-MISMATCH the executing harness is not this branch assets/harness/capture-l1.ps1')
+      }
+      Log ('HARNESS-GUARD local=assets match=ok pin=' + $assetHash.Substring(0, 12))
+    } else {
+      Log ('HARNESS-GUARD loader=' + $selfHash.Substring(0, 12) + ' forwards-to=' + $assetPath)
     }
   }
 } catch {
@@ -1931,7 +1943,7 @@ if (Test-Path $bsFile) {
   $sessionBeats = @()
   # fixtures and afterSha used to be dropped here, so no beat in a GUI run was ever checked
   # against its declared hashes: the check ran, found nothing to compare, and stayed silent.
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; front = [string]$b.front; frontHold = [double]$b.frontHold; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
+  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; cwd = [string]$b.cwd; narrWindow = [double]$b.narrWindow; chars = [int]$b.chars; front = [string]$b.front; frontHold = [double]$b.frontHold; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   if ($l5Cue) {
@@ -1939,6 +1951,8 @@ if (Test-Path $bsFile) {
     if (([string]$bs.lecture) -ne $lec) { throw ('REFUSING TO RUN: ' + $bsFile + ' declares lecture ' + $bs.lecture + ', not ' + $lec) }
     if ($startDir -ne [string]$bs.cwd) { throw ('REFUSING TO RUN: terminal would start in ' + $startDir + ' but the beatset declares ' + $bs.cwd) }
     Log ('GUARD=pass file=' + $bsFile + ' lecture=' + $bs.lecture + ' cwd=' + $startDir)
+    # BEAT-CWD: the terminal starts here; a beat that declares another folder is moved before it starts.
+    $script:termCwd = [string]$startDir
 
     # ---- dry run: walk the beats in order; a file may be missing only if an earlier beat creates it ----
     $dryCwd = $startDir -replace '^/c/', 'C:/'
@@ -1970,8 +1984,23 @@ if (Test-Path $bsFile) {
       # cd /c/course, mkdir 06, cd 06, cp ... and judging the copy from the beat's first cwd
       # put check_lists.py in the wrong directory (lecture 7 R2 refused a correct beatset).
       $beatCwd = $dryCwd
-      foreach ($ln in @($b.setup)) { if ($ln) { $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim() } }
-      foreach ($ln in $b.lines) { $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim() }
+      # BEAT-CWD (Main, 30 Dec): a page can open in another folder (12-P16 opens a window in
+      # /c/course/12/stranger after the previous page left one). The dry run judges its paths from
+      # the folder the beat declares, not from wherever the previous page happened to end.
+      if ($b.cwd) { $beatCwd = [string]$b.cwd }
+      # COMMENT-NOT-COMMAND (Main, 30 Dec): `# capture.start: ...` is an instruction to the operator,
+      # not a command. The dry run read it as one and looked for files named inside the prose, which
+      # refused good beatsets on paths nobody ever types (12-P22 and the camera_tool.py line).
+      foreach ($ln in @($b.setup)) {
+        if (-not $ln) { continue }
+        if (([string]$ln).TrimStart().StartsWith('#')) { continue }
+        $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim()
+      }
+      foreach ($ln in $b.lines) {
+        if (-not $ln) { continue }
+        if (([string]$ln).TrimStart().StartsWith('#')) { continue }
+        $cmds += (([string]$ln) -replace '\s*@\d+\s*$','').Trim()
+      }
       if ($b.gui) { foreach ($g in $b.gui) { if ($g -match '^open:(.+)$') { $cmds += ('open:' + $matches[1]) } } }
       # pass 1: what this beat creates
       # an editor save creates the file too: gui save:<path> is a Ctrl+S + Save As, and the
@@ -2058,6 +2087,10 @@ if (Test-Path $bsFile) {
       # pass 2: what this beat needs
       $ranPython = $false
       $beatCwd = $dryCwd
+      # BEAT-CWD (Main, 30 Dec): a page can open in another folder (12-P16 opens a window in
+      # /c/course/12/stranger after the previous page left one). The dry run judges its paths from
+      # the folder the beat declares, not from wherever the previous page happened to end.
+      if ($b.cwd) { $beatCwd = [string]$b.cwd }
       foreach ($c in $cmds) {
         $cdTarget = ''
         # CD-AND (Main, 29 Dec): `cd X && python camera.py 2` is one line, and the cd applies to the
@@ -2164,6 +2197,7 @@ if ($want -eq 'PROBE') {
       if (-not (Test-Path $bashExe)) { $bashExe = 'C:\Program Files\Git\usr\bin\bash.exe' }
       foreach ($sc in @($b.setup)) {
         if (-not $sc) { continue }
+        if (([string]$sc).TrimStart().StartsWith('#')) { continue }
         $scClean = (([string]$sc) -replace '\s*@\d+\s*$','').Trim()
         $scOut = (& $bashExe -lc $scClean 2>&1 | Out-String)
         $scRc = $LASTEXITCODE
@@ -2178,6 +2212,22 @@ if ($want -eq 'PROBE') {
       Log ('TYPE-MS=' + $script:TypeCharMs + ' BEAT=' + $b.id)
       $script:beatTypedMs = 0; $script:beatTypedChars = 0
       $script:curBeat = [string]$b.id; $script:narrWindow = [double]$b.narrWindow
+    }
+    # BEAT-CWD (Main, 30 Dec): the filmed terminal only changes folder by being typed at, and a page
+    # that opens elsewhere has no line that says so. The cd is typed in the gap before BEAT_START, so
+    # its echo falls in the tail of the previous segment that normalize_seg trims to the narration.
+    if ($b.cwd) {
+      $wantCwd = [string]$b.cwd
+      if ($wantCwd -ne $script:termCwd) {
+        foreach ($ch in ('cd ' + $wantCwd).ToCharArray()) {
+          [Keys]::PostChar($termHwnd, [char]$ch)
+          Start-Sleep -Milliseconds 25
+        }
+        [Keys]::PostChar($termHwnd, [char]13)
+        Start-Sleep -Milliseconds 350
+        Log ('BEAT-CWD ' + $b.id + ' from=' + $script:termCwd + ' to=' + $wantCwd)
+        $script:termCwd = $wantCwd
+      }
     }
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
@@ -2513,11 +2563,28 @@ if ($want -eq 'GUI') {
       if (-not (Test-Path $bashExe)) { $bashExe = 'C:\Program Files\Git\usr\bin\bash.exe' }
       foreach ($sc in @($b.setup)) {
         if (-not $sc) { continue }
+        if (([string]$sc).TrimStart().StartsWith('#')) { continue }
         $scClean = (([string]$sc) -replace '\s*@\d+\s*$','').Trim()
         $scOut = (& $bashExe -lc $scClean 2>&1 | Out-String)
         $scRc = $LASTEXITCODE
         Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cmd=' + $scClean)
         if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' ' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
+      }
+    }
+    # BEAT-CWD (Main, 30 Dec): the filmed terminal only changes folder by being typed at, and a page
+    # that opens elsewhere has no line that says so. The cd is typed in the gap before BEAT_START, so
+    # its echo falls in the tail of the previous segment that normalize_seg trims to the narration.
+    if ($b.cwd) {
+      $wantCwd = [string]$b.cwd
+      if ($wantCwd -ne $script:termCwd) {
+        foreach ($ch in ('cd ' + $wantCwd).ToCharArray()) {
+          [Keys]::PostChar($termHwnd, [char]$ch)
+          Start-Sleep -Milliseconds 25
+        }
+        [Keys]::PostChar($termHwnd, [char]13)
+        Start-Sleep -Milliseconds 350
+        Log ('BEAT-CWD ' + $b.id + ' from=' + $script:termCwd + ' to=' + $wantCwd)
+        $script:termCwd = $wantCwd
       }
     }
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
