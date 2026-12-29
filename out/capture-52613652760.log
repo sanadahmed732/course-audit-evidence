@@ -1,0 +1,38 @@
+21:06:07 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1 sha256=0c8a7eda4ff4de113ea7cb6ac65d114f15287e106f149ddd78ea8243aa1ba083 bytes=216669
+21:06:07 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+21:06:07 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+21:06:07 NOTIF-FAIL Attempted to perform an unauthorized operation.
+21:06:07 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+21:06:12 DISPLAY_SET rc=0
+SCREEN=1920x1080
+21:07:00 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+21:07:00 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+21:07:04 DUCKDB-OK 2.0.1
+21:07:04 STAGE=C:\course\01 with data, scripts, logs
+21:07:04 STAGE-CONTROL=C:\course\01-foundations\hello.py
+21:07:04 STAGE=assets/l2 into 02\scripts (early)
+21:07:04 STAGE=C:\course\02 with inbox, data, scripts, logs
+21:07:06 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+21:07:06 STAGE05-SOURCE=out/BEATSET-L49.json stage05=False
+21:07:06 STAGE=files from assets/l1
+21:07:17 PYMANAGER=msstore 0
+21:07:21 LEGACYLAUNCHER=0
+21:08:21 VSCODE=winget 0
+21:08:39 VSCODE=unpacked
+21:08:39 BASH=C:\Program Files\Git\bin\bash.exe
+21:08:39 TWOWIN-FLAG=False
+21:08:39 TAKE-MODE=crop
+21:08:39 CLIPBOARD-PROBE ok=True len=13
+21:08:39 STARTDIR=/c/course/49/daily-job FROM=out/BEATSET-L49.json
+21:08:39 LECTURE-DIR-CLEAN 49
+21:08:40 PRESTAGE rc=0 cmd=mkdir -p /c/course/49
+21:08:40 PRESTAGE rc=0 cmd=rm -rf /c/course/49/daily-job
+21:08:40 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l49/start_box.py /c/course/49/start_box.py
+21:08:40 PRESTAGE rc=0 cmd=cd /c/course/49/daily-job && (git rev-parse --git-dir >/dev/null 2>&1 || git init -b main) && git config user.email capture@local && git config user.name capture && git add -A && git commit -q -m "part one start" || true
+21:08:40 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l49/check_box.py /c/course/49/check_box.py
+21:08:41 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l49/camera_box.py /c/course/49/camera_box.py
+21:08:42 PRESTAGE rc=0 cmd=cd /c/course/49 && python start_box.py
+21:08:42 PRESTAGE rc=0 cmd=ls /c/course/49/daily-job
+21:10:16 PRESTAGE rc=0 cmd=powershell.exe -NoProfile -File /d/a/course-audit-evidence/course-audit-evidence/assets/l49/wsl-docker.ps1
+21:10:16 PRESTAGE rc=0 cmd=powershell.exe -NoProfile -Command "New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications' -Name ToastEnabled -Value 0 -Type DWord; New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings' -Name NOC_GLOBAL_SETTING_TOASTS_ENABLED -Value 0 -Type DWord"
+21:10:19 PRESTAGE rc=3 cmd=powershell.exe -NoProfile -File /d/a/course-audit-evidence/course-audit-evidence/assets/l49/probe.ps1
