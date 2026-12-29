@@ -5,7 +5,7 @@ ASSETS='/d/a/course-audit-evidence/course-audit-evidence/assets/l21'
 bash "$ASSETS/pg-setup.sh" || exit 1
 mkdir -p /c/course/21 /c/course/17/shop-db
 cp "$ASSETS/camera_rows.py" /c/course/21/camera_rows.py || exit 1
-cp "$ASSETS/start_rows.py" "$ASSETS/check_rows.py" /c/course/ || exit 1
+cp "$ASSETS/start_rows.py" "$ASSETS/check_rows.py" /c/course/21/ || exit 1
 cp "$ASSETS/pg.env" /c/course/17/shop-db/pg.env || exit 1
 cd /c/course/21 || exit 1
 python start_rows.py || exit 1
