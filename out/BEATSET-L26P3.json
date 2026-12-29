@@ -1,0 +1,38 @@
+{
+ "lecture": 26,
+ "session": "l26p3-capture",
+ "cwd": "/c/course/26/shop-star",
+ "warm": "C:/course/26/shop-star",
+ "prestage": [
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l26/prestage-p3.sh",
+  "mkdir -p /c/Users/runneradmin/AppData/Roaming/Code/User",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l26/settings.json /c/Users/runneradmin/AppData/Roaming/Code/User/settings.json",
+  "cd /c/course/26/shop-star && ls -1 && git log --oneline -2"
+ ],
+ "beats": [
+  {
+   "id": "P01_STOCK",
+   "page": "26-P01_stock_four_times",
+   "cue": "26-P01",
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "source ../../17/shop-db/pg.env",
+    "psql -d star -c \"SELECT sum(f.on_hand) FROM mart.fact_stock AS f JOIN mart.dim_product AS p ON p.product_key = f.product_key WHERE p.product = 'Rice'\"",
+    "psql -d star -c \"SELECT sum(f.on_hand) FROM mart.fact_stock AS f JOIN mart.dim_product AS p ON p.product_key = f.product_key WHERE p.product = 'Rice' AND f.day = '2026-12-20'\""
+   ],
+   "expect": "207",
+   "expectLines": [
+    "207",
+    "48"
+   ],
+   "linesAfter": 0,
+   "pad": 17.08,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 45
+  }
+ ]
+}
