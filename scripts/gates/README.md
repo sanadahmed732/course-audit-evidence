@@ -45,11 +45,16 @@ sync_gate.py measures the final segment, so a segment that is not normalized fai
 
     python3 scripts/gates/precheck.py path/to/BEATSET.json [--lecture N]
 
-Runs `dup_gate.py` and then checks the beatset itself: every typing beat's `typeMs` inside the
-harness floor/cap (45..400); the beat's length (`typingSec + pad`) against its `narrWindow` within
-0.3 s; every `open:`/`save:` target's directory accounted for by the prestage, the declares or the
-scaffold (a missing directory means VS Code cannot save and the beat dies with SAVE-FAILED); and
-absolute on-screen paths that nothing in the plan creates (the dry run refuses those).
+Runs `dup_gate.py` (found next to itself) and then checks the beatset. **Only three things fail it:**
+
+1. `dup_gate` reports repeated footage in a page.
+2. A typing beat's `typeMs` is outside the harness floor/cap (45..400), or 0 while the beat types.
+3. A beat's length (`typingSec + pad`) is more than 0.3 s away from its `narrWindow`.
+
+Everything about paths is a `WARN path ...` line and does not change the exit code: the harness owns
+how `open:`/`save:` targets are resolved (relative to the beat's cwd, through `..`, sometimes created
+by a program the plan cannot model), so an unplaced path is a hint, never a refusal. A tool that
+cries wolf teaches a line to ignore it, and then it ignores the real thing too.
 
 Prints `PRECHECK OK` and exits 0, or lists the problems and exits 1.
 
