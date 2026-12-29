@@ -11,7 +11,10 @@
   "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=shop\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
   "mkdir -p /c/course/33",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l33/camera_inbox.py /d/a/course-audit-evidence/course-audit-evidence/assets/l33/check_inbox.py /d/a/course-audit-evidence/course-audit-evidence/assets/l33/start_inbox.py /c/course/33/",
-  "/c/vscode/bin/python -m pip install -q pyarrow && /c/vscode/bin/python -c \"import pyarrow; print(pyarrow.__version__)\""
+  "/c/vscode/bin/python -m pip install -q pyarrow && /c/vscode/bin/python -c \"import pyarrow; print(pyarrow.__version__)\"",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l33/stock_p1_final.py /c/course/33/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l33/rebuild_p1_l33.py /c/course/33/",
+  "cd /c/course/33/shop-inbox && /c/vscode/bin/python /c/course/33/rebuild_p1_l33.py"
  ],
  "beats": [
   {
@@ -120,7 +123,7 @@
     "open:readers.py",
     "wait:1500",
     "key:^{END}",
-    "key:Enter",
+    "key:{ENTER}",
     "typeat:return read_table(path).to_pylist()",
     "wait:500",
     "key:^s",
@@ -131,8 +134,13 @@
    "lines": [
     "python shapes.py"
    ],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/33/shop-inbox/readers.py",
+   "expectLines": [
+    "return read_table(path).to_pylist()",
+    "37 lines are there. The other three readers are complete. Scroll until",
+    "The line is there, with its spaces",
+    ".csv      40 rows   amount: str    '59.00'  sold_at: str / .json     3"
+   ],
    "linesAfter": 0,
    "pad": 6.75,
    "fixtures": {},
@@ -173,7 +181,7 @@
     "open:find.py",
     "wait:1500",
     "key:^{END}",
-    "key:Enter",
+    "key:{ENTER}",
     "typeat:return path.suffix == agreed",
     "wait:500",
     "key:^s",
@@ -184,8 +192,13 @@
    "lines": [
     "python find.py"
    ],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/33/shop-inbox/find.py",
+   "expectLines": [
+    "return path.suffix == agreed",
+    "43 lines are there. Scroll until line 25 is in the middle: agreed = EN",
+    "The line is there, with its spaces",
+    "ignored   sales alex final.xlsx / new       sales_alex_2026-12-14.json"
+   ],
    "linesAfter": 0,
    "pad": 8.39,
    "fixtures": {},
@@ -204,9 +217,9 @@
     "open:load.py",
     "wait:1500",
     "key:^{END}",
-    "key:Enter",
+    "key:{ENTER}",
     "typeat:save_clean(path, rows)",
-    "key:Enter",
+    "key:{ENTER}",
     "typeat:write_log(path, rows)",
     "wait:500",
     "key:^s",
@@ -217,8 +230,15 @@
    "lines": [
     "python load.py"
    ],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/33/shop-inbox/load.py",
+   "expectLines": [
+    "save_clean(path, rows)",
+    "write_log(path, rows)",
+    "7 lines are there. The last one reads the file",
+    "The line is there, with its spaces",
+    "The line is there, with its spaces",
+    "ignored   sales alex final.xlsx / new       sales_alex_2026-12-14.json"
+   ],
    "linesAfter": 0,
    "pad": 8.91,
    "fixtures": {},
@@ -238,7 +258,7 @@
     "wait:1500",
     "key:^g",
     "key:30",
-    "key:Enter",
+    "key:{ENTER}",
     "key:{HOME}",
     "key:+{END}",
     "typeat:done = loaded()",
@@ -251,8 +271,13 @@
    "lines": [
     "python load.py"
    ],
-   "expect": "",
-   "expectLines": [],
+   "expect": "C:/course/33/shop-inbox/find.py",
+   "expectLines": [
+    "done = loaded()",
+    "Line 30 says that nothing was loaded before: done = []",
+    "Line 30 reads with its spaces: done = loaded()",
+    "ignored   sales alex final.xlsx / ignored   sales_cairo_2026-12-15.jso"
+   ],
    "linesAfter": 0,
    "pad": 8.45,
    "fixtures": {},
@@ -265,14 +290,14 @@
    "cue": 16,
    "setup": [
     "# capture.start: Same Git Bash window, in /c/course/33/shop-inbox, after source .venv/Scripts/activate. On disk before recording, off camera: /c/course/33/shop-inbox/stock.py, written by camera_inbox.py 1. To get it there, before recording, off camera, copy camera_inbox.py to /c/course/33/camera_inbox.py and type python ../camera_inbox.py 1. It says Ready to record. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/33/shop-inbox, and no dialog is on the screen. This page creates no file: stock.py already exists, and each save writes to the same path: /c/course/33/shop-inbox/stock.py.",
-    "cd /c/course/33 && python /c/course/33/camera_inbox.py 1"
+    "cd /c/course/33 && python camera_inbox.py 1"
    ],
    "gui": [
     "wait:600",
     "open:stock.py",
     "wait:1500",
     "select:, \".part\" and press Delete",
-    "key:Delete",
+    "key:{DELETE}",
     "wait:500",
     "key:^s",
     "wait:1200",
