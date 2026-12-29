@@ -1,0 +1,611 @@
+{
+  "lecture": 43,
+  "part": 1,
+  "footer": "Lecture 43",
+  "cwd": "/c/de-course/lecture-43",
+  "capture_tag": "TESTED on Linux with Python 3.14.10, standard library only, as a local simulation; NOT TESTED on Windows; NOT TESTED on Spark, Kafka, Flink, a real broker, a real cluster or any cloud service",
+  "pages": [
+    {
+      "id": "p01",
+      "n": 1,
+      "title": "Distributed Processing",
+      "type": "slide",
+      "layout": "title",
+      "motion": "one big box is lifted by a tired worker, then it splits and four workers carry a piece each, then the part label",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Event Streaming Fundamentals",
+          "ar": "المحاضرة الثالثة والأربعون"
+        },
+        {
+          "cue": 3,
+          "term": "Part One",
+          "ar": "شغل متقسم على كذا عامل"
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "n": 2,
+      "title": "Bigger Or More",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "one machine grows taller until it hits a ceiling; beside it small machines join in a row",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Scale up",
+          "ar": "جهاز أقوى"
+        },
+        {
+          "cue": 2,
+          "term": "Scale out",
+          "ar": "أجهزة أكتر"
+        },
+        {
+          "cue": 3,
+          "term": "New problems",
+          "ar": "مين يعمل إيه؟"
+        }
+      ]
+    },
+    {
+      "id": "p03",
+      "n": 3,
+      "title": "Driver And Workers",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "a planner cuts a job into cards, hands them to four workers, and collects four small answers",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Driver",
+          "ar": "بيقسم ويتابع"
+        },
+        {
+          "cue": 2,
+          "term": "Executors",
+          "ar": "عمليات بتنفذ"
+        },
+        {
+          "cue": 3,
+          "term": "Task",
+          "ar": "حتة شغل واحدة"
+        }
+      ],
+      "tag": "DOCUMENTATION VERIFIED"
+    },
+    {
+      "id": "p04",
+      "n": 4,
+      "title": "What We Run Here",
+      "type": "slide",
+      "layout": "message card",
+      "motion": "a rack of servers is crossed out, one laptop with four small windows takes its place, then a warning line is underlined",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Real processes",
+          "ar": "على جهازك إنت"
+        },
+        {
+          "cue": 2,
+          "term": "Simulated cluster",
+          "ar": "مفيش مجموعة أجهزة"
+        },
+        {
+          "cue": 3,
+          "term": "Not tested",
+          "ar": "لا Spark ولا Kafka اشتغلوا"
+        }
+      ]
+    },
+    {
+      "id": "p05",
+      "n": 5,
+      "title": "Synthetic Orders",
+      "type": "capture",
+      "start": "Before recording, off camera, one time only: python start_lecture_43.py . Terminal folder /c/de-course/lecture-43 . workers.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: ls , press Enter.",
+        "Type: python make_orders.py , press Enter."
+      ],
+      "see": [
+        "job.py",
+        "stream.py",
+        "workers.py",
+        "Wrote data/orders.jsonl: 20000 synthetic orders"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p06",
+      "n": 6,
+      "title": "First Check",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . workers.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py p06 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_43.py , press Enter."
+      ],
+      "see": [
+        "FAIL - split",
+        "FAIL - lost tasks",
+        "0 of 6 passed"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p07",
+      "n": 7,
+      "title": "Partitions",
+      "type": "slide",
+      "layout": "before / after",
+      "motion": "a tall deck of cards is dealt into four equal piles, one card at a time",
+      "items": [
+        {
+          "cue": 1,
+          "term": "One pile",
+          "ar": "عامل واحد شايل الكل"
+        },
+        {
+          "cue": 2,
+          "term": "Equal chunks",
+          "ar": "كل واحد نصيبه"
+        }
+      ]
+    },
+    {
+      "id": "p08",
+      "n": 8,
+      "title": "Split",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . workers.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py p08 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# deal the rows like cards\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "workers.py",
+          "after": "# deal the rows like cards",
+          "text": "chunks = [rows[n::parts] for n in range(parts)]",
+          "chars": 47,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "p09",
+      "n": 9,
+      "title": "Four Equal Piles",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . workers.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py p09 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_43.py , press Enter.",
+        "Type: python job.py --workers 4 , press Enter."
+      ],
+      "see": [
+        "1 of 6 passed",
+        "Split      : 5000 5000 5000 5000",
+        "Map        : not built yet"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p10",
+      "n": 10,
+      "title": "The Average Trap",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "two small averages are averaged and give a wrong number; then sums and counts are added and the right one appears",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Worker one",
+          "ar": "مية أوردر بمتوسط عشرة"
+        },
+        {
+          "cue": 2,
+          "term": "Worker two",
+          "ar": "أوردر واحد بمتوسط ألف"
+        },
+        {
+          "cue": 3,
+          "term": "Sum and count",
+          "ar": "الاتنين مع بعض"
+        }
+      ]
+    },
+    {
+      "id": "p11",
+      "n": 11,
+      "title": "Inside A Worker",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . workers.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py p11 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# keep the sum and the count, never an average\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "workers.py",
+          "after": "# keep the sum and the count, never an average",
+          "text": "cents, orders = partial.get(row[\"city\"], (0, 0))",
+          "chars": 48,
+          "cue": 1
+        },
+        {
+          "file": "workers.py",
+          "after": "cents, orders = partial.get(row[\"city\"], (0, 0))",
+          "text": "partial[row[\"city\"]] = (cents + row[\"cents\"], orders + 1)",
+          "chars": 57,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "p12",
+      "n": 12,
+      "title": "Workers Finished",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . workers.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py p12 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_43.py , press Enter.",
+        "Type: python job.py --workers 4 , press Enter."
+      ],
+      "see": [
+        "2 of 6 passed",
+        "Map        : 4 of 4 workers finished",
+        "Reduce     : not built yet"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p13",
+      "n": 13,
+      "title": "Reduce",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "four short lists slide together and equal names snap into one line each",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Partial results",
+          "ar": "أربع قوايم صغيرة"
+        },
+        {
+          "cue": 2,
+          "term": "Merge by key",
+          "ar": "كل مدينة على بعضها"
+        },
+        {
+          "cue": 3,
+          "term": "Final answer",
+          "ar": "قايمة واحدة"
+        }
+      ]
+    },
+    {
+      "id": "p14",
+      "n": 14,
+      "title": "Merge",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . workers.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py p14 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# add sum to sum, and count to count\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "workers.py",
+          "after": "# add sum to sum, and count to count",
+          "text": "final[city] = (previous[0] + cents, previous[1] + orders)",
+          "chars": 57,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "p15",
+      "n": 15,
+      "title": "The Same Answer",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . workers.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py p15 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_43.py , press Enter.",
+        "Type: python job.py --workers 4 , press Enter."
+      ],
+      "see": [
+        "3 of 6 passed",
+        "Cairo       13978 orders, average   94.72",
+        "Same as one process: yes"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p16",
+      "n": 16,
+      "title": "Not Always Faster",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . workers.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py p16 .",
+      "do": [
+        "Click the terminal, type: python compare.py , press Enter."
+      ],
+      "see": [
+        "Processors on this computer:",
+        "1 worker(s):",
+        "4 worker(s):"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p17",
+      "n": 17,
+      "title": "Shuffle",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "cards leave four workers and cross over in the air until each colour lands in one place",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Same key together",
+          "ar": "كل مدينة عند واحد"
+        },
+        {
+          "cue": 2,
+          "term": "Over the network",
+          "ar": "أغلى خطوة"
+        },
+        {
+          "cue": 3,
+          "term": "Send less",
+          "ar": "ابعت النتيجة مش الصفوف"
+        }
+      ]
+    },
+    {
+      "id": "p18",
+      "n": 18,
+      "title": "Two Processes Disagree",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . workers.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py p18 .",
+      "do": [
+        "Click the terminal, type: python hash_test.py , press Enter."
+      ],
+      "see": [
+        "hash('Cairo') in two processes       : DIFFERENT",
+        "partition_of: not built yet"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p19",
+      "n": 19,
+      "title": "A Stable Partition",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . workers.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py p19 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# a hash that does not change between processes\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "workers.py",
+          "after": "# a hash that does not change between processes",
+          "text": "number = zlib.crc32(key.encode(\"utf-8\")) % parts",
+          "chars": 48,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "p20",
+      "n": 20,
+      "title": "Now They Agree",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . workers.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py p20 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_43.py , press Enter.",
+        "Type: python hash_test.py , press Enter.",
+        "Type: python shuffle.py , press Enter."
+      ],
+      "see": [
+        "4 of 6 passed",
+        "partition_of('Cairo') in two processes: the same",
+        "Reducer 0:  14846 rows",
+        "Reducer 1:    824 rows",
+        "Busiest  : 74% of all rows",
+        "Move small results instead : at most 32"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p21",
+      "n": 21,
+      "title": "Skew",
+      "type": "slide",
+      "layout": "gauge",
+      "motion": "four bars rise, one shoots up in rust while three workers sit and wait for it",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Heavy key",
+          "ar": "مفتاح واحد عليه الزحمة"
+        },
+        {
+          "cue": 2,
+          "term": "Waiting",
+          "ar": "الكل واقف عشانه"
+        },
+        {
+          "cue": 3,
+          "term": "Salt",
+          "ar": "نقسم المفتاح نفسه"
+        }
+      ]
+    },
+    {
+      "id": "p22",
+      "n": 22,
+      "title": "Salt The Key",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . workers.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py p22 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# row number n decides which piece it goes to\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "workers.py",
+          "after": "# row number n decides which piece it goes to",
+          "text": "salted = f\"{key}#{n % spread}\" if key in heavy else key",
+          "chars": 55,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "p23",
+      "n": 23,
+      "title": "Spread Out",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . workers.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py p23 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_43.py , press Enter.",
+        "Type: python shuffle.py --salt , press Enter."
+      ],
+      "see": [
+        "5 of 6 passed",
+        "Reducer 0:   4408 rows",
+        "Keys     : 15",
+        "Busiest  : 30% of all rows",
+        "One more small step must join the pieces of Cairo again"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p24",
+      "n": 24,
+      "title": "Workers Die",
+      "type": "slide",
+      "layout": "sequence",
+      "motion": "a worker falls silent halfway, his unfinished page is thrown away, then a new one gets the same card",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Silence",
+          "ar": "عامل ماردش"
+        },
+        {
+          "cue": 2,
+          "term": "Lost task",
+          "ar": "حتته بس اللي ضاعت"
+        },
+        {
+          "cue": 3,
+          "term": "Run again",
+          "ar": "حد تاني ياخدها"
+        }
+      ]
+    },
+    {
+      "id": "p25",
+      "n": 25,
+      "title": "Kill One",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . workers.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py p25 .",
+      "do": [
+        "Click the terminal, type: python job.py --workers 4 --kill 2 , press Enter."
+      ],
+      "see": [
+        "Worker 2   : died, exit code 1",
+        "Map        : 3 of 4 workers finished",
+        "Lost tasks : not built yet"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p26",
+      "n": 26,
+      "title": "Lost Tasks",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . workers.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py p26 .",
+      "do": [
+        "Put the cursor at the end of the comment \"# only these run again\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "workers.py",
+          "after": "# only these run again",
+          "text": "lost = [task for task in tasks if task not in done]",
+          "chars": 51,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "p27",
+      "n": 27,
+      "title": "Finished Anyway",
+      "type": "capture",
+      "start": "Continue from the page before, nothing is reset. Terminal folder /c/de-course/lecture-43 . workers.py is open in VS Code. The Git Bash terminal is open and clear. For a retake only, off camera: python camera_lecture_43.py p27 .",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_43.py , press Enter.",
+        "Type: python job.py --workers 4 --kill 2 , press Enter."
+      ],
+      "see": [
+        "6 of 6 passed",
+        "Worker 2   : died, exit code 1",
+        "Run again  : task 2",
+        "Map        : 4 of 4 workers finished",
+        "Same as one process: yes"
+      ],
+      "typed": []
+    },
+    {
+      "id": "p28",
+      "n": 28,
+      "title": "Six Decisions",
+      "type": "slide",
+      "layout": "checklist",
+      "motion": "six small cards are stamped and slide under the hood of a big engine",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Cut and combine",
+          "ar": "نقسم ونلم"
+        },
+        {
+          "cue": 2,
+          "term": "Move less",
+          "ar": "النقل هو التمن"
+        },
+        {
+          "cue": 3,
+          "term": "Expect failure",
+          "ar": "العطل عادي"
+        }
+      ]
+    }
+  ]
+}
