@@ -13,8 +13,7 @@
    "page": "03_make_project",
    "cue": 3,
    "setup": [
-    "# the project does not exist yet: the lines create it",
-    "cd /c/course/34"
+    "# the project does not exist yet: the lines create it"
    ],
    "gui": [
     "termfocus",
@@ -65,18 +64,25 @@
    "gui": [
     "wait:600",
     "open:first.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:Enter",
     "typeat:with source.connect() as connection:",
+    "key:Enter",
     "typeat:print(connection.execute(COUNT).scalar())",
-    "key:^s",
     "wait:500",
     "key:^s",
-    "wait:1200"
+    "wait:1200",
+    "termfocus",
+    "wait:500"
    ],
-   "lines": [],
+   "lines": [
+    "python first.py"
+   ],
    "expect": "",
    "expectLines": [],
    "linesAfter": 0,
-   "pad": 14.8,
+   "pad": 11.82,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -91,8 +97,10 @@
    "gui": [
     "wait:600",
     "open:engines.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:Enter",
     "typeat:connect_args=READ_ONLY,",
-    "key:^s",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -100,12 +108,13 @@
     "wait:500"
    ],
    "lines": [
-    "python touch.py"
+    "python touch.py",
+    "!!"
    ],
    "expect": "",
    "expectLines": [],
    "linesAfter": 0,
-   "pad": 19.39,
+   "pad": 17.5,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -143,18 +152,32 @@
    "gui": [
     "wait:600",
     "open:ask.py",
+    "wait:1500",
+    "key:^g",
+    "key:9",
+    "key:Enter",
+    "key:{HOME}",
+    "key:+{END}",
     "typeat:values = {\"method\": method}",
+    "key:^g",
+    "key:13",
+    "key:Enter",
+    "key:{HOME}",
+    "key:+{END}",
     "typeat:WHERE method = :method",
-    "key:^s",
     "wait:500",
     "key:^s",
-    "wait:1200"
+    "wait:1200",
+    "termfocus",
+    "wait:500"
    ],
-   "lines": [],
+   "lines": [
+    "!!"
+   ],
    "expect": "",
    "expectLines": [],
    "linesAfter": 0,
-   "pad": 16.22,
+   "pad": 13.83,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -191,8 +214,10 @@
    "gui": [
     "wait:600",
     "open:move.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:Enter",
     "typeat:writing.execute(WRITE, rows)",
-    "key:^s",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -200,12 +225,13 @@
     "wait:500"
    ],
    "lines": [
+    "python move.py",
     "python compare.py"
    ],
    "expect": "",
    "expectLines": [],
    "linesAfter": 0,
-   "pad": 15.2,
+   "pad": 12.77,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -220,8 +246,10 @@
    "gui": [
     "wait:600",
     "open:move.py",
+    "wait:1500",
+    "key:^{END}",
+    "key:Enter",
     "typeat:writing.commit()",
-    "key:^s",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -229,12 +257,13 @@
     "wait:500"
    ],
    "lines": [
+    "python move.py",
     "python compare.py"
    ],
    "expect": "",
    "expectLines": [],
    "linesAfter": 0,
-   "pad": 10.34,
+   "pad": 7.91,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
@@ -244,14 +273,19 @@
    "page": "17_first_thousand",
    "cue": 17,
    "setup": [
-    "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/transfers.py, written by camera_payments.py 1. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. To get it there, before recording, off camera, camera_payments.py sits in /c/course/34/ and the setup command below runs it from shop-payments. It says Ready to record. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/34/shop-payments, and no dialog is on the screen. This page creates no file: transfers.py already exists, and each save writes to the same path: /c/course/34/shop-payments/transfers.py.",
+    "# capture.start: Same Git Bash window, in /c/course/34/shop-payments, after source .venv/Scripts/activate and source ../../17/shop-db/pg.env, both typed off camera. On disk before recording, off camera: /c/course/34/shop-payments/transfers.py, written by camera_payments.py 1. /c/course/17/shop-db/pg.env, made by hand in lecture seventeen, with the fake password of the course. To get it there, before recording, off camera, copy camera_payments.py to /c/course/34/camera_payments.py and type python ../camera_payments.py 1. It says Ready to record. Use a wide window, so that each line stays on one line. One VS Code window is open on /c/course/34/shop-payments, and no dialog is on the screen. This page creates no file: transfers.py already exists, and each save writes to the same path: /c/course/34/shop-payments/transfers.py.",
     "cd /c/course/34/shop-payments && python /c/course/34/camera_payments.py 1"
    ],
    "gui": [
     "wait:600",
     "open:transfers.py",
+    "wait:1500",
+    "key:^g",
+    "key:12",
+    "key:Enter",
+    "key:{HOME}",
+    "key:+{END}",
     "typeat:rows = [dict(row) for row in found.all()]",
-    "key:^s",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -260,13 +294,14 @@
    ],
    "lines": [
     "python ../check_payments.py 1",
+    "git add .",
     "git commit -m \"Read all rows\"",
     "!py"
    ],
    "expect": "",
    "expectLines": [],
    "linesAfter": 0,
-   "pad": 13.67,
+   "pad": 11.47,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45

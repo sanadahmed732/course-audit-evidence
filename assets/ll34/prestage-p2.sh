@@ -1,0 +1,57 @@
+#!/bin/bash
+# prestage-p2.sh - what part one of lecture 34 leaves behind, rebuilt off camera for part two.
+# A clean machine on every run, so part two inherits nothing: this replays part one - the project,
+# its git history, the two databases, the four edits part one typed, and the runs that fill
+# payments_house - in the order of the kit run-log.
+set -u
+R='/d/a/course-audit-evidence/course-audit-evidence'
+echo "PRESTAGE-L34P2 start"
+bash "$R/assets/l34/prestage-pg.sh" || exit 1
+mkdir -p /c/course/34 || exit 1
+cp "$R/assets/l34/camera_payments.py" "$R/assets/l34/check_payments.py" "$R/assets/l34/start_payments.py" /c/course/34/ || exit 1
+cd /c/course/34 && python start_payments.py || exit 1
+cd /c/course/34/shop-payments || exit 1
+git init -q -b main || exit 1
+git add . >/dev/null || exit 1
+git commit -q -m "Start the project of the payments" || exit 1
+. /c/course/17/shop-db/pg.env || exit 1
+psql -d postgres -q -f databases.sql || exit 1
+python - <<'PY' || exit 1
+import io
+def lines(p):
+    return io.open(p, encoding="utf-8", newline="\n").read().split("\n")
+def save(p, ls):
+    io.open(p, "w", encoding="utf-8", newline="\n").write("\n".join(ls))
+ls = lines("first.py")
+ls += ["with source.connect() as connection:",
+       "    print(connection.execute(COUNT).scalar())"]
+save("first.py", ls)
+ls = lines("engines.py")
+ls.insert(11, "    connect_args=READ_ONLY,")
+save("engines.py", ls)
+ls = lines("ask.py")
+ls[8] = 'values = {"method": method}'
+ls[12] = "WHERE method = :method"
+save("ask.py", ls)
+ls = lines("move.py")
+ls[16:16] = ["        writing.execute(WRITE, rows)", "        writing.commit()"]
+save("move.py", ls)
+print("PRESTAGE-L34P2 edits done")
+PY
+python first.py || exit 1
+python touch.py || exit 1
+python ask.py cash || exit 1
+python ask.py "cash' OR '1'='1" || exit 1
+python race.py || exit 1
+python move.py || exit 1
+python compare.py || exit 1
+python /c/course/34/camera_payments.py 1 || exit 1
+git add . >/dev/null || exit 1
+git commit -q -m "Read all rows" || exit 1
+python ../check_payments.py 1 || { echo "PRESTAGE-L34P2 PART1-CHECK-FAILED"; exit 1; }
+{
+  echo "app=$(psql -d payments_app -tAc 'SELECT count(*) FROM app.payments')"
+  echo "house=$(psql -d payments_house -tAc 'SELECT count(*) FROM house.payments')"
+  echo "git=$(git log --oneline | wc -l) files=$(ls -1 | wc -l)"
+} | tee "$R/out/prestage-l34p2-proof.txt"
+echo "PRESTAGE-L34P2 done"
