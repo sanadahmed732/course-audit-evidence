@@ -1041,6 +1041,14 @@ function Check-Or-Repair([string]$path, $want, [string]$beat) {
   $got = ([System.IO.File]::ReadAllText($path)) -replace "`r`n", "`n"
   $gl = @($got.TrimEnd("`n") -split "`n")
   $wl = @($want)
+  # a page that declares only the lines it writes is not declaring the whole file: when every
+  # wanted line is present, the file is right even though its line count is larger (run 52589267243:
+  # load_new.sql want=1 got=8, refundload.sql want=8 got=17).
+  if ($gl.Count -ne $wl.Count) {
+    $missing = @($wl | Where-Object { $_ -and ($gl -notcontains [string]$_) })
+    if ($missing.Count -eq 0) { Log ('LINEOK-CONTAINS=' + $path + ' want=' + $wl.Count + ' file=' + $gl.Count); return }
+    Log ('LINEMISSING=' + $path + ' missing=' + ($missing -join ' | '))
+  }
   $firstBad = -1
   if ($gl.Count -eq $wl.Count) {
     for ($i = 0; $i -lt $wl.Count; $i++) { if ($gl[$i] -ne $wl[$i]) { $firstBad = $i; break } }
@@ -2113,6 +2121,13 @@ if ($want -eq 'GUI') {
     }
   }
   function TypeText([string]$t, [int]$d = 10) {
+    # NO-NONASCII (Main, 29 Dec): a run showed a raw-byte shell error on screen. Nothing typed into
+    # a filmed terminal may carry a byte above 127.
+    $badCh = @([char[]]$t | Where-Object { [int]$_ -gt 126 -and $_ -ne "`t" -and $_ -ne "`n" -and $_ -ne "`r" })
+    if ($badCh.Count -gt 0) {
+      Log ('NONASCII-TYPED bytes=' + $badCh.Count + ' codes=' + (($badCh | ForEach-Object { [int]$_ }) -join ','))
+      throw ('NONASCII-TYPED: refusing to type a byte above 127 into the terminal')
+    }
     $lines = $t -split "`n"
     # A payload ending in a newline splits into its lines plus an empty tail, and the tail
     # used to get its own Enter: every typed line was followed by a blank line, which shifted
@@ -2867,6 +2882,7 @@ if ($want -eq 'GUI') {
           # key: goes straight to SendKeys, so a bare word is typed as text: key:Enter wrote the
           # four letters into the editor and the take was lost.
           $kv = [string]$matches[1]
+          Log ('KEY=' + $b.id + ' value=' + $kv)
           $outside = [regex]::Replace($kv, '\{[^{}]*\}', '')
           if ($outside -match '[A-Za-z]{2,}') {
             Log ('KEY-INVALID beat=' + $b.id + ' value=' + $kv)
