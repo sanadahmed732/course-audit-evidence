@@ -45,7 +45,7 @@
     "python start_totals.py",
     "cd shop-totals",
     "source ../../17/shop-db/pg.env",
-    "psql -c \"SELECT current_database()\""
+    "psql -d shop -c \"SELECT current_database()\""
    ],
    "expect": "",
    "expectLines": [
@@ -66,8 +66,8 @@
     "wait:500"
    ],
    "lines": [
-    "psql -c \"SELECT count(*), sum(amount), avg(amount) FROM sales.orders\"",
-    "psql -c \"SELECT min(amount), max(amount), min(ordered_on), max(ordered_on) FROM sales.orders\""
+    "psql -d shop -c \"SELECT count(*), sum(amount), avg(amount) FROM sales.orders\"",
+    "psql -d shop -c \"SELECT min(amount), max(amount), min(ordered_on), max(ordered_on) FROM sales.orders\""
    ],
    "expect": "",
    "expectLines": [
@@ -78,7 +78,7 @@
    "fixtures": {},
    "setup": [],
    "afterSha": {},
-   "typeMs": 58
+   "typeMs": 53
   },
   {
    "id": "P6_RUN3",
@@ -89,9 +89,9 @@
     "wait:500"
    ],
    "lines": [
-    "psql -c \"SELECT count(*), count(card) FROM sales.customers\"",
-    "psql -c \"SELECT count(*), count(DISTINCT customer_id) FROM sales.orders\"",
-    "psql -P null=NULL -c \"SELECT count(*), sum(amount) FROM sales.orders WHERE amount > 5000\""
+    "psql -d shop -c \"SELECT count(*), count(card) FROM sales.customers\"",
+    "psql -d shop -c \"SELECT count(*), count(DISTINCT customer_id) FROM sales.orders\"",
+    "psql -d shop -P null=NULL -c \"SELECT count(*), sum(amount) FROM sales.orders WHERE amount > 5000\""
    ],
    "expect": "",
    "expectLines": [
@@ -112,7 +112,7 @@
     "wait:500"
    ],
    "lines": [
-    "psql -c \"SELECT customer_id, count(*), sum(amount) FROM sales.orders GROUP BY customer_id ORDER BY customer_id\""
+    "psql -d shop -c \"SELECT customer_id, count(*), sum(amount) FROM sales.orders GROUP BY customer_id ORDER BY customer_id\""
    ],
    "expect": "",
    "expectLines": [
@@ -122,7 +122,7 @@
    "fixtures": {},
    "setup": [],
    "afterSha": {},
-   "typeMs": 116
+   "typeMs": 108
   },
   {
    "id": "P10_RUN5",
@@ -133,8 +133,8 @@
     "wait:500"
    ],
    "lines": [
-    "psql -c \"SELECT customer_id, order_id, sum(amount) FROM sales.orders GROUP BY customer_id\"",
-    "psql -c \"SELECT customer_id, max(ordered_on) AS last_day, sum(amount) FROM sales.orders GROUP BY customer_id ORDER BY customer_id\""
+    "psql -d shop -c \"SELECT customer_id, order_id, sum(amount) FROM sales.orders GROUP BY customer_id\"",
+    "psql -d shop -c \"SELECT customer_id, max(ordered_on) AS last_day, sum(amount) FROM sales.orders GROUP BY customer_id ORDER BY customer_id\""
    ],
    "expect": "",
    "expectLines": [
@@ -144,7 +144,7 @@
    "fixtures": {},
    "setup": [],
    "afterSha": {},
-   "typeMs": 51
+   "typeMs": 48
   },
   {
    "id": "P11_RUN6",
@@ -155,8 +155,8 @@
     "wait:500"
    ],
    "lines": [
-    "psql -c \"SELECT to_char(ordered_on, 'YYYY-MM') AS month, count(*), sum(amount) FROM sales.orders GROUP BY month ORDER BY month\"",
-    "psql -c \"SELECT to_char(ordered_on, 'YYYY-MM') AS month, paid, count(*), sum(amount) FROM sales.orders GROUP BY month, paid ORDER BY month, paid\""
+    "psql -d shop -c \"SELECT to_char(ordered_on, 'YYYY-MM') AS month, count(*), sum(amount) FROM sales.orders GROUP BY month ORDER BY month\"",
+    "psql -d shop -c \"SELECT to_char(ordered_on, 'YYYY-MM') AS month, paid, count(*), sum(amount) FROM sales.orders GROUP BY month, paid ORDER BY month, paid\""
    ],
    "expect": "",
    "expectLines": [
@@ -178,8 +178,8 @@
     "wait:500"
    ],
    "lines": [
-    "psql -c \"SELECT customer_id, sum(amount) AS total FROM sales.orders WHERE sum(amount) > 500 GROUP BY customer_id\"",
-    "psql -c \"SELECT customer_id, sum(amount) AS total FROM sales.orders GROUP BY customer_id HAVING sum(amount) > 500 ORDER BY total DESC\""
+    "psql -d shop -c \"SELECT customer_id, sum(amount) AS total FROM sales.orders WHERE sum(amount) > 500 GROUP BY customer_id\"",
+    "psql -d shop -c \"SELECT customer_id, sum(amount) AS total FROM sales.orders GROUP BY customer_id HAVING sum(amount) > 500 ORDER BY total DESC\""
    ],
    "expect": "",
    "expectLines": [
@@ -219,7 +219,7 @@
     "wait:500"
    ],
    "lines": [
-    "psql -f per_customer.sql"
+    "psql -d shop -f per_customer.sql"
    ],
    "expect": "",
    "expectLines": [
@@ -294,7 +294,7 @@
     "wait:500"
    ],
    "lines": [
-    "psql -f per_customer.sql"
+    "psql -d shop -f per_customer.sql"
    ],
    "expect": "",
    "expectLines": [
@@ -315,7 +315,7 @@
     "wait:500"
    ],
    "lines": [
-    "psql -f best.sql"
+    "psql -d shop -f best.sql"
    ],
    "expect": "",
    "expectLines": [
@@ -323,7 +323,7 @@
     "Karim",
     "Mona"
    ],
-   "pad": 9.3,
+   "pad": 7.7,
    "fixtures": {},
    "setup": [
     "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l20/best.sql /c/course/20/shop-totals/best.sql"
@@ -441,7 +441,7 @@
     "wait:500"
    ],
    "lines": [
-    "psql -c \"SELECT customer_id, sum(amount) AS total FROM sales.orders WHERE paid GROUP BY customer_id HAVING sum(amount) > 500 ORDER BY total DESC\""
+    "psql -d shop -c \"SELECT customer_id, sum(amount) AS total FROM sales.orders WHERE paid GROUP BY customer_id HAVING sum(amount) > 500 ORDER BY total DESC\""
    ],
    "expect": "",
    "expectLines": [
@@ -451,7 +451,7 @@
    "fixtures": {},
    "setup": [],
    "afterSha": {},
-   "typeMs": 98
+   "typeMs": 93
   },
   {
    "id": "P1_RUN9",
@@ -463,7 +463,7 @@
    ],
    "lines": [
     "source ../../17/shop-db/pg.env",
-    "psql -f best.sql"
+    "psql -d shop -f best.sql"
    ],
    "expect": "",
    "expectLines": [
@@ -475,7 +475,7 @@
    "fixtures": {},
    "setup": [],
    "afterSha": {},
-   "typeMs": 200
+   "typeMs": 179
   }
  ]
 }
