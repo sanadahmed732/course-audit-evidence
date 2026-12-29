@@ -3238,8 +3238,13 @@ if ($want -eq 'GUI') {
           $exp = @()
           if ($b.expectLines) { $exp = @($b.expectLines) }
           if ($exp.Count -gt 0) {
-            if (-not $lastTxt) {
-              # an advisory here means the page says it is checked and is not: the take stops
+            # an editor page has no terminal to read back: its text is checked by the file gate
+            # (the buffer compared on save). Only a terminal page that declares text and reads
+            # nothing back is a lie about being checked.
+            $isEditorPage = @($b.gui | Where-Object { $_ -match '^(open|typeat):' }).Count -gt 0
+            if ($isEditorPage) {
+              Log ('PAGE-EXPECT-EDITOR ' + $b.id + ' checked by the file gate, lines=' + $exp.Count)
+            } elseif (-not $lastTxt) {
               Log ('PAGE-EXPECT-NOREAD ' + $b.id + ' no readback; declared=' + ($exp -join ' | '))
               throw ('PAGE-EXPECT-NOREAD ' + $b.id + ': the page declares expected text but nothing was read back to compare it with')
             } else {
