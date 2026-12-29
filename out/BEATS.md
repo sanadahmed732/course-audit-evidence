@@ -1,3 +1,4 @@
 | beat | starts at (s) | lines |
 |---|---|---|
-| DOCKER_CHECK | 7.793 | wait:500 ; docker --version @1500 ; docker run --rm hello-world @4000 |
+| S1_LEFT | 8.121 | termfocus ; echo LEFT-WINDOW @1500 |
+| S2_RIGHT | 24.276 | termfocus ; echo RIGHT-WINDOW @1500 |
