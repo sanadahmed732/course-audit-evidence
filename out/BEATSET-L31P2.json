@@ -93,14 +93,20 @@
    "gui": [
     "wait:600",
     "open:design.md",
+    "wait:1500",
     "key:^{END}",
+    "key:Enter",
     "typeat:- watermark: the largest written_at that we loaded, never the clock",
+    "key:Enter",
     "typeat:- watermark_moves: after the load, in the same transaction",
+    "key:Enter",
     "typeat:- quiet_night: the watermark stays where it is",
+    "key:Enter",
     "typeat:- checkpoint: one for each step of 30 days in the first load",
+    "key:Enter",
     "typeat:- after_a_failure: the broken step leaves nothing, and we go on after the last checkpoint",
+    "key:Enter",
     "typeat:- not_seen: a line that the app deletes from orders",
-    "key:^s",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -108,6 +114,7 @@
     "wait:500"
    ],
    "lines": [
+    "cat design.md",
     "git add .",
     "git commit -m \"Finish the design before the code\""
    ],
@@ -129,18 +136,26 @@
    "gui": [
     "wait:600",
     "open:extract.sql",
+    "wait:1500",
     "key:^{END}",
+    "key:Enter",
     "typeat:WHERE written_at > :'after' AND written_at <= :'until';",
     "key:^s",
     "open:load_new.sql",
+    "wait:1500",
     "key:^{END}",
+    "key:Enter",
     "typeat:INSERT INTO :target.orders",
+    "key:Enter",
     "typeat:SELECT * FROM work.clean_orders",
+    "key:Enter",
     "typeat:ON CONFLICT (order_id) DO UPDATE SET status = EXCLUDED.status, items_amount = EXCLUDED.items_amount;",
+    "key:Enter",
     "typeat:UPDATE control.watermarks",
+    "key:Enter",
     "typeat:SET watermark = coalesce((SELECT max(written_at) FROM work.new_orders), watermark)",
+    "key:Enter",
     "typeat:WHERE table_name = 'orders';",
-    "key:^s",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -148,6 +163,7 @@
     "wait:500"
    ],
    "lines": [
+    "git add .",
     "git commit -m \"Extract the new lines and load them\""
    ],
    "expect": "",
@@ -256,13 +272,18 @@
    "cue": "31-P15",
    "setup": [
     "# capture.start: Same Git Bash window, in /c/course/31/shop-design, after source ../../17/shop-db/pg.env. On disk before recording, off camera: /c/course/31/shop-design/refunddesign.md, written by camera_design.py 2. /c/course/31/shop-design/refundload.sql, written by camera_design.py 2. The database design is there too, made by tables.sql at cue 3. To get them there, before recording, off camera, copy camera_design.py to /c/course/31/camera_design.py and type python ../camera_design.py 2. It says Ready to record. One VS Code window is open on /c/course/31/shop-design, and no dialog is on the screen. This page creates no file: refundload.sql already exists, and each save writes to the same path: /c/course/31/shop-design/refundload.sql.",
-    "cd /c/course/31 && python /c/course/31/camera_design.py 2"
+    "cd /c/course/31 && python camera_design.py 2"
    ],
    "gui": [
     "wait:600",
     "open:refundload.sql",
+    "wait:1500",
+    "key:^g",
+    "key:14",
+    "key:Enter",
+    "key:{HOME}",
+    "key:+{END}",
     "typeat:SET watermark = coalesce((SELECT max(written_at) FROM new_refunds), watermark)",
-    "key:^s",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -271,13 +292,14 @@
    ],
    "lines": [
     "python ../check_design.py --part 2",
+    "git add .",
     "git commit -m \"Keep the watermark in a quiet night\"",
     "python ../check_design.py --part 2"
    ],
    "expect": "",
    "expectLines": [],
    "linesAfter": 0,
-   "pad": 1.8,
+   "pad": 0.0,
    "fixtures": {},
    "afterSha": {},
    "typeMs": 45
