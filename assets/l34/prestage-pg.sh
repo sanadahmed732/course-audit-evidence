@@ -45,10 +45,10 @@ export PGHOST=127.0.0.1
 export PGPORT=5432
 export PGUSER=postgres
 export PGPASSWORD=not-a-real-password
-export PGDATABASE=postgres
+export PGDATABASE=shop
 ENV
 . /c/course/17/shop-db/pg.env
-psql -tAc 'SELECT 1' >/dev/null || { echo "PRESTAGE-PG ENV-NOT-WORKING"; exit 1; }
+psql -d postgres -tAc 'SELECT 1' >/dev/null || { echo "PRESTAGE-PG ENV-NOT-WORKING"; exit 1; }
 
 # the filmed shell has /c/vscode/bin first on PATH (the harness writes that into .rc)
 mkdir -p /c/vscode/bin
