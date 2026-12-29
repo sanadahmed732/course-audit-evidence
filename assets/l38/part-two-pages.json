@@ -1,0 +1,697 @@
+{
+  "lecture": 38,
+  "part": 2,
+  "footer": "Lecture 38",
+  "cwd": "/c/de-course/lecture-38",
+  "capture_tag": "TESTED on Linux with Python 3.14.6; NOT TESTED on Windows",
+  "pages": [
+    {
+      "id": "q01",
+      "n": 1,
+      "title": "From Cause To Recovery",
+      "type": "slide",
+      "layout": "title",
+      "motion": "the open door from part one swings, a path of steps draws behind it, then the part label",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Recovery",
+          "ar": "نرجع الشغل سليم"
+        },
+        {
+          "cue": 3,
+          "term": "Part Two",
+          "ar": "الجزء التاني من المحاضرة الثامنة والثلاثون"
+        }
+      ]
+    },
+    {
+      "id": "q02",
+      "n": 2,
+      "title": "Last Good Run",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "a green run card and a rust run card slide side by side, equal fields fade, the different ones stay bright",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Last good run",
+          "ar": "آخر مرة نجح"
+        },
+        {
+          "cue": 2,
+          "term": "Failed run",
+          "ar": "المرة اللي وقع"
+        },
+        {
+          "cue": 3,
+          "term": "Difference",
+          "ar": "المشتبه فيهم"
+        }
+      ]
+    },
+    {
+      "id": "q03",
+      "n": 3,
+      "title": "Open Questions",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py q03 . Terminal folder /c/de-course/lecture-38 . investigate.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python run_investigation.py R-0305-orders , press Enter."
+      ],
+      "see": [
+        "Failed run   : R-0305-orders",
+        "Last good run: not built yet",
+        "Affected     : not built yet",
+        "Hung runs    : not built yet"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q04",
+      "n": 4,
+      "title": "First Check",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py q04 . Terminal folder /c/de-course/lecture-38 . investigate.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_38_part_two.py , press Enter."
+      ],
+      "see": [
+        "FAIL - last good run",
+        "FAIL - hung run",
+        "0 of 6 passed"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q05",
+      "n": 5,
+      "title": "Last Good Run",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py q05 . Terminal folder /c/de-course/lecture-38 . investigate.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# the newest success before the failure\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "investigate.py",
+          "after": "# the newest success before the failure",
+          "text": "good = [run for run in before if run[\"status\"] == \"success\"]",
+          "chars": 60,
+          "cue": 1
+        },
+        {
+          "file": "investigate.py",
+          "after": "good = [run for run in before if run[\"status\"] == \"success\"]",
+          "text": "latest = max(good, key=lambda run: run[\"started_at\"], default=None)",
+          "chars": 67,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "q06",
+      "n": 6,
+      "title": "Yesterday Worked",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py q06 . Terminal folder /c/de-course/lecture-38 . investigate.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_38_part_two.py , press Enter.",
+        "Type: python run_investigation.py R-0305-orders , press Enter."
+      ],
+      "see": [
+        "1 of 6 passed",
+        "Last good run: R-0304-orders"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q07",
+      "n": 7,
+      "title": "Usual Suspects",
+      "type": "slide",
+      "layout": "three cards",
+      "motion": "three folders drop on a desk; a small magnifier visits each one and leaves a tag",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Code",
+          "ar": "نسخة جديدة نزلت"
+        },
+        {
+          "cue": 2,
+          "term": "Data",
+          "ar": "المصدر بعت شكل تاني"
+        },
+        {
+          "cue": 3,
+          "term": "Environment",
+          "ar": "السيرفر أو الإعدادات"
+        }
+      ]
+    },
+    {
+      "id": "q08",
+      "n": 8,
+      "title": "What Changed",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py q08 . Terminal folder /c/de-course/lecture-38 . investigate.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# keep only the facts that differ\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "investigate.py",
+          "after": "# keep only the facts that differ",
+          "text": "changed = {name: (good[name], bad[name]) for name in WATCHED if good[name] != bad[name]}",
+          "chars": 88,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "q09",
+      "n": 9,
+      "title": "Two Differences",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py q09 . Terminal folder /c/de-course/lecture-38 . investigate.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_38_part_two.py , press Enter.",
+        "Type: python run_investigation.py R-0305-orders , press Enter."
+      ],
+      "see": [
+        "2 of 6 passed",
+        "Changed      : export_version 4 -> 5",
+        "Changed      : rows 200 -> 204"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q10",
+      "n": 10,
+      "title": "Suspect Or Proof",
+      "type": "slide",
+      "layout": "compare",
+      "motion": "two events blink at the same time with a dotted line; the line turns solid only after the event is replayed",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Suspect",
+          "ar": "حصلوا في نفس الوقت"
+        },
+        {
+          "cue": 2,
+          "term": "Reproduce",
+          "ar": "نعيد العطل بإيدينا"
+        },
+        {
+          "cue": 3,
+          "term": "Proof",
+          "ar": "السبب يتشال فالعطل يختفي"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "n": 11,
+      "title": "Reproduce It",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py q11 . Terminal folder /c/de-course/lecture-38 . investigate.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python pipeline.py --table orders --day 2026-03-05 --from-step load , press Enter.",
+        "Type: echo exit code $? , press Enter."
+      ],
+      "see": [
+        "[ERROR] load: LoadError: could not load orders",
+        "Run R-0305-orders-2: FAILED",
+        "exit code 1"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q12",
+      "n": 12,
+      "title": "Smallest Case",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "a tall file shrinks to three rows, the three rows shrink to one, then one value stays alone on the page",
+      "items": [
+        {
+          "cue": 1,
+          "term": "204 rows",
+          "ar": "الملف كله"
+        },
+        {
+          "cue": 2,
+          "term": "3 rows",
+          "ar": "اللي بيقعوا بس"
+        },
+        {
+          "cue": 3,
+          "term": "One value",
+          "ar": "أصغر حاجة بتوقعه"
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "n": 13,
+      "title": "Bad Lines",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py q13 . Terminal folder /c/de-course/lecture-38 . investigate.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# line 1 is the header, so the data starts at line 2\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "investigate.py",
+          "after": "# line 1 is the header, so the data starts at line 2",
+          "text": "bad = [n for n, row in enumerate(rows, start=2) if fails(convert, row[\"amount\"])]",
+          "chars": 81,
+          "cue": 1
+        }
+      ]
+    },
+    {
+      "id": "q14",
+      "n": 14,
+      "title": "Three Lines",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py q14 . Terminal folder /c/de-course/lecture-38 . investigate.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_38_part_two.py , press Enter.",
+        "Type: python run_investigation.py R-0305-orders , press Enter.",
+        "Type: sed -n 24p incoming/orders_2026-03-05.csv , press Enter."
+      ],
+      "see": [
+        "3 of 6 passed",
+        "Bad lines    : 24, 88, 151",
+        "O-05023,C-002,\"1,250.00\""
+      ],
+      "typed": []
+    },
+    {
+      "id": "q15",
+      "n": 15,
+      "title": "Choosing A Fix",
+      "type": "slide",
+      "layout": "decision fork",
+      "motion": "the bad value rolls to a fork with three signs; the first two paths wait until the third sign lights up",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Fix the data",
+          "ar": "نعدل الملف بإيدينا"
+        },
+        {
+          "cue": 2,
+          "term": "Fix the code",
+          "ar": "نفهم الشكل الجديد"
+        },
+        {
+          "cue": 3,
+          "term": "Ask the owner",
+          "ar": "صاحب المصدر يأكد"
+        }
+      ]
+    },
+    {
+      "id": "q16",
+      "n": 16,
+      "title": "The Repair",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py q16 . Terminal folder /c/de-course/lecture-38 . amounts.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# remove the thousands separator first\", press Enter, type the line, save with Ctrl+S."
+      ],
+      "see": [
+        "the new line sits under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "amounts.py",
+          "after": "# remove the thousands separator first",
+          "text": "text = text.replace(\",\", \"\")",
+          "chars": 28,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "q17",
+      "n": 17,
+      "title": "No Bad Lines",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py q17 . Terminal folder /c/de-course/lecture-38 . investigate.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python run_investigation.py R-0305-orders , press Enter."
+      ],
+      "see": [
+        "Changed      : export_version 4 -> 5",
+        "Bad lines    : none"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q18",
+      "n": 18,
+      "title": "Blast Radius",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "a stone drops on one table and rings spread to the tables that read from it, then a few people icons light up",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Failed table",
+          "ar": "المكان اللي وقع"
+        },
+        {
+          "cue": 2,
+          "term": "Downstream",
+          "ar": "كل اللي بيقرا منه"
+        },
+        {
+          "cue": 3,
+          "term": "Owners",
+          "ar": "الناس اللي نبلغها"
+        }
+      ]
+    },
+    {
+      "id": "q19",
+      "n": 19,
+      "title": "Affected Tables",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py q19 . Terminal folder /c/de-course/lecture-38 . investigate.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# add the readers we have not met before\", press Enter, type the three lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the three lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "investigate.py",
+          "after": "# add the readers we have not met before",
+          "text": "new = [t for t in children.get(current, []) if t not in affected]",
+          "chars": 65,
+          "cue": 1
+        },
+        {
+          "file": "investigate.py",
+          "after": "new = [t for t in children.get(current, []) if t not in affected]",
+          "text": "affected.extend(new)",
+          "chars": 20,
+          "cue": 2
+        },
+        {
+          "file": "investigate.py",
+          "after": "affected.extend(new)",
+          "text": "queue.extend(new)",
+          "chars": 17,
+          "cue": 3
+        }
+      ]
+    },
+    {
+      "id": "q20",
+      "n": 20,
+      "title": "Four Tables",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py q20 . Terminal folder /c/de-course/lecture-38 . investigate.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_38_part_two.py , press Enter.",
+        "Type: python run_investigation.py R-0305-orders , press Enter."
+      ],
+      "see": [
+        "4 of 6 passed",
+        "Affected     : daily_sales, customer_value, finance_report, campaign_list"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q21",
+      "n": 21,
+      "title": "Safe Rerun",
+      "type": "slide",
+      "layout": "checklist",
+      "motion": "finished steps lock with a pin, the arrow restarts at the broken step, the same day box refills without growing",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Resume",
+          "ar": "نكمل من عند العطل"
+        },
+        {
+          "cue": 2,
+          "term": "Same inputs",
+          "ar": "نفس ملف اليوم"
+        },
+        {
+          "cue": 3,
+          "term": "Idempotent",
+          "ar": "الإعادة مابتكررش"
+        }
+      ]
+    },
+    {
+      "id": "q22",
+      "n": 22,
+      "title": "Rerun Plan",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py q22 . Terminal folder /c/de-course/lecture-38 . investigate.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# start again from the step that failed\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "investigate.py",
+          "after": "# start again from the step that failed",
+          "text": "start = steps.index(failed_step)",
+          "chars": 32,
+          "cue": 1
+        },
+        {
+          "file": "investigate.py",
+          "after": "start = steps.index(failed_step)",
+          "text": "plan = steps[start:]",
+          "chars": 20,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "q23",
+      "n": 23,
+      "title": "The Plan",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py q23 . Terminal folder /c/de-course/lecture-38 . investigate.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_38_part_two.py , press Enter.",
+        "Type: python run_investigation.py R-0305-orders , press Enter."
+      ],
+      "see": [
+        "5 of 6 passed",
+        "Rerun plan   : load, report"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q24",
+      "n": 24,
+      "title": "Recover Both Days",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py q24 . Terminal folder /c/de-course/lecture-38 . investigate.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python pipeline.py --table orders --day 2026-03-06 --from-step load , press Enter.",
+        "Type: python pipeline.py --table orders --day 2026-03-05 --from-step load , press Enter."
+      ],
+      "see": [
+        "[INFO] load: finished, 201 rows",
+        "Run R-0306-orders-2: SUCCESS",
+        "[INFO] report: finished, 204 rows, total 23826.42",
+        "Run R-0305-orders-3: SUCCESS"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q25",
+      "n": 25,
+      "title": "Run It Again",
+      "type": "capture",
+      "start": "Terminal folder /c/de-course/lecture-38 . Same terminal as the page before, without closing it. The last command was python pipeline.py --table orders --day 2026-03-05 --from-step load and its result is on screen.",
+      "do": [
+        "Type !! and press Enter."
+      ],
+      "see": [
+        "[INFO] report: finished, 204 rows, total 23826.42",
+        "Run R-0305-orders-4: SUCCESS"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q26",
+      "n": 26,
+      "title": "The Silent Run",
+      "type": "slide",
+      "layout": "gauge",
+      "motion": "a running light stays on while the pulse line under it goes flat; a needle climbs until it touches a rust limit",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Running",
+          "ar": "الحالة المكتوبة"
+        },
+        {
+          "cue": 2,
+          "term": "Heartbeat",
+          "ar": "آخر نبضة وصلت"
+        },
+        {
+          "cue": 3,
+          "term": "Max silence",
+          "ar": "سكوت مسموح نص ساعة"
+        }
+      ]
+    },
+    {
+      "id": "q27",
+      "n": 27,
+      "title": "Hung Run",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py q27 . Terminal folder /c/de-course/lecture-38 . investigate.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Put the cursor at the end of the comment \"# how long has this run been silent?\", press Enter, type the two lines, save with Ctrl+S."
+      ],
+      "see": [
+        "the two lines sit under the comment",
+        "the unsaved dot on the file tab is gone"
+      ],
+      "typed": [
+        {
+          "file": "investigate.py",
+          "after": "# how long has this run been silent?",
+          "text": "silent = now - run[\"heartbeat\"]",
+          "chars": 31,
+          "cue": 1
+        },
+        {
+          "file": "investigate.py",
+          "after": "silent = now - run[\"heartbeat\"]",
+          "text": "hung = run[\"status\"] == \"running\" and silent > MAX_SILENCE",
+          "chars": 58,
+          "cue": 2
+        }
+      ]
+    },
+    {
+      "id": "q28",
+      "n": 28,
+      "title": "Six Of Six",
+      "type": "capture",
+      "start": "Before recording, off camera: python camera_lecture_38.py q28 . Terminal folder /c/de-course/lecture-38 . investigate.py is open in VS Code. The Git Bash terminal is open and clear.",
+      "do": [
+        "Click the terminal, type: python ../check_lecture_38_part_two.py , press Enter.",
+        "Type: python run_investigation.py R-0305-orders , press Enter."
+      ],
+      "see": [
+        "6 of 6 passed",
+        "Hung runs    : R-0306-customers"
+      ],
+      "typed": []
+    },
+    {
+      "id": "q29",
+      "n": 29,
+      "title": "Incident Note",
+      "type": "slide",
+      "layout": "message card",
+      "motion": "a note fills line by line; the last line gets a name and a date, then the card is pinned to a board",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Impact",
+          "ar": "مين اتأثر ولمدة قد إيه"
+        },
+        {
+          "cue": 2,
+          "term": "Cause",
+          "ar": "السبب ودليله"
+        },
+        {
+          "cue": 3,
+          "term": "Prevention",
+          "ar": "إيه يمنع التكرار"
+        }
+      ]
+    },
+    {
+      "id": "q30",
+      "n": 30,
+      "title": "Diagnosis Path",
+      "type": "slide",
+      "layout": "flow",
+      "motion": "all the stations of the lecture light in order on one line, then a small card walks the whole line without stopping",
+      "items": [
+        {
+          "cue": 1,
+          "term": "Evidence",
+          "ar": "نجمع الأثر"
+        },
+        {
+          "cue": 2,
+          "term": "Cause",
+          "ar": "نثبت السبب"
+        },
+        {
+          "cue": 3,
+          "term": "Recovery",
+          "ar": "نرجع ونتأكد"
+        }
+      ]
+    },
+    {
+      "id": "q31",
+      "n": 31,
+      "title": "Your Turn",
+      "type": "slide",
+      "layout": "checklist",
+      "motion": "a second broken run card appears, a plan is written under it, then two result stamps wait to be filled",
+      "items": [
+        {
+          "cue": 1,
+          "term": "New day",
+          "ar": "يوم ستة في الشهر"
+        },
+        {
+          "cue": 2,
+          "term": "Same path",
+          "ar": "نفس الأسئلة بالترتيب"
+        },
+        {
+          "cue": 3,
+          "term": "Incident note",
+          "ar": "تلات سطور منك"
+        }
+      ]
+    }
+  ]
+}
