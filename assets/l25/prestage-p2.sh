@@ -13,10 +13,13 @@ cd shop-model || exit 1
 export PGHOST=127.0.0.1 PGPORT=5432 PGUSER=postgres
 PSQL='/c/Users/runneradmin/pgsql/bin/psql.exe'
 exists=$("$PSQL" -tAc "SELECT 1 FROM pg_database WHERE datname='tanta'" | tr -d '[:space:]')
-if [ "$exists" != "1" ]; then "$PSQL" -c 'CREATE DATABASE tanta' >/dev/null || exit 1; fi
+if [ "$exists" != "1" ]; then "$PSQL" -c 'CREATE DATABASE tanta OWNER shop' >/dev/null || exit 1; fi
+# the on-camera commands run as the role in pg.env (shop), so the database and its schemas must be
+# owned by that role or sheet.sql stops with "permission denied for database tanta"
+"$PSQL" -c 'ALTER DATABASE tanta OWNER TO shop' >/dev/null 2>&1 || true
 cp "$ASSETS/tables.sql" . || exit 1
 source ../../17/shop-db/pg.env
-"$PSQL" -d tanta -f sheet.sql >/dev/null 2>&1 || { echo "PRESTAGE-P2 sheet.sql failed"; exit 1; }
+"$PSQL" -d tanta -f sheet.sql >/dev/null 2>"$PWD/.sheet.err" || { echo "PRESTAGE-P2 sheet.sql failed"; tail -5 "$PWD/.sheet.err"; exit 1; }
 "$PSQL" -d tanta -f tables.sql >/dev/null 2>&1 || { echo "PRESTAGE-P2 tables.sql failed"; exit 1; }
 "$PSQL" -d tanta -f buying.sql >/dev/null 2>&1 || { echo "PRESTAGE-P2 buying.sql failed"; exit 1; }
 python ../camera_model.py 2 || exit 1
