@@ -14,6 +14,7 @@ cue 16 python camera_profile.py 1 (writes refundsize.sql / refundprofile.md / re
 Run from anywhere; it chdirs into /c/course/30/shop-profile.
 Exit 0 = part one's end state; exit 1 = something does not match (numbers printed and written to PROOF.txt).
 """
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -71,8 +72,12 @@ def ensure_psql():
     return False
 
 
+PSQL_ENV = dict(os.environ)
+PSQL_ENV["PATH"] = "C:/vscode/bin;" + PSQL_ENV.get("PATH", "")
+
+
 def run(*words, cwd=None):
-    done = subprocess.run(list(words), cwd=str(cwd or PROJECT), capture_output=True, text=True)
+    done = subprocess.run(list(words), cwd=str(cwd or PROJECT), capture_output=True, text=True, env=PSQL_ENV)
     return done.returncode, (done.stdout or "") + (done.stderr or "")
 
 
