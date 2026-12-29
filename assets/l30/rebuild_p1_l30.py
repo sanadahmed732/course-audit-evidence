@@ -18,8 +18,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-PROJECT = Path("/c/course/30/shop-profile")
-HOME30 = Path("/c/course/30")
+PROJECT = Path("C:/course/30/shop-profile")
+HOME30 = Path("C:/course/30")
 PROOF = PROJECT / "PROOF.txt"
 PGENV = "/c/course/17/shop-db/pg.env"
 
