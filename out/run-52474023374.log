@@ -1,0 +1,66 @@
+**********************
+PowerShell transcript start
+Start time: 20261229073555
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\d7047d7b-8f9c-44ec-aec4-79c2ab6f419b.ps1'
+Process ID: 9992
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+07:35:55 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1 sha256=4f2e5cf539f0086d83e19779ddcb7eb5d67cbbc17eb52aea75c1528f463b7d01 bytes=189032
+07:35:55 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+07:35:55 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+07:35:55 NOTIF-FAIL Attempted to perform an unauthorized operation.
+07:35:55 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+07:35:58 DISPLAY_SET rc=0
+SCREEN=1920x1080
+07:36:35 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+07:36:36 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+07:36:38 DUCKDB-OK 2.0.1
+07:36:38 STAGE=C:\course\01 with data, scripts, logs
+07:36:38 STAGE-CONTROL=C:\course\01-foundations\hello.py
+07:36:38 STAGE=assets/l2 into 02\scripts (early)
+07:36:38 STAGE=C:\course\02 with inbox, data, scripts, logs
+07:36:40 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+07:36:40 STAGE05-SOURCE=out/BEATSET-L21.json stage05=False
+07:36:40 STAGE=files from assets/l1
+07:36:50 PYMANAGER=msstore 0
+07:36:53 LEGACYLAUNCHER=0
+07:37:42 VSCODE=winget 0
+07:37:59 VSCODE=unpacked
+07:37:59 BASH=C:\Program Files\Git\bin\bash.exe
+07:37:59 TAKE-MODE=crop
+07:37:59 STARTDIR=/c/course FROM=out/BEATSET-L21.json
+07:37:59 LECTURE-DIR-CLEAN 21
+07:38:32 PRESTAGE rc=1 cmd=bash /d/a/course-audit-evidence/course-audit-evidence/assets/l21/pg-setup.sh
+PS>TerminatingError(): "PRESTAGE-FAIL rc=1 bash /d/a/course-audit-evidence/course-audit-evidence/assets/l21/pg-setup.sh :: PG-SETUP start | PG-SETUP zip sha=74f3740a2e7844118857f297c2067d226f8f2b0652de96022ce54bb27cd60a79 expected=74f3740a2e7844118857f297c2067d226f8f2b0652de96022ce54bb27cd60a79 | psql (PostgreSQL) 18.7 | PG-SETUP initdb rc=0 | PG-SETUP pg_ctl rc=0 | PG-SETUP database shop created | psql:D:/a/course-audit-evidence/course-audit-evidence/assets/l21/seed-shop.sql:53: ERROR:  role "shop" does not exist | PG-SETUP failed on seed-shop.sql |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=1 bash /d/a/course-audit-evidence/course-audit-evidence/assets/l21/pg-setup.sh :: PG-SETUP start | PG-SETUP zip sha=74f3740a2e7844118857f297c2067d226f8f2b0652de96022ce54bb27cd60a79 expected=74f3740a2e7844118857f297c2067d226f8f2b0652de96022ce54bb27cd60a79 | psql (PostgreSQL) 18.7 | PG-SETUP initdb rc=0 | PG-SETUP pg_ctl rc=0 | PG-SETUP database shop created | psql:D:/a/course-audit-evidence/course-audit-evidence/assets/l21/seed-shop.sql:53: ERROR:  role "shop" does not exist | PG-SETUP failed on seed-shop.sql |"
+>> TerminatingError(): "PRESTAGE-FAIL rc=1 bash /d/a/course-audit-evidence/course-audit-evidence/assets/l21/pg-setup.sh :: PG-SETUP start | PG-SETUP zip sha=74f3740a2e7844118857f297c2067d226f8f2b0652de96022ce54bb27cd60a79 expected=74f3740a2e7844118857f297c2067d226f8f2b0652de96022ce54bb27cd60a79 | psql (PostgreSQL) 18.7 | PG-SETUP initdb rc=0 | PG-SETUP pg_ctl rc=0 | PG-SETUP database shop created | psql:D:/a/course-audit-evidence/course-audit-evidence/assets/l21/seed-shop.sql:53: ERROR:  role "shop" does not exist | PG-SETUP failed on seed-shop.sql |"
+Exception: D:\a\course-audit-evidence\course-audit-evidence\scripts\capture-l1.ps1:327
+Line |
+ 327 |  … Rc -ne 0) { throw ('PRESTAGE-FAIL rc=' + $pcRc + ' ' + $pcClean + ' : …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | PRESTAGE-FAIL rc=1 bash /d/a/course-audit-evidence/course-audit-evidence/assets/l21/pg-setup.sh :: PG-SETUP
+     | start | PG-SETUP zip sha=74f3740a2e7844118857f297c2067d226f8f2b0652de96022ce54bb27cd60a79
+     | expected=74f3740a2e7844118857f297c2067d226f8f2b0652de96022ce54bb27cd60a79 | psql (PostgreSQL) 18.7 | PG-SETUP
+     | initdb rc=0 | PG-SETUP pg_ctl rc=0 | PG-SETUP database shop created |
+     | psql:D:/a/course-audit-evidence/course-audit-evidence/assets/l21/seed-shop.sql:53: ERROR:  role "shop" does not
+     | exist | PG-SETUP failed on seed-shop.sql |
+
+PS>$global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261229073832
+**********************
