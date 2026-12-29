@@ -4,13 +4,14 @@
  "cwd": "/c/course/31/shop-design",
  "warm": "C:/course",
  "prestage": [
-  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
-  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Program Files/PostgreSQL/18/bin/psql.exe\" \"$@\"\\n' > /c/vscode/bin/psql && chmod +x /c/vscode/bin/psql && /c/vscode/bin/psql --version",
-  "grep -q '^export PGDATABASE=' /c/course/17/shop-db/pg.env || echo 'export PGDATABASE=shop' >> /c/course/17/shop-db/pg.env",
-  "mkdir -p /c/course/31",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l31/camera_design.py /d/a/course-audit-evidence/course-audit-evidence/assets/l31/check_design.py /d/a/course-audit-evidence/course-audit-evidence/assets/l31/start_design.py /c/course/31/",
-  "cd /c/course/31",
-  "python start_design.py"
+  "echo DIAG_WHERE_PSQL=$(where psql 2>&1 | tr '\\n' ';') DIAG_PG18=$(ls -d /c/pg18/pgsql/bin 2>/dev/null) DIAG_UR=$(ls -d /c/Users/runneradmin/pgsql/bin 2>/dev/null)",
+  "bash /d/a/course-audit-evidence/course-audit-evidence/assets/l31/pg-setup.sh",
+  "export PATH=\"/c/pg18/pgsql/bin:$PATH\" && mkdir -p /c/vscode/bin /c/course/17/shop-db /c/course/30/shop-profile",
+  "printf '#!/bin/bash\\nexec \"/c/pg18/pgsql/bin/psql.exe\" \"$@\"\\n' > /c/vscode/bin/psql && chmod +x /c/vscode/bin/psql && /c/vscode/bin/psql --version",
+  "printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l31/pg.env /c/course/17/shop-db/pg.env && (grep -q '^export PGDATABASE=' /c/course/17/shop-db/pg.env || echo 'export PGDATABASE=shop' >> /c/course/17/shop-db/pg.env)",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l31/map.csv /c/course/30/shop-profile/map.csv",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l31/camera_design.py /d/a/course-audit-evidence/course-audit-evidence/assets/l31/check_design.py /d/a/course-audit-evidence/course-audit-evidence/assets/l31/start_design.py /c/course/"
  ],
  "beats": [
   {
