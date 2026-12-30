@@ -627,7 +627,18 @@ if ($bsPeek -and $bsPeek.env) {
     $script:envVenvScripts = Join-Path ($envVenv -replace '^/c/','C:/') 'Scripts'
   }
   if ($envNeeds.Trim()) {
-    if (-not (Test-Path -LiteralPath ($envNeeds -replace '^/c/','C:/'))) { throw ('ENV-NEEDS-MISSING ' + $envNeeds + ' - the beatset declares requirements that are not in the branch') }
+    # ENV-NEEDS-RELATIVE (Main, 30 Dec): a beatset written in one agent's workspace carried that
+    # workspace's absolute path (/d/a/course-audit-evidence/...) and the take refused in one second
+    # with ENV-NEEDS-MISSING (run 52770576250). A relative path is resolved against the checkout, so
+    # a declaration can name assets/l40/needs.txt and mean the branch's copy. An absolute path that
+    # does not exist is still refused - the resolution rule never invents a file.
+    $envNeedsResolved = $envNeeds -replace '^/c/','C:/'
+    if (-not ($envNeedsResolved -match '^([A-Za-z]:|/)')) {
+      $envNeedsResolved = Join-Path $env:GITHUB_WORKSPACE ($envNeeds -replace '/','\')
+      Log ('ENV-NEEDS-RELATIVE ' + $envNeeds + ' -> ' + $envNeedsResolved)
+    }
+    if (-not (Test-Path -LiteralPath $envNeedsResolved)) { throw ('ENV-NEEDS-MISSING ' + $envNeeds + ' (resolved ' + $envNeedsResolved + ') - the beatset declares requirements that are not in the branch') }
+    $envNeeds = $envNeedsResolved
     # ENV-PIP-INTERPRETER (Main, 30 Dec): `pip` inside `bash -lc` resolves to the hostedtoolcache
     # python 3.12, not the pinned Capture python the film's shell calls. The environment smoke proved
     # it: the login-shell verify passed on C:\hostedtoolcache\windows\Python\3.12.10 while the film's
