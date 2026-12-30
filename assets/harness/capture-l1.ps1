@@ -52,6 +52,8 @@ trap {
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $script:runLog = Join-Path $OutDir ("run-" + $env:GITHUB_RUN_ID + ".log")
 $script:exitLog = 'C:\course\.exitcode'
+$script:sessionLog = 'C:\course\.session.log'
+$script:sessionSeen = -1
 $script:exitSeen = -1
 $script:lastBeatId = ''
 $script:lastBeatAllowFail = $false
@@ -462,6 +464,12 @@ $rc = "PS1='\w \$ '`nexport PATH=/c/vscode/bin:`$PATH`ncd $startDir`n"
 # disk before drawing the next prompt - no pixels, no clipboard, and it does not depend on the band
 # settling, which is exactly where the gate used to go blind. Read by the beat loop below.
 $rc = $rc + "PROMPT_COMMAND='printf ""%s\n"" `$? >> /c/course/.exitcode'`n"
+# TEXT half (Main, 30 Dec): the exit status cannot see a command that prints an error and returns 0,
+# and in these lectures that is the common case - a script that catches its own error and carries on,
+# a five-line night.sh that reports its last line, a traceback printed inside a try. The session is
+# copied to a file as it prints, so the error text can be read from disk instead of the screen. The
+# cost is that stdout is a pipe, so a command that colours only on a terminal films plain.
+$rc = $rc + "exec > >(tee -a /c/course/.session.log) 2>&1`n"
 # PROMPT-PLAIN (Main, 29 Dec): the prompt carried colour escapes (\e]0;...\a, \e[0m). A mangled byte
 # of that sequence landed on the input line and the next command glued onto it
 # ("$'\201\203[0python ...': command not found", 14 of 18 windows in one take). A prompt with no
@@ -3079,6 +3087,25 @@ if ($want -eq 'PROBE') {
         }
       }
     } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('COMMAND-EXIT-UNREADABLE ' + $_.Exception.Message) }
+    # TEXT half: the exit code cannot see a command that prints an error and returns 0.
+    try {
+      if (Test-Path -LiteralPath $script:sessionLog) {
+        $sl = @(Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue)
+        if ($script:sessionSeen -lt 0) { $script:sessionSeen = $sl.Count }
+        $newS = @($sl | Select-Object -Skip $script:sessionSeen)
+        $script:sessionSeen = $sl.Count
+        $pat = 'command not found|not recognized as an internal or external command|Traceback \(most recent call last\)|ModuleNotFoundError|No such file or directory|^Error:|^error:'
+        $hits = @($newS | Where-Object { ([string]$_) -match $pat })
+        if ($hits.Count -gt 0) {
+          $first = ([string]$hits[0]).Trim()
+          if ($first.Length -gt 140) { $first = $first.Substring(0, 140) }
+          Log ('COMMAND-ERROR-TEXT hits=' + $hits.Count + ' beat=' + $script:lastBeatId + ' allow_fail=' + $script:lastBeatAllowFail + ' first=' + $first)
+          if (-not $script:lastBeatAllowFail) {
+            throw ('COMMAND-ERROR-TEXT: beat ' + $script:lastBeatId + ' printed an error in the film: ' + $first)
+          }
+        }
+      }
+    } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('COMMAND-ERROR-TEXT-UNREADABLE ' + $_.Exception.Message) }
     $script:lastBeatId = [string]$b.id
     $script:lastBeatAllowFail = [bool]($b.allow_fail -eq $true)
     # FIXTURE-STALE: a page declares the state of the files it reads, and the harness checks it
@@ -3660,6 +3687,25 @@ if ($want -eq 'GUI') {
         }
       }
     } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('COMMAND-EXIT-UNREADABLE ' + $_.Exception.Message) }
+    # TEXT half: the exit code cannot see a command that prints an error and returns 0.
+    try {
+      if (Test-Path -LiteralPath $script:sessionLog) {
+        $sl = @(Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue)
+        if ($script:sessionSeen -lt 0) { $script:sessionSeen = $sl.Count }
+        $newS = @($sl | Select-Object -Skip $script:sessionSeen)
+        $script:sessionSeen = $sl.Count
+        $pat = 'command not found|not recognized as an internal or external command|Traceback \(most recent call last\)|ModuleNotFoundError|No such file or directory|^Error:|^error:'
+        $hits = @($newS | Where-Object { ([string]$_) -match $pat })
+        if ($hits.Count -gt 0) {
+          $first = ([string]$hits[0]).Trim()
+          if ($first.Length -gt 140) { $first = $first.Substring(0, 140) }
+          Log ('COMMAND-ERROR-TEXT hits=' + $hits.Count + ' beat=' + $script:lastBeatId + ' allow_fail=' + $script:lastBeatAllowFail + ' first=' + $first)
+          if (-not $script:lastBeatAllowFail) {
+            throw ('COMMAND-ERROR-TEXT: beat ' + $script:lastBeatId + ' printed an error in the film: ' + $first)
+          }
+        }
+      }
+    } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('COMMAND-ERROR-TEXT-UNREADABLE ' + $_.Exception.Message) }
     $script:lastBeatId = [string]$b.id
     $script:lastBeatAllowFail = [bool]($b.allow_fail -eq $true)
     # BEAT-ANCHOR (Main, 30 Dec 07:59): the cut takes the narration length from the window start, so a
