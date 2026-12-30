@@ -3228,11 +3228,12 @@ if ($want -eq 'GUI') {
         #     cd <folder> && pwd > /c/course/.harness/cwd.txt
         # The marker is deleted first, so a failed cd (where && stops) leaves no file and cannot pass
         # on a stale one. The command echo falls in the same pre-beat gap as the cd itself.
-        $proofDir = 'C:\course\.harness'
-        $proofFile = $proofDir + '\cwd.txt'
-        try { if (-not (Test-Path -LiteralPath $proofDir)) { New-Item -ItemType Directory -Force -Path $proofDir | Out-Null } } catch { }
+        # the marker lives OUTSIDE C:/course on purpose: a .harness folder inside the course tree could
+        # surface in a file tree, an ls -a, or git status in a lesson about project structure, and a
+        # stray folder on camera is a defect we would only find in review. Same proof, no footprint.
+        $proofFile = 'C:\harness-cwd.txt'
         try { if (Test-Path -LiteralPath $proofFile) { Remove-Item -LiteralPath $proofFile -Force } } catch { }
-        $cdLine = 'cd ' + $wantCwd + ' && pwd > /c/course/.harness/cwd.txt'
+        $cdLine = 'cd ' + $wantCwd + ' && pwd > /c/harness-cwd.txt'
         for ($cdTry = 0; $cdTry -lt 1; $cdTry++) {
           $cdRate = [Math]::Max(45, [int]$script:TypeCharMs)
           Type-Line $cdLine $cdRate
