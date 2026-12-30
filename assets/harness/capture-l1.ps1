@@ -1052,6 +1052,8 @@ $script:beatTypedTexts = @()
 $script:unseenBeats = @{}
 $script:pageTyped = @()
 $script:expectPending = @()
+$script:cmdEndAt = $null
+$script:beatAnchors = @()
 $script:pushOk = 0
 $script:pushFails = 0
 $script:lastPushAt = $null
@@ -3414,6 +3416,16 @@ if ($want -eq 'GUI') {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    # BEAT-ANCHOR (Main, 30 Dec 07:59): the cut takes the narration length from the window start, so a
+    # command beat that waited 740 s against a 14.6 s window left the following beat's voice pointing at
+    # the middle of the wait. The following beat is anchored at the moment the previous command's wait
+    # ended - settled or CMD-UNVERIFIED alike, because that is when the screen stopped changing. A
+    # fallback end counts as an end. This changes no verdict and gates nothing; it changes the film.
+    if ($script:cmdEndAt) {
+      $script:beatAnchors += ,@([string]$b.id, [double]$script:cmdEndAt, [double]$startAt)
+      Log ('BEAT-ANCHOR beat=' + $b.id + ' source=cmd-end at=' + $script:cmdEndAt + ' own-start=' + $startAt)
+      $script:cmdEndAt = $null
+    }
     # a beat whose own command clears the screen is the only one allowed to end on an empty screen
     $script:beatIdNow = [string]$b.id
     $script:pwExtend = 0
@@ -4398,7 +4410,11 @@ if ($want -eq 'GUI') {
           }
           if (-not $signal) { if ($maxInkSeen -ge 3) { $signal = 'band-moving' } else { $signal = 'blank' } }
           $wsec = [math]::Round(((Get-Date) - $tw).TotalSeconds, 2)
-          Log ('CMD-END-WAIT beat=' + $b.id + ' waited=' + $wsec + ' signal=' + $signal + ' band-stable=' + $bandStable + ' band-ink=' + $lastBand + ' row-ink=' + $prevInk + ' max-ink=' + $maxInkSeen)
+          # BEAT-ANCHOR source: this is the moment the screen stopped changing for this command,
+          # whether the wait settled or fell back to CMD-UNVERIFIED. The beat that follows is anchored
+          # here, so the cut jumps from the command to its output instead of sitting on the wait.
+          $script:cmdEndAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
+          Log ('CMD-END-WAIT beat=' + $b.id + ' waited=' + $wsec + ' signal=' + $signal + ' band-stable=' + $bandStable + ' band-ink=' + $lastBand + ' row-ink=' + $prevInk + ' max-ink=' + $maxInkSeen + ' at=' + $script:cmdEndAt)
           if ($signal -eq 'blank') {
             # TOOL-FAILURE-IS-NOT-EVIDENCE (Main, 30 Dec 05:11): an empty READ says the copy failed,
             # not that the command was lost. The screen is the evidence: a terminal with ink on it
@@ -5004,6 +5020,12 @@ if ($script:fileFail -ne 0) {
 $hl = 'TAKE-HEALTH=' + $health + ' sync_unmeasured=' + $syncUnmeasured.Count + ' beats=' + $beatsOut + ' pages=' + $pageCount + ' opened_ok=' + $script:openOk + ' opened_fail=' + $script:openFail + ' verify_fail=' + $script:verifyFail + ' files_checked=' + $script:fileCheck + ' files_fail=' + $script:fileFail + ' clip=' + $capTake + ' bytes=' + $takeBytes + ' inputs=main@' + $env:GITHUB_SHA + ' run=' + $env:GITHUB_RUN_ID
 Log $hl
 Write-Host $hl
+try {
+  $anchorOut = @()
+  foreach ($an in $script:beatAnchors) { $anchorOut += ('  {"beat":"' + $an[0] + '","anchor":' + $an[1] + ',"own_start":' + $an[2] + '}') }
+  [IO.File]::WriteAllText((Join-Path $OutDir 'BEAT-ANCHORS.json'), ("[`r`n" + ($anchorOut -join ",`r`n") + "`r`n]`r`n"), [Text.UTF8Encoding]::new($false))
+  Log ('BEAT-ANCHORS-WRITTEN n=' + $script:beatAnchors.Count + ' file=' + (Join-Path $OutDir 'BEAT-ANCHORS.json'))
+} catch { Log ('BEAT-ANCHORS-FAIL ' + $_.Exception.Message) }
 Log ('PUSH-SUMMARY ok=' + $script:pushOk + ' fails=' + $script:pushFails)
 Log 'BASH-CAPTURE-DONE'
 # STAGE-RESIDUE (27 Dec): the harness leaves files it touched unstaged, and the evidence step's
