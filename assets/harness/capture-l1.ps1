@@ -623,6 +623,42 @@ Log ('TAKE-MODE=' + $TakeMode)
     $sdWin = $startDir -replace '^/c/','C:/'
     if (-not (Test-Path -LiteralPath $sdWin)) { throw ('PRESTAGE-DID-NOT-CREATE ' + $startDir + ' :: ' + $pcAll) }
     Log ('PRESTAGE-OK startDir=' + $startDir)
+    # ---------------- WARM (Main, 30 Dec) ----------------
+    # A part-two take starts on a machine that has part one's CODE and not its DATA: part one's beats
+    # created data/orders.parquet, part two's first command reads it, and the take dies at the first
+    # read. L40P2 has cost four takes to exactly this and L42P2 is the next one waiting to.
+    # The fix is to run PART ONE'S COMMAND BEATS off camera, in order, on this machine before the take
+    # - driven from the beatset, never from a hand-written prestage per lecture, because a per-lecture
+    # prestage is the fork problem in a new place. A warm command that fails STOPS the take: a warm
+    # step that tolerates a failure produces exactly the broken state we keep failing on, with a green
+    # light in front of it.
+    if ($env:GITHUB_REF_NAME -match '^capture/l(\d+)p([2-9])') {
+      $warmLec = [int]$matches[1]
+      $warmPath = 'out/BEATSET-L{0}P1.json' -f $warmLec
+      if (Test-Path -LiteralPath $warmPath) {
+        try {
+          $warmBs = Get-Content -LiteralPath $warmPath -Raw | ConvertFrom-Json
+          $warmCmds = @()
+          foreach ($wb in @($warmBs.beats)) { foreach ($wl in @($wb.lines)) { if ([string]$wl) { $warmCmds += ,@([string]$wb.id, [string]$wl) } } }
+          Log ('WARM-BEATSET ' + $warmPath + ' beats=' + @($warmBs.beats).Count + ' commands=' + $warmCmds.Count)
+          $warmStart = Get-Date
+          $warmN = 0
+          foreach ($wc in $warmCmds) {
+            $warmN++
+            $wo = (& $envBash -c ($filmPre + 'cd ' + $startDir + '; ' + $wc[1]) 2>&1 | Out-String)
+            $wrc = $LASTEXITCODE
+            $woT = ($wo -replace "`r?`n", ' ').Trim(); if ($woT.Length -gt 160) { $woT = $woT.Substring($woT.Length - 160) }
+            Log ('WARM-RUN ' + $warmN + '/' + $warmCmds.Count + ' beat=' + $wc[0] + ' rc=' + $wrc + ' cmd=' + $wc[1] + ' out=' + $woT)
+            if ($wrc -ne 0) { throw ('WARM-FAIL rc=' + $wrc + ' at command ' + $warmN + ' of ' + $warmCmds.Count + ' from ' + $warmPath + ' beat=' + $wc[0] + ' cmd=' + $wc[1] + ' :: ' + $woT) }
+          }
+          $warmSecs = [math]::Round(((Get-Date) - $warmStart).TotalSeconds, 1)
+          Log ('WARM-OK commands=' + $warmCmds.Count + ' seconds=' + $warmSecs)
+        } catch {
+          if ($_.Exception.Message -like 'WARM-FAIL*') { throw }
+          throw ('WARM-FAIL-UNREADABLE ' + $warmPath + ' :: ' + $_.Exception.Message)
+        }
+      } else { Log ('WARM-SKIP no part-one beatset at ' + $warmPath) }
+    } else { Log 'WARM-SKIP not a part-two take' }
   }
 }
 # ---------------- ENVIRONMENT (Main, 30 Dec) ----------------
