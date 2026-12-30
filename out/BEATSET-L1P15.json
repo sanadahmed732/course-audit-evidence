@@ -1,0 +1,75 @@
+{
+ "lecture": 1,
+ "session": "l1p15-cwd-pixels-probe",
+ "cwd": "/c/course",
+ "allow_lecture_dir": true,
+ "warm": "C:/course",
+ "prestage": [
+  "mkdir -p /c/course/probe",
+  "printf 'seed line\\nprobe line one\\n' > /c/course/probe/notes.txt",
+  "test -f /c/course/probe/notes.txt && echo PROBE-FIXTURE-OK"
+ ],
+ "beats": [
+  {
+   "id": "S1_C1",
+   "page": "s1",
+   "cue": 1,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "echo probe2"
+   ],
+   "expect": "",
+   "pad": 3.0,
+   "typeMs": 110,
+   "narrWindow": 3.0,
+   "typingSec": 1.65,
+   "chars": 16
+  },
+  {
+   "id": "S2_C1",
+   "page": "s2",
+   "cwd": "/c/course/probe",
+   "cue": 2,
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "pwd"
+   ],
+   "expect": "",
+   "pad": 2.0,
+   "typeMs": 110,
+   "narrWindow": 2.0,
+   "typingSec": 0.5,
+   "chars": 3
+  },
+  {
+   "id": "S3_P1",
+   "page": "s3",
+   "cue": 3,
+   "gui": [
+    "wait:600",
+    "open:C:/course/probe/notes.txt",
+    "wait:1500",
+    "probe",
+    "key:^{END}",
+    "key:{ENTER}",
+    "key:+{END}",
+    "typeat:probe two",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "expect": "C:/course/probe/notes.txt",
+   "pad": 1.0,
+   "typeMs": 110,
+   "narrWindow": 10.0,
+   "typingSec": 1.5,
+   "chars": 9
+  }
+ ]
+}
