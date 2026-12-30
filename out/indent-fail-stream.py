@@ -1,10 +1,11 @@
-batch = log[offset:offset + limit]"""Part two: six small decisions behind every stream."""
+"""Part two: six small decisions behind every stream."""
 
 
 def poll(log, offset, limit):
     """Return the next events after our place in the log."""
     batch = None
     # start at our offset, and take only a few
+batch = log[offset:offset + limit]
     return batch
 
 
