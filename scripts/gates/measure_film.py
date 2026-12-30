@@ -6,7 +6,10 @@ Usage:  python measure_film.py <film.mp4> [--json]
 Prints one line per number. A field it cannot measure prints UNMEASURABLE and is
 reported as unmeasurable, not as a failure: a film with no silence has no silence
 for PAGE_CHANGE_IN_SILENCE to look in, and a capture take has no segments for
-PAD_TOTAL to compare against, and neither is a defect in the film. A field that is
+PAD_TOTAL to compare against, and neither is a defect in the film. REPEATED_PAGES_SAME_COMMAND
+needs the run log and the beatset, and without them it is unmeasurable too.
+
+Changed in the inventory line's file at Main's direction, 30 Dec: reconcile or reject. A field that is
 measured and out of bounds - a page change inside a real silence, a duration that
 cannot be read, pages that cannot be sampled - fails the film and the script exits
 non-zero.
@@ -107,7 +110,62 @@ def repeated_pages(film):
     except OSError:
         pass
     return {"pages": len(runs), "repeats": repeats,
+            "runs": runs,
             "changes": [start for start, _sig in runs[1:]]}
+
+
+def beat_commands(log_path, beatset_path):
+    """[(t, beat id, the commands that beat typed)] from the run log and the beatset.
+
+    The log says when each beat started on the film; the beatset says what it typed.
+    Together they let a repeat be judged by what it did, not only by how it looked.
+    """
+    cmds = {}
+    bs = json.load(open(beatset_path, encoding="utf-8"))
+    for b in bs.get("beats", []):
+        cmds[b.get("id")] = " ; ".join(b.get("lines") or []).strip()
+    out = []
+    for line in open(log_path, encoding="utf-8", errors="replace"):
+        m = re.search(r"BEAT_START=(\S+)\s+AT=([\d.]+)", line)
+        if m:
+            out.append((float(m.group(2)), m.group(1), cmds.get(m.group(1), "")))
+    out.sort()
+    return out
+
+
+def command_at(beat_cmds, t):
+    cur = (None, "")
+    for bt, bid, cmd in beat_cmds:
+        if bt <= t:
+            cur = (bid, cmd)
+        else:
+            break
+    return cur
+
+
+def same_command_repeats(rep, log_path, beatset_path):
+    """A page that comes back with the same content AND the same command typed.
+
+    A terminal film returns to the same prompt between every command, so the loose
+    repeat count is content, not a defect. A page re-shown with the same command run
+    again is the lesson standing still - that is the number worth failing.
+    """
+    bc = beat_commands(log_path, beatset_path)
+    by_sig = defaultdict(list)
+    for start, sig in rep["runs"]:
+        bid, cmd = command_at(bc, start)
+        by_sig[sig].append((start, bid, cmd))
+    hits, seen = [], set()
+    for items in by_sig.values():
+        for a, b in zip(items, items[1:]):
+            if b[0] - a[0] >= REPEAT_MIN_GAP and a[2] and a[2] == b[2]:
+                key = (a[1], b[1], a[2])
+                if key in seen:
+                    continue
+                seen.add(key)
+                hits.append([a[0], b[0], a[1], b[1], a[2][:80]])
+    hits.sort()
+    return hits
 
 
 def main():
@@ -118,6 +176,12 @@ def main():
     as_json = "--json" in sys.argv
     failed = []
     unmeasured = []
+    log_path = beatset_path = None
+    for i, a in enumerate(sys.argv):
+        if a == "--log" and i + 1 < len(sys.argv):
+            log_path = sys.argv[i + 1]
+        if a == "--beatset" and i + 1 < len(sys.argv):
+            beatset_path = sys.argv[i + 1]
     out = {"film": os.path.basename(film)}
 
     dur = duration(film)
@@ -171,7 +235,7 @@ def main():
         failed.append("repeated_pages")
     else:
         print("REPEATED_PAGES %d (of %d pages)" % (rep["repeats"], rep["pages"]))
-        out.update({k: v for k, v in rep.items() if k != "changes"})
+        out.update({k: v for k, v in rep.items() if k not in ("changes", "runs")})
         if gaps and rep.get("changes") is not None:
             hits = []
             for t_change in rep["changes"]:
@@ -188,6 +252,25 @@ def main():
         else:
             print("PAGE_CHANGE_IN_SILENCE UNMEASURABLE (no silence of %.1f s or more in this film)" % GAP_BAD)
             unmeasured.append("page_change_in_silence")
+
+    if rep is not None:
+        if log_path and beatset_path and os.path.exists(log_path) and os.path.exists(beatset_path):
+            hits = same_command_repeats(rep, log_path, beatset_path)
+            same_beat = [h for h in hits if h[2] == h[3]]
+            print("REPEATED_PAGES_SAME_COMMAND %d (of %d repeats), same beat %d"
+                  % (len(hits), rep["repeats"], len(same_beat)))
+            out["repeats_same_command"] = len(hits)
+            out["repeats_same_command_list"] = hits[:20]
+            out["repeats_same_command_same_beat"] = len(same_beat)
+            out["repeats_same_command_same_beat_list"] = same_beat[:20]
+            # A checker re-run on a later page is the lesson verifying itself. The same
+            # beat showing the same screen with the same command twice is the film
+            # standing still, and only that fails.
+            if same_beat:
+                failed.append("repeated_pages_same_command_same_beat")
+        else:
+            print("REPEATED_PAGES_SAME_COMMAND UNMEASURABLE (pass --log RUN.log --beatset BEATSET.json)")
+            unmeasured.append("repeats_same_command")
 
     out["unmeasurable"] = unmeasured
     if as_json:
