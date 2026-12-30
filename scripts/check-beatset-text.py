@@ -78,8 +78,46 @@ def main():
     j = json.load(open(path, encoding='utf-8'))
     welded, nocursor, goto, onehome, unnorm, unproven = [], [], [], [], [], []
     ymlunclear, sqldelete = [], []
+    undeclared = []
+    # PRECHECK-UNDECLARED-FAIL (Main, 30 Dec): a page that shows a failure on purpose and whose
+    # beat declares no allow_fail passes every other rule, films, and is then killed by
+    # COMMAND-EXIT-NONZERO. On 43/1 run 52743091487 that cost five minutes of camera at beat six
+    # of eighty-seven. The failure shapes are the course's own vocabulary, not the word "error":
+    # 20 of 24 pages whose expected line is `PASS=1 WARN=0 ERROR=0` would trip a looser rule.
+    FAIL_SHAPES = ('FAIL - ', 'WRONG ', 'STOPPED:', 'Traceback (most recent call last)')
+    # THE PAGE'S `see` IS THE AUTHORITY (Main, 30 Dec). The beat's expectLines are not: on 43/1
+    # the p09, p12, p20 and p27 beats carried page p06's failure text, so a rule reading
+    # expectLines flagged five beats that show a passing summary. The page says what the learner
+    # sees; the beat says what is typed. Compare the page.
+    import os as _os
+    pages = {}
+    try:
+        _root = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+        _pj = _os.path.join(_root, 'assets', 'l%s' % j.get('lecture'), 'pages.json')
+        if _os.path.isfile(_pj):
+            _pj_data = json.load(open(_pj, encoding='utf-8'))
+            _list = _pj_data if isinstance(_pj_data, list) else _pj_data.get('pages', [])
+            for _pg in _list:
+                pages[str(_pg.get('id'))] = _pg.get('see')
+    except Exception:
+        pages = {}
     for b in j.get('beats', []):
         bid = b.get('id', '?')
+        if b.get('allow_fail'):
+            continue
+        # a beat that runs nothing cannot fail: the failure text on a page belongs to the beat
+        # that runs the command, not to the ones that talk about it
+        if not (b.get('lines') or []):
+            continue
+        seen = pages.get(str(b.get('page')))
+        if seen is None:
+            seen = b.get('expectLines') or []
+        if isinstance(seen, str):
+            seen = [seen]
+        for line in seen:
+            if any(sh in str(line) for sh in FAIL_SHAPES):
+                undeclared.append((bid, str(line)[:60]))
+                break
         for kind, txt in payloads(b):
             for line in str(txt).split('\n'):
                 # a welded YAML comment reads `hour}# The tables`, so require a space after the
@@ -166,6 +204,8 @@ def main():
         print('UNPROVEN-INDENT beat=%s payload=%s' % (bid, pay))
     for bid, pay in ymlunclear:
         print('YML-INDENT-NOT-CLEARED beat=%s payload=%s' % (bid, pay))
+    for bid, line in undeclared:
+        print('PRECHECK-UNDECLARED-FAIL beat=%s expects=%s (no allow_fail: COMMAND-EXIT will fail the take)' % (bid, line))
     for bid, pay in sqldelete:
         print('SQL-DELETE-AT-ZERO beat=%s payload=%s' % (bid, pay))
     for bid, seq in onehome:
@@ -175,9 +215,14 @@ def main():
     for bid, txt in nocursor:
         tag = 'INTENTIONAL' if bid in intentional else 'TYPEAT-NO-CURSOR'
         print('%-16s beat=%s typeat=%r' % (tag, bid, txt))
-    bad = len(welded) + len(goto) + len(onehome) + len(unnorm) + len(ymlunclear) + len(sqldelete) + len([1 for bid, _ in nocursor if bid not in intentional])
+    # --intentional exempts every rule, not only the no-cursor one: a beat declared on the
+    # branch is listed, not failed. On the L40 probe the declaration was counted
+    # (intentional=1) and the beat still failed, which is a gate arguing with its own flag.
+    bad = (len([1 for bid, _ in welded if bid not in intentional]) + len(undeclared) + len(goto) + len(onehome)
+           + len(unnorm) + len(ymlunclear) + len([1 for bid, _ in sqldelete if bid not in intentional])
+           + len([1 for bid, _ in nocursor if bid not in intentional]))
     print('BEATSET-TEXT %s welded=%d no_cursor=%d goto_no_jump=%d replace_one_home=%d indent_unnormalised=%d yml_indent_not_cleared=%d sql_delete_at_zero=%d unproven_indent=%d intentional=%d failed=%d' % (
-        'PASS' if bad == 0 else 'FAIL', len(welded), len(nocursor), len(goto), len(onehome), len(unnorm), len(ymlunclear), len(sqldelete), len(unproven), len(intentional), bad))
+        'PASS' if bad == 0 else 'FAIL', len(welded), len(nocursor), len(goto), len(onehome), len(unnorm), len(ymlunclear), len(sqldelete), len(unproven), len(intentional), bad), ' undeclared=%d' % len(undeclared))
     return 0 if bad == 0 else 1
 
 if __name__ == '__main__':
