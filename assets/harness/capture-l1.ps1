@@ -1049,6 +1049,7 @@ $script:codeWarm = $false
 $script:pendingSavePath = $null
 $script:pendingOpenLeaf = $null
 $script:beatTypedTexts = @()
+$script:unseenBeats = @{}
 $script:curPage = ''
 $script:beats = 0
 $script:openOk = 0
@@ -4262,6 +4263,7 @@ if ($want -eq 'GUI') {
               try { $rowNow = Get-ScreenRow $th; if ($null -ne $rowNow) { $inkNow = [int]$rowNow.ink } } catch { }
               if ($inkNow -ge 3) {
                 Log ('BLANK-UNVERIFIED beat=' + $b.id + ' row-ink=' + $inkNow + ' signal=blank - the read failed, the screen is not empty; the command is not called lost on a failed read')
+                $script:unseenBeats[[string]$b.id] = 'blank'
               } else {
                 throw ('BLANK-SCREEN-FAIL ' + $b.id + ': the screen is empty after the command (ink=' + $inkNow + ') - it was lost, not finished')
               }
@@ -4810,9 +4812,13 @@ foreach ($sb in $sessionBeats) {
   if (-not ([double]$sb.narrWindow -gt 0)) { $syncUnmeasured += ([string]$sb.id + ':narrWindow') }
   elseif ($sbTyping -and -not ([int]$sb.chars -gt 0)) { $syncUnmeasured += ([string]$sb.id + ':chars') }
 }
-if ($syncUnmeasured.Count -gt 0) {
-  Log ('SYNC-UNMEASURED n=' + $syncUnmeasured.Count + ' beats=[' + (($syncUnmeasured | Select-Object -First 12) -join ',') + ']')
-} else { Log 'SYNC-UNMEASURED n=0' }
+# TAKE-UNSEEN (Main, 30 Dec 05:14): a beat passed on BLANK-UNVERIFIED is a beat whose command
+# completion was never proven, and a beat with no narrWindow/chars is a beat whose sync was never
+# measured. Same kind of statement, so one line carries both and the verdict repeats the total: a
+# take is never read as clean when part of it was simply not seen.
+$unseenBlank = @($script:unseenBeats.Keys)
+$unseenTotal = $unseenBlank.Count + $syncUnmeasured.Count
+Log ('TAKE-UNSEEN n=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count + ' beats=[' + ((@($unseenBlank) + @($syncUnmeasured) | Select-Object -First 12) -join ',') + ']')
 $beatsOut = 'UNKNOWN(no beats)'
 if ($sessionBeats -and $sessionBeats.Count -gt 0) { $beatsOut = ([string]$script:beats + '/' + [string]$sessionBeats.Count) }
 $pk = @($sessionBeats | ForEach-Object { $_.page } | Where-Object { $null -ne $_ -and [string]$_ -ne '' })
@@ -4860,5 +4866,5 @@ try {
 
 # TAKE-VERDICT=PASS: the only place this line is written. Everything above it - the preflight gate,
 # every beat, OPEN-FAIL, INDENT-GATE, the geometry check and CAPTAKE - has already run.
-Log 'TAKE-VERDICT=PASS'
-try { Set-Content -LiteralPath $script:verdictOut -Value 'PASS' -Encoding utf8 } catch { }
+Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count)
+try { Set-Content -LiteralPath $script:verdictOut -Value ('PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count) -Encoding utf8 } catch { }
