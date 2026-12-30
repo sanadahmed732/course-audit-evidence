@@ -1,6 +1,6 @@
 {
  "lecture": 43,
- "session": "l43-typeat-probe",
+ "session": "l43-clock-probe",
  "cwd": "/c/course",
  "prestage": [
   "mkdir -p /c/course/probe",
@@ -8,40 +8,57 @@
  ],
  "beats": [
   {
-   "id": "T01_TYPE_INDENT",
+   "id": "T01_SLEEP20",
    "page": "p01",
    "cue": 1,
    "setup": [
-    "# capture.start: VS Code open on C:/course/probe, no file open."
+    "# capture.start: Git Bash in /c/course, clean screen."
    ],
    "gui": [
-    "open:C:/course/probe/indent.py",
-    "wait:1200",
-    "key:^{END}",
-    "key:{ENTER}",
-    "typeat:    four = 4",
-    "wait:400",
-    "key:{ENTER}",
-    "typeat:        eight = 8",
-    "wait:400",
-    "key:^s",
-    "wait:1200"
+    "termfocus",
+    "wait:500"
    ],
-   "lines": [],
-   "expect": "C:/course/probe/indent.py",
+   "lines": [
+    "python -c \"import time; time.sleep(20)\""
+   ],
+   "expect": "",
    "expectLines": [],
    "linesAfter": 0,
-   "pad": 6.0,
+   "pad": 22.0,
    "typeMs": 45,
-   "narrWindow": 6.0,
+   "narrWindow": 22.0,
    "chars": 0,
    "over": false,
    "overSeconds": 0
   },
   {
-   "id": "T02_READ_INDENT",
+   "id": "T02_AFTER",
    "page": "p02",
    "cue": 2,
+   "setup": [
+    "# capture.start: Git Bash in /c/course."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "echo clock-done"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 3.0,
+   "typeMs": 45,
+   "narrWindow": 3.0,
+   "chars": 0,
+   "over": false,
+   "overSeconds": 0
+  },
+  {
+   "id": "T03_READ_INDENT",
+   "page": "p03",
+   "cue": 3,
    "setup": [
     "# capture.start: Git Bash in /c/course."
    ],
