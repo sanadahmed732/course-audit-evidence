@@ -1,0 +1,89 @@
+{
+ "lecture": 1,
+ "session": "probe-smoke-list",
+ "cwd": "/c/course/probe",
+ "warm": "C:/course",
+ "prestage": [
+  "mkdir -p /c/course/probe",
+  "printf 'ok\\n' > /c/course/probe/ok.txt",
+  "rm -f /c/course/.exitcode /c/course/.session.log"
+ ],
+ "beats": [
+  {
+   "id": "S1_LIST_OK",
+   "page": "p1",
+   "cue": 1,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python -c \"print('WRONG x'); raise SystemExit(1)\"",
+    "echo ok"
+   ],
+   "allow_fail": [
+    {
+     "n": 1,
+     "code": 1
+    }
+   ],
+   "fails_by_design": [
+    "WRONG x"
+   ],
+   "expect": "C:/course/probe/ok.txt",
+   "expectLines": [
+    "ok"
+   ],
+   "linesAfter": 0,
+   "pad": 1.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 110,
+   "clipIndex": 1,
+   "narrWindow": 16.0,
+   "typingSec": 0.0,
+   "chars": 0,
+   "computedAtFilming": "probe",
+   "over": false,
+   "overSeconds": 0
+  },
+  {
+   "id": "S2_WRONG_CMD",
+   "page": "p2",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python -c \"print('WRONG x'); raise SystemExit(1)\"",
+    "echo ok"
+   ],
+   "allow_fail": {
+    "n": 2,
+    "code": 1
+   },
+   "fails_by_design": [
+    "WRONG x"
+   ],
+   "expect": "C:/course/probe/ok.txt",
+   "expectLines": [
+    "ok"
+   ],
+   "linesAfter": 0,
+   "pad": 1.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 110,
+   "clipIndex": 2,
+   "narrWindow": 16.0,
+   "typingSec": 0.0,
+   "chars": 0,
+   "computedAtFilming": "probe",
+   "over": false,
+   "overSeconds": 0
+  }
+ ]
+}
