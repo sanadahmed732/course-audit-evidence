@@ -1,0 +1,585 @@
+{
+ "lecture": 12,
+ "session": "l12p1-capture",
+ "cwd": "/c/course",
+ "warm": "C:/course",
+ "prestage": [
+  "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
+  "export PGDATABASE=postgres",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/course/17/shop-db",
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=postgres\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/course/12/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/camera_tool.py /c/course/12/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/check_env.py /c/course/12/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/check_tool.py /c/course/12/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/start_tool.py /c/course/12/"
+ ],
+ "beats": [
+  {
+   "id": "02_MAKE_PROJECT_C2",
+   "page": "02_make_project",
+   "cue": 2,
+   "setup": [
+    "# the project does not exist yet: the lines create it"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cd /c/course",
+    "mkdir -p 12",
+    "cd 12",
+    "python start_tool.py",
+    "cd shop-report",
+    "ls"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.64,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "clipIndex": 1,
+   "narrWindow": 14.64,
+   "typingSec": 0.0,
+   "chars": 77,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 2 at filming",
+   "windowSource": "L12P1-durations: beat 02_MAKE_PROJECT_C2, c001"
+  },
+  {
+   "id": "03_MISSING_C3",
+   "page": "03_missing",
+   "cue": 3,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/12/shop-report."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "code /c/course/12/shop-report",
+    "python report.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 15.44,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "clipIndex": 2,
+   "narrWindow": 15.44,
+   "typingSec": 0.0,
+   "chars": 70,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 3 at filming",
+   "windowSource": "L12P1-durations: beat 03_MISSING_C3, c002"
+  },
+  {
+   "id": "04_DEPENDENCY_C4",
+   "page": "04_dependency",
+   "cue": 4,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 13.04,
+   "clipIndex": 3,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 13.04,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 4 at filming",
+   "windowSource": "L12P1-durations: beat 04_DEPENDENCY_C4, c003"
+  },
+  {
+   "id": "05_MAKE_VENV_C5",
+   "page": "05_make_venv",
+   "cue": 5,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/12/shop-report."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python -m venv .venv",
+    "ls -A",
+    "source .venv/Scripts/activate",
+    "which python"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 16.32,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "clipIndex": 4,
+   "narrWindow": 16.32,
+   "typingSec": 0.0,
+   "chars": 66,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 5 at filming",
+   "windowSource": "L12P1-durations: beat 05_MAKE_VENV_C5, c004"
+  },
+  {
+   "id": "06_VIRTUAL_ENVIRONMENT_C6",
+   "page": "06_virtual_environment",
+   "cue": 6,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 16.84,
+   "clipIndex": 5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 16.84,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 6 at filming",
+   "windowSource": "L12P1-durations: beat 06_VIRTUAL_ENVIRONMENT_C6, c005"
+  },
+  {
+   "id": "07_INSTALL_C7",
+   "page": "07_install",
+   "cue": 7,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/12/shop-report. (.venv) shows above the prompt."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python -m pip install prettytable",
+    "python report.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 15.36,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "clipIndex": 6,
+   "narrWindow": 15.36,
+   "typingSec": 0.0,
+   "chars": 74,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 7 at filming",
+   "windowSource": "L12P1-durations: beat 07_INSTALL_C7, c006"
+  },
+  {
+   "id": "08_PIP_C8",
+   "page": "08_pip",
+   "cue": 8,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.36,
+   "clipIndex": 7,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 14.36,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 8 at filming",
+   "windowSource": "L12P1-durations: beat 08_PIP_C8, c007"
+  },
+  {
+   "id": "09_TWO_DOORS_C9",
+   "page": "09_two_doors",
+   "cue": 9,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/12/shop-report. (.venv) shows above the prompt."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "deactivate",
+    "python report.py",
+    "source .venv/Scripts/activate",
+    "python report.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 16.76,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "clipIndex": 8,
+   "narrWindow": 16.76,
+   "typingSec": 0.0,
+   "chars": 121,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 9 at filming",
+   "windowSource": "L12P1-durations: beat 09_TWO_DOORS_C9, c008"
+  },
+  {
+   "id": "10_RANGE_MOVES_C10",
+   "page": "10_range_moves",
+   "cue": 10,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/12/shop-report. VS Code is open on the same folder. (.venv) shows above the prompt."
+   ],
+   "gui": [
+    "wait:600",
+    "open:C:/course/12/shop-report/needs.txt",
+    "wait:1500",
+    "key:^{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:prettytable>=3.0",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python -m pip install --dry-run --ignore-installed --uploaded-prior-to 2024-01-01 -r needs.txt"
+   ],
+   "expect": "C:/course/12/shop-report/needs.txt",
+   "expectLines": [
+    "prettytable>=3.0"
+   ],
+   "linesAfter": 0,
+   "pad": 14.56,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "clipIndex": 9,
+   "narrWindow": 14.56,
+   "typingSec": 0.0,
+   "chars": 135,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 10 at filming",
+   "windowSource": "L12P1-durations: beat 10_RANGE_MOVES_C10, c009"
+  },
+  {
+   "id": "11_PIN_OR_RANGE_C11",
+   "page": "11_pin_or_range",
+   "cue": 11,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 16.36,
+   "clipIndex": 10,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 16.36,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 11 at filming",
+   "windowSource": "L12P1-durations: beat 11_PIN_OR_RANGE_C11, c010"
+  },
+  {
+   "id": "12_FREEZE_C12",
+   "page": "12_freeze",
+   "cue": 12,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/12/shop-report. (.venv) shows above the prompt."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    ".venv/Scripts/python.exe -m pip freeze > requirements.txt",
+    "cat requirements.txt"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 24.28,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "clipIndex": 11,
+   "narrWindow": 24.28,
+   "typingSec": 0.0,
+   "chars": 109,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 12 at filming",
+   "windowSource": "L12P1-durations: beat 12_FREEZE_C12, c011"
+  },
+  {
+   "id": "13_REQUIREMENTS_C13",
+   "page": "13_requirements",
+   "cue": 13,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.36,
+   "clipIndex": 12,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 14.36,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 13 at filming",
+   "windowSource": "L12P1-durations: beat 13_REQUIREMENTS_C13, c012"
+  },
+  {
+   "id": "14_UV_MAKE_C14",
+   "page": "14_uv_make",
+   "cue": 14,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/12/shop-report. (.venv) shows above the prompt."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "deactivate",
+    "python -m pip install uv",
+    "python -m uv venv --python 3.14.11 fresh"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 13.76,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "clipIndex": 13,
+   "narrWindow": 13.76,
+   "typingSec": 0.0,
+   "chars": 74,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 14 at filming",
+   "windowSource": "L12P1-durations: beat 14_UV_MAKE_C14, c013"
+  },
+  {
+   "id": "15_UV_FILL_C15",
+   "page": "15_uv_fill",
+   "cue": 15,
+   "setup": [
+    "# capture.start: Same Git Bash window, in /c/course/12/shop-report. There is no (.venv) above the prompt."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python -m uv pip install --python fresh -r requirements.txt",
+    "fresh/Scripts/python report.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.04,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "clipIndex": 14,
+   "narrWindow": 14.04,
+   "typingSec": 0.0,
+   "chars": 114,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 15 at filming",
+   "windowSource": "L12P1-durations: beat 15_UV_FILL_C15, c014"
+  },
+  {
+   "id": "16_UV_C16",
+   "page": "16_uv",
+   "cue": 16,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.08,
+   "clipIndex": 15,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 14.08,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 16 at filming",
+   "windowSource": "L12P1-durations: beat 16_UV_C16, c015"
+  },
+  {
+   "id": "17_WHEN_IT_STOPS_C17",
+   "page": "17_when_it_stops",
+   "cue": 17,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 16.6,
+   "clipIndex": 16,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 16.6,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 17 at filming",
+   "windowSource": "L12P1-durations: beat 17_WHEN_IT_STOPS_C17, c016"
+  },
+  {
+   "id": "18_YOUR_TURN_ENV_C18",
+   "page": "18_your_turn_env",
+   "cue": 18,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 16.24,
+   "clipIndex": 17,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 16.24,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 18 at filming",
+   "windowSource": "L12P1-durations: beat 18_YOUR_TURN_ENV_C18, c017"
+  },
+  {
+   "id": "19_CHECK_ENV_C19",
+   "page": "19_check_env",
+   "cue": 19,
+   "setup": [
+    "cd /c/course/12/stock-alert",
+    "# capture.start: A Git Bash window in /c/course/12/stock-alert. Before recording, off camera, type these in it: python -m venv .venv, then source .venv/Scripts/activate, then python -m pip install -r needs.txt, then cp needs.txt requirements.txt. (.venv) shows above the prompt."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cat requirements.txt",
+    "python ../check_env.py",
+    ".venv/Scripts/python.exe -m pip freeze > requirements.txt",
+    "python ../check_env.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 16.12,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "clipIndex": 18,
+   "narrWindow": 16.12,
+   "typingSec": 0.0,
+   "chars": 173,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 19 at filming",
+   "windowSource": "L12P1-durations: beat 19_CHECK_ENV_C19, c018"
+  },
+  {
+   "id": "20_YOU_CAN_C20",
+   "page": "20_you_can",
+   "cue": 20,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 15.44,
+   "clipIndex": 19,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 15.44,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 20 at filming",
+   "windowSource": "L12P1-durations: beat 20_YOU_CAN_C20, c019"
+  },
+  {
+   "id": "21_NEXT_PART_C21",
+   "page": "21_next_part",
+   "cue": 21,
+   "setup": [],
+   "gui": [
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 14.92,
+   "clipIndex": 20,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "narrWindow": 14.92,
+   "typingSec": 0.0,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 21 at filming",
+   "windowSource": "L12P1-durations: beat 21_NEXT_PART_C21, c020"
+  },
+  {
+   "id": "01_OPEN_TWICE_C1",
+   "page": "01_open_twice",
+   "cue": 1,
+   "setup": [
+    "# capture.start: Record this shot last, before part two is recorded. A new Git Bash window in /c/course/12/shop-report. The prompt has no (.venv) above it."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python report.py",
+    "source .venv/Scripts/activate",
+    "python report.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 18.2,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 0,
+   "clipIndex": 21,
+   "narrWindow": 18.2,
+   "typingSec": 0.0,
+   "chars": 111,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 1 at filming",
+   "windowSource": "L12P1-durations: beat 01_OPEN_TWICE_C1, c021"
+  }
+ ],
+ "declares": {}
+}
