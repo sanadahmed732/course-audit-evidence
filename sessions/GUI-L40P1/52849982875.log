@@ -1,0 +1,123 @@
+[?2004h/c/de-course/lecture-40 $ [K/c/de-course/lecture-40 $ [K/c/de-course/lecture-40 $ [K/c/de-course/lecture-40 $ [K/c/de-course/lecture-40 $ [K/c/de-course/lecture-40 $ [K/c/de-course/lecture-40 $ [H[2J/c/de-course/lecture-40 $ [?5h[?5l[K/c/de-course/lecture-40 $ [?5h[?5l[H[2J/c/de-course/lecture-40 $ [K/c/de-course/lecture-40 $ [H[2J/c/de-course/lecture-40 $ [H[2J/c/de-course/lecture-40 $ [H[2J/c/de-course/lecture-40 $ [H[2J/c/de-course/lecture-40 $ [?5h[?5l[?5h[?5l[H[2J/c/de-course/lecture-40 $ [H[2J/c/de-course/lecture-40 $ [?5h[?5lls
+[?2004ladd_april.py
+anatomy.py
+check_types.py
+city_sales.py
+columns.py
+compact.py
+convert.py
+encode.py
+layout.py
+make_orders.py
+one_day.py
+partition.py
+read_april.py
+requirements.txt
+shop.py
+show_layout.py
+sort_orders.py
+[?2004h/c/de-course/lecture-40 $ [?5h[?5lpython make_orders.py
+[?2004lWrote data/orders.csv: 200000 orders, 8 columns
+[?2004h/c/de-course/lecture-40 $ [?5h[?5lhead -n 3 data/orders.csv
+[?2004lorder_id,order_date,customer_code,city,status,quantity,amount,comment
+O-000001,2026-01-11,7726,Luxor,shipped,1,89.75,box 449491 packed by worker 63 on shelf 6309
+O-000002,2026-02-15,8630,Cairo,paid,5,324.95,box 735969 packed by worker 64 on shelf 2465
+[?2004h/c/de-course/lecture-40 $ ƒ[H[2J[3J/c/de-course/lecture-40 $ ƒ[H[2J/c/de-course/lecture-40 $ ƒ[H[2J/c/de-course/lecture-40 $ ƒ[H[2J/c/de-course/lecture-40 $ ƒ[H[2J/c/de-course/lecture-40 $ ƒ[Kpython ../check_lecture_40.py
+[?2004lFAIL - columns (expected one list per column, in row order)
+FAIL - dictionary (keep every text once, first seen first)
+FAIL - run lengths (count neighbours only, a later 7 starts a new run)
+FAIL - write parquet (the file was not written)
+FAIL - read columns (nothing was read)
+FAIL - types (compare by name, and keep the order of the agreed schema)
+0 of 6 passed
+[?2004h/c/de-course/lecture-40 $ ƒ[?5h[?5l[O[H[2J/c/de-course/lecture-40 $ ƒ[O[H[2J/c/de-course/lecture-40 $ ƒ[O[H[2J/c/de-course/lecture-40 $ ƒ[O[?5h[?5l[?5h[?5l[?5h[?5l[H[2J/c/de-course/lecture-40 $ ƒ[O[H[2J/c/de-course/lecture-40 $ ƒ[O[Kpython ../check_lecture_40.py
+[?2004lPASS - columns
+FAIL - dictionary (keep every text once, first seen first)
+FAIL - run lengths (count neighbours only, a later 7 starts a new run)
+FAIL - write parquet (the file was not written)
+FAIL - read columns (nothing was read)
+FAIL - types (compare by name, and keep the order of the agreed schema)
+1 of 6 passed
+[?2004h/c/de-course/lecture-40 $ [?5h[?5lpython show_layout.py
+[?2004lBy row   : O-000001 Luxor 1 | O-000002 Cairo 5 | O-000003 Tanta 2 | O-000004 Zifta 2
+By column: O-000001 O-000002 O-000003 O-000004 | Luxor Cairo Tanta Zifta | 1 5 2 2
+[?2004h/c/de-course/lecture-40 $ ƒ[?5h[?5l[O[H[2J/c/de-course/lecture-40 $ ƒ[O[H[2J/c/de-course/lecture-40 $ ƒ[O[H[2J/c/de-course/lecture-40 $ ƒ[O[?5h[?5l[?5h[?5l[?5h[?5l[H[2J/c/de-course/lecture-40 $ ƒ[O[H[2J/c/de-course/lecture-40 $ ƒ[O[Kpython ../check_lecture_40.py
+[?2004lPASS - columns
+PASS - dictionary
+FAIL - run lengths (count neighbours only, a later 7 starts a new run)
+FAIL - write parquet (the file was not written)
+FAIL - read columns (nothing was read)
+FAIL - types (compare by name, and keep the order of the agreed schema)
+2 of 6 passed
+[?2004h/c/de-course/lecture-40 $ [?5h[?5lpython encode.py
+[?2004lValues       : 200000
+As text      : 1.18 MB
+Dictionary   : 8 texts, codes 0.20 MB
+Runs         : not built yet
+[?2004h/c/de-course/lecture-40 $ ƒ[?5h[?5l[O[H[2J/c/de-course/lecture-40 $ ƒ[O[H[2J/c/de-course/lecture-40 $ ƒ[O[H[2J/c/de-course/lecture-40 $ ƒ[O[?5h[?5l[?5h[?5l[?5h[?5l[H[2J/c/de-course/lecture-40 $ ƒ[O[H[2J/c/de-course/lecture-40 $ ƒ[O[Kpython ../check_lecture_40.py
+[?2004lPASS - columns
+PASS - dictionary
+PASS - run lengths
+FAIL - write parquet (the file was not written)
+FAIL - read columns (nothing was read)
+FAIL - types (compare by name, and keep the order of the agreed schema)
+3 of 6 passed
+[?2004h/c/de-course/lecture-40 $ [?5h[?5lpython encode.py
+[?2004lValues       : 200000
+As text      : 1.18 MB
+Dictionary   : 8 texts, codes 0.20 MB
+Runs         : 174927
+[?2004h/c/de-course/lecture-40 $ [?5h[?5lpython encode.py --sorted
+[?2004lValues       : 200000
+As text      : 1.18 MB
+Dictionary   : 8 texts, codes 0.20 MB
+Runs         : 8
+[?2004h/c/de-course/lecture-40 $ ƒ[?5h[?5l[O[H[2J/c/de-course/lecture-40 $ ƒ[O[H[2J/c/de-course/lecture-40 $ ƒ[O[H[2J/c/de-course/lecture-40 $ ƒ[O[?5h[?5l[?5h[?5l[?5h[?5l[H[2J/c/de-course/lecture-40 $ ƒ[O[H[2J/c/de-course/lecture-40 $ ƒ[O[Kpython ../check_lecture_40.py
+[?2004lPASS - columns
+PASS - dictionary
+PASS - run lengths
+PASS - write parquet
+FAIL - read columns (nothing was read)
+FAIL - types (compare by name, and keep the order of the agreed schema)
+4 of 6 passed
+[?2004h/c/de-course/lecture-40 $ [?5h[?5lpython convert.py
+[?2004lSame 200000 orders in three formats
+orders.jsonl   :  41.73 MB, 228% of the CSV
+orders.csv     :  18.33 MB, 100% of the CSV
+orders.parquet :   3.58 MB,  20% of the CSV
+[?2004h/c/de-course/lecture-40 $ ƒ[?5h[?5l[O[H[2J/c/de-course/lecture-40 $ ƒ[O[H[2J/c/de-course/lecture-40 $ ƒ[O[H[2J/c/de-course/lecture-40 $ ƒ[O[?5h[?5l[?5h[?5l[?5h[?5l[H[2J/c/de-course/lecture-40 $ ƒ[O[H[2J/c/de-course/lecture-40 $ ƒ[O[Kpython ../check_lecture_40.py
+[?2004lPASS - columns
+PASS - dictionary
+PASS - run lengths
+PASS - write parquet
+PASS - read columns
+FAIL - types (compare by name, and keep the order of the agreed schema)
+5 of 6 passed
+[?2004h/c/de-course/lecture-40 $ [?5h[?5lpython city_sales.py
+[?2004lColumns read : city, amount
+Bytes needed : 6% of the Parquet data
+  Alexandria   7094797.45
+  Aswan        7069531.03
+  Cairo        6947142.22
+  Luxor        7075996.77
+  Mansoura     7105339.77
+  Suez         7072497.34
+  Tanta        7096894.85
+  Zifta        7092729.35
+Same totals from the CSV: yes
+[?2004h/c/de-course/lecture-40 $ ƒ[?5h[?5l[O[H[2J/c/de-course/lecture-40 $ ƒ[O[H[2J/c/de-course/lecture-40 $ ƒ[O[H[2J/c/de-course/lecture-40 $ ƒ[O[?5h[?5l[?5h[?5l[?5h[?5l[H[2J/c/de-course/lecture-40 $ ƒ[O[H[2J/c/de-course/lecture-40 $ ƒ[O[Kpython ../check_lecture_40.py
+[?2004lPASS - columns
+PASS - dictionary
+PASS - run lengths
+PASS - write parquet
+PASS - read columns
+PASS - types
+6 of 6 passed
+[?2004h/c/de-course/lecture-40 $ [?5h[?5lpython check_types.py
+[?2004lCSV     : 2 types lost
+          customer_code: string became int64
+          amount: decimal128(10, 2) became double
+Parquet : 0 types lost
+One customer code : 0204
+After the guess   : 204
+[?2004h/c/de-course/lecture-40 $ ƒ
