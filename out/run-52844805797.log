@@ -924,3 +924,182 @@ ok
 21:45:05 TYPE-MS beat=P14_C1 ms=45
 21:45:05 GUI=wait 500
 21:45:06 BEAT_START=P14_C2 AT=370.796
+21:45:09 PUSH-OK beat=P14_C2 40/81 branch=capture/l40 add=0 commit=0
+21:45:09 FIXTURE-OK P14_C2
+21:45:09 TYPE-MS beat=P14_C2 ms=45
+21:45:09 GUI=wait 500
+21:45:11 BEAT_START=P14_C3 AT=374.846
+21:45:11 FIXTURE-OK P14_C3
+21:45:11 TYPE-MS beat=P14_C3 ms=45
+21:45:11 GUI=wait 500
+21:45:12 BEAT_START=P15_C1 AT=376.57
+21:45:12 FIXTURE-OK P15_C1
+21:45:12 TYPE-MS beat=P15_C1 ms=53
+21:45:13 GUI=wait 600
+21:45:13 GUIOPEN target=C:/de-course/lecture-40/columns.py exists=True rel=columns.py
+21:45:20 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+21:45:21 GUI=cli-open target=C:\de-course\lecture-40\columns.py
+21:45:24 GUI=probe0 opened=True title=columns.py - de-course - Visual Studio Code [Administrator]
+21:45:24 GUI=cli-open columns.py opened=True
+21:45:24 GUIWINDOW=0,0,1920,1080 FULL=True title columns.py - de-course - Visual Studio Code [Administrator]
+21:45:24 GUI=open C:/de-course/lecture-40/columns.py route=quickopen-or-newfile
+21:45:24 EDITOR-ALREADY-FULL
+21:45:24 GUIWINDOW=,,, HWND=197262
+21:45:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+21:45:25 GUI=open C:/de-course/lecture-40/columns.py refullscreen=asserted
+21:45:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+21:45:25 GUI=overlay-dismiss esc=2
+21:45:25 OPEN-OK file=columns.py title=columns.py - de-course - Visual Studio Code [Administrator]
+21:45:27 GUI=wait 1500
+21:45:27 KEY=P15_C1 value=^g
+21:45:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+21:45:28 GUI=key ^g
+21:45:28 KEY=P15_C1 value=31
+21:45:28 FOCUSFIT fast=1 rect 0,0,1920,1080
+21:45:29 GUI=key 31
+21:45:29 KEY=P15_C1 value={ENTER}
+21:45:29 FOCUSFIT fast=1 rect 0,0,1920,1080
+21:45:29 GUI=key {ENTER}
+21:45:29 KEY=P15_C1 value={END}
+21:45:29 FOCUSFIT fast=1 rect 0,0,1920,1080
+21:45:30 GUI=key {END}
+21:45:30 KEY=P15_C1 value={ENTER}
+21:45:30 FOCUSFIT fast=1 rect 0,0,1920,1080
+21:45:31 GUI=key {ENTER}
+21:45:31 KEY=P15_C1 value={HOME}
+21:45:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+21:45:32 GUI=key {HOME}
+21:45:32 KEY=P15_C1 value={HOME}
+21:45:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+21:45:33 GUI=key {HOME}
+21:45:33 FOCUSFIT fast=1 rect 0,0,1920,1080
+21:45:38 TYPE-PACE chars=74 steadyMs=5387 perchar=74 typeMs=53
+21:45:40 GUI=typeat len=74 settleMs=2080
+21:45:40 INDENT-GATE-SOURCE file=columns.py
+21:45:40 INDENT-PENDING beat=P15_C1 chars=74 file=[C:\de-course\lecture-40\columns.py] pending=1
+21:45:41 GUI=wait 500
+21:45:41 KEY=P15_C1 value=^s
+21:45:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+21:45:42 GUI=typed len=1643 path=C:\de-course\lecture-40\columns.py
+21:45:44 GUI=savecheck path=C:\de-course\lecture-40\columns.py bytes=1591 buffer=[columns.py - de-course - Visual Studio Code [Administrator]] typed-as=[C:\de-course\lecture-40\columns.py]
+21:45:44 OPEN-OK file=columns.py title=[columns.py - de-course - Visual Studio Code [Administrator]] after=save
+21:45:44 INDENT-PARSE why=save file=columns.py ext=.py result=ok
+21:45:44 INDENT-GATE ok why=save file=columns.py lines=1
+21:45:44 INDENT-GATE-DONE why=save files=1 lines=1
+21:45:44 GUI=file-after path=C:\de-course\lecture-40\columns.py chars=1591 sha=e20f79e6acc50b5b4537fd29c6ec4617f96c858cf2d751d58fc3772989a5cbd0
+21:45:44 GUI=file-text """Part one: six small steps from rows of text to typed columns.""" | from itertools import groupby |  | import pyarrow as pa | import pyarrow.parquet as pq |  | ROW_GROUP = 20_000  # small on purpose, so that the lesson has ten groups |  |  | def to_columns(rows): |     """Turn a list of row dictionaries into {column name: list of values}.""" |     columns = None |     # one list for every column name |     columns = {name: [row[name] for row in rows] for name in rows[0]} |     return columns |  |  | def dictionary_encode(values): |     """Return (distinct values, one small number for every value).""" |     distinct = codes = None |     # keep every text once, and write its position instead |     distinct = list(dict.fromkeys(values)) |     position = {value: n for n, value in enumerate(distinct)} |     codes = [position[value] for value in values] |     return distinct, codes |  |  | def run_lengths(values): |     """Return [(value, how many times in a row), ...].""" |     runs = None |     # count neighbours that are equal |     runs = [(value, len(list(group))) for value, group in groupby(values)] |     return runs |  |  | def write_parquet(rows, schema, path): |     """Write the rows to one Parquet file, with the agreed types.""" |     # typed table first, then compressed column chunks |  |  | def read_columns(path, names): |     """Read only the named columns of a Parquet file.""" |     table = None |     # ask for the names, not for the whole file |     return table |  |  | def lost_types(expected, actual): |     """Return the names of the columns whose type is not the agreed one.""" |     lost = None |     # compare the types name by name |     return lost |
+21:45:45 GUI=wait 1200
+21:45:47 SAVE-EDITOR beat=P15_C1
+21:45:48 BEAT_START=P15_C2 AT=412.07
+21:45:48 FIXTURE-OK P15_C2
+21:45:48 TYPE-MS beat=P15_C2 ms=45
+21:45:48 GUI=wait 500
+21:45:49 BEAT_START=P15_C3 AT=413.794
+21:45:49 FIXTURE-OK P15_C3
+21:45:49 TYPE-MS beat=P15_C3 ms=45
+21:45:50 GUI=wait 500
+21:45:51 PAGE-CLOSE-CLEAR-OPEN page=p15 file=C:\de-course\lecture-40\columns.py
+21:45:51 BEAT_START=P16_C1 AT=415.509
+21:45:53 PUSH-OK beat=P16_C1 45/81 branch=capture/l40 add=0 commit=0
+21:45:53 FIXTURE-OK P16_C1
+21:45:53 TYPE-MS beat=P16_C1 ms=45
+21:45:53 GUI=wait 500
+21:45:55 BEAT_START=P16_C2 AT=418.903
+21:45:55 FIXTURE-OK P16_C2
+21:45:55 TYPE-MS beat=P16_C2 ms=45
+21:45:55 GUI=wait 500
+21:45:56 BEAT_START=P16_C3 AT=420.635
+21:45:56 FIXTURE-OK P16_C3
+21:45:57 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+21:45:57 PROMPTWAIT=skip not-foreground
+skip
+21:45:57 PROMPTWAIT=skip not-foreground
+skip
+21:45:58 CLEAR-FALLBACK ctrl-l ink 967->512 noread=2
+21:45:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+21:45:58 PROMPTWAIT=skip not-foreground
+skip
+21:45:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+21:45:58 PROMPTWAIT=skip not-foreground
+skip
+21:45:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+21:45:59 CLEAR-FALLBACK ctrl-l ink 512->512 noread=2
+21:45:59 CLEAR-RETRY ctrl-l ink 512->512
+21:45:59 TERMCLEAR-PRE=P16_C3
+21:45:59 TYPE-MS beat=P16_C3 ms=67
+21:46:00 TERMFOCUS=True fg=458780 term=458780 editor=197262
+21:46:01 GUI=wait 500
+21:46:03 TERMFIT rect=0,0,1920,777 ok=True
+21:46:03 TERMFOCUS=True fg=458780 term=458780 editor=197262
+21:46:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+21:46:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+21:46:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+21:46:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+21:46:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+21:46:05 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+21:46:05 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+21:46:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+21:46:06 PROMPTWAIT=proc-summary polls=7 root=8584 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+21:46:06 PROMPTWAIT=timeout waited=2.59 budget=2500
+21:46:06 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.59 - nothing running, no long wait
+ok
+21:46:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+21:46:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+21:46:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+21:46:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+21:46:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+21:46:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+21:46:08 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+21:46:08 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+21:46:08 PROMPTWAIT=proc-summary polls=7 root=8584 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+21:46:08 PROMPTWAIT=timeout waited=2.53 budget=2500
+21:46:08 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.53 - nothing running, no long wait
+ok
+21:46:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+21:46:09 CLEAR-FALLBACK ctrl-l ink 573->581 noread=2
+21:46:10 CLEAR-RETRY ctrl-l ink 581->581
+21:46:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+21:46:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+21:46:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+21:46:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+21:46:11 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+21:46:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+21:46:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+21:46:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+21:46:13 PROMPTWAIT=proc-summary polls=8 root=8584 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+21:46:13 PROMPTWAIT=timeout waited=2.8 budget=2500
+21:46:13 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.8 - nothing running, no long wait
+ok
+21:46:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+21:46:13 LINE-CLEAR ctrl-u python ../check_lecture_40.py
+21:46:16 TYPED=python ../check_lecture_40.py T=440.549
+21:46:16 TYPE-RATE beat=P16_C3 chars=29 typeMs=beatset perChar=67
+21:46:16 TYPE-END at=21:46:16.715 cmd=python ../check_lecture_40.py
+21:46:18 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+21:46:18 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+21:46:18 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+21:46:19 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+21:46:19 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+21:46:19 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+21:46:20 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+21:46:20 PROMPTWAIT=proc-summary polls=7 root=8584 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+21:46:20 PROMPTWAIT=timeout waited=2.56 budget=2500
+21:46:20 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.56 - nothing running, no long wait
+ok
+21:46:20 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+21:46:21 LINE-CLEAR ctrl-u python encode.py
+21:46:22 TYPED=python encode.py T=446.691
+21:46:22 TYPE-RATE beat=P16_C3 chars=16 typeMs=beatset perChar=67
+21:46:22 TYPE-END at=21:46:22.856 cmd=python encode.py
+PS>TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+>> $global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261230214623
+**********************
