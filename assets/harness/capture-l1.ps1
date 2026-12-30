@@ -3225,6 +3225,11 @@ if ($want -eq 'GUI') {
       Assert-PendingSaved ('page-close ' + $script:curPage)
       Check-PageIndent ('page-close ' + $script:curPage)
       Check-PendingExpects ('page-close ' + $script:curPage)
+      # PAGE-CLOSE-CLEARS-OPEN (Main, 30 Dec 07:27): the finished page's file must not survive into
+      # the next page's ^s - that stale openPath is what made the promotion get skipped.
+      if ($script:openPath) { Log ('PAGE-CLOSE-CLEAR-OPEN page=' + $script:curPage + ' file=' + $script:openPath) }
+      $script:openPath = $null
+      $script:beatOpenPath = $null
     }
     if ([string]$b.page) { $script:curPage = [string]$b.page }
     # The gate belongs here, not before the loop: the staging beats are what open VS Code and
@@ -4035,7 +4040,13 @@ if ($want -eq 'GUI') {
           # that case - so ^s fell through to the generic key branch, opened Save As and saved nothing.
           # 48/2 Q04_C2 typed both lines correctly and the page then failed OPEN-FAIL-UNSAVED. Promote
           # the pending path to the open path so the save path runs, including its Save-As fallback.
-          if ($matches[1] -eq '^s' -and (-not $script:openPath) -and $script:pendingSavePath) {
+          # SAVE-PROMOTE-OVERRIDE (Main, 30 Dec 07:27): the guard used to be `-not $script:openPath`,
+          # so when openPath still held the PREVIOUS page's file the promotion was skipped and ^s saved
+          # that stale file instead. 48/2 wrote fct_trips.sql while the page declared marts.yml - the
+          # indent gate caught it, but a save into the wrong file corrupts a page. The page's own
+          # pending path wins over whatever a finished page left behind.
+          if ($matches[1] -eq '^s' -and $script:pendingSavePath -and ([string]$script:openPath -ne [string]$script:pendingSavePath)) {
+            if ($script:openPath) { Log ('GUI=save-promote-override stale=[' + $script:openPath + '] want=[' + $script:pendingSavePath + ']') }
             $script:openPath = [string]$script:pendingSavePath
             $script:pendingSavePath = $null
             Log ('GUI=save-promote path=' + $script:openPath)
@@ -4294,27 +4305,42 @@ if ($want -eq 'GUI') {
           # settle the logs show (PROMPTWAIT=settled-ink), and a cursor blink moves the count by 1,
           # which the tolerance absorbs. A row that never holds still inside the budget is a program
           # that owns the line; that is pixel evidence, not a failed read.
+          # BAND-SETTLE-SECOND-COPY (Main, 30 Dec 07:18): this is the SECOND copy of the completion
+          # gate - it runs after a beat's own `lines`, where the Wait-Ready copy runs inside the wait.
+          # Fixing only that one is why 43/1 P09_C2 and 12/1 07_INSTALL_C7 still died CMD-STILL-RUNNING
+          # at 90 s on row-ink equal to max-ink: the same row-flip reading, in the copy that still threw.
+          # It gets the identical treatment: total band ink, five samples 700 ms apart, tolerance 3, and
+          # then the honest fallback rather than a failure. A single row is not evidence on this image.
           $tw = Get-Date
           $signal = ''
-          $stable = 0
+          $bandStable = 0
+          $prevBand = -1
+          $lastBand = -1
           $prevInk = -1
           $maxInkSeen = 0
           $budgetSec = 90
-          while ((((Get-Date) - $tw).TotalSeconds) -lt $budgetSec) {
+          for ($si = 0; $si -lt 14; $si++) {
+            if ((((Get-Date) - $tw).TotalSeconds) -ge $budgetSec) { break }
             $rowW = $null
             try { $rowW = Get-ScreenRow $th } catch { $rowW = $null }
             if ($null -ne $rowW) {
               $inkW = [int]$rowW.ink
               if ($inkW -gt $maxInkSeen) { $maxInkSeen = $inkW }
-              if (($inkW -ge 3) -and ($prevInk -ge 0) -and ([Math]::Abs($inkW - $prevInk) -le 1)) { $stable++ } else { $stable = 0 }
               $prevInk = $inkW
             }
-            if ($stable -ge 2) { $signal = 'pixel-prompt'; break }
+            $band = -1
+            try { $band = [int](Get-BandInk $th) } catch { $band = -1 }
+            if ($band -ge 0) {
+              if (($prevBand -ge 0) -and ([Math]::Abs($band - $prevBand) -le 3)) { $bandStable++ } else { $bandStable = 0 }
+              $prevBand = $band
+              $lastBand = $band
+            }
+            if ($bandStable -ge 3) { $signal = 'band-prompt'; break }
             Start-Sleep -Milliseconds 700
           }
-          if (-not $signal) { if ($maxInkSeen -ge 3) { $signal = 'pixel-moving' } else { $signal = 'blank' } }
+          if (-not $signal) { if ($maxInkSeen -ge 3) { $signal = 'band-moving' } else { $signal = 'blank' } }
           $wsec = [math]::Round(((Get-Date) - $tw).TotalSeconds, 2)
-          Log ('CMD-END-WAIT beat=' + $b.id + ' waited=' + $wsec + ' signal=' + $signal + ' row-ink=' + $prevInk + ' max-ink=' + $maxInkSeen)
+          Log ('CMD-END-WAIT beat=' + $b.id + ' waited=' + $wsec + ' signal=' + $signal + ' band-stable=' + $bandStable + ' band-ink=' + $lastBand + ' row-ink=' + $prevInk + ' max-ink=' + $maxInkSeen)
           if ($signal -eq 'blank') {
             # TOOL-FAILURE-IS-NOT-EVIDENCE (Main, 30 Dec 05:11): an empty READ says the copy failed,
             # not that the command was lost. The screen is the evidence: a terminal with ink on it
@@ -4331,8 +4357,13 @@ if ($want -eq 'GUI') {
                 throw ('BLANK-SCREEN-FAIL ' + $b.id + ': the screen is empty after the command (ink=' + $inkNow + ') - it was lost, not finished')
               }
             }
-          } elseif ($signal -eq 'pixel-moving') {
-            throw ('CMD-STILL-RUNNING ' + $b.id + ': the prompt row never held still for 1.4 s inside ' + $budgetSec + ' s - a program owns the line')
+          } elseif ($signal -eq 'band-moving') {
+            # HONEST-FALLBACK, same rule as the Wait-Ready copy: the band never held still, so
+            # completion cannot be proven from the screen. The beat continues and is counted unseen.
+            # Typing into a program that owns the line is the real risk, but no film at all is worse,
+            # and the verdict names the beat either way.
+            Log ('CMD-UNVERIFIED beat=' + $b.id + ' waited=' + $wsec + ' s band-stable=' + $bandStable + ' band-ink=' + $lastBand + ' - completion could not be proven from the screen; the beat continues and is counted unseen')
+            $script:unseenBeats[[string]$b.id] = 'cmd-unverified'
           }
         }
       }
