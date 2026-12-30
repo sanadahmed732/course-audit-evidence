@@ -13043,3 +13043,1756 @@ ok
 09:42:46 SAVE-EDITOR beat=Q24_C1
 09:42:46 LINEOK-CONTAINS=C:/de-course/lecture-43/stream.py want=1 file=47
 09:42:47 BEAT_START=Q24_C2 AT=5727.675
+09:42:49 PUSH-OK beat=Q24_C2 70/99 branch=capture/l43p2 add=0 commit=0
+09:42:49 FIXTURE-OK Q24_C2
+09:42:49 TYPE-MS beat=Q24_C2 ms=110
+09:42:49 GUI=wait 600
+09:42:49 GUIOPEN target=C:/de-course/lecture-43/stream.py exists=True rel=stream.py
+09:42:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+09:42:50 GUI=cli-open target=C:\de-course\lecture-43\stream.py
+09:42:53 GUI=probe0 opened=True title=stream.py - de-course - Visual Studio Code [Administrator]
+09:42:53 GUI=cli-open stream.py opened=True
+09:42:53 GUIWINDOW=0,0,1920,1080 FULL=True title stream.py - de-course - Visual Studio Code [Administrator]
+09:42:53 GUI=open C:/de-course/lecture-43/stream.py route=quickopen-or-newfile
+09:42:53 EDITOR-ALREADY-FULL
+09:42:53 GUIWINDOW=,,, HWND=197224
+09:42:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+09:42:54 GUI=open C:/de-course/lecture-43/stream.py refullscreen=asserted
+09:42:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+09:42:54 GUI=overlay-dismiss esc=2
+09:42:54 OPEN-OK file=stream.py title=stream.py - de-course - Visual Studio Code [Administrator]
+09:42:56 GUI=wait 1500
+09:42:56 KEY=Q24_C2 value=^g
+09:42:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+09:42:57 GUI=key ^g
+09:42:57 KEY=Q24_C2 value=39
+09:42:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+09:42:58 GUI=key 39
+09:42:58 KEY=Q24_C2 value={ENTER}
+09:42:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+09:42:58 GUI=key {ENTER}
+09:42:58 KEY=Q24_C2 value={END}
+09:42:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+09:42:59 GUI=key {END}
+09:42:59 KEY=Q24_C2 value={ENTER}
+09:42:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+09:43:00 GUI=key {ENTER}
+09:43:00 FOCUSFIT fast=1 rect 0,0,1920,1080
+09:43:09 TYPE-PACE chars=70 steadyMs=8753 perchar=127 typeMs=110
+09:43:10 GUI=typeat len=70
+09:43:10 INDENT-GATE-SOURCE file=stream.py
+09:43:10 INDENT-PENDING beat=Q24_C2 chars=70 file=[C:\de-course\lecture-43\stream.py] pending=1
+09:43:10 GUI=wait 500
+09:43:10 KEY=Q24_C2 value=^s
+09:43:10 FOCUSFIT fast=1 rect 0,0,1920,1080
+09:43:11 GUI=typed len=1490 path=C:\de-course\lecture-43\stream.py
+09:43:13 GUI=savecheck path=C:\de-course\lecture-43\stream.py bytes=1442 buffer=[stream.py - de-course - Visual Studio Code [Administrator]] typed-as=[C:\de-course\lecture-43\stream.py]
+09:43:13 OPEN-OK file=stream.py title=[stream.py - de-course - Visual Studio Code [Administrator]] after=save
+09:43:13 INDENT-PARSE why=save file=stream.py ext=.py result=ok
+09:43:13 INDENT-GATE ok why=save file=stream.py lines=1
+09:43:13 INDENT-GATE-DONE why=save files=1 lines=1
+09:43:13 GUI=file-after path=C:\de-course\lecture-43\stream.py chars=1442 sha=681984830bf1688aa5b8f351f42014f998e0e79e94caaa97738f049d8c32cdce
+09:43:13 GUI=file-text """Part two: six small decisions behind every stream.""" |  |  | def poll(log, offset, limit): |     """Return the next events after our place in the log.""" |     batch = None |     # start at our offset, and take only a few |     batch = log[offset:offset + limit] |     return batch |  |  | def handle(batch, offset, process, commit): |     """Process a batch and remember our new place, in the safe order.""" |     # do the work first, then move the bookmark |     process(batch) |     commit(offset + len(batch)) |  |  | def fresh_only(batch, seen): |     """Return the events that this group did not count before.""" |     fresh = None |     # the event id decides, not its place in the log |     fresh = [event for event in batch if event["event_id"] not in seen] |     return fresh |  |  | def window_start(minute, size): |     """Return the first minute of the window that holds this minute.""" |     start = None |     # cut time into equal pieces |     start = minute - minute % size |     return start |  |  | def closed_windows(windows, newest, allowed, size): |     """Return the windows that we stop waiting for.""" |     closed = None |     # wait a little behind the newest event we saw |     watermark = newest - allowed |     closed = [start for start in windows if start + size <= watermark] |     return closed |  |  | def assign(partitions, members, index): |     """Return the partitions of one member of the group.""" |     mine = None |     # every partition has exactly one reader in a group |     return mine |
+09:43:15 GUI=wait 1200
+09:43:16 SAVE-EDITOR beat=Q24_C2
+09:43:16 LINEOK-CONTAINS=C:/de-course/lecture-43/stream.py want=1 file=48
+09:43:17 BEAT_START=Q24_C3 AT=5757.677
+09:43:17 FIXTURE-OK Q24_C3
+09:43:18 GUI=wait 500
+09:43:19 PAGE-CLOSE-CLEAR-OPEN page=q24 file=C:\de-course\lecture-43\stream.py
+09:43:19 BEAT_START=Q25_C1 AT=5759.393
+09:43:19 FIXTURE-OK Q25_C1
+09:43:20 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+09:43:20 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+09:43:20 PROMPTWAIT=skip not-foreground
+skip
+09:43:20 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+09:43:20 PROMPTWAIT=skip not-foreground
+skip
+09:43:20 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+09:43:21 CLEAR-FALLBACK ctrl-l ink 843->512 noread=2
+09:43:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:21 PROMPTWAIT=skip not-foreground
+skip
+09:43:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:21 PROMPTWAIT=skip not-foreground
+skip
+09:43:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:22 CLEAR-FALLBACK ctrl-l ink 512->512 noread=2
+09:43:22 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+09:43:22 TERMCLEAR-PRE=Q25_C1
+09:43:22 TYPE-MS beat=Q25_C1 ms=110
+09:43:23 TERMFOCUS=True fg=328138 term=328138 editor=197224
+09:43:23 GUI=wait 500
+09:43:26 TERMFIT rect=0,0,1920,777 ok=True
+09:43:26 TERMFOCUS=True fg=328138 term=328138 editor=197224
+09:43:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:28 PROMPTWAIT=timeout waited=2.69 budget=2500
+09:43:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:30 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:30 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:31 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:31 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:32 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:32 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:43 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:43 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:44 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:44 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:44 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:45 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:52 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:52 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:53 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:54 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:43:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:43:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:05 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:08 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:08 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:08 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:11 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:11 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:15 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:18 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:18 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:18 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:19 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:19 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:20 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:20 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:20 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:21 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:22 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:29 PROMPTWAIT=timeout waited=60.26 budget=60000
+09:44:29 CMD-END-WAIT beat=Q25_C1 waited=62.95 signal=pixel row-ink=13 stable-ms=180 max-ink=13
+09:44:40 CMD-END-WAIT-RECHECK beat=Q25_C1 band-stable=0 band-ink=1038 first=1068
+09:44:40 CMD-UNVERIFIED beat=Q25_C1 waited=62.95 s band-ink=1038 band-stable=0 - completion could not be proven from the screen; the beat continues and is counted unseen
+ok
+09:44:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:42 PROMPTWAIT=timeout waited=2.62 budget=2500
+09:44:43 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:44 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:44 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:45 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:45 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:52 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:53 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:54 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:44:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:44:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:05 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:08 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:08 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:08 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:11 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:11 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:14 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:15 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:18 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:18 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:18 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:19 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:19 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:20 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:20 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:20 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:21 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:22 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:30 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:31 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:31 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:32 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:43 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:43 PROMPTWAIT=timeout waited=60.32 budget=60000
+09:45:43 CMD-END-WAIT beat=Q25_C1 waited=62.95 signal=pixel row-ink=13 stable-ms=180 max-ink=13
+09:45:54 CMD-END-WAIT-RECHECK beat=Q25_C1 band-stable=1 band-ink=1068 first=1068
+09:45:54 CMD-UNVERIFIED beat=Q25_C1 waited=62.95 s band-ink=1068 band-stable=1 - completion could not be proven from the screen; the beat continues and is counted unseen
+ok
+09:45:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:54 CLEAR-FALLBACK ctrl-l ink 573->581 noread=2
+09:45:54 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+09:45:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:57 PROMPTWAIT=timeout waited=2.18 budget=2000
+09:45:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:45:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:45:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:05 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:08 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:08 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:08 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:11 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:14 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:15 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:18 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:18 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:19 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:19 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:19 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:20 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:20 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:20 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:21 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:21 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:22 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:22 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:30 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:30 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:31 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:31 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:32 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:32 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:44 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:44 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:44 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:45 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:52 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:52 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:53 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:54 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:46:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:46:57 PROMPTWAIT=timeout waited=60.26 budget=60000
+09:46:57 CMD-END-WAIT beat=Q25_C1 waited=62.44 signal=pixel row-ink=13 stable-ms=0 max-ink=13
+09:47:08 CMD-END-WAIT-RECHECK beat=Q25_C1 band-stable=1 band-ink=1038 first=1068
+09:47:08 CMD-UNVERIFIED beat=Q25_C1 waited=62.44 s band-ink=1038 band-stable=1 - completion could not be proven from the screen; the beat continues and is counted unseen
+ok
+09:47:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:47:09 LINE-CLEAR ctrl-u python ../check_lecture_43_part_two.py
+09:47:14 TYPED=python ../check_lecture_43_part_two.py T=5994.341
+09:47:14 TYPE-RATE beat=Q25_C1 chars=38 typeMs=beatset perChar=110
+09:47:14 TYPE-END at=09:47:14.223 cmd=python ../check_lecture_43_part_two.py
+09:47:15 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:15 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:16 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:16 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:17 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:17 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:17 PROMPTWAIT=timeout waited=2.14 budget=2000
+09:47:17 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:18 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:18 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:18 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:19 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:19 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:19 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:20 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:20 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:20 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:21 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:21 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:21 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:22 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:22 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:22 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:23 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:23 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:24 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:24 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:24 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:25 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:25 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:25 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:26 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:26 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:26 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:27 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:27 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:27 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:28 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:28 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:28 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:29 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:29 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:29 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:30 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:30 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:30 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:31 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:31 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:31 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:32 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:32 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:33 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:33 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:33 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:34 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:34 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:34 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:35 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:35 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:35 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:36 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:36 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:37 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:37 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:37 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:38 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:38 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:38 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:39 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:39 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:39 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:40 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:40 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:40 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:41 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:41 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:41 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:42 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:42 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:43 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:43 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:43 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:44 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:44 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:44 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:45 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:45 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:45 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:46 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:46 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:46 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:47 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:47 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:47 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:48 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:48 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:48 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:49 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:49 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:50 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:50 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:50 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:51 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:51 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:51 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:52 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:52 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:52 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:53 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:53 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:53 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:54 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:54 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:54 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:55 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:55 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:55 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:56 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:56 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:56 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:57 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:57 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:57 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:58 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:58 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:47:59 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:59 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:47:59 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:00 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:00 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:00 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:01 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:01 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:01 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:02 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:02 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:02 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:03 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:03 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:03 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:04 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:04 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:04 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:05 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:05 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:06 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:06 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:06 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:07 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:07 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:07 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:08 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:08 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:08 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:09 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:09 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:09 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:10 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:10 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:10 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:11 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:11 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:11 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:12 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:12 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:12 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:13 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:13 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:13 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:14 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:14 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:15 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:15 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:15 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:16 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:16 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:16 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:17 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:17 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+09:48:17 PROMPTWAIT=timeout waited=60.14 budget=60000
+09:48:17 CMD-END-WAIT beat=Q25_C1 waited=62.28 signal=pixel row-ink=12 stable-ms=0 max-ink=12
+09:48:28 CMD-END-WAIT-RECHECK beat=Q25_C1 band-stable=1 band-ink=1551 first=1579
+09:48:28 CMD-UNVERIFIED beat=Q25_C1 waited=62.28 s band-ink=1551 band-stable=1 - completion could not be proven from the screen; the beat continues and is counted unseen
+ok
+09:48:28 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+09:48:29 LINE-CLEAR ctrl-u python windows.py --allow 0
+09:48:32 TYPED=python windows.py --allow 0 T=6073.094
+09:48:32 TYPE-RATE beat=Q25_C1 chars=27 typeMs=beatset perChar=110
+09:48:32 TYPE-END at=09:48:32.974 cmd=python windows.py --allow 0
+09:48:40 CMD-END-WAIT beat=Q25_C1 waited=6.59 signal=band-prompt proc_seen=False proc_polls=8 root_pid=2392 band-stable=3 band-ink=2047 row-ink=21 max-ink=21 at=6080.927
+09:48:42 OUTPUT-SETTLE Q25_C1 ticks=3 stable=3 changed=False
+09:48:42 PAGECLOSE=log-settle Q25_C1 twoWin=False
+09:48:42 SENTINEL=off Q25_C1 PAGECLOSE=log-settle twoWin=False
+09:48:42 TYPE-FILL beat=Q25_C1 perchar=110 typedSec=7.15 narrWindow=7.56 fillGap=-0.09
+09:48:42 TYPE-FILL-FRAC beat=Q25_C1 used=1.01 maxLineChars=38
+09:48:44 PAGE-EXPECT-READ Q25_C1 chars=0 hwnd=328138 title=GITBASH-CAPTURE                                                   text=
+09:48:44 CLIPBOARD-FAIL Q25_C1 the screen read came back empty; the page is not refused for it
+09:48:44 PAGE-EXPECT-NOREAD Q25_C1 declared=FAIL - poll (start at the offset, and respect the limit) | FAIL - commit order (nothing was called) | FAIL - no duplicates (expected a and c, whole events and in order) | FAIL - window (609 belongs to 600, and 610 starts new) | Waiting  : 0 minutes behind the newest event | Closed   : 11 windows, 106 events | Open     : 1 windows, 10 events | Too late : 4 E-006 E-015 E-076 E-075 read=
+09:48:44 TYPED-CHECK beat=Q25_C1 typed=65 declared=65 lines=2 matched=2
+09:48:45 BEAT_START=Q25_C2 AT=6085.356
+09:48:45 BEAT-ANCHOR beat=Q25_C2 source=cmd-end at=6080.927 own-start=6085.356
+09:48:45 FIXTURE-OK Q25_C2
+09:48:46 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+09:48:48 PROMPTWAIT=timeout waited=2.75 budget=2500
+09:49:49 PROMPTWAIT=timeout waited=60.18 budget=60000
+09:49:49 CMD-END-WAIT beat=Q25_C2 waited=62.93 signal=pixel row-ink=21 stable-ms=0 max-ink=21
+09:50:00 CMD-END-WAIT-RECHECK beat=Q25_C2 band-stable=1 band-ink=2029 first=2029
+09:50:00 CMD-UNVERIFIED beat=Q25_C2 waited=62.93 s band-ink=2029 band-stable=1 - completion could not be proven from the screen; the beat continues and is counted unseen
+ok
+09:50:02 PROMPTWAIT=timeout waited=2.8 budget=2500
+09:51:03 PROMPTWAIT=timeout waited=60.19 budget=60000
+09:51:03 CMD-END-WAIT beat=Q25_C2 waited=62.99 signal=pixel row-ink=21 stable-ms=0 max-ink=21
+09:51:14 CMD-END-WAIT-RECHECK beat=Q25_C2 band-stable=1 band-ink=2029 first=2047
+09:51:14 CMD-UNVERIFIED beat=Q25_C2 waited=62.99 s band-ink=2029 band-stable=1 - completion could not be proven from the screen; the beat continues and is counted unseen
+ok
+09:51:14 CLEAR-FALLBACK ctrl-l ink 934->572 noread=2
+09:51:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:15 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:15 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:17 PROMPTWAIT=timeout waited=2.58 budget=2500
+09:51:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:18 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:18 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:18 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:19 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:19 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:19 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:20 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:20 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:21 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:22 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:30 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:31 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:31 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:31 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:32 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:43 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:43 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:44 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:44 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:44 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:45 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:52 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:53 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:53 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:54 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:54 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:51:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:51:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:08 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:08 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:11 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:11 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:14 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:15 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:17 PROMPTWAIT=timeout waited=60.34 budget=60000
+09:52:17 CMD-END-WAIT beat=Q25_C2 waited=62.92 signal=pixel row-ink=12 stable-ms=0 max-ink=12
+09:52:28 CMD-END-WAIT-RECHECK beat=Q25_C2 band-stable=0 band-ink=1030 first=1060
+09:52:28 CMD-UNVERIFIED beat=Q25_C2 waited=62.92 s band-ink=1030 band-stable=0 - completion could not be proven from the screen; the beat continues and is counted unseen
+ok
+09:52:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:30 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:31 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:31 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:31 PROMPTWAIT=timeout waited=2.59 budget=2500
+09:52:31 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:32 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:43 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:44 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:44 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:45 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:52 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:53 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:54 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:52:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:52:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:05 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:05 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:08 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:08 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:08 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:11 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:14 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:15 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:15 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:18 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:18 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:18 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:19 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:19 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:19 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:20 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:20 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:21 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:22 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:22 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:30 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:31 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:31 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:31 PROMPTWAIT=timeout waited=60.07 budget=60000
+09:53:31 CMD-END-WAIT beat=Q25_C2 waited=62.67 signal=pixel row-ink=12 stable-ms=180 max-ink=12
+09:53:42 CMD-END-WAIT-RECHECK beat=Q25_C2 band-stable=1 band-ink=1030 first=1060
+09:53:42 CMD-UNVERIFIED beat=Q25_C2 waited=62.67 s band-ink=1030 band-stable=1 - completion could not be proven from the screen; the beat continues and is counted unseen
+ok
+09:53:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:43 CLEAR-FALLBACK ctrl-l ink 568->572 noread=2
+09:53:43 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+09:53:43 TERMCLEAR-PRE=Q25_C2
+09:53:43 TYPE-MS beat=Q25_C2 ms=110
+09:53:44 TERMFOCUS=True fg=328138 term=328138 editor=197224
+09:53:44 GUI=wait 500
+09:53:47 TERMFIT rect=0,0,1920,777 ok=True
+09:53:47 TERMFOCUS=True fg=328138 term=328138 editor=197224
+09:53:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:50 PROMPTWAIT=timeout waited=2.63 budget=2500
+09:53:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:52 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:53 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:53:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:53:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:05 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:08 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:08 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:08 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:11 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:14 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:15 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:18 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:18 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:19 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:19 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:19 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:20 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:20 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:20 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:21 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:22 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:22 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:30 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:30 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:31 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:31 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:31 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:32 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:43 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:44 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:44 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:44 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:45 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:45 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:54:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:54:50 PROMPTWAIT=timeout waited=60.25 budget=60000
+09:54:50 CMD-END-WAIT beat=Q25_C2 waited=62.88 signal=pixel row-ink=3 stable-ms=180 max-ink=12
+09:55:01 CMD-END-WAIT-RECHECK beat=Q25_C2 band-stable=0 band-ink=1060 first=1030
+09:55:01 CMD-UNVERIFIED beat=Q25_C2 waited=62.88 s band-ink=1060 band-stable=0 - completion could not be proven from the screen; the beat continues and is counted unseen
+ok
+09:55:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:03 PROMPTWAIT=timeout waited=2.64 budget=2500
+09:55:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:05 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:08 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:08 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:11 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:14 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:14 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:15 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:18 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:18 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:19 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:19 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:19 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:20 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:20 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:21 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:21 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:22 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:30 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:30 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:31 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:31 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:32 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:32 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:43 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:44 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:44 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:44 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:45 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:45 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:52 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:52 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:53 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:53 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:54 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:54 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:55:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:55:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:04 PROMPTWAIT=timeout waited=60.36 budget=60000
+09:56:04 CMD-END-WAIT beat=Q25_C2 waited=63 signal=pixel row-ink=3 stable-ms=0 max-ink=12
+09:56:15 CMD-END-WAIT-RECHECK beat=Q25_C2 band-stable=0 band-ink=1060 first=1030
+09:56:15 CMD-UNVERIFIED beat=Q25_C2 waited=63 s band-ink=1060 band-stable=0 - completion could not be proven from the screen; the beat continues and is counted unseen
+ok
+09:56:15 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:16 CLEAR-FALLBACK ctrl-l ink 572->572 noread=2
+09:56:16 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+09:56:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:18 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:18 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:18 PROMPTWAIT=timeout waited=2.22 budget=2000
+09:56:18 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:19 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:19 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:19 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:20 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:20 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:21 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:21 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:22 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:30 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:30 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:31 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:31 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:31 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:43 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:44 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:44 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:44 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:45 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:52 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:53 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:54 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:56:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:56:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:05 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:08 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:08 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:08 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:11 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:11 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:14 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:18 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:18 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+09:57:18 PROMPTWAIT=timeout waited=60.08 budget=60000
+09:57:18 CMD-END-WAIT beat=Q25_C2 waited=62.3 signal=pixel row-ink=12 stable-ms=0 max-ink=12
+09:57:29 CMD-END-WAIT-RECHECK beat=Q25_C2 band-stable=0 band-ink=1060 first=1030
+09:57:29 CMD-UNVERIFIED beat=Q25_C2 waited=62.3 s band-ink=1060 band-stable=0 - completion could not be proven from the screen; the beat continues and is counted unseen
+ok
+09:57:30 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+09:57:30 LINE-CLEAR ctrl-u python windows.py --allow 10
+09:57:34 TYPED=python windows.py --allow 10 T=6614.177
+09:57:34 TYPE-RATE beat=Q25_C2 chars=28 typeMs=beatset perChar=110
+09:57:34 TYPE-END at=09:57:34.058 cmd=python windows.py --allow 10
+09:57:35 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+09:57:36 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+09:57:37 PROMPT-ROW-TOP y=249 green=0 cand=0,0,0,0
+09:57:38 PROMPT-ROW-TOP y=249 green=0 cand=0,0,0,0
+09:57:39 PROMPT-ROW-TOP y=249 green=0 cand=0,0,0,0
+09:57:40 PROMPT-ROW-TOP y=249 green=0 cand=0,0,0,0
+09:57:40 CMD-END-WAIT beat=Q25_C2 waited=5.16 signal=band-prompt proc_seen=False proc_polls=6 root_pid=2392 band-stable=3 band-ink=1532 row-ink=15 max-ink=15 at=6620.605
+09:57:42 OUTPUT-SETTLE Q25_C2 ticks=3 stable=3 changed=False
+09:57:42 PAGECLOSE=log-settle Q25_C2 twoWin=False
+09:57:42 SENTINEL=off Q25_C2 PAGECLOSE=log-settle twoWin=False
+09:57:42 TYPE-FILL beat=Q25_C2 perchar=110 typedSec=3.08 narrWindow=4.68 fillGap=1.1
+09:57:42 TYPE-FILL-FRAC beat=Q25_C2 used=0.74 maxLineChars=28
+09:57:43 PAGE-EXPECT-READ Q25_C2 chars=0 hwnd=328138 title=GITBASH-CAPTURE                                                   text=
+09:57:43 CLIPBOARD-FAIL Q25_C2 the screen read came back empty; the page is not refused for it
+09:57:43 PAGE-EXPECT-NOREAD Q25_C2 declared=FAIL - poll (start at the offset, and respect the limit) | FAIL - commit order (nothing was called) | FAIL - no duplicates (expected a and c, whole events and in order) | FAIL - window (609 belongs to 600, and 610 starts new) | Waiting  : 0 minutes behind the newest event | Closed   : 11 windows, 106 events | Open     : 1 windows, 10 events | Too late : 4 E-006 E-015 E-076 E-075 read=
+09:57:43 TYPED-CHECK beat=Q25_C2 typed=28 declared=28 lines=1 matched=1
+09:57:44 BEAT_START=Q25_C3 AT=6624.925
+09:57:44 BEAT-ANCHOR beat=Q25_C3 source=cmd-end at=6620.605 own-start=6624.925
+09:57:44 FIXTURE-OK Q25_C3
+09:57:45 GUI=wait 500
+09:57:46 BEAT_START=Q26_C1 AT=6626.642
