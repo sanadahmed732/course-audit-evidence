@@ -1025,6 +1025,8 @@ $script:codeHwnd = [IntPtr]::Zero
 $script:codeWarm = $false
 $script:pendingSavePath = $null
 $script:pendingOpenLeaf = $null
+$script:beatTypedTexts = @()
+$script:curPage = ''
 $script:beats = 0
 $script:openOk = 0
 $script:openFail = 0
@@ -2153,6 +2155,7 @@ function Type-Line([string]$t, [int]$d = 30) {
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
+  $script:beatTypedTexts += ,([string]$t)
   # one line per typed line, so the log says which rate the take actually used and where it came from
   Log ('TYPE-RATE beat=' + [string]$script:curBeat + ' chars=' + $t.Length + ' typeMs=' + [string]$script:typeRateSrc + ' perChar=' + $d)
   # TYPE-COUNTER (Main, 30 Dec): this is the path a real take types its terminal lines on, and it
@@ -2521,7 +2524,7 @@ if ($want -eq 'PROBE') {
     if ($b.ContainsKey('typeMs') -and $b.typeMs -and [int]$b.typeMs -gt 0) {
       $script:TypeCharMs = [int]$b.typeMs
       Log ('TYPE-MS=' + $script:TypeCharMs + ' BEAT=' + $b.id)
-      $script:beatTypedMs = 0; $script:beatTypedChars = 0
+      $script:beatTypedMs = 0; $script:beatTypedChars = 0; $script:beatTypedTexts = @()
       $script:curBeat = [string]$b.id; $script:narrWindow = [double]$b.narrWindow
     }
     # BEAT-CWD (Main, 30 Dec): the filmed terminal only changes folder by being typed at, and a page
@@ -2814,6 +2817,20 @@ if ($want -eq 'GUI') {
   # profile (a `code .` typed on camera, a stray launch) becomes a SECOND instance with its own
   # window; open: then lands in that window and the typing goes to an empty editor while the
   # probe still says opened=True. Close every other VS Code window before touching the editor.
+  function Assert-PendingSaved([string]$why, [string]$newPath = '') {
+    # PAGE-CLOSE (Main, 30 Dec 04:20): a page is often split over several beats and only the last one
+    # saves the file (12-P02 writes try_args.py, 12-P02B continues, 12-P02C holds key:^s). A check at
+    # the end of every beat would kill every split page, so the check runs when the page closes: the
+    # next page starts, another file opens, an expect moves to another file, or the take ends.
+    if (-not $script:pendingSavePath) { return }
+    if ($newPath) {
+      $a = ([string]$script:pendingSavePath -replace '\\', '/')
+      $b2 = ([string]$newPath -replace '\\', '/')
+      if ($a -eq $b2) { return }
+    }
+    Log ('OPEN-FAIL-UNSAVED why=' + $why + ' path=' + $script:pendingSavePath + ' leaf=' + $script:pendingOpenLeaf + ' next=' + $newPath)
+    throw ('OPEN-FAIL-UNSAVED: the page moved on (' + $why + ') and ' + $script:pendingSavePath + ' was never saved, so no file holds what it typed')
+  }
   function CloseStrayCodeWindows() {
     try {
       $mine = $script:codeHwnd
@@ -2874,8 +2891,11 @@ if ($want -eq 'GUI') {
   }
 
   $script:gateChecked = $false
+  $script:curPage = ''
   foreach ($b in $sessionBeats) {
     Set-ActiveWin $b.win $b.id
+    if ($script:curPage -and ([string]$b.page) -and ([string]$b.page -ne $script:curPage)) { Assert-PendingSaved ('page-close ' + $script:curPage) }
+    if ([string]$b.page) { $script:curPage = [string]$b.page }
     # The gate belongs here, not before the loop: the staging beats are what open VS Code and
     # the folder, so a frame taken before them photographs a desktop that is not the take's.
     # It runs once, on the first beat that carries a page - the first frame that will be filmed.
@@ -3089,7 +3109,7 @@ if ($want -eq 'GUI') {
     }
     # the per-beat counters have to reset on the path a real take takes, not only on the other one:
     # without this the typing time of every earlier page is added to the current page's fill check
-    $script:beatTypedMs = 0; $script:beatTypedChars = 0
+    $script:beatTypedMs = 0; $script:beatTypedChars = 0; $script:beatTypedTexts = @()
     $script:curBeat = [string]$b.id
     $script:narrWindow = 0
     if ($b.narrWindow) { $script:narrWindow = [double]$b.narrWindow }
@@ -3097,6 +3117,7 @@ if ($want -eq 'GUI') {
       foreach ($st in $b.gui) {
         if ($st -match '^open:(.+)$') {
           $op = $matches[1]
+          Assert-PendingSaved 'open-another-file' $op
           $leaf = [System.IO.Path]::GetFileName(($op -replace '/', '\'))
           # lecture-four route: ONE editor on the project folder, warmed before the clock.
           # existing file -> Ctrl+P quick open with the workspace-relative path; missing file -> Ctrl+N,
@@ -4248,6 +4269,7 @@ if ($want -eq 'GUI') {
       # file (cli.py at the lecture root instead of src/shop_report/cli.py).
       # THE RULE: a gate that cannot verify something fails. No "passed with a warning" on any
       # path that checks content.
+      Assert-PendingSaved ('expect ' + [string]$b.id) ([string]$b.expect)
       $expPath = [string]$b.expect
       if (-not (Test-Path -LiteralPath $expPath)) {
         $declared = $expPath
@@ -4285,15 +4307,48 @@ if ($want -eq 'GUI') {
         Log ('VERIFY=' + $vp + ' BYTES=' + $bytes.Length + ' CR=' + $cr + ' CONTENT=' + ($txt -replace "`r?`n", ' / '))
       } catch { Log ('VERIFY=fail ' + $vp + ' ' + $_.Exception.Message) }
     }
-    # OPEN-FAIL-UNSAVED (Main, 30 Dec 04:14): a beat that took the newfile route and never saved
-    # leaves the page holding an Untitled buffer - the film would show a file that does not exist.
-    if ($script:pendingSavePath -or $script:pendingOpenLeaf) {
-      Log ('OPEN-FAIL-UNSAVED beat=' + $b.id + ' path=' + $script:pendingSavePath + ' leaf=' + $script:pendingOpenLeaf)
-      throw ('OPEN-FAIL-UNSAVED ' + $b.id + ': the page created a file and never saved it, so no file holds what it typed')
+    # TYPED-GATE (Main, 30 Dec 04:20): the only proof the keys reached the terminal is a TYPED= line.
+    # A beat whose prompt wait refused before typing, or whose handle was stale, would otherwise end
+    # quietly with nothing on the screen - and the clipboard would happily call the old prompt a
+    # prompt. Scoped to beats with terminal commands: an editor beat types through typeat: and has no
+    # TYPED= line by design (12/2 has nine of them), so it must not be failed here.
+    $declLines = @()
+    foreach ($ln in @($b.lines)) {
+      $s0 = [string]$ln
+      if (-not $s0) { continue }
+      if ($s0.TrimStart().StartsWith('#')) { continue }
+      if ($s0 -match '^\[.+\]$') { continue }
+      $s0 = ($s0 -replace '\s*@\d+\s*$', '')
+      if ($s0) { $declLines += $s0 }
+    }
+    if ($declLines.Count -gt 0) {
+      $typedAll = @($script:beatTypedTexts)
+      $matched = 0
+      $wantChars = 0
+      foreach ($ln in $declLines) {
+        $wantChars += ([string]$ln).Length
+        $hit = @($typedAll | Where-Object { [string]$_ -eq [string]$ln })
+        if ($hit.Count -gt 0) { $matched++; continue }
+        $part = @($typedAll | Where-Object { ([string]$_).Length -gt 0 -and ([string]$ln).StartsWith([string]$_) })
+        if ($part.Count -gt 0) {
+          Log ('TYPED-SHORT beat=' + $b.id + ' line=[' + [string]$ln + '] typed=[' + ($part -join ' ; ') + ']')
+          throw ('TYPED-SHORT ' + $b.id + ': a declared line reached the terminal only partly - the keys are not landing')
+        }
+      }
+      Log ('TYPED-CHECK beat=' + $b.id + ' typed=' + [int]$script:beatTypedChars + ' declared=' + $wantChars + ' lines=' + $declLines.Count + ' matched=' + $matched)
+      if ($matched -lt $declLines.Count) {
+        Log ('TYPED-MISSING beat=' + $b.id + ' declared=' + $declLines.Count + ' matched=' + $matched + ' typed=' + [int]$script:beatTypedChars + ' got=[' + ($typedAll -join ' ; ') + ']')
+        throw ('TYPED-MISSING ' + $b.id + ': the beat declares a command and no TYPED line reached the terminal')
+      }
+      if ([int]$script:beatTypedChars -lt [int]$wantChars) {
+        Log ('TYPED-SHORT beat=' + $b.id + ' typed=' + [int]$script:beatTypedChars + ' declared=' + $wantChars)
+        throw ('TYPED-SHORT ' + $b.id + ': typed ' + [int]$script:beatTypedChars + ' characters against ' + $wantChars + ' declared')
+      }
     }
     $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, ((($b.gui + $b.lines) | Where-Object { $_ }) -join ' ; '))
     Start-Sleep -Milliseconds 1200
   }
+  Assert-PendingSaved 'take-end'
   Log ('VERIFY-COUNT expected=' + $script:verifyExpected + ' got=' + $script:verifySeen)
   if ($script:verifySeen -ne $script:verifyExpected) { $script:verifyFail++ }
   if ($script:verifySeen -ne $script:verifyExpected) { Log 'VERIFY-MISMATCH: a beat declared a verify and no VERIFY line was produced'; throw 'VERIFY_MISMATCH' }
