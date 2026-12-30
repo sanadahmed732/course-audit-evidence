@@ -3127,18 +3127,26 @@ if ($want -eq 'PROBE') {
           # allow_fail DECLARES THE CODE (Main, 30 Dec): dbt build exits non-zero whenever a test
           # fails, and half these pages end with a failing test on purpose. The page says which code
           # is the lesson - allow_fail: 1 - and any other code is still a failure. true means any.
+          # allow_fail NAMES THE COMMAND (Main, 30 Dec): every declared page runs more than one
+          # command - a checker that must fail and then a git commit that must succeed. Applied to the
+          # whole beat, a code would excuse a real failure in the other command. So the declaration is
+          # { "n": 2, "code": 1 }: the second command may exit 1, everything else must exit 0. The short
+          # form (allow_fail: 1) means command 1, which is what a single-command beat wants.
           $af = $script:lastBeatAllowFail
-          $expectCode = -1
-          if ($null -ne $af -and ([string]$af) -match '^\d+$') { $expectCode = [int]$af }
-          $allowAny = ($af -eq $true)
-          $unexpected = @()
-          foreach ($cv in $bad) {
-            $cn = [int](([string]$cv).Trim())
-            if ($allowAny) { continue }
-            if ($expectCode -ge 0 -and $cn -eq $expectCode) { continue }
-            $unexpected += $cn
+          $expectCode = -1; $expectIdx = 0; $allowAny = ($af -eq $true)
+          if ($null -ne $af -and -not $allowAny) {
+            if (([string]$af) -match '^\d+$') { $expectCode = [int]$af; $expectIdx = 1 }
+            else { try { if ($null -ne $af.n -and $null -ne $af.code) { $expectIdx = [int]$af.n; $expectCode = [int]$af.code } } catch { } }
           }
-          Log ('COMMAND-EXIT codes=' + (($bad | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' allow_fail=' + ([string]$af) + ' expected=' + $expectCode + ' unexpected=' + $unexpected.Count)
+          $unexpected = @()
+          for ($ci = 0; $ci -lt $newCodes.Count; $ci++) {
+            $cn = [int](([string]$newCodes[$ci]).Trim())
+            if ($cn -eq 0) { continue }
+            if ($allowAny) { continue }
+            if ($expectCode -ge 0 -and $cn -eq $expectCode -and ($expectIdx -eq 0 -or ($ci + 1) -eq $expectIdx)) { continue }
+            $unexpected += ('#' + ($ci + 1) + '=' + $cn)
+          }
+          Log ('COMMAND-EXIT codes=' + (($newCodes | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' allow_fail=' + ($af | ConvertTo-Json -Compress -ErrorAction SilentlyContinue) + ' expect_cmd=' + $expectIdx + ' expect_code=' + $expectCode + ' unexpected=' + (($unexpected -join ',') ))
           if ($unexpected.Count -gt 0) {
             throw ('COMMAND-EXIT-NONZERO: beat ' + $script:lastBeatId + ' ended with exit ' + ($unexpected -join ',') + ' and the page did not declare that code - the command in the film failed')
           }
@@ -3749,18 +3757,26 @@ if ($want -eq 'GUI') {
           # allow_fail DECLARES THE CODE (Main, 30 Dec): dbt build exits non-zero whenever a test
           # fails, and half these pages end with a failing test on purpose. The page says which code
           # is the lesson - allow_fail: 1 - and any other code is still a failure. true means any.
+          # allow_fail NAMES THE COMMAND (Main, 30 Dec): every declared page runs more than one
+          # command - a checker that must fail and then a git commit that must succeed. Applied to the
+          # whole beat, a code would excuse a real failure in the other command. So the declaration is
+          # { "n": 2, "code": 1 }: the second command may exit 1, everything else must exit 0. The short
+          # form (allow_fail: 1) means command 1, which is what a single-command beat wants.
           $af = $script:lastBeatAllowFail
-          $expectCode = -1
-          if ($null -ne $af -and ([string]$af) -match '^\d+$') { $expectCode = [int]$af }
-          $allowAny = ($af -eq $true)
-          $unexpected = @()
-          foreach ($cv in $bad) {
-            $cn = [int](([string]$cv).Trim())
-            if ($allowAny) { continue }
-            if ($expectCode -ge 0 -and $cn -eq $expectCode) { continue }
-            $unexpected += $cn
+          $expectCode = -1; $expectIdx = 0; $allowAny = ($af -eq $true)
+          if ($null -ne $af -and -not $allowAny) {
+            if (([string]$af) -match '^\d+$') { $expectCode = [int]$af; $expectIdx = 1 }
+            else { try { if ($null -ne $af.n -and $null -ne $af.code) { $expectIdx = [int]$af.n; $expectCode = [int]$af.code } } catch { } }
           }
-          Log ('COMMAND-EXIT codes=' + (($bad | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' allow_fail=' + ([string]$af) + ' expected=' + $expectCode + ' unexpected=' + $unexpected.Count)
+          $unexpected = @()
+          for ($ci = 0; $ci -lt $newCodes.Count; $ci++) {
+            $cn = [int](([string]$newCodes[$ci]).Trim())
+            if ($cn -eq 0) { continue }
+            if ($allowAny) { continue }
+            if ($expectCode -ge 0 -and $cn -eq $expectCode -and ($expectIdx -eq 0 -or ($ci + 1) -eq $expectIdx)) { continue }
+            $unexpected += ('#' + ($ci + 1) + '=' + $cn)
+          }
+          Log ('COMMAND-EXIT codes=' + (($newCodes | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' allow_fail=' + ($af | ConvertTo-Json -Compress -ErrorAction SilentlyContinue) + ' expect_cmd=' + $expectIdx + ' expect_code=' + $expectCode + ' unexpected=' + (($unexpected -join ',') ))
           if ($unexpected.Count -gt 0) {
             throw ('COMMAND-EXIT-NONZERO: beat ' + $script:lastBeatId + ' ended with exit ' + ($unexpected -join ',') + ' and the page did not declare that code - the command in the film failed')
           }
