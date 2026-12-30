@@ -89,7 +89,7 @@ FAILSHAPE = re.compile(
     r'\bWRONG\b|\bFAIL(?:ED|URE|S)?\b|STOPPED:|ERROR\s*=\s*[1-9]'
     r'|Traceback \(most recent call last\)'
     r'|\b[A-Za-z_][\w.]*(?:Error|Exception|NoSuchObject)\b'
-    r'|\bNo such (?:file|table|bucket|object|key|directory)\b'
+    r'|\bNo such (?:file|table|bucket|object|key|directory)\b|\bNo delete marker\b'
     r'|\bnot found\b|\bnot built yet\b'
     r'|\bNothing (?:is published|to build|to do)\b'
     r'|\brefused\b|\bdenied\b|\binvalid\b|\bmissing\b|\bcannot\b|\bcan\'t\b'
