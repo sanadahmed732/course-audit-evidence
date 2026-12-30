@@ -1,0 +1,53 @@
+# What we promise about the marts, and what their columns mean.
+models:
+  - name: fct_trips
+    description: One row for each trip that ended.
+    columns:
+      - name: trip_id
+        description: The number of the trip in the app.
+        data_tests: [unique, not_null]
+      - name: member_id
+        data_tests:
+
+          - relationships:
+              arguments:
+      - name: station_id
+        description: The station where the trip started.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_stations'), field: station_id}
+      - name: day
+        description: The day on which the trip started.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_dates'), field: day}
+      - name: start_hour
+      - name: minutes
+      - name: money
+      - name: loaded_at
+
+  - name: dim_members
+    description: One row for each member, and one more for the members who are not known.
+    columns:
+      - name: member_id
+        data_tests: [unique, not_null]
+      - name: plan
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['monthly', 'pay as you go', 'unknown']}
+      - name: joined_on
+  - name: dim_stations
+    description: One row for each station.
+    columns:
+      - name: station_id
+        data_tests: [unique, not_null]
+      - name: station_name
+
+      - name: area
+  - name: dim_dates
+    description: One row for each day of November 2026, with trips or without.
+    columns:
+      - name: day
+        data_tests: [unique, not_null]
+      - name: weekday
+      - name: is_weekend
