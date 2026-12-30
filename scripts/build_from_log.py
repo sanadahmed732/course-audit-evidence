@@ -59,18 +59,24 @@ def build(br, path, logpath, prefix, outfile):
                 allow.append({'n':i,'code':1})
                 ph=next((l for l in out if FAILSHAPE.search(l)), None)
                 if ph: fbd.append(ph)
+        failidx={a['n']: ph for a, ph in zip(allow, fbd)} if len(fbd)==len(allow) else {a['n']: (fbd[0] if fbd else None) for a in allow}
         for b in beats:
-            outs=[]
-            for ln in b['lines']:
+            outs=[]; myallow=[]; myfbd=[]
+            for j, ln in enumerate(b['lines'], start=1):
+                hit=None
                 for i,c in enumerate(cmds):
                     if i in used: continue
-                    if key(c['cmd'])==key(ln): used.add(i); outs.extend(c['out']); break
-                else: warn.append('%s: no log command for %r'%(b['id'],ln))
+                    if key(c['cmd'])==key(ln): hit=i; used.add(i); outs.extend(c['out']); break
+                if hit is None: warn.append('%s: no log command for %r'%(b['id'],ln)); continue
+                if (hit+1) in failidx:
+                    myallow.append({'n': j, 'code': 1})
+                    if failidx[hit+1]: myfbd.append(failidx[hit+1])
             if outs: b['expectLines']=cut(norm(outs))
-        last=beats[-1]
-        if allow: last['allow_fail']=allow[0] if len(allow)==1 else allow; last['fails_by_design']=fbd
-        else:
-            for b in beats: b.pop('allow_fail',None); b.pop('fails_by_design',None)
+            if myallow:
+                b['allow_fail']=myallow[0] if len(myallow)==1 else myallow
+                b['fails_by_design']=myfbd
+            else:
+                b.pop('allow_fail',None); b.pop('fails_by_design',None)
     json.dump(bs, open(outfile,'w'), indent=1)
     print(br,'->',outfile,'| warnings',warn)
 if __name__=='__main__':
