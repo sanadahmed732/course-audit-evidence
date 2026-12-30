@@ -719,8 +719,16 @@ Start-Sleep -Seconds 1
 $mkv = Join-Path $OutDir ($Id + '-raw.mkv')
 # (recorder start moved below: after the shell is up and cleared)
 
-$p = Start-Process $mintty -ArgumentList @('--title','GITBASH-CAPTURE','--size','112,18','-e',(Join-Path $env:TEMP 'course-run.cmd')) -PassThru -ErrorAction Stop
-Log ('MINTTY_PID=' + $p.Id)
+# TERMREAD-PROBE (Main, 30 Dec 05:02): only in a probe run does the terminal also write its own
+# log, so the probe can say whether a log file is a usable text source without the clipboard.
+$script:termLog = ''
+$probeOn = Test-Path 'out/TERMREAD.txt'
+if ($probeOn) { $script:termLog = (Join-Path (Get-Location) 'out\termread.log'); try { if (Test-Path -LiteralPath $script:termLog) { Remove-Item -LiteralPath $script:termLog -Force } } catch { } }
+$minttyArgList = @('--title','GITBASH-CAPTURE','--size','112,18')
+if ($script:termLog) { $minttyArgList += @('--log', $script:termLog) }
+$minttyArgList += @('-e',(Join-Path $env:TEMP 'course-run.cmd'))
+$p = Start-Process $mintty -ArgumentList $minttyArgList -PassThru -ErrorAction Stop
+Log ('MINTTY_PID=' + $p.Id + ' LOG=' + $script:termLog)
 Start-Sleep -Seconds 3
 
 $termHwnd = [IntPtr]::Zero
@@ -731,6 +739,21 @@ for ($i = 0; $i -lt 40; $i++) {
   Start-Sleep -Milliseconds 300
 }
 $script:termPid = $p.Id
+if (($termHwnd -eq [IntPtr]::Zero) -and $script:termLog) {
+  # the --log option is not supported on every mintty: say so and relaunch without it, so the
+  # probe still answers the clipboard question instead of dying on a launch flag.
+  Log 'TERMREAD-LOGFILE-UNSUPPORTED mintty did not start with --log; relaunching without it'
+  $script:termLog = ''
+  $p = Start-Process $mintty -ArgumentList @('--title','GITBASH-CAPTURE','--size','112,18','-e',(Join-Path $env:TEMP 'course-run.cmd')) -PassThru -ErrorAction Stop
+  Log ('MINTTY_PID=' + $p.Id + ' RETRY=no-log')
+  for ($i = 0; $i -lt 40; $i++) {
+    $termHwnd = [Win]::ByPid($p.Id)
+    if ($termHwnd -eq [IntPtr]::Zero) { $termHwnd = [Win]::ByClass('mintty') }
+    if ($termHwnd -ne [IntPtr]::Zero) { break }
+    Start-Sleep -Milliseconds 300
+  }
+  $script:termPid = $p.Id
+}
 if ($termHwnd -eq [IntPtr]::Zero) { throw 'MINTTY_WINDOW_NOT_FOUND' }
 Log ('TERM_HWND=' + $termHwnd + ' TITLE=' + [Win]::TitleOf($termHwnd))
 $crr = New-Object 'Win+RECT'
@@ -1245,6 +1268,72 @@ $script:recStart = Get-Date
 $rec = [System.Diagnostics.Process]::Start($psi)
 Start-Sleep -Seconds 3
 if ($rec.HasExited) { throw ("RECORDER_EARLY_EXIT: " + $rec.ExitCode) }
+# TERMREAD-PROBE (Main, 30 Dec 05:02): does reading text out of a window work at all on this
+# machine - the terminal and the editor are separate mechanisms and are tested separately. This is
+# a probe, not a gate: it types known markers, tries every route, and logs what each returns.
+if ($probeOn) {
+  try {
+    $pm = 'PROBEMARK' + (Get-Random -Maximum 9999)
+    Type-Line ('echo ' + $pm) 26
+    Start-Sleep -Seconds 2
+    Log ('TERMREAD-MARKER=' + $pm)
+    for ($pr = 1; $pr -le 3; $pr++) {
+      $ph = Get-Term
+      try { [void][Win]::ForceForeground($ph) } catch { }
+      Start-Sleep -Milliseconds 300
+      try { Set-Clipboard -Value '' } catch { }
+      [System.Windows.Forms.SendKeys]::SendWait('^+a')
+      Start-Sleep -Milliseconds 400
+      [System.Windows.Forms.SendKeys]::SendWait('^+c')
+      Start-Sleep -Milliseconds 500
+      $pt = ''
+      try { $pt = [string](Get-Clipboard -Raw) } catch { }
+      [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+      Start-Sleep -Milliseconds 200
+      Log ('TERMREAD-SHIFTA n=' + $pr + ' len=' + $pt.Length + ' marker=' + ($pt -match [regex]::Escape($pm)) + ' head=[' + (($pt -replace "`r?`n", ' | ')) + ']')
+    }
+    for ($pr = 1; $pr -le 2; $pr++) {
+      $ph = Get-Term
+      try { [void][Win]::ForceForeground($ph) } catch { }
+      Start-Sleep -Milliseconds 300
+      try { Set-Clipboard -Value '' } catch { }
+      [System.Windows.Forms.SendKeys]::SendWait('^+a')
+      Start-Sleep -Milliseconds 400
+      [System.Windows.Forms.SendKeys]::SendWait('^{INSERT}')
+      Start-Sleep -Milliseconds 500
+      $pt2 = ''
+      try { $pt2 = [string](Get-Clipboard -Raw) } catch { }
+      [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+      Start-Sleep -Milliseconds 200
+      Log ('TERMREAD-CTRLINS n=' + $pr + ' len=' + $pt2.Length + ' marker=' + ($pt2 -match [regex]::Escape($pm)) + ' head=[' + (($pt2 -replace "`r?`n", ' | ')) + ']')
+    }
+    if ($script:termLog -and (Test-Path -LiteralPath $script:termLog)) {
+      try { $lg = [System.IO.File]::ReadAllText($script:termLog); Log ('TERMREAD-LOGFILE bytes=' + $lg.Length + ' marker=' + ($lg -match [regex]::Escape($pm)) + ' tail=[' + (($lg -replace "`r?`n", ' | ')) + ']') } catch { Log ('TERMREAD-LOGFILE-FAIL ' + $_.Exception.Message) }
+    } else { Log ('TERMREAD-LOGFILE-ABSENT path=' + $script:termLog) }
+    # the editor is a different mechanism: type a marker there, select all, copy
+    $eh = $script:codeHwnd
+    if ($eh -and $eh -ne [IntPtr]::Zero) {
+      try { [void][Win]::ForceForeground($eh) } catch { }
+      Start-Sleep -Milliseconds 400
+      $em = 'EDITORPROBE' + (Get-Random -Maximum 9999)
+      [System.Windows.Forms.SendKeys]::SendWait($em)
+      Start-Sleep -Milliseconds 800
+      try { Set-Clipboard -Value '' } catch { }
+      [System.Windows.Forms.SendKeys]::SendWait('^a')
+      Start-Sleep -Milliseconds 300
+      [System.Windows.Forms.SendKeys]::SendWait('^c')
+      Start-Sleep -Milliseconds 500
+      $et = ''
+      try { $et = [string](Get-Clipboard -Raw) } catch { }
+      Log ('TERMREAD-EDITOR len=' + $et.Length + ' marker=' + ($et -match [regex]::Escape($em)) + ' head=[' + (($et -replace "`r?`n", ' | ')) + ']')
+      [System.Windows.Forms.SendKeys]::SendWait('^a')
+      Start-Sleep -Milliseconds 200
+      [System.Windows.Forms.SendKeys]::SendWait('{DEL}')
+      Start-Sleep -Milliseconds 200
+    } else { Log 'TERMREAD-EDITOR-NOHWND' }
+    Log 'TERMREAD-PROBE-END'
+  } catch { Log ('TERMREAD-PROBE-FAIL ' + $_.Exception.Message) }
+}
 Log 'REC=started'
 Start-Sleep -Seconds 1
 
