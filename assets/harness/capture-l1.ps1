@@ -61,6 +61,11 @@ $script:beatCount = 0
 try { Start-Transcript -Path $script:runLog -Force | Out-Null } catch { }
 $script:logFile = Join-Path $OutDir ("capture-" + $env:GITHUB_RUN_ID + ".log")
 $script:clearUncleared = 0
+# UNMEASURED (Main, 30 Dec): checks the harness owns that could not compute a number at all, as
+# distinct from unseen (a page never read) and blank_unverified (a span with no beat to attribute).
+# A verdict line has to say "could not measure" and "passed" differently - collapsing them is how a
+# PASS came to mean less than it said.
+$script:unmeasuredChecks = 0
 if (Test-Path $script:logFile) { Remove-Item $script:logFile -Force }
 function Log([string]$m) {
   $line = (Get-Date).ToString('HH:mm:ss') + ' ' + $m
@@ -5168,8 +5173,28 @@ if ($want -eq 'GUI') {
               foreach ($one in @($exp)) { if ($logSlice.IndexOf([string]$one, [StringComparison]::OrdinalIgnoreCase) -lt 0) { $miss += [string]$one } }
               $missText = (@($miss) | ForEach-Object { [string]$_ }) -join ' | '
               if ($miss.Count -gt 0) {
-                Log ('PAGE-EXPECT-MISMATCH beat=' + $b.id + ' missing=' + $missText + ' source=session-log')
-                throw ('PAGE-EXPECT-MISMATCH ' + $b.id + ': the film does not print ' + $missText)
+                # WHAT KIND OF DISAGREEMENT (Main, 30 Dec): a page that does not print its text and a
+                # declaration written on another platform are different problems for different people.
+                # L40P2 Q06_C3 declared [Errno 2] No such file or directory and the film printed
+                # [WinError 3] The system cannot find the path specified - the same exception, the same
+                # file, two operating systems. Both still FAIL: the check is not relaxed, it is named.
+                $norm = {
+                  param($t)
+                  $x = [string]$t
+                  $x = [regex]::Replace($x, '\[(?:Errno|errno|WinError|Windows error)\s*\d+\]', '[OSERR]')
+                  $x = [regex]::Replace($x, 'No such file or directory', 'NOTFOUND')
+                  $x = [regex]::Replace($x, 'The system cannot find the (?:path|file) specified', 'NOTFOUND')
+                  return $x
+                }
+                $kind = 'text-differs'
+                foreach ($one in @($miss)) {
+                  if ($logSlice.IndexOf((& $norm $one), [StringComparison]::OrdinalIgnoreCase) -ge 0) { $kind = 'platform-wording' }
+                }
+                Log ('PAGE-EXPECT-MISMATCH beat=' + $b.id + ' kind=' + $kind + ' missing=' + $missText + ' source=session-log')
+                if ($kind -eq 'platform-wording') {
+                  Log ('PAGE-EXPECT-PLATFORM ' + $b.id + ' the declared text and the film agree except for platform-specific wording - the declaration names another operating system, the film is right')
+                }
+                throw ('PAGE-EXPECT-MISMATCH ' + $b.id + ' (' + $kind + '): the film does not print ' + $missText)
               }
               Log ('PAGE-EXPECT-OK ' + $b.id + ' lines=' + $exp.Count + ' source=session-log')
             } else {
@@ -5686,5 +5711,5 @@ try {
 
 # TAKE-VERDICT=PASS: the only place this line is written. Everything above it - the preflight gate,
 # every beat, OPEN-FAIL, INDENT-GATE, the geometry check and CAPTAKE - has already run.
-Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count + ' uncleared=' + [int]$script:clearUncleared + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }) + ' empty_s=' + $(if ($null -ne $script:emptyTotal) { $script:emptyTotal } else { 'none' }) + ' empty_longest_s=' + $(if ($null -ne $script:emptyLongest) { $script:emptyLongest } else { 'none' }))
+Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count + ' uncleared=' + [int]$script:clearUncleared + ' unmeasured=' + [int]$script:unmeasuredChecks + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }) + ' empty_s=' + $(if ($null -ne $script:emptyTotal) { $script:emptyTotal } else { 'none' }) + ' empty_longest_s=' + $(if ($null -ne $script:emptyLongest) { $script:emptyLongest } else { 'none' }))
 try { Set-Content -LiteralPath $script:verdictOut -Value ('PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count) -Encoding utf8 } catch { }
