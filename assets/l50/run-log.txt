@@ -1,0 +1,230 @@
+Linux 6.18.44-fc-v5705
+Python 3.14.11 on the machine and in the image, compiled on Linux from the official source tag, time zone Africa/Cairo
+Docker Engine 29.10.1, buildx v0.39.1, compose 5.8.1, bash 5.2.21(1)-release
+NOT WINDOWS. NOT GIT BASH. NOT DOCKER DESKTOP. VS Code, the browser and the harness were not run.
+THE TWO IMAGES ARE STAND-INS. Docker Hub cannot be reached from this machine, so docker pull was not run. python:3.14.11-slim was made here from a small Ubuntu with Python 3.14.11.
+postgres:18.7 was made here from the same Ubuntu with PostgreSQL 18.7, compiled from source, and with the start script of the official image, from GitHub. They are not the images of Docker Hub.
+The lines of docker compose are plain, because this is not a real terminal. In the page with source pg.env, psql is the one of this machine.
+One clean start with start_stack.py, then every command of part one and part two in the order of filming, in one folder, with no reset. Raw output.
+
+--- p04
+$ python start_stack.py
+Made  : shop-stack
+Data  : made up, seed 2027
+(exit 0)
+$ cd shop-stack
+(exit 0)
+$ head -n 6 TASK.md
+# A database and its jobs: the task
+Before anything else, with the internet on :
+  Docker Desktop is running
+  docker pull postgres:18.7
+  docker pull python:3.14.11-slim
+  git init -b main
+(exit 0)
+--- p05
+[off camera] $ git init -q -b main
+(exit 0)
+$ cp later/compose.yaml .
+(exit 0)
+In VS Code, open compose.yaml
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In compose.yaml, add a new line 4, four spaces in: image: postgres:18.7
+(typed by the build into the real file)
+[editor] In compose.yaml, add a new line 7, six spaces in: POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+(typed by the build into the real file)
+[editor] saved, with LF, because the file has LF already
+$ docker compose up -d --wait db
+ Network shop-stack_default Creating 
+ Volume shop-stack_pgdata Creating 
+ Volume shop-stack_pgdata Created 
+ Network shop-stack_default Created 
+ Container shop-stack-db-1 Creating 
+ Container shop-stack-db-1 Created 
+ Container shop-stack-db-1 Starting 
+ Container shop-stack-db-1 Started 
+ Container shop-stack-db-1 Waiting 
+ Container shop-stack-db-1 Healthy 
+(exit 0)
+$ docker compose ps
+NAME              IMAGE           COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+shop-stack-db-1   postgres:18.7   "docker-entrypoint.s…"   db        3 seconds ago   Up 2 seconds (healthy)   5432/tcp
+(exit 0)
+--- p07
+$ docker compose exec -T db psql -U postgres -d shop -c "SHOW server_version"
+ server_version 
+----------------
+ 18.7
+(1 row)
+
+(exit 0)
+--- p09
+$ docker compose build -q load
+ Image shop-stack-load Building 
+ Image shop-stack-load Built 
+(exit 0)
+$ docker compose run --rm load
+ Container shop-stack-db-1 Running 
+ Container shop-stack-load-run-84e4490746b3 Creating 
+ Container shop-stack-load-run-84e4490746b3 Created 
+STOPPED: no database at localhost, port 5432.
+Reason : Connection refused
+(exit 1)
+In VS Code, open compose.yaml
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In compose.yaml, change line 18 to, six spaces in: PGHOST: db
+(typed by the build into the real file)
+[editor] saved, with LF, because the file has LF already
+$ docker compose run --rm load
+ Container shop-stack-db-1 Running 
+ Container shop-stack-load-run-29c2b743abd6 Creating 
+ Container shop-stack-load-run-29c2b743abd6 Created 
+Load
+in the file  : 120
+added        : 120
+in the table : 120
+(exit 0)
+--- p11
+$ docker compose down -v
+ Container shop-stack-db-1 Stopping 
+ Container shop-stack-db-1 Stopped 
+ Container shop-stack-db-1 Removing 
+ Container shop-stack-db-1 Removed 
+ Volume shop-stack_pgdata Removing 
+ Network shop-stack_default Removing 
+ Network shop-stack_default Removed 
+ Volume shop-stack_pgdata Removed 
+(exit 0)
+$ docker compose run --rm load
+ Network shop-stack_default Creating 
+ Volume shop-stack_pgdata Creating 
+ Volume shop-stack_pgdata Created 
+ Network shop-stack_default Created 
+ Container shop-stack-db-1 Creating 
+ Container shop-stack-db-1 Created 
+ Container shop-stack-db-1 Starting 
+ Container shop-stack-db-1 Started 
+ Container shop-stack-load-run-42071ef252bb Creating 
+ Container shop-stack-load-run-42071ef252bb Created 
+STOPPED: no database at db, port 5432.
+Reason : Connection refused
+(exit 1)
+--- p12
+In VS Code, open compose.yaml
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In compose.yaml, change line 23 to, six spaces in: db:
+(typed by the build into the real file)
+[editor] In compose.yaml, add a new line 24, eight spaces in: condition: service_healthy
+(typed by the build into the real file)
+[editor] saved, with LF, because the file has LF already
+$ docker compose down -v
+ Container shop-stack-db-1 Stopping 
+ Container shop-stack-db-1 Stopped 
+ Container shop-stack-db-1 Removing 
+ Container shop-stack-db-1 Removed 
+ Volume shop-stack_pgdata Removing 
+ Network shop-stack_default Removing 
+ Network shop-stack_default Removed 
+ Volume shop-stack_pgdata Removed 
+(exit 0)
+$ docker compose run --rm load
+ Network shop-stack_default Creating 
+ Volume shop-stack_pgdata Creating 
+ Volume shop-stack_pgdata Created 
+ Network shop-stack_default Created 
+ Container shop-stack-db-1 Creating 
+ Container shop-stack-db-1 Created 
+ Container shop-stack-db-1 Starting 
+ Container shop-stack-db-1 Started 
+ Container shop-stack-db-1 Waiting 
+ Container shop-stack-db-1 Healthy 
+ Container shop-stack-load-run-2f0c33aed0db Creating 
+ Container shop-stack-load-run-2f0c33aed0db Created 
+Load
+in the file  : 120
+added        : 120
+in the table : 120
+(exit 0)
+--- p14
+In VS Code, open compose.yaml
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In compose.yaml, add a new line 5, four spaces in: ports:
+(typed by the build into the real file)
+[editor] In compose.yaml, add a new line 6, six spaces in: - "127.0.0.1:5433:5432"
+(typed by the build into the real file)
+[editor] saved, with LF, because the file has LF already
+$ docker compose up -d --wait db
+ Container shop-stack-db-1 Recreate 
+ Container shop-stack-db-1 Recreated 
+ Container shop-stack-db-1 Starting 
+ Container shop-stack-db-1 Started 
+ Container shop-stack-db-1 Waiting 
+ Container shop-stack-db-1 Healthy 
+(exit 0)
+$ source pg.env
+(exit 0)
+$ psql -c "SELECT count(*) FROM orders"
+ count 
+-------
+   120
+(1 row)
+
+(exit 0)
+--- p17
+[off camera] $ python ../camera_stack.py 1
+Ready to record
+(exit 0)
+$ python ../check_stack.py 1
+WRONG    compose.yaml
+         docker compose run --rm report ended with 1
+         STOPPED: no database at db, port 5433.
+         Reason : Connection refused
+         Between the containers the port is 5432. 5433 is a door on your machine only
+OK       Git
+NOT READY: compose.yaml
+(exit 1)
+In VS Code, open compose.yaml
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In compose.yaml, change line 35 to, six spaces in: PGPORT: 5432
+(typed by the build into the real file)
+[editor] saved, with LF, because the file has LF already
+$ git commit -qam "Use the port of the network"
+(exit 0)
+$ python ../check_stack.py 1
+OK       compose.yaml
+OK       Git
+READY
+(exit 0)
+--- p01 (recorded last)
+[off camera] $ docker compose build -q report
+ Image shop-stack-report Building 
+ Image shop-stack-report Built 
+(exit 0)
+$ docker compose run --rm load
+ Container shop-stack-db-1 Running 
+ Container shop-stack-db-1 Waiting 
+ Container shop-stack-db-1 Healthy 
+ Container shop-stack-load-run-d0ddeef262ec Creating 
+ Container shop-stack-load-run-d0ddeef262ec Created 
+Load
+in the file  : 120
+added        : 0
+in the table : 120
+(exit 0)
+$ docker compose run --rm report
+ Container shop-stack-db-1 Running 
+ Container shop-stack-db-1 Waiting 
+ Container shop-stack-db-1 Healthy 
+ Container shop-stack-report-run-c352b84599f2 Creating 
+ Container shop-stack-report-run-c352b84599f2 Created 
+Report
+products : 4
+money    : 30151.00 pounds
+(exit 0)
+$ cat out/report.csv
+product,orders,money
+Oil 1 L,27,5840.00
+Rice 5 kg,34,17850.00
+Sugar 1 kg,31,3003.00
+Tea 250 g,28,3458.00
+(exit 0)
