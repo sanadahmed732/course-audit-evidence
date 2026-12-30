@@ -310,10 +310,12 @@
     "open:C:/course/46/shop-dbt/models/marts/fct_daily_sales.yml",
     "wait:1500",
     "key:^g",
-    "key:4",
+    "key:3",
     "key:{ENTER}",
     "key:{END}",
     "key:{ENTER}",
+    "key:+{HOME}",
+    "key:{DELETE}",
     "key:{HOME}",
     "key:{HOME}",
     "typeat:    description: One row for each day. Cancelled orders are not here.",
@@ -350,10 +352,12 @@
     "open:C:/course/46/shop-dbt/models/marts/fct_daily_sales.yml",
     "wait:1500",
     "key:^g",
-    "key:7",
+    "key:6",
     "key:{ENTER}",
     "key:{END}",
     "key:{ENTER}",
+    "key:+{HOME}",
+    "key:{DELETE}",
     "key:{HOME}",
     "key:{HOME}",
     "typeat:        description: The day of the order, and not the day of the payment.",
@@ -674,7 +678,7 @@
     "key:{DELETE}",
     "key:{HOME}",
     "key:{HOME}",
-    "typeat:      relation: true",
+    "typeat:        relation: true",
     "key:{ENTER}",
     "key:{HOME}",
     "key:{HOME}",
@@ -687,7 +691,7 @@
     "key:{DELETE}",
     "key:{HOME}",
     "key:{HOME}",
-    "typeat:      columns: true",
+    "typeat:        columns: true",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -972,7 +976,9 @@
    "gui": [
     "wait:500"
    ],
-   "lines": [],
+   "lines": [
+    "cp later/sources.yml models/staging/"
+   ],
    "expect": "",
    "expectLines": [
     "In VS Code, open models/staging/sources.yml",
@@ -1058,7 +1064,6 @@
     "wait:500"
    ],
    "lines": [
-    "cp later/sources.yml models/staging/",
     "dbt source freshness"
    ],
    "expect": "",
@@ -1201,7 +1206,7 @@
     "key:{DELETE}",
     "key:{HOME}",
     "key:{HOME}",
-    "typeat:      config:",
+    "typeat:        config:",
     "key:{ENTER}",
     "key:{HOME}",
     "key:{HOME}",
@@ -1214,7 +1219,7 @@
     "key:{DELETE}",
     "key:{HOME}",
     "key:{HOME}",
-    "typeat:      freshness: null",
+    "typeat:          freshness: null",
     "wait:500",
     "key:^s",
     "wait:1200",
@@ -1597,7 +1602,9 @@
    "id": "Q19_C1",
    "page": "q19",
    "cue": 1,
-   "setup": [],
+   "setup": [
+    "cd /c/course/46/shop-dbt && git init -q && python ../camera_trust.py 2"
+   ],
    "gui": [
     "wait:500"
    ],
@@ -1702,7 +1709,14 @@
    "chars": 91,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 54 at filming",
    "over": false,
-   "overSeconds": 0
+   "overSeconds": 0,
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
+   "fails_by_design": [
+    "WRONG sources.yml"
+   ]
   },
   {
    "id": "Q20_C1",
