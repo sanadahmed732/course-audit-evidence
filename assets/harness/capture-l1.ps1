@@ -3220,15 +3220,19 @@ if ($want -eq 'GUI') {
         if ($null -ne $rowB) { $inkBefore = [int]$rowB.ink }
         $cdWrote = $false
         $inkAfter = $inkBefore
-        # the prompt row BEFORE the cd: this is the row that must change for the move to be proven
-        $sigBefore = ''
-        if ($null -ne $rowB) { $sigBefore = [string]$rowB.sig }
-        # CWD-TYPE (Main, 30 Dec): the cd was posted char by char at 25 ms, which the terminal
-        # dropped - the log said text=False read=0 and the ink guard let the page through on a
-        # three-character gain, so page 12 filmed the wrong folder. Type it with the page's own
-        # writer at TypeCharMs and prove it by the prompt row.
-        # one attempt: the proof now happens after ENTER, so a retry would type a second cd onto
-        # the same command line and corrupt it (cd a`ncd a became cd acd a under the old loop)
+        # CWD-FROM-DISK (Main, 30 Dec 06:00): pixels cannot prove WHICH folder the shell is in. The
+        # prompt row only says "something on this line changed", and probe 2 showed exactly that: the
+        # row moved by two coarse cells and could not tell a landed cd from a redrawn prompt. The cd
+        # line therefore carries its own proof, the same way everything else does now - it writes the
+        # folder to a file and the harness reads that file back:
+        #     cd <folder> && pwd > /c/course/.harness/cwd.txt
+        # The marker is deleted first, so a failed cd (where && stops) leaves no file and cannot pass
+        # on a stale one. The command echo falls in the same pre-beat gap as the cd itself.
+        $proofDir = 'C:\course\.harness'
+        $proofFile = $proofDir + '\cwd.txt'
+        try { if (-not (Test-Path -LiteralPath $proofDir)) { New-Item -ItemType Directory -Force -Path $proofDir | Out-Null } } catch { }
+        try { if (Test-Path -LiteralPath $proofFile) { Remove-Item -LiteralPath $proofFile -Force } } catch { }
+        $cdLine = 'cd ' + $wantCwd + ' && pwd > /c/course/.harness/cwd.txt'
         for ($cdTry = 0; $cdTry -lt 1; $cdTry++) {
           $cdRate = [Math]::Max(45, [int]$script:TypeCharMs)
           Type-Line $cdLine $cdRate
@@ -3236,33 +3240,22 @@ if ($want -eq 'GUI') {
           $inkAfter = 0
           $rowA = Get-ScreenRow $termHwnd
           if ($null -ne $rowA) { $inkAfter = [int]$rowA.ink }
-          # CWD-PIXELS (Main, 30 Dec 05:27): there is no terminal text to read on this machine. The
-          # evidence that a cd landed is the prompt row itself: the prompt prints the folder, so its
-          # ink signature changes when the folder changes. If the signature does not change the move
-          # is unproven, and the page is recorded as unseen rather than quietly passed.
           Log ('BEAT-CWD-TYPED ' + $b.id + ' try=' + $cdTry + ' ink=' + $inkBefore + '->' + $inkAfter)
         }
-        # the proof is the PROMPT ROW after the command runs: the prompt prints the folder, so a cd
-        # that landed changes that row and a cd that failed leaves it alone. The typed command line is
-        # not evidence of anything but typing, which is why the comparison happens here and not above.
         [Keys]::PostChar($termHwnd, [char]13)
         Start-Sleep -Milliseconds 1100
-        $rowE = Get-ScreenRow $termHwnd
-        $sigE = ''
-        if ($null -ne $rowE) { $sigE = [string]$rowE.sig }
-        $sigD = 0
-        if ($sigBefore -and $sigE) {
-          $sigLim = [Math]::Min($sigBefore.Length, $sigE.Length)
-          for ($sigI = 0; $sigI -lt $sigLim; $sigI++) { if ($sigBefore[$sigI] -ne $sigE[$sigI]) { $sigD++ } }
-        }
-        if ($sigD -ge 3) {
+        $cwdProof = ''
+        try { if (Test-Path -LiteralPath $proofFile) { $cwdProof = ([System.IO.File]::ReadAllText($proofFile)).Trim() } } catch { $cwdProof = '' }
+        $cwdWant = ($wantCwd -replace '\\', '/').TrimEnd('/')
+        $cwdGot = ($cwdProof -replace '\\', '/').TrimEnd('/')
+        if ($cwdGot -and ($cwdGot -eq $cwdWant)) {
           $cdWrote = $true
-          Log ('BEAT-CWD-PROOF ' + $b.id + ' prompt-row changed cells=' + $sigD + ' before=[' + $sigBefore + '] after=[' + $sigE + ']')
+          Log ('BEAT-CWD-PROOF ' + $b.id + ' why=disk pwd=[' + $cwdProof + '] want=[' + $wantCwd + ']')
         } else {
-          # UNPROVEN, not proven-wrong: the prompt row looks the same, so the folder move cannot be
-          # confirmed. The beat is counted as unseen and the page goes on; the file checks that follow
-          # are what catch a page that ran in the wrong folder.
-          Log ('BEAT-CWD-UNVERIFIED ' + $b.id + ' prompt-row cells=' + $sigD + ' before=[' + $sigBefore + '] after=[' + $sigE + '] - the folder move is not proven')
+          # UNPROVEN, not proven-wrong: the marker file is missing or names another folder. The beat is
+          # counted as unseen and the page goes on; the file checks that follow are what catch a page
+          # that ran in the wrong folder.
+          Log ('BEAT-CWD-UNVERIFIED ' + $b.id + ' why=disk pwd=[' + $cwdProof + '] want=[' + $wantCwd + '] file=[' + $proofFile + '] - the folder move is not proven')
           $script:unseenBeats[[string]$b.id] = 'cwd-unverified'
         }
         Log ('BEAT-CWD ' + $b.id + ' from=' + $script:termCwd + ' to=' + $wantCwd)
