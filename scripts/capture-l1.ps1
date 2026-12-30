@@ -27,6 +27,24 @@ $started = Get-Date
 & $harness @args
 $code = $LASTEXITCODE
 
+# TAKE-VERDICT (Main, 30 Dec): the step used to end "success" on a run whose harness threw, because
+# nothing here looked at the outcome. The harness writes out/VERDICT.txt on every exit; a verdict
+# that is missing or not PASS fails the step, so "completed success" means a film that passed.
+$outDir = Join-Path (Split-Path -Parent $PSScriptRoot) 'out'
+$verdictPath = Join-Path $outDir 'VERDICT.txt'
+$verdict = ''
+if (Test-Path -LiteralPath $verdictPath) { $verdict = [string](Get-Content -LiteralPath $verdictPath -Raw -ErrorAction SilentlyContinue) }
+$verdict = $verdict.Trim()
+Write-Host ('TAKE-VERDICT-LOADER ' + $verdict)
+if (-not $verdict.StartsWith('PASS')) {
+  Write-Host 'STEP-FAIL the harness did not leave a PASS verdict'
+  exit 1
+}
+if (-not (Test-Path -LiteralPath (Join-Path $outDir 'GUI.mp4'))) {
+  Write-Host 'STEP-FAIL no out/GUI.mp4 on the branch'
+  exit 1
+}
+
 $txt = ''
 if (Test-Path -LiteralPath $logPath) { $txt = Get-Content -LiteralPath $logPath -Raw -ErrorAction SilentlyContinue }
 if ($txt -and ($txt -match 'PRESTAGE-OK') -and ($txt -notmatch 'CAPTAKE=')) {
