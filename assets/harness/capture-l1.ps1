@@ -1285,7 +1285,7 @@ if ($probeOn) {
     Start-Sleep -Seconds 2
     Log ('TERMREAD-MARKER=' + $pm)
     for ($pr = 1; $pr -le 3; $pr++) {
-      $ph = Get-Term
+      $ph = $termHwnd
       try { [void][Win]::ForceForeground($ph) } catch { }
       Start-Sleep -Milliseconds 300
       try { Set-Clipboard -Value '' } catch { }
@@ -1300,7 +1300,7 @@ if ($probeOn) {
       Log ('TERMREAD-SHIFTA n=' + $pr + ' len=' + $pt.Length + ' marker=' + ($pt -match [regex]::Escape($pm)) + ' head=[' + (($pt -replace "`r?`n", ' | ')) + ']')
     }
     for ($pr = 1; $pr -le 2; $pr++) {
-      $ph = Get-Term
+      $ph = $termHwnd
       try { [void][Win]::ForceForeground($ph) } catch { }
       Start-Sleep -Milliseconds 300
       try { Set-Clipboard -Value '' } catch { }
