@@ -760,3 +760,248 @@ ok
 15:26:35 TYPE-MS beat=Q10_C3 ms=45
 15:26:35 GUI=wait 500
 15:26:37 BEAT_START=Q11_C1 AT=282.469
+15:26:38 PUSH-OK beat=Q11_C1 30/87 branch=capture/l40p2 add=0 commit=0
+15:26:38 FIXTURE-OK Q11_C1
+15:26:38 TYPE-MS beat=Q11_C1 ms=106
+15:26:39 GUI=wait 600
+15:26:39 GUIOPEN target=C:/de-course/lecture-40/layout.py exists=True rel=layout.py
+15:26:47 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+15:26:48 GUI=cli-open target=C:\de-course\lecture-40\layout.py
+15:26:50 GUI=probe0 opened=True title=layout.py - de-course - Visual Studio Code [Administrator]
+15:26:50 GUI=cli-open layout.py opened=True
+15:26:50 GUIWINDOW=0,0,1920,1080 FULL=True title layout.py - de-course - Visual Studio Code [Administrator]
+15:26:50 GUI=open C:/de-course/lecture-40/layout.py route=quickopen-or-newfile
+15:26:50 EDITOR-ALREADY-FULL
+15:26:50 GUIWINDOW=,,, HWND=197320
+15:26:51 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:26:51 GUI=open C:/de-course/lecture-40/layout.py refullscreen=asserted
+15:26:51 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:26:52 GUI=overlay-dismiss esc=2
+15:26:52 OPEN-OK file=layout.py title=layout.py - de-course - Visual Studio Code [Administrator]
+15:26:53 GUI=wait 1500
+15:26:53 KEY=Q11_C1 value=^g
+15:26:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:26:54 GUI=key ^g
+15:26:54 KEY=Q11_C1 value=30
+15:26:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:26:55 GUI=key 30
+15:26:55 KEY=Q11_C1 value={ENTER}
+15:26:55 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:26:56 GUI=key {ENTER}
+15:26:56 KEY=Q11_C1 value={END}
+15:26:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:26:57 GUI=key {END}
+15:26:57 KEY=Q11_C1 value={ENTER}
+15:26:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:26:57 GUI=key {ENTER}
+15:26:57 KEY=Q11_C1 value={HOME}
+15:26:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:26:58 GUI=key {HOME}
+15:26:58 KEY=Q11_C1 value={HOME}
+15:26:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:26:59 GUI=key {HOME}
+15:26:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:27:03 TYPE-PACE chars=35 steadyMs=4198 perchar=123 typeMs=106
+15:27:04 GUI=typeat len=35
+15:27:04 INDENT-GATE-SOURCE file=layout.py
+15:27:04 INDENT-PENDING beat=Q11_C1 chars=35 file=[C:\de-course\lecture-40\layout.py] pending=1
+15:27:05 GUI=wait 500
+15:27:05 KEY=Q11_C1 value=^s
+15:27:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:27:05 GUI=typed len=1601 path=C:\de-course\lecture-40\layout.py
+15:27:08 GUI=savecheck path=C:\de-course\lecture-40\layout.py bytes=1551 buffer=[layout.py - de-course - Visual Studio Code [Administrator]] typed-as=[C:\de-course\lecture-40\layout.py]
+15:27:08 OPEN-OK file=layout.py title=[layout.py - de-course - Visual Studio Code [Administrator]] after=save
+15:27:08 INDENT-PARSE why=save file=layout.py ext=.py result=ok
+15:27:08 INDENT-GATE ok why=save file=layout.py lines=1
+15:27:08 INDENT-GATE-DONE why=save files=1 lines=1
+15:27:08 GUI=file-after path=C:\de-course\lecture-40\layout.py chars=1551 sha=29859538ab15d78a4bb6e42621188514e75a923ee120cf32f05a884932ac10eb
+15:27:08 GUI=file-text """Part two: six steps that decide how much of a table must be read.""" | import pyarrow as pa | import pyarrow.parquet as pq |  | from columns import ROW_GROUP |  | SMALL = 1_000_000  # bytes. Real tables use a much larger limit |  |  | def value_ranges(meta, column): |     """Return [(smallest, largest)] of one column, for every row group.""" |     ranges = None |     # the footer already knows, no data is read |     at = meta.schema.names.index(column) |     stats = [meta.row_group(n).column(at).statistics for n in range(meta.num_row_groups)] |     ranges = [(s.min, s.max) for s in stats] |     return ranges |  |  | def groups_to_read(ranges, wanted): |     """Return the numbers of the row groups that may hold the value.""" |     keep = None |     # skip a group when the value is outside its range |     keep = [n for n, (low, high) in enumerate(ranges) if low <= wanted <= high] |     return keep |  |  | def write_sorted(table, column, path): |     """Write the table again, ordered by one column.""" |     # equal values become neighbours |     ordered = table.sort_by(column) |  |  | def write_partitions(table, column, root): |     """Write one folder per value. A second run replaces, never doubles.""" |     # the folder name carries the value |  |  | def read_together(files): |     """Read old and new files as one table, even when a column was added.""" |     table = None |     # a column that an old file does not have becomes null there |     return table |  |  | def small_files(files): |     """Return the files that are too small to live alone.""" |     small = None |     # look at the size on disk |     return small |
+15:27:09 GUI=wait 1200
+15:27:10 SAVE-EDITOR beat=Q11_C1
+15:27:10 LINEMISSING=C:/de-course/lecture-40/layout.py missing=ordered = table.sort_by(column)
+15:27:10 LINEMISSING=C:/de-course/lecture-40/layout.py missing=ordered = table.sort_by(column)
+15:27:12 BEAT_START=Q11_C2 AT=317.363
+15:27:12 FIXTURE-OK Q11_C2
+15:27:12 TYPE-MS beat=Q11_C2 ms=63
+15:27:12 GUI=wait 600
+15:27:12 GUIOPEN target=C:/de-course/lecture-40/layout.py exists=True rel=layout.py
+15:27:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:27:13 GUI=cli-open target=C:\de-course\lecture-40\layout.py
+15:27:16 GUI=probe0 opened=True title=layout.py - de-course - Visual Studio Code [Administrator]
+15:27:16 GUI=cli-open layout.py opened=True
+15:27:16 GUIWINDOW=0,0,1920,1080 FULL=True title layout.py - de-course - Visual Studio Code [Administrator]
+15:27:16 GUI=open C:/de-course/lecture-40/layout.py route=quickopen-or-newfile
+15:27:16 EDITOR-ALREADY-FULL
+15:27:16 GUIWINDOW=,,, HWND=197320
+15:27:17 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:27:17 GUI=open C:/de-course/lecture-40/layout.py refullscreen=asserted
+15:27:17 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:27:17 GUI=overlay-dismiss esc=2
+15:27:17 OPEN-OK file=layout.py title=layout.py - de-course - Visual Studio Code [Administrator]
+15:27:19 GUI=wait 1500
+15:27:19 KEY=Q11_C2 value=^g
+15:27:19 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:27:20 GUI=key ^g
+15:27:20 KEY=Q11_C2 value=31
+15:27:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:27:20 GUI=key 31
+15:27:20 KEY=Q11_C2 value={ENTER}
+15:27:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:27:21 GUI=key {ENTER}
+15:27:21 KEY=Q11_C2 value={END}
+15:27:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:27:22 GUI=key {END}
+15:27:22 KEY=Q11_C2 value={ENTER}
+15:27:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:27:23 GUI=key {ENTER}
+15:27:23 KEY=Q11_C2 value={HOME}
+15:27:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:27:24 GUI=key {HOME}
+15:27:24 KEY=Q11_C2 value={HOME}
+15:27:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:27:25 GUI=key {HOME}
+15:27:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:27:32 TYPE-PACE chars=79 steadyMs=6974 perchar=89 typeMs=63
+15:27:32 GUI=typeat len=79
+15:27:32 INDENT-GATE-SOURCE file=layout.py
+15:27:32 INDENT-PENDING beat=Q11_C2 chars=79 file=[C:\de-course\lecture-40\layout.py] pending=1
+15:27:33 GUI=wait 500
+15:27:33 KEY=Q11_C2 value=^s
+15:27:33 FOCUSFIT fast=1 rect 0,0,1920,1080
+15:27:34 GUI=typed len=1682 path=C:\de-course\lecture-40\layout.py
+15:27:36 GUI=savecheck path=C:\de-course\lecture-40\layout.py bytes=1631 buffer=[layout.py - de-course - Visual Studio Code [Administrator]] typed-as=[C:\de-course\lecture-40\layout.py]
+15:27:36 OPEN-OK file=layout.py title=[layout.py - de-course - Visual Studio Code [Administrator]] after=save
+15:27:36 INDENT-PARSE why=save file=layout.py ext=.py result=ok
+15:27:36 INDENT-GATE ok why=save file=layout.py lines=1
+15:27:36 INDENT-GATE-DONE why=save files=1 lines=1
+15:27:36 GUI=file-after path=C:\de-course\lecture-40\layout.py chars=1631 sha=71a1d602ac0128cb822e148a2ed0165a69ef74d71b2309ce085b60d85dd8c173
+15:27:36 GUI=file-text """Part two: six steps that decide how much of a table must be read.""" | import pyarrow as pa | import pyarrow.parquet as pq |  | from columns import ROW_GROUP |  | SMALL = 1_000_000  # bytes. Real tables use a much larger limit |  |  | def value_ranges(meta, column): |     """Return [(smallest, largest)] of one column, for every row group.""" |     ranges = None |     # the footer already knows, no data is read |     at = meta.schema.names.index(column) |     stats = [meta.row_group(n).column(at).statistics for n in range(meta.num_row_groups)] |     ranges = [(s.min, s.max) for s in stats] |     return ranges |  |  | def groups_to_read(ranges, wanted): |     """Return the numbers of the row groups that may hold the value.""" |     keep = None |     # skip a group when the value is outside its range |     keep = [n for n, (low, high) in enumerate(ranges) if low <= wanted <= high] |     return keep |  |  | def write_sorted(table, column, path): |     """Write the table again, ordered by one column.""" |     # equal values become neighbours |     ordered = table.sort_by(column) |     pq.write_table(ordered, path, compression="zstd", row_group_size=ROW_GROUP) |  |  | def write_partitions(table, column, root): |     """Write one folder per value. A second run replaces, never doubles.""" |     # the folder name carries the value |  |  | def read_together(files): |     """Read old and new files as one table, even when a column was added.""" |     table = None |     # a column that an old file does not have becomes null there |     return table |  |  | def small_files(files): |     """Return the files that are too small to live alone.""" |     small = None |     # look at the size on disk |     return small |
+15:27:37 GUI=wait 1200
+15:27:39 SAVE-EDITOR beat=Q11_C2
+15:27:39 LINEMISSING=C:/de-course/lecture-40/layout.py missing=pq.write_table(ordered, path, compression="zstd", row_group_size=ROW_GROUP)
+15:27:39 LINEMISSING=C:/de-course/lecture-40/layout.py missing=pq.write_table(ordered, path, compression="zstd", row_group_size=ROW_GROUP)
+15:27:40 BEAT_START=Q11_C3 AT=345.577
+15:27:40 FIXTURE-OK Q11_C3
+15:27:40 TYPE-MS beat=Q11_C3 ms=45
+15:27:40 GUI=wait 500
+15:27:41 PAGE-CLOSE-CLEAR-OPEN page=q11 file=C:\de-course\lecture-40\layout.py
+15:27:41 BEAT_START=Q12_C1 AT=347.299
+15:27:42 FIXTURE-OK Q12_C1
+15:27:42 TYPE-MS beat=Q12_C1 ms=45
+15:27:42 GUI=wait 500
+15:27:43 BEAT_START=Q12_C2 AT=349.029
+15:27:43 FIXTURE-OK Q12_C2
+15:27:43 TYPE-MS beat=Q12_C2 ms=45
+15:27:44 GUI=wait 500
+15:27:45 BEAT_START=Q12_C3 AT=350.751
+15:27:47 PUSH-OK beat=Q12_C3 35/87 branch=capture/l40p2 add=0 commit=0
+15:27:47 FIXTURE-OK Q12_C3
+15:27:48 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+15:27:48 PROMPTWAIT=skip not-foreground
+skip
+15:27:48 PROMPTWAIT=skip not-foreground
+skip
+15:27:48 CLEAR-FALLBACK ctrl-l ink 1219->512 noread=2
+15:27:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+15:27:48 PROMPTWAIT=skip not-foreground
+skip
+15:27:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+15:27:48 PROMPTWAIT=skip not-foreground
+skip
+15:27:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+15:27:49 CLEAR-FALLBACK ctrl-l ink 512->512 noread=2
+15:27:50 CLEAR-RETRY ctrl-l ink 512->512
+15:27:50 TERMCLEAR-PRE=Q12_C3
+15:27:50 TYPE-MS beat=Q12_C3 ms=49
+15:27:51 TERMFOCUS=True fg=393874 term=393874 editor=197320
+15:27:51 GUI=wait 500
+15:27:54 TERMFIT rect=0,0,1920,777 ok=True
+15:27:54 TERMFOCUS=True fg=393874 term=393874 editor=197320
+15:27:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+15:27:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+15:27:54 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+15:27:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+15:27:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+15:27:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+15:27:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+15:27:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+15:27:56 PROMPTWAIT=proc-summary polls=7 root=1384 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+15:27:56 PROMPTWAIT=timeout waited=2.68 budget=2500
+15:27:56 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.68 - nothing running, no long wait
+ok
+15:27:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+15:27:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+15:27:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+15:27:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+15:27:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+15:27:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+15:27:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+15:27:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+15:27:59 PROMPTWAIT=proc-summary polls=7 root=1384 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+15:27:59 PROMPTWAIT=timeout waited=2.65 budget=2500
+15:27:59 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.65 - nothing running, no long wait
+ok
+15:27:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+15:28:00 CLEAR-FALLBACK ctrl-l ink 573->581 noread=2
+15:28:00 CLEAR-RETRY ctrl-l ink 581->581
+15:28:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+15:28:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+15:28:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+15:28:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+15:28:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+15:28:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+15:28:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+15:28:03 PROMPTWAIT=proc-summary polls=7 root=1384 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+15:28:03 PROMPTWAIT=timeout waited=2.62 budget=2500
+15:28:03 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.62 - nothing running, no long wait
+ok
+15:28:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+15:28:04 LINE-CLEAR ctrl-u python ../check_lecture_40_part_two.py
+15:28:07 TYPED=python ../check_lecture_40_part_two.py T=372.478
+15:28:07 TYPE-RATE beat=Q12_C3 chars=38 typeMs=beatset perChar=49
+15:28:07 TYPE-END at=15:28:07.179 cmd=python ../check_lecture_40_part_two.py
+15:28:08 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+15:28:08 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+15:28:09 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+15:28:09 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+15:28:09 PROMPTWAIT=settled-ink waited=1.26 green=0 ink=5 cmdclock=2.47
+ok
+15:28:09 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+15:28:10 LINE-CLEAR ctrl-u python sort_orders.py
+15:28:12 TYPED=python sort_orders.py T=377.36
+15:28:12 TYPE-RATE beat=Q12_C3 chars=21 typeMs=beatset perChar=49
+15:28:12 TYPE-END at=15:28:12.062 cmd=python sort_orders.py
+15:28:15 PROMPTWAIT=proc-summary polls=7 root=1384 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+15:28:15 PROMPTWAIT=timeout waited=2.01 budget=2000
+15:28:15 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.01 - nothing running, no long wait
+ok
+15:28:15 LINE-CLEAR ctrl-u python one_day.py data/orders_by_date.parquet 2026-02-14
+15:28:19 TYPED=python one_day.py data/orders_by_date.parquet 2026-02-14 T=385.017
+15:28:19 TYPE-RATE beat=Q12_C3 chars=56 typeMs=beatset perChar=49
+15:28:19 TYPE-END at=15:28:19.719 cmd=python one_day.py data/orders_by_date.parquet 2026-02-14
+15:28:23 CMD-END-WAIT beat=Q12_C3 waited=2.63 signal=band-prompt proc_seen=False proc_polls=4 root_pid=1384 band-stable=3 band-ink=3078 row-ink=5 max-ink=21 at=388.896
+15:28:25 OUTPUT-SETTLE Q12_C3 ticks=3 stable=3 changed=False
+15:28:25 PAGECLOSE=log-settle Q12_C3 twoWin=False
+15:28:25 SENTINEL=off Q12_C3 PAGECLOSE=log-settle twoWin=False
+15:28:25 TYPE-FILL beat=Q12_C3 perchar=49 typedSec=5.64 narrWindow=6.08 fillGap=-0.06
+15:28:25 TYPE-FILL-FRAC beat=Q12_C3 used=1.01 maxLineChars=56
+15:28:26 PAGE-EXPECT-READ Q12_C3 chars=0 hwnd=393874 title=GITBASH-CAPTURE                                                   text=
+15:28:26 CLIPBOARD-FAIL Q12_C3 the screen read came back empty; comparing the declared text against the session log instead
+15:28:26 PAGE-EXPECT-READ-LOG Q12_C3 chars=3651 declared=1
+15:28:26 PAGE-EXPECT-OK Q12_C3 lines=1 source=session-log
+15:28:26 TYPED-CHECK beat=Q12_C3 typed=115 declared=115 lines=3 matched=3
+15:28:27 BEAT_START=Q13_C1 AT=393.209
+15:28:27 COMMAND-EXIT codes=1,1,1 beat=Q12_C3 entries=3 typed_lines=3 allow_fail=[{"n":1,"code":1},{"n":2,"code":1},{"n":3,"code":1}] allow=1-1,2-1,3-1 cmd="python ../check_lecture_40_part_two.py" unexpected=
+15:28:27 COMMAND-VOCAB hits=4 beat=Q12_C3 (checker words, not a failure - the page may be teaching them)
+15:28:27 COMMAND-ERROR-TEXT hits=2 beat=Q12_C3 allow_fail=   first=Traceback (most recent call last):
+PS>TerminatingError(): "FAILS-BY-DESIGN-MISSING: beat Q12_C3 declared the page shows [3 of 6 passed] and the output does not contain it"
+15:28:27 TAKE-VERDICT=FAIL reason=FAILS-BY-DESIGN-MISSING: beat Q12_C3 declared the page shows [3 of 6 passed] and the output does not contain it
+15:29:40 FAIL-FRAMES out=fail-52779111383.mp4 bytes=11324634 mkv_bytes=12582912
+TAKE-VERDICT-LOADER FAIL FAILS-BY-DESIGN-MISSING: beat Q12_C3 declared the page shows [3 of 6 passed] and the output does not contain it
+STEP-FAIL the harness did not leave a PASS verdict
+PS>$global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261230152940
+**********************
