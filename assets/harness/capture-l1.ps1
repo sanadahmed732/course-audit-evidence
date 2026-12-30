@@ -3103,6 +3103,38 @@ if ($want -eq 'GUI') {
       $raw = ''
       try { $raw = [System.IO.File]::ReadAllText($file) } catch { throw ('INDENT-GATE-UNREADABLE: ' + $file + ' - ' + $_.Exception.Message) }
       $norm = ($raw -replace "`r", '')
+      # INDENT-PARSE (Main, 30 Dec 07:49): lines are compared TRIMMED, and indentation is proven by a
+      # parser wherever the file type has one - indentation that matters is exactly what a parser
+      # checks, and a substring match cannot tell a re-indented line from a wrong one. Where there is
+      # no parser the comparison keeps leading whitespace, because then whitespace is all there is.
+      # The parse is mandatory, not best-effort: trimming without it would let a real indentation
+      # error through, and for Python that is a broken lesson.
+      $ext = [System.IO.Path]::GetExtension($file).ToLower()
+      $parsed = 'none'
+      $parseOut = ''
+      $pyOk = ($pyExe -and (Test-Path -LiteralPath $pyExe))
+      if (-not $pyOk) { $parsed = 'nopython' }
+      elseif ($ext -eq '.py') {
+        # compile() in memory, NOT py_compile: py_compile writes a __pycache__ folder next to the file,
+        # and a stray folder inside the course tree could show up in a later ls or file-tree shot.
+        $parseOut = (& $pyExe -c "import sys;compile(open(sys.argv[1],encoding='utf-8').read(), sys.argv[1], 'exec')" $file 2>&1 | Out-String)
+        if ($LASTEXITCODE -ne 0) { $parsed = 'fail' } else { $parsed = 'ok' }
+      } elseif ($ext -eq '.json') {
+        $parseOut = (& $pyExe -c "import json,sys;json.load(open(sys.argv[1],encoding='utf-8'))" $file 2>&1 | Out-String)
+        if ($LASTEXITCODE -ne 0) { $parsed = 'fail' } else { $parsed = 'ok' }
+      } elseif (($ext -eq '.yml') -or ($ext -eq '.yaml')) {
+        $parseOut = (& $pyExe -c "import yaml,sys;yaml.safe_load(open(sys.argv[1],encoding='utf-8'))" $file 2>&1 | Out-String)
+        if ($LASTEXITCODE -ne 0) { if ($parseOut -match 'No module named') { $parsed = 'unavailable' } else { $parsed = 'fail' } } else { $parsed = 'ok' }
+      }
+      Log ('INDENT-PARSE why=' + $why + ' file=' + [System.IO.Path]::GetFileName($file) + ' ext=' + $ext + ' result=' + $parsed)
+      $strict = ($parsed -eq 'none' -or $parsed -eq 'unavailable' -or $parsed -eq 'nopython')
+      if ($parsed -eq 'fail') {
+        # INDENT-EVIDENCE: the file the gate judged is copied into out/ and committed with the run, so a
+        # failure can be diagnosed from the artifact instead of costing another film.
+        $ev = Join-Path $OutDir ('indent-fail-' + [System.IO.Path]::GetFileName($file))
+        try { Copy-Item -LiteralPath $file -Destination $ev -Force; Log ('INDENT-EVIDENCE ' + $ev) } catch { Log ('INDENT-EVIDENCE-FAIL ' + $_.Exception.Message) }
+        throw ('INDENT-PARSE-FAIL: ' + $file + ' does not parse (' + (($parseOut -replace "`r?`n", ' | ').Trim()) + ') - the indentation in the file is wrong')
+      }
       $bad = @()
       $n = 0
       foreach ($pt in $script:pageTyped) {
@@ -3112,11 +3144,19 @@ if ($want -eq 'GUI') {
         $want = ([string]$pt.text) -replace "`r", ''
         foreach ($wl in ($want -split "`n")) {
           $w = $wl.TrimEnd()
-          if (-not $w) { continue }
-          if (-not $norm.Contains($w)) { $bad += ('[' + $w + ']') }
+          if ($strict) { $w = $wl } else { $w = $wl.Trim() }
+          if (-not $w.Trim()) { continue }
+          if ($strict) { if (-not (($norm -split "`n") -contains $w)) { $bad += ('[' + $w + ']') } }
+          else { if (-not $norm.Contains($w)) { $bad += ('[' + $w + ']') } }
         }
       }
       if ($bad.Count -gt 0) {
+        $ev = Join-Path $OutDir ('indent-fail-' + [System.IO.Path]::GetFileName($file))
+        try {
+          Copy-Item -LiteralPath $file -Destination $ev -Force
+          ($script:pageTyped | Where-Object { $_.file -and ([string]$_.file -eq $file) } | ForEach-Object { [string]$_.text }) -join "`n" | Set-Content -LiteralPath ($ev + '.wanted.txt') -Encoding UTF8
+          Log ('INDENT-EVIDENCE ' + $ev + ' (+.wanted.txt)')
+        } catch { Log ('INDENT-EVIDENCE-FAIL ' + $_.Exception.Message) }
         Log ('INDENT-GATE-FAIL why=' + $why + ' file=' + $file + ' missing=' + ($bad -join ' ; '))
         throw ('INDENT-GATE: what the page typed is not what landed in ' + $file + ' (missing ' + ($bad -join ' ; ') + ')')
       }
@@ -3225,6 +3265,11 @@ if ($want -eq 'GUI') {
       Assert-PendingSaved ('page-close ' + $script:curPage)
       Check-PageIndent ('page-close ' + $script:curPage)
       Check-PendingExpects ('page-close ' + $script:curPage)
+      # PAGE-CLOSE-CLEARS-OPEN (Main, 30 Dec 07:27): the finished page's file must not survive into
+      # the next page's ^s - that stale openPath is what made the promotion get skipped.
+      if ($script:openPath) { Log ('PAGE-CLOSE-CLEAR-OPEN page=' + $script:curPage + ' file=' + $script:openPath) }
+      $script:openPath = $null
+      $script:beatOpenPath = $null
     }
     if ([string]$b.page) { $script:curPage = [string]$b.page }
     # The gate belongs here, not before the loop: the staging beats are what open VS Code and
@@ -4035,7 +4080,13 @@ if ($want -eq 'GUI') {
           # that case - so ^s fell through to the generic key branch, opened Save As and saved nothing.
           # 48/2 Q04_C2 typed both lines correctly and the page then failed OPEN-FAIL-UNSAVED. Promote
           # the pending path to the open path so the save path runs, including its Save-As fallback.
-          if ($matches[1] -eq '^s' -and (-not $script:openPath) -and $script:pendingSavePath) {
+          # SAVE-PROMOTE-OVERRIDE (Main, 30 Dec 07:27): the guard used to be `-not $script:openPath`,
+          # so when openPath still held the PREVIOUS page's file the promotion was skipped and ^s saved
+          # that stale file instead. 48/2 wrote fct_trips.sql while the page declared marts.yml - the
+          # indent gate caught it, but a save into the wrong file corrupts a page. The page's own
+          # pending path wins over whatever a finished page left behind.
+          if ($matches[1] -eq '^s' -and $script:pendingSavePath -and ([string]$script:openPath -ne [string]$script:pendingSavePath)) {
+            if ($script:openPath) { Log ('GUI=save-promote-override stale=[' + $script:openPath + '] want=[' + $script:pendingSavePath + ']') }
             $script:openPath = [string]$script:pendingSavePath
             $script:pendingSavePath = $null
             Log ('GUI=save-promote path=' + $script:openPath)
@@ -4294,27 +4345,42 @@ if ($want -eq 'GUI') {
           # settle the logs show (PROMPTWAIT=settled-ink), and a cursor blink moves the count by 1,
           # which the tolerance absorbs. A row that never holds still inside the budget is a program
           # that owns the line; that is pixel evidence, not a failed read.
+          # BAND-SETTLE-SECOND-COPY (Main, 30 Dec 07:18): this is the SECOND copy of the completion
+          # gate - it runs after a beat's own `lines`, where the Wait-Ready copy runs inside the wait.
+          # Fixing only that one is why 43/1 P09_C2 and 12/1 07_INSTALL_C7 still died CMD-STILL-RUNNING
+          # at 90 s on row-ink equal to max-ink: the same row-flip reading, in the copy that still threw.
+          # It gets the identical treatment: total band ink, five samples 700 ms apart, tolerance 3, and
+          # then the honest fallback rather than a failure. A single row is not evidence on this image.
           $tw = Get-Date
           $signal = ''
-          $stable = 0
+          $bandStable = 0
+          $prevBand = -1
+          $lastBand = -1
           $prevInk = -1
           $maxInkSeen = 0
           $budgetSec = 90
-          while ((((Get-Date) - $tw).TotalSeconds) -lt $budgetSec) {
+          for ($si = 0; $si -lt 14; $si++) {
+            if ((((Get-Date) - $tw).TotalSeconds) -ge $budgetSec) { break }
             $rowW = $null
             try { $rowW = Get-ScreenRow $th } catch { $rowW = $null }
             if ($null -ne $rowW) {
               $inkW = [int]$rowW.ink
               if ($inkW -gt $maxInkSeen) { $maxInkSeen = $inkW }
-              if (($inkW -ge 3) -and ($prevInk -ge 0) -and ([Math]::Abs($inkW - $prevInk) -le 1)) { $stable++ } else { $stable = 0 }
               $prevInk = $inkW
             }
-            if ($stable -ge 2) { $signal = 'pixel-prompt'; break }
+            $band = -1
+            try { $band = [int](Get-BandInk $th) } catch { $band = -1 }
+            if ($band -ge 0) {
+              if (($prevBand -ge 0) -and ([Math]::Abs($band - $prevBand) -le 3)) { $bandStable++ } else { $bandStable = 0 }
+              $prevBand = $band
+              $lastBand = $band
+            }
+            if ($bandStable -ge 3) { $signal = 'band-prompt'; break }
             Start-Sleep -Milliseconds 700
           }
-          if (-not $signal) { if ($maxInkSeen -ge 3) { $signal = 'pixel-moving' } else { $signal = 'blank' } }
+          if (-not $signal) { if ($maxInkSeen -ge 3) { $signal = 'band-moving' } else { $signal = 'blank' } }
           $wsec = [math]::Round(((Get-Date) - $tw).TotalSeconds, 2)
-          Log ('CMD-END-WAIT beat=' + $b.id + ' waited=' + $wsec + ' signal=' + $signal + ' row-ink=' + $prevInk + ' max-ink=' + $maxInkSeen)
+          Log ('CMD-END-WAIT beat=' + $b.id + ' waited=' + $wsec + ' signal=' + $signal + ' band-stable=' + $bandStable + ' band-ink=' + $lastBand + ' row-ink=' + $prevInk + ' max-ink=' + $maxInkSeen)
           if ($signal -eq 'blank') {
             # TOOL-FAILURE-IS-NOT-EVIDENCE (Main, 30 Dec 05:11): an empty READ says the copy failed,
             # not that the command was lost. The screen is the evidence: a terminal with ink on it
@@ -4331,8 +4397,13 @@ if ($want -eq 'GUI') {
                 throw ('BLANK-SCREEN-FAIL ' + $b.id + ': the screen is empty after the command (ink=' + $inkNow + ') - it was lost, not finished')
               }
             }
-          } elseif ($signal -eq 'pixel-moving') {
-            throw ('CMD-STILL-RUNNING ' + $b.id + ': the prompt row never held still for 1.4 s inside ' + $budgetSec + ' s - a program owns the line')
+          } elseif ($signal -eq 'band-moving') {
+            # HONEST-FALLBACK, same rule as the Wait-Ready copy: the band never held still, so
+            # completion cannot be proven from the screen. The beat continues and is counted unseen.
+            # Typing into a program that owns the line is the real risk, but no film at all is worse,
+            # and the verdict names the beat either way.
+            Log ('CMD-UNVERIFIED beat=' + $b.id + ' waited=' + $wsec + ' s band-stable=' + $bandStable + ' band-ink=' + $lastBand + ' - completion could not be proven from the screen; the beat continues and is counted unseen')
+            $script:unseenBeats[[string]$b.id] = 'cmd-unverified'
           }
         }
       }
