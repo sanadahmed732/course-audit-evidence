@@ -134,7 +134,7 @@ try {
         $declaredCmd = [string]$script:lastBeatLines[0]
       }
       if ($declaredCmd.Length -gt 90) { $declaredCmd = $declaredCmd.Substring(0, 90) }
-      Log ('COMMAND-EXIT codes=' + (($newCodes | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' entries=' + $newCodes.Count + ' typed_lines=' + $script:lastBeatLines.Count + ' allow_fail=' + ($af | ConvertTo-Json -Compress -ErrorAction SilentlyContinue) + ' allow=' + (($allowed | ForEach-Object { $_.Join('-') }) -join ',') + ' cmd="' + $declaredCmd + '" unexpected=' + (($unexpected -join ',')))
+      Log ('COMMAND-EXIT codes=' + (($newCodes | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' entries=' + $newCodes.Count + ' typed_lines=' + $script:lastBeatLines.Count + ' allow_fail=' + ($af | ConvertTo-Json -Compress -ErrorAction SilentlyContinue) + ' allow=' + (($allowed | ForEach-Object { $p = $_; ([string]$p[0] + '-' + [string]$p[1]) }) -join ',') + ' cmd="' + $declaredCmd + '" unexpected=' + (($unexpected -join ',')))
       # THE INDEX MUST BE UNAMBIGUOUS (Main, 30 Dec): one entry per prompt cycle, one prompt per
       # typed line - but a blank or comment-only line also costs a prompt cycle and adds an entry,
       # which would shift every index after it. A declared beat whose entry count does not equal its
