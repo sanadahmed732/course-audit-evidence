@@ -48,13 +48,25 @@ SOURCEY = re.compile(
     r"(=|>=|<=|\{|\}|\[|\]|version|requires-python|dependencies|prettytable|import |def |print\()"
 )
 
+# Error text whose wording belongs to the operating system, not to the lecture. `[Errno 2] ... No
+# such file or directory` is the POSIX form; the same failure on Windows reads `[WinError 3] ...
+# The system cannot find the path specified`. A scan runs on one machine and the film on another,
+# so an expectation copied from a scan carries the scanner's OS into the beatset.
+#
+# GNU userland tools are the exception: Git Bash on Windows ships the same `ls` and `head`, so
+# "ls: cannot access 'x': No such file or directory" is stable. The wording is unstable where a
+# language runtime or the OS itself writes it - pyarrow, Python, errno, WinError.
+PLATFORM = re.compile(r"(\[Errno\s*\d+\]|\[errno\s*\d+\]|WinError|Windows error|OSError|strerror)", re.I)
+
 
 def flagged(beatset):
     out = []
     for beat in beatset.get("beats", []):
         for line in beat.get("expectLines") or []:
             if RUNTIME.search(line) and not SOURCEY.search(line):
-                out.append((beat.get("id"), line))
+                out.append((beat.get("id"), "measured", line))
+            elif PLATFORM.search(line):
+                out.append((beat.get("id"), "platform", line))
     return out
 
 
@@ -67,8 +79,8 @@ def main(paths):
         total += len(hits)
         print("== %s  lecture=%s  beats=%d  %d flagged"
               % (path, beatset.get("lecture"), len(beatset.get("beats", [])), len(hits)))
-        for beat_id, line in hits:
-            print("   %-12s %r" % (beat_id, line))
+        for beat_id, kind, line in hits:
+            print("   %-12s %-8s %r" % (beat_id, kind, line))
     print("\n%d line(s) flagged in %d file(s). Each one needs a person to read its beat's "
           "command: a measured value is a cut, a fixed value is a check worth keeping."
           % (total, len(paths)))
