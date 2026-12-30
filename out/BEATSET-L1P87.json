@@ -1,0 +1,116 @@
+{
+ "lecture": 1,
+ "session": "probe-fails-by-design2",
+ "cwd": "/c/course/probe",
+ "warm": "C:/course",
+ "prestage": [
+  "mkdir -p /c/course/probe",
+  "printf 'ok\\n' > /c/course/probe/ok.txt",
+  "rm -f /c/course/.exitcode /c/course/.session.log"
+ ],
+ "beats": [
+  {
+   "id": "F1_SHOWS_IT",
+   "page": "p1",
+   "cue": 1,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "echo WRONG fct_payments.sql"
+   ],
+   "allow_fail": {
+    "n": 1,
+    "code": 0
+   },
+   "fails_by_design": [
+    "WRONG fct_payments.sql"
+   ],
+   "expect": "C:/course/probe/ok.txt",
+   "expectLines": [
+    "ok"
+   ],
+   "linesAfter": 0,
+   "pad": 1.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 110,
+   "clipIndex": 1,
+   "narrWindow": 14.0,
+   "typingSec": 0.0,
+   "chars": 0,
+   "computedAtFilming": "probe",
+   "over": false,
+   "overSeconds": 0
+  },
+  {
+   "id": "F2_MISSING",
+   "page": "p2",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "echo hello"
+   ],
+   "allow_fail": {
+    "n": 1,
+    "code": 0
+   },
+   "fails_by_design": [
+    "WRONG fct_payments.sql"
+   ],
+   "expect": "C:/course/probe/ok.txt",
+   "expectLines": [
+    "ok"
+   ],
+   "linesAfter": 0,
+   "pad": 1.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 110,
+   "clipIndex": 2,
+   "narrWindow": 14.0,
+   "typingSec": 0.0,
+   "chars": 0,
+   "computedAtFilming": "probe",
+   "over": false,
+   "overSeconds": 0
+  },
+  {
+   "id": "F3_AFTER",
+   "page": "p3",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "echo after"
+   ],
+   "allow_fail": null,
+   "fails_by_design": null,
+   "expect": "C:/course/probe/ok.txt",
+   "expectLines": [
+    "ok"
+   ],
+   "linesAfter": 0,
+   "pad": 1.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 110,
+   "clipIndex": 3,
+   "narrWindow": 14.0,
+   "typingSec": 0.0,
+   "chars": 0,
+   "computedAtFilming": "probe",
+   "over": false,
+   "overSeconds": 0
+  }
+ ]
+}
