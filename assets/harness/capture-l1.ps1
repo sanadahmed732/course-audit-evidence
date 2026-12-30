@@ -2398,6 +2398,21 @@ if (Test-Path $bsFile) {
         }
       }
     }
+    # DRYRUN-OPENLEAF (Main, 30 Dec): the OPEN-FAIL gate computes a file leaf with GetFileName and a
+    # -replace. A bad call there is a RUNTIME error that a path-only dry run never touches - it
+    # killed 12/2 after thirteen minutes. Execute that expression here, for every beat that opens
+    # a file, so the take is refused in seconds instead of dying on camera.
+    $leafChecked = 0
+    foreach ($bb in $bs.beats) {
+      $opn = @($bb.gui | Where-Object { ([string]$_).StartsWith('open:') } | Select-Object -First 1)
+      if ($opn.Count -eq 0) { continue }
+      try {
+        $lf = [System.IO.Path]::GetFileName(((([string]$opn[0]).Substring(5)) -replace '\\', '/'))
+        if (-not $lf) { throw 'empty leaf' }
+        $leafChecked++
+      } catch { throw ('DRYRUN-OPENLEAF-FAIL beat=' + $bb.id + ': ' + $_.Exception.Message) }
+    }
+    Log ('DRYRUN-OPENLEAF ok beats_with_open=' + $leafChecked)
     Log ('DRYRUN file=' + $bsFile + ' cwd=' + $startDir + ' paths_checked=' + $checked + ' created_by_beats=' + $written + ' failures=' + $dryFails.Count)
     foreach ($f in $dryFails) { Log ('DRYRUN-FAIL ' + $f) }
     if ($dryFails.Count -gt 0) { throw ('REFUSING TO RECORD: dry run failed on ' + $dryFails.Count + ' path(s); first: ' + $dryFails[0]) }
