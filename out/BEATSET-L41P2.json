@@ -292,6 +292,14 @@
    ],
    "expect": "",
    "expectLines": [
+    "Real keys: 46",
+    "Folders  : raw",
+    "FAIL - access (rule one allows it)",
+    "FAIL - ready days (expected 01 and 02: sorted, this table only, marker present)",
+    "FAIL - publish (nothing was written)",
+    "FAIL - undescribed (expected a and b, sorted)",
+    "FAIL - expiry (older than 30 days, and only under the prefix)",
+    "FAIL - cost (expected storage 20 and requests 15)",
     "0 of 6 passed"
    ],
    "linesAfter": 0,
@@ -304,18 +312,12 @@
    "typingSec": 4.86,
    "chars": 54,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 12 at filming",
-   "allow_fail": [
-    {
-     "n": 1,
-     "code": 1
-    },
-    {
-     "n": 2,
-     "code": 1
-    }
-   ],
+   "allow_fail": {
+    "n": 2,
+    "code": 1
+   },
    "fails_by_design": [
-    "Folders  : not built yet"
+    "FAIL - access (rule one allows it)"
    ]
   },
   {
@@ -557,6 +559,18 @@
    ],
    "expect": "",
    "expectLines": [
+    "FAIL - ready days (expected 01 and 02: sorted, this table only, marker present)",
+    "FAIL - publish (nothing was written)",
+    "FAIL - undescribed (expected a and b, sorted)",
+    "FAIL - expiry (older than 30 days, and only under the prefix)",
+    "FAIL - cost (expected storage 20 and requests 15)",
+    "1 of 6 passed",
+    "ALLOWED  loader   put     raw/shop/orders/a.jsonl",
+    "ALLOWED  cleaner  get     raw/shop/orders/a.jsonl",
+    "refused  cleaner  put     raw/shop/orders/a.jsonl",
+    "ALLOWED  analyst  get     clean/orders/current.json",
+    "refused  analyst  get     raw/shop/orders/a.jsonl",
+    "refused  analyst  delete  clean/orders/current.json",
     "refused  visitor  get     clean/orders/current.json"
    ],
    "linesAfter": 0,
@@ -574,7 +588,7 @@
     "code": 1
    },
    "fails_by_design": [
-    "1 of 6 passed"
+    "FAIL - ready days (expected 01 and 02: sorted, this table only, marker present)"
    ]
   },
   {
@@ -1094,7 +1108,18 @@
    ],
    "expect": "",
    "expectLines": [
-    "Nothing is published"
+    "FAIL - undescribed (expected a and b, sorted)",
+    "FAIL - expiry (older than 30 days, and only under the prefix)",
+    "FAIL - cost (expected storage 20 and requests 15)",
+    "3 of 6 passed",
+    "Ready days  : 05-01 05-02 05-03",
+    "Wrote       : clean/orders/version=002/orders.parquet, 900 orders",
+    "Readers see : clean/orders/version=002/orders.parquet",
+    "Alexandria   49483.56",
+    "Cairo        49735.72",
+    "Tanta        57127.36",
+    "Zifta        49598.90",
+    "Total       205945.54 from 900 orders"
    ],
    "linesAfter": 0,
    "pad": 0.5,
@@ -1106,22 +1131,12 @@
    "typingSec": 4.14,
    "chars": 69,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 39 at filming",
-   "allow_fail": [
-    {
-     "n": 1,
-     "code": 1
-    },
-    {
-     "n": 2,
-     "code": 1
-    },
-    {
-     "n": 3,
-     "code": 1
-    }
-   ],
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
    "fails_by_design": [
-    "3 of 6 passed"
+    "FAIL - undescribed (expected a and b, sorted)"
    ]
   },
   {
@@ -1202,7 +1217,15 @@
    ],
    "expect": "",
    "expectLines": [
-    "Nothing is published"
+    "2026-05-04: complete",
+    "Ready days  : 05-01 05-02 05-03 05-04",
+    "Wrote       : clean/orders/version=003/orders.parquet, 1100 orders",
+    "Readers see : clean/orders/version=003/orders.parquet",
+    "Alexandria   58447.26",
+    "Cairo        58065.25",
+    "Tanta        72836.97",
+    "Zifta        59112.06",
+    "Total       248461.54 from 1100 orders"
    ],
    "linesAfter": 0,
    "pad": 0.51,
@@ -1213,24 +1236,7 @@
    "narrWindow": 4.16,
    "typingSec": 3.65,
    "chars": 58,
-   "computedAtFilming": "narrWindow and typeMs are measured from clip 42 at filming",
-   "allow_fail": [
-    {
-     "n": 1,
-     "code": 1
-    },
-    {
-     "n": 2,
-     "code": 1
-    },
-    {
-     "n": 3,
-     "code": 1
-    }
-   ],
-   "fails_by_design": [
-    "mock_store.NoSuchObject: no bucket shop-lake"
-   ]
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 42 at filming"
   },
   {
    "id": "Q15_C1",
@@ -1885,7 +1891,15 @@
    ],
    "expect": "",
    "expectLines": [
-    "mock_store.NoSuchObject: clean/orders/current.json"
+    "FAIL - cost (expected storage 20 and requests 15)",
+    "5 of 6 passed",
+    "The mock store now believes it is 2026-06-20",
+    "Today      : 2026-06-20",
+    "Rule       : clean/orders/version= older than 30 days",
+    "In use     : clean/orders/version=003/orders.parquet",
+    "Expired    : clean/orders/version=001/orders.parquet",
+    "Expired    : clean/orders/version=002/orders.parquet",
+    "To delete: 2"
    ],
    "linesAfter": 0,
    "pad": 0.49,
@@ -1897,18 +1911,12 @@
    "typingSec": 4.27,
    "chars": 89,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 66 at filming",
-   "allow_fail": [
-    {
-     "n": 1,
-     "code": 1
-    },
-    {
-     "n": 3,
-     "code": 1
-    }
-   ],
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
    "fails_by_design": [
-    "4 of 6 passed"
+    "FAIL - cost (expected storage 20 and requests 15)"
    ]
   },
   {
@@ -1988,7 +1996,17 @@
    ],
    "expect": "",
    "expectLines": [
-    "Nothing is published"
+    "Today      : 2026-06-20",
+    "Rule       : clean/orders/version= older than 30 days",
+    "In use     : clean/orders/version=003/orders.parquet",
+    "Expired    : clean/orders/version=001/orders.parquet",
+    "Expired    : clean/orders/version=002/orders.parquet",
+    "Deleted: 2",
+    "Alexandria   58447.26",
+    "Cairo        58065.25",
+    "Tanta        72836.97",
+    "Zifta        59112.06",
+    "Total       248461.54 from 1100 orders"
    ],
    "linesAfter": 0,
    "pad": 0.49,
@@ -1999,20 +2017,7 @@
    "narrWindow": 3.2,
    "typingSec": 2.71,
    "chars": 43,
-   "computedAtFilming": "narrWindow and typeMs are measured from clip 69 at filming",
-   "allow_fail": [
-    {
-     "n": 1,
-     "code": 1
-    },
-    {
-     "n": 2,
-     "code": 1
-    }
-   ],
-   "fails_by_design": [
-    "mock_store.NoSuchObject: clean/orders/current.json"
-   ]
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 69 at filming"
   },
   {
    "id": "Q24_C1",
@@ -2253,6 +2258,9 @@
    ],
    "expect": "",
    "expectLines": [
+    "6 of 6 passed",
+    "PRACTICE PRICES, not a real bill",
+    "1,000,000 small files : storage   2.00, requests  500.00",
     "400 large files       : storage   2.00, requests    0.20"
    ],
    "linesAfter": 0,
@@ -2264,14 +2272,7 @@
    "narrWindow": 3.88,
    "typingSec": 3.38,
    "chars": 52,
-   "computedAtFilming": "narrWindow and typeMs are measured from clip 78 at filming",
-   "allow_fail": {
-    "n": 1,
-    "code": 1
-   },
-   "fails_by_design": [
-    "5 of 6 passed"
-   ]
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 78 at filming"
   },
   {
    "id": "Q27_C1",
@@ -2344,6 +2345,7 @@
    ],
    "expect": "",
    "expectLines": [
+    "Deleted 2 object(s) under clean/",
     "Nothing is published"
    ],
    "linesAfter": 0,
@@ -2355,14 +2357,7 @@
    "narrWindow": 3.52,
    "typingSec": 3.02,
    "chars": 45,
-   "computedAtFilming": "narrWindow and typeMs are measured from clip 81 at filming",
-   "allow_fail": {
-    "n": 2,
-    "code": 1
-   },
-   "fails_by_design": [
-    "Nothing is published"
-   ]
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 81 at filming"
   },
   {
    "id": "Q28_C1",
@@ -2441,7 +2436,80 @@
    ],
    "expect": "",
    "expectLines": [
-    "Nothing is published"
+    "Ready days  : 05-01 05-02 05-03 05-04",
+    "Wrote       : clean/orders/version=004/orders.parquet, 1100 orders",
+    "Readers see : clean/orders/version=004/orders.parquet",
+    "Alexandria   58447.26",
+    "Cairo        58065.25",
+    "Tanta        72836.97",
+    "Zifta        59112.06",
+    "Total       248461.54 from 1100 orders",
+    "Part TWO: 18 of 18 capture pages passed",
+    "Every object in the mock bucket at the end:",
+    "     52  catalog/tables.json",
+    "     54  clean/orders/current.json",
+    "   9528  clean/orders/version=004/orders.parquet",
+    "     12  raw/shop/customers/part-00.json",
+    "     12  raw/shop/customers/part-01.json",
+    "     12  raw/shop/customers/part-02.json",
+    "     12  raw/shop/customers/part-03.json",
+    "     12  raw/shop/customers/part-04.json",
+    "     12  raw/shop/customers/part-05.json",
+    "     12  raw/shop/customers/part-06.json",
+    "     12  raw/shop/customers/part-07.json",
+    "     12  raw/shop/customers/part-08.json",
+    "     12  raw/shop/customers/part-09.json",
+    "     13  raw/shop/customers/part-10.json",
+    "     13  raw/shop/customers/part-11.json",
+    "     13  raw/shop/customers/part-12.json",
+    "     13  raw/shop/customers/part-13.json",
+    "     13  raw/shop/customers/part-14.json",
+    "     13  raw/shop/customers/part-15.json",
+    "     13  raw/shop/customers/part-16.json",
+    "     13  raw/shop/customers/part-17.json",
+    "     13  raw/shop/customers/part-18.json",
+    "     13  raw/shop/customers/part-19.json",
+    "     13  raw/shop/customers/part-20.json",
+    "     13  raw/shop/customers/part-21.json",
+    "     13  raw/shop/customers/part-22.json",
+    "     13  raw/shop/customers/part-23.json",
+    "     13  raw/shop/customers/part-24.json",
+    "     13  raw/shop/customers/part-25.json",
+    "     13  raw/shop/customers/part-26.json",
+    "     13  raw/shop/customers/part-27.json",
+    "     13  raw/shop/customers/part-28.json",
+    "     13  raw/shop/customers/part-29.json",
+    "     13  raw/shop/customers/part-30.json",
+    "     13  raw/shop/customers/part-31.json",
+    "     13  raw/shop/customers/part-32.json",
+    "     13  raw/shop/customers/part-33.json",
+    "     13  raw/shop/customers/part-34.json",
+    "     13  raw/shop/customers/part-35.json",
+    "     13  raw/shop/customers/part-36.json",
+    "     13  raw/shop/customers/part-37.json",
+    "     13  raw/shop/customers/part-38.json",
+    "     13  raw/shop/customers/part-39.json",
+    "      0  raw/shop/orders/ingest_date=2026-05-01/_SUCCESS",
+    "   9601  raw/shop/orders/ingest_date=2026-05-01/orders_0d67e746.jsonl",
+    "   9601  raw/shop/orders/ingest_date=2026-05-01/orders_2026-05-01.jsonl",
+    "   9593  raw/shop/orders/ingest_date=2026-05-01/part-1.jsonl",
+    "   9574  raw/shop/orders/ingest_date=2026-05-01/part-2.jsonl",
+    "      0  raw/shop/orders/ingest_date=2026-05-02/_SUCCESS",
+    "   9591  raw/shop/orders/ingest_date=2026-05-02/orders_2026-05-02.jsonl",
+    "   9591  raw/shop/orders/ingest_date=2026-05-02/orders_8fb45b28.jsonl",
+    "   9634  raw/shop/orders/ingest_date=2026-05-02/part-1.jsonl",
+    "   9578  raw/shop/orders/ingest_date=2026-05-02/part-2.jsonl",
+    "      0  raw/shop/orders/ingest_date=2026-05-03/_SUCCESS",
+    "   9562  raw/shop/orders/ingest_date=2026-05-03/orders_03ce4195.jsonl",
+    "   9562  raw/shop/orders/ingest_date=2026-05-03/orders_2026-05-03.jsonl",
+    "   9565  raw/shop/orders/ingest_date=2026-05-03/part-1.jsonl",
+    "   9630  raw/shop/orders/ingest_date=2026-05-03/part-2.jsonl",
+    "      0  raw/shop/orders/ingest_date=2026-05-04/_SUCCESS",
+    "   9557  raw/shop/orders/ingest_date=2026-05-04/part-1.jsonl",
+    "   9586  raw/shop/orders/ingest_date=2026-05-04/part-2.jsonl",
+    "61 object(s)",
+    "Continuous run: 34 of 34 capture pages passed, one clean start, no reset",
+    "[exit 0]"
    ],
    "linesAfter": 0,
    "pad": 0.49,
@@ -2452,20 +2520,7 @@
    "narrWindow": 4.4,
    "typingSec": 3.91,
    "chars": 31,
-   "computedAtFilming": "narrWindow and typeMs are measured from clip 84 at filming",
-   "allow_fail": [
-    {
-     "n": 1,
-     "code": 1
-    },
-    {
-     "n": 2,
-     "code": 1
-    }
-   ],
-   "fails_by_design": [
-    "Nothing to build"
-   ]
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 84 at filming"
   },
   {
    "id": "Q29_C1",
