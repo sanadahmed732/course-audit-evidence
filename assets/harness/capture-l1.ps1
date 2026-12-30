@@ -25,6 +25,9 @@ $ErrorActionPreference = 'Stop'
 # now leaves one line - TAKE-VERDICT=PASS|FAIL reason=... - in the log and in out/VERDICT.txt, and
 # the loader turns a non-PASS into a failed step.
 $script:verdictOut = Join-Path 'out' 'VERDICT.txt'
+# VERDICT-FRESH (Main, 30 Dec): out/ is committed to the branch, so a PASS from an earlier run sits
+# there when the next one starts. A run that dies before writing its verdict must never inherit it.
+try { if (Test-Path -LiteralPath $script:verdictOut) { Remove-Item -LiteralPath $script:verdictOut -Force } } catch { }
 trap {
   $msg = ''
   try { $msg = ($_.Exception.Message -replace "`r?`n", ' ') } catch { $msg = 'unknown' }
@@ -1021,6 +1024,9 @@ $script:codeProc = $null
 $script:codeHwnd = [IntPtr]::Zero
 $script:codeWarm = $false
 $script:pendingSavePath = $null
+$script:pendingOpenLeaf = $null
+$script:beatTypedTexts = @()
+$script:curPage = ''
 $script:beats = 0
 $script:openOk = 0
 $script:openFail = 0
@@ -1945,6 +1951,22 @@ function Get-TermText([IntPtr]$h) {
   return $t
 }
 
+function Get-PromptSignal([IntPtr]$h) {
+  # CMD-SIGNAL-STRICT (Main, 30 Dec): the prompt row cannot tell a finished shell from a program
+  # that owns the line - it reads zero ink on a cleared screen and settles on leftover output. The
+  # terminal's own text can. Same three names the take uses: clipboard-prompt, clipboard-still-running,
+  # blank. A read that fails is not a signal, and a gate that cannot verify fails.
+  if ($h -eq [IntPtr]::Zero) { return @{ signal = 'read-failed'; text = 'no-handle' } }
+  $t = $null
+  try { $t = Get-TermText $h } catch { return @{ signal = 'read-failed'; text = ([string]$_.Exception.Message) } }
+  if ($null -eq $t) { return @{ signal = 'read-failed'; text = 'clipboard-not-held' } }
+  $lines = @(($t -split "`r?`n") | Where-Object { $_.Trim().Length -gt 0 })
+  if ($lines.Count -eq 0) { return @{ signal = 'blank'; text = '' } }
+  $last = [string]$lines[$lines.Count - 1]
+  if ($last -match '\$\s*$') { return @{ signal = 'clipboard-prompt'; text = $last } }
+  return @{ signal = 'clipboard-still-running'; text = $last }
+}
+
 function Cmd-Clock {
   # seconds from the end of the last typed line to now: the outside clock the log's own
   # cmd_wait is checked against. Empty when nothing has been typed yet.
@@ -2004,10 +2026,16 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
       if ((-not $wantPrompt) -and ($stable -ge 700)) { Log ('PROMPTWAIT=settled waited=' + $waited); $script:beatReadyOk = $true; return 'ok' }
       if ($wantPrompt -and ($stable -ge 3500) -and ($maxInk -ge 3)) {
         Log ('PROMPTWAIT=settled-no-prompt waited=' + $waited + ' green=' + $row.green)
-        # The next line is a shell command and the prompt never came back: a program is still
-        # running. Typing now puts the command inside that program (5-P19b did exactly that,
-        # into a while True loop). Stop instead of filming it.
-        throw ('the shell prompt did not come back after ' + $waited + ' s - a program is still running')
+        # The next line is a shell command. Before refusing, ask the terminal itself: the pixels
+        # settle on leftover output while the shell is idle (that is how `cd 12` was killed).
+        $sig1 = Get-PromptSignal $h
+        if ($sig1.signal -eq 'clipboard-prompt') {
+          Log ('CMD-END-WAIT beat=' + $script:beatIdNow + ' waited=' + $waited + ' signal=clipboard-prompt line=[' + $sig1.text + ']')
+          $script:beatReadyOk = $true
+          return 'ok'
+        }
+        Log ('CMD-END-WAIT beat=' + $script:beatIdNow + ' waited=' + $waited + ' signal=' + $sig1.signal + ' line=[' + $sig1.text + ']')
+        throw ('CMD-STILL-RUNNING waited=' + $waited + ' s signal=' + $sig1.signal + ' - the prompt never came back and the terminal text does not end in one')
       }
       Start-Sleep -Milliseconds 180
     }
@@ -2045,10 +2073,19 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
         Log ('PROMPTWAIT=still-printing extend=' + $script:pwExtend + ' the screen is still changing')
         return (Wait-Ready $h $wantPrompt 60000 -long)
       }
-      # CMD-STILL-RUNNING (Main, 30 Dec): 62.5 s and still no prompt means a program owns the
+      # CMD-STILL-RUNNING (Main, 30 Dec): 62.5 s and still no prompt means a program may own the
       # input line. Typing the next command into it is what put `python history.py` inside itself
-      # on 42/1 P28_C3. Refuse the beat instead of filming it.
-      throw ('CMD-STILL-RUNNING waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' s and the prompt never came back - a program is still running')
+      # on 42/1 P28_C3. But the pixels are not the judge any more (Main, 30 Dec 04:14): the
+      # terminal's own text is. A trailing prompt means the shell is idle whatever the row shows.
+      $sigL = Get-PromptSignal $h
+      $wL = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
+      if ($sigL.signal -eq 'clipboard-prompt') {
+        Log ('CMD-END-WAIT beat=' + $script:beatIdNow + ' waited=' + $wL + ' signal=clipboard-prompt line=[' + $sigL.text + ']')
+        $script:beatReadyOk = $true
+        return 'ok'
+      }
+      Log ('CMD-END-WAIT beat=' + $script:beatIdNow + ' waited=' + $wL + ' signal=' + $sigL.signal + ' line=[' + $sigL.text + ']')
+      throw ('CMD-STILL-RUNNING waited=' + $wL + ' s signal=' + $sigL.signal + ' - the prompt never came back and the terminal text does not end in one')
     }
     # ONE LINE PER EVENT (Main, 30 Dec): the timeout was logged here and the catch below logged
     # PROMPTWAIT=error for the same wait, so one lost wait read as two faults (151 errors next to
@@ -2118,6 +2155,7 @@ function Type-Line([string]$t, [int]$d = 30) {
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
+  $script:beatTypedTexts += ,([string]$t)
   # one line per typed line, so the log says which rate the take actually used and where it came from
   Log ('TYPE-RATE beat=' + [string]$script:curBeat + ' chars=' + $t.Length + ' typeMs=' + [string]$script:typeRateSrc + ' perChar=' + $d)
   # TYPE-COUNTER (Main, 30 Dec): this is the path a real take types its terminal lines on, and it
@@ -2486,7 +2524,7 @@ if ($want -eq 'PROBE') {
     if ($b.ContainsKey('typeMs') -and $b.typeMs -and [int]$b.typeMs -gt 0) {
       $script:TypeCharMs = [int]$b.typeMs
       Log ('TYPE-MS=' + $script:TypeCharMs + ' BEAT=' + $b.id)
-      $script:beatTypedMs = 0; $script:beatTypedChars = 0
+      $script:beatTypedMs = 0; $script:beatTypedChars = 0; $script:beatTypedTexts = @()
       $script:curBeat = [string]$b.id; $script:narrWindow = [double]$b.narrWindow
     }
     # BEAT-CWD (Main, 30 Dec): the filmed terminal only changes folder by being typed at, and a page
@@ -2779,6 +2817,20 @@ if ($want -eq 'GUI') {
   # profile (a `code .` typed on camera, a stray launch) becomes a SECOND instance with its own
   # window; open: then lands in that window and the typing goes to an empty editor while the
   # probe still says opened=True. Close every other VS Code window before touching the editor.
+  function Assert-PendingSaved([string]$why, [string]$newPath = '') {
+    # PAGE-CLOSE (Main, 30 Dec 04:20): a page is often split over several beats and only the last one
+    # saves the file (12-P02 writes try_args.py, 12-P02B continues, 12-P02C holds key:^s). A check at
+    # the end of every beat would kill every split page, so the check runs when the page closes: the
+    # next page starts, another file opens, an expect moves to another file, or the take ends.
+    if (-not $script:pendingSavePath) { return }
+    if ($newPath) {
+      $a = ([string]$script:pendingSavePath -replace '\\', '/')
+      $b2 = ([string]$newPath -replace '\\', '/')
+      if ($a -eq $b2) { return }
+    }
+    Log ('OPEN-FAIL-UNSAVED why=' + $why + ' path=' + $script:pendingSavePath + ' leaf=' + $script:pendingOpenLeaf + ' next=' + $newPath)
+    throw ('OPEN-FAIL-UNSAVED: the page moved on (' + $why + ') and ' + $script:pendingSavePath + ' was never saved, so no file holds what it typed')
+  }
   function CloseStrayCodeWindows() {
     try {
       $mine = $script:codeHwnd
@@ -2839,8 +2891,11 @@ if ($want -eq 'GUI') {
   }
 
   $script:gateChecked = $false
+  $script:curPage = ''
   foreach ($b in $sessionBeats) {
     Set-ActiveWin $b.win $b.id
+    if ($script:curPage -and ([string]$b.page) -and ([string]$b.page -ne $script:curPage)) { Assert-PendingSaved ('page-close ' + $script:curPage) }
+    if ([string]$b.page) { $script:curPage = [string]$b.page }
     # The gate belongs here, not before the loop: the staging beats are what open VS Code and
     # the folder, so a frame taken before them photographs a desktop that is not the take's.
     # It runs once, on the first beat that carries a page - the first frame that will be filmed.
@@ -3054,7 +3109,7 @@ if ($want -eq 'GUI') {
     }
     # the per-beat counters have to reset on the path a real take takes, not only on the other one:
     # without this the typing time of every earlier page is added to the current page's fill check
-    $script:beatTypedMs = 0; $script:beatTypedChars = 0
+    $script:beatTypedMs = 0; $script:beatTypedChars = 0; $script:beatTypedTexts = @()
     $script:curBeat = [string]$b.id
     $script:narrWindow = 0
     if ($b.narrWindow) { $script:narrWindow = [double]$b.narrWindow }
@@ -3062,6 +3117,7 @@ if ($want -eq 'GUI') {
       foreach ($st in $b.gui) {
         if ($st -match '^open:(.+)$') {
           $op = $matches[1]
+          Assert-PendingSaved 'open-another-file' $op
           $leaf = [System.IO.Path]::GetFileName(($op -replace '/', '\'))
           # lecture-four route: ONE editor on the project folder, warmed before the clock.
           # existing file -> Ctrl+P quick open with the workspace-relative path; missing file -> Ctrl+N,
@@ -3309,14 +3365,25 @@ if ($want -eq 'GUI') {
             $titleNow = ''
             try { $titleNow = [string]([Win]::TitleOf($script:codeHwnd)) } catch { }
             $wantLeaf = [System.IO.Path]::GetFileName((([string]$op) -replace '\\', '/'))
-            if (-not $titleNow -or $titleNow -match 'Untitled' -or $titleNow -match 'cannot be opened' -or $titleNow -notlike ('*' + $wantLeaf + '*')) {
+            # OPEN-AFTER-SAVE (Main, 30 Dec 04:14): a file the page creates on camera has no name
+            # yet. ^n gives an Untitled buffer and the beat's own ^s writes it, so at this point the
+            # title is Untitled-1 BY DESIGN. The gate for that route runs after the save, where the
+            # title must be the file name. Until then the page holds no file, and nothing may say
+            # it does: beatOpenPath stays unset so no content gate compares a line from another tab.
+            if ($script:pendingSavePath) {
+              $script:pendingOpenLeaf = $wantLeaf
+              Log ('OPEN-DEFER want=' + $wantLeaf + ' title=[' + $titleNow + '] reason=newfile-save-pending')
+            }
+            elseif (-not $titleNow -or $titleNow -match 'Untitled' -or $titleNow -match 'cannot be opened' -or $titleNow -notlike ('*' + $wantLeaf + '*')) {
               Log ('OPEN-FAIL want=' + $wantLeaf + ' title=[' + $titleNow + ']')
               throw ('OPEN-FAIL: the editor does not hold ' + $wantLeaf + ' (title [' + $titleNow + '])')
             }
-            Log ('OPEN-OK file=' + $wantLeaf + ' title=' + $titleNow)
-            # GATE-SOURCE: remember the file this beat opened, so a content gate can prove it is
-            # reading that file and not a tab an earlier beat left in front.
-            $script:beatOpenPath = [string]$op
+            else {
+              Log ('OPEN-OK file=' + $wantLeaf + ' title=' + $titleNow)
+              # GATE-SOURCE: remember the file this beat opened, so a content gate can prove it is
+              # reading that file and not a tab an earlier beat left in front.
+              $script:beatOpenPath = [string]$op
+            }
           } catch {
             if ($_.Exception.Message -like 'OPEN-FAIL:*') { throw }
             Log ('OPEN-CHECK-SKIP ' + $_.Exception.Message)
@@ -3738,15 +3805,35 @@ if ($want -eq 'GUI') {
             continue
           }
           if ($matches[1] -eq '^s' -and $script:pendingSavePath) {
+            $savePath = [string]$script:pendingSavePath
             FocusCode
             [System.Windows.Forms.SendKeys]::SendWait('^s')
             Start-Sleep -Milliseconds 3000
-            TypeText ($script:pendingSavePath -replace '/', '\')
+            TypeText ($savePath -replace '/', '\')
             Start-Sleep -Milliseconds 900
             [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
             Start-Sleep -Milliseconds 2500
-            Log ('GUI=save ' + $script:pendingSavePath)
+            Log ('GUI=save ' + $savePath)
             $script:pendingSavePath = $null
+            # OPEN-AFTER-SAVE (Main, 30 Dec 04:14): this is where the OPEN-FAIL gate belongs for a
+            # file the page created. A save that did not land leaves the editor Untitled - and that
+            # is a FAIL, not a pass. A title that names the file but no file on disk is the same
+            # lie in another form.
+            $saveLeaf = [System.IO.Path]::GetFileName(($savePath -replace '\\', '/'))
+            $titleSaved = ''
+            try { $titleSaved = [string]([Win]::TitleOf($script:codeHwnd)) } catch { }
+            if (-not $titleSaved -or $titleSaved -match 'Untitled' -or $titleSaved -match 'cannot be opened' -or $titleSaved -notlike ('*' + $saveLeaf + '*')) {
+              Log ('OPEN-FAIL want=' + $saveLeaf + ' title=[' + $titleSaved + '] after=save path=' + $savePath)
+              throw ('OPEN-FAIL: the save did not put ' + $saveLeaf + ' in the editor (title [' + $titleSaved + '])')
+            }
+            if (-not (Test-Path -LiteralPath $savePath)) {
+              Log ('OPEN-FAIL want=' + $saveLeaf + ' title=[' + $titleSaved + '] file=missing path=' + $savePath)
+              throw ('OPEN-FAIL: the editor says ' + $saveLeaf + ' but no such file exists on disk (' + $savePath + ')')
+            }
+            Log ('OPEN-OK file=' + $saveLeaf + ' title=' + $titleSaved + ' after=save')
+            $script:beatOpenPath = $savePath
+            $script:pendingOpenLeaf = $null
+            $script:openOk++
             Start-Sleep -Milliseconds 300
             continue
           }
@@ -4182,6 +4269,7 @@ if ($want -eq 'GUI') {
       # file (cli.py at the lecture root instead of src/shop_report/cli.py).
       # THE RULE: a gate that cannot verify something fails. No "passed with a warning" on any
       # path that checks content.
+      Assert-PendingSaved ('expect ' + [string]$b.id) ([string]$b.expect)
       $expPath = [string]$b.expect
       if (-not (Test-Path -LiteralPath $expPath)) {
         $declared = $expPath
@@ -4219,9 +4307,48 @@ if ($want -eq 'GUI') {
         Log ('VERIFY=' + $vp + ' BYTES=' + $bytes.Length + ' CR=' + $cr + ' CONTENT=' + ($txt -replace "`r?`n", ' / '))
       } catch { Log ('VERIFY=fail ' + $vp + ' ' + $_.Exception.Message) }
     }
+    # TYPED-GATE (Main, 30 Dec 04:20): the only proof the keys reached the terminal is a TYPED= line.
+    # A beat whose prompt wait refused before typing, or whose handle was stale, would otherwise end
+    # quietly with nothing on the screen - and the clipboard would happily call the old prompt a
+    # prompt. Scoped to beats with terminal commands: an editor beat types through typeat: and has no
+    # TYPED= line by design (12/2 has nine of them), so it must not be failed here.
+    $declLines = @()
+    foreach ($ln in @($b.lines)) {
+      $s0 = [string]$ln
+      if (-not $s0) { continue }
+      if ($s0.TrimStart().StartsWith('#')) { continue }
+      if ($s0 -match '^\[.+\]$') { continue }
+      $s0 = ($s0 -replace '\s*@\d+\s*$', '')
+      if ($s0) { $declLines += $s0 }
+    }
+    if ($declLines.Count -gt 0) {
+      $typedAll = @($script:beatTypedTexts)
+      $matched = 0
+      $wantChars = 0
+      foreach ($ln in $declLines) {
+        $wantChars += ([string]$ln).Length
+        $hit = @($typedAll | Where-Object { [string]$_ -eq [string]$ln })
+        if ($hit.Count -gt 0) { $matched++; continue }
+        $part = @($typedAll | Where-Object { ([string]$_).Length -gt 0 -and ([string]$ln).StartsWith([string]$_) })
+        if ($part.Count -gt 0) {
+          Log ('TYPED-SHORT beat=' + $b.id + ' line=[' + [string]$ln + '] typed=[' + ($part -join ' ; ') + ']')
+          throw ('TYPED-SHORT ' + $b.id + ': a declared line reached the terminal only partly - the keys are not landing')
+        }
+      }
+      Log ('TYPED-CHECK beat=' + $b.id + ' typed=' + [int]$script:beatTypedChars + ' declared=' + $wantChars + ' lines=' + $declLines.Count + ' matched=' + $matched)
+      if ($matched -lt $declLines.Count) {
+        Log ('TYPED-MISSING beat=' + $b.id + ' declared=' + $declLines.Count + ' matched=' + $matched + ' typed=' + [int]$script:beatTypedChars + ' got=[' + ($typedAll -join ' ; ') + ']')
+        throw ('TYPED-MISSING ' + $b.id + ': the beat declares a command and no TYPED line reached the terminal')
+      }
+      if ([int]$script:beatTypedChars -lt [int]$wantChars) {
+        Log ('TYPED-SHORT beat=' + $b.id + ' typed=' + [int]$script:beatTypedChars + ' declared=' + $wantChars)
+        throw ('TYPED-SHORT ' + $b.id + ': typed ' + [int]$script:beatTypedChars + ' characters against ' + $wantChars + ' declared')
+      }
+    }
     $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, ((($b.gui + $b.lines) | Where-Object { $_ }) -join ' ; '))
     Start-Sleep -Milliseconds 1200
   }
+  Assert-PendingSaved 'take-end'
   Log ('VERIFY-COUNT expected=' + $script:verifyExpected + ' got=' + $script:verifySeen)
   if ($script:verifySeen -ne $script:verifyExpected) { $script:verifyFail++ }
   if ($script:verifySeen -ne $script:verifyExpected) { Log 'VERIFY-MISMATCH: a beat declared a verify and no VERIFY line was produced'; throw 'VERIFY_MISMATCH' }
