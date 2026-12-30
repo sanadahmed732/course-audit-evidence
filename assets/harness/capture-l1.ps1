@@ -680,23 +680,7 @@ if ($bsPeek -and $bsPeek.env) {
     # it: the login-shell verify passed on C:\hostedtoolcache\windows\Python\3.12.10 while the film's
     # own shell raised ModuleNotFoundError for the same import. Install with the interpreter the FILM
     # will call, every time, venv or not.
-    # ENV-FILM-PYTHON (Main, 30 Dec, third pass): install into the interpreter the FILM's shell
-    # resolves, asked of a NON-login shell. Run 52827933332 put pyarrow==27.0.0 into the pinned Capture
-    # python (3.14.11) and verified `import deltalake` in the film's shell - which passed because that
-    # shell's `python` is the hostedtoolcache 3.12, where deltalake happened to exist. The film then
-    # typed `python make_landing.py` and died on ModuleNotFoundError: No module named 'pyarrow'.
-    # Installing into one interpreter and verifying another is the loudness defect in another costume.
-    $envFilmPy = ''
-    try {
-      $fpRaw = (& $envBash -c 'command -v python' 2>&1 | Out-String).Trim()
-      if ($fpRaw -and $fpRaw -notmatch '\s') {
-        $fpWin = $fpRaw -replace '^/([A-Za-z])/','$1:/'
-        if (Test-Path -LiteralPath $fpWin) { $envFilmPy = $fpRaw }
-      }
-    } catch { }
-    if ($envFilmPy) { Log ('ENV-FILM-PY ' + $envFilmPy) } else { Log 'ENV-FILM-PY unresolved - falling back to the pinned interpreter' }
     $envPipPy = $pyExe
-    if ($envFilmPy -and -not $envVenv.Trim()) { $envPipPy = ($envFilmPy -replace '^/([A-Za-z])/','$1:/') }
     if ($envVenv.Trim()) { $envPipPy = Join-Path ($envVenv -replace '^/c/','C:/') 'Scripts\python.exe' }
     # BASH-SAFE NEEDS PATH (Main, 30 Dec): the resolved path is a Windows path with backslashes, and
     # passing it unquoted to bash ate every backslash - pip got D:acourse-audit-evidence... and failed
