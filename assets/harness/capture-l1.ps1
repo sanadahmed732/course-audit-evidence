@@ -817,6 +817,27 @@ if ($bsPeek -and $bsPeek.env) {
     # light in front of it.
     if ($env:GITHUB_REF_NAME -match '^capture/l(\d+)p([2-9])') {
       $warmLec = [int]$matches[1]
+      # WARM-REPLAY (Main, 30 Dec): "run part one's commands" is not a replay. The data a part two
+      # reads is made ON CAMERA - the camera types the model answer into the file at the page that
+      # completes a function, then runs that page's commands - so a command-only warm leaves a tree
+      # full of stubs and hands the take a state that never existed (L40: convert.py's write_parquet
+      # is two comments until the answer is typed at p18). scripts/warm-replay.py replays the lecture
+      # the way the camera plays it, using the kit's own helper, and proves it on the filesystem:
+      # every typed answer present, every artefact present. Exit 3 means the kit has no camera helper
+      # and the command replay below is the only thing available.
+      $warmWin = $startDir -replace '^/([a-zA-Z])/', '$1:/'
+      $warmRoot = ($warmWin -replace '/[^/]*$', '')
+      $warmScript = 'scripts/warm-replay.py'
+      $warmRc = 3
+      if (Test-Path -LiteralPath $warmScript) {
+        $warmOut = (& $pyExe $warmScript --root $warmRoot --lecture $warmLec --beatset $peekSrc 2>&1 | Out-String)
+        $warmRc = $LASTEXITCODE
+        foreach ($warmLine in ($warmOut -split "`r?`n")) { if ($warmLine.Trim()) { Log ($warmLine.Trim()) } }
+        if ($warmRc -ne 0 -and $warmRc -ne 3) {
+          throw ('WARM-FAIL rc=' + $warmRc + ' replay root=' + $warmRoot + ' lecture=' + $warmLec + ' :: ' + ($warmOut -replace "`r?`n", ' ').Trim())
+        }
+      } else { Log ('WARM-SKIP no ' + $warmScript + ' on the branch') }
+      if ($warmRc -eq 3) {
       $warmPath = 'out/BEATSET-L{0}P1.json' -f $warmLec
       if (Test-Path -LiteralPath $warmPath) {
         try {
@@ -841,6 +862,7 @@ if ($bsPeek -and $bsPeek.env) {
           throw ('WARM-FAIL-UNREADABLE ' + $warmPath + ' :: ' + $_.Exception.Message)
         }
       } else { Log ('WARM-SKIP no part-one beatset at ' + $warmPath) }
+      }
     } else { Log 'WARM-SKIP not a part-two take' }
   }
 }
