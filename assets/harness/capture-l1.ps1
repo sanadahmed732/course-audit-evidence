@@ -4670,8 +4670,13 @@ if ($want -eq 'GUI') {
           FocusCode
           $tat = $matches[1]
           TypeText $tat
-          Start-Sleep -Milliseconds 600
-          Log ('GUI=typeat len=' + $tat.Length)
+          # TYPE-SETTLE (Main, 30 Dec): a 90-character payload lost its last 12 characters in run
+          # 52841093649 - the file kept `...key.startswith(r` and the save went ahead. The typing had
+          # not finished landing when the save fired. The settle scales with the payload: a long line
+          # needs longer than a short one, and a fixed 600 ms was chosen for short ones.
+          $settleMs = 600 + [int]([Math]::Min(2400, $tat.Length * 20))
+          Start-Sleep -Milliseconds $settleMs
+          Log ('GUI=typeat len=' + $tat.Length + ' settleMs=' + $settleMs)
           # INDENT-GATE (Main, 30 Dec): the screen must hold the line the beatset asked for, spaces
           # included. 11/2 filmed 26 s of IndentationError because nothing compared the typed text
           # with the line that ended up in the buffer. Read the current line and compare it.
