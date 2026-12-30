@@ -371,6 +371,21 @@
    ],
    "expect": "",
    "expectLines": [
+    "compare.py",
+    "consume.py",
+    "follow.py",
+    "group.py",
+    "hash_test.py",
+    "job.py",
+    "lag.py",
+    "log_sim.py",
+    "make_orders.py",
+    "map_worker.py",
+    "produce.py",
+    "shop.py",
+    "shuffle.py",
+    "stream.py",
+    "windows.py",
     "workers.py"
    ],
    "linesAfter": 0,
@@ -477,6 +492,12 @@
    ],
    "expect": "",
    "expectLines": [
+    "FAIL - split (nothing was cut)",
+    "FAIL - map (nothing was added)",
+    "FAIL - reduce (nothing was merged)",
+    "FAIL - partition (nothing was returned)",
+    "FAIL - salt (nothing was returned)",
+    "FAIL - lost tasks (expected 1 and 2, an empty result is still a result)",
     "0 of 6 passed"
    ],
    "linesAfter": 0,
@@ -496,7 +517,7 @@
     "code": 1
    },
    "fails_by_design": [
-    "0 of 6 passed"
+    "FAIL - split (nothing was cut)"
    ]
   },
   {
@@ -696,6 +717,11 @@
    ],
    "expect": "",
    "expectLines": [
+    "FAIL - map (nothing was added)",
+    "FAIL - reduce (nothing was merged)",
+    "FAIL - partition (nothing was returned)",
+    "FAIL - salt (nothing was returned)",
+    "FAIL - lost tasks (expected 1 and 2, an empty result is still a result)",
     "1 of 6 passed"
    ],
    "linesAfter": 0,
@@ -732,6 +758,7 @@
    ],
    "expect": "",
    "expectLines": [
+    "Split      : 5000 5000 5000 5000",
     "Map        : not built yet"
    ],
    "linesAfter": 0,
@@ -751,7 +778,7 @@
     "code": 1
    },
    "fails_by_design": [
-    "Map        : not built yet"
+    "FAIL - map (nothing was added)"
    ]
   },
   {
@@ -966,6 +993,10 @@
    ],
    "expect": "",
    "expectLines": [
+    "FAIL - reduce (nothing was merged)",
+    "FAIL - partition (nothing was returned)",
+    "FAIL - salt (nothing was returned)",
+    "FAIL - lost tasks (expected 1 and 2, an empty result is still a result)",
     "2 of 6 passed"
    ],
    "linesAfter": 0,
@@ -1002,6 +1033,8 @@
    ],
    "expect": "",
    "expectLines": [
+    "Split      : 5000 5000 5000 5000",
+    "Map        : 4 of 4 workers finished",
     "Reduce     : not built yet"
    ],
    "linesAfter": 0,
@@ -1021,7 +1054,7 @@
     "code": 1
    },
    "fails_by_design": [
-    "Reduce     : not built yet"
+    "FAIL - reduce (nothing was merged)"
    ]
   },
   {
@@ -1246,6 +1279,20 @@
    ],
    "expect": "",
    "expectLines": [
+    "FAIL - partition (nothing was returned)",
+    "FAIL - salt (nothing was returned)",
+    "FAIL - lost tasks (expected 1 and 2, an empty result is still a result)",
+    "3 of 6 passed",
+    "Split      : 5000 5000 5000 5000",
+    "Map        : 4 of 4 workers finished",
+    "  Alexandria    884 orders, average   92.33",
+    "  Aswan         838 orders, average   99.14",
+    "  Cairo       13978 orders, average   94.72",
+    "  Luxor         873 orders, average   89.85",
+    "  Mansoura      824 orders, average   93.32",
+    "  Suez          878 orders, average   97.12",
+    "  Tanta         857 orders, average   90.80",
+    "  Zifta         868 orders, average   91.32",
     "Same as one process: yes"
    ],
    "linesAfter": 0,
@@ -1265,7 +1312,7 @@
     "code": 1
    },
    "fails_by_design": [
-    "3 of 6 passed"
+    "FAIL - partition (nothing was returned)"
    ]
   },
   {
@@ -1330,9 +1377,9 @@
    ],
    "expect": "",
    "expectLines": [
-    "Processors on this computer:",
-    "1 worker(s):",
-    "4 worker(s):"
+    "Processors on this computer: 2",
+    "1 worker(s): 0.12 seconds",
+    "4 worker(s): 0.17 seconds"
    ],
    "linesAfter": 0,
    "pad": 33.33,
@@ -1482,6 +1529,7 @@
    ],
    "expect": "",
    "expectLines": [
+    "hash('Cairo') in two processes       : DIFFERENT",
     "partition_of: not built yet"
    ],
    "linesAfter": 0,
@@ -1495,14 +1543,7 @@
    "chars": 19,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 54 at filming",
    "over": false,
-   "overSeconds": 0,
-   "allow_fail": {
-    "n": 1,
-    "code": 1
-   },
-   "fails_by_design": [
-    "partition_of: not built yet"
-   ]
+   "overSeconds": 0
   },
   {
    "id": "P19_C1",
@@ -1653,6 +1694,8 @@
    ],
    "expect": "",
    "expectLines": [
+    "FAIL - salt (nothing was returned)",
+    "FAIL - lost tasks (expected 1 and 2, an empty result is still a result)",
     "4 of 6 passed"
    ],
    "linesAfter": 0,
@@ -1689,6 +1732,7 @@
    ],
    "expect": "",
    "expectLines": [
+    "hash('Cairo') in two processes       : DIFFERENT",
     "partition_of('Cairo') in two processes: the same"
    ],
    "linesAfter": 0,
@@ -1718,6 +1762,13 @@
    ],
    "expect": "",
    "expectLines": [
+    "Reducer 0:  14846 rows #############################",
+    "Reducer 1:    824 rows #",
+    "Reducer 2:   2579 rows #####",
+    "Reducer 3:   1751 rows ###",
+    "Keys     : 8",
+    "Busiest  : 74% of all rows",
+    "Move rows as they are      : 20000",
     "Move small results instead : at most 32"
    ],
    "linesAfter": 0,
@@ -1731,7 +1782,14 @@
    "chars": 17,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 60 at filming",
    "over": false,
-   "overSeconds": 0
+   "overSeconds": 0,
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
+   "fails_by_design": [
+    "FAIL - salt (nothing was returned)"
+   ]
   },
   {
    "id": "P21_C1",
@@ -1955,6 +2013,14 @@
    ],
    "expect": "",
    "expectLines": [
+    "FAIL - lost tasks (expected 1 and 2, an empty result is still a result)",
+    "5 of 6 passed",
+    "Reducer 0:   4408 rows ########",
+    "Reducer 1:   4293 rows ########",
+    "Reducer 2:   6058 rows ############",
+    "Reducer 3:   5241 rows ##########",
+    "Keys     : 15",
+    "Busiest  : 30% of all rows",
     "One more small step must join the pieces of Cairo again"
    ],
    "linesAfter": 0,
@@ -1974,7 +2040,7 @@
     "code": 1
    },
    "fails_by_design": [
-    "5 of 6 passed"
+    "FAIL - lost tasks (expected 1 and 2, an empty result is still a result)"
    ]
   },
   {
@@ -2111,6 +2177,9 @@
    ],
    "expect": "",
    "expectLines": [
+    "Split      : 5000 5000 5000 5000",
+    "Worker 2   : died, exit code 1",
+    "Map        : 3 of 4 workers finished",
     "Lost tasks : not built yet"
    ],
    "linesAfter": 0,
@@ -2124,14 +2193,7 @@
    "chars": 34,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 75 at filming",
    "over": false,
-   "overSeconds": 0,
-   "allow_fail": {
-    "n": 1,
-    "code": 1
-   },
-   "fails_by_design": [
-    "Lost tasks : not built yet"
-   ]
+   "overSeconds": 0
   },
   {
    "id": "P26_C1",
@@ -2287,7 +2349,21 @@
    ],
    "expect": "",
    "expectLines": [
-    "Same as one process: yes"
+    "Split      : 5000 5000 5000 5000",
+    "Worker 2   : died, exit code 1",
+    "Map        : 3 of 4 workers finished",
+    "Run again  : task 2",
+    "Map        : 4 of 4 workers finished",
+    "  Alexandria    884 orders, average   92.33",
+    "  Aswan         838 orders, average   99.14",
+    "  Cairo       13978 orders, average   94.72",
+    "  Luxor         873 orders, average   89.85",
+    "  Mansoura      824 orders, average   93.32",
+    "  Suez          878 orders, average   97.12",
+    "  Tanta         857 orders, average   90.80",
+    "  Zifta         868 orders, average   91.32",
+    "Same as one process: yes",
+    "Part ONE: 17 of 17 capture pages passed"
    ],
    "linesAfter": 0,
    "pad": 24.86,
