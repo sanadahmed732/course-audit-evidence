@@ -25,6 +25,9 @@ $ErrorActionPreference = 'Stop'
 # now leaves one line - TAKE-VERDICT=PASS|FAIL reason=... - in the log and in out/VERDICT.txt, and
 # the loader turns a non-PASS into a failed step.
 $script:verdictOut = Join-Path 'out' 'VERDICT.txt'
+# VERDICT-FRESH (Main, 30 Dec): out/ is committed to the branch, so a PASS from an earlier run sits
+# there when the next one starts. A run that dies before writing its verdict must never inherit it.
+try { if (Test-Path -LiteralPath $script:verdictOut) { Remove-Item -LiteralPath $script:verdictOut -Force } } catch { }
 trap {
   $msg = ''
   try { $msg = ($_.Exception.Message -replace "`r?`n", ' ') } catch { $msg = 'unknown' }
@@ -1021,6 +1024,7 @@ $script:codeProc = $null
 $script:codeHwnd = [IntPtr]::Zero
 $script:codeWarm = $false
 $script:pendingSavePath = $null
+$script:pendingOpenLeaf = $null
 $script:beats = 0
 $script:openOk = 0
 $script:openFail = 0
@@ -1945,6 +1949,22 @@ function Get-TermText([IntPtr]$h) {
   return $t
 }
 
+function Get-PromptSignal([IntPtr]$h) {
+  # CMD-SIGNAL-STRICT (Main, 30 Dec): the prompt row cannot tell a finished shell from a program
+  # that owns the line - it reads zero ink on a cleared screen and settles on leftover output. The
+  # terminal's own text can. Same three names the take uses: clipboard-prompt, clipboard-still-running,
+  # blank. A read that fails is not a signal, and a gate that cannot verify fails.
+  if ($h -eq [IntPtr]::Zero) { return @{ signal = 'read-failed'; text = 'no-handle' } }
+  $t = $null
+  try { $t = Get-TermText $h } catch { return @{ signal = 'read-failed'; text = ([string]$_.Exception.Message) } }
+  if ($null -eq $t) { return @{ signal = 'read-failed'; text = 'clipboard-not-held' } }
+  $lines = @(($t -split "`r?`n") | Where-Object { $_.Trim().Length -gt 0 })
+  if ($lines.Count -eq 0) { return @{ signal = 'blank'; text = '' } }
+  $last = [string]$lines[$lines.Count - 1]
+  if ($last -match '\$\s*$') { return @{ signal = 'clipboard-prompt'; text = $last } }
+  return @{ signal = 'clipboard-still-running'; text = $last }
+}
+
 function Cmd-Clock {
   # seconds from the end of the last typed line to now: the outside clock the log's own
   # cmd_wait is checked against. Empty when nothing has been typed yet.
@@ -2004,10 +2024,16 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
       if ((-not $wantPrompt) -and ($stable -ge 700)) { Log ('PROMPTWAIT=settled waited=' + $waited); $script:beatReadyOk = $true; return 'ok' }
       if ($wantPrompt -and ($stable -ge 3500) -and ($maxInk -ge 3)) {
         Log ('PROMPTWAIT=settled-no-prompt waited=' + $waited + ' green=' + $row.green)
-        # The next line is a shell command and the prompt never came back: a program is still
-        # running. Typing now puts the command inside that program (5-P19b did exactly that,
-        # into a while True loop). Stop instead of filming it.
-        throw ('the shell prompt did not come back after ' + $waited + ' s - a program is still running')
+        # The next line is a shell command. Before refusing, ask the terminal itself: the pixels
+        # settle on leftover output while the shell is idle (that is how `cd 12` was killed).
+        $sig1 = Get-PromptSignal $h
+        if ($sig1.signal -eq 'clipboard-prompt') {
+          Log ('CMD-END-WAIT beat=' + $script:beatIdNow + ' waited=' + $waited + ' signal=clipboard-prompt line=[' + $sig1.text + ']')
+          $script:beatReadyOk = $true
+          return 'ok'
+        }
+        Log ('CMD-END-WAIT beat=' + $script:beatIdNow + ' waited=' + $waited + ' signal=' + $sig1.signal + ' line=[' + $sig1.text + ']')
+        throw ('CMD-STILL-RUNNING waited=' + $waited + ' s signal=' + $sig1.signal + ' - the prompt never came back and the terminal text does not end in one')
       }
       Start-Sleep -Milliseconds 180
     }
@@ -2045,10 +2071,19 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
         Log ('PROMPTWAIT=still-printing extend=' + $script:pwExtend + ' the screen is still changing')
         return (Wait-Ready $h $wantPrompt 60000 -long)
       }
-      # CMD-STILL-RUNNING (Main, 30 Dec): 62.5 s and still no prompt means a program owns the
+      # CMD-STILL-RUNNING (Main, 30 Dec): 62.5 s and still no prompt means a program may own the
       # input line. Typing the next command into it is what put `python history.py` inside itself
-      # on 42/1 P28_C3. Refuse the beat instead of filming it.
-      throw ('CMD-STILL-RUNNING waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' s and the prompt never came back - a program is still running')
+      # on 42/1 P28_C3. But the pixels are not the judge any more (Main, 30 Dec 04:14): the
+      # terminal's own text is. A trailing prompt means the shell is idle whatever the row shows.
+      $sigL = Get-PromptSignal $h
+      $wL = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
+      if ($sigL.signal -eq 'clipboard-prompt') {
+        Log ('CMD-END-WAIT beat=' + $script:beatIdNow + ' waited=' + $wL + ' signal=clipboard-prompt line=[' + $sigL.text + ']')
+        $script:beatReadyOk = $true
+        return 'ok'
+      }
+      Log ('CMD-END-WAIT beat=' + $script:beatIdNow + ' waited=' + $wL + ' signal=' + $sigL.signal + ' line=[' + $sigL.text + ']')
+      throw ('CMD-STILL-RUNNING waited=' + $wL + ' s signal=' + $sigL.signal + ' - the prompt never came back and the terminal text does not end in one')
     }
     # ONE LINE PER EVENT (Main, 30 Dec): the timeout was logged here and the catch below logged
     # PROMPTWAIT=error for the same wait, so one lost wait read as two faults (151 errors next to
@@ -3309,14 +3344,25 @@ if ($want -eq 'GUI') {
             $titleNow = ''
             try { $titleNow = [string]([Win]::TitleOf($script:codeHwnd)) } catch { }
             $wantLeaf = [System.IO.Path]::GetFileName((([string]$op) -replace '\\', '/'))
-            if (-not $titleNow -or $titleNow -match 'Untitled' -or $titleNow -match 'cannot be opened' -or $titleNow -notlike ('*' + $wantLeaf + '*')) {
+            # OPEN-AFTER-SAVE (Main, 30 Dec 04:14): a file the page creates on camera has no name
+            # yet. ^n gives an Untitled buffer and the beat's own ^s writes it, so at this point the
+            # title is Untitled-1 BY DESIGN. The gate for that route runs after the save, where the
+            # title must be the file name. Until then the page holds no file, and nothing may say
+            # it does: beatOpenPath stays unset so no content gate compares a line from another tab.
+            if ($script:pendingSavePath) {
+              $script:pendingOpenLeaf = $wantLeaf
+              Log ('OPEN-DEFER want=' + $wantLeaf + ' title=[' + $titleNow + '] reason=newfile-save-pending')
+            }
+            elseif (-not $titleNow -or $titleNow -match 'Untitled' -or $titleNow -match 'cannot be opened' -or $titleNow -notlike ('*' + $wantLeaf + '*')) {
               Log ('OPEN-FAIL want=' + $wantLeaf + ' title=[' + $titleNow + ']')
               throw ('OPEN-FAIL: the editor does not hold ' + $wantLeaf + ' (title [' + $titleNow + '])')
             }
-            Log ('OPEN-OK file=' + $wantLeaf + ' title=' + $titleNow)
-            # GATE-SOURCE: remember the file this beat opened, so a content gate can prove it is
-            # reading that file and not a tab an earlier beat left in front.
-            $script:beatOpenPath = [string]$op
+            else {
+              Log ('OPEN-OK file=' + $wantLeaf + ' title=' + $titleNow)
+              # GATE-SOURCE: remember the file this beat opened, so a content gate can prove it is
+              # reading that file and not a tab an earlier beat left in front.
+              $script:beatOpenPath = [string]$op
+            }
           } catch {
             if ($_.Exception.Message -like 'OPEN-FAIL:*') { throw }
             Log ('OPEN-CHECK-SKIP ' + $_.Exception.Message)
@@ -3738,15 +3784,35 @@ if ($want -eq 'GUI') {
             continue
           }
           if ($matches[1] -eq '^s' -and $script:pendingSavePath) {
+            $savePath = [string]$script:pendingSavePath
             FocusCode
             [System.Windows.Forms.SendKeys]::SendWait('^s')
             Start-Sleep -Milliseconds 3000
-            TypeText ($script:pendingSavePath -replace '/', '\')
+            TypeText ($savePath -replace '/', '\')
             Start-Sleep -Milliseconds 900
             [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
             Start-Sleep -Milliseconds 2500
-            Log ('GUI=save ' + $script:pendingSavePath)
+            Log ('GUI=save ' + $savePath)
             $script:pendingSavePath = $null
+            # OPEN-AFTER-SAVE (Main, 30 Dec 04:14): this is where the OPEN-FAIL gate belongs for a
+            # file the page created. A save that did not land leaves the editor Untitled - and that
+            # is a FAIL, not a pass. A title that names the file but no file on disk is the same
+            # lie in another form.
+            $saveLeaf = [System.IO.Path]::GetFileName(($savePath -replace '\\', '/'))
+            $titleSaved = ''
+            try { $titleSaved = [string]([Win]::TitleOf($script:codeHwnd)) } catch { }
+            if (-not $titleSaved -or $titleSaved -match 'Untitled' -or $titleSaved -match 'cannot be opened' -or $titleSaved -notlike ('*' + $saveLeaf + '*')) {
+              Log ('OPEN-FAIL want=' + $saveLeaf + ' title=[' + $titleSaved + '] after=save path=' + $savePath)
+              throw ('OPEN-FAIL: the save did not put ' + $saveLeaf + ' in the editor (title [' + $titleSaved + '])')
+            }
+            if (-not (Test-Path -LiteralPath $savePath)) {
+              Log ('OPEN-FAIL want=' + $saveLeaf + ' title=[' + $titleSaved + '] file=missing path=' + $savePath)
+              throw ('OPEN-FAIL: the editor says ' + $saveLeaf + ' but no such file exists on disk (' + $savePath + ')')
+            }
+            Log ('OPEN-OK file=' + $saveLeaf + ' title=' + $titleSaved + ' after=save')
+            $script:beatOpenPath = $savePath
+            $script:pendingOpenLeaf = $null
+            $script:openOk++
             Start-Sleep -Milliseconds 300
             continue
           }
@@ -4218,6 +4284,12 @@ if ($want -eq 'GUI') {
         $txt = [System.Text.Encoding]::UTF8.GetString($bytes)
         Log ('VERIFY=' + $vp + ' BYTES=' + $bytes.Length + ' CR=' + $cr + ' CONTENT=' + ($txt -replace "`r?`n", ' / '))
       } catch { Log ('VERIFY=fail ' + $vp + ' ' + $_.Exception.Message) }
+    }
+    # OPEN-FAIL-UNSAVED (Main, 30 Dec 04:14): a beat that took the newfile route and never saved
+    # leaves the page holding an Untitled buffer - the film would show a file that does not exist.
+    if ($script:pendingSavePath -or $script:pendingOpenLeaf) {
+      Log ('OPEN-FAIL-UNSAVED beat=' + $b.id + ' path=' + $script:pendingSavePath + ' leaf=' + $script:pendingOpenLeaf)
+      throw ('OPEN-FAIL-UNSAVED ' + $b.id + ': the page created a file and never saved it, so no file holds what it typed')
     }
     $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, ((($b.gui + $b.lines) | Where-Object { $_ }) -join ' ; '))
     Start-Sleep -Milliseconds 1200
