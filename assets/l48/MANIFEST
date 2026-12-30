@@ -1,0 +1,48 @@
+LECTURE 48: Project 2 - Analytics Warehouse
+Roadmap : V3.3, row 48 (a new lesson, no old number)
+Phase   : Storage, Lakehouse & Analytics Engineering, lesson 9 of 9 (40 to 48). It closes phase 5
+Scope   : Clear Dataset and business questions, ERD, Grain, Fact and Dimensions, dbt Sources, Staging, Intermediate, Marts, Tests, Docs, Freshness, Incremental Model, Data Dictionary, written decisions
+Mastery : a working analytics warehouse that goes to GitHub, and a reason for each decision
+Left to 49 : Docker
+
+COUNTS
+                pages  slides  captures  cues  typed pieces
+part one        21     11      10        59    7
+part two        20     10      10        57    15
+both            41     21      20        116   22
+
+FILES (this MANIFEST is the eleventh)
+pages.json                15063 bytes  sha256 17c454609043254b  production      part one, pages p01 to p21
+cues.json                  9231 bytes  sha256 defa0ded3aa2ff22  production      part one, narration lines
+part-two-pages.json       18413 bytes  sha256 da5b3fa52ac959b0  production      part two, pages q01 to q20
+part-two-cues.json         8746 bytes  sha256 6cd9eb5f50cc5988  production      part two, narration lines
+start_bikes.py            19974 bytes  sha256 7660d941157c65c2  learner         makes /c/course/48/bike-warehouse
+check_bikes.py            13530 bytes  sha256 76d2e668c28278c4  learner         checks the two exercises
+camera_bikes.py            5656 bytes  sha256 843d2ecd9ddc2983  recording only  holds exercise answers, never for learners
+model-answers.md          10621 bytes  sha256 306d02122acb64cc  held back       answers, refused answers, limits
+run-log.txt               12912 bytes  sha256 6e9e5544a03a3add  production      raw output of part one
+part-two-run-log.txt      24041 bytes  sha256 c985b0418d0b26f8  production      raw output of part two
+Each file ends with one line break, and its lines end with LF.
+
+No audio, no WAV and no PNG in this package.
+
+RECORDING ORDER
+Part one : p02 to p21, with p01 filmed after p19 and before part two starts.
+Part two : q02 to q20, with q01 filmed after q18. Pages q09 and q01 need load 2 of page q08, so they are filmed within twenty hours after it.
+A page that goes wrong after its load_raw.py line : python load_raw.py 1 and then dbt build --full-refresh bring part one back. Load 2 can come again as it is.
+Off camera, named in the start lines : the four setup commands of TASK.md (p06), VS Code trust question (p08), dbt build (p01), camera_bikes.py 1 (p19), camera_bikes.py 2 (q18).
+
+VERSIONS
+Python 3.14.11, dbt-core 1.12.8, dbt-duckdb 1.12.0, duckdb 2.0.1. The same three as in lecture 47, from needs.txt.
+
+TESTED, on Linux, with the clock of Africa/Cairo
+- start_bikes.py once, then every command of both parts in filming order, in one folder, with no reset. The exact outputs named in the "see" texts were compared with the real output, and so were the line counts and line numbers of the edited files.
+- A clean copy with git clone, built with the commands of README.md, on page q14. It used the .venv of the project, and not one of its own.
+- check_bikes.py and camera_bikes.py, with right answers and with wrong ones.
+- load_raw.py 1 again, and load_raw.py 2 again.
+DOCUMENTATION VERIFIED
+- Nothing new. Each dbt feature here is from lectures 45 to 47.
+NOT TESTED
+- Windows, Git Bash, VS Code, the filming harness, the renderer.
+- git push, and how GitHub draws docs/erd.md. Page q15 only names them, as in lecture 4.
+- The slide values are the ones of package 47. layout: part one uses exercise, failures, flow, next, rows; part two uses exercise, failures, flow, next, rows. motion: reveal on each slide. do and see: two lists of the same length.
