@@ -414,10 +414,12 @@
     "open:C:/course/50/shop-stack/compose.yaml",
     "wait:1500",
     "key:^g",
-    "key:12",
+    "key:7",
     "key:{ENTER}",
     "key:{END}",
     "key:{ENTER}",
+    "key:+{HOME}",
+    "key:{DELETE}",
     "key:{HOME}",
     "key:{HOME}",
     "typeat:      - ./init:/docker-entrypoint-initdb.d:ro",
@@ -1287,7 +1289,9 @@
    "id": "Q16_C1",
    "page": "q16",
    "cue": 1,
-   "setup": [],
+   "setup": [
+    "cd /c/course/50/shop-stack && git init -q && python ../camera_stack.py 2"
+   ],
    "gui": [
     "termfocus",
     "wait:500"
@@ -1394,7 +1398,14 @@
    "chars": 101,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 45 at filming",
    "over": false,
-   "overSeconds": 0
+   "overSeconds": 0,
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
+   "fails_by_design": [
+    "WRONG stock/compose.yaml"
+   ]
   },
   {
    "id": "Q17_C1",
@@ -1537,5 +1548,8 @@
    "window": 5.44,
    "needsSeconds": 1.27
   }
- ]
+ ],
+ "env": {
+  "verify": "docker --version"
+ }
 }
