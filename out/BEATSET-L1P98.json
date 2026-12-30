@@ -1,33 +1,33 @@
 {
  "lecture": 1,
- "session": "probe-enter-indent",
+ "session": "probe-env",
  "cwd": "/c/course/probe",
  "warm": "C:/course",
+ "env": {
+  "needs": "/c/course/needs-smoke.txt",
+  "verify": "python -c \"import pyarrow, sys; print(sys.executable)\""
+ },
  "prestage": [
   "mkdir -p /c/course/probe",
   "printf 'ok\\n' > /c/course/probe/ok.txt",
-  "printf '    aaa\\nbbb\\n' > /c/course/probe/p.sql",
-  "printf '              aaa\\nbbb\\n' > /c/course/probe/p.yml"
+  "printf 'pyarrow\\n' > /c/course/needs-smoke.txt",
+  "rm -f /c/course/.exitcode /c/course/.session.log"
  ],
  "beats": [
   {
-   "id": "P1_SQL_ENTER",
+   "id": "E1_ENV",
    "page": "p1",
    "cue": 1,
    "setup": [],
    "gui": [
-    "open:C:/course/probe/p.sql",
-    "wait:1500",
-    "key:^g",
-    "key:1",
-    "key:{ENTER}",
-    "key:{END}",
-    "key:{ENTER}",
-    "wait:400",
-    "key:^s",
-    "wait:1200"
+    "termfocus",
+    "wait:500"
    ],
-   "lines": [],
+   "lines": [
+    "python -c \"import pyarrow; print('pyarrow ok')\""
+   ],
+   "allow_fail": null,
+   "fails_by_design": null,
    "expect": "C:/course/probe/ok.txt",
    "expectLines": [
     "ok"
@@ -38,111 +38,12 @@
    "afterSha": {},
    "typeMs": 110,
    "clipIndex": 1,
-   "narrWindow": 10.0,
-   "typingSec": 0.0,
-   "chars": 0,
-   "computedAtFilming": "probe",
-   "over": false,
-   "overSeconds": 0
-  },
-  {
-   "id": "P2_SQL_SHIFTHOME_DELETE",
-   "page": "p2",
-   "cue": 2,
-   "setup": [],
-   "gui": [
-    "key:+{HOME}",
-    "wait:300",
-    "key:{DELETE}",
-    "wait:400",
-    "key:^s",
-    "wait:1200"
-   ],
-   "lines": [],
-   "expect": "C:/course/probe/ok.txt",
-   "expectLines": [
-    "ok"
-   ],
-   "linesAfter": 0,
-   "pad": 1.0,
-   "fixtures": {},
-   "afterSha": {},
-   "typeMs": 110,
-   "clipIndex": 1,
-   "narrWindow": 10.0,
-   "typingSec": 0.0,
-   "chars": 0,
-   "computedAtFilming": "probe",
-   "over": false,
-   "overSeconds": 0
-  },
-  {
-   "id": "P3_YML_ENTER",
-   "page": "p3",
-   "cue": 3,
-   "setup": [],
-   "gui": [
-    "open:C:/course/probe/p.yml",
-    "wait:1500",
-    "key:^g",
-    "key:1",
-    "key:{ENTER}",
-    "key:{END}",
-    "key:{ENTER}",
-    "wait:400",
-    "key:^s",
-    "wait:1200"
-   ],
-   "lines": [],
-   "expect": "C:/course/probe/ok.txt",
-   "expectLines": [
-    "ok"
-   ],
-   "linesAfter": 0,
-   "pad": 1.0,
-   "fixtures": {},
-   "afterSha": {},
-   "typeMs": 110,
-   "clipIndex": 1,
-   "narrWindow": 10.0,
-   "typingSec": 0.0,
-   "chars": 0,
-   "computedAtFilming": "probe",
-   "over": false,
-   "overSeconds": 0
-  },
-  {
-   "id": "P4_YML_SHIFTHOME_DELETE",
-   "page": "p4",
-   "cue": 4,
-   "setup": [],
-   "gui": [
-    "key:+{HOME}",
-    "wait:300",
-    "key:{DELETE}",
-    "wait:400",
-    "key:^s",
-    "wait:1200"
-   ],
-   "lines": [],
-   "expect": "C:/course/probe/ok.txt",
-   "expectLines": [
-    "ok"
-   ],
-   "linesAfter": 0,
-   "pad": 1.0,
-   "fixtures": {},
-   "afterSha": {},
-   "typeMs": 110,
-   "clipIndex": 1,
-   "narrWindow": 10.0,
+   "narrWindow": 16.0,
    "typingSec": 0.0,
    "chars": 0,
    "computedAtFilming": "probe",
    "over": false,
    "overSeconds": 0
   }
- ],
- "allow_lecture_dir": true,
- "allow_lecture_dir_why": "probe runs in /c/course/probe; the harness stages C:\\course\\01 itself, so the lecture-1 dir check can only ever see the harness staging"
+ ]
 }
