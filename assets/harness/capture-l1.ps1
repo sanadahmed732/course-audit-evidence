@@ -5053,11 +5053,30 @@ if ($want -eq 'GUI') {
             if ($isEditorPage) {
               Log ('PAGE-EXPECT-EDITOR ' + $b.id + ' checked by the file gate, lines=' + $exp.Count)
             } elseif (-not $lastTxt) {
-              # the screen reader copies through the clipboard, and on a runner whose clipboard is
-              # not healthy it returns nothing while the page is good (run 52582175870). A warning,
-              # not a refusal: the film is checked on pixels after the take.
-              Log ('CLIPBOARD-FAIL ' + $b.id + ' the screen read came back empty; the page is not refused for it')
-              Log ('PAGE-EXPECT-NOREAD ' + $b.id + ' declared=' + ($exp -join ' | ') + ' read=' + $readProbe)
+              # PAGE-EXPECT-FROM-DISK (Main, 30 Dec): the screen reader returns nothing on this image on
+              # every beat, so a page that declared text was never compared to anything and passed
+              # anyway - "the page is not refused for it". A check that can be absent is not a check.
+              # The session is tee'd to disk now, so the comparison moves to the file: exact characters,
+              # no OCR, no clipboard. A page whose declared text is not in what the shell printed FAILS.
+              $logSlice = ''
+              if (Test-Path -LiteralPath $script:sessionLog) {
+                try {
+                  $all = @(Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue)
+                  $from = [Math]::Max(0, $script:sessionSeen)
+                  $logSlice = (@($all | Select-Object -Skip $from) -join "`n")
+                } catch { $logSlice = '' }
+              }
+              Log ('CLIPBOARD-FAIL ' + $b.id + ' the screen read came back empty; comparing the declared text against the session log instead')
+              Log ('PAGE-EXPECT-READ-LOG ' + $b.id + ' chars=' + $logSlice.Length + ' declared=' + $exp.Count)
+              if (-not $logSlice) {
+                throw ('PAGE-EXPECT-NOREAD ' + $b.id + ': the page declares text, the screen read is empty and there is no session log to compare against - an unchecked page is not a pass')
+              }
+              $miss = @($exp | Where-Object { $logSlice.IndexOf([string]$_, [StringComparison]::OrdinalIgnoreCase) -lt 0 })
+              if ($miss.Count -gt 0) {
+                Log ('PAGE-EXPECT-MISMATCH beat=' + $b.id + ' missing=' + ($miss -join ' | ') + ' source=session-log')
+                throw ('PAGE-EXPECT-MISMATCH ' + $b.id + ': the film does not print ' + ($miss -join ' | '))
+              }
+              Log ('PAGE-EXPECT-OK ' + $b.id + ' lines=' + $exp.Count + ' source=session-log')
             } else {
               $miss = @($exp | Where-Object { $lastTxt.IndexOf([string]$_, [StringComparison]::OrdinalIgnoreCase) -lt 0 })
               if ($miss.Count -gt 0) {
