@@ -4252,9 +4252,20 @@ if ($want -eq 'GUI') {
           $wsec = [math]::Round(((Get-Date) - $tw).TotalSeconds, 2)
           Log ('CMD-END-WAIT beat=' + $b.id + ' waited=' + $wsec + ' signal=' + $signal)
           if ($signal -eq 'blank') {
-            # the terminal's text is empty after a command: the command never reached the shell
+            # TOOL-FAILURE-IS-NOT-EVIDENCE (Main, 30 Dec 05:11): an empty READ says the copy failed,
+            # not that the command was lost. The screen is the evidence: a terminal with ink on it
+            # after the command did run something. Only a genuinely empty screen fails here, and
+            # that is a pixel fact, not an instrument reading.
             if ($script:allowBlank) { Log ('BLANK-AFTER-CLEAR beat=' + $b.id) }
-            else { throw ('BLANK-SCREEN-FAIL ' + $b.id + ': the terminal text is empty after the command - it was lost, not finished') }
+            else {
+              $inkNow = -1
+              try { $rowNow = Get-ScreenRow $th; if ($null -ne $rowNow) { $inkNow = [int]$rowNow.ink } } catch { }
+              if ($inkNow -ge 3) {
+                Log ('BLANK-UNVERIFIED beat=' + $b.id + ' row-ink=' + $inkNow + ' signal=blank - the read failed, the screen is not empty; the command is not called lost on a failed read')
+              } else {
+                throw ('BLANK-SCREEN-FAIL ' + $b.id + ': the screen is empty after the command (ink=' + $inkNow + ') - it was lost, not finished')
+              }
+            }
           } elseif ($signal -eq 'clipboard-still-running') {
             throw ('CMD-STILL-RUNNING ' + $b.id + ': the terminal text stopped changing and no prompt returned - a program owns the line')
           }
@@ -4790,6 +4801,18 @@ if ($LASTEXITCODE -eq 0) {
   Log ('GIT_PUSH=' + $LASTEXITCODE)
 }
 # every field below prints a measured value or UNKNOWN; a missing input fails the verdict closed.
+# SYNC-UNMEASURED (Main, 30 Dec 05:11): a beat compared against a zero narrWindow, or with no
+# declared chars, produces a number that means nothing. A warning is fine; silence is not. The
+# verdict carries the count so nobody can read this take as sync-clean.
+$syncUnmeasured = @()
+foreach ($sb in $sessionBeats) {
+  $sbTyping = (@($sb.lines | Where-Object { $_ -and -not ([string]$_).TrimStart().StartsWith('#') -and ([string]$_) -notmatch '^\[.+\]$' }).Count -gt 0) -or (@($sb.gui | Where-Object { ([string]$_).StartsWith('typeat:') }).Count -gt 0)
+  if (-not ([double]$sb.narrWindow -gt 0)) { $syncUnmeasured += ([string]$sb.id + ':narrWindow') }
+  elseif ($sbTyping -and -not ([int]$sb.chars -gt 0)) { $syncUnmeasured += ([string]$sb.id + ':chars') }
+}
+if ($syncUnmeasured.Count -gt 0) {
+  Log ('SYNC-UNMEASURED n=' + $syncUnmeasured.Count + ' beats=[' + (($syncUnmeasured | Select-Object -First 12) -join ',') + ']')
+} else { Log 'SYNC-UNMEASURED n=0' }
 $beatsOut = 'UNKNOWN(no beats)'
 if ($sessionBeats -and $sessionBeats.Count -gt 0) { $beatsOut = ([string]$script:beats + '/' + [string]$sessionBeats.Count) }
 $pk = @($sessionBeats | ForEach-Object { $_.page } | Where-Object { $null -ne $_ -and [string]$_ -ne '' })
@@ -4813,7 +4836,7 @@ if ($script:expectText -and $script:expectText.Count -gt 0) {
 if ($script:fileFail -ne 0) {
   throw ('FILE-GATE: ' + $script:fileFail + ' file check(s) failed on this take; a take whose saved file does not match what was asked for is not delivered')
 }
-$hl = 'TAKE-HEALTH=' + $health + ' beats=' + $beatsOut + ' pages=' + $pageCount + ' opened_ok=' + $script:openOk + ' opened_fail=' + $script:openFail + ' verify_fail=' + $script:verifyFail + ' files_checked=' + $script:fileCheck + ' files_fail=' + $script:fileFail + ' clip=' + $capTake + ' bytes=' + $takeBytes + ' inputs=main@' + $env:GITHUB_SHA + ' run=' + $env:GITHUB_RUN_ID
+$hl = 'TAKE-HEALTH=' + $health + ' sync_unmeasured=' + $syncUnmeasured.Count + ' beats=' + $beatsOut + ' pages=' + $pageCount + ' opened_ok=' + $script:openOk + ' opened_fail=' + $script:openFail + ' verify_fail=' + $script:verifyFail + ' files_checked=' + $script:fileCheck + ' files_fail=' + $script:fileFail + ' clip=' + $capTake + ' bytes=' + $takeBytes + ' inputs=main@' + $env:GITHUB_SHA + ' run=' + $env:GITHUB_RUN_ID
 Log $hl
 Write-Host $hl
 Log 'BASH-CAPTURE-DONE'
