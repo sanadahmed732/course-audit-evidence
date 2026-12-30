@@ -1,0 +1,73 @@
+**********************
+PowerShell transcript start
+Start time: 20261230141521
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\abc3bbde-50cd-4eaa-ae07-f72da8fe3a03.ps1'
+Process ID: 7512
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+14:15:21 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1 sha256=f407909bb3c9d1354d895cc131373f9e2f9f8808038bb68b379303ebd50fc41d bytes=345749
+14:15:21 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+14:15:21 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+14:15:21 NOTIF-FAIL Attempted to perform an unauthorized operation.
+14:15:21 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+14:15:28 DISPLAY_SET rc=0
+SCREEN=1920x1080
+14:16:22 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+14:16:22 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+14:16:25 DUCKDB-OK 2.0.1
+14:16:26 PYYAML-INSTALL
+14:16:27 PYYAML=True
+14:16:27 PRESTAGE-COURSE-SNAPSHOT at=14:16:27 dirs=none
+14:16:27 STAGE=C:\course\01 with data, scripts, logs
+14:16:27 STAGE-CONTROL=C:\course\01-foundations\hello.py
+14:16:27 STAGE=assets/l2 into 02\scripts (early)
+14:16:27 STAGE=C:\course\02 with inbox, data, scripts, logs
+14:16:29 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+14:16:29 STAGE05-SOURCE=out/BEATSET-L1P98.json stage05=False
+14:16:29 STAGEL1=True src=out/BEATSET-L1P98.json
+14:16:29 STAGE=files from assets/l1
+14:16:40 PYMANAGER=msstore 0
+14:16:44 LEGACYLAUNCHER=0
+14:17:37 VSCODE=winget 0
+14:17:48 VSCODE=unpacked
+14:17:48 BASH=C:\Program Files\Git\bin\bash.exe
+14:17:48 TWOWIN-FLAG=False
+14:17:48 TYPE-FLOOR value=45 TYPE-CAP value=400
+14:17:48 TAKE-MODE=crop
+14:17:48 CLIPBOARD-PROBE ok=True len=13
+14:17:48 STARTDIR=/c/course/probe FROM=out/BEATSET-L1P98.json
+14:17:48 LECTURE-DIR-STAGED path=C:/course/01 absent from the snapshot at 14:16:27 - this run created it, not a previous take
+14:17:48 LECTURE-DIR-STAGED path=C:/course/01 absent from the snapshot at 14:16:27 - this run created it, not a previous take
+14:17:48 LECTURE-DIR-CLEAN 1
+14:17:48 PRESTAGE-ASSETS ok dir=assets/l1
+14:17:48 PRESTAGE rc=0 cmd=mkdir -p /c/course/probe
+14:17:48 PRESTAGE rc=0 cmd=printf 'ok\n' > /c/course/probe/ok.txt
+14:17:49 PRESTAGE rc=0 cmd=printf 'pyarrow\n' > /c/course/needs-smoke.txt
+14:17:49 PRESTAGE rc=0 cmd=rm -f /c/course/.exitcode /c/course/.session.log
+14:17:49 PRESTAGE-OK startDir=/c/course/probe
+14:17:49 ENV-DECLARED venv= needs=/c/course/needs-smoke.txt verify=python -c "import pyarrow, sys; print(sys.executable)"
+14:17:53 ENV-PIP rc=0 needs=/c/course/needs-smoke.txt out=[notice] A new release of pip is available: 26.3 -> 26.3.1 [notice] To update, run: C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture\python.exe -m pip install --upgrade pip
+14:17:53 ENV-VERIFY rc=1 cmd=python -c "import pyarrow, sys; print(sys.executable)" out=Traceback (most recent call last):   File "<string>", line 1, in <module> ModuleNotFoundError: No module named 'pyarrow'
+14:17:53 TAKE-VERDICT=FAIL reason=ENV-VERIFY-FAIL rc=1 cmd=python -c "import pyarrow, sys; print(sys.executable)" :: Traceback (most recent call last):   File "<string>", line 1, in <module> ModuleNotFoundError: No module named 'pyarrow'
+14:17:53 FAIL-FRAMES=none no recording on disk
+TAKE-VERDICT-LOADER FAIL ENV-VERIFY-FAIL rc=1 cmd=python -c "import pyarrow, sys; print(sys.executable)" :: Traceback (most recent call last):   File "<string>", line 1, in <module> ModuleNotFoundError: No module named 'pyarrow'
+STEP-FAIL the harness did not leave a PASS verdict
+PS>$global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261230141753
+**********************
