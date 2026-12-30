@@ -1,0 +1,61 @@
+{
+ "lecture": 40,
+ "session": "probe-py-delete",
+ "cwd": "/c/course/40/probe",
+ "prestage": [
+  "mkdir -p /c/course/40",
+  "mkdir -p /c/course/40/probe && cd /c/course/40/probe && cat > columns.py <<\"EOF\"\n\"\"\"Part one: six small steps from rows of text to typed columns.\"\"\"\nfrom itertools import groupby\n\nimport pyarrow as pa\nimport pyarrow.parquet as pq\n\nROW_GROUP = 20_000  # small on purpose, so that the lesson has ten groups\n\n\ndef to_columns(rows):\n    \"\"\"Turn a list of row dictionaries into {column name: list of values}.\"\"\"\n    columns = None\n    # one list for every column name\n    return columns\nEOF"
+ ],
+ "beats": [
+  {
+   "id": "P08_C1",
+   "page": "p08",
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:C:/course/40/probe/columns.py",
+    "wait:1500",
+    "key:^g",
+    "key:13",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:+{HOME}",
+    "key:{DELETE}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    columns = {name: [row[name] for row in rows] for name in rows[0]}",
+    "wait:500",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/course/40/probe/columns.py",
+   "expectLines": [
+    "    columns = {name: [row[name] for row in rows] for name in rows[0]}"
+   ],
+   "linesAfter": 0,
+   "pad": 1.0,
+   "typeMs": 110
+  },
+  {
+   "id": "P08_C2",
+   "page": "p08",
+   "setup": [
+    "cp /c/course/40/probe/columns.py /d/a/course-audit-evidence/course-audit-evidence/out/probe-columns.py",
+    "cd /c/course/40/probe && python -m py_compile columns.py; echo rc=$? > /d/a/course-audit-evidence/course-audit-evidence/out/probe-pycompile.txt"
+   ],
+   "gui": [
+    "termfocus",
+    "wait:800"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 1.0,
+   "typeMs": 0
+  }
+ ],
+ "declares": {}
+}
