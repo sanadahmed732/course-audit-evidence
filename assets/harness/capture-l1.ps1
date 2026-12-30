@@ -91,18 +91,34 @@ try {
       # whole beat, a code would excuse a real failure in the other command. So the declaration is
       # { "n": 2, "code": 1 }: the second command may exit 1, everything else must exit 0. The short
       # form (allow_fail: 1) means command 1, which is what a single-command beat wants.
+      # allow_fail AS A LIST (Main, 30 Dec): a page can run two commands that both fail on purpose
+      # - a checker that must fail and a script that shows the work is not built yet. One {n, code}
+      # cannot express that, and `true` would excuse a real failure in a command that must succeed,
+      # which is the thing n exists to prevent. Accepted forms:
+      #   [{"n":1,"code":1},{"n":2,"code":1}]   {"n":2,"code":1}   1   true
       $af = $script:lastBeatAllowFail
-      $expectCode = -1; $expectIdx = 0; $allowAny = ($af -eq $true)
+      $allowAny = ($af -eq $true)
+      $allowed = @()
       if ($null -ne $af -and -not $allowAny) {
-        if (([string]$af) -match '^\d+$') { $expectCode = [int]$af; $expectIdx = 1 }
-        else { try { if ($null -ne $af.n -and $null -ne $af.code) { $expectIdx = [int]$af.n; $expectCode = [int]$af.code } } catch { } }
+        if (([string]$af) -match '^\d+$') { $allowed += ,@(1, [int]$af) }
+        elseif ($af -is [System.Array]) {
+          foreach ($one in $af) {
+            if (([string]$one) -match '^\d+$') { $allowed += ,@(1, [int]$one) }
+            elseif ($null -ne $one.n -and $null -ne $one.code) { $allowed += ,@([int]$one.n, [int]$one.code) }
+          }
+        }
+        elseif ($null -ne $af.n -and $null -ne $af.code) { $allowed += ,@([int]$af.n, [int]$af.code) }
       }
       $unexpected = @()
       for ($ci = 0; $ci -lt $newCodes.Count; $ci++) {
         $cn = [int](([string]$newCodes[$ci]).Trim())
         if ($cn -eq 0) { continue }
         if ($allowAny) { continue }
-        if ($expectCode -ge 0 -and $cn -eq $expectCode -and ($expectIdx -eq 0 -or ($ci + 1) -eq $expectIdx)) { continue }
+        $okHere = $false
+        foreach ($pair in $allowed) {
+          if ($cn -eq $pair[1] -and ($pair[0] -eq 0 -or ($ci + 1) -eq $pair[0])) { $okHere = $true; break }
+        }
+        if ($okHere) { continue }
         $unexpected += ('#' + ($ci + 1) + '=' + $cn)
       }
       # A DECLARATION THAT CANNOT BE APPLIED IS NOT A DECLARATION (Main, 30 Dec): if n points past
@@ -112,22 +128,24 @@ try {
       # rather than leaving the field empty - an empty field beside a beat id is how two readers spent
       # twenty minutes arguing about which command a line belonged to.
       $declaredCmd = ''
-      if ($expectCode -ge 0 -and $expectIdx -ge 1 -and $expectIdx -le $script:lastBeatLines.Count) {
-        $declaredCmd = [string]$script:lastBeatLines[$expectIdx - 1]
+      if ($allowed.Count -ge 1 -and $allowed[0][0] -ge 1 -and $allowed[0][0] -le $script:lastBeatLines.Count) {
+        $declaredCmd = [string]$script:lastBeatLines[$allowed[0][0] - 1]
       } elseif ($script:lastBeatLines.Count -gt 0) {
         $declaredCmd = [string]$script:lastBeatLines[0]
       }
       if ($declaredCmd.Length -gt 90) { $declaredCmd = $declaredCmd.Substring(0, 90) }
-      Log ('COMMAND-EXIT codes=' + (($newCodes | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' entries=' + $newCodes.Count + ' typed_lines=' + $script:lastBeatLines.Count + ' allow_fail=' + ($af | ConvertTo-Json -Compress -ErrorAction SilentlyContinue) + ' n=' + $expectIdx + ' code=' + $expectCode + ' cmd="' + $declaredCmd + '" unexpected=' + (($unexpected -join ',')))
+      Log ('COMMAND-EXIT codes=' + (($newCodes | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' entries=' + $newCodes.Count + ' typed_lines=' + $script:lastBeatLines.Count + ' allow_fail=' + ($af | ConvertTo-Json -Compress -ErrorAction SilentlyContinue) + ' allow=' + (($allowed | ForEach-Object { $p = $_; ([string]$p[0] + '-' + [string]$p[1]) }) -join ',') + ' cmd="' + $declaredCmd + '" unexpected=' + (($unexpected -join ',')))
       # THE INDEX MUST BE UNAMBIGUOUS (Main, 30 Dec): one entry per prompt cycle, one prompt per
       # typed line - but a blank or comment-only line also costs a prompt cycle and adds an entry,
       # which would shift every index after it. A declared beat whose entry count does not equal its
       # typed-line count is ambiguous and refuses rather than guessing.
-      if ($expectCode -ge 0 -and $newCodes.Count -ne $script:lastBeatLines.Count) {
+      if ($allowed.Count -gt 0 -and $newCodes.Count -ne $script:lastBeatLines.Count) {
         throw ('COMMAND-EXIT-INDEX-AMBIGUOUS: beat ' + $script:lastBeatId + ' typed ' + $script:lastBeatLines.Count + ' line(s) but produced ' + $newCodes.Count + ' exit entries - the declared index cannot be trusted; remove blank and comment-only lines from this beat')
       }
-      if ($expectCode -ge 0 -and $expectIdx -ge 1 -and $expectIdx -gt $newCodes.Count) {
-        throw ('COMMAND-EXIT-DECLARATION-UNUSED: beat ' + $script:lastBeatId + ' declares allow_fail for command ' + $expectIdx + ' but the beat produced only ' + $newCodes.Count + ' exit entries - the declaration cannot be applied')
+      foreach ($pair in $allowed) {
+        if ($pair[0] -ge 1 -and $pair[0] -gt $newCodes.Count) {
+          throw ('COMMAND-EXIT-DECLARATION-UNUSED: beat ' + $script:lastBeatId + ' declares allow_fail for command ' + $pair[0] + ' but the beat produced only ' + $newCodes.Count + ' exit entries - the declaration cannot be applied')
+        }
       }
       if ($unexpected.Count -gt 0) {
         throw ('COMMAND-EXIT-NONZERO: beat ' + $script:lastBeatId + ' ended with exit ' + ($unexpected -join ',') + ' and the page did not declare that code - the command in the film failed')
@@ -5080,7 +5098,7 @@ if ($want -eq 'GUI') {
               }
               # STRINGS ONLY (30 Dec): -join on a scalar that is not a string throws "Int32 does not
               # contain a method named Join" and kills the take with a PowerShell error instead of a
-              # finding. Build the list as strings explicitly so the comparison cannot fail that way.
+              # finding. The list is built as strings explicitly so the comparison cannot fail that way.
               $miss = @()
               foreach ($one in @($exp)) { if ($logSlice.IndexOf([string]$one, [StringComparison]::OrdinalIgnoreCase) -lt 0) { $miss += [string]$one } }
               $missText = (@($miss) | ForEach-Object { [string]$_ }) -join ' | '
