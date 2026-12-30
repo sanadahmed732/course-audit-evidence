@@ -1441,15 +1441,24 @@ function Read-Term-Text([string]$cmd, [string]$beat) {
   # before anything else is typed. The screen is never cleared: the output is the footage.
   $t = Get-Term
   if ($t -eq [IntPtr]::Zero) { Log ('TERM-TEXT-NOHANDLE beat=' + $beat); return }
-  try { [void][Win]::ForceForeground($t) } catch { }
-  Start-Sleep -Milliseconds 250
-  try { Set-Clipboard -Value '' } catch { }
-  [System.Windows.Forms.SendKeys]::SendWait('^+a')
-  Start-Sleep -Milliseconds 400
-  [System.Windows.Forms.SendKeys]::SendWait('^+c')
-  Start-Sleep -Milliseconds 500
-  $txt = ''
-  try { $txt = [string](Get-Clipboard -Raw) } catch { $txt = '' }
+  # TERMFOCUS-FIRST (Main, 30 Dec): every read puts the terminal in front and says so. The 14
+  # CLIPBOARD-FAILs on 43/1 came from reading while the editor owned the foreground: the copy went
+  # nowhere and the read came back empty. Focus, read, and if it is empty focus again and retry once.
+  for ($rd = 0; $rd -lt 2; $rd++) {
+    try { [void][Win]::ForceForeground($t) } catch { }
+    Log ('TERMFOCUS-READ beat=' + $beat + ' try=' + $rd)
+    Start-Sleep -Milliseconds 250
+    try { Set-Clipboard -Value '' } catch { }
+    [System.Windows.Forms.SendKeys]::SendWait('^+a')
+    Start-Sleep -Milliseconds 400
+    [System.Windows.Forms.SendKeys]::SendWait('^+c')
+    Start-Sleep -Milliseconds 500
+    $txt = ''
+    try { $txt = [string](Get-Clipboard -Raw) } catch { $txt = '' }
+    if ($txt.Length -gt 0) { break }
+    Log ('CLIPBOARD-READ-RETRY beat=' + $beat + ' try=' + $rd + ' empty')
+  }
+  if ($txt.Length -eq 0) { $script:clipFail = 1 + [int]$script:clipFail; Log ('CLIPBOARD-READ-FAIL beat=' + $beat + ' count=' + $script:clipFail) }
   [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
   Start-Sleep -Milliseconds 200
   Log ('TERM-TEXT beat=' + $beat + ' cmd=' + $cmd + ' chars=' + $txt.Length)
