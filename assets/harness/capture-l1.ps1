@@ -177,6 +177,18 @@ if ($duckVer -ne $duckNeed) {
   throw ('DUCKDB-MISMATCH need=' + $duckNeed + ' got=' + ($duckVer -replace "`r?`n", ' / '))
 }
 Log ('DUCKDB-OK ' + $duckVer)
+# PYYAML (Main, 30 Dec 08:03): the INDENT gate proves indentation with a parser wherever the file type
+# has one, and for .yml that parser is PyYAML. Without it the gate fell back to exact text
+# (INDENT-PARSE result=unavailable), which is not acceptable for YAML - indentation there is meaning,
+# not formatting. Installed here the way duckdb is, so it is present before any beat films.
+$yamlOk = $false
+try { $yamlOk = ((& $pyExe -c "import yaml; print('ok')" 2>&1 | Out-String).Trim() -eq 'ok') } catch { $yamlOk = $false }
+if (-not $yamlOk) {
+  Log 'PYYAML-INSTALL'
+  $null = & $pyExe -m pip install --quiet --disable-pip-version-check pyyaml 2>&1
+  try { $yamlOk = ((& $pyExe -c "import yaml; print('ok')" 2>&1 | Out-String).Trim() -eq 'ok') } catch { $yamlOk = $false }
+}
+Log ('PYYAML=' + $yamlOk)
 
 # ---------------- stage C:\course ----------------
 $proj = 'C:\course'
@@ -4141,17 +4153,36 @@ if ($want -eq 'GUI') {
             Start-Sleep -Milliseconds 2200
             $sz = -1
             try { if (Test-Path -LiteralPath $script:openPath) { $sz = (Get-Item -LiteralPath $script:openPath).Length } } catch { }
-            Log ('GUI=savecheck path=' + $script:openPath + ' bytes=' + $sz)
+            # SAVE-INVARIANT (Main, 30 Dec 08:03): this handler had three failure modes in three hours
+            # because it has no single invariant. The invariant is: ONE path, normalised once, typed
+            # once, and verified after the dialog - or a named failure that says the dialog is stuck.
+            # The old branch below still does `-replace '/','\'` before typing; this branch typed the
+            # forward-slash form straight into the Windows Save As dialog, which is why 12/2 came back
+            # GUI=saveas bytes=-1 twice on the same path the previous pin wrote 189 bytes to.
+            $saveWin = [string]$script:openPath -replace '/', '\'
+            $bufTitle = ''
+            try { $bufTitle = [string]([Win]::TitleOf($script:codeHwnd)) } catch { }
+            Log ('GUI=savecheck path=' + $script:openPath + ' bytes=' + $sz + ' buffer=[' + $bufTitle + '] typed-as=[' + $saveWin + ']')
             if ($sz -le 0) {
               # the buffer had no name: the ^s opened Save As and swallowed it. do it deliberately.
               Start-Sleep -Milliseconds 800
-              TypeText $script:openPath
+              Log ('GUI=saveas-dialog path=' + $saveWin)
+              TypeText $saveWin
               Start-Sleep -Milliseconds 900
               [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
               Start-Sleep -Milliseconds 2500
               $sz2 = -1
               try { $sz2 = (Get-Item -LiteralPath $script:openPath).Length } catch { }
-              Log ('GUI=saveas path=' + $script:openPath + ' bytes=' + $sz2)
+              Log ('GUI=saveas path=' + $saveWin + ' bytes=' + $sz2)
+              if ($sz2 -le 0) {
+                # a save that leaves nothing behind must say why, and leave a picture. Silence here is
+                # the same blind-instrument defect as the ones removed tonight.
+                try { Shot 'saveas-stuck' } catch { }
+                $dlgTitle = ''
+                try { $dlgTitle = [string]([Win]::TitleOf([Win]::GetForegroundWindow())) } catch { }
+                Log ('SAVE-DIALOG-STUCK path=' + $saveWin + ' foreground=[' + $dlgTitle + '] shot=saveas-stuck')
+                throw ('SAVE-DIALOG-STUCK: the Save As dialog did not take ' + $saveWin + ' (foreground [' + $dlgTitle + ']); a screenshot is in out/saveas-stuck.png')
+              }
             }
             $fp = $script:openPath
             if ($fp -and (Test-Path -LiteralPath $fp)) {
