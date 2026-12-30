@@ -66,6 +66,121 @@ function Log([string]$m) {
   Write-Host $line
   Add-Content -LiteralPath $script:logFile -Value $line -Encoding UTF8
 }
+# Check-BeatOutcome (Main, 30 Dec): the checks that judge a beat - exit codes, shell error text, and
+# the fails_by_design assertion - in one place, because they are now called TWICE: once at the start of
+# the next beat, and once at take end for the LAST beat. Until this existed the final beat of every
+# film was never judged: no exit code, no phrase assertion, and a lecture could end on a failed command
+# and still be called PASS.
+function Check-BeatOutcome {
+# COMMAND-ERROR (Main, 30 Dec): read the exit statuses the PREVIOUS beat's commands wrote to
+# disk, before this beat's screen is touched. A command that failed in the film fails the take
+# and names the beat. A lecture that films a failure on purpose declares allow_fail on that beat.
+try {
+  if (Test-Path -LiteralPath $script:exitLog) {
+    $codes = @(Get-Content -LiteralPath $script:exitLog -ErrorAction SilentlyContinue | Where-Object { ([string]$_).Trim() -match '^-?\d+$' })
+    if ($script:exitSeen -lt 0) { $script:exitSeen = $codes.Count }
+    $newCodes = @($codes | Select-Object -Skip $script:exitSeen)
+    $script:exitSeen = $codes.Count
+    $bad = @($newCodes | Where-Object { [int](([string]$_).Trim()) -ne 0 })
+    if ($bad.Count -gt 0) {
+      # allow_fail DECLARES THE CODE (Main, 30 Dec): dbt build exits non-zero whenever a test
+      # fails, and half these pages end with a failing test on purpose. The page says which code
+      # is the lesson - allow_fail: 1 - and any other code is still a failure. true means any.
+      # allow_fail NAMES THE COMMAND (Main, 30 Dec): every declared page runs more than one
+      # command - a checker that must fail and then a git commit that must succeed. Applied to the
+      # whole beat, a code would excuse a real failure in the other command. So the declaration is
+      # { "n": 2, "code": 1 }: the second command may exit 1, everything else must exit 0. The short
+      # form (allow_fail: 1) means command 1, which is what a single-command beat wants.
+      $af = $script:lastBeatAllowFail
+      $expectCode = -1; $expectIdx = 0; $allowAny = ($af -eq $true)
+      if ($null -ne $af -and -not $allowAny) {
+        if (([string]$af) -match '^\d+$') { $expectCode = [int]$af; $expectIdx = 1 }
+        else { try { if ($null -ne $af.n -and $null -ne $af.code) { $expectIdx = [int]$af.n; $expectCode = [int]$af.code } } catch { } }
+      }
+      $unexpected = @()
+      for ($ci = 0; $ci -lt $newCodes.Count; $ci++) {
+        $cn = [int](([string]$newCodes[$ci]).Trim())
+        if ($cn -eq 0) { continue }
+        if ($allowAny) { continue }
+        if ($expectCode -ge 0 -and $cn -eq $expectCode -and ($expectIdx -eq 0 -or ($ci + 1) -eq $expectIdx)) { continue }
+        $unexpected += ('#' + ($ci + 1) + '=' + $cn)
+      }
+      # A DECLARATION THAT CANNOT BE APPLIED IS NOT A DECLARATION (Main, 30 Dec): if n points past
+      # the entries the beat produced, the declaration was never exercised - refuse instead of
+      # passing quietly with an index that matched nothing.
+      $declaredCmd = ''
+      if ($expectCode -ge 0 -and $expectIdx -ge 1 -and $expectIdx -le $script:lastBeatLines.Count) { $declaredCmd = [string]$script:lastBeatLines[$expectIdx - 1] }
+      if ($declaredCmd.Length -gt 90) { $declaredCmd = $declaredCmd.Substring(0, 90) }
+      Log ('COMMAND-EXIT codes=' + (($newCodes | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' entries=' + $newCodes.Count + ' typed_lines=' + $script:lastBeatLines.Count + ' allow_fail=' + ($af | ConvertTo-Json -Compress -ErrorAction SilentlyContinue) + ' n=' + $expectIdx + ' code=' + $expectCode + ' cmd="' + $declaredCmd + '" unexpected=' + (($unexpected -join ',')))
+      # THE INDEX MUST BE UNAMBIGUOUS (Main, 30 Dec): one entry per prompt cycle, one prompt per
+      # typed line - but a blank or comment-only line also costs a prompt cycle and adds an entry,
+      # which would shift every index after it. A declared beat whose entry count does not equal its
+      # typed-line count is ambiguous and refuses rather than guessing.
+      if ($expectCode -ge 0 -and $newCodes.Count -ne $script:lastBeatLines.Count) {
+        throw ('COMMAND-EXIT-INDEX-AMBIGUOUS: beat ' + $script:lastBeatId + ' typed ' + $script:lastBeatLines.Count + ' line(s) but produced ' + $newCodes.Count + ' exit entries - the declared index cannot be trusted; remove blank and comment-only lines from this beat')
+      }
+      if ($expectCode -ge 0 -and $expectIdx -ge 1 -and $expectIdx -gt $newCodes.Count) {
+        throw ('COMMAND-EXIT-DECLARATION-UNUSED: beat ' + $script:lastBeatId + ' declares allow_fail for command ' + $expectIdx + ' but the beat produced only ' + $newCodes.Count + ' exit entries - the declaration cannot be applied')
+      }
+      if ($unexpected.Count -gt 0) {
+        throw ('COMMAND-EXIT-NONZERO: beat ' + $script:lastBeatId + ' ended with exit ' + ($unexpected -join ',') + ' and the page did not declare that code - the command in the film failed')
+      }
+    }
+  }
+} catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('COMMAND-EXIT-UNREADABLE ' + $_.Exception.Message) }
+# TEXT half: the exit code cannot see a command that prints an error and returns 0.
+try {
+  if (Test-Path -LiteralPath $script:sessionLog) {
+    $sl = @(Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue)
+    if ($script:sessionSeen -lt 0) { $script:sessionSeen = $sl.Count }
+    $newS = @($sl | Select-Object -Skip $script:sessionSeen)
+    $script:sessionSeen = $sl.Count
+    # TWO PATTERN SETS (Main, 30 Dec). Shell failures mean the work did not run and fail the take.
+    # Checker vocabulary - WRONG, FAIL, PASS=, WARN=, ERROR=, STOPPED: - is NEVER a failure on its
+    # own: eleven pages across six lectures show those words on purpose, and L46 p15 exists to show
+    # PASS=0 WARN=0 ERROR=1. A gate that matches ERROR anywhere would fail a correct film.
+    $pat = 'command not found|not recognized as an internal or external command|Traceback \(most recent call last\)|ModuleNotFoundError|No such file or directory|Permission denied'
+    $patVocab = '\bWRONG\b|\bFAIL\b|PASS=|WARN=|ERROR=|STOPPED:'
+    $vocabHits = @($newS | Where-Object { ([string]$_) -match $patVocab })
+    if ($vocabHits.Count -gt 0) { Log ('COMMAND-VOCAB hits=' + $vocabHits.Count + ' beat=' + $script:lastBeatId + ' (checker words, not a failure - the page may be teaching them)') }
+    $hits = @($newS | Where-Object { ([string]$_) -match $pat })
+    if ($hits.Count -gt 0) {
+      $first = ([string]$hits[0]).Trim()
+      if ($first.Length -gt 140) { $first = $first.Substring(0, 140) }
+      Log ('COMMAND-ERROR-TEXT hits=' + $hits.Count + ' beat=' + $script:lastBeatId + ' allow_fail=' + $script:lastBeatAllowFail + ' first=' + $first)
+      $afT = $script:lastBeatAllowFail
+      if ($null -eq $afT -or $afT -eq $false) {
+        throw ('COMMAND-ERROR-TEXT: beat ' + $script:lastBeatId + ' printed an error in the film: ' + $first)
+      }
+    }
+  }
+} catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('COMMAND-ERROR-TEXT-UNREADABLE ' + $_.Exception.Message) }
+# FAILS-BY-DESIGN ASSERTED (Main, 30 Dec): the declaration is not a comment - if the page says the
+# film shows "WRONG fct_payments.sql", the session log for that beat must contain it. Compared
+# against the file on disk, not the screen: exact characters, no OCR, and whitespace runs collapsed
+# on both sides so the checker's column padding does not decide whether the gate passes.
+try {
+  if ($script:lastBeatFails -and $script:lastBeatFails.Count -gt 0) {
+    $logText = ''
+    # SCOPE (Main, 30 Dec): exactly this beat's slice of the log, never the whole file - a phrase
+    # printed by an EARLIER beat must not satisfy this beat's declaration. The slice is the lines
+    # added since the previous check, which is the same slice the exit codes are read from, so a
+    # long dbt build that scrolls the phrase far back is still covered: it is inside the beat.
+    $logText = (($newS) -join "`n")
+    $logNorm = ($logText -replace '\s+', ' ')
+    $missing = @()
+    foreach ($ph in $script:lastBeatFails) {
+      $needle = (([string]$ph) -replace '\s+', ' ').Trim()
+      if ($needle -and -not $logNorm.Contains($needle)) { $missing += $needle }
+    }
+    if ($missing.Count -gt 0) {
+      throw ('FAILS-BY-DESIGN-MISSING: beat ' + $script:lastBeatId + ' declared the page shows [' + ($missing -join ' ; ') + '] and the output does not contain it')
+    }
+    Log ('FAILS-BY-DESIGN-OK beat=' + $script:lastBeatId + ' phrases=' + $script:lastBeatFails.Count)
+  }
+} catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('FAILS-BY-DESIGN-UNREADABLE ' + $_.Exception.Message) }
+}
+
 function LogRaw([string]$m) {
   Write-Host $m
   Add-Content -LiteralPath $script:logFile -Value $m -Encoding UTF8
@@ -3139,113 +3254,8 @@ if ($want -eq 'PROBE') {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
-    # COMMAND-ERROR (Main, 30 Dec): read the exit statuses the PREVIOUS beat's commands wrote to
-    # disk, before this beat's screen is touched. A command that failed in the film fails the take
-    # and names the beat. A lecture that films a failure on purpose declares allow_fail on that beat.
-    try {
-      if (Test-Path -LiteralPath $script:exitLog) {
-        $codes = @(Get-Content -LiteralPath $script:exitLog -ErrorAction SilentlyContinue | Where-Object { ([string]$_).Trim() -match '^-?\d+$' })
-        if ($script:exitSeen -lt 0) { $script:exitSeen = $codes.Count }
-        $newCodes = @($codes | Select-Object -Skip $script:exitSeen)
-        $script:exitSeen = $codes.Count
-        $bad = @($newCodes | Where-Object { [int](([string]$_).Trim()) -ne 0 })
-        if ($bad.Count -gt 0) {
-          # allow_fail DECLARES THE CODE (Main, 30 Dec): dbt build exits non-zero whenever a test
-          # fails, and half these pages end with a failing test on purpose. The page says which code
-          # is the lesson - allow_fail: 1 - and any other code is still a failure. true means any.
-          # allow_fail NAMES THE COMMAND (Main, 30 Dec): every declared page runs more than one
-          # command - a checker that must fail and then a git commit that must succeed. Applied to the
-          # whole beat, a code would excuse a real failure in the other command. So the declaration is
-          # { "n": 2, "code": 1 }: the second command may exit 1, everything else must exit 0. The short
-          # form (allow_fail: 1) means command 1, which is what a single-command beat wants.
-          $af = $script:lastBeatAllowFail
-          $expectCode = -1; $expectIdx = 0; $allowAny = ($af -eq $true)
-          if ($null -ne $af -and -not $allowAny) {
-            if (([string]$af) -match '^\d+$') { $expectCode = [int]$af; $expectIdx = 1 }
-            else { try { if ($null -ne $af.n -and $null -ne $af.code) { $expectIdx = [int]$af.n; $expectCode = [int]$af.code } } catch { } }
-          }
-          $unexpected = @()
-          for ($ci = 0; $ci -lt $newCodes.Count; $ci++) {
-            $cn = [int](([string]$newCodes[$ci]).Trim())
-            if ($cn -eq 0) { continue }
-            if ($allowAny) { continue }
-            if ($expectCode -ge 0 -and $cn -eq $expectCode -and ($expectIdx -eq 0 -or ($ci + 1) -eq $expectIdx)) { continue }
-            $unexpected += ('#' + ($ci + 1) + '=' + $cn)
-          }
-          # A DECLARATION THAT CANNOT BE APPLIED IS NOT A DECLARATION (Main, 30 Dec): if n points past
-          # the entries the beat produced, the declaration was never exercised - refuse instead of
-          # passing quietly with an index that matched nothing.
-          $declaredCmd = ''
-          if ($expectCode -ge 0 -and $expectIdx -ge 1 -and $expectIdx -le $script:lastBeatLines.Count) { $declaredCmd = [string]$script:lastBeatLines[$expectIdx - 1] }
-          if ($declaredCmd.Length -gt 90) { $declaredCmd = $declaredCmd.Substring(0, 90) }
-          Log ('COMMAND-EXIT codes=' + (($newCodes | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' entries=' + $newCodes.Count + ' typed_lines=' + $script:lastBeatLines.Count + ' allow_fail=' + ($af | ConvertTo-Json -Compress -ErrorAction SilentlyContinue) + ' n=' + $expectIdx + ' code=' + $expectCode + ' cmd="' + $declaredCmd + '" unexpected=' + (($unexpected -join ',')))
-          # THE INDEX MUST BE UNAMBIGUOUS (Main, 30 Dec): one entry per prompt cycle, one prompt per
-          # typed line - but a blank or comment-only line also costs a prompt cycle and adds an entry,
-          # which would shift every index after it. A declared beat whose entry count does not equal its
-          # typed-line count is ambiguous and refuses rather than guessing.
-          if ($expectCode -ge 0 -and $newCodes.Count -ne $script:lastBeatLines.Count) {
-            throw ('COMMAND-EXIT-INDEX-AMBIGUOUS: beat ' + $script:lastBeatId + ' typed ' + $script:lastBeatLines.Count + ' line(s) but produced ' + $newCodes.Count + ' exit entries - the declared index cannot be trusted; remove blank and comment-only lines from this beat')
-          }
-          if ($expectCode -ge 0 -and $expectIdx -ge 1 -and $expectIdx -gt $newCodes.Count) {
-            throw ('COMMAND-EXIT-DECLARATION-UNUSED: beat ' + $script:lastBeatId + ' declares allow_fail for command ' + $expectIdx + ' but the beat produced only ' + $newCodes.Count + ' exit entries - the declaration cannot be applied')
-          }
-          if ($unexpected.Count -gt 0) {
-            throw ('COMMAND-EXIT-NONZERO: beat ' + $script:lastBeatId + ' ended with exit ' + ($unexpected -join ',') + ' and the page did not declare that code - the command in the film failed')
-          }
-        }
-      }
-    } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('COMMAND-EXIT-UNREADABLE ' + $_.Exception.Message) }
-    # TEXT half: the exit code cannot see a command that prints an error and returns 0.
-    try {
-      if (Test-Path -LiteralPath $script:sessionLog) {
-        $sl = @(Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue)
-        if ($script:sessionSeen -lt 0) { $script:sessionSeen = $sl.Count }
-        $newS = @($sl | Select-Object -Skip $script:sessionSeen)
-        $script:sessionSeen = $sl.Count
-        # TWO PATTERN SETS (Main, 30 Dec). Shell failures mean the work did not run and fail the take.
-        # Checker vocabulary - WRONG, FAIL, PASS=, WARN=, ERROR=, STOPPED: - is NEVER a failure on its
-        # own: eleven pages across six lectures show those words on purpose, and L46 p15 exists to show
-        # PASS=0 WARN=0 ERROR=1. A gate that matches ERROR anywhere would fail a correct film.
-        $pat = 'command not found|not recognized as an internal or external command|Traceback \(most recent call last\)|ModuleNotFoundError|No such file or directory|Permission denied'
-        $patVocab = '\bWRONG\b|\bFAIL\b|PASS=|WARN=|ERROR=|STOPPED:'
-        $vocabHits = @($newS | Where-Object { ([string]$_) -match $patVocab })
-        if ($vocabHits.Count -gt 0) { Log ('COMMAND-VOCAB hits=' + $vocabHits.Count + ' beat=' + $script:lastBeatId + ' (checker words, not a failure - the page may be teaching them)') }
-        $hits = @($newS | Where-Object { ([string]$_) -match $pat })
-        if ($hits.Count -gt 0) {
-          $first = ([string]$hits[0]).Trim()
-          if ($first.Length -gt 140) { $first = $first.Substring(0, 140) }
-          Log ('COMMAND-ERROR-TEXT hits=' + $hits.Count + ' beat=' + $script:lastBeatId + ' allow_fail=' + $script:lastBeatAllowFail + ' first=' + $first)
-          $afT = $script:lastBeatAllowFail
-          if ($null -eq $afT -or $afT -eq $false) {
-            throw ('COMMAND-ERROR-TEXT: beat ' + $script:lastBeatId + ' printed an error in the film: ' + $first)
-          }
-        }
-      }
-    } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('COMMAND-ERROR-TEXT-UNREADABLE ' + $_.Exception.Message) }
-    # FAILS-BY-DESIGN ASSERTED (Main, 30 Dec): the declaration is not a comment - if the page says the
-    # film shows "WRONG fct_payments.sql", the session log for that beat must contain it. Compared
-    # against the file on disk, not the screen: exact characters, no OCR, and whitespace runs collapsed
-    # on both sides so the checker's column padding does not decide whether the gate passes.
-    try {
-      if ($script:lastBeatFails -and $script:lastBeatFails.Count -gt 0) {
-        $logText = ''
-        # SCOPE (Main, 30 Dec): exactly this beat's slice of the log, never the whole file - a phrase
-        # printed by an EARLIER beat must not satisfy this beat's declaration. The slice is the lines
-        # added since the previous check, which is the same slice the exit codes are read from, so a
-        # long dbt build that scrolls the phrase far back is still covered: it is inside the beat.
-        $logText = (($newS) -join "`n")
-        $logNorm = ($logText -replace '\s+', ' ')
-        $missing = @()
-        foreach ($ph in $script:lastBeatFails) {
-          $needle = (([string]$ph) -replace '\s+', ' ').Trim()
-          if ($needle -and -not $logNorm.Contains($needle)) { $missing += $needle }
-        }
-        if ($missing.Count -gt 0) {
-          throw ('FAILS-BY-DESIGN-MISSING: beat ' + $script:lastBeatId + ' declared the page shows [' + ($missing -join ' ; ') + '] and the output does not contain it')
-        }
-        Log ('FAILS-BY-DESIGN-OK beat=' + $script:lastBeatId + ' phrases=' + $script:lastBeatFails.Count)
-      }
-    } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('FAILS-BY-DESIGN-UNREADABLE ' + $_.Exception.Message) }
+    # judge the PREVIOUS beat before this one touches the screen (and once more at take end for the last)
+    Check-BeatOutcome
     $script:lastBeatId = [string]$b.id
     $script:lastBeatAllowFail = $b.allow_fail
     $script:lastBeatLines = @($b.lines)
@@ -3811,113 +3821,8 @@ if ($want -eq 'GUI') {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
-    # COMMAND-ERROR (Main, 30 Dec): read the exit statuses the PREVIOUS beat's commands wrote to
-    # disk, before this beat's screen is touched. A command that failed in the film fails the take
-    # and names the beat. A lecture that films a failure on purpose declares allow_fail on that beat.
-    try {
-      if (Test-Path -LiteralPath $script:exitLog) {
-        $codes = @(Get-Content -LiteralPath $script:exitLog -ErrorAction SilentlyContinue | Where-Object { ([string]$_).Trim() -match '^-?\d+$' })
-        if ($script:exitSeen -lt 0) { $script:exitSeen = $codes.Count }
-        $newCodes = @($codes | Select-Object -Skip $script:exitSeen)
-        $script:exitSeen = $codes.Count
-        $bad = @($newCodes | Where-Object { [int](([string]$_).Trim()) -ne 0 })
-        if ($bad.Count -gt 0) {
-          # allow_fail DECLARES THE CODE (Main, 30 Dec): dbt build exits non-zero whenever a test
-          # fails, and half these pages end with a failing test on purpose. The page says which code
-          # is the lesson - allow_fail: 1 - and any other code is still a failure. true means any.
-          # allow_fail NAMES THE COMMAND (Main, 30 Dec): every declared page runs more than one
-          # command - a checker that must fail and then a git commit that must succeed. Applied to the
-          # whole beat, a code would excuse a real failure in the other command. So the declaration is
-          # { "n": 2, "code": 1 }: the second command may exit 1, everything else must exit 0. The short
-          # form (allow_fail: 1) means command 1, which is what a single-command beat wants.
-          $af = $script:lastBeatAllowFail
-          $expectCode = -1; $expectIdx = 0; $allowAny = ($af -eq $true)
-          if ($null -ne $af -and -not $allowAny) {
-            if (([string]$af) -match '^\d+$') { $expectCode = [int]$af; $expectIdx = 1 }
-            else { try { if ($null -ne $af.n -and $null -ne $af.code) { $expectIdx = [int]$af.n; $expectCode = [int]$af.code } } catch { } }
-          }
-          $unexpected = @()
-          for ($ci = 0; $ci -lt $newCodes.Count; $ci++) {
-            $cn = [int](([string]$newCodes[$ci]).Trim())
-            if ($cn -eq 0) { continue }
-            if ($allowAny) { continue }
-            if ($expectCode -ge 0 -and $cn -eq $expectCode -and ($expectIdx -eq 0 -or ($ci + 1) -eq $expectIdx)) { continue }
-            $unexpected += ('#' + ($ci + 1) + '=' + $cn)
-          }
-          # A DECLARATION THAT CANNOT BE APPLIED IS NOT A DECLARATION (Main, 30 Dec): if n points past
-          # the entries the beat produced, the declaration was never exercised - refuse instead of
-          # passing quietly with an index that matched nothing.
-          $declaredCmd = ''
-          if ($expectCode -ge 0 -and $expectIdx -ge 1 -and $expectIdx -le $script:lastBeatLines.Count) { $declaredCmd = [string]$script:lastBeatLines[$expectIdx - 1] }
-          if ($declaredCmd.Length -gt 90) { $declaredCmd = $declaredCmd.Substring(0, 90) }
-          Log ('COMMAND-EXIT codes=' + (($newCodes | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' entries=' + $newCodes.Count + ' typed_lines=' + $script:lastBeatLines.Count + ' allow_fail=' + ($af | ConvertTo-Json -Compress -ErrorAction SilentlyContinue) + ' n=' + $expectIdx + ' code=' + $expectCode + ' cmd="' + $declaredCmd + '" unexpected=' + (($unexpected -join ',')))
-          # THE INDEX MUST BE UNAMBIGUOUS (Main, 30 Dec): one entry per prompt cycle, one prompt per
-          # typed line - but a blank or comment-only line also costs a prompt cycle and adds an entry,
-          # which would shift every index after it. A declared beat whose entry count does not equal its
-          # typed-line count is ambiguous and refuses rather than guessing.
-          if ($expectCode -ge 0 -and $newCodes.Count -ne $script:lastBeatLines.Count) {
-            throw ('COMMAND-EXIT-INDEX-AMBIGUOUS: beat ' + $script:lastBeatId + ' typed ' + $script:lastBeatLines.Count + ' line(s) but produced ' + $newCodes.Count + ' exit entries - the declared index cannot be trusted; remove blank and comment-only lines from this beat')
-          }
-          if ($expectCode -ge 0 -and $expectIdx -ge 1 -and $expectIdx -gt $newCodes.Count) {
-            throw ('COMMAND-EXIT-DECLARATION-UNUSED: beat ' + $script:lastBeatId + ' declares allow_fail for command ' + $expectIdx + ' but the beat produced only ' + $newCodes.Count + ' exit entries - the declaration cannot be applied')
-          }
-          if ($unexpected.Count -gt 0) {
-            throw ('COMMAND-EXIT-NONZERO: beat ' + $script:lastBeatId + ' ended with exit ' + ($unexpected -join ',') + ' and the page did not declare that code - the command in the film failed')
-          }
-        }
-      }
-    } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('COMMAND-EXIT-UNREADABLE ' + $_.Exception.Message) }
-    # TEXT half: the exit code cannot see a command that prints an error and returns 0.
-    try {
-      if (Test-Path -LiteralPath $script:sessionLog) {
-        $sl = @(Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue)
-        if ($script:sessionSeen -lt 0) { $script:sessionSeen = $sl.Count }
-        $newS = @($sl | Select-Object -Skip $script:sessionSeen)
-        $script:sessionSeen = $sl.Count
-        # TWO PATTERN SETS (Main, 30 Dec). Shell failures mean the work did not run and fail the take.
-        # Checker vocabulary - WRONG, FAIL, PASS=, WARN=, ERROR=, STOPPED: - is NEVER a failure on its
-        # own: eleven pages across six lectures show those words on purpose, and L46 p15 exists to show
-        # PASS=0 WARN=0 ERROR=1. A gate that matches ERROR anywhere would fail a correct film.
-        $pat = 'command not found|not recognized as an internal or external command|Traceback \(most recent call last\)|ModuleNotFoundError|No such file or directory|Permission denied'
-        $patVocab = '\bWRONG\b|\bFAIL\b|PASS=|WARN=|ERROR=|STOPPED:'
-        $vocabHits = @($newS | Where-Object { ([string]$_) -match $patVocab })
-        if ($vocabHits.Count -gt 0) { Log ('COMMAND-VOCAB hits=' + $vocabHits.Count + ' beat=' + $script:lastBeatId + ' (checker words, not a failure - the page may be teaching them)') }
-        $hits = @($newS | Where-Object { ([string]$_) -match $pat })
-        if ($hits.Count -gt 0) {
-          $first = ([string]$hits[0]).Trim()
-          if ($first.Length -gt 140) { $first = $first.Substring(0, 140) }
-          Log ('COMMAND-ERROR-TEXT hits=' + $hits.Count + ' beat=' + $script:lastBeatId + ' allow_fail=' + $script:lastBeatAllowFail + ' first=' + $first)
-          $afT = $script:lastBeatAllowFail
-          if ($null -eq $afT -or $afT -eq $false) {
-            throw ('COMMAND-ERROR-TEXT: beat ' + $script:lastBeatId + ' printed an error in the film: ' + $first)
-          }
-        }
-      }
-    } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('COMMAND-ERROR-TEXT-UNREADABLE ' + $_.Exception.Message) }
-    # FAILS-BY-DESIGN ASSERTED (Main, 30 Dec): the declaration is not a comment - if the page says the
-    # film shows "WRONG fct_payments.sql", the session log for that beat must contain it. Compared
-    # against the file on disk, not the screen: exact characters, no OCR, and whitespace runs collapsed
-    # on both sides so the checker's column padding does not decide whether the gate passes.
-    try {
-      if ($script:lastBeatFails -and $script:lastBeatFails.Count -gt 0) {
-        $logText = ''
-        # SCOPE (Main, 30 Dec): exactly this beat's slice of the log, never the whole file - a phrase
-        # printed by an EARLIER beat must not satisfy this beat's declaration. The slice is the lines
-        # added since the previous check, which is the same slice the exit codes are read from, so a
-        # long dbt build that scrolls the phrase far back is still covered: it is inside the beat.
-        $logText = (($newS) -join "`n")
-        $logNorm = ($logText -replace '\s+', ' ')
-        $missing = @()
-        foreach ($ph in $script:lastBeatFails) {
-          $needle = (([string]$ph) -replace '\s+', ' ').Trim()
-          if ($needle -and -not $logNorm.Contains($needle)) { $missing += $needle }
-        }
-        if ($missing.Count -gt 0) {
-          throw ('FAILS-BY-DESIGN-MISSING: beat ' + $script:lastBeatId + ' declared the page shows [' + ($missing -join ' ; ') + '] and the output does not contain it')
-        }
-        Log ('FAILS-BY-DESIGN-OK beat=' + $script:lastBeatId + ' phrases=' + $script:lastBeatFails.Count)
-      }
-    } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('FAILS-BY-DESIGN-UNREADABLE ' + $_.Exception.Message) }
+    # judge the PREVIOUS beat before this one touches the screen (and once more at take end for the last)
+    Check-BeatOutcome
     $script:lastBeatId = [string]$b.id
     $script:lastBeatAllowFail = $b.allow_fail
     $script:lastBeatLines = @($b.lines)
@@ -5627,6 +5532,11 @@ if ($script:expectText -and $script:expectText.Count -gt 0) {
 if ($script:fileFail -ne 0) {
   throw ('FILE-GATE: ' + $script:fileFail + ' file check(s) failed on this take; a take whose saved file does not match what was asked for is not delivered')
 }
+# LAST-BEAT (Main, 30 Dec): the beat checks run at the start of the NEXT beat, so until this line
+# existed the final beat of every film was never judged - no exit code, no phrase assertion, and a
+# lecture could end on a failed command and still be called PASS. Judge it now, before the verdict.
+Log ('LAST-BEAT-CHECK beat=' + $script:lastBeatId)
+Check-BeatOutcome
 $hl = 'TAKE-HEALTH=' + $health + ' sync_unmeasured=' + $syncUnmeasured.Count + ' beats=' + $beatsOut + ' pages=' + $pageCount + ' opened_ok=' + $script:openOk + ' opened_fail=' + $script:openFail + ' verify_fail=' + $script:verifyFail + ' files_checked=' + $script:fileCheck + ' files_fail=' + $script:fileFail + ' clip=' + $capTake + ' bytes=' + $takeBytes + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }) + ' inputs=main@' + $env:GITHUB_SHA + ' run=' + $env:GITHUB_RUN_ID
 Log $hl
 Write-Host $hl
