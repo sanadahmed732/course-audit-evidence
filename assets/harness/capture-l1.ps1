@@ -2271,6 +2271,7 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
     # terminal root has no descendants, the query throws, or the count is right and the marker is wrong.
     $procMaxDesc = 0
     $procMaxGrand = 0
+    $procPeak = 0
     $procErr = ''
     $procRootName = ''
     # BAND-SETTLE-IN-WAIT (Main, 30 Dec 10:12): the post-beat copy of this wait settles a command in
@@ -2294,10 +2295,17 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
           if ($dN.Count -gt $procMaxDesc) { $procMaxDesc = $dN.Count }
           if ($busyN -gt $procMaxGrand) { $procMaxGrand = $busyN }
         } catch { if (-not $procErr) { $procErr = $_.Exception.Message } }
-        if ($busyN -gt 0) { $procBusySeen = $true; $procQuietPolls = 0 }
-        elseif ($procBusySeen) { $procQuietPolls++ }
-        if ($procBusySeen -and $procQuietPolls -ge 2) {
-          Log ('PROMPTWAIT=proc-summary polls=' + $procPollCount + ' root=' + $procRoot + ' name=' + $procRootName + ' max_desc=' + $procMaxDesc + ' max_grand=' + $procMaxGrand + ' seen=' + $procBusySeen + ' err=' + ($procErr -replace "`r?`n", ' '))
+        # PROC-PEAK (Main, 30 Dec 10:32): the first run with the summary line answered the question.
+        # root=3452 name=mintty max_desc=5 max_grand=2 seen=True - the tree is visible and two
+        # grandchildren are there for the whole wait, so "no grandchildren" never becomes true and the
+        # detector could never fire. The terminal keeps two long-lived children of its own; a command
+        # is the count RISING above what was already there and then falling back. So the marker is the
+        # peak seen during the wait, not zero.
+        if ($busyN -gt $procPeak) { $procPeak = $busyN }
+        if ($busyN -gt 0) { $procBusySeen = $true }
+        if ($procBusySeen -and ($busyN -lt $procPeak)) { $procQuietPolls++ } else { $procQuietPolls = 0 }
+        if ($procBusySeen -and $procPeak -gt 0 -and $procQuietPolls -ge 2) {
+          Log ('PROMPTWAIT=proc-summary polls=' + $procPollCount + ' root=' + $procRoot + ' name=' + $procRootName + ' max_desc=' + $procMaxDesc + ' max_grand=' + $procMaxGrand + ' peak=' + $procPeak + ' seen=' + $procBusySeen + ' err=' + ($procErr -replace "`r?`n", ' '))
           Log ('PROMPTWAIT=proc-tree waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' root_pid=' + $procRoot + ' polls=' + $procPollCount)
           $script:beatReadyOk = $true
           return 'ok'
@@ -2354,7 +2362,7 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
       }
       Start-Sleep -Milliseconds 180
     }
-    Log ('PROMPTWAIT=proc-summary polls=' + $procPollCount + ' root=' + $procRoot + ' name=' + $procRootName + ' max_desc=' + $procMaxDesc + ' max_grand=' + $procMaxGrand + ' seen=' + $procBusySeen + ' err=' + ($procErr -replace "`r?`n", ' '))
+    Log ('PROMPTWAIT=proc-summary polls=' + $procPollCount + ' root=' + $procRoot + ' name=' + $procRootName + ' max_desc=' + $procMaxDesc + ' max_grand=' + $procMaxGrand + ' peak=' + $procPeak + ' seen=' + $procBusySeen + ' err=' + ($procErr -replace "`r?`n", ' '))
     Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' budget=' + $timeoutMs)
     if ($maxInk -lt 3) {
       # BLANK-SCREEN (Main, 30 Dec): an empty terminal is not proof the command ran - the focus may
