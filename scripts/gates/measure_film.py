@@ -34,7 +34,9 @@ def duration(film):
 
 
 def silences(film, dur):
-    r = run(["ffmpeg", "-v", "info", "-i", film, "-af",
+    # -vn: the silence pass only needs the audio graph; decoding the video too made this
+    # gate the slowest step on a 500 s film. Same threshold, same 0.5 s minimum.
+    r = run(["ffmpeg", "-v", "info", "-i", film, "-vn", "-af",
              "silencedetect=noise=%s:d=%s" % (SILENCE_DB, SILENCE_MIN),
              "-f", "null", "-"])
     starts = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", r.stderr)]
@@ -60,49 +62,6 @@ def frame_sig(path):
     px2 = list(im2.get_flattened_data()) if hasattr(im2, "get_flattened_data") else list(im2.getdata())
     colour = tuple(int(v) for p in px2 for v in (p if isinstance(p, tuple) else (p,)))
     return (h, colour)
-
-
-# Measured on 29/30 Dec: a real page turn moves 3.6-9.7% of the cells of a 160x90 grey frame by more
-# than 12 levels; typing moves 0.1%. The bar sits at 2% - twenty times above typing, below the
-# smallest page turn seen - so a letter appearing is not a page turn and a page cut always is.
-SILENCE_MIN_FOR_PAGE_CHANGE = 1.0   # a cut in half a second of quiet is not the defect
-PAGE_DIFF_RATIO = 0.02
-PAGE_DIFF_LEVEL = 12
-
-
-def page_changes(film, fps=2, size=(160, 90)):
-    """Times where the whole picture turns, not where a letter appears.
-
-    Two consecutive frames are compared as a coarse grey grid: a change counts only when at least
-    PAGE_DIFF_RATIO of the cells move by more than PAGE_DIFF_LEVEL grey levels. Typing changes a
-    handful of cells in one line, so it stays below the bar; a page cut changes the whole frame.
-    """
-    from PIL import Image
-    tmp = tempfile.mkdtemp(prefix="pages_")
-    r = run(["ffmpeg", "-v", "error", "-i", film, "-vf",
-             "fps=%d,scale=%d:%d,format=gray" % (fps, size[0], size[1]),
-             "-q:v", "3", os.path.join(tmp, "p%05d.jpg")])
-    if r.returncode != 0:
-        return None
-    files = sorted(f for f in os.listdir(tmp) if f.endswith(".jpg"))
-    prev, changes = None, []
-    n = size[0] * size[1]
-    for i, f in enumerate(files):
-        px = list(Image.open(os.path.join(tmp, f)).convert("L").getdata())
-        if prev is not None:
-            moved = sum(1 for a, b in zip(px, prev) if abs(a - b) > PAGE_DIFF_LEVEL)
-            if moved >= PAGE_DIFF_RATIO * n:
-                changes.append(round(i / float(fps), 2))
-        prev = px
-        try:
-            os.remove(os.path.join(tmp, f))
-        except OSError:
-            pass
-    try:
-        os.rmdir(tmp)
-    except OSError:
-        pass
-    return changes
 
 
 def repeated_pages(film):
@@ -165,6 +124,20 @@ def main():
     bad = [g for g in gaps if g[1] > GAP_BAD]
     longest = max(gaps, key=lambda g: g[1]) if gaps else (0.0, 0.0)
     print("SILENCE_PCT %.1f %%" % pct)
+    # PAD-VS-SILENCE (Main, 30 Dec): one number does not say whether the silence is fill the build
+    # added or waiting the take filmed. normalize.json knows the fill; report both.
+    norm = None
+    for a in sys.argv[2:]:
+        if a.endswith('normalize.json') and os.path.exists(a):
+            norm = a
+    if norm:
+        rows = json.load(open(norm))
+        pad = sum(float(r['pad'][1:-1]) for r in rows if isinstance(r, dict) and 'pad' in r)
+        print("PAD_TOTAL %.2f s" % pad)
+        print("PAD_PCT %.1f %%" % ((100.0 * pad / dur) if dur else 0.0))
+        print("SILENCE_MINUS_PAD %.1f %%" % (pct - ((100.0 * pad / dur) if dur else 0.0)))
+    else:
+        print("PAD_TOTAL UNMEASURABLE (pass <segdir>/normalize.json as the second argument)")
     print("SILENCE_GAPS_OVER_2S %d" % len(bad))
     print("LONGEST_SILENCE %.2f s at %.2f s" % (longest[1], longest[0]))
     print("LONGEST_SILENCE_IN_SEGMENT %.2f s at %.2f s" % (longest[1], longest[0]))
@@ -175,7 +148,9 @@ def main():
                 "gaps_over_2s_list": [[round(a, 1), round(b, 2)] for a, b in bad]})
 
     # PAGE_CHANGE_IN_SILENCE (Main, 29 Dec): lecture 7 turned the screen for 32 s with the voice
-    # silent. A cut that lands inside a silence longer than 0.5 s is that defect, measured on the
+    # silent. Main, 30 Dec: the silence rule is one rule - nothing 2 s or longer - so a natural pause
+    # between two sentences no longer fails a cut. A cut inside a silence of GAP_BAD or more is that
+    # defect, measured on the
     # finished film: the picture moves while nothing is being said.
     page_changes_in_silence = None
     rep = repeated_pages(film)
@@ -185,21 +160,16 @@ def main():
     else:
         print("REPEATED_PAGES %d (of %d pages)" % (rep["repeats"], rep["pages"]))
         out.update({k: v for k, v in rep.items() if k != "changes"})
-        changes = page_changes(film)
-        if changes is None:
-            print("PAGE_CHANGE_IN_SILENCE UNMEASURABLE")
-            failed.append("page_change_in_silence")
-        elif gaps:
+        if gaps and rep.get("changes") is not None:
             hits = []
-            for t_change in changes:
+            for t_change in rep["changes"]:
                 for gs, glen in gaps:
-                    if glen > SILENCE_MIN_FOR_PAGE_CHANGE and gs <= t_change <= gs + glen:
+                    if glen >= GAP_BAD and gs <= t_change <= gs + glen:
                         hits.append([t_change, round(gs, 2), round(glen, 2)])
                         break
             page_changes_in_silence = len(hits)
             print("PAGE_CHANGE_IN_SILENCE %d" % page_changes_in_silence)
             out["page_change_in_silence"] = page_changes_in_silence
-            out["page_changes_total"] = len(changes)
             out["page_change_in_silence_list"] = hits[:20]
         else:
             print("PAGE_CHANGE_IN_SILENCE UNMEASURABLE")
