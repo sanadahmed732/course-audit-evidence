@@ -1051,6 +1051,7 @@ $script:pendingOpenLeaf = $null
 $script:beatTypedTexts = @()
 $script:unseenBeats = @{}
 $script:pageTyped = @()
+$script:expectPending = @()
 $script:curPage = ''
 $script:beats = 0
 $script:openOk = 0
@@ -3125,6 +3126,24 @@ if ($want -eq 'GUI') {
     Log ('INDENT-GATE-DONE why=' + $why + ' files=' + $files.Count + ' lines=' + $checked)
     $script:pageTyped = @()
   }
+  function Check-PendingExpects([string]$why) {
+    # EXPECT-PATH-DEFER, second half. Every path a beat declared and could not see yet is checked
+    # here. A path that still does not exist is a failure at this moment - the deferral moves the
+    # check, it does not remove it.
+    if (-not $script:expectPending -or $script:expectPending.Count -eq 0) { return }
+    $still = @()
+    foreach ($ep in $script:expectPending) {
+      $bid = [string]$ep[0]; $pth = [string]$ep[1]
+      if (Test-Path -LiteralPath $pth) { Log ('EXPECT-PATH-OK why=' + $why + ' beat=' + $bid + ' path=' + $pth) }
+      else { $still += ,@($bid, $pth) }
+    }
+    if ($still.Count -gt 0) {
+      foreach ($st in $still) { Log ('EXPECT-PATH-MISSING why=' + $why + ' beat=' + $st[0] + ' path=' + $st[1]) }
+      $first = $still[0]
+      throw ('EXPECT-PATH-MISSING ' + $first[0] + ': the page opened a file and it is still not on disk at ' + $why + ' (' + $first[1] + ')')
+    }
+    $script:expectPending = @()
+  }
   function Assert-PendingSaved([string]$why, [string]$newPath = '') {
     # PAGE-CLOSE (Main, 30 Dec 04:20): a page is often split over several beats and only the last one
     # saves the file (12-P02 writes try_args.py, 12-P02B continues, 12-P02C holds key:^s). A check at
@@ -3205,6 +3224,7 @@ if ($want -eq 'GUI') {
     if ($script:curPage -and ([string]$b.page) -and ([string]$b.page -ne $script:curPage)) {
       Assert-PendingSaved ('page-close ' + $script:curPage)
       Check-PageIndent ('page-close ' + $script:curPage)
+      Check-PendingExpects ('page-close ' + $script:curPage)
     }
     if ([string]$b.page) { $script:curPage = [string]$b.page }
     # The gate belongs here, not before the loop: the staging beats are what open VS Code and
@@ -4063,6 +4083,7 @@ if ($want -eq 'GUI') {
               # the file exists now: the page's typed lines are compared against it from disk
               $script:beatOpenPath = [string]$fp
               Check-PageIndent 'save'
+              Check-PendingExpects 'save'
               $raw = ''
               try { $raw = [System.IO.File]::ReadAllText($fp) } catch { }
               $sha = (Get-FileHash -LiteralPath $fp -Algorithm SHA256).Hash.ToLower()
@@ -4553,8 +4574,13 @@ if ($want -eq 'GUI') {
           Log ('EXPECT-PATH-DERIVED beat=' + $b.id + ' declared=' + $declared + ' used=' + $derived)
           $expPath = $derived
         } elseif ($openItems.Count -gt 0) {
-          Log ('EXPECT-PATH-MISSING beat=' + $b.id + ' declared=' + $declared + ' derived=[' + $derived + ']')
-          throw ('EXPECT-PATH-MISSING ' + $b.id + ': the page opens a file but there is no file to verify (declared ' + $declared + ', derived ' + $derived + ')')
+          # EXPECT-PATH-DEFER (Main, 30 Dec 06:54): this threw at the typing beat, on pages whose whole
+          # point is that the file is created by the ^s two beats later (12/2 12-P02 try_args.py, 48/2
+          # Q04_C2 marts.yml). No gate may verify a file before the page saves it: the path is resolved
+          # here, recorded, and checked at the save, at page close, or at take end - whichever comes
+          # first. The rule is checked there, not dropped: a file that never appears still fails.
+          Log ('EXPECT-PATH-DEFER beat=' + $b.id + ' path=' + $expPath + ' - not on disk yet; checked at the save, page close or take end')
+          $script:expectPending += ,@([string]$b.id, [string]$expPath)
         } else {
           $script:expectText += ,@([string]$b.id, [string]$b.expect)
           Log ('EXPECT-TEXT-DECLARED beat=' + $b.id + ' text=' + $b.expect)
@@ -4620,6 +4646,7 @@ if ($want -eq 'GUI') {
   }
   Assert-PendingSaved 'take-end'
   Check-PageIndent 'take-end'
+  Check-PendingExpects 'take-end'
   Log ('VERIFY-COUNT expected=' + $script:verifyExpected + ' got=' + $script:verifySeen)
   if ($script:verifySeen -ne $script:verifyExpected) { $script:verifyFail++ }
   if ($script:verifySeen -ne $script:verifyExpected) { Log 'VERIFY-MISMATCH: a beat declared a verify and no VERIFY line was produced'; throw 'VERIFY_MISMATCH' }
