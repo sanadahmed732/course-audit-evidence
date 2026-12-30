@@ -1,0 +1,1752 @@
+**********************
+PowerShell transcript start
+Start time: 20261230002816
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\181cdf07-8e94-4323-8229-920a26cb42df.ps1'
+Process ID: 6544
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+00:28:16 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1 sha256=96e974b586a141e5ba57a3681f4881dafeb470368ef475f34e0f15963b7fefac bytes=239300
+00:28:16 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+00:28:16 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+00:28:16 NOTIF-FAIL Attempted to perform an unauthorized operation.
+00:28:16 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+00:28:21 DISPLAY_SET rc=0
+SCREEN=1920x1080
+00:29:08 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+00:29:08 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+00:29:11 DUCKDB-OK 2.0.1
+00:29:11 STAGE=C:\course\01 with data, scripts, logs
+00:29:11 STAGE-CONTROL=C:\course\01-foundations\hello.py
+00:29:11 STAGE=assets/l2 into 02\scripts (early)
+00:29:11 STAGE=C:\course\02 with inbox, data, scripts, logs
+00:29:13 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+00:29:13 STAGE05-SOURCE=out/BEATSET-L43P1.json stage05=False
+00:29:13 STAGEL1=True src=out/BEATSET-L43P1.json
+00:29:13 STAGE=files from assets/l1
+00:29:24 PYMANAGER=msstore 0
+00:29:28 LEGACYLAUNCHER=0
+00:30:32 VSCODE=winget 0
+00:30:43 VSCODE=unpacked
+00:30:43 BASH=C:\Program Files\Git\bin\bash.exe
+00:30:43 TWOWIN-FLAG=False
+00:30:43 TYPE-FLOOR value=45 TYPE-CAP value=400
+00:30:43 TAKE-MODE=crop
+00:30:43 CLIPBOARD-PROBE ok=True len=13
+00:30:43 STARTDIR=/c/de-course/lecture-43 FROM=out/BEATSET-L43P1.json
+00:30:43 LECTURE-DIR-CLEAN 43
+00:30:43 PRESTAGE rc=0 cmd=mkdir -p /c/de-course
+00:30:44 PRESTAGE rc=0 cmd=export PATH="/c/pg18/pgsql/bin:$PATH"
+00:30:44 PRESTAGE rc=0 cmd=export PGDATABASE=postgres
+00:30:44 PRESTAGE rc=0 cmd=mkdir -p /c/vscode/bin && printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version
+00:30:44 PRESTAGE rc=0 cmd=mkdir -p /c/course/17/shop-db
+00:30:45 PRESTAGE rc=0 cmd=[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\nexport PGPORT=5432\nexport PGUSER=postgres\nexport PGPASSWORD=%s\nexport PGDATABASE=postgres\n' "${PGPASSWORD:-not-a-real-password}" > /c/course/17/shop-db/pg.env
+00:30:45 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l43/camera_lecture_43.py /c/de-course/
+00:30:45 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l43/check_lecture_43.py /c/de-course/
+00:30:45 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l43/check_lecture_43_part_two.py /c/de-course/
+00:30:45 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l43/start_lecture_43.py /c/de-course/
+00:30:45 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l43/model_answers_lecture_43.py /c/de-course/ 2>/dev/null || true
+00:30:46 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l43/model_answers_lecture_43_part_two.py /c/de-course/ 2>/dev/null || true
+00:30:46 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l43/pages.json /c/de-course/ 2>/dev/null || true
+00:30:46 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l43/part-two-pages.json /c/de-course/ 2>/dev/null || true
+00:30:47 PRESTAGE rc=0 cmd=cd /c/de-course && python start_lecture_43.py < /dev/null
+00:30:47 PRESTAGE-OK startDir=/c/de-course/lecture-43
+00:30:47 RC=PS1='\w \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/de-course/lecture-43 |
+00:30:47 HARNESS-SHA256=96e974b586a141e5ba57a3681f4881dafeb470368ef475f34e0f15963b7fefac path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1
+00:30:47 HARNESS-PIN 96e974b586a1 full=96e974b586a141e5ba57a3681f4881dafeb470368ef475f34e0f15963b7fefac path=assets/harness/capture-l1.ps1
+00:30:47 HARNESS-GUARD local=assets match=ok pin=96e974b586a1
+00:30:47 MINTTYRC=C:\Users\runneradmin\.minttyrc FONT=Consolas HEIGHT=28
+00:30:47 RUNNER=C:\Users\RUNNER~1\AppData\Local\Temp\course-run.cmd
+00:30:48 MINTTY_PID=2816
+00:30:51 TERM_HWND=393876 TITLE=GITBASH-CAPTURE
+00:30:51 MINTTY_CLIENT=1924x776 CELL=17.18x43.11
+00:30:53 TERM_RECT=-8,-8,1928,1040
+00:30:53 MINTTY_CLIENT_MAX=1920x1009
+00:30:53 TERMCLIENT_ORIGIN=0,23 size=1920x1009 take=1920x1009
+00:30:54 CLEARED_LAUNCHER
+00:30:55 GUIPROFILE=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile
+00:30:55 EDITOR-PROFILE-SEED path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=851e993c29206a27 bytes=1249
+00:30:55 EDITOR-PROFILE path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=851e993c29206a27 bytes=1249 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+00:30:55 EDITOR-PROFILE path=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json sha256=851e993c29206a27 bytes=1249 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+00:30:57 WARM-FROM-BEATSET=C:/de-course
+00:30:57 VSCODE-EXE=C:\vscode\Code.exe
+00:31:08 GUIWARM=hwnd 197252 rect 0,0,1920,1080 FULL=True title de-course - Visual Studio Code [Administrator]
+00:31:09 SHELL=hidden taskbar+icons
+00:31:09 TASKBAR auto-hide=on hidden-before-recording=true
+00:31:10 WINDOW-SPAN 1908 px of 1920
+00:31:10 CLEAR-AFTER-FIT ctrl-l
+00:31:13 REC=started
+00:31:14 LECTURE-FROM-BRANCH=capture/l43
+00:31:14 CUE=GUI LECTURE=43 beatsetCue=True
+00:31:14 BEATSET-PROOF file=out/BEATSET-L43P1.json lecture=43 session=l43p1-capture beats=84 first_page=P01_C1
+00:31:14 GUARD=pass file=out/BEATSET-L43P1.json lecture=43 cwd=/c/de-course/lecture-43
+00:31:14 DRYRUN-PRESTAGE paths=15
+00:31:14 DRYRUN file=out/BEATSET-L43P1.json cwd=/c/de-course/lecture-43 paths_checked=25 created_by_beats=25 failures=0
+00:31:14 BEATSET=l43p1-capture BEATS=84
+00:31:14 NEXT_CAPTURE=GUI LINES=0
+00:31:17 PREFLIGHT-GATE-FRAME out\gui-gate.png
+00:31:18 PREFLIGHT-GATE raw={"frame": "out\\gui-gate.png", "ok": true, "reasons": [], "editor_inked": 0.079, "tab_inked": 0.62} |
+00:31:18 PREFLIGHT-GATE pass reasons=0
+00:31:18 BEAT_START=P01_C1 AT=8.048
+00:31:18 FIXTURE-OK P01_C1
+00:31:19 GUI=wait 500
+00:31:20 BEAT_START=P01_C2 AT=9.78
+00:31:20 FIXTURE-OK P01_C2
+00:31:20 GUI=wait 500
+00:31:22 BEAT_START=P01_C3 AT=11.5
+00:31:22 FIXTURE-OK P01_C3
+00:31:22 GUI=wait 500
+00:31:23 BEAT_START=P02_C1 AT=13.226
+00:31:23 FIXTURE-OK P02_C1
+00:31:24 GUI=wait 500
+00:31:25 BEAT_START=P02_C2 AT=14.946
+00:31:25 FIXTURE-OK P02_C2
+00:31:26 GUI=wait 500
+00:31:27 BEAT_START=P02_C3 AT=16.664
+00:31:27 FIXTURE-OK P02_C3
+00:31:27 GUI=wait 500
+00:31:28 BEAT_START=P03_C1 AT=18.375
+00:31:28 FIXTURE-OK P03_C1
+00:31:29 GUI=wait 500
+00:31:30 BEAT_START=P03_C2 AT=20.084
+00:31:30 FIXTURE-OK P03_C2
+00:31:31 GUI=wait 500
+00:31:32 BEAT_START=P03_C3 AT=21.794
+00:31:32 FIXTURE-OK P03_C3
+00:31:32 GUI=wait 500
+00:31:34 BEAT_START=P04_C1 AT=23.505
+00:31:34 FIXTURE-OK P04_C1
+00:31:34 GUI=wait 500
+00:31:35 BEAT_START=P04_C2 AT=25.213
+00:31:35 FIXTURE-OK P04_C2
+00:31:36 GUI=wait 500
+00:31:37 BEAT_START=P04_C3 AT=26.942
+00:31:37 FIXTURE-OK P04_C3
+00:31:38 GUI=wait 500
+00:31:39 BEAT_START=P05_C1 AT=28.649
+00:31:39 FIXTURE-OK P05_C1
+00:31:39 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:31:40 GUI=wait 500
+00:31:41 BEAT_START=P05_C2 AT=31.089
+00:31:41 FIXTURE-OK P05_C2
+00:31:42 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:31:42 GUI=wait 500
+00:31:44 BEAT_START=P05_C3 AT=33.513
+00:31:44 FIXTURE-OK P05_C3
+00:31:44 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:31:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:46 PROMPTWAIT=settled-ink waited=1.33 green=0 ink=11
+00:31:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:47 PROMPTWAIT=settled-ink waited=1.38 green=0 ink=12
+00:31:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:48 CLEAR-FALLBACK ctrl-l ink 348->348 noread=2
+00:31:48 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:31:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:49 PROMPTWAIT=settled-ink waited=1.37 green=0 ink=11
+00:31:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:51 PROMPTWAIT=settled-ink waited=1.3 green=0 ink=12
+00:31:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:52 CLEAR-FALLBACK ctrl-l ink 348->348 noread=2
+00:31:52 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:31:52 TERMCLEAR-PRE=P05_C3
+00:31:52 TYPE-MS beat=P05_C3 ms=163
+00:31:53 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:31:53 GUI=wait 500
+00:31:55 TERMFIT rect=0,0,1920,777 ok=True
+00:31:55 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:31:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:31:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:31:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:31:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:58 PROMPTWAIT=timeout waited=2.74 budget=2500
+00:31:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:31:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:31:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:31:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:01 PROMPTWAIT=timeout waited=2.71 budget=2500
+00:32:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:02 CLEAR-FALLBACK ctrl-l ink 568->572 noread=2
+00:32:02 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:32:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:04 PROMPTWAIT=timeout waited=2.11 budget=2000
+00:32:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:05 LINE-CLEAR ctrl-u ls
+00:32:06 TYPED=ls T=55.656
+00:32:07 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:32:07 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:32:08 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+00:32:08 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+00:32:08 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:32:09 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+00:32:09 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+00:32:09 PROMPTWAIT=timeout waited=2.02 budget=2000
+00:32:09 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:32:10 LINE-CLEAR ctrl-u python make_orders.py
+00:32:14 TYPED=python make_orders.py T=63.627
+00:32:17 OUTPUT-SETTLE P05_C3 ticks=3 stable=3 changed=False
+00:32:17 PAGECLOSE=log-settle P05_C3 twoWin=False
+00:32:17 SENTINEL=off P05_C3 PAGECLOSE=log-settle twoWin=False
+00:32:17 TYPE-FILL beat=P05_C3 perchar=163 typedSec=3.75 narrWindow=4.24 fillGap=-0.01
+00:32:17 TYPE-FILL-FRAC beat=P05_C3 used=1 maxLineChars=21
+00:32:18 PAGE-EXPECT-READ P05_C3 chars=0 hwnd=393876 title=GITBASH-CAPTURE                                                   text=
+00:32:18 CLIPBOARD-FAIL P05_C3 the screen read came back empty; the page is not refused for it
+00:32:18 PAGE-EXPECT-NOREAD P05_C3 declared=compare.py | consume.py | follow.py | group.py | Wrote data/orders.jsonl: 20000 synthetic orders | PASS - p05 | --- p06 First Check read=
+00:32:19 BEAT_START=P06_C1 AT=69.236
+00:32:19 FIXTURE-OK P06_C1
+00:32:20 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:32:21 GUI=wait 500
+00:32:22 BEAT_START=P06_C2 AT=71.657
+00:32:22 FIXTURE-OK P06_C2
+00:32:22 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:32:23 GUI=wait 500
+00:32:24 BEAT_START=P06_C3 AT=74.079
+00:32:24 FIXTURE-OK P06_C3
+00:32:25 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:32:25 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+00:32:25 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+00:32:25 PROMPT-ROW-TOP y=297 green=0 cand=0,0,0,0
+00:32:26 PROMPT-ROW-TOP y=297 green=0 cand=0,0,0,0
+00:32:26 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+00:32:26 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+00:32:27 PROMPT-ROW-TOP y=297 green=0 cand=0,0,0,0
+00:32:27 PROMPT-ROW-TOP y=297 green=0 cand=0,0,0,0
+00:32:27 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+00:32:27 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+00:32:28 PROMPTWAIT=timeout waited=2.55 budget=2500
+00:32:28 PROMPT-ROW-TOP y=297 green=0 cand=0,0,0,0
+00:32:28 PROMPT-ROW-TOP y=297 green=0 cand=0,0,0,0
+00:32:28 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+00:32:28 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+00:32:29 PROMPT-ROW-TOP y=297 green=0 cand=0,0,0,0
+00:32:29 PROMPT-ROW-TOP y=297 green=0 cand=0,0,0,0
+00:32:29 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+00:32:29 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+00:32:30 PROMPT-ROW-TOP y=297 green=0 cand=0,0,0,0
+00:32:30 PROMPT-ROW-TOP y=297 green=0 cand=0,0,0,0
+00:32:30 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+00:32:30 PROMPTWAIT=timeout waited=2.77 budget=2500
+00:32:31 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+00:32:31 CLEAR-FALLBACK ctrl-l ink 901->572 noread=2
+00:32:31 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:31 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:32 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:32 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:34 PROMPTWAIT=timeout waited=2.67 budget=2500
+00:32:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:37 PROMPTWAIT=timeout waited=2.65 budget=2500
+00:32:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:37 CLEAR-FALLBACK ctrl-l ink 568->572 noread=2
+00:32:37 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:32:38 TERMCLEAR-PRE=P06_C3
+00:32:38 TYPE-MS beat=P06_C3 ms=115
+00:32:38 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:32:39 GUI=wait 500
+00:32:41 TERMFIT rect=0,0,1920,777 ok=True
+00:32:41 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:32:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:43 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:44 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:44 PROMPTWAIT=timeout waited=2.65 budget=2500
+00:32:44 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:44 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:44 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:45 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:47 PROMPTWAIT=timeout waited=2.77 budget=2500
+00:32:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:47 CLEAR-FALLBACK ctrl-l ink 572->572 noread=2
+00:32:47 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:32:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:32:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:50 PROMPTWAIT=timeout waited=2.68 budget=2500
+00:32:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:32:51 LINE-CLEAR ctrl-u python ../check_lecture_43.py
+00:32:55 TYPED=python ../check_lecture_43.py T=104.993
+00:32:58 OUTPUT-SETTLE P06_C3 ticks=3 stable=3 changed=False
+00:32:58 PAGECLOSE=log-settle P06_C3 twoWin=False
+00:32:58 SENTINEL=off P06_C3 PAGECLOSE=log-settle twoWin=False
+00:32:58 TYPE-FILL beat=P06_C3 perchar=115 typedSec=3.34 narrWindow=3.84 fillGap=0
+00:32:58 TYPE-FILL-FRAC beat=P06_C3 used=1 maxLineChars=29
+00:32:59 PAGE-EXPECT-READ P06_C3 chars=0 hwnd=393876 title=GITBASH-CAPTURE                                                   text=
+00:32:59 CLIPBOARD-FAIL P06_C3 the screen read came back empty; the page is not refused for it
+00:32:59 PAGE-EXPECT-NOREAD P06_C3 declared=FAIL - split (nothing was cut) | FAIL - map (nothing was added) | FAIL - reduce (nothing was merged) | FAIL - partition (nothing was returned) read=
+00:33:01 BEAT_START=P07_C1 AT=110.547
+00:33:01 FIXTURE-OK P07_C1
+00:33:01 GUI=wait 500
+00:33:02 BEAT_START=P07_C2 AT=112.261
+00:33:02 FIXTURE-OK P07_C2
+00:33:03 GUI=wait 500
+00:33:04 BEAT_START=P07_C3 AT=113.972
+00:33:04 FIXTURE-OK P07_C3
+00:33:05 GUI=wait 500
+00:33:06 BEAT_START=P08_C1 AT=115.699
+00:33:06 FIXTURE-OK P08_C1
+00:33:06 TYPE-MS beat=P08_C1 ms=61
+00:33:06 GUI=wait 600
+00:33:06 GUIOPEN target=C:/de-course/lecture-43/workers.py exists=True rel=workers.py
+00:33:14 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+00:33:15 GUI=cli-open target=C:\de-course\lecture-43\workers.py
+00:33:18 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:33:19 GUI=cli-open workers.py opened=True
+00:33:19 GUIWINDOW=0,0,1920,1080 FULL=True title workers.py - de-course - Visual Studio Code [Administrator]
+00:33:19 GUI=open C:/de-course/lecture-43/workers.py route=quickopen-or-newfile
+00:33:20 GUIWINDOW=0,0,1920,1080 HWND=197252
+00:33:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:33:23 GUI=open C:/de-course/lecture-43/workers.py refullscreen=asserted
+00:33:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:33:24 GUI=overlay-dismiss esc=2
+00:33:25 SHOT=out\gui-preflight.png
+00:33:26 PREFLIGHT-VISUAL PASS
+00:33:27 GUI=wait 1500
+00:33:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:33:31 TYPE-PACE chars=47 steadyMs=3582 perchar=78 typeMs=61
+00:33:31 GUI=typeat len=47
+00:33:32 GUI=wait 500
+00:33:32 KEY=P08_C1 value=^s
+00:33:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:33:33 GUI=typed len=1256 path=C:\de-course\lecture-43\workers.py
+00:33:35 GUI=savecheck path=C:\de-course\lecture-43\workers.py bytes=1214
+00:33:35 GUI=file-after path=C:\de-course\lecture-43\workers.py chars=1214 sha=0214ad35ed44def1a1687519cbae004efcd70a35ebfc5d478f979553fa00db89
+00:33:35 GUI=file-text """Part one: six small decisions behind every distributed job.""" | import zlib |  |  | def split(rows, parts): |     """Cut the rows into equal chunks, one for every worker.""" |     chunks = None |     # deal the rows like cards |     return chunks |  |  | def add_order(partial, row): |     """Add one order to {city: (cents, orders)}. Runs inside a worker.""" |     # keep the sum and the count, never an average |  |  | def merge(final, partial): |     """Add the small result of one worker to the final result.""" |     for city, (cents, orders) in partial.items(): |         previous = final.get(city, (0, 0)) |         # add sum to sum, and count to count |  |  | def partition_of(key, parts): |     """Return the partition of a key: the same answer in every process.""" |     number = None |     # a hash that does not change between processes |     return number |  |  | def salt_key(key, n, heavy, spread): |     """Break a heavy key into a few smaller ones. Others stay as they are.""" |     salted = None |     # row number n decides which piece it goes to |     return salted |  |  | def lost_tasks(tasks, done): |     """Return the tasks whose result never arrived.""" |     lost = None |     # only these run again |     return lost | chunks = [rows[n::parts] for n in range(parts)]
+00:33:36 GUI=wait 1200
+00:33:37 SAVE-EDITOR beat=P08_C1
+00:33:37 LINEOK-CONTAINS=C:/de-course/lecture-43/workers.py want=1 file=43
+00:33:39 BEAT_START=P08_C2 AT=148.455
+00:33:39 FIXTURE-OK P08_C2
+00:33:39 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:33:40 GUI=wait 500
+00:33:41 BEAT_START=P08_C3 AT=150.898
+00:33:41 FIXTURE-OK P08_C3
+00:33:42 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:33:42 GUI=wait 500
+00:33:43 BEAT_START=P09_C1 AT=153.321
+00:33:43 FIXTURE-OK P09_C1
+00:33:44 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:33:45 GUI=wait 500
+00:33:46 BEAT_START=P09_C2 AT=155.741
+00:33:46 FIXTURE-OK P09_C2
+00:33:47 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:33:47 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:33:47 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:33:47 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:33:47 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:33:48 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:33:48 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:33:48 PROMPTWAIT=settled-ink waited=1.24 green=0 ink=12
+00:33:48 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:33:48 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:33:48 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:33:49 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:33:49 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:33:49 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:33:49 PROMPTWAIT=settled-ink waited=1.21 green=0 ink=12
+00:33:49 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:33:50 CLEAR-FALLBACK ctrl-l ink 636->357 noread=2
+00:33:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:33:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:33:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:33:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:33:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:33:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:33:51 PROMPTWAIT=settled-ink waited=1.2 green=0 ink=12
+00:33:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:33:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:33:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:33:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:33:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:33:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:33:53 PROMPTWAIT=settled-ink waited=1.24 green=0 ink=12
+00:33:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:33:53 CLEAR-FALLBACK ctrl-l ink 357->357 noread=2
+00:33:53 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:33:53 TERMCLEAR-PRE=P09_C2
+00:33:54 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:33:55 GUI=wait 500
+00:33:57 TERMFIT rect=0,0,1920,777 ok=True
+00:33:57 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:33:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:33:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:33:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:33:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:33:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:33:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:33:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:33:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:33:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:00 PROMPTWAIT=timeout waited=2.76 budget=2500
+00:34:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:03 PROMPTWAIT=timeout waited=2.7 budget=2500
+00:34:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:03 CLEAR-FALLBACK ctrl-l ink 573->581 noread=2
+00:34:03 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:34:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:05 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:05 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:06 PROMPTWAIT=timeout waited=2.04 budget=2000
+00:34:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:06 LINE-CLEAR ctrl-u python ../check_lecture_43.py
+00:34:09 TYPED=python ../check_lecture_43.py T=178.619
+00:34:12 OUTPUT-SETTLE P09_C2 ticks=3 stable=3 changed=False
+00:34:12 PAGECLOSE=log-settle P09_C2 twoWin=False
+00:34:12 SENTINEL=off P09_C2 PAGECLOSE=log-settle twoWin=False
+00:34:12 TYPE-FILL beat=P09_C2 perchar=61 typedSec=1.77 narrWindow=2.36 fillGap=0.09
+00:34:12 TYPE-FILL-FRAC beat=P09_C2 used=0.95 maxLineChars=29
+00:34:13 PAGE-EXPECT-READ P09_C2 chars=0 hwnd=393876 title=GITBASH-CAPTURE                                                   text=
+00:34:13 CLIPBOARD-FAIL P09_C2 the screen read came back empty; the page is not refused for it
+00:34:13 PAGE-EXPECT-NOREAD P09_C2 declared=FAIL - split (nothing was cut) | FAIL - map (nothing was added) | FAIL - reduce (nothing was merged) | FAIL - partition (nothing was returned) | Split      : 5000 5000 5000 5000 | Map        : not built yet | PASS - p09 | --- p11 Inside A Worker read=
+00:34:14 BEAT_START=P09_C3 AT=184.113
+00:34:14 FIXTURE-OK P09_C3
+00:34:15 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:34:15 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+00:34:15 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+00:34:16 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:34:16 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:34:16 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+00:34:16 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+00:34:17 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:34:17 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:34:17 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+00:34:17 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+00:34:18 PROMPTWAIT=timeout waited=2.52 budget=2500
+00:34:18 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:34:18 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:34:18 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:34:18 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+00:34:19 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:34:19 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:34:19 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+00:34:20 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+00:34:20 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:34:20 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:34:20 PROMPTWAIT=timeout waited=2.57 budget=2500
+00:34:20 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+00:34:21 CLEAR-FALLBACK ctrl-l ink 854->572 noread=2
+00:34:21 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:22 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:22 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:24 PROMPTWAIT=timeout waited=2.76 budget=2500
+00:34:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:26 PROMPTWAIT=timeout waited=2.59 budget=2500
+00:34:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:27 CLEAR-FALLBACK ctrl-l ink 568->572 noread=2
+00:34:27 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:34:27 TERMCLEAR-PRE=P09_C3
+00:34:27 TYPE-MS beat=P09_C3 ms=45
+00:34:28 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:34:29 GUI=wait 500
+00:34:31 TERMFIT rect=0,0,1920,777 ok=True
+00:34:31 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:34:31 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:31 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:31 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:32 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:32 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:34 PROMPTWAIT=timeout waited=2.58 budget=2500
+00:34:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:36 PROMPTWAIT=timeout waited=2.64 budget=2500
+00:34:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:37 CLEAR-FALLBACK ctrl-l ink 572->572 noread=2
+00:34:37 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:34:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:40 PROMPTWAIT=timeout waited=2.57 budget=2500
+00:34:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:41 LINE-CLEAR ctrl-u python job.py --workers 4
+00:34:42 TYPED=python job.py --workers 4 T=212.089
+00:34:45 OUTPUT-SETTLE P09_C3 ticks=3 stable=3 changed=False
+00:34:45 PAGECLOSE=log-settle P09_C3 twoWin=False
+00:34:45 SENTINEL=off P09_C3 PAGECLOSE=log-settle twoWin=False
+00:34:45 TYPE-FILL beat=P09_C3 perchar=45 typedSec=1.12 narrWindow=2.68 fillGap=1.06
+00:34:45 TYPE-FILL-FRAC beat=P09_C3 used=0.51 maxLineChars=25
+00:34:46 PAGE-EXPECT-READ P09_C3 chars=0 hwnd=393876 title=GITBASH-CAPTURE                                                   text=
+00:34:46 CLIPBOARD-FAIL P09_C3 the screen read came back empty; the page is not refused for it
+00:34:46 PAGE-EXPECT-NOREAD P09_C3 declared=FAIL - split (nothing was cut) | FAIL - map (nothing was added) | FAIL - reduce (nothing was merged) | FAIL - partition (nothing was returned) | Split      : 5000 5000 5000 5000 | Map        : not built yet | PASS - p09 | --- p11 Inside A Worker read=
+00:34:48 BEAT_START=P10_C1 AT=217.58
+00:34:48 FIXTURE-OK P10_C1
+00:34:48 GUI=wait 500
+00:34:49 BEAT_START=P10_C2 AT=219.298
+00:34:49 FIXTURE-OK P10_C2
+00:34:50 GUI=wait 500
+00:34:51 BEAT_START=P10_C3 AT=221.018
+00:34:51 FIXTURE-OK P10_C3
+00:34:52 GUI=wait 500
+00:34:53 BEAT_START=P11_C1 AT=222.745
+00:34:53 FIXTURE-OK P11_C1
+00:34:53 TYPE-MS beat=P11_C1 ms=58
+00:34:53 GUI=wait 600
+00:34:53 GUIOPEN target=C:/de-course/lecture-43/workers.py exists=True rel=workers.py
+00:35:01 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+00:35:02 GUI=cli-open target=C:\de-course\lecture-43\workers.py
+00:35:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:06 GUI=cli-open workers.py opened=True
+00:35:06 GUIWINDOW=0,0,1920,1080 FULL=True title workers.py - de-course - Visual Studio Code [Administrator]
+00:35:06 GUI=open C:/de-course/lecture-43/workers.py route=quickopen-or-newfile
+00:35:07 GUIWINDOW=0,0,1920,1080 HWND=197252
+00:35:10 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:10 GUI=open C:/de-course/lecture-43/workers.py refullscreen=asserted
+00:35:10 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:11 GUI=overlay-dismiss esc=2
+00:35:12 GUI=wait 1500
+00:35:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:16 TYPE-PACE chars=48 steadyMs=3426 perchar=73 typeMs=58
+00:35:17 GUI=typeat len=48
+00:35:17 GUI=wait 500
+00:35:17 KEY=P11_C1 value=^s
+00:35:17 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:18 GUI=typed len=1304 path=C:\de-course\lecture-43\workers.py
+00:35:20 GUI=savecheck path=C:\de-course\lecture-43\workers.py bytes=1262
+00:35:20 GUI=file-after path=C:\de-course\lecture-43\workers.py chars=1262 sha=46838c9d447532fea0ecdb5fb24b8aafa69aa99775ad5b19ca4e02efdf65f045
+00:35:20 GUI=file-text """Part one: six small decisions behind every distributed job.""" | import zlib |  |  | def split(rows, parts): |     """Cut the rows into equal chunks, one for every worker.""" |     chunks = None |     # deal the rows like cards |     return chunks |  |  | def add_order(partial, row): |     """Add one order to {city: (cents, orders)}. Runs inside a worker.""" |     # keep the sum and the count, never an average |  |  | def merge(final, partial): |     """Add the small result of one worker to the final result.""" |     for city, (cents, orders) in partial.items(): |         previous = final.get(city, (0, 0)) |         # add sum to sum, and count to count |  |  | def partition_of(key, parts): |     """Return the partition of a key: the same answer in every process.""" |     number = None |     # a hash that does not change between processes |     return number |  |  | def salt_key(key, n, heavy, spread): |     """Break a heavy key into a few smaller ones. Others stay as they are.""" |     salted = None |     # row number n decides which piece it goes to |     return salted |  |  | def lost_tasks(tasks, done): |     """Return the tasks whose result never arrived.""" |     lost = None |     # only these run again |     return lost | chunks = [rows[n::parts] for n in range(parts)]cents, orders = partial.get(row["city"], (0, 0))
+00:35:21 GUI=wait 1200
+00:35:23 SAVE-EDITOR beat=P11_C1
+00:35:23 LINEMISSING=C:/de-course/lecture-43/workers.py missing=cents, orders = partial.get(row["city"], (0, 0))
+00:35:23 LINEMISSING=C:/de-course/lecture-43/workers.py missing=cents, orders = partial.get(row["city"], (0, 0))
+00:35:24 BEAT_START=P11_C2 AT=253.69
+00:35:24 FIXTURE-OK P11_C2
+00:35:24 TYPE-MS beat=P11_C2 ms=64
+00:35:24 GUI=wait 600
+00:35:24 GUIOPEN target=C:/de-course/lecture-43/workers.py exists=True rel=workers.py
+00:35:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:25 GUI=cli-open target=C:\de-course\lecture-43\workers.py
+00:35:28 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:29 GUI=cli-open workers.py opened=True
+00:35:29 GUIWINDOW=0,0,1920,1080 FULL=True title workers.py - de-course - Visual Studio Code [Administrator]
+00:35:29 GUI=open C:/de-course/lecture-43/workers.py route=quickopen-or-newfile
+00:35:30 GUIWINDOW=0,0,1920,1080 HWND=197252
+00:35:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:34 GUI=open C:/de-course/lecture-43/workers.py refullscreen=asserted
+00:35:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:34 GUI=overlay-dismiss esc=2
+00:35:36 GUI=wait 1500
+00:35:36 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:44 TYPE-PACE chars=57 steadyMs=7654 perchar=137 typeMs=64
+00:35:44 GUI=typeat len=57
+00:35:45 GUI=wait 500
+00:35:45 KEY=P11_C2 value=^s
+00:35:45 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:46 GUI=typed len=1361 path=C:\de-course\lecture-43\workers.py
+00:35:48 GUI=savecheck path=C:\de-course\lecture-43\workers.py bytes=1319
+00:35:48 GUI=file-after path=C:\de-course\lecture-43\workers.py chars=1319 sha=d871b731ec740b2cd035b03b6c3bb4034664c8105a713ada84a7d9e1a5323c6c
+00:35:48 GUI=file-text """Part one: six small decisions behind every distributed job.""" | import zlib |  |  | def split(rows, parts): |     """Cut the rows into equal chunks, one for every worker.""" |     chunks = None |     # deal the rows like cards |     return chunks |  |  | def add_order(partial, row): |     """Add one order to {city: (cents, orders)}. Runs inside a worker.""" |     # keep the sum and the count, never an average |  |  | def merge(final, partial): |     """Add the small result of one worker to the final result.""" |     for city, (cents, orders) in partial.items(): |         previous = final.get(city, (0, 0)) |         # add sum to sum, and count to count |  |  | def partition_of(key, parts): |     """Return the partition of a key: the same answer in every process.""" |     number = None |     # a hash that does not change between processes |     return number |  |  | def salt_key(key, n, heavy, spread): |     """Break a heavy key into a few smaller ones. Others stay as they are.""" |     salted = None |     # row number n decides which piece it goes to |     return salted |  |  | def lost_tasks(tasks, done): |     """Return the tasks whose result never arrived.""" |     lost = None |     # only these run again |     return lost | chunks = [rows[n::parts] for n in range(parts)]cents, orders = partial.get(row["city"], (0, 0))partial[row["city"]] = (cents + row["cents"], orders + 1)
+00:35:49 GUI=wait 1200
+00:35:51 SAVE-EDITOR beat=P11_C2
+00:35:51 LINEMISSING=C:/de-course/lecture-43/workers.py missing=partial[row["city"]] = (cents + row["cents"], orders + 1)
+00:35:51 LINEMISSING=C:/de-course/lecture-43/workers.py missing=partial[row["city"]] = (cents + row["cents"], orders + 1)
+00:35:52 BEAT_START=P11_C3 AT=281.665
+00:35:52 FIXTURE-OK P11_C3
+00:35:53 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:35:53 GUI=wait 500
+00:35:54 BEAT_START=P12_C1 AT=284.188
+00:35:54 FIXTURE-OK P12_C1
+00:35:55 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:35:55 GUI=wait 500
+00:35:57 BEAT_START=P12_C2 AT=286.608
+00:35:57 FIXTURE-OK P12_C2
+00:35:58 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:35:58 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:35:58 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:35:58 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:35:58 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:35:59 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:35:59 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:35:59 PROMPTWAIT=settled-ink waited=1.32 green=0 ink=12
+00:35:59 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:35:59 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:35:59 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:36:00 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:36:00 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:36:00 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:36:00 PROMPTWAIT=settled-ink waited=1.23 green=0 ink=12
+00:36:00 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:36:01 CLEAR-FALLBACK ctrl-l ink 629->357 noread=2
+00:36:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:02 PROMPTWAIT=settled-ink waited=1.37 green=0 ink=12
+00:36:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:04 PROMPTWAIT=settled-ink waited=1.43 green=0 ink=13
+00:36:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:05 CLEAR-FALLBACK ctrl-l ink 357->357 noread=2
+00:36:05 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:36:05 TERMCLEAR-PRE=P12_C2
+00:36:06 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:36:06 GUI=wait 500
+00:36:09 TERMFIT rect=0,0,1920,777 ok=True
+00:36:09 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:36:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:11 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:11 PROMPTWAIT=timeout waited=2.51 budget=2500
+00:36:11 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:11 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:14 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:14 PROMPTWAIT=timeout waited=2.6 budget=2500
+00:36:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:15 CLEAR-FALLBACK ctrl-l ink 573->581 noread=2
+00:36:15 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:36:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:15 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:17 PROMPTWAIT=timeout waited=2.17 budget=2000
+00:36:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:18 LINE-CLEAR ctrl-u python ../check_lecture_43.py
+00:36:20 TYPED=python ../check_lecture_43.py T=310.304
+00:36:23 OUTPUT-SETTLE P12_C2 ticks=3 stable=3 changed=False
+00:36:23 PAGECLOSE=log-settle P12_C2 twoWin=False
+00:36:23 SENTINEL=off P12_C2 PAGECLOSE=log-settle twoWin=False
+00:36:23 TYPE-FILL beat=P12_C2 perchar=64 typedSec=1.86 narrWindow=2.44 fillGap=0.08
+00:36:23 TYPE-FILL-FRAC beat=P12_C2 used=0.96 maxLineChars=29
+00:36:25 PAGE-EXPECT-READ P12_C2 chars=0 hwnd=393876 title=GITBASH-CAPTURE                                                   text=
+00:36:25 CLIPBOARD-FAIL P12_C2 the screen read came back empty; the page is not refused for it
+00:36:25 PAGE-EXPECT-NOREAD P12_C2 declared=FAIL - split (nothing was cut) | FAIL - map (nothing was added) | FAIL - reduce (nothing was merged) | FAIL - partition (nothing was returned) | Split      : 5000 5000 5000 5000 | Map        : not built yet | PASS - p09 | --- p11 Inside A Worker read=
+00:36:26 BEAT_START=P12_C3 AT=315.865
+00:36:26 FIXTURE-OK P12_C3
+00:36:27 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:36:29 PROMPTWAIT=timeout waited=2.59 budget=2500
+00:36:32 PROMPTWAIT=timeout waited=2.56 budget=2500
+00:36:33 CLEAR-FALLBACK ctrl-l ink 806->572 noread=2
+00:36:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:35 PROMPTWAIT=timeout waited=2.64 budget=2500
+00:36:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:38 PROMPTWAIT=timeout waited=2.62 budget=2500
+00:36:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:39 CLEAR-FALLBACK ctrl-l ink 568->572 noread=2
+00:36:39 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:36:39 TERMCLEAR-PRE=P12_C3
+00:36:39 TYPE-MS beat=P12_C3 ms=45
+00:36:40 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:36:40 GUI=wait 500
+00:36:43 TERMFIT rect=0,0,1920,777 ok=True
+00:36:43 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:36:43 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:43 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:43 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:44 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:44 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:44 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:45 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:45 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:45 PROMPTWAIT=timeout waited=2.73 budget=2500
+00:36:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:48 PROMPTWAIT=timeout waited=2.64 budget=2500
+00:36:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:49 CLEAR-FALLBACK ctrl-l ink 572->572 noread=2
+00:36:49 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:36:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:52 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:52 PROMPTWAIT=timeout waited=2.77 budget=2500
+00:36:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:53 LINE-CLEAR ctrl-u python job.py --workers 4
+00:36:54 TYPED=python job.py --workers 4 T=344.131
+00:36:57 OUTPUT-SETTLE P12_C3 ticks=3 stable=3 changed=False
+00:36:57 PAGECLOSE=log-settle P12_C3 twoWin=False
+00:36:57 SENTINEL=off P12_C3 PAGECLOSE=log-settle twoWin=False
+00:36:57 TYPE-FILL beat=P12_C3 perchar=45 typedSec=1.12 narrWindow=2.76 fillGap=1.14
+00:36:57 TYPE-FILL-FRAC beat=P12_C3 used=0.5 maxLineChars=25
+00:36:59 PAGE-EXPECT-READ P12_C3 chars=0 hwnd=393876 title=GITBASH-CAPTURE                                                   text=
+00:36:59 CLIPBOARD-FAIL P12_C3 the screen read came back empty; the page is not refused for it
+00:36:59 PAGE-EXPECT-NOREAD P12_C3 declared=FAIL - split (nothing was cut) | FAIL - map (nothing was added) | FAIL - reduce (nothing was merged) | FAIL - partition (nothing was returned) | Split      : 5000 5000 5000 5000 | Map        : not built yet | PASS - p09 | --- p11 Inside A Worker read=
+00:37:00 BEAT_START=P13_C1 AT=349.642
+00:37:00 FIXTURE-OK P13_C1
+00:37:00 GUI=wait 500
+00:37:01 BEAT_START=P13_C2 AT=351.354
+00:37:01 FIXTURE-OK P13_C2
+00:37:02 GUI=wait 500
+00:37:03 BEAT_START=P13_C3 AT=353.065
+00:37:03 FIXTURE-OK P13_C3
+00:37:04 GUI=wait 500
+00:37:05 BEAT_START=P14_C1 AT=354.775
+00:37:05 FIXTURE-OK P14_C1
+00:37:05 TYPE-MS beat=P14_C1 ms=78
+00:37:05 GUI=wait 600
+00:37:05 GUIOPEN target=C:/de-course/lecture-43/workers.py exists=True rel=workers.py
+00:37:13 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+00:37:14 GUI=cli-open target=C:\de-course\lecture-43\workers.py
+00:37:17 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:37:18 GUI=cli-open workers.py opened=True
+00:37:18 GUIWINDOW=0,0,1920,1080 FULL=True title workers.py - de-course - Visual Studio Code [Administrator]
+00:37:18 GUI=open C:/de-course/lecture-43/workers.py route=quickopen-or-newfile
+00:37:19 GUIWINDOW=0,0,1920,1080 HWND=197252
+00:37:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:37:22 GUI=open C:/de-course/lecture-43/workers.py refullscreen=asserted
+00:37:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:37:23 GUI=overlay-dismiss esc=2
+00:37:24 GUI=wait 1500
+00:37:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:37:30 TYPE-PACE chars=57 steadyMs=5120 perchar=91 typeMs=78
+00:37:30 GUI=typeat len=57
+00:37:31 GUI=wait 500
+00:37:31 KEY=P14_C1 value=^s
+00:37:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:37:31 GUI=typed len=1418 path=C:\de-course\lecture-43\workers.py
+00:37:34 GUI=savecheck path=C:\de-course\lecture-43\workers.py bytes=1376
+00:37:34 GUI=file-after path=C:\de-course\lecture-43\workers.py chars=1376 sha=e6f697201637736ba180f5b3fba1b395a6c0cea3ef5b9177dcd1c4c001e8a327
+00:37:34 GUI=file-text """Part one: six small decisions behind every distributed job.""" | import zlib |  |  | def split(rows, parts): |     """Cut the rows into equal chunks, one for every worker.""" |     chunks = None |     # deal the rows like cards |     return chunks |  |  | def add_order(partial, row): |     """Add one order to {city: (cents, orders)}. Runs inside a worker.""" |     # keep the sum and the count, never an average |  |  | def merge(final, partial): |     """Add the small result of one worker to the final result.""" |     for city, (cents, orders) in partial.items(): |         previous = final.get(city, (0, 0)) |         # add sum to sum, and count to count |  |  | def partition_of(key, parts): |     """Return the partition of a key: the same answer in every process.""" |     number = None |     # a hash that does not change between processes |     return number |  |  | def salt_key(key, n, heavy, spread): |     """Break a heavy key into a few smaller ones. Others stay as they are.""" |     salted = None |     # row number n decides which piece it goes to |     return salted |  |  | def lost_tasks(tasks, done): |     """Return the tasks whose result never arrived.""" |     lost = None |     # only these run again |     return lost | chunks = [rows[n::parts] for n in range(parts)]cents, orders = partial.get(row["city"], (0, 0))partial[row["city"]] = (cents + row["cents"], orders + 1)final[city] = (previous[0] + cents, previous[1] + orders)
+00:37:35 GUI=wait 1200
+00:37:36 SAVE-EDITOR beat=P14_C1
+00:37:36 LINEMISSING=C:/de-course/lecture-43/workers.py missing=final[city] = (previous[0] + cents, previous[1] + orders)
+00:37:36 LINEMISSING=C:/de-course/lecture-43/workers.py missing=final[city] = (previous[0] + cents, previous[1] + orders)
+00:37:37 BEAT_START=P14_C2 AT=387.386
+00:37:37 FIXTURE-OK P14_C2
+00:37:38 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:37:39 GUI=wait 500
+00:37:40 BEAT_START=P14_C3 AT=389.84
+00:37:40 FIXTURE-OK P14_C3
+00:37:41 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:37:41 GUI=wait 500
+00:37:42 BEAT_START=P15_C1 AT=392.262
+00:37:42 FIXTURE-OK P15_C1
+00:37:43 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:37:44 GUI=wait 500
+00:37:45 BEAT_START=P15_C2 AT=394.687
+00:37:45 FIXTURE-OK P15_C2
+00:37:45 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:37:46 GUI=wait 500
+00:37:47 BEAT_START=P15_C3 AT=397.109
+00:37:47 FIXTURE-OK P15_C3
+00:37:48 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:37:51 PROMPTWAIT=timeout waited=2.59 budget=2500
+00:37:53 PROMPTWAIT=timeout waited=2.55 budget=2500
+00:37:54 CLEAR-FALLBACK ctrl-l ink 581->357 noread=2
+00:37:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:37:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:37:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:37:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:37:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:37:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:37:55 PROMPTWAIT=settled-ink waited=1.3 green=0 ink=12
+00:37:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:37:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:37:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:37:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:37:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:37:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:37:57 PROMPTWAIT=settled-ink waited=1.35 green=0 ink=13
+00:37:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:37:57 CLEAR-FALLBACK ctrl-l ink 357->357 noread=2
+00:37:57 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:37:58 TERMCLEAR-PRE=P15_C3
+00:37:58 TYPE-MS beat=P15_C3 ms=70
+00:37:58 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:37:59 GUI=wait 500
+00:38:01 TERMFIT rect=0,0,1920,777 ok=True
+00:38:01 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:38:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:04 PROMPTWAIT=timeout waited=2.65 budget=2500
+00:38:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:05 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:05 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:07 PROMPTWAIT=timeout waited=2.7 budget=2500
+00:38:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:07 CLEAR-FALLBACK ctrl-l ink 573->581 noread=2
+00:38:07 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:38:08 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:08 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:08 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:10 PROMPTWAIT=timeout waited=2.28 budget=2000
+00:38:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:11 LINE-CLEAR ctrl-u python ../check_lecture_43.py
+00:38:14 TYPED=python ../check_lecture_43.py T=423.454
+00:38:17 PROMPTWAIT=timeout waited=2.15 budget=2000
+00:38:18 LINE-CLEAR ctrl-u python job.py --workers 4
+00:38:20 TYPED=python job.py --workers 4 T=429.772
+00:38:23 OUTPUT-SETTLE P15_C3 ticks=3 stable=3 changed=False
+00:38:23 PAGECLOSE=log-settle P15_C3 twoWin=False
+00:38:23 SENTINEL=off P15_C3 PAGECLOSE=log-settle twoWin=False
+00:38:23 TYPE-FILL beat=P15_C3 perchar=70 typedSec=3.78 narrWindow=4.28 fillGap=0
+00:38:23 TYPE-FILL-FRAC beat=P15_C3 used=1 maxLineChars=29
+00:38:24 PAGE-EXPECT-READ P15_C3 chars=0 hwnd=393876 title=GITBASH-CAPTURE                                                   text=
+00:38:24 CLIPBOARD-FAIL P15_C3 the screen read came back empty; the page is not refused for it
+00:38:24 PAGE-EXPECT-NOREAD P15_C3 declared=FAIL - split (nothing was cut) | FAIL - map (nothing was added) | FAIL - reduce (nothing was merged) | FAIL - partition (nothing was returned) | Split      : 5000 5000 5000 5000 | Map        : not built yet | PASS - p09 | --- p11 Inside A Worker read=
+00:38:25 BEAT_START=P16_C1 AT=435.284
+00:38:25 FIXTURE-OK P16_C1
+00:38:26 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:38:27 GUI=wait 500
+00:38:28 BEAT_START=P16_C2 AT=437.706
+00:38:28 FIXTURE-OK P16_C2
+00:38:29 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:38:29 GUI=wait 500
+00:38:30 BEAT_START=P16_C3 AT=440.129
+00:38:30 FIXTURE-OK P16_C3
+00:38:31 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:38:34 PROMPTWAIT=timeout waited=2.59 budget=2500
+00:38:36 PROMPTWAIT=timeout waited=2.64 budget=2500
+00:38:37 CLEAR-FALLBACK ctrl-l ink 1097->572 noread=2
+00:38:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:40 PROMPTWAIT=timeout waited=2.66 budget=2500
+00:38:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:42 PROMPTWAIT=timeout waited=2.61 budget=2500
+00:38:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:43 CLEAR-FALLBACK ctrl-l ink 568->572 noread=2
+00:38:43 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:38:43 TERMCLEAR-PRE=P16_C3
+00:38:43 TYPE-MS beat=P16_C3 ms=248
+00:38:44 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:38:45 GUI=wait 500
+00:38:47 TERMFIT rect=0,0,1920,777 ok=True
+00:38:47 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:38:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:50 PROMPTWAIT=timeout waited=2.56 budget=2500
+00:38:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:52 PROMPTWAIT=timeout waited=2.57 budget=2500
+00:38:52 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:53 CLEAR-FALLBACK ctrl-l ink 572->572 noread=2
+00:38:53 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:38:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:54 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:54 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:38:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:56 PROMPTWAIT=timeout waited=2.68 budget=2500
+00:38:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:38:57 LINE-CLEAR ctrl-u python compare.py
+00:39:01 TYPED=python compare.py T=471.283
+00:39:04 OUTPUT-SETTLE P16_C3 ticks=3 stable=3 changed=False
+00:39:04 PAGECLOSE=log-settle P16_C3 twoWin=False
+00:39:04 SENTINEL=off P16_C3 PAGECLOSE=log-settle twoWin=False
+00:39:04 TYPE-FILL beat=P16_C3 perchar=248 typedSec=4.22 narrWindow=4.72 fillGap=0
+00:39:04 TYPE-FILL-FRAC beat=P16_C3 used=1 maxLineChars=17
+00:39:06 PAGE-EXPECT-READ P16_C3 chars=0 hwnd=393876 title=GITBASH-CAPTURE                                                   text=
+00:39:06 CLIPBOARD-FAIL P16_C3 the screen read came back empty; the page is not refused for it
+00:39:06 PAGE-EXPECT-NOREAD P16_C3 declared=Processors on this computer: 2 | 1 worker(s): 0.12 seconds | 4 worker(s): 0.17 seconds | PASS - p16 read=
+00:39:07 BEAT_START=P17_C1 AT=476.811
+00:39:07 FIXTURE-OK P17_C1
+00:39:07 GUI=wait 500
+00:39:09 BEAT_START=P17_C2 AT=478.519
+00:39:09 FIXTURE-OK P17_C2
+00:39:09 GUI=wait 500
+00:39:10 BEAT_START=P17_C3 AT=480.231
+00:39:10 FIXTURE-OK P17_C3
+00:39:11 GUI=wait 500
+00:39:12 BEAT_START=P18_C1 AT=481.943
+00:39:12 FIXTURE-OK P18_C1
+00:39:13 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:39:13 GUI=wait 500
+00:39:14 BEAT_START=P18_C2 AT=484.367
+00:39:14 FIXTURE-OK P18_C2
+00:39:15 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:39:16 GUI=wait 500
+00:39:17 BEAT_START=P18_C3 AT=486.787
+00:39:17 FIXTURE-OK P18_C3
+00:39:18 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:39:20 PROMPTWAIT=timeout waited=2.54 budget=2500
+00:39:23 PROMPTWAIT=timeout waited=2.51 budget=2500
+00:39:23 CLEAR-FALLBACK ctrl-l ink 1207->572 noread=2
+00:39:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:26 PROMPTWAIT=timeout waited=2.65 budget=2500
+00:39:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:29 PROMPTWAIT=timeout waited=2.68 budget=2500
+00:39:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:30 CLEAR-FALLBACK ctrl-l ink 568->572 noread=2
+00:39:30 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:39:30 TERMCLEAR-PRE=P18_C3
+00:39:30 TYPE-MS beat=P18_C3 ms=184
+00:39:31 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:39:31 GUI=wait 500
+00:39:33 TERMFIT rect=0,0,1920,777 ok=True
+00:39:33 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:39:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:36 PROMPTWAIT=timeout waited=2.68 budget=2500
+00:39:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:39 PROMPTWAIT=timeout waited=2.6 budget=2500
+00:39:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:39 CLEAR-FALLBACK ctrl-l ink 572->572 noread=2
+00:39:39 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:39:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:39:42 PROMPTWAIT=timeout waited=2.56 budget=2500
+00:39:43 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:39:43 LINE-CLEAR ctrl-u python hash_test.py
+00:39:47 TYPED=python hash_test.py T=517.143
+00:39:50 OUTPUT-SETTLE P18_C3 ticks=3 stable=3 changed=False
+00:39:50 PAGECLOSE=log-settle P18_C3 twoWin=False
+00:39:50 SENTINEL=off P18_C3 PAGECLOSE=log-settle twoWin=False
+00:39:50 TYPE-FILL beat=P18_C3 perchar=184 typedSec=3.5 narrWindow=4 fillGap=0
+00:39:50 TYPE-FILL-FRAC beat=P18_C3 used=1 maxLineChars=19
+00:39:52 PAGE-EXPECT-READ P18_C3 chars=0 hwnd=393876 title=GITBASH-CAPTURE                                                   text=
+00:39:52 CLIPBOARD-FAIL P18_C3 the screen read came back empty; the page is not refused for it
+00:39:52 PAGE-EXPECT-NOREAD P18_C3 declared=hash('Cairo') in two processes       : DIFFERENT | partition_of: not built yet | PASS - p18 | --- p19 A Stable Partition read=
+00:39:53 BEAT_START=P19_C1 AT=522.767
+00:39:53 FIXTURE-OK P19_C1
+00:39:53 TYPE-MS beat=P19_C1 ms=74
+00:39:53 GUI=wait 600
+00:39:53 GUIOPEN target=C:/de-course/lecture-43/workers.py exists=True rel=workers.py
+00:40:01 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+00:40:02 GUI=cli-open target=C:\de-course\lecture-43\workers.py
+00:40:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:40:06 GUI=cli-open workers.py opened=True
+00:40:06 GUIWINDOW=0,0,1920,1080 FULL=True title workers.py - de-course - Visual Studio Code [Administrator]
+00:40:06 GUI=open C:/de-course/lecture-43/workers.py route=quickopen-or-newfile
+00:40:07 GUIWINDOW=0,0,1920,1080 HWND=197252
+00:40:10 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:40:10 GUI=open C:/de-course/lecture-43/workers.py refullscreen=asserted
+00:40:10 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:40:11 GUI=overlay-dismiss esc=2
+00:40:12 GUI=wait 1500
+00:40:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:40:18 TYPE-PACE chars=48 steadyMs=5119 perchar=109 typeMs=74
+00:40:18 GUI=typeat len=48
+00:40:19 GUI=wait 500
+00:40:19 KEY=P19_C1 value=^s
+00:40:19 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:40:20 GUI=typed len=1466 path=C:\de-course\lecture-43\workers.py
+00:40:22 GUI=savecheck path=C:\de-course\lecture-43\workers.py bytes=1424
+00:40:22 GUI=file-after path=C:\de-course\lecture-43\workers.py chars=1424 sha=64520ecd360deca1287e690f910620c1284245a04c605490ec2c9d3dfef46980
+00:40:22 GUI=file-text """Part one: six small decisions behind every distributed job.""" | import zlib |  |  | def split(rows, parts): |     """Cut the rows into equal chunks, one for every worker.""" |     chunks = None |     # deal the rows like cards |     return chunks |  |  | def add_order(partial, row): |     """Add one order to {city: (cents, orders)}. Runs inside a worker.""" |     # keep the sum and the count, never an average |  |  | def merge(final, partial): |     """Add the small result of one worker to the final result.""" |     for city, (cents, orders) in partial.items(): |         previous = final.get(city, (0, 0)) |         # add sum to sum, and count to count |  |  | def partition_of(key, parts): |     """Return the partition of a key: the same answer in every process.""" |     number = None |     # a hash that does not change between processes |     return number |  |  | def salt_key(key, n, heavy, spread): |     """Break a heavy key into a few smaller ones. Others stay as they are.""" |     salted = None |     # row number n decides which piece it goes to |     return salted |  |  | def lost_tasks(tasks, done): |     """Return the tasks whose result never arrived.""" |     lost = None |     # only these run again |     return lost | chunks = [rows[n::parts] for n in range(parts)]cents, orders = partial.get(row["city"], (0, 0))partial[row["city"]] = (cents + row["cents"], orders + 1)final[city] = (previous[0] + cents, previous[1] + orders)number = zlib.crc32(key.encode("utf-8")) % parts
+00:40:23 GUI=wait 1200
+00:40:24 SAVE-EDITOR beat=P19_C1
+00:40:24 LINEMISSING=C:/de-course/lecture-43/workers.py missing=number = zlib.crc32(key.encode("utf-8")) % parts
+00:40:24 LINEMISSING=C:/de-course/lecture-43/workers.py missing=number = zlib.crc32(key.encode("utf-8")) % parts
+00:40:26 BEAT_START=P19_C2 AT=555.497
+00:40:26 FIXTURE-OK P19_C2
+00:40:26 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:40:27 GUI=wait 500
+00:40:28 BEAT_START=P19_C3 AT=557.935
+00:40:28 FIXTURE-OK P19_C3
+00:40:29 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:40:29 GUI=wait 500
+00:40:30 BEAT_START=P20_C1 AT=560.355
+00:40:30 FIXTURE-OK P20_C1
+00:40:31 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:40:32 GUI=wait 500
+00:40:33 BEAT_START=P20_C2 AT=562.779
+00:40:33 FIXTURE-OK P20_C2
+00:40:34 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:40:34 GUI=wait 500
+00:40:35 BEAT_START=P20_C3 AT=565.201
+00:40:35 FIXTURE-OK P20_C3
+00:40:36 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:40:39 PROMPTWAIT=timeout waited=2.53 budget=2500
+00:40:41 PROMPTWAIT=timeout waited=2.56 budget=2500
+00:40:42 CLEAR-FALLBACK ctrl-l ink 652->357 noread=2
+00:40:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:42 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:43 PROMPTWAIT=settled-ink waited=1.28 green=0 ink=12
+00:40:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:43 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:44 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:44 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:44 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:45 PROMPTWAIT=settled-ink waited=1.25 green=0 ink=12
+00:40:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:45 CLEAR-FALLBACK ctrl-l ink 357->357 noread=2
+00:40:45 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:40:46 TERMCLEAR-PRE=P20_C3
+00:40:46 TYPE-MS beat=P20_C3 ms=75
+00:40:46 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:40:47 GUI=wait 500
+00:40:49 TERMFIT rect=0,0,1920,777 ok=True
+00:40:49 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:40:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:40:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:40:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:40:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:40:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:52 PROMPTWAIT=timeout waited=2.69 budget=2500
+00:40:52 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:40:52 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:40:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:53 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:40:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:54 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:40:54 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:40:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:55 PROMPTWAIT=timeout waited=2.7 budget=2500
+00:40:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:55 CLEAR-FALLBACK ctrl-l ink 573->581 noread=2
+00:40:55 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:40:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:40:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:40:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:40:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:58 PROMPTWAIT=timeout waited=2.06 budget=2000
+00:40:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:40:58 LINE-CLEAR ctrl-u python ../check_lecture_43.py
+00:41:01 TYPED=python ../check_lecture_43.py T=591.134
+00:41:05 PROMPTWAIT=timeout waited=2.12 budget=2000
+00:41:05 LINE-CLEAR ctrl-u python hash_test.py
+00:41:07 TYPED=python hash_test.py T=597.017
+00:41:10 PROMPTWAIT=timeout waited=2.12 budget=2000
+00:41:11 LINE-CLEAR ctrl-u python shuffle.py
+00:41:13 TYPED=python shuffle.py T=602.785
+00:41:16 OUTPUT-SETTLE P20_C3 ticks=3 stable=3 changed=False
+00:41:16 PAGECLOSE=log-settle P20_C3 twoWin=False
+00:41:16 SENTINEL=off P20_C3 PAGECLOSE=log-settle twoWin=False
+00:41:16 TYPE-FILL beat=P20_C3 perchar=75 typedSec=4.88 narrWindow=5.36 fillGap=-0.02
+00:41:16 TYPE-FILL-FRAC beat=P20_C3 used=1 maxLineChars=29
+00:41:17 PAGE-EXPECT-READ P20_C3 chars=0 hwnd=393876 title=GITBASH-CAPTURE                                                   text=
+00:41:17 CLIPBOARD-FAIL P20_C3 the screen read came back empty; the page is not refused for it
+00:41:17 PAGE-EXPECT-NOREAD P20_C3 declared=FAIL - split (nothing was cut) | FAIL - map (nothing was added) | FAIL - reduce (nothing was merged) | FAIL - partition (nothing was returned) | hash('Cairo') in two processes       : DIFFERENT | partition_of: not built yet | PASS - p18 | --- p19 A Stable Partition read=
+00:41:18 BEAT_START=P21_C1 AT=608.388
+00:41:18 FIXTURE-OK P21_C1
+00:41:19 GUI=wait 500
+00:41:20 BEAT_START=P21_C2 AT=610.098
+00:41:20 FIXTURE-OK P21_C2
+00:41:21 GUI=wait 500
+00:41:22 BEAT_START=P21_C3 AT=611.812
+00:41:22 FIXTURE-OK P21_C3
+00:41:22 GUI=wait 500
+00:41:24 BEAT_START=P22_C1 AT=613.524
+00:41:24 FIXTURE-OK P22_C1
+00:41:24 TYPE-MS beat=P22_C1 ms=74
+00:41:24 GUI=wait 600
+00:41:24 GUIOPEN target=C:/de-course/lecture-43/workers.py exists=True rel=workers.py
+00:41:32 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+00:41:33 GUI=cli-open target=C:\de-course\lecture-43\workers.py
+00:41:35 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:41:36 GUI=cli-open workers.py opened=True
+00:41:36 GUIWINDOW=0,0,1920,1080 FULL=True title workers.py - de-course - Visual Studio Code [Administrator]
+00:41:36 GUI=open C:/de-course/lecture-43/workers.py route=quickopen-or-newfile
+00:41:38 GUIWINDOW=0,0,1920,1080 HWND=197252
+00:41:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:41:41 GUI=open C:/de-course/lecture-43/workers.py refullscreen=asserted
+00:41:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:41:42 GUI=overlay-dismiss esc=2
+00:41:43 GUI=wait 1500
+00:41:43 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:41:48 TYPE-PACE chars=55 steadyMs=5018 perchar=93 typeMs=74
+00:41:49 GUI=typeat len=55
+00:41:49 GUI=wait 500
+00:41:49 KEY=P22_C1 value=^s
+00:41:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:41:50 GUI=typed len=1521 path=C:\de-course\lecture-43\workers.py
+00:41:52 GUI=savecheck path=C:\de-course\lecture-43\workers.py bytes=1479
+00:41:52 GUI=file-after path=C:\de-course\lecture-43\workers.py chars=1479 sha=004e026f98bf083688b5749c48d7270c6edfc9ebdbffa6e7007510129d40adae
+00:41:52 GUI=file-text """Part one: six small decisions behind every distributed job.""" | import zlib |  |  | def split(rows, parts): |     """Cut the rows into equal chunks, one for every worker.""" |     chunks = None |     # deal the rows like cards |     return chunks |  |  | def add_order(partial, row): |     """Add one order to {city: (cents, orders)}. Runs inside a worker.""" |     # keep the sum and the count, never an average |  |  | def merge(final, partial): |     """Add the small result of one worker to the final result.""" |     for city, (cents, orders) in partial.items(): |         previous = final.get(city, (0, 0)) |         # add sum to sum, and count to count |  |  | def partition_of(key, parts): |     """Return the partition of a key: the same answer in every process.""" |     number = None |     # a hash that does not change between processes |     return number |  |  | def salt_key(key, n, heavy, spread): |     """Break a heavy key into a few smaller ones. Others stay as they are.""" |     salted = None |     # row number n decides which piece it goes to |     return salted |  |  | def lost_tasks(tasks, done): |     """Return the tasks whose result never arrived.""" |     lost = None |     # only these run again |     return lost | chunks = [rows[n::parts] for n in range(parts)]cents, orders = partial.get(row["city"], (0, 0))partial[row["city"]] = (cents + row["cents"], orders + 1)final[city] = (previous[0] + cents, previous[1] + orders)number = zlib.crc32(key.encode("utf-8")) % partssalted = f"{key}#{n % spread}" if key in heavy else key
+00:41:54 GUI=wait 1200
+00:41:55 SAVE-EDITOR beat=P22_C1
+00:41:55 LINEMISSING=C:/de-course/lecture-43/workers.py missing=salted = f"{key}#{n % spread}" if key in heavy else key
+00:41:55 LINEMISSING=C:/de-course/lecture-43/workers.py missing=salted = f"{key}#{n % spread}" if key in heavy else key
+00:41:56 BEAT_START=P22_C2 AT=646.052
+00:41:56 FIXTURE-OK P22_C2
+00:41:57 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:41:57 GUI=wait 500
+00:41:59 BEAT_START=P22_C3 AT=648.521
+00:41:59 FIXTURE-OK P22_C3
+00:41:59 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:42:00 GUI=wait 500
+00:42:01 BEAT_START=P23_C1 AT=650.942
+00:42:01 FIXTURE-OK P23_C1
+00:42:02 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:42:02 GUI=wait 500
+00:42:03 BEAT_START=P23_C2 AT=653.365
+00:42:03 FIXTURE-OK P23_C2
+00:42:04 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:42:05 GUI=wait 500
+00:42:06 BEAT_START=P23_C3 AT=655.788
+00:42:06 FIXTURE-OK P23_C3
+00:42:07 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:42:09 PROMPTWAIT=timeout waited=2.61 budget=2500
+00:42:12 PROMPTWAIT=timeout waited=2.58 budget=2500
+00:42:12 CLEAR-FALLBACK ctrl-l ink 1139->357 noread=2
+00:42:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:14 PROMPTWAIT=settled-ink waited=1.27 green=0 ink=12
+00:42:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:15 PROMPTWAIT=settled-ink waited=1.27 green=0 ink=12
+00:42:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:16 CLEAR-FALLBACK ctrl-l ink 357->357 noread=2
+00:42:16 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:42:16 TERMCLEAR-PRE=P23_C3
+00:42:16 TYPE-MS beat=P23_C3 ms=75
+00:42:17 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:42:17 GUI=wait 500
+00:42:20 TERMFIT rect=0,0,1920,777 ok=True
+00:42:20 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:42:20 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:20 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:20 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:21 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:42:21 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:42:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:22 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:42:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:22 PROMPTWAIT=timeout waited=2.56 budget=2500
+00:42:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:42:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:42:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:42:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:42:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:42:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:42:25 PROMPTWAIT=timeout waited=2.56 budget=2500
+00:42:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:26 CLEAR-FALLBACK ctrl-l ink 573->581 noread=2
+00:42:26 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:42:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:42:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:42:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:42:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:42:28 PROMPTWAIT=timeout waited=2.06 budget=2000
+00:42:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:42:29 LINE-CLEAR ctrl-u python ../check_lecture_43.py
+00:42:32 TYPED=python ../check_lecture_43.py T=681.481
+00:42:35 PROMPTWAIT=timeout waited=2.19 budget=2000
+00:42:36 LINE-CLEAR ctrl-u python shuffle.py --salt
+00:42:38 TYPED=python shuffle.py --salt T=687.879
+00:42:41 OUTPUT-SETTLE P23_C3 ticks=3 stable=3 changed=False
+00:42:41 PAGECLOSE=log-settle P23_C3 twoWin=False
+00:42:41 SENTINEL=off P23_C3 PAGECLOSE=log-settle twoWin=False
+00:42:41 TYPE-FILL beat=P23_C3 perchar=75 typedSec=3.98 narrWindow=4.48 fillGap=0
+00:42:41 TYPE-FILL-FRAC beat=P23_C3 used=1 maxLineChars=29
+00:42:42 PAGE-EXPECT-READ P23_C3 chars=0 hwnd=393876 title=GITBASH-CAPTURE                                                   text=
+00:42:42 CLIPBOARD-FAIL P23_C3 the screen read came back empty; the page is not refused for it
+00:42:42 PAGE-EXPECT-NOREAD P23_C3 declared=FAIL - split (nothing was cut) | FAIL - map (nothing was added) | FAIL - reduce (nothing was merged) | FAIL - partition (nothing was returned) | Reducer 0:   4408 rows ######## | Reducer 1:   4293 rows ######## | Reducer 2:   6058 rows ############ | Reducer 3:   5241 rows ########## read=
+00:42:44 BEAT_START=P24_C1 AT=693.433
+00:42:44 FIXTURE-OK P24_C1
+00:42:44 GUI=wait 500
+00:42:45 BEAT_START=P24_C2 AT=695.145
+00:42:45 FIXTURE-OK P24_C2
+00:42:46 GUI=wait 500
+00:42:47 BEAT_START=P24_C3 AT=696.853
+00:42:47 FIXTURE-OK P24_C3
+00:42:47 GUI=wait 500
+00:42:49 BEAT_START=P25_C1 AT=698.563
+00:42:49 FIXTURE-OK P25_C1
+00:42:49 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:42:50 GUI=wait 500
+00:42:51 BEAT_START=P25_C2 AT=701.001
+00:42:51 FIXTURE-OK P25_C2
+00:42:52 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:42:52 GUI=wait 500
+00:42:54 BEAT_START=P25_C3 AT=703.422
+00:42:54 FIXTURE-OK P25_C3
+00:42:54 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:42:57 PROMPTWAIT=timeout waited=2.55 budget=2500
+00:43:00 PROMPTWAIT=timeout waited=2.64 budget=2500
+00:43:00 CLEAR-FALLBACK ctrl-l ink 1329->572 noread=2
+00:43:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:03 PROMPTWAIT=timeout waited=2.65 budget=2500
+00:43:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:05 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:05 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:06 PROMPTWAIT=timeout waited=2.59 budget=2500
+00:43:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:06 CLEAR-FALLBACK ctrl-l ink 568->572 noread=2
+00:43:06 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:43:07 TERMCLEAR-PRE=P25_C3
+00:43:07 TYPE-MS beat=P25_C3 ms=84
+00:43:07 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:43:08 GUI=wait 500
+00:43:10 TERMFIT rect=0,0,1920,777 ok=True
+00:43:10 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:43:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:11 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:11 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:11 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:13 PROMPTWAIT=timeout waited=2.65 budget=2500
+00:43:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:14 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:14 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:15 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:15 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:16 PROMPTWAIT=timeout waited=2.72 budget=2500
+00:43:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:16 CLEAR-FALLBACK ctrl-l ink 572->572 noread=2
+00:43:16 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:43:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:18 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:18 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:18 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:19 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:19 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:19 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:19 PROMPTWAIT=timeout waited=2.67 budget=2500
+00:43:19 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:20 LINE-CLEAR ctrl-u python job.py --workers 4 --kill 2
+00:43:24 TYPED=python job.py --workers 4 --kill 2 T=733.531
+00:43:27 OUTPUT-SETTLE P25_C3 ticks=3 stable=3 changed=False
+00:43:27 PAGECLOSE=log-settle P25_C3 twoWin=False
+00:43:27 SENTINEL=off P25_C3 PAGECLOSE=log-settle twoWin=False
+00:43:27 TYPE-FILL beat=P25_C3 perchar=84 typedSec=2.86 narrWindow=3.36 fillGap=0
+00:43:27 TYPE-FILL-FRAC beat=P25_C3 used=1 maxLineChars=34
+00:43:28 PAGE-EXPECT-READ P25_C3 chars=0 hwnd=393876 title=GITBASH-CAPTURE                                                   text=
+00:43:28 CLIPBOARD-FAIL P25_C3 the screen read came back empty; the page is not refused for it
+00:43:28 PAGE-EXPECT-NOREAD P25_C3 declared=Split      : 5000 5000 5000 5000 | Worker 2   : died, exit code 1 | Map        : 3 of 4 workers finished | Lost tasks : not built yet read=
+00:43:29 BEAT_START=P26_C1 AT=739.118
+00:43:29 FIXTURE-OK P26_C1
+00:43:29 TYPE-MS beat=P26_C1 ms=56
+00:43:30 GUI=wait 600
+00:43:30 GUIOPEN target=C:/de-course/lecture-43/workers.py exists=True rel=workers.py
+00:43:37 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+00:43:38 GUI=cli-open target=C:\de-course\lecture-43\workers.py
+00:43:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:43:42 GUI=cli-open workers.py opened=True
+00:43:42 GUIWINDOW=0,0,1920,1080 FULL=True title workers.py - de-course - Visual Studio Code [Administrator]
+00:43:42 GUI=open C:/de-course/lecture-43/workers.py route=quickopen-or-newfile
+00:43:43 GUIWINDOW=0,0,1920,1080 HWND=197252
+00:43:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:43:46 GUI=open C:/de-course/lecture-43/workers.py refullscreen=asserted
+00:43:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:43:47 GUI=overlay-dismiss esc=2
+00:43:49 GUI=wait 1500
+00:43:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:43:52 TYPE-PACE chars=51 steadyMs=3363 perchar=67 typeMs=56
+00:43:53 GUI=typeat len=51
+00:43:53 GUI=wait 500
+00:43:53 KEY=P26_C1 value=^s
+00:43:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:43:54 GUI=typed len=1572 path=C:\de-course\lecture-43\workers.py
+00:43:57 GUI=savecheck path=C:\de-course\lecture-43\workers.py bytes=1530
+00:43:57 GUI=file-after path=C:\de-course\lecture-43\workers.py chars=1530 sha=9e5c2a33572cec63319e73a82d0cee39f979822aba7f84005ef6cd5e67d1e564
+00:43:57 GUI=file-text """Part one: six small decisions behind every distributed job.""" | import zlib |  |  | def split(rows, parts): |     """Cut the rows into equal chunks, one for every worker.""" |     chunks = None |     # deal the rows like cards |     return chunks |  |  | def add_order(partial, row): |     """Add one order to {city: (cents, orders)}. Runs inside a worker.""" |     # keep the sum and the count, never an average |  |  | def merge(final, partial): |     """Add the small result of one worker to the final result.""" |     for city, (cents, orders) in partial.items(): |         previous = final.get(city, (0, 0)) |         # add sum to sum, and count to count |  |  | def partition_of(key, parts): |     """Return the partition of a key: the same answer in every process.""" |     number = None |     # a hash that does not change between processes |     return number |  |  | def salt_key(key, n, heavy, spread): |     """Break a heavy key into a few smaller ones. Others stay as they are.""" |     salted = None |     # row number n decides which piece it goes to |     return salted |  |  | def lost_tasks(tasks, done): |     """Return the tasks whose result never arrived.""" |     lost = None |     # only these run again |     return lost | chunks = [rows[n::parts] for n in range(parts)]cents, orders = partial.get(row["city"], (0, 0))partial[row["city"]] = (cents + row["cents"], orders + 1)final[city] = (previous[0] + cents, previous[1] + orders)number = zlib.crc32(key.encode("utf-8")) % partssalted = f"{key}#{n % spread}" if key in heavy else keylost = [task for task in tasks if task not in done]
+00:43:58 GUI=wait 1200
+00:43:59 SAVE-EDITOR beat=P26_C1
+00:43:59 LINEMISSING=C:/de-course/lecture-43/workers.py missing=lost = [task for task in tasks if task not in done]
+00:43:59 LINEMISSING=C:/de-course/lecture-43/workers.py missing=lost = [task for task in tasks if task not in done]
+00:44:00 BEAT_START=P26_C2 AT=770.067
+00:44:00 FIXTURE-OK P26_C2
+00:44:01 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:44:01 GUI=wait 500
+00:44:03 BEAT_START=P26_C3 AT=772.526
+00:44:03 FIXTURE-OK P26_C3
+00:44:03 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:44:04 GUI=wait 500
+00:44:05 BEAT_START=P27_C1 AT=774.949
+00:44:05 FIXTURE-OK P27_C1
+00:44:06 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:44:06 GUI=wait 500
+00:44:07 BEAT_START=P27_C2 AT=777.355
+00:44:07 FIXTURE-OK P27_C2
+00:44:08 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:44:11 PROMPTWAIT=timeout waited=2.53 budget=2500
+00:44:13 PROMPTWAIT=timeout waited=2.54 budget=2500
+00:44:14 CLEAR-FALLBACK ctrl-l ink 697->357 noread=2
+00:44:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:15 PROMPTWAIT=settled-ink waited=1.22 green=0 ink=12
+00:44:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:17 PROMPTWAIT=settled-ink waited=1.21 green=0 ink=12
+00:44:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:17 CLEAR-FALLBACK ctrl-l ink 357->357 noread=2
+00:44:17 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:44:17 TERMCLEAR-PRE=P27_C2
+00:44:18 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:44:19 GUI=wait 500
+00:44:21 TERMFIT rect=0,0,1920,777 ok=True
+00:44:21 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:44:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:22 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:24 PROMPTWAIT=timeout waited=2.59 budget=2500
+00:44:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:26 PROMPTWAIT=timeout waited=2.64 budget=2500
+00:44:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:27 CLEAR-FALLBACK ctrl-l ink 573->581 noread=2
+00:44:27 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:44:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:30 PROMPTWAIT=timeout waited=2.06 budget=2000
+00:44:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:30 LINE-CLEAR ctrl-u python ../check_lecture_43.py
+00:44:32 TYPED=python ../check_lecture_43.py T=802.381
+00:44:35 OUTPUT-SETTLE P27_C2 ticks=3 stable=3 changed=False
+00:44:35 PAGECLOSE=log-settle P27_C2 twoWin=False
+00:44:35 SENTINEL=off P27_C2 PAGECLOSE=log-settle twoWin=False
+00:44:35 TYPE-FILL beat=P27_C2 perchar=56 typedSec=1.62 narrWindow=3.08 fillGap=0.96
+00:44:35 TYPE-FILL-FRAC beat=P27_C2 used=0.63 maxLineChars=29
+00:44:37 PAGE-EXPECT-READ P27_C2 chars=0 hwnd=393876 title=GITBASH-CAPTURE                                                   text=
+00:44:37 CLIPBOARD-FAIL P27_C2 the screen read came back empty; the page is not refused for it
+00:44:37 PAGE-EXPECT-NOREAD P27_C2 declared=FAIL - split (nothing was cut) | FAIL - map (nothing was added) | FAIL - reduce (nothing was merged) | FAIL - partition (nothing was returned) | Split      : 5000 5000 5000 5000 | Worker 2   : died, exit code 1 | Map        : 3 of 4 workers finished | Lost tasks : not built yet read=
+00:44:38 BEAT_START=P27_C3 AT=807.876
+00:44:38 FIXTURE-OK P27_C3
+00:44:39 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:44:41 PROMPTWAIT=timeout waited=2.56 budget=2500
+00:44:44 PROMPTWAIT=timeout waited=2.59 budget=2500
+00:44:45 CLEAR-FALLBACK ctrl-l ink 974->572 noread=2
+00:44:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:45 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:47 PROMPTWAIT=timeout waited=2.68 budget=2500
+00:44:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:50 PROMPTWAIT=timeout waited=2.64 budget=2500
+00:44:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:51 CLEAR-FALLBACK ctrl-l ink 568->572 noread=2
+00:44:51 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:44:51 TERMCLEAR-PRE=P27_C3
+00:44:51 TYPE-MS beat=P27_C3 ms=45
+00:44:52 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:44:52 GUI=wait 500
+00:44:55 TERMFIT rect=0,0,1920,777 ok=True
+00:44:55 TERMFOCUS=True fg=393876 term=393876 editor=197252
+00:44:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:57 PROMPTWAIT=timeout waited=2.62 budget=2500
+00:44:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:45:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:45:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:45:00 PROMPTWAIT=timeout waited=2.65 budget=2500
+00:45:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:45:01 CLEAR-FALLBACK ctrl-l ink 572->572 noread=2
+00:45:01 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:45:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:45:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:45:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:45:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:45:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:45:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:45:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:45:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:45:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:45:04 PROMPTWAIT=timeout waited=2.62 budget=2500
+00:45:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:45:04 LINE-CLEAR ctrl-u python job.py --workers 4 --kill 2
+00:45:06 TYPED=python job.py --workers 4 --kill 2 T=836.384
+00:45:09 OUTPUT-SETTLE P27_C3 ticks=3 stable=3 changed=False
+00:45:09 PAGECLOSE=log-settle P27_C3 twoWin=False
+00:45:09 SENTINEL=off P27_C3 PAGECLOSE=log-settle twoWin=False
+00:45:09 TYPE-FILL beat=P27_C3 perchar=45 typedSec=1.53 narrWindow=2.88 fillGap=0.85
+00:45:09 TYPE-FILL-FRAC beat=P27_C3 used=0.64 maxLineChars=34
+00:45:11 PAGE-EXPECT-READ P27_C3 chars=0 hwnd=393876 title=GITBASH-CAPTURE                                                   text=
+00:45:11 CLIPBOARD-FAIL P27_C3 the screen read came back empty; the page is not refused for it
+00:45:11 PAGE-EXPECT-NOREAD P27_C3 declared=FAIL - split (nothing was cut) | FAIL - map (nothing was added) | FAIL - reduce (nothing was merged) | FAIL - partition (nothing was returned) | Split      : 5000 5000 5000 5000 | Worker 2   : died, exit code 1 | Map        : 3 of 4 workers finished | Lost tasks : not built yet read=
+00:45:12 BEAT_START=P28_C1 AT=841.91
+00:45:12 FIXTURE-OK P28_C1
+00:45:13 GUI=wait 500
+00:45:14 BEAT_START=P28_C2 AT=843.619
+00:45:14 FIXTURE-OK P28_C2
+00:45:14 GUI=wait 500
+00:45:15 BEAT_START=P28_C3 AT=845.328
+00:45:15 FIXTURE-OK P28_C3
+00:45:16 GUI=wait 500
+00:45:17 VERIFY-COUNT expected=0 got=0
+00:45:17 REC_EXITED=True MKV_BYTES=18506763
+00:45:17 CROP-GEOM effective=1920x1009 fullscreen=False take=1680x640
+00:45:17 CROP-CLIENT-ASSERT crop=0,23 client=0,23
+00:45:17 CROP=crop=1908:726:0:23,scale=1680:640
+00:46:49 TAKE-GEOM=1680,640
+00:46:49 TAKE=out\L1-REHEARSAL.mp4 BYTES=15123668
+00:46:49 CAPTAKE=out\GUI.mp4 EXISTS=True BYTES=15123668
+00:46:49 FRAME=t3 AT=3 FILE=out\L1-REHEARSAL-t3.png
+00:46:49 FRAME=t15 AT=8 FILE=out\L1-REHEARSAL-t15.png
+00:46:49 FRAME=t30 AT=845.4 FILE=out\L1-REHEARSAL-t30.png
+00:46:49 FRAME-GATE edge_wallpaper_frac=0 bottom3=checked right3=checked
+00:46:49 FRAME-BOTTOM-EDGE none in the last 60 rows
+00:46:49 BASH-CAPTURE: harness ran | screen=1920x1080 | terminal=mintty Consolas 28px from .minttyrc | take=1680,640 duration=846.933333 | python=Python 3.14.11
+00:46:49 EVIDENCE=out\direct-python-52645902946.txt out\resolution-52645902946.txt
+00:46:49 CAPTURE_COMMITTED=GUI | cue GUI | run 52645902946 | command appears at 55.656s | 2026-12-30 00:46:49 |  |
+**********************
+PowerShell transcript end
+End time: 20261230004649
+**********************
