@@ -77,12 +77,15 @@ def scan(replay, bs, kit):
 def main():
     bs_path = sys.argv[1]
     kit = None
+    pages_path = None
     replay = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'replay.py')
     for i, a in enumerate(sys.argv):
         if a == '--kit-dir':
             kit = sys.argv[i + 1]
         if a == '--replay':
             replay = sys.argv[i + 1]
+        if a == '--pages':
+            pages_path = sys.argv[i + 1]
     if not kit:
         print('need --kit-dir')
         return 2
@@ -156,6 +159,30 @@ def main():
             b.pop('allow_fail', None)
             b.pop('fails_by_design', None)
             retracted.append(bid)
+
+    # THE PAGE IS THE TRUTH WHERE IT EXISTS (Main, 30 Dec). Three wrong declarations came out of
+    # this scan in one night and each described the scan, not the page: a duration true on the
+    # machine that ran it (L43 P16_C3), a missing-file error the beat's own earlier command makes
+    # impossible (L40 P05_C3), and a count of 3 of 3 where the page says 2 of 3 because the
+    # scan's resend produced identical bytes and the film's does not (L41 P20_C3). A capture
+    # page's `see` list is what the film is supposed to show, so when it is available it wins and
+    # the scan only fills in the beats the pages say nothing about.
+    if pages_path:
+        pj = json.load(open(pages_path, encoding='utf-8'))
+        if isinstance(pj, dict):
+            pj = pj.get('pages', [])
+        pages = {str(p.get('id', '')).lower(): p for p in pj if isinstance(p, dict) and p.get('id')}
+        frompage = 0
+        for b in data.get('beats', []):
+            pg = pages.get(str(b.get('page', '')).lower())
+            if not pg:
+                continue
+            see = [s for s in (pg.get('see') or [])
+                   if isinstance(s, str) and s.strip() and not s.strip().startswith('---')]
+            if see and b.get('lines'):
+                b['expectLines'] = see
+                frompage += 1
+        print('PAGES-TEXT %d beats took their expectLines from the page' % frompage)
 
     out_path = bs_path.replace('.json', '-scanned.json')
     json.dump(data, open(out_path, 'w', encoding='utf-8'), indent=1)
