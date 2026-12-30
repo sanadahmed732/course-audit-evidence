@@ -368,6 +368,48 @@
     "FAILS-BY-DESIGN"
    ],
    "must_not": []
+  },
+  {
+   "name": "setup writing a relative path is refused",
+   "beatset": {
+    "lecture": 1,
+    "beats": [
+     {
+      "id": "S1",
+      "setup": [
+       "echo aGk= | base64 -d > prep_x.py && python prep_x.py"
+      ],
+      "lines": [
+       "ls"
+      ]
+     }
+    ]
+   },
+   "expect": [
+    "SETUP-RELATIVE"
+   ],
+   "must_not": []
+  },
+  {
+   "name": "setup writing an absolute path is accepted",
+   "beatset": {
+    "lecture": 1,
+    "beats": [
+     {
+      "id": "S2",
+      "setup": [
+       "echo aGk= | base64 -d > C:/de-course/prep_x.py && python C:/de-course/prep_x.py"
+      ],
+      "lines": [
+       "ls"
+      ]
+     }
+    ]
+   },
+   "expect": [],
+   "must_not": [
+    "SETUP-RELATIVE"
+   ]
   }
  ]
 }
