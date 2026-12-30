@@ -206,6 +206,21 @@ Log ('PYYAML=' + $yamlOk)
 
 # ---------------- stage C:\course ----------------
 $proj = 'C:\course'
+# STALE-LECTURE-DIR SNAPSHOT (Main, 30 Dec, ruling on probe runs 52718832962 / 52718874954): the
+# check further down asks whether the lecture's own directory was already on the machine before the
+# take. It used to ask that AFTER this block had created C:\course\01 for the CONTROL step, so for
+# any cue named GUI-L1* it found the harness's own work and called it a leftover - the third gate
+# today pointed at a source the run itself had written. The snapshot is taken here, before anything
+# in this run touches C:\course, and the check compares against it: one rule for every lecture and
+# every cue, no special case for 01.
+$preStageSnapAt = (Get-Date -Format 'HH:mm:ss')
+$preStageCourse = @()
+if (Test-Path -LiteralPath $proj) {
+  $preStageCourse = @(Get-ChildItem -LiteralPath $proj -Directory -Force -ErrorAction SilentlyContinue | ForEach-Object { ([string]$_.Name).ToLower() })
+}
+$snapDirs = 'none'
+if ($preStageCourse.Count -gt 0) { $snapDirs = $preStageCourse -join ',' }
+Log ('PRESTAGE-COURSE-SNAPSHOT at=' + $preStageSnapAt + ' dirs=' + $snapDirs)
 foreach ($d in @('01\data','01\scripts','01\logs')) { New-Item -ItemType Directory -Force (Join-Path $proj $d) | Out-Null }
 $u = New-Object System.Text.UTF8Encoding($false)
 
@@ -385,8 +400,15 @@ Log ('TAKE-MODE=' + $TakeMode)
     foreach ($cand in $cands) {
       $candWin = $cand -replace '^/c/','C:/'
       if (Test-Path -LiteralPath $candWin) {
-        Log ('STALE-LECTURE-DIR path=' + $candWin)
-        throw ('STALE-LECTURE-DIR ' + $candWin + ' already exists before the take started: a page that creates it would film "File exists"')
+        # Present now. Whether that is a leftover is decided by the pre-staging snapshot, not by
+        # this Test-Path: staging creates C:\course\01 in every run, so the directory existing
+        # says nothing about a previous take (Main, 30 Dec).
+        $leaf = ([string](Split-Path $candWin -Leaf)).ToLower()
+        if ($preStageCourse -contains $leaf) {
+          Log ('STALE-LECTURE-DIR path=' + $candWin + ' snapshot=' + $preStageSnapAt + ' ' + $leaf + ' was present before staging')
+          throw ('STALE-LECTURE-DIR ' + $candWin + ' was on the machine before staging (snapshot taken at ' + $preStageSnapAt + '): a page that creates it would film "File exists"')
+        }
+        Log ('LECTURE-DIR-STAGED path=' + $candWin + ' absent from the snapshot at ' + $preStageSnapAt + ' - this run created it, not a previous take')
       }
     }
     Log ('LECTURE-DIR-CLEAN ' + $lecNum)
@@ -2264,14 +2286,50 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
     $procBusySeen = $false
     $procQuietPolls = 0
     $procPollCount = 0
+    # PROC-SUMMARY (Main, 30 Dec 10:09): this detector has never fired once - zero proc-tree lines in
+    # every log from every pin that carries it, while PROMPTWAIT=timeout appears eight to twenty-eight
+    # times per run. A detector that only speaks when it succeeds is the TAKE-HEALTH mistake again.
+    # It now reports what it saw on every wait, so the next run answers from the log whether the
+    # terminal root has no descendants, the query throws, or the count is right and the marker is wrong.
+    $procMaxDesc = 0
+    $procMaxGrand = 0
+    $procPeak = 0
+    $procBase = -1
+    $procErr = ''
+    $procRootName = ''
+    # BAND-SETTLE-IN-WAIT (Main, 30 Dec 10:12): the post-beat copy of this wait settles a command in
+    # about 6.5 s with the band rule; this copy had no band rule at all and burned the whole 60 s
+    # budget, which is where 12/1's 44 minutes went. Same rule here: total band ink, samples at least
+    # 650 ms apart, tolerance 3, three consecutive stable samples. The 60 s stays as the ceiling, not
+    # the default. It runs last in the loop body, so a prompt that the row rule can already prove is
+    # still answered in under a second and this never slows the common case.
+    $bandPrev = -1
+    $bandStableIn = 0
+    $bandLastAt = Get-Date
+    $bandMaxIn = 0
+    try { if ($procRoot -gt 0) { $procRootName = (Get-Process -Id $procRoot -ErrorAction Stop).ProcessName } } catch { $procRootName = 'unknown' }
     while ((((Get-Date) - $t0).TotalMilliseconds) -lt $timeoutMs) {
       if ($procRoot -gt 0) {
         $procPollCount++
         $busyN = -1
-        try { $busyN = [int](Get-ProcBusy $procRoot) } catch { $busyN = -1 }
-        if ($busyN -gt 0) { $procBusySeen = $true; $procQuietPolls = 0 }
-        elseif ($procBusySeen) { $procQuietPolls++ }
-        if ($procBusySeen -and $procQuietPolls -ge 2) {
+        try { $busyN = [int](Get-ProcBusy $procRoot) } catch { $busyN = -1; if (-not $procErr) { $procErr = $_.Exception.Message } }
+        try {
+          $dN = @(Get-DescendantPids $procRoot)
+          if ($dN.Count -gt $procMaxDesc) { $procMaxDesc = $dN.Count }
+          if ($busyN -gt $procMaxGrand) { $procMaxGrand = $busyN }
+        } catch { if (-not $procErr) { $procErr = $_.Exception.Message } }
+        # PROC-PEAK (Main, 30 Dec 10:32): the first run with the summary line answered the question.
+        # root=3452 name=mintty max_desc=5 max_grand=2 seen=True - the tree is visible and two
+        # grandchildren are there for the whole wait, so "no grandchildren" never becomes true and the
+        # detector could never fire. The terminal keeps two long-lived children of its own; a command
+        # is the count RISING above what was already there and then falling back. So the marker is the
+        # peak seen during the wait, not zero.
+        if ($procBase -lt 0) { $procBase = $busyN }
+        if ($busyN -gt $procPeak) { $procPeak = $busyN }
+        if ($busyN -gt 0) { $procBusySeen = $true }
+        if ($procBusySeen -and ($busyN -lt $procPeak)) { $procQuietPolls++ } else { $procQuietPolls = 0 }
+        if ($procBusySeen -and $procPeak -gt 0 -and $procQuietPolls -ge 2) {
+          Log ('PROMPTWAIT=proc-summary polls=' + $procPollCount + ' root=' + $procRoot + ' name=' + $procRootName + ' max_desc=' + $procMaxDesc + ' max_grand=' + $procMaxGrand + ' peak=' + $procPeak + ' base=' + $procBase + ' seen=' + $procBusySeen + ' err=' + ($procErr -replace "`r?`n", ' '))
           Log ('PROMPTWAIT=proc-tree waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' root_pid=' + $procRoot + ' polls=' + $procPollCount)
           $script:beatReadyOk = $true
           return 'ok'
@@ -2311,8 +2369,24 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
         $script:beatReadyOk = $true
         return 'ok'
       }
+      if ((((Get-Date) - $bandLastAt).TotalMilliseconds) -ge 650) {
+        $bandLastAt = Get-Date
+        $bInk = -1
+        try { $bInk = [int](Get-BandInk $h) } catch { $bInk = -1 }
+        if ($bInk -ge 0) {
+          if ($bInk -gt $bandMaxIn) { $bandMaxIn = $bInk }
+          if (($bandPrev -ge 0) -and ([Math]::Abs($bInk - $bandPrev) -le 3)) { $bandStableIn++ } else { $bandStableIn = 0 }
+          $bandPrev = $bInk
+          if ($bandStableIn -ge 3) {
+            Log ('PROMPTWAIT=band-settle waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' band-ink=' + $bInk + ' max-band=' + $bandMaxIn + ' band-stable=' + $bandStableIn)
+            $script:beatReadyOk = $true
+            return 'ok'
+          }
+        }
+      }
       Start-Sleep -Milliseconds 180
     }
+    Log ('PROMPTWAIT=proc-summary polls=' + $procPollCount + ' root=' + $procRoot + ' name=' + $procRootName + ' max_desc=' + $procMaxDesc + ' max_grand=' + $procMaxGrand + ' peak=' + $procPeak + ' base=' + $procBase + ' seen=' + $procBusySeen + ' err=' + ($procErr -replace "`r?`n", ' '))
     Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' budget=' + $timeoutMs)
     if ($maxInk -lt 3) {
       # BLANK-SCREEN (Main, 30 Dec): an empty terminal is not proof the command ran - the focus may
@@ -2330,6 +2404,14 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
       # screen before typing, so an empty screen there is normal.
       if ($strict) { throw ('BLANK-SCREEN-FAIL: the terminal shows nothing after a command (beat ' + $script:beatIdNow + ') - the command was lost, not finished') }
       return 'blank'
+    }
+    if (-not $long -and $procBase -ge 0 -and $procPeak -le $procBase) {
+      # PROC-IDLE (Main, 30 Dec 11:04): escalate to the 60 s wait only when something is running.
+      # The peak marker showed four readiness waits per run burning the full minute with peak equal to
+      # baseline - nothing was running, so there was nothing to wait for. A running command is exactly
+      # what raises the peak, so this cannot hide one; it only stops paying for a wait with no subject.
+      Log ('PROMPTWAIT=proc-idle peak=' + $procPeak + ' base=' + $procBase + ' waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' - nothing running, no long wait')
+      return 'ok'
     }
     if (-not $long) {
       # the short wait found no prompt: the command may still be running. Give it up to 60 s.
@@ -2888,8 +2970,14 @@ if ($want -eq 'PROBE') {
         $scClean = (([string]$sc) -replace '\s*@\d+\s*$','').Trim()
         $scOut = (& $bashExe -lc $scClean 2>&1 | Out-String)
         $scRc = $LASTEXITCODE
-        Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cmd=' + $scClean)
-        if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' ' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
+        # SETUP-CWD (Main, 30 Dec): setup runs in the harness's own console, NOT in the filmed
+        # terminal's project folder, so a relative path here does not resolve the way the same path
+        # does in `lines`. Run 52725179773 died on "cp later/fct_trips.sql ... No such file or
+        # directory" and the film agent went looking for a file that was there all along. Name the
+        # directory in both the log line and the failure.
+        $scCwd = (Get-Location).Path
+        Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cwd=' + $scCwd + ' cmd=' + $scClean)
+        if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' cwd=' + $scCwd + ' (setup runs in this directory, not in the filmed terminal''s folder - use an absolute path) cmd=' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
       }
     }
     # per-beat typing rate: a page whose narration is short types faster so the footage still
@@ -3269,8 +3357,18 @@ if ($want -eq 'GUI') {
           ($script:pageTyped | Where-Object { $_.file -and ([string]$_.file -eq $file) } | ForEach-Object { [string]$_.text }) -join "`n" | Set-Content -LiteralPath ($ev + '.wanted.txt') -Encoding UTF8
           Log ('INDENT-EVIDENCE ' + $ev + ' (+.wanted.txt)')
         } catch { Log ('INDENT-EVIDENCE-FAIL ' + $_.Exception.Message) }
-        Log ('INDENT-GATE-FAIL why=' + $why + ' file=' + $file + ' missing=' + ($bad -join ' ; '))
-        throw ('INDENT-GATE: what the page typed is not what landed in ' + $file + ' (missing ' + ($bad -join ' ; ') + ')')
+        # SAY WHAT WAS MEASURED (Main, 30 Dec): probe 52721404661 typed ZZZ at the end of a line, so it
+        # landed as `    aaaZZZ`, and this gate reported "missing [ZZZ]" - which sends the next reader
+        # after a typing defect when the real defect is that no new line was opened. If the typed text
+        # is in the file but not on a line of its own, say that.
+        $offLine = @($bad | Where-Object { $norm.Contains((([string]$_) -replace '^\[','' -replace '\]$','')) })
+        if ($offLine.Count -gt 0) {
+          $say = 'typed text is not on a line of its own: ' + ($offLine -join ' ; ')
+        } else {
+          $say = 'missing ' + ($bad -join ' ; ')
+        }
+        Log ('INDENT-GATE-FAIL why=' + $why + ' file=' + $file + ' ' + $say)
+        throw ('INDENT-GATE: ' + $say + ' in ' + $file)
       }
       $checked += $n
       Log ('INDENT-GATE ok why=' + $why + ' file=' + [System.IO.Path]::GetFileName($file) + ' lines=' + $n)
@@ -3434,8 +3532,14 @@ if ($want -eq 'GUI') {
         $scClean = (([string]$sc) -replace '\s*@\d+\s*$','').Trim()
         $scOut = (& $bashExe -lc $scClean 2>&1 | Out-String)
         $scRc = $LASTEXITCODE
-        Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cmd=' + $scClean)
-        if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' ' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
+        # SETUP-CWD (Main, 30 Dec): setup runs in the harness's own console, NOT in the filmed
+        # terminal's project folder, so a relative path here does not resolve the way the same path
+        # does in `lines`. Run 52725179773 died on "cp later/fct_trips.sql ... No such file or
+        # directory" and the film agent went looking for a file that was there all along. Name the
+        # directory in both the log line and the failure.
+        $scCwd = (Get-Location).Path
+        Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cwd=' + $scCwd + ' cmd=' + $scClean)
+        if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' cwd=' + $scCwd + ' (setup runs in this directory, not in the filmed terminal''s folder - use an absolute path) cmd=' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
       }
     }
     # BEAT-CWD (Main, 30 Dec): the filmed terminal only changes folder by being typed at, and a page
