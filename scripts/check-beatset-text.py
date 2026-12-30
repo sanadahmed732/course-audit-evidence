@@ -60,6 +60,12 @@ GOTO-NO-JUMP    a ^g that is not followed by digits and then {ENTER}. ^g opens t
                 the YAML error's column was the arithmetic of exactly that: 24 spaces of indent plus a
                 38-character payload, welded at column 62.
 
+LIMIT, AND IT IS THE IMPORTANT LINE: this checker reads KEYSTROKES. The replay runs them against a
+buffer and parses the file that comes out. On 30 Dec L49P2 and L50P1 passed every rule here and still
+produced a job.py with a syntax error at line 9 and a compose.yaml that will not parse. So a file is
+ready only when BOTH the checker and the replay pass, and when they disagree the REPLAY WINS. This
+tool is a fast pre-filter that runs before a take is spent; it cannot see what a buffer does.
+
 Usage: check-beatset-text.py BEATSET.json [--intentional a,b,c]
 Exit 1 if any unwelded rule is violated, 0 otherwise. Named-intentional beats are listed, not failed.
 """
@@ -150,6 +156,13 @@ def main():
             # The selection starts at column zero, so the Homes are counted before the +{END}.
             if k >= 0 and steps[k].strip() == 'key:+{END}':
                 k -= 1
+            # REPLACE-SELECTION (30 Dec): `+{END}` then `{DELETE}` deletes the SELECTION - the old line
+            # from column zero to its end - and the payload then lands at column zero. Counting the
+            # Delete as a cursor step made every replace beat read as homes=0, which is how four
+            # L49P2 beats and two L50P2 beats were refused for doing the right thing.
+            if (k >= 1 and steps[k].strip() == 'key:{DELETE}'
+                    and steps[k-1].strip() in ('key:+{END}', 'key:+{HOME}')):
+                k -= 2
             while k >= 0 and steps[k].strip() == 'key:{HOME}':
                 homes += 1
                 k -= 1
@@ -168,14 +181,19 @@ def main():
                     target = st[5:].strip().lower()
             if not target:
                 target = str(b.get('expect', '')).lower()
-            cleared = ('key:+{HOME}' in tail and 'key:{DELETE}' in tail)
+            # two legitimate ways to clear an inherited indent: select it (+{HOME}) and delete it,
+            # or replace the whole line from column zero (+{END} then DELETE, the REPLACE form).
+            cleared = ('key:{DELETE}' in tail and ('key:+{HOME}' in tail or 'key:+{END}' in tail))
             if target.endswith(('.yml', '.yaml')):
                 if first.isspace() and not cleared:
                     ymlunclear.append((bid, repr(payload[:40])))
             elif not target.endswith(('.yml', '.yaml')):
                 # .sql, .py and .sh inherit nothing on Enter (measured: .py at four and eight spaces,
                 # probe 52723338299), so a Delete there has nothing to clear and joins the next line.
-                if 'key:{DELETE}' in tail:
+                sel = any(tail[i] == 'key:{DELETE}' and i > 0 and tail[i-1] == 'key:+{END}'
+                          for i in range(len(tail)))
+                bare = ('key:{DELETE}' in tail) and not sel
+                if bare:
                     sqldelete.append((bid, repr(payload[:40])))
         for hi, hs in enumerate(steps):
             if hs.strip() != 'key:+{END}':
@@ -252,6 +270,27 @@ def self_test():
         return 1
     j = json.load(open(path, encoding='utf-8'))
     bad = 0
+    # TEXT-RULE FIXTURES (30 Dec): the three class rules had no fixtures at all, so the only way to
+    # check a change was to hand-read seven beatsets - which is what broke L49P2 and L50P2. Each case
+    # is a miniature beatset run through this same file; expect = must fire, must_not = must stay silent.
+    tfx = os.path.join(here, '..', 'assets', 'harness', 'text-rule-fixtures.json')
+    if os.path.exists(tfx):
+        import subprocess, tempfile
+        cases = json.load(open(tfx, encoding='utf-8')).get('cases', [])
+        for c in cases:
+            fd, tmp = tempfile.mkstemp(suffix='.json'); os.close(fd)
+            open(tmp, 'w', encoding='utf-8').write(json.dumps(c['beatset']))
+            out = subprocess.run([sys.executable, os.path.abspath(__file__), tmp],
+                                 capture_output=True, text=True).stdout
+            os.unlink(tmp)
+            fired = set(re.findall(r'(?m)^([A-Z][A-Z0-9-]+) beat=', out))
+            for r in c.get('expect', []):
+                if r not in fired:
+                    print('SELF-TEST-FAIL %r: %s did not fire' % (c['name'], r)); bad += 1
+            for r in c.get('must_not', []):
+                if r in fired:
+                    print('SELF-TEST-FAIL %r: %s fired when it must not' % (c['name'], r)); bad += 1
+        print('TEXT-RULE-CASES cases=%d failed=%d' % (len(cases), bad))
     for ph in j.get('accept', []):
         if not is_failure_shape(ph):
             print('SELF-TEST-FAIL refused a phrase it must accept: %r' % ph)
