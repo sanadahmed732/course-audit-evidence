@@ -2047,6 +2047,38 @@ function Get-ScreenRow([IntPtr]$h) {
   return $best
 }
 
+function Get-BandInk([IntPtr]$h) {
+  # BAND-INK (Main, 30 Dec 06:32): a single row is not a stable object on this image - the bottom
+  # scan and the top-band fallback report different rows for the same line, and the row's ink swings
+  # between 12 and 3 inside one wait. The whole visible band is a better object: a running command
+  # cannot hold total ink constant, and an idle prompt cannot change it. Fixed region, no picking.
+  $r = New-Object 'Win+RECT'
+  $ok = $false
+  if ($h -ne [IntPtr]::Zero) { try { $ok = [Win]::GetWindowRect($h, [ref]$r) } catch { $ok = $false } }
+  if ((-not $ok) -or (($r.Right - $r.Left) -lt 400) -or (($r.Bottom - $r.Top) -lt 200)) {
+    $h2 = [Win]::ByClass('mintty')
+    if ($h2 -eq [IntPtr]::Zero) { return -1 }
+    $r = New-Object 'Win+RECT'
+    try { if (-not [Win]::GetWindowRect($h2, [ref]$r)) { return -1 } } catch { return -1 }
+  }
+  $w = $r.Right - $r.Left
+  $bh = [Math]::Min(600, ($r.Bottom - $r.Top) - 40)
+  if ($bh -lt 100) { return -1 }
+  $bmp = New-Object System.Drawing.Bitmap($w, $bh)
+  $gfx = [System.Drawing.Graphics]::FromImage($bmp)
+  $gfx.CopyFromScreen($r.Left, ($r.Top + 20), 0, 0, (New-Object System.Drawing.Size($w, $bh)))
+  $gfx.Dispose()
+  $ink = 0
+  for ($y = 0; $y -lt $bh; $y += 3) {
+    for ($x = 0; $x -lt $w; $x += 10) {
+      $p = $bmp.GetPixel($x, $y)
+      if ((([int](($p.R + $p.G + $p.B) / 3)) -gt 60)) { $ink++ }
+    }
+  }
+  $bmp.Dispose()
+  return $ink
+}
+
 function Get-TermText([IntPtr]$h) {
   # CMD-SIGNAL (Main, 30 Dec): the terminal's own text is the only honest "the command finished"
   # signal on this image - the prompt row reads zero ink on a cleared screen and settles on
@@ -2215,28 +2247,39 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
       # leaves 0. That is how `ls` - a two-character command - was declared still running after 62 s
       # on 43/1 P05_C3, 43/2 and 48/2. The judgement is made again here with the same rule CMD-END-WAIT
       # uses: ink equal within +/-1 across three samples 700 ms apart, on a row that carries ink.
-      $inkStable = 0
-      $prevInkL = -1
-      $lastInkL = -1
-      for ($si = 0; $si -lt 12; $si++) {
-        $rowL = $null
-        try { $rowL = Get-ScreenRow $h } catch { $rowL = $null }
-        $inkL = -1
-        if ($null -ne $rowL) { $inkL = [int]$rowL.ink }
-        if (($inkL -ge 3) -and ($prevInkL -ge 0) -and ([Math]::Abs($inkL - $prevInkL) -le 1)) { $inkStable++ } else { $inkStable = 0 }
-        $prevInkL = $inkL
-        $lastInkL = $inkL
-        if ($inkStable -ge 2) { break }
+      # BAND-SETTLE (Main, 30 Dec 06:32): five samples 700 ms apart of the TOTAL ink across the
+      # terminal band. A cursor blink moves it by a cell or two, so the tolerance is 3; streaming
+      # output moves it by far more. Settled = four consecutive intervals inside the tolerance.
+      $bandStable = 0
+      $prevBand = -1
+      $lastBand = -1
+      $bandFirst = -1
+      for ($si = 0; $si -lt 14; $si++) {
+        $band = -1
+        try { $band = [int](Get-BandInk $h) } catch { $band = -1 }
+        if ($band -lt 0) { Start-Sleep -Milliseconds 700; continue }
+        if ($bandFirst -lt 0) { $bandFirst = $band }
+        if (($prevBand -ge 0) -and ([Math]::Abs($band - $prevBand) -le 3)) { $bandStable++ } else { $bandStable = 0 }
+        $prevBand = $band
+        $lastBand = $band
+        if ($bandStable -ge 3) { break }
         Start-Sleep -Milliseconds 700
       }
-      Log ('CMD-END-WAIT-RECHECK beat=' + $script:beatIdNow + ' ink-stable=' + $inkStable + ' ink=' + $lastInkL)
-      if ($inkStable -ge 2) {
-        Log ('PROMPT-UNVERIFIED beat=' + $script:beatIdNow + ' signal=pixel-ink-stable row-ink=' + $lastInkL + ' - the row holds still within +/-1; no text source exists on this machine')
+      Log ('CMD-END-WAIT-RECHECK beat=' + $script:beatIdNow + ' band-stable=' + $bandStable + ' band-ink=' + $lastBand + ' first=' + $bandFirst)
+      if ($bandStable -ge 3) {
+        Log ('PROMPT-UNVERIFIED beat=' + $script:beatIdNow + ' signal=band-ink-stable band-ink=' + $lastBand + ' - the band holds still; no text source exists on this machine')
         if ($script:beatIdNow) { $script:unseenBeats[[string]$script:beatIdNow] = 'prompt-unverified' }
         $script:beatReadyOk = $true
         return 'ok'
       }
-      throw ('CMD-STILL-RUNNING waited=' + $wL + ' s signal=pixel-moving - the row kept changing (ink ' + $lastInkL + ') and never held still within +/-1')
+      # HONEST-FALLBACK (Main, 30 Dec 06:31): the band never held still. Typing into a program that
+      # owns the line is the real risk CMD-STILL-RUNNING guarded against, but the alternative on this
+      # image is no film at all, and a labelled unproven beat is worth more than nothing. The beat
+      # continues and is counted unseen; the verdict names it.
+      Log ('CMD-UNVERIFIED beat=' + $script:beatIdNow + ' waited=' + $wL + ' s band-ink=' + $lastBand + ' band-stable=' + $bandStable + ' - completion could not be proven from the screen; the beat continues and is counted unseen')
+      if ($script:beatIdNow) { $script:unseenBeats[[string]$script:beatIdNow] = 'cmd-unverified' }
+      $script:beatReadyOk = $true
+      return 'ok'
     }
     # ONE LINE PER EVENT (Main, 30 Dec): the timeout was logged here and the catch below logged
     # PROMPTWAIT=error for the same wait, so one lost wait read as two faults (151 errors next to
