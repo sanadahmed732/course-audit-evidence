@@ -4029,15 +4029,38 @@ if ($want -eq 'GUI') {
       }
     }
     if ($b.expect) {
-      if (Test-Path -LiteralPath ([string]$b.expect)) {
-        if ($b.expectLines -and @($b.expectLines).Count -gt 0) {
-          Check-Or-Repair ([string]$b.expect) @($b.expectLines) ([string]$b.id)
-        } else {
-          Check-Lines ([string]$b.expect) @($b.expectLines)
+      # EXPECT-PATH-DERIVED (Main, 30 Dec): a declared path that does not exist used to fall
+      # through to EXPECT-TEXT-DECLARED, so the page passed with nothing checked at all - the worst
+      # of both worlds, because the log looked clean. On 12/2 P07 the declared path was the wrong
+      # file (cli.py at the lecture root instead of src/shop_report/cli.py).
+      # THE RULE: a gate that cannot verify something fails. No "passed with a warning" on any
+      # path that checks content.
+      $expPath = [string]$b.expect
+      if (-not (Test-Path -LiteralPath $expPath)) {
+        $declared = $expPath
+        $derived = ''
+        $openItems = @($b.gui | Where-Object { ([string]$_).StartsWith('open:') })
+        if ($openItems.Count -gt 0) {
+          $cand = ([string]$openItems[$openItems.Count - 1]).Substring(5)
+          if ([System.IO.Path]::GetFileName(($cand -replace '\\', '/')) -eq [System.IO.Path]::GetFileName(($declared -replace '\\', '/'))) { $derived = $cand }
         }
-      } else {
-        $script:expectText += ,@([string]$b.id, [string]$b.expect)
-        Log ('EXPECT-TEXT-DECLARED beat=' + $b.id + ' text=' + $b.expect)
+        if ($derived -and (Test-Path -LiteralPath $derived)) {
+          Log ('EXPECT-PATH-DERIVED beat=' + $b.id + ' declared=' + $declared + ' used=' + $derived)
+          $expPath = $derived
+        } elseif ($openItems.Count -gt 0) {
+          Log ('EXPECT-PATH-MISSING beat=' + $b.id + ' declared=' + $declared + ' derived=[' + $derived + ']')
+          throw ('EXPECT-PATH-MISSING ' + $b.id + ': the page opens a file but there is no file to verify (declared ' + $declared + ', derived ' + $derived + ')')
+        } else {
+          $script:expectText += ,@([string]$b.id, [string]$b.expect)
+          Log ('EXPECT-TEXT-DECLARED beat=' + $b.id + ' text=' + $b.expect)
+        }
+      }
+      if (Test-Path -LiteralPath $expPath) {
+        if ($b.expectLines -and @($b.expectLines).Count -gt 0) {
+          Check-Or-Repair $expPath @($b.expectLines) ([string]$b.id)
+        } else {
+          Check-Lines $expPath @($b.expectLines)
+        }
       }
     }
     if ($b.verify) {
