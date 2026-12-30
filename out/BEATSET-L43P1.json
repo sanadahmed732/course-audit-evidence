@@ -1,0 +1,67 @@
+{
+ "lecture": 43,
+ "session": "l43-typeat-probe",
+ "cwd": "/c/course",
+ "prestage": [
+  "mkdir -p /c/course/probe",
+  "printf 'def f():\\n    return 1\\n' > /c/course/probe/indent.py"
+ ],
+ "beats": [
+  {
+   "id": "T01_TYPE_INDENT",
+   "page": "p01",
+   "cue": 1,
+   "setup": [
+    "# capture.start: VS Code open on C:/course/probe, no file open."
+   ],
+   "gui": [
+    "open:C:/course/probe/indent.py",
+    "wait:1200",
+    "key:^{END}",
+    "key:{ENTER}",
+    "typeat:    four = 4",
+    "wait:400",
+    "key:{ENTER}",
+    "typeat:        eight = 8",
+    "wait:400",
+    "key:^s",
+    "wait:1200"
+   ],
+   "lines": [],
+   "expect": "C:/course/probe/indent.py",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 6.0,
+   "typeMs": 45,
+   "narrWindow": 6.0,
+   "chars": 0,
+   "over": false,
+   "overSeconds": 0
+  },
+  {
+   "id": "T02_READ_INDENT",
+   "page": "p02",
+   "cue": 2,
+   "setup": [
+    "# capture.start: Git Bash in /c/course."
+   ],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "cat -A probe/indent.py"
+   ],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "pad": 5.0,
+   "typeMs": 45,
+   "narrWindow": 5.0,
+   "chars": 0,
+   "over": false,
+   "overSeconds": 0
+  }
+ ],
+ "declares": {}
+}
