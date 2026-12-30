@@ -1463,6 +1463,17 @@ function Read-Term-Text([string]$cmd, [string]$beat) {
     if ($txt.Length -gt 0) { break }
     Log ('CLIPBOARD-READ-RETRY beat=' + $beat + ' try=' + $rd + ' empty')
   }
+  # READ-VERDICT (Main, 30 Dec): focus succeeding is not the read succeeding. A copy can land on
+  # the wrong window or on an empty clipboard, so a read is good only when the terminal was in
+  # front AND text actually came back. One line says which of the two failed.
+  $fgAfter = [IntPtr]::Zero
+  try { $fgAfter = [Win]::GetForegroundWindow() } catch { }
+  $readOk = (($fgAfter -eq $t) -and ($txt.Length -gt 0))
+  if ($readOk) {
+    Log ('READ-OK beat=' + $beat + ' fg=' + $fgAfter + ' chars=' + $txt.Length)
+  } else {
+    Log ('READ-FAIL beat=' + $beat + ' fg=' + $fgAfter + ' term=' + $t + ' chars=' + $txt.Length + ' (focus=' + ($fgAfter -eq $t) + ' text=' + ($txt.Length -gt 0) + ')')
+  }
   if ($txt.Length -eq 0) { $script:clipFail = 1 + [int]$script:clipFail; Log ('CLIPBOARD-READ-FAIL beat=' + $beat + ' count=' + $script:clipFail) }
   [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
   Start-Sleep -Milliseconds 200
