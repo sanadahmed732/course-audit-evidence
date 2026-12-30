@@ -300,6 +300,29 @@ def main():
                 if rx.search(str(t)):
                     shapeshape.append((b.get('id', '?'), str(t)[:60], why))
                     break
+    # SETUP-ABSOLUTE (Main, 30 Dec): a setup line is the only part of a beatset that runs OUTSIDE the
+    # filmed terminal - it runs in the repo directory, in the harness's own shell - and nothing in the
+    # file marks it as different. So a relative path that is right in `lines` is wrong in `setup`, and
+    # three takes were lost to exactly that (python /tmp/prep_p24c1.py, a POSIX path Windows Python
+    # reads as C:\tmp\...). Refuse at dispatch, and say what to write instead.
+    setupbad = []
+    ABS = re.compile(r'^(?:/|[A-Za-z]:/|\$|%|~|")')
+    for b in j.get('beats', []):
+        bid = b.get('id', '?')
+        for line in (b.get('setup') or []):
+            line = str(line)
+            if not line.strip() or line.strip().startswith('#'):
+                continue
+            targets = re.findall(r'>>?\s*([^\s&|;]+)', line)
+            scripts = re.findall(r'\bpython3?\s+([^\s&|;]+)', line)
+            for t in targets + scripts:
+                t = t.strip('"\'')
+                if t in ('/dev/null', '&1', '&2') or t.startswith('-'):
+                    continue
+                if not ABS.match(t):
+                    setupbad.append((bid, t, 'setup runs in the repo directory, not the film folder'))
+    for bid, t, why in setupbad:
+        print('SETUP-RELATIVE beat=%s path=%r - %s; make it absolute (C:/de-course/<lecture>/%s)' % (bid, t, why, t.split('/')[-1]))
     print('== %s lecture=%s beats=%d' % (path, j.get('lecture'), len(j.get('beats', []))))
     for bid, kind, line in welded:
         print('WELDED-COMMENT beat=%s %s %r' % (bid, kind, line))
@@ -340,7 +363,7 @@ def main():
     dead = sorted(pg for pg, v in pages.items() if not any(v))
     print('BEATSET-COVERAGE beats_with_command_and_expectation=%d no_command=%d command_without_expectation=%d pages=%d pages_without_any_command=%d dead_pages=%s' % (
         withboth, nocmd, gap, len(pages), len(dead), ','.join(dead[:40]) if dead else 'none'))
-    bad = len(welded) + len(goto) + len(onehome) + len(unnorm) + len(ymlunclear) + len(sqldelete) + len(fbdesign) + len(envassert) + len(shapeshape) + len(empty) + len([1 for bid, _ in nocursor if bid not in intentional])
+    bad = len(setupbad) + len(welded) + len(goto) + len(onehome) + len(unnorm) + len(ymlunclear) + len(sqldelete) + len(fbdesign) + len(envassert) + len(shapeshape) + len(empty) + len([1 for bid, _ in nocursor if bid not in intentional])
     print('BEATSET-TEXT %s welded=%d no_cursor=%d goto_no_jump=%d replace_one_home=%d indent_unnormalised=%d yml_indent_not_cleared=%d sql_delete_at_zero=%d fails_by_design=%d unproven_indent=%d intentional=%d failed=%d' % (
         'PASS' if bad == 0 else 'FAIL', len(welded), len(nocursor), len(goto), len(onehome), len(unnorm), len(ymlunclear), len(sqldelete), len(fbdesign), len(unproven), len(intentional), bad))
     return 0 if bad == 0 else 1
