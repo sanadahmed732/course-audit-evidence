@@ -1,3 +1,3 @@
 | beat | starts at (s) | lines |
 |---|---|---|
-| DOCKER_CHECK | 7.793 | wait:500 ; docker --version @1500 ; docker run --rm hello-world @4000 |
+| R1_C1 | 36.559 | termfocus ; wait:500 ; echo probe-body |
