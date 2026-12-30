@@ -3967,6 +3967,16 @@ if ($want -eq 'GUI') {
             Log ('KEY-INVALID beat=' + $b.id + ' value=' + $kv)
             throw ('KEY-INVALID: key:' + $kv + ' is not a SendKeys key; write {ENTER} or ^s, a bare word types text into the editor')
           }
+          # SAVE-PROMOTE (Main, 30 Dec 06:27): a page that opens a file which does not exist yet gets a
+          # new Untitled buffer, and the ^s handler below was guarded on openPath - which is empty in
+          # that case - so ^s fell through to the generic key branch, opened Save As and saved nothing.
+          # 48/2 Q04_C2 typed both lines correctly and the page then failed OPEN-FAIL-UNSAVED. Promote
+          # the pending path to the open path so the save path runs, including its Save-As fallback.
+          if ($matches[1] -eq '^s' -and (-not $script:openPath) -and $script:pendingSavePath) {
+            $script:openPath = [string]$script:pendingSavePath
+            $script:pendingSavePath = $null
+            Log ('GUI=save-promote path=' + $script:openPath)
+          }
           if ($matches[1] -eq '^s' -and $script:openPath) {
             FocusCode
             # did the characters reach the editor at all? ask the clipboard, not the file
@@ -4001,6 +4011,9 @@ if ($want -eq 'GUI') {
             }
             $fp = $script:openPath
             if ($fp -and (Test-Path -LiteralPath $fp)) {
+              # the file exists now: the page's typed lines are compared against it from disk
+              $script:beatOpenPath = [string]$fp
+              Check-PageIndent 'save'
               $raw = ''
               try { $raw = [System.IO.File]::ReadAllText($fp) } catch { }
               $sha = (Get-FileHash -LiteralPath $fp -Algorithm SHA256).Hash.ToLower()
