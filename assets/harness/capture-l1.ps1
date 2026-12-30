@@ -1844,6 +1844,10 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
   # collecting whatever arrives, and the command is typed onto that line afterwards. The sentinel
   # close already proves the shell is alive, so a shorter wait costs nothing but the junk window.
   if ($h -eq [IntPtr]::Zero) { return }
+  # PW-CAP (Main, 30 Dec): a prompt wait may never cost more than 2.5 s. The 8 s and 12 s budgets
+  # cost 68 s of dead air in one page on 15/2 (8 consecutive timeouts before the first character),
+  # and 151 of 160 waits failed. Waiting is worth less than typing.
+  $timeoutMs = [Math]::Min($timeoutMs, 2500)
   try {
     if ([Win]::GetForegroundWindow() -ne $h) { Log 'PROMPTWAIT=skip not-foreground'; return }
     $t0 = Get-Date
@@ -1867,7 +1871,7 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
       # PROMPT-INK (Main, 30 Dec): the green test is a colour assumption about this image's prompt,
       # and when it misses, every line of every beat burns the whole timeout. A row that holds ink
       # and has not changed for 1.2 s is an idle shell whatever colour it is painted.
-      if (($row.ink -ge 3) -and ($stable -ge 900)) { Log ('PROMPTWAIT=settled-ink waited=' + $waited + ' green=' + $row.green + ' ink=' + $row.ink); $script:beatReadyOk = $true; return }
+      if (($row.ink -ge 3) -and ($stable -ge 600)) { Log ('PROMPTWAIT=settled-ink waited=' + $waited + ' green=' + $row.green + ' ink=' + $row.ink); $script:beatReadyOk = $true; return }
       if ((-not $wantPrompt) -and ($stable -ge 700)) { Log ('PROMPTWAIT=settled waited=' + $waited); $script:beatReadyOk = $true; return }
       if ($wantPrompt -and ($stable -ge 3500)) {
         Log ('PROMPTWAIT=settled-no-prompt waited=' + $waited + ' green=' + $row.green)
@@ -1883,9 +1887,8 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
     # PROMPTWAIT=error for the same wait, so one lost wait read as two faults (151 errors next to
     # 155 timeouts). The flag keeps one line per event.
     $script:pwLogged = $true
-    # READBACK (Main, 30 Dec): a 2 s budget is the short wait after this beat already read the
-    # window, so running out of it says nothing about a program. Only the full first wait does.
-    if ($wantPrompt -and $timeoutMs -ge 4000) { throw ('the shell prompt did not come back within the wait - a program is still running') }
+    # PW-CONTINUE (Main, 30 Dec): a 2.5 s wait that finds nothing now types the line and carries on.
+    # The old throw cost more than it saved: it either killed the run or burned 8-12 s per line.
   } catch {
     if (-not $script:pwLogged) { Log ('PROMPTWAIT=error ' + $_.Exception.Message) }
     $script:pwLogged = $false
@@ -2321,9 +2324,19 @@ if ($want -eq 'PROBE') {
           $inkAfter = 0
           $rowA = Get-ScreenRow $termHwnd
           if ($null -ne $rowA) { $inkAfter = [int]$rowA.ink }
-          $needInk = [Math]::Max(3, [int]($cdLine.Length / 3))
-          if ($inkAfter -ge ($inkBefore + $needInk)) { $cdWrote = $true }
-          Log ('BEAT-CWD-TYPED ' + $b.id + ' try=' + $cdTry + ' ink=' + $inkBefore + '->' + $inkAfter + ' need=' + $needInk)
+          # CWD-READBACK (Main, 30 Dec): the first guard asked for len/3 more ink, which is 9 cells
+          # for a 27-character cd; the real gain is 3, so two correct beats were refused
+          # (12/1 19_CHECK_ENV_C19 and 12-P16). Read the row's text and look for the folder.
+          $cdSeen = ''
+          try { $cdSeen = [string](Read-Term-Text $cdLine ([string]$b.id + '-cd')) } catch { $cdSeen = '' }
+          $cdTextOk = $false
+          if ($cdSeen -and $cdSeen.Length -gt 0) {
+            $flatSeen = ($cdSeen -replace '\s+', ' ')
+            if ($flatSeen.Contains($wantCwd)) { $cdTextOk = $true }
+          }
+          $inkOk = ($inkAfter -ge ($inkBefore + 2))
+          if ($cdTextOk -or (($cdSeen.Length -eq 0) -and $inkOk)) { $cdWrote = $true }
+          Log ('BEAT-CWD-TYPED ' + $b.id + ' try=' + $cdTry + ' ink=' + $inkBefore + '->' + $inkAfter + ' text=' + [bool]$cdTextOk + ' read=' + $cdSeen.Length)
         }
         if (-not $cdWrote) {
           throw ('BEAT-CWD-FAIL ' + $b.id + ': the cd never reached the terminal (ink ' + $inkBefore + ' -> ' + $inkAfter + '), so the page would film the wrong folder')
@@ -2709,9 +2722,19 @@ if ($want -eq 'GUI') {
           $inkAfter = 0
           $rowA = Get-ScreenRow $termHwnd
           if ($null -ne $rowA) { $inkAfter = [int]$rowA.ink }
-          $needInk = [Math]::Max(3, [int]($cdLine.Length / 3))
-          if ($inkAfter -ge ($inkBefore + $needInk)) { $cdWrote = $true }
-          Log ('BEAT-CWD-TYPED ' + $b.id + ' try=' + $cdTry + ' ink=' + $inkBefore + '->' + $inkAfter + ' need=' + $needInk)
+          # CWD-READBACK (Main, 30 Dec): the first guard asked for len/3 more ink, which is 9 cells
+          # for a 27-character cd; the real gain is 3, so two correct beats were refused
+          # (12/1 19_CHECK_ENV_C19 and 12-P16). Read the row's text and look for the folder.
+          $cdSeen = ''
+          try { $cdSeen = [string](Read-Term-Text $cdLine ([string]$b.id + '-cd')) } catch { $cdSeen = '' }
+          $cdTextOk = $false
+          if ($cdSeen -and $cdSeen.Length -gt 0) {
+            $flatSeen = ($cdSeen -replace '\s+', ' ')
+            if ($flatSeen.Contains($wantCwd)) { $cdTextOk = $true }
+          }
+          $inkOk = ($inkAfter -ge ($inkBefore + 2))
+          if ($cdTextOk -or (($cdSeen.Length -eq 0) -and $inkOk)) { $cdWrote = $true }
+          Log ('BEAT-CWD-TYPED ' + $b.id + ' try=' + $cdTry + ' ink=' + $inkBefore + '->' + $inkAfter + ' text=' + [bool]$cdTextOk + ' read=' + $cdSeen.Length)
         }
         if (-not $cdWrote) {
           throw ('BEAT-CWD-FAIL ' + $b.id + ': the cd never reached the terminal (ink ' + $inkBefore + ' -> ' + $inkAfter + '), so the page would film the wrong folder')
