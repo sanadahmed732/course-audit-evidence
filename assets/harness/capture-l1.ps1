@@ -630,6 +630,7 @@ Log ('TAKE-MODE=' + $TakeMode)
       Log ('GEOMETRY-FROM-BEATSET take=' + $ClientW + 'x' + $ClientH + ' file=' + $peekSrc)
     } catch { }
   }
+$filmPre = ''
 # ---------------- ENVIRONMENT (Main, 30 Dec) ----------------
 # The kits write a needs.txt and nothing installs it, so a lecture can film a tool that was never
 # there and pass every appearance gate while it happens. The beatset declares what the lecture needs:
@@ -773,11 +774,21 @@ if ($bsPeek -and $bsPeek.env) {
     }
     $bashExeP = 'C:\Program Files\Git\bin\bash.exe'
     if (-not (Test-Path $bashExeP)) { $bashExeP = 'C:\Program Files\Git\usr\bin\bash.exe' }
+    # PRESTAGE-PATH (Main, 30 Dec): the prestage is the FIRST thing that runs a lecture's own code,
+    # and it ran under a bare login shell - so `python make_orders.py` resolved to the hostedtoolcache
+    # 3.12, not the pinned Capture python the film calls, and the modules the ENV block had just
+    # installed were invisible to it (run 52787008781: pyarrow installed and verified, then
+    # ModuleNotFoundError from shop.py ten seconds later). Any prestage that runs a lecture's own
+    # Python now runs it with the film's PATH - the same prefix the two verifies use - and the log
+    # says which interpreter it resolved, so the next take cannot be built by a python nobody named.
+    $pcPre = $filmPre
+    $pcPy = (& $bashExeP -lc ($pcPre + 'command -v python || echo none') 2>&1 | Out-String).Trim()
+    Log ('PRESTAGE-PYTHON=' + $pcPy)
     $pcAll = ''
     foreach ($pc in @($bsPeek.prestage)) {
       if (-not $pc) { continue }
       $pcClean = (([string]$pc) -replace '\s*@\d+\s*$','').Trim()
-      $pcOut = (& $bashExeP -lc $pcClean 2>&1 | Out-String)
+      $pcOut = (& $bashExeP -lc ($pcPre + $pcClean) 2>&1 | Out-String)
       $pcRc = $LASTEXITCODE
       Log ('PRESTAGE rc=' + $pcRc + ' cmd=' + $pcClean)
       # PRESTAGE-OUT (Main, 30 Dec): the log used to say rc=0 and nothing else, so a kit script that
