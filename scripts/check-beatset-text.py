@@ -301,7 +301,23 @@ def main():
     for bid, txt in nocursor:
         tag = 'INTENTIONAL' if bid in intentional else 'TYPEAT-NO-CURSOR'
         print('%-16s beat=%s typeat=%r' % (tag, bid, txt))
-    bad = len(welded) + len(goto) + len(onehome) + len(unnorm) + len(ymlunclear) + len(sqldelete) + len(fbdesign) + len(envassert) + len(shapeshape) + len([1 for bid, _ in nocursor if bid not in intentional])
+    # EXPECT-ON-EMPTY-BEAT (Main, 30 Dec): the harness only checks expectations on a beat that runs a
+    # command, so an expectation on a beat with no command can never fail. Those were 25 to 34 per
+    # beatset - decorative coverage that reads exactly like a real mismatch. It is a failure here.
+    empty = [(b.get('id', '?'), len(b.get('expectLines') or []))
+             for b in j.get('beats', []) if not b.get('lines') and b.get('expectLines')]
+    for bid, n in empty:
+        print('EXPECT-ON-EMPTY-BEAT beat=%s expectations=%d - this beat runs no command, so these can never fail' % (bid, n))
+    withboth = len([1 for b in j.get('beats', []) if b.get('lines') and b.get('expectLines')])
+    nocmd = len([1 for b in j.get('beats', []) if not b.get('lines')])
+    gap = len([1 for b in j.get('beats', []) if b.get('lines') and not b.get('expectLines')])
+    pages = {}
+    for b in j.get('beats', []):
+        pages.setdefault(b.get('page'), []).append(bool(b.get('lines')))
+    dead = sorted(pg for pg, v in pages.items() if not any(v))
+    print('BEATSET-COVERAGE beats_with_command_and_expectation=%d no_command=%d command_without_expectation=%d pages=%d pages_without_any_command=%d dead_pages=%s' % (
+        withboth, nocmd, gap, len(pages), len(dead), ','.join(dead[:40]) if dead else 'none'))
+    bad = len(welded) + len(goto) + len(onehome) + len(unnorm) + len(ymlunclear) + len(sqldelete) + len(fbdesign) + len(envassert) + len(shapeshape) + len(empty) + len([1 for bid, _ in nocursor if bid not in intentional])
     print('BEATSET-TEXT %s welded=%d no_cursor=%d goto_no_jump=%d replace_one_home=%d indent_unnormalised=%d yml_indent_not_cleared=%d sql_delete_at_zero=%d fails_by_design=%d unproven_indent=%d intentional=%d failed=%d' % (
         'PASS' if bad == 0 else 'FAIL', len(welded), len(nocursor), len(goto), len(onehome), len(unnorm), len(ymlunclear), len(sqldelete), len(fbdesign), len(unproven), len(intentional), bad))
     return 0 if bad == 0 else 1
