@@ -3103,6 +3103,38 @@ if ($want -eq 'GUI') {
       $raw = ''
       try { $raw = [System.IO.File]::ReadAllText($file) } catch { throw ('INDENT-GATE-UNREADABLE: ' + $file + ' - ' + $_.Exception.Message) }
       $norm = ($raw -replace "`r", '')
+      # INDENT-PARSE (Main, 30 Dec 07:49): lines are compared TRIMMED, and indentation is proven by a
+      # parser wherever the file type has one - indentation that matters is exactly what a parser
+      # checks, and a substring match cannot tell a re-indented line from a wrong one. Where there is
+      # no parser the comparison keeps leading whitespace, because then whitespace is all there is.
+      # The parse is mandatory, not best-effort: trimming without it would let a real indentation
+      # error through, and for Python that is a broken lesson.
+      $ext = [System.IO.Path]::GetExtension($file).ToLower()
+      $parsed = 'none'
+      $parseOut = ''
+      $pyOk = ($pyExe -and (Test-Path -LiteralPath $pyExe))
+      if (-not $pyOk) { $parsed = 'nopython' }
+      elseif ($ext -eq '.py') {
+        # compile() in memory, NOT py_compile: py_compile writes a __pycache__ folder next to the file,
+        # and a stray folder inside the course tree could show up in a later ls or file-tree shot.
+        $parseOut = (& $pyExe -c "import sys;compile(open(sys.argv[1],encoding='utf-8').read(), sys.argv[1], 'exec')" $file 2>&1 | Out-String)
+        if ($LASTEXITCODE -ne 0) { $parsed = 'fail' } else { $parsed = 'ok' }
+      } elseif ($ext -eq '.json') {
+        $parseOut = (& $pyExe -c "import json,sys;json.load(open(sys.argv[1],encoding='utf-8'))" $file 2>&1 | Out-String)
+        if ($LASTEXITCODE -ne 0) { $parsed = 'fail' } else { $parsed = 'ok' }
+      } elseif (($ext -eq '.yml') -or ($ext -eq '.yaml')) {
+        $parseOut = (& $pyExe -c "import yaml,sys;yaml.safe_load(open(sys.argv[1],encoding='utf-8'))" $file 2>&1 | Out-String)
+        if ($LASTEXITCODE -ne 0) { if ($parseOut -match 'No module named') { $parsed = 'unavailable' } else { $parsed = 'fail' } } else { $parsed = 'ok' }
+      }
+      Log ('INDENT-PARSE why=' + $why + ' file=' + [System.IO.Path]::GetFileName($file) + ' ext=' + $ext + ' result=' + $parsed)
+      $strict = ($parsed -eq 'none' -or $parsed -eq 'unavailable' -or $parsed -eq 'nopython')
+      if ($parsed -eq 'fail') {
+        # INDENT-EVIDENCE: the file the gate judged is copied into out/ and committed with the run, so a
+        # failure can be diagnosed from the artifact instead of costing another film.
+        $ev = Join-Path $OutDir ('indent-fail-' + [System.IO.Path]::GetFileName($file))
+        try { Copy-Item -LiteralPath $file -Destination $ev -Force; Log ('INDENT-EVIDENCE ' + $ev) } catch { Log ('INDENT-EVIDENCE-FAIL ' + $_.Exception.Message) }
+        throw ('INDENT-PARSE-FAIL: ' + $file + ' does not parse (' + (($parseOut -replace "`r?`n", ' | ').Trim()) + ') - the indentation in the file is wrong')
+      }
       $bad = @()
       $n = 0
       foreach ($pt in $script:pageTyped) {
@@ -3112,11 +3144,19 @@ if ($want -eq 'GUI') {
         $want = ([string]$pt.text) -replace "`r", ''
         foreach ($wl in ($want -split "`n")) {
           $w = $wl.TrimEnd()
-          if (-not $w) { continue }
-          if (-not $norm.Contains($w)) { $bad += ('[' + $w + ']') }
+          if ($strict) { $w = $wl } else { $w = $wl.Trim() }
+          if (-not $w.Trim()) { continue }
+          if ($strict) { if (-not (($norm -split "`n") -contains $w)) { $bad += ('[' + $w + ']') } }
+          else { if (-not $norm.Contains($w)) { $bad += ('[' + $w + ']') } }
         }
       }
       if ($bad.Count -gt 0) {
+        $ev = Join-Path $OutDir ('indent-fail-' + [System.IO.Path]::GetFileName($file))
+        try {
+          Copy-Item -LiteralPath $file -Destination $ev -Force
+          ($script:pageTyped | Where-Object { $_.file -and ([string]$_.file -eq $file) } | ForEach-Object { [string]$_.text }) -join "`n" | Set-Content -LiteralPath ($ev + '.wanted.txt') -Encoding UTF8
+          Log ('INDENT-EVIDENCE ' + $ev + ' (+.wanted.txt)')
+        } catch { Log ('INDENT-EVIDENCE-FAIL ' + $_.Exception.Message) }
         Log ('INDENT-GATE-FAIL why=' + $why + ' file=' + $file + ' missing=' + ($bad -join ' ; '))
         throw ('INDENT-GATE: what the page typed is not what landed in ' + $file + ' (missing ' + ($bad -join ' ; ') + ')')
       }
