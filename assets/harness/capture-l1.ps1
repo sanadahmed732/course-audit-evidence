@@ -1848,6 +1848,13 @@ function Get-ScreenRow([IntPtr]$h) {
   return $best
 }
 
+function Cmd-Clock {
+  # seconds from the end of the last typed line to now: the outside clock the log's own
+  # cmd_wait is checked against. Empty when nothing has been typed yet.
+  if (-not $script:typeEndAt) { return 'n/a' }
+  try { return ([math]::Round(((Get-Date) - $script:typeEndAt).TotalSeconds, 2)) } catch { return 'n/a' }
+}
+
 function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
   # 8 s, not 25 (Main, 27 Dec): a prompt wait that times out is time the input line spends
   # collecting whatever arrives, and the command is typed onto that line afterwards. The sentinel
@@ -1879,8 +1886,8 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
       # READ-AND-COMPARE (Main, 30 Dec): waiting for a row to hold still failed on 83 of 103 waits,
       # because a cursor or a late line keeps the row moving. Read it, wait 400 ms, read it again and
       # compare: two equal reads are an idle shell. Three attempts, then type anyway.
-      if ($null -ne $prevInk -and $stable -ge 350 -and ($row.ink -ge 3)) { Log ('PROMPTWAIT=settled-ink waited=' + $waited + ' green=' + $row.green + ' ink=' + $row.ink); $script:beatReadyOk = $true; return }
-      if (($row.green -ge 6) -and ($stable -ge 360)) { Log ('PROMPTWAIT=prompt waited=' + $waited); $script:beatReadyOk = $true; return }
+      if ($null -ne $prevInk -and $stable -ge 350 -and ($row.ink -ge 3)) { Log ('PROMPTWAIT=settled-ink waited=' + $waited + ' green=' + $row.green + ' ink=' + $row.ink + ' cmdclock=' + (Cmd-Clock)); $script:beatReadyOk = $true; return }
+      if (($row.green -ge 6) -and ($stable -ge 360)) { Log ('PROMPTWAIT=prompt waited=' + $waited + ' cmdclock=' + (Cmd-Clock)); $script:beatReadyOk = $true; return }
       # PROMPT-INK (Main, 30 Dec): the green test is a colour assumption about this image's prompt,
       # and when it misses, every line of every beat burns the whole timeout. A row that holds ink
       # and has not changed for 1.2 s is an idle shell whatever colour it is painted.
@@ -1965,6 +1972,11 @@ function Type-Line([string]$t, [int]$d = 30) {
   # fixed delay per character, so the typed time is the delay times the length.
   $script:beatTypedMs = [int]$script:beatTypedMs + ([int]$d * [int]$t.Length)
   $script:beatTypedChars = [int]$script:beatTypedChars + [int]$t.Length
+  # CMD-CLOCK (Main, 30 Dec): an outside clock around the command, so cmd_wait can be checked
+  # against the real time the shell took instead of against itself. TYPE-END is the last moment
+  # before the Enter; the matching PROMPT-BACK line is the moment the prompt came back.
+  $script:typeEndAt = Get-Date
+  Log ('TYPE-END at=' + $script:typeEndAt.ToString('HH:mm:ss.fff') + ' cmd=' + $t)
   Start-Sleep -Milliseconds 1200
 }
 
