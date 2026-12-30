@@ -639,6 +639,21 @@ if ($bsPeek -and $bsPeek.env) {
   if ($vo2Trim.Length -gt 300) { $vo2Trim = $vo2Trim.Substring(0, 300) }
   Log ('ENV-VERIFY rc=' + $vrc2 + ' cmd=' + $envVerify + ' out=' + $vo2Trim)
   if ($vrc2 -ne 0) { throw ('ENV-VERIFY-FAIL rc=' + $vrc2 + ' cmd=' + $envVerify + ' :: ' + $vo2Trim) }
+  # ENV-VERIFY-FILM (Main, 30 Dec): the verify above runs under `bash -lc`, a LOGIN shell, which
+  # sources /etc/profile and can resolve a different python than the film's shell does. If the install
+  # landed in one interpreter and the pages call another, that verify still passes and the film fails
+  # exactly where it failed before - a check that passes while the thing it checks is broken. This
+  # second verify runs in the shell SHAPE the film types in: non-login, the pinned Capture python
+  # first on PATH, the same activate prefix, the same start directory. Both must exit 0.
+  $targetBash = $target -replace '\\', '/'
+  $targetBash = $targetBash -replace '^([A-Za-z]):', '/$1'
+  $filmPre = 'export PATH="/c/vscode/bin:' + $targetBash + ':$PATH"; '
+  $vo3 = (& $envBash -c ($filmPre + 'cd ' + $startDir + '; ' + $envAct + $envVerify) 2>&1 | Out-String)
+  $vrc3 = $LASTEXITCODE
+  $vo3Trim = ($vo3 -replace "`r?`n", ' ').Trim()
+  if ($vo3Trim.Length -gt 300) { $vo3Trim = $vo3Trim.Substring(0, 300) }
+  Log ('ENV-VERIFY-FILM rc=' + $vrc3 + ' cmd=' + $envVerify + ' out=' + $vo3Trim)
+  if ($vrc3 -ne 0) { throw ('ENV-VERIFY-FILM-FAIL rc=' + $vrc3 + ' cmd=' + $envVerify + ' - the environment passes in a login shell but not in the shell the film types in :: ' + $vo3Trim) }
   Log 'ENV-OK'
 } else { Log 'ENV-NONE the beatset declares no environment' }
 $rc = "PS1='\w \$ '`nexport PATH=/c/vscode/bin:`$PATH`ncd $startDir`n"
@@ -5096,10 +5111,15 @@ if ($want -eq 'GUI') {
               if (-not $logSlice) {
                 throw ('PAGE-EXPECT-NOREAD ' + $b.id + ': the page declares text, the screen read is empty and there is no session log to compare against - an unchecked page is not a pass')
               }
-              $miss = @($exp | Where-Object { $logSlice.IndexOf([string]$_, [StringComparison]::OrdinalIgnoreCase) -lt 0 })
+              # STRINGS ONLY (30 Dec): -join on a scalar that is not a string throws "Int32 does not
+              # contain a method named Join" and kills the take with a PowerShell error instead of a
+              # finding. The list is built as strings explicitly so the comparison cannot fail that way.
+              $miss = @()
+              foreach ($one in @($exp)) { if ($logSlice.IndexOf([string]$one, [StringComparison]::OrdinalIgnoreCase) -lt 0) { $miss += [string]$one } }
+              $missText = (@($miss) | ForEach-Object { [string]$_ }) -join ' | '
               if ($miss.Count -gt 0) {
-                Log ('PAGE-EXPECT-MISMATCH beat=' + $b.id + ' missing=' + ($miss -join ' | ') + ' source=session-log')
-                throw ('PAGE-EXPECT-MISMATCH ' + $b.id + ': the film does not print ' + ($miss -join ' | '))
+                Log ('PAGE-EXPECT-MISMATCH beat=' + $b.id + ' missing=' + $missText + ' source=session-log')
+                throw ('PAGE-EXPECT-MISMATCH ' + $b.id + ': the film does not print ' + $missText)
               }
               Log ('PAGE-EXPECT-OK ' + $b.id + ' lines=' + $exp.Count + ' source=session-log')
             } else {
