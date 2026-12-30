@@ -463,6 +463,7 @@
    ],
    "expect": "",
    "expectLines": [
+    "version 4: RESTORE",
     "version 3: UPDATE",
     "version 2: MERGE",
     "version 1: MERGE",
@@ -470,7 +471,12 @@
     "FAIL - swap pointer (the first writer must be accepted)",
     "FAIL - publish (ask the catalog for the table by name)",
     "FAIL - add column (nothing was changed)",
-    "FAIL - snapshot (expected the second entry of the history)"
+    "FAIL - snapshot (expected the second entry of the history)",
+    "FAIL - owner (nothing was changed)",
+    "FAIL - sales gap (cancelled orders are not in gold, leave them out)",
+    "0 of 6 passed",
+    "Created  : sales.orders",
+    "Publish  : not built yet"
    ],
    "linesAfter": 0,
    "pad": 0.53,
@@ -483,7 +489,14 @@
    "chars": 72,
    "computedAtFilming": "measured from clip 108 at filming (l42durations)",
    "over": false,
-   "overSeconds": 0
+   "overSeconds": 0,
+   "allow_fail": {
+    "n": 2,
+    "code": 1
+   },
+   "fails_by_design": [
+    "FAIL - swap pointer (the first writer must be accepted)"
+   ]
   },
   {
    "id": "Q07_C1",
@@ -740,14 +753,15 @@
    ],
    "expect": "",
    "expectLines": [
-    "FAIL - swap pointer (the first writer must be accepted)",
     "FAIL - publish (ask the catalog for the table by name)",
     "FAIL - add column (nothing was changed)",
     "FAIL - snapshot (expected the second entry of the history)",
+    "FAIL - owner (nothing was changed)",
+    "FAIL - sales gap (cancelled orders are not in gold, leave them out)",
+    "1 of 6 passed",
     "Writer A: accepted",
     "Writer B: refused",
-    "The name points to file-2-from-A",
-    "PASS - q09"
+    "The name points to file-2-from-A"
    ],
    "linesAfter": 0,
    "pad": 0.52,
@@ -760,7 +774,14 @@
    "chars": 52,
    "computedAtFilming": "measured from clip 117 at filming (l42durations)",
    "over": false,
-   "overSeconds": 0
+   "overSeconds": 0,
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
+   "fails_by_design": [
+    "FAIL - publish (ask the catalog for the table by name)"
+   ]
   },
   {
    "id": "Q10_C1",
@@ -950,14 +971,11 @@
    ],
    "expect": "",
    "expectLines": [
-    "FAIL - swap pointer (the first writer must be accepted)",
-    "FAIL - publish (ask the catalog for the table by name)",
     "FAIL - add column (nothing was changed)",
     "FAIL - snapshot (expected the second entry of the history)",
-    "Created  : sales.orders",
-    "Publish  : not built yet",
-    "PASS - q06",
-    "--- q08 Swap The Pointer"
+    "FAIL - owner (nothing was changed)",
+    "FAIL - sales gap (cancelled orders are not in gold, leave them out)",
+    "2 of 6 passed"
    ],
    "linesAfter": 0,
    "pad": 0.48,
@@ -986,14 +1004,7 @@
    ],
    "expect": "",
    "expectLines": [
-    "FAIL - swap pointer (the first writer must be accepted)",
-    "FAIL - publish (ask the catalog for the table by name)",
-    "FAIL - add column (nothing was changed)",
-    "FAIL - snapshot (expected the second entry of the history)",
-    "Created  : sales.orders",
-    "Publish  : not built yet",
-    "PASS - q06",
-    "--- q08 Swap The Pointer"
+    "Published: 748 orders in sales.orders"
    ],
    "linesAfter": 0,
    "pad": 0.49,
@@ -1022,14 +1033,11 @@
    ],
    "expect": "",
    "expectLines": [
-    "FAIL - swap pointer (the first writer must be accepted)",
-    "FAIL - publish (ask the catalog for the table by name)",
-    "FAIL - add column (nothing was changed)",
-    "FAIL - snapshot (expected the second entry of the history)",
-    "Created  : sales.orders",
-    "Publish  : not built yet",
-    "PASS - q06",
-    "--- q08 Swap The Pointer"
+    "Pointer  : lake/iceberg/sales/orders/metadata/00001...json",
+    "Metadata : 2 versions, all still there",
+    "Files    : 1 data file(s) in use",
+    "Columns  : order_id, city, amount, status, updated_at",
+    "Owner    : nobody"
    ],
    "linesAfter": 0,
    "pad": 0.49,
@@ -1042,7 +1050,14 @@
    "chars": 27,
    "computedAtFilming": "measured from clip 126 at filming (l42durations)",
    "over": false,
-   "overSeconds": 0
+   "overSeconds": 0,
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
+   "fails_by_design": [
+    "FAIL - add column (nothing was changed)"
+   ]
   },
   {
    "id": "Q13_C1",
@@ -1247,14 +1262,10 @@
    ],
    "expect": "",
    "expectLines": [
-    "FAIL - swap pointer (the first writer must be accepted)",
-    "FAIL - publish (ask the catalog for the table by name)",
-    "FAIL - add column (nothing was changed)",
     "FAIL - snapshot (expected the second entry of the history)",
-    "Data files rewritten: 0",
-    "Orders   : 768, coupon unknown for 748",
-    "Pointer  : lake/iceberg/sales/orders/metadata/00001...json",
-    "Metadata : 2 versions, all still there"
+    "FAIL - owner (nothing was changed)",
+    "FAIL - sales gap (cancelled orders are not in gold, leave them out)",
+    "3 of 6 passed"
    ],
    "linesAfter": 0,
    "pad": 0.25,
@@ -1283,14 +1294,8 @@
    ],
    "expect": "",
    "expectLines": [
-    "FAIL - swap pointer (the first writer must be accepted)",
-    "FAIL - publish (ask the catalog for the table by name)",
-    "FAIL - add column (nothing was changed)",
-    "FAIL - snapshot (expected the second entry of the history)",
     "Data files rewritten: 0",
-    "Orders   : 768, coupon unknown for 748",
-    "Pointer  : lake/iceberg/sales/orders/metadata/00001...json",
-    "Metadata : 2 versions, all still there"
+    "Orders   : 768, coupon unknown for 748"
    ],
    "linesAfter": 0,
    "pad": 0.5,
@@ -1319,14 +1324,11 @@
    ],
    "expect": "",
    "expectLines": [
-    "FAIL - swap pointer (the first writer must be accepted)",
-    "FAIL - publish (ask the catalog for the table by name)",
-    "FAIL - add column (nothing was changed)",
-    "FAIL - snapshot (expected the second entry of the history)",
-    "Data files rewritten: 0",
-    "Orders   : 768, coupon unknown for 748",
-    "Pointer  : lake/iceberg/sales/orders/metadata/00001...json",
-    "Metadata : 2 versions, all still there"
+    "Pointer  : lake/iceberg/sales/orders/metadata/00003...json",
+    "Metadata : 4 versions, all still there",
+    "Files    : 2 data file(s) in use",
+    "Columns  : order_id, city, amount, status, updated_at, coupon",
+    "Owner    : nobody"
    ],
    "linesAfter": 0,
    "pad": 0.49,
@@ -1339,7 +1341,14 @@
    "chars": 27,
    "computedAtFilming": "measured from clip 135 at filming (l42durations)",
    "over": false,
-   "overSeconds": 0
+   "overSeconds": 0,
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
+   "fails_by_design": [
+    "FAIL - snapshot (expected the second entry of the history)"
+   ]
   },
   {
    "id": "Q16_C1",
@@ -1596,14 +1605,11 @@
    ],
    "expect": "",
    "expectLines": [
-    "FAIL - swap pointer (the first writer must be accepted)",
-    "FAIL - publish (ask the catalog for the table by name)",
-    "FAIL - add column (nothing was changed)",
-    "FAIL - snapshot (expected the second entry of the history)",
+    "FAIL - owner (nothing was changed)",
+    "FAIL - sales gap (cancelled orders are not in gold, leave them out)",
+    "4 of 6 passed",
     "Snapshot 1: 748 orders",
-    "Snapshot 2: 768 orders",
-    "PASS - q18",
-    "--- q19 Two Jobs At Once"
+    "Snapshot 2: 768 orders"
    ],
    "linesAfter": 0,
    "pad": 0.52,
@@ -1616,7 +1622,14 @@
    "chars": 57,
    "computedAtFilming": "measured from clip 144 at filming (l42durations)",
    "over": false,
-   "overSeconds": 0
+   "overSeconds": 0,
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
+   "fails_by_design": [
+    "FAIL - owner (nothing was changed)"
+   ]
   },
   {
    "id": "Q19_C1",
@@ -1692,6 +1705,7 @@
    "expectLines": [
     "Before   : 768 orders",
     "Job one  : committed",
+    "[WARNING] Commit failed due to a concurrent update, retrying (1/4) in 109 ms",
     "Job two  : committed after it saw the change",
     "After    : 770 orders, both new ones inside: yes"
    ],
@@ -1979,14 +1993,14 @@
    ],
    "expect": "",
    "expectLines": [
-    "FAIL - swap pointer (the first writer must be accepted)",
-    "FAIL - publish (ask the catalog for the table by name)",
-    "FAIL - add column (nothing was changed)",
-    "FAIL - snapshot (expected the second entry of the history)",
+    "FAIL - sales gap (cancelled orders are not in gold, leave them out)",
+    "5 of 6 passed",
     "Owner of sales.orders: sales-team",
-    "Pointer  : lake/iceberg/sales/orders/metadata/00001...json",
-    "Metadata : 2 versions, all still there",
-    "Files    : 1 data file(s) in use"
+    "Pointer  : lake/iceberg/sales/orders/metadata/00006...json",
+    "Metadata : 7 versions, all still there",
+    "Files    : 4 data file(s) in use",
+    "Columns  : order_id, city, amount, status, updated_at, coupon",
+    "Owner    : sales-team"
    ],
    "linesAfter": 0,
    "pad": 0.54,
@@ -1999,7 +2013,14 @@
    "chars": 91,
    "computedAtFilming": "measured from clip 156 at filming (l42durations)",
    "over": false,
-   "overSeconds": 0
+   "overSeconds": 0,
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
+   "fails_by_design": [
+    "FAIL - sales gap (cancelled orders are not in gold, leave them out)"
+   ]
   },
   {
    "id": "Q23_C1",
@@ -2271,10 +2292,7 @@
    ],
    "expect": "",
    "expectLines": [
-    "FAIL - swap pointer (the first writer must be accepted)",
-    "FAIL - publish (ask the catalog for the table by name)",
-    "FAIL - add column (nothing was changed)",
-    "FAIL - snapshot (expected the second entry of the history)",
+    "6 of 6 passed",
     "Silver   : Iceberg, 770 orders",
     "Gold     : Delta, 4 cities",
     "Gap      : 3928.15",
@@ -2450,10 +2468,19 @@
     "Deleted  : lake/gold/sales_by_city",
     "Bronze   : 798 rows, 3 break a rule and stay in bronze only",
     "Newest   : 748 orders",
-    "Silver   : Iceberg, 770 orders",
+    "Merge    : 748 inserted, 0 updated",
+    "Silver   : version 1, 748 orders",
+    "Alexandria  175   32472.01",
+    "Cairo       182   33623.04",
+    "Tanta       185   35718.02",
+    "Zifta       189   35311.18",
+    "Total       731  137124.25",
+    "Gold     : version 0",
+    "Published: 748 orders in sales.orders",
+    "Silver   : Iceberg, 748 orders",
     "Gold     : Delta, 4 cities",
-    "Gap      : 3928.15",
-    "Result   : MISMATCH"
+    "Gap      : 0.00",
+    "Result   : MATCH"
    ],
    "linesAfter": 0,
    "pad": 0.5,
@@ -2549,14 +2576,28 @@
    ],
    "expect": "",
    "expectLines": [
-    "Pointer  : lake/iceberg/sales/orders/metadata/00001...json",
-    "Metadata : 2 versions, all still there",
+    "Pointer  : lake/iceberg/sales/orders/metadata/00007...json",
+    "Metadata : 8 versions, all still there",
     "Files    : 1 data file(s) in use",
-    "Columns  : order_id, city, amount, status, updated_at",
+    "Columns  : order_id, city, amount, status, updated_at, coupon",
+    "Owner    : sales-team",
     "Snapshot 1: 748 orders",
     "Snapshot 2: 768 orders",
-    "PASS - q18",
-    "--- q19 Two Jobs At Once"
+    "Snapshot 3: 769 orders",
+    "Snapshot 4: 770 orders",
+    "Snapshot 5: 0 orders",
+    "Snapshot 6: 748 orders",
+    "Part TWO: 16 of 16 capture pages passed",
+    "The tables at the end:",
+    "version 1: MERGE",
+    "version 0: WRITE",
+    "Pointer  : lake/iceberg/sales/orders/metadata/00007...json",
+    "Metadata : 8 versions, all still there",
+    "Files    : 1 data file(s) in use",
+    "Columns  : order_id, city, amount, status, updated_at, coupon",
+    "Owner    : sales-team",
+    "Continuous run: 34 of 34 capture pages passed, one clean start, no reset",
+    "[exit 0]"
    ],
    "linesAfter": 0,
    "pad": 0.5,
