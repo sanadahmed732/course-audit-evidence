@@ -12,6 +12,17 @@ TYPEAT-NO-CURSOR  a beat whose gui types into the editor with no cursor-position
                 line. Only ^{HOME}, ^{END}, ^g, {HOME} or {END} count. Fifteen beats across the two
                 43 beatsets and two in 48/2 welded their text onto a neighbouring line this way.
 
+INDENT-UNNORMALISED  a typeat whose payload starts with whitespace but whose beat does not normalise the
+                cursor to column zero first (two `key:{HOME}` presses immediately before the typeat).
+                Without that the payload's indent is added to whatever indent the editor already has:
+                43 landed at column 0 with no indent in the payload, 48 landed at 30 spaces because the
+                payload's indent was added to the line's own. The convention is one line: normalise to
+                column zero, then the payload carries its complete indentation.
+
+UNPROVEN-INDENT  a typeat with no leading whitespace into a .py or .yml target and no column-zero
+                normalisation. It may be a legitimate top-level line, so this warns rather than fails -
+                but it is not proven, and it is listed rather than passed.
+
 REPLACE-ONE-HOME  a line replace that selects to the end (`key:+{END}`) after only one `key:{HOME}`.
                 One Home lands on the first non-blank column, so the selection starts after the old
                 indentation and the new payload's indent is added to it - the line ends up over-indented
@@ -49,7 +60,7 @@ def main():
     if '--intentional' in sys.argv:
         intentional = set(sys.argv[sys.argv.index('--intentional') + 1].split(','))
     j = json.load(open(path, encoding='utf-8'))
-    welded, nocursor, goto, onehome = [], [], [], []
+    welded, nocursor, goto, onehome, unnorm, unproven = [], [], [], [], [], []
     for b in j.get('beats', []):
         bid = b.get('id', '?')
         for kind, txt in payloads(b):
@@ -67,6 +78,26 @@ def main():
             after = steps[gi + 2] if gi + 2 < len(steps) else ''
             if not (re.match(r'^key:\d+$', nxt.strip()) and after.strip() == 'key:{ENTER}'):
                 goto.append((bid, ' '.join(x.strip() for x in steps[gi:gi + 3])))
+        for ti, ts in enumerate(steps):
+            if not ts.startswith('typeat:'):
+                continue
+            payload = ts[7:]
+            first = payload[:1]
+            # a column-zero landing is any of: two Homes (start of the current line), ^{END} then
+            # {ENTER} (a new line at column 0), or ^{HOME} (top of the file). Anything else leaves the
+            # landing column to the editor's auto-indent, which is the thing that has bitten us.
+            homes = 0
+            k = ti - 1
+            while k >= 0 and steps[k].strip() == 'key:{HOME}':
+                homes += 1
+                k -= 1
+            tail = [x.strip() for x in steps[max(0, ti - 3):ti]]
+            at_zero = (homes >= 2) or ('key:^{HOME}' in tail) or (
+                'key:^{END}' in tail and 'key:{ENTER}' in tail[tail.index('key:^{END}'):])
+            if first.isspace() and not at_zero:
+                unnorm.append((bid, repr(payload[:40]), homes))
+            if (not first.isspace()) and (not at_zero) and str(b.get('expect', '')).lower().endswith(('.py', '.yml', '.yaml')):
+                unproven.append((bid, repr(payload[:40])))
         for hi, hs in enumerate(steps):
             if hs.strip() != 'key:+{END}':
                 continue
@@ -87,6 +118,10 @@ def main():
     print('== %s lecture=%s beats=%d' % (path, j.get('lecture'), len(j.get('beats', []))))
     for bid, kind, line in welded:
         print('WELDED-COMMENT beat=%s %s %r' % (bid, kind, line))
+    for bid, pay, homes in unnorm:
+        print('INDENT-UNNORMALISED beat=%s payload=%s homes=%d' % (bid, pay, homes))
+    for bid, pay in unproven:
+        print('UNPROVEN-INDENT beat=%s payload=%s' % (bid, pay))
     for bid, seq in onehome:
         print('REPLACE-ONE-HOME beat=%s %s' % (bid, seq))
     for bid, seq in goto:
@@ -94,9 +129,9 @@ def main():
     for bid, txt in nocursor:
         tag = 'INTENTIONAL' if bid in intentional else 'TYPEAT-NO-CURSOR'
         print('%-16s beat=%s typeat=%r' % (tag, bid, txt))
-    bad = len(welded) + len(goto) + len(onehome) + len([1 for bid, _ in nocursor if bid not in intentional])
-    print('BEATSET-TEXT %s welded=%d no_cursor=%d goto_no_jump=%d replace_one_home=%d intentional=%d failed=%d' % (
-        'PASS' if bad == 0 else 'FAIL', len(welded), len(nocursor), len(goto), len(onehome), len(intentional), bad))
+    bad = len(welded) + len(goto) + len(onehome) + len(unnorm) + len([1 for bid, _ in nocursor if bid not in intentional])
+    print('BEATSET-TEXT %s welded=%d no_cursor=%d goto_no_jump=%d replace_one_home=%d indent_unnormalised=%d unproven_indent=%d intentional=%d failed=%d' % (
+        'PASS' if bad == 0 else 'FAIL', len(welded), len(nocursor), len(goto), len(onehome), len(unnorm), len(unproven), len(intentional), bad))
     return 0 if bad == 0 else 1
 
 if __name__ == '__main__':
