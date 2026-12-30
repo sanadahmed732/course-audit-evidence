@@ -3728,6 +3728,22 @@ if ($want -eq 'GUI') {
       if ($dw -gt 1200) { Log ('DWELL-CAPPED ' + $dw + ' -> 1200 AFTER=' + $ln); $dw = 1200 }
       if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
       }
+      # CMD-END-WAIT (Main, 30 Dec): a beat that types a command must not end while the command is
+      # still running, or its run time is charged to the NEXT beat's span and the beat it belongs to
+      # looks free. The sleep(20) probe showed exactly that: T01_SLEEP20's span 5.5 s, the 20 s landed
+      # in T02. Wait here, inside the beat, up to 60 s, and log the real time it took.
+      if ($b.lines -and $b.lines.Count -gt 0) {
+        $lastLine = [string]$b.lines[$b.lines.Count - 1]
+        if ((Line-Is-Command $lastLine) -and $th -ne [IntPtr]::Zero) {
+          $tw = Get-Date
+          $sw = 'timeout'
+          try { $sw = Wait-Ready $th $true 60000 -long } catch { $sw = 'timeout' }
+          Log ('CMD-END-WAIT beat=' + $b.id + ' waited=' + [math]::Round(((Get-Date) - $tw).TotalSeconds, 2) + ' status=' + $sw)
+          if ($sw -ne 'ok' -and $sw -ne 'blank') {
+            throw ('CMD-STILL-RUNNING ' + $b.id + ': the command was still running 60 s after it was typed')
+          }
+        }
+      }
       if ($b.front) {
         # FRONT (Main, 29 Dec): the terminal is HWND_TOPMOST while a terminal page is filmed, so a
         # window the shell starts opens BEHIND it and never reaches the footage. Raise the named
