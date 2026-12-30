@@ -24,9 +24,11 @@ def norm(lines):
             l=re.sub(r'\s+',' ',l).strip()
         out.append(l)
     return out
+GATELINE=re.compile(r'^\s*Part (ONE|TWO):\s*\d+\s+of\s+\d+\s+capture pages passed\s*$', re.I)
 def cut(lines):
     out=[]
     for l in lines:
+        if GATELINE.match(l): continue
         m=re.match(r'^\s*(\d+)\s+of\s+(\d+)\s+passed\s*$', l)
         if m: l='of %s passed' % m.group(2)
         elif RUNTIME.search(l):
