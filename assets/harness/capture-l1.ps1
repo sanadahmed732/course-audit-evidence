@@ -420,6 +420,7 @@ if (-not (Test-Path -LiteralPath $pyExe)) {
 }
 if ($guardBad.Count -gt 0) { throw ('ENV-GUARD ' + ($guardBad -join ',') + ' - the machine does not have what the take needs; nothing was recorded') }
 Log ('ENV-GUARD-OK python=' + $gv + ' code=' + $codeExe)
+
 if ($ver -ne 'Python 3.14.11') { throw ("PIN_VERSION_MISMATCH: " + $ver) }
 Log ("PIN=" + $ver + " DIR=" + $target)
 
@@ -680,23 +681,7 @@ if ($bsPeek -and $bsPeek.env) {
     # it: the login-shell verify passed on C:\hostedtoolcache\windows\Python\3.12.10 while the film's
     # own shell raised ModuleNotFoundError for the same import. Install with the interpreter the FILM
     # will call, every time, venv or not.
-    # ENV-FILM-PYTHON (Main, 30 Dec, third pass): install into the interpreter the FILM's shell
-    # resolves, asked of a NON-login shell. Run 52827933332 put pyarrow==27.0.0 into the pinned Capture
-    # python (3.14.11) and verified `import deltalake` in the film's shell - which passed because that
-    # shell's `python` is the hostedtoolcache 3.12, where deltalake happened to exist. The film then
-    # typed `python make_landing.py` and died on ModuleNotFoundError: No module named 'pyarrow'.
-    # Installing into one interpreter and verifying another is the loudness defect in another costume.
-    $envFilmPy = ''
-    try {
-      $fpRaw = (& $envBash -c 'command -v python' 2>&1 | Out-String).Trim()
-      if ($fpRaw -and $fpRaw -notmatch '\s') {
-        $fpWin = $fpRaw -replace '^/([A-Za-z])/','$1:/'
-        if (Test-Path -LiteralPath $fpWin) { $envFilmPy = $fpRaw }
-      }
-    } catch { }
-    if ($envFilmPy) { Log ('ENV-FILM-PY ' + $envFilmPy) } else { Log 'ENV-FILM-PY unresolved - falling back to the pinned interpreter' }
     $envPipPy = $pyExe
-    if ($envFilmPy -and -not $envVenv.Trim()) { $envPipPy = ($envFilmPy -replace '^/([A-Za-z])/','$1:/') }
     if ($envVenv.Trim()) { $envPipPy = Join-Path ($envVenv -replace '^/c/','C:/') 'Scripts\python.exe' }
     # BASH-SAFE NEEDS PATH (Main, 30 Dec): the resolved path is a Windows path with backslashes, and
     # passing it unquoted to bash ate every backslash - pip got D:acourse-audit-evidence... and failed
@@ -1500,8 +1485,25 @@ Log 'CLEARED_LAUNCHER'
 Start-Sleep -Milliseconds 700
 $udd = Join-Path $env:TEMP 'vscode-editor-profile'
 New-Item -ItemType Directory -Force (Join-Path $udd 'User') | Out-Null
-$settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.autoIndentOnPaste":false,"editor.formatOnType":false,"editor.trimAutoWhitespace":false,"editor.wordWrap":"on","editor.wordWrapColumn":200,"editor.autoClosingBrackets":"never","editor.autoClosingQuotes":"never","editor.autoClosingOvertype":"never","editor.autoSurround":"never","editor.tabSize":4,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
+$settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.autoIndentOnPaste":false,"editor.formatOnType":false,"editor.trimAutoWhitespace":false,"editor.wordWrap":"on","editor.wordWrapColumn":400,"editor.autoClosingBrackets":"never","editor.autoClosingQuotes":"never","editor.autoClosingOvertype":"never","editor.autoSurround":"never","editor.tabSize":4,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
 [System.IO.File]::WriteAllText((Join-Path $udd 'User\settings.json'), $settings, $u)
+# WRAP-READBACK (Main, 30 Dec): {END} goes to the end of the VISUAL line while word wrap is on, so the
+# next {ENTER} cuts a long typed line in two - l41p2 Q06_C2 split a 90-character answer at column 76
+# and the file stopped parsing one beat later. The column is 400 now, which no lecture line reaches.
+# This re-reads the settings file from disk after writing it and refuses a take whose values are not
+# the ones written: a setting that announces itself and was not applied looks exactly like one that
+# was, right up until the answer lands on the wrong line.
+$wsj = Join-Path $udd 'User\settings.json'
+$wtxt = [System.IO.File]::ReadAllText($wsj)
+$wWrap = ''
+$wCol = ''
+if ($wtxt -match '"editor\.wordWrap"\s*:\s*"([^"]*)"') { $wWrap = $matches[1] }
+if ($wtxt -match '"editor\.wordWrapColumn"\s*:\s*(\d+)') { $wCol = $matches[1] }
+Log ('WRAP-READBACK file=' + $wsj + ' wordWrap=' + $wWrap + ' wordWrapColumn=' + $wCol)
+if ($wWrap -ne 'on' -or $wCol -ne '400') {
+  throw ('WRAP-READBACK-FAIL wordWrap=' + $wWrap + ' wordWrapColumn=' + $wCol + ' - a long typed line would be split at the wrap column and the next {ENTER} would cut it in two')
+}
+
   Log ('GUIPROFILE=' + $udd)
   # The warm window runs on $udd, but a beat that TYPES `code .` in the shell starts Code.exe
   # through the PATH shim, which reads the DEFAULT profile under APPDATA and never sees $udd.
