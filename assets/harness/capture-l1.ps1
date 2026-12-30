@@ -2099,6 +2099,25 @@ function Get-ScreenRow([IntPtr]$h) {
 # already holds. A command is running while a descendant of the terminal that was NOT there before
 # the command still exists. No row, no band, no clipboard. The pixel path stays as the slow backstop
 # for commands that finish between two polls, where there is no child left to see.
+# PROC-BUSY (Main, 30 Dec 08:33): the cheap question the first wait should have asked. The terminal's
+# direct children are the shell itself; a command is what the shell spawns, so a grandchild of the
+# terminal is a command that is still running. One CIM enumeration, one number. If the shell is not
+# where this expects it the number stays 0 and the pixel path answers exactly as before - the failure
+# mode is slow, never wrong.
+function Get-ProcBusy([int]$rootPid) {
+  $all = @(Get-CimInstance -ClassName Win32_Process -Property ProcessId,ParentProcessId -ErrorAction SilentlyContinue)
+  $kids = @{}
+  foreach ($q in $all) {
+    $pp = [int]$q.ParentProcessId; $cp = [int]$q.ProcessId
+    if (-not $kids.ContainsKey($pp)) { $kids[$pp] = New-Object System.Collections.ArrayList }
+    [void]$kids[$pp].Add($cp)
+  }
+  if (-not $kids.ContainsKey($rootPid)) { return 0 }
+  $n = 0
+  foreach ($c in $kids[$rootPid]) { if ($kids.ContainsKey($c)) { $n += $kids[$c].Count } }
+  return $n
+}
+
 function Get-DescendantPids([int]$rootPid) {
   $all = @(Get-CimInstance -ClassName Win32_Process -Property ProcessId,ParentProcessId -ErrorAction SilentlyContinue)
   $kids = @{}
@@ -2234,7 +2253,30 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
     $lastSig = ''
     $sigChangedAt = $null
     $script:pwLogged = $false
+    # PROC-TREE-FIRST-COPY (Main, 30 Dec 08:33): this is the wait that costs the money - four waits of
+    # 62.8 s on one 48/2 beat, 300-400 s per command beat across the lecture. The detector went into
+    # the second copy only, which is the fifth duplicate of the night and my own. It is here now: a
+    # grandchild of the terminal is a command the shell spawned, so while one exists the command is
+    # running and when none has existed for two polls it is finished. The pixel path below is
+    # untouched and still answers whenever the process table cannot.
+    $procRoot = 0
+    try { $procRoot = [Win]::PidOf($h) } catch { $procRoot = 0 }
+    $procBusySeen = $false
+    $procQuietPolls = 0
+    $procPollCount = 0
     while ((((Get-Date) - $t0).TotalMilliseconds) -lt $timeoutMs) {
+      if ($procRoot -gt 0) {
+        $procPollCount++
+        $busyN = -1
+        try { $busyN = [int](Get-ProcBusy $procRoot) } catch { $busyN = -1 }
+        if ($busyN -gt 0) { $procBusySeen = $true; $procQuietPolls = 0 }
+        elseif ($procBusySeen) { $procQuietPolls++ }
+        if ($procBusySeen -and $procQuietPolls -ge 2) {
+          Log ('PROMPTWAIT=proc-tree waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' root_pid=' + $procRoot + ' polls=' + $procPollCount)
+          $script:beatReadyOk = $true
+          return 'ok'
+        }
+      }
       $row = Get-ScreenRow $h
       # A blank screen is not a running program: the K run logged this fifteen times on a
       # freshly cleared terminal and finished fine. Give up waiting quietly; only a screen that
@@ -4931,6 +4973,48 @@ if ($script:clipSecs -le 0) {
   throw ('CLIP-STALE: the clip is ' + $script:clipSecs + ' s but this run recorded ' + $script:recSecs + ' s - ' + $take + ' is not this take')
 }
 Log ('CLIP-IDENTITY md5=' + $script:clipMd5 + ' secs=' + $script:clipSecs + ' rec_secs=' + $script:recSecs + ' take=' + $take)
+# EMPTY-FRAMES (Main, 30 Dec 08:35): the lecture-38 take Ahmed rejected was empty for 298.5 s of 1088
+# in 43 stretches, and the finished film carried 75 s of black in 18 segments, the longest 8.5 s. No
+# gate looked at that, because BLANK-SCREEN-FAIL only judges the beats that type a command: the
+# capture was filming a window that was empty or not there, and every other gate passed. This samples
+# the whole take once a second, measures how uniform each frame is, and refuses a take whose empty
+# time is more than a few seconds or whose longest empty stretch is more than two. The total goes in
+# the verdict whether it passes or not, because an invisible measurement is not a measurement.
+$script:emptyTotal = -1
+$script:emptyLongest = -1
+try {
+  $rawF = Join-Path $OutDir ('frames-' + $env:GITHUB_RUN_ID + '.raw')
+  & $ffmpeg -hide_banner -loglevel error -y -i $take -vf 'fps=1,scale=160:64,format=gray' -f rawvideo -pix_fmt gray $rawF 2>&1 | Out-Null
+  $fbytes = [IO.File]::ReadAllBytes($rawF)
+  Remove-Item -LiteralPath $rawF -Force -ErrorAction SilentlyContinue
+  $fsz = 160 * 64
+  $nf = [int][math]::Floor($fbytes.Length / $fsz)
+  $et = 0; $run = 0; $el = 0; $segs = @()
+  for ($fi = 0; $fi -lt $nf; $fi++) {
+    $b0 = $fi * $fsz
+    $mn = 255; $mx = 0
+    for ($bi = 0; $bi -lt $fsz; $bi += 8) {
+      $v = [int]$fbytes[$b0 + $bi]
+      if ($v -lt $mn) { $mn = $v }
+      if ($v -gt $mx) { $mx = $v }
+    }
+    if (($mx - $mn) -le 12) {
+      $et++; $run++
+      if ($run -gt $el) { $el = $run }
+      if ($run -eq 1) { $segs += ('t=' + $fi) }
+    } else { $run = 0 }
+  }
+  $script:emptyTotal = $et
+  $script:emptyLongest = $el
+  Log ('EMPTY-FRAMES total=' + $et + 's longest=' + $el + 's sampled=' + $nf + 's at=[' + ($segs -join ',') + ']')
+  if ($nf -lt 5) { Log ('EMPTY-FRAMES-UNMEASURED samples=' + $nf + ' - too few frames to judge, and that is not a pass') }
+  elseif ($el -gt 2 -or $et -gt 5) {
+    throw ('EMPTY-FRAMES-FAIL: ' + $et + ' s of empty screen in ' + ($segs.Count) + ' stretches, longest ' + $el + ' s, at [' + ($segs -join ',') + '] - the capture was filming a window that was empty or not there')
+  }
+} catch {
+  if ($_.Exception.Message -like 'EMPTY-FRAMES-FAIL*') { throw }
+  Log ('EMPTY-FRAMES-UNMEASURED ' + $_.Exception.Message)
+}
 $capIdEarly = $next.id
 $capTakeEarly = Join-Path $OutDir ($capIdEarly + '.mp4')
 Copy-Item $take $capTakeEarly -Force
@@ -5157,5 +5241,5 @@ try {
 
 # TAKE-VERDICT=PASS: the only place this line is written. Everything above it - the preflight gate,
 # every beat, OPEN-FAIL, INDENT-GATE, the geometry check and CAPTAKE - has already run.
-Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }))
+Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }) + ' empty_s=' + $(if ($null -ne $script:emptyTotal) { $script:emptyTotal } else { 'none' }) + ' empty_longest_s=' + $(if ($null -ne $script:emptyLongest) { $script:emptyLongest } else { 'none' }))
 try { Set-Content -LiteralPath $script:verdictOut -Value ('PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count) -Encoding utf8 } catch { }
