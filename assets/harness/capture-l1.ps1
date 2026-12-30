@@ -457,6 +457,50 @@ Log ('TAKE-MODE=' + $TakeMode)
     Log ('PRESTAGE-OK startDir=' + $startDir)
   }
 }
+# ---------------- ENVIRONMENT (Main, 30 Dec) ----------------
+# The kits write a needs.txt and nothing installs it, so a lecture can film a tool that was never
+# there and pass every appearance gate while it happens. The beatset declares what the lecture needs:
+#   "env": { "venv": "/c/course/48/.venv", "needs": "/c/course/48/needs.txt", "verify": "dbt --version" }
+# verify is REQUIRED whenever env is declared - a lecture with nothing to install declares a verify
+# that is trivially true ("true"), so "no environment declared" and "environment verified empty" are
+# different lines in the log. A verify that does not exit 0 refuses the run: an unverified environment
+# films beautifully and teaches nothing. Nothing here is hard-coded to a lecture or a tool.
+if ($bsPeek -and $bsPeek.env) {
+  $envVenv = [string]$bsPeek.env.venv
+  $envNeeds = [string]$bsPeek.env.needs
+  $envVerify = [string]$bsPeek.env.verify
+  $envBash = 'C:\Program Files\Git\bin\bash.exe'
+  if (-not (Test-Path $envBash)) { $envBash = 'C:\Program Files\Git\usr\bin\bash.exe' }
+  Log ('ENV-DECLARED venv=' + $envVenv + ' needs=' + $envNeeds + ' verify=' + $envVerify)
+  if (-not $envVerify.Trim()) { throw 'ENV-NO-VERIFY: the beatset declares env with no verify command; an environment nobody checked films beautifully and teaches nothing' }
+  $envAct = ''
+  if ($envVenv.Trim()) {
+    $venvWin = $envVenv -replace '^/c/','C:/'
+    if (-not (Test-Path -LiteralPath (Join-Path $venvWin 'Scripts\python.exe'))) {
+      $vo = (& $envBash -lc ('python -m venv ' + $envVenv) 2>&1 | Out-String)
+      $vrc = $LASTEXITCODE
+      Log ('ENV-VENV rc=' + $vrc + ' path=' + $envVenv + ' out=' + ($vo -replace "`r?`n", ' ').Trim())
+      if ($vrc -ne 0) { throw ('ENV-VENV-FAIL rc=' + $vrc + ' path=' + $envVenv + ' :: ' + ($vo -replace "`r?`n", ' ').Trim()) }
+    } else { Log ('ENV-VENV exists path=' + $envVenv) }
+    $envAct = 'source ' + $envVenv + '/Scripts/activate && '
+  }
+  if ($envNeeds.Trim()) {
+    if (-not (Test-Path -LiteralPath ($envNeeds -replace '^/c/','C:/'))) { throw ('ENV-NEEDS-MISSING ' + $envNeeds + ' - the beatset declares requirements that are not in the branch') }
+    $no = (& $envBash -lc ($envAct + 'pip install -q -r ' + $envNeeds) 2>&1 | Out-String)
+    $nrc = $LASTEXITCODE
+    $noTrim = ($no -replace "`r?`n", ' ').Trim()
+    if ($noTrim.Length -gt 400) { $noTrim = $noTrim.Substring($noTrim.Length - 400) }
+    Log ('ENV-PIP rc=' + $nrc + ' needs=' + $envNeeds + ' out=' + $noTrim)
+    if ($nrc -ne 0) { throw ('ENV-PIP-FAIL rc=' + $nrc + ' needs=' + $envNeeds + ' :: ' + $noTrim) }
+  } else { Log 'ENV-NEEDS none' }
+  $vo2 = (& $envBash -lc ($envAct + $envVerify) 2>&1 | Out-String)
+  $vrc2 = $LASTEXITCODE
+  $vo2Trim = ($vo2 -replace "`r?`n", ' ').Trim()
+  if ($vo2Trim.Length -gt 300) { $vo2Trim = $vo2Trim.Substring(0, 300) }
+  Log ('ENV-VERIFY rc=' + $vrc2 + ' cmd=' + $envVerify + ' out=' + $vo2Trim)
+  if ($vrc2 -ne 0) { throw ('ENV-VERIFY-FAIL rc=' + $vrc2 + ' cmd=' + $envVerify + ' :: ' + $vo2Trim) }
+  Log 'ENV-OK'
+} else { Log 'ENV-NONE the beatset declares no environment' }
 $rc = "PS1='\w \$ '`nexport PATH=/c/vscode/bin:`$PATH`ncd $startDir`n"
 # COMMAND-ERROR (Main, 30 Dec): every gate tonight asked whether the film is VISIBLE; none asked
 # whether the work in it WORKED. 48/2 passed every gate while the lecture filmed "dbt: command not
