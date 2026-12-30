@@ -119,3 +119,20 @@ It exists because lecture 42 part one shipped `needs.txt` with one word in it,
 `ModuleNotFoundError: No module named 'pyarrow'` — `shop.py` imports pyarrow and
 nothing had asked for it. A verify that names fewer modules than the code imports
 passes on the wrong question; this gate asks the question the film will ask.
+
+## env_gate.py — a beatset that needs packages declares its env
+
+    python3 scripts/gates/env_gate.py out/BEATSET-L40P1.json assets
+
+Refuses a beatset whose lecture has a non-empty `assets/lNN/needs.txt` and which
+carries no `env.needs` / `env.verify` block, or whose `env.needs` points at a file
+that is not in the tree. The `env` block is the only thing that installs what the
+lecture imports; a branch rebuilt from an older copy of a beatset loses it
+silently and nothing fails until the film is pages deep.
+
+It exists because `capture/l40` ran twice on 30 Dec from a beatset with no `env`
+block. `assets/l40/needs.txt` named `pyarrow`, nothing read it, and both takes
+died at `P05_C3` on `ModuleNotFoundError: No module named 'pyarrow'`.
+
+Exit 0 = `ENV-OK lecture=lNN needs=... verify=...`, or a lecture that needs
+nothing. Exit 1 = `ENV-GAP lNN <what is missing>`.
