@@ -363,6 +363,24 @@
    ],
    "expect": "",
    "expectLines": [
+    "add_april.py",
+    "anatomy.py",
+    "check_types.py",
+    "city_sales.py",
+    "columns.py",
+    "compact.py",
+    "convert.py",
+    "encode.py",
+    "layout.py",
+    "make_orders.py",
+    "one_day.py",
+    "partition.py",
+    "read_april.py",
+    "requirements.txt",
+    "shop.py",
+    "show_layout.py",
+    "sort_orders.py",
+    "Wrote data/orders.csv: 200000 orders, 8 columns",
     "order_id,order_date,customer_code,city,status,quantity,amount,comment",
     "O-000001,2026-01-11,7726,Luxor,shipped,1,89.75,box 449491 packed by worker 63 on shelf 6309",
     "O-000002,2026-02-15,8630,Cairo,paid,5,324.95,box 735969 packed by worker 64 on shelf 2465"
@@ -696,6 +714,12 @@
    ],
    "expect": "",
    "expectLines": [
+    "FAIL - dictionary (keep every text once, first seen first)",
+    "FAIL - run lengths (count neighbours only, a later 7 starts a new run)",
+    "FAIL - write parquet (the file was not written)",
+    "FAIL - read columns (nothing was read)",
+    "FAIL - types (compare by name, and keep the order of the agreed schema)",
+    "of 6 passed",
     "By row   : O-000001 Luxor 1 | O-000002 Cairo 5 | O-000003 Tanta 2 | O-000004 Zifta 2",
     "By column: O-000001 O-000002 O-000003 O-000004 | Luxor Cairo Tanta Zifta | 1 5 2 2"
    ],
@@ -1037,6 +1061,11 @@
    ],
    "expect": "",
    "expectLines": [
+    "FAIL - run lengths (count neighbours only, a later 7 starts a new run)",
+    "FAIL - write parquet (the file was not written)",
+    "FAIL - read columns (nothing was read)",
+    "FAIL - types (compare by name, and keep the order of the agreed schema)",
+    "of 6 passed",
     "Values       : 200000",
     "As text      :",
     "Dictionary   : 8 texts, codes",
@@ -1052,12 +1081,19 @@
    "typingSec": 3.87,
    "chars": 45,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 39 at filming",
-   "allow_fail": {
-    "n": 1,
-    "code": 1
-   },
+   "allow_fail": [
+    {
+     "n": 1,
+     "code": 1
+    },
+    {
+     "n": 2,
+     "code": 1
+    }
+   ],
    "fails_by_design": [
-    "FAIL - run lengths (count neighbours only, a later 7 starts a new run)"
+    "FAIL - run lengths (count neighbours only, a later 7 starts a new run)",
+    "Runs         : not built yet"
    ]
   },
   {
@@ -1285,9 +1321,14 @@
    ],
    "expect": "",
    "expectLines": [
+    "FAIL - write parquet (the file was not written)",
+    "FAIL - read columns (nothing was read)",
+    "FAIL - types (compare by name, and keep the order of the agreed schema)",
+    "of 6 passed",
     "Values       : 200000",
     "As text      :",
     "Dictionary   : 8 texts, codes",
+    "Runs         : 174927",
     "Runs         : 8"
    ],
    "linesAfter": 0,
@@ -1547,6 +1588,9 @@
    ],
    "expect": "",
    "expectLines": [
+    "FAIL - read columns (nothing was read)",
+    "FAIL - types (compare by name, and keep the order of the agreed schema)",
+    "of 6 passed",
     "Same 200000 orders in three formats",
     "orders.jsonl   :",
     "orders.csv     :",
@@ -1794,8 +1838,10 @@
    ],
    "expect": "",
    "expectLines": [
+    "FAIL - types (compare by name, and keep the order of the agreed schema)",
+    "of 6 passed",
     "Columns read : city, amount",
-    "Bytes needed :",
+    "Bytes needed : of the Parquet data",
     "  Alexandria   7094797.45",
     "  Aswan        7069531.03",
     "  Cairo        6947142.22",
@@ -2046,6 +2092,7 @@
    ],
    "expect": "",
    "expectLines": [
+    "of 6 passed",
     "CSV     : 2 types lost",
     "          customer_code: string became int64",
     "          amount: decimal128(10, 2) became double",
