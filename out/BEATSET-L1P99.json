@@ -1,34 +1,36 @@
 {
  "lecture": 1,
- "session": "probe-end-key",
+ "session": "probe-shape",
  "cwd": "/c/course/probe",
  "warm": "C:/course",
  "prestage": [
   "mkdir -p /c/course/probe",
   "printf 'ok\\n' > /c/course/probe/ok.txt",
-  "printf '    aaa\\nbbb\\n' > /c/course/probe/e.sql",
-  "printf '              aaa\\nbbb\\n' > /c/course/probe/e.yml"
+  "rm -f /c/course/.exitcode /c/course/.session.log"
  ],
  "beats": [
   {
-   "id": "P5_SQL_END",
-   "page": "p5",
+   "id": "S1_NEWSHAPE",
+   "page": "p1",
    "cue": 1,
    "setup": [],
    "gui": [
-    "open:C:/course/probe/e.sql",
-    "wait:1500",
-    "key:^g",
-    "key:1",
-    "key:{ENTER}",
-    "key:{END}",
-    "wait:300",
-    "typeat:ZZZ",
-    "wait:400",
-    "key:^s",
-    "wait:1200"
+    "termfocus",
+    "wait:500"
    ],
-   "lines": [],
+   "lines": [
+    "python -c \"print('No delete marker on part-1.jsonl'); raise SystemExit(1)\"",
+    "echo ok"
+   ],
+   "allow_fail": [
+    {
+     "n": 1,
+     "code": 1
+    }
+   ],
+   "fails_by_design": [
+    "No delete marker on part-1.jsonl"
+   ],
    "expect": "C:/course/probe/ok.txt",
    "expectLines": [
     "ok"
@@ -39,7 +41,7 @@
    "afterSha": {},
    "typeMs": 110,
    "clipIndex": 1,
-   "narrWindow": 10.0,
+   "narrWindow": 16.0,
    "typingSec": 0.0,
    "chars": 0,
    "computedAtFilming": "probe",
@@ -47,24 +49,24 @@
    "overSeconds": 0
   },
   {
-   "id": "P6_YML_END",
-   "page": "p6",
+   "id": "S2_PHRASE_NEVER_PRINTED",
+   "page": "p2",
    "cue": 2,
    "setup": [],
    "gui": [
-    "open:C:/course/probe/e.yml",
-    "wait:1500",
-    "key:^g",
-    "key:1",
-    "key:{ENTER}",
-    "key:{END}",
-    "wait:300",
-    "typeat:ZZZ",
-    "wait:400",
-    "key:^s",
-    "wait:1200"
+    "termfocus",
+    "wait:500"
    ],
-   "lines": [],
+   "lines": [
+    "echo ok"
+   ],
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
+   "fails_by_design": [
+    "FAIL this line never appears"
+   ],
    "expect": "C:/course/probe/ok.txt",
    "expectLines": [
     "ok"
@@ -74,15 +76,13 @@
    "fixtures": {},
    "afterSha": {},
    "typeMs": 110,
-   "clipIndex": 1,
-   "narrWindow": 10.0,
+   "clipIndex": 2,
+   "narrWindow": 16.0,
    "typingSec": 0.0,
    "chars": 0,
    "computedAtFilming": "probe",
    "over": false,
    "overSeconds": 0
   }
- ],
- "allow_lecture_dir": true,
- "allow_lecture_dir_why": "probe runs in /c/course/probe; the harness stages C:\\course\\01 itself, so the lecture-1 dir check can only ever see the harness staging"
+ ]
 }
