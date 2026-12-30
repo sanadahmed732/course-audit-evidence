@@ -82,7 +82,12 @@ if ((Test-Path -LiteralPath $checker) -and (Test-Path -LiteralPath $bsPre)) {
   }
   Write-Host 'BEATSET-PRECHECK-PASS'
 } else {
-  Write-Host ('BEATSET-PRECHECK-SKIPPED no checker or no beatset (checker=' + $checker + ' beatset=' + $bsPre + ')')
+  # NO SILENT SKIP (Main, 30 Dec): this branch used to print SKIPPED and film. The checker is not on
+  # every branch - capture/l43 had no scripts/check-beatset-text.py at all, so 43/1 filmed with the
+  # precheck quietly absent while the same file on main would have refused it. A gate that cannot run
+  # does not pass; it says so and stops.
+  Write-Host ('BEATSET-PRECHECK-NO-CHECKER checker=' + $checker + ' beatset=' + $bsPre + ' - the beatset precheck cannot run on this branch, refusing to capture unchecked')
+  exit 1
 }
 
 & $harness @args
