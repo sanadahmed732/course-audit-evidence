@@ -1446,8 +1446,13 @@ function Read-Term-Text([string]$cmd, [string]$beat) {
   # nowhere and the read came back empty. Focus, read, and if it is empty focus again and retry once.
   for ($rd = 0; $rd -lt 2; $rd++) {
     try { [void][Win]::ForceForeground($t) } catch { }
-    Log ('TERMFOCUS-READ beat=' + $beat + ' try=' + $rd)
     Start-Sleep -Milliseconds 250
+    # GATE-SOURCE on the terminal read: a copy taken while another window is in front reads
+    # nothing (or reads that window), so prove the terminal is in front before copying.
+    $fgNow = [IntPtr]::Zero
+    try { $fgNow = [Win]::GetForegroundWindow() } catch { }
+    Log ('TERMFOCUS-READ beat=' + $beat + ' try=' + $rd + ' fg=' + $fgNow + ' term=' + $t + ' ok=' + ($fgNow -eq $t))
+    if ($fgNow -ne $t) { Log ('TERMFOCUS-FAIL beat=' + $beat + ' try=' + $rd + ' another window is in front; not copying from it') }
     try { Set-Clipboard -Value '' } catch { }
     [System.Windows.Forms.SendKeys]::SendWait('^+a')
     Start-Sleep -Milliseconds 400
@@ -3146,6 +3151,9 @@ if ($want -eq 'GUI') {
               throw ('OPEN-FAIL: the editor does not hold ' + $wantLeaf + ' (title [' + $titleNow + '])')
             }
             Log ('OPEN-OK file=' + $wantLeaf + ' title=' + $titleNow)
+            # GATE-SOURCE: remember the file this beat opened, so a content gate can prove it is
+            # reading that file and not a tab an earlier beat left in front.
+            $script:beatOpenPath = [string]$op
           } catch {
             if ($_.Exception.Message -like 'OPEN-FAIL:*') { throw }
             Log ('OPEN-CHECK-SKIP ' + $_.Exception.Message)
@@ -3335,6 +3343,26 @@ if ($want -eq 'GUI') {
           # INDENT-GATE (Main, 30 Dec): the screen must hold the line the beatset asked for, spaces
           # included. 11/2 filmed 26 s of IndentationError because nothing compared the typed text
           # with the line that ended up in the buffer. Read the current line and compare it.
+          # GATE-SOURCE (Main, 30 Dec): a gate that reads content has to prove it reads the right
+          # place first. On 12/2 the P13_EDIT_LIVE gate read `import sys` - a line from cli.py, the
+          # tab the beat before it left open - and refused a page that was correct on screen.
+          $expectLeaf = ''
+          if ($script:beatOpenPath) { $expectLeaf = [System.IO.Path]::GetFileName(([string]$script:beatOpenPath) -replace '\\', '/') }
+          if (-not $expectLeaf) {
+            $boOpen = @($b.gui | Where-Object { ([string]$_).StartsWith('open:') } | Select-Object -First 1)
+            if ($boOpen.Count -gt 0) { $expectLeaf = [System.IO.Path]::GetFileName((([string]$boOpen[0]).Substring(5)) -replace '\\', '/') }
+          }
+          if ($expectLeaf) {
+            try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }
+            Start-Sleep -Milliseconds 150
+            $ttl = ''
+            try { $ttl = [string]([Win]::TitleOf($script:codeHwnd)) } catch { }
+            if (-not $ttl -or $ttl -match 'Untitled' -or $ttl -notlike ('*' + $expectLeaf + '*')) {
+              Log ('INDENT-GATE-NOFILE want=' + $expectLeaf + ' title=[' + $ttl + ']')
+              throw ('INDENT-GATE-NOFILE: the editor does not hold ' + $expectLeaf + ' (title [' + $ttl + ']) - refusing to compare a line from another file')
+            }
+            Log ('INDENT-GATE-SOURCE file=' + $expectLeaf)
+          }
           try {
             # BUFFER-READ: HOME/+END reads one VISUAL row, and editor.wordWrap splits a long line,
             # so a correct 90-character line failed the gate on its tail (43/1 re-take 52649751566).
@@ -3357,6 +3385,7 @@ if ($want -eq 'GUI') {
             Log ('INDENT-GATE ok len=' + $gotLine.Length)
           } catch {
             if ($_.Exception.Message -like 'INDENT-GATE:*') { throw }
+            if ($_.Exception.Message -like 'INDENT-GATE-NOFILE*') { throw }
             Log ('INDENT-GATE-SKIP ' + $_.Exception.Message)
           }
         } elseif ($st -match '^type:(?s)(.*)$') {
