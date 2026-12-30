@@ -23,6 +23,19 @@ UNPROVEN-INDENT  a typeat with no leading whitespace into a .py or .yml target a
                 normalisation. It may be a legitimate top-level line, so this warns rather than fails -
                 but it is not proven, and it is listed rather than passed.
 
+YML-INDENT-NOT-CLEARED  a typeat with leading whitespace into a .yml/.yaml target that does not clear
+                the indentation the new line inherited first. Measured on 30 Dec (probes 52721369317 and
+                52721443640, identical on two pins): under autoIndent=none, Enter in a .sql opens an
+                EMPTY line, and Enter in a .yml opens a line already carrying the previous line's
+                indentation - 14 spaces inherited from a 14-space line. So the same payload lands in two
+                different columns in the two file types, and a YAML payload that brings its own indent
+                lands doubled. That is 48/2's marts.yml at 08:31. The .yml form clears first:
+                {ENTER}, {END}, {ENTER}, +{HOME}, {DELETE}, {HOME}, {HOME}, then the payload.
+
+SQL-DELETE-AT-ZERO  a typeat into a .sql target preceded by a {DELETE}. Nothing was inherited there, so
+                there is nothing to clear, and the Delete joins the next line onto this one - fct_trips
+                welded exactly that way. The .sql form is {ENTER}, {END}, {ENTER}, {HOME}, {HOME}, payload.
+
 REPLACE-ONE-HOME  a line replace that selects to the end (`key:+{END}`) after only one `key:{HOME}`.
                 One Home lands on the first non-blank column, so the selection starts after the old
                 indentation and the new payload's indent is added to it - the line ends up over-indented
@@ -61,6 +74,7 @@ def main():
         intentional = set(sys.argv[sys.argv.index('--intentional') + 1].split(','))
     j = json.load(open(path, encoding='utf-8'))
     welded, nocursor, goto, onehome, unnorm, unproven = [], [], [], [], [], []
+    ymlunclear, sqldelete = [], []
     for b in j.get('beats', []):
         bid = b.get('id', '?')
         for kind, txt in payloads(b):
@@ -105,6 +119,22 @@ def main():
                 unnorm.append((bid, repr(payload[:40]), homes))
             if (not first.isspace()) and (not at_zero) and str(b.get('expect', '')).lower().endswith(('.py', '.yml', '.yaml')):
                 unproven.append((bid, repr(payload[:40])))
+            # LANDING-BY-FILE-TYPE (measured 30 Dec): Enter inherits the previous line's indentation in
+            # .yml/.yaml and nothing at all in .sql, so each file type needs its own steps and each
+            # form is wrong on the other file type.
+            target = ''
+            for st in steps[:ti]:
+                if st.startswith('open:'):
+                    target = st[5:].strip().lower()
+            if not target:
+                target = str(b.get('expect', '')).lower()
+            cleared = ('key:+{HOME}' in tail and 'key:{DELETE}' in tail)
+            if target.endswith(('.yml', '.yaml')):
+                if first.isspace() and not cleared:
+                    ymlunclear.append((bid, repr(payload[:40])))
+            elif target.endswith('.sql'):
+                if 'key:{DELETE}' in tail:
+                    sqldelete.append((bid, repr(payload[:40])))
         for hi, hs in enumerate(steps):
             if hs.strip() != 'key:+{END}':
                 continue
@@ -129,6 +159,10 @@ def main():
         print('INDENT-UNNORMALISED beat=%s payload=%s homes=%d' % (bid, pay, homes))
     for bid, pay in unproven:
         print('UNPROVEN-INDENT beat=%s payload=%s' % (bid, pay))
+    for bid, pay in ymlunclear:
+        print('YML-INDENT-NOT-CLEARED beat=%s payload=%s' % (bid, pay))
+    for bid, pay in sqldelete:
+        print('SQL-DELETE-AT-ZERO beat=%s payload=%s' % (bid, pay))
     for bid, seq in onehome:
         print('REPLACE-ONE-HOME beat=%s %s' % (bid, seq))
     for bid, seq in goto:
@@ -136,9 +170,9 @@ def main():
     for bid, txt in nocursor:
         tag = 'INTENTIONAL' if bid in intentional else 'TYPEAT-NO-CURSOR'
         print('%-16s beat=%s typeat=%r' % (tag, bid, txt))
-    bad = len(welded) + len(goto) + len(onehome) + len(unnorm) + len([1 for bid, _ in nocursor if bid not in intentional])
-    print('BEATSET-TEXT %s welded=%d no_cursor=%d goto_no_jump=%d replace_one_home=%d indent_unnormalised=%d unproven_indent=%d intentional=%d failed=%d' % (
-        'PASS' if bad == 0 else 'FAIL', len(welded), len(nocursor), len(goto), len(onehome), len(unnorm), len(unproven), len(intentional), bad))
+    bad = len(welded) + len(goto) + len(onehome) + len(unnorm) + len(ymlunclear) + len(sqldelete) + len([1 for bid, _ in nocursor if bid not in intentional])
+    print('BEATSET-TEXT %s welded=%d no_cursor=%d goto_no_jump=%d replace_one_home=%d indent_unnormalised=%d yml_indent_not_cleared=%d sql_delete_at_zero=%d unproven_indent=%d intentional=%d failed=%d' % (
+        'PASS' if bad == 0 else 'FAIL', len(welded), len(nocursor), len(goto), len(onehome), len(unnorm), len(ymlunclear), len(sqldelete), len(unproven), len(intentional), bad))
     return 0 if bad == 0 else 1
 
 if __name__ == '__main__':
