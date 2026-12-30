@@ -1,6 +1,6 @@
 {
  "lecture": 1,
- "session": "probe-last-beat",
+ "session": "probe-smoke-unused",
  "cwd": "/c/course/probe",
  "warm": "C:/course",
  "prestage": [
@@ -10,7 +10,7 @@
  ],
  "beats": [
   {
-   "id": "L1_SHOWS_IT",
+   "id": "S1_LIST_OK",
    "page": "p1",
    "cue": 1,
    "setup": [],
@@ -19,14 +19,17 @@
     "wait:500"
    ],
    "lines": [
-    "echo WRONG fct_payments.sql"
+    "python -c \"print('WRONG x'); raise SystemExit(1)\"",
+    "echo ok"
    ],
-   "allow_fail": {
-    "n": 1,
-    "code": 0
-   },
+   "allow_fail": [
+    {
+     "n": 1,
+     "code": 1
+    }
+   ],
    "fails_by_design": [
-    "WRONG fct_payments.sql"
+    "WRONG x"
    ],
    "expect": "C:/course/probe/ok.txt",
    "expectLines": [
@@ -38,7 +41,7 @@
    "afterSha": {},
    "typeMs": 110,
    "clipIndex": 1,
-   "narrWindow": 14.0,
+   "narrWindow": 16.0,
    "typingSec": 0.0,
    "chars": 0,
    "computedAtFilming": "probe",
@@ -46,7 +49,7 @@
    "overSeconds": 0
   },
   {
-   "id": "L2_LAST_MISSING",
+   "id": "S2_UNUSED",
    "page": "p2",
    "cue": 2,
    "setup": [],
@@ -55,14 +58,15 @@
     "wait:500"
    ],
    "lines": [
-    "echo hello"
+    "python -c \"print('WRONG x'); raise SystemExit(1)\"",
+    "echo ok"
    ],
    "allow_fail": {
-    "n": 1,
-    "code": 0
+    "n": 3,
+    "code": 1
    },
    "fails_by_design": [
-    "WRONG fct_payments.sql"
+    "WRONG x"
    ],
    "expect": "C:/course/probe/ok.txt",
    "expectLines": [
@@ -74,7 +78,7 @@
    "afterSha": {},
    "typeMs": 110,
    "clipIndex": 2,
-   "narrWindow": 14.0,
+   "narrWindow": 16.0,
    "typingSec": 0.0,
    "chars": 0,
    "computedAtFilming": "probe",
