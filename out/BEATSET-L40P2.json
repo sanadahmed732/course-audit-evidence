@@ -18,7 +18,8 @@
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l40/model_answers_lecture_40_part_two.py /c/de-course/ 2>/dev/null || true",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l40/pages.json /c/de-course/ 2>/dev/null || true",
   "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l40/part-two-pages.json /c/de-course/ 2>/dev/null || true",
-  "cd /c/de-course && python start_lecture_40.py < /dev/null"
+  "cd /c/de-course && python start_lecture_40.py < /dev/null",
+  "cd /c/de-course/lecture-40 && python make_orders.py && python convert.py"
  ],
  "beats": [
   {
@@ -230,6 +231,12 @@
    ],
    "expect": "",
    "expectLines": [
+    "FAIL - value ranges (expected (smallest, largest) of day, per group)",
+    "FAIL - skip groups (3 can be in groups 0 and 1, the edges count)",
+    "FAIL - sorted file (the file was not written)",
+    "FAIL - partitions (no folder was written)",
+    "FAIL - old and new files (nothing was read)",
+    "FAIL - small files (expected the files under SMALL bytes, exactly SMALL is fine)",
     "0 of 6 passed"
    ],
    "linesAfter": 0,
@@ -242,18 +249,12 @@
    "typingSec": 3.38,
    "chars": 75,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 9 at filming",
-   "allow_fail": [
-    {
-     "n": 1,
-     "code": 1
-    },
-    {
-     "n": 2,
-     "code": 1
-    }
-   ],
+   "allow_fail": {
+    "n": 2,
+    "code": 1
+   },
    "fails_by_design": [
-    "FileNotFoundError: [Errno 2] No such file or directory: 'data/orders.parquet'"
+    "FAIL - value ranges (expected (smallest, largest) of day, per group)"
    ]
   },
   {
@@ -510,7 +511,9 @@
    ],
    "expect": "",
    "expectLines": [
-    "Failed to open local file 'data/orders.parquet'"
+    "Group 0 holds: 2026-01-01 to 2026-03-31",
+    "Last group   : 2026-01-01 to 2026-03-31",
+    "Groups to read: not built yet"
    ],
    "linesAfter": 0,
    "pad": 0.53,
@@ -522,18 +525,12 @@
    "typingSec": 3.87,
    "chars": 86,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 18 at filming",
-   "allow_fail": [
-    {
-     "n": 1,
-     "code": 1
-    },
-    {
-     "n": 2,
-     "code": 1
-    }
-   ],
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
    "fails_by_design": [
-    "1 of 6 passed"
+    "FAIL - skip groups (3 can be in groups 0 and 1, the edges count)"
    ]
   },
   {
@@ -760,7 +757,10 @@
    ],
    "expect": "",
    "expectLines": [
-    "Failed to open local file 'data/orders.parquet'"
+    "Group 0 holds: 2026-01-01 to 2026-03-31",
+    "Last group   : 2026-01-01 to 2026-03-31",
+    "Groups read  : 10 of 10",
+    "Orders found : 2253"
    ],
    "linesAfter": 0,
    "pad": 0.25,
@@ -772,18 +772,12 @@
    "typingSec": 3.87,
    "chars": 86,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 27 at filming",
-   "allow_fail": [
-    {
-     "n": 1,
-     "code": 1
-    },
-    {
-     "n": 2,
-     "code": 1
-    }
-   ],
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
    "fails_by_design": [
-    "2 of 6 passed"
+    "FAIL - sorted file (the file was not written)"
    ]
   },
   {
@@ -1026,7 +1020,10 @@
    ],
    "expect": "",
    "expectLines": [
-    "Failed to open local file 'data/orders_by_date.parquet'"
+    "Group 0 holds: 2026-01-01 to 2026-01-09",
+    "Last group   : 2026-03-22 to 2026-03-31",
+    "Groups read  : 2 of 10",
+    "Orders found : 2253"
    ],
    "linesAfter": 0,
    "pad": 0.45,
@@ -1038,22 +1035,12 @@
    "typingSec": 5.63,
    "chars": 115,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 36 at filming",
-   "allow_fail": [
-    {
-     "n": 1,
-     "code": 1
-    },
-    {
-     "n": 2,
-     "code": 1
-    },
-    {
-     "n": 3,
-     "code": 1
-    }
-   ],
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
    "fails_by_design": [
-    "3 of 6 passed"
+    "FAIL - partitions (no folder was written)"
    ]
   },
   {
@@ -1295,7 +1282,11 @@
    ],
    "expect": "",
    "expectLines": [
-    "FileNotFoundError: data/orders_by_date.parquet"
+    "month=2026-01: 1 file(s)",
+    "month=2026-02: 1 file(s)",
+    "month=2026-03: 1 file(s)",
+    "Files opened for February: 1 of 3",
+    "Orders in the lake: 200000"
    ],
    "linesAfter": 0,
    "pad": 0.5,
@@ -1307,18 +1298,12 @@
    "typingSec": 3.02,
    "chars": 57,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 45 at filming",
-   "allow_fail": [
-    {
-     "n": 1,
-     "code": 1
-    },
-    {
-     "n": 2,
-     "code": 1
-    }
-   ],
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
    "fails_by_design": [
-    "4 of 6 passed"
+    "FAIL - old and new files (nothing was read)"
    ]
   },
   {
@@ -1379,7 +1364,11 @@
    ],
    "expect": "",
    "expectLines": [
-    "/bin/sh: 1: !!: Permission denied"
+    "month=2026-01: 1 file(s)",
+    "month=2026-02: 1 file(s)",
+    "month=2026-03: 1 file(s)",
+    "Files opened for February: 1 of 3",
+    "Orders in the lake: 200000"
    ],
    "linesAfter": 0,
    "pad": 3.32,
@@ -1529,7 +1518,7 @@
    ],
    "expect": "",
    "expectLines": [
-    "ls: cannot access 'lake/april': No such file or directory"
+    "30"
    ],
    "linesAfter": 0,
    "pad": 0.52,
@@ -1781,6 +1770,9 @@
    ],
    "expect": "",
    "expectLines": [
+    "Files   : 30",
+    "Orders  : 15000",
+    "Columns : 9",
     "Coupon  : unknown for 10000 old orders"
    ],
    "linesAfter": 0,
@@ -1798,7 +1790,7 @@
     "code": 1
    },
    "fails_by_design": [
-    "5 of 6 passed"
+    "FAIL - small files (expected the files under SMALL bytes, exactly SMALL is fine)"
    ]
   },
   {
@@ -2026,6 +2018,9 @@
    ],
    "expect": "",
    "expectLines": [
+    "Files   : 1",
+    "Orders  : 15000",
+    "Columns : 9",
     "Coupon  : unknown for 10000 old orders"
    ],
    "linesAfter": 0,
@@ -2107,7 +2102,20 @@
    ],
    "expect": "",
    "expectLines": [
-    "Size         : smaller than the small files together"
+    "Files before : 1, small: 1",
+    "Nothing to join",
+    "Part TWO: 16 of 16 capture pages passed",
+    "Data files at the end, all made by the pages:",
+    "  data/orders.csv",
+    "  data/orders.jsonl",
+    "  data/orders.parquet",
+    "  data/orders_by_date.parquet",
+    "  lake/april/2026-04-joined.parquet",
+    "  lake/orders/month=2026-01/16474c2640bd4b408601d5a9562df4c4-0.parquet",
+    "  lake/orders/month=2026-02/16474c2640bd4b408601d5a9562df4c4-0.parquet",
+    "  lake/orders/month=2026-03/16474c2640bd4b408601d5a9562df4c4-0.parquet",
+    "Continuous run: 30 of 30 capture pages passed, one clean start, no reset",
+    "[exit 0]"
    ],
    "linesAfter": 0,
    "pad": 0.5,
