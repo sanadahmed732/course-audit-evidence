@@ -737,7 +737,14 @@
    "chars": 22,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 25 at filming",
    "over": false,
-   "overSeconds": 0
+   "overSeconds": 0,
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
+   "fails_by_design": [
+    "FAIL 1 unique_stg_orders_order_id"
+   ]
   },
   {
    "id": "P10_C1",
@@ -889,12 +896,12 @@
     "open:C:/course/46/shop-dbt/models/staging/stg_orders.sql",
     "wait:1500",
     "key:^g",
-    "key:1",
-    "key:{ENTER}",
-    "key:{END}",
+    "key:2",
     "key:{ENTER}",
     "key:{HOME}",
     "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
     "typeat:select distinct",
     "wait:500",
     "key:^s",
@@ -1072,12 +1079,12 @@
     "open:C:/course/46/shop-dbt/models/staging/stg_orders.sql",
     "wait:1500",
     "key:^g",
-    "key:1",
-    "key:{ENTER}",
-    "key:{END}",
+    "key:2",
     "key:{ENTER}",
     "key:{HOME}",
     "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
     "typeat:select",
     "wait:500",
     "key:^s",
@@ -1145,12 +1152,12 @@
     "open:C:/course/46/shop-dbt/models/staging/stg_orders.sql",
     "wait:1500",
     "key:^g",
-    "key:1",
-    "key:{ENTER}",
-    "key:{END}",
+    "key:2",
     "key:{ENTER}",
     "key:{HOME}",
     "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
     "typeat:select distinct",
     "wait:500",
     "key:^s",
@@ -1178,7 +1185,14 @@
    "chars": 68,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 39 at filming",
    "over": false,
-   "overSeconds": 0
+   "overSeconds": 0,
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
+   "fails_by_design": [
+    "FAIL 1 unique_stg_orders_order_id"
+   ]
   },
   {
    "id": "P15_C1",
@@ -1298,7 +1312,14 @@
    "chars": 71,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 42 at filming",
    "over": false,
-   "overSeconds": 0
+   "overSeconds": 0,
+   "allow_fail": {
+    "n": 2,
+    "code": 1
+   },
+   "fails_by_design": [
+    "FAIL 1 relationships_stg_order_items_order_id__order_id__ref_stg_orders_"
+   ]
   },
   {
    "id": "P16_C1",
@@ -1640,7 +1661,9 @@
    "id": "P20_C1",
    "page": "p20",
    "cue": 1,
-   "setup": [],
+   "setup": [
+    "cd /c/course/46/shop-dbt && git init -q && python ../camera_trust.py 1"
+   ],
    "gui": [
     "wait:500"
    ],
@@ -1679,12 +1702,12 @@
     "open:C:/course/46/shop-dbt/tests/payment_above_zero.sql",
     "wait:1500",
     "key:^g",
-    "key:3",
-    "key:{ENTER}",
-    "key:{END}",
+    "key:4",
     "key:{ENTER}",
     "key:{HOME}",
     "key:{HOME}",
+    "key:+{END}",
+    "key:{DELETE}",
     "typeat:where amount <= 0",
     "wait:500",
     "key:^s",
@@ -1745,7 +1768,14 @@
    "chars": 99,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 56 at filming",
    "over": false,
-   "overSeconds": 0
+   "overSeconds": 0,
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
+   "fails_by_design": [
+    "WRONG payment_above_zero.sql"
+   ]
   },
   {
    "id": "P21_C1",
@@ -1869,5 +1899,9 @@
   }
  ],
  "declares": {},
- "overBudget": []
+ "overBudget": [],
+ "env": {
+  "needs": "/d/a/course-audit-evidence/course-audit-evidence/assets/l46/needs.txt",
+  "verify": "dbt --version"
+ }
 }
