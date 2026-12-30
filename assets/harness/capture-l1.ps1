@@ -2209,13 +2209,34 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
       $wL = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
       Log ('CMD-END-WAIT beat=' + $script:beatIdNow + ' waited=' + $wL + ' signal=pixel row-ink=' + $row.ink + ' stable-ms=' + $stable + ' max-ink=' + $maxInk)
       if ($maxInk -lt 3) { return 'blank' }
-      if ($stable -ge 600) {
-        Log ('PROMPT-UNVERIFIED beat=' + $script:beatIdNow + ' signal=pixel-stable row-ink=' + $row.ink + ' stable-ms=' + $stable + ' - no text source exists on this machine')
+      # INK-TOLERANCE (Main, 30 Dec 06:20): the settle above counts only while the row signature is
+      # EXACTLY equal, and on this runner the fallback picks between two adjacent rows of the same
+      # line (y=35 and y=39, both ink=12), so the signature differs on every sample and $stable never
+      # leaves 0. That is how `ls` - a two-character command - was declared still running after 62 s
+      # on 43/1 P05_C3, 43/2 and 48/2. The judgement is made again here with the same rule CMD-END-WAIT
+      # uses: ink equal within +/-1 across three samples 700 ms apart, on a row that carries ink.
+      $inkStable = 0
+      $prevInkL = -1
+      $lastInkL = -1
+      for ($si = 0; $si -lt 12; $si++) {
+        $rowL = $null
+        try { $rowL = Get-ScreenRow $h } catch { $rowL = $null }
+        $inkL = -1
+        if ($null -ne $rowL) { $inkL = [int]$rowL.ink }
+        if (($inkL -ge 3) -and ($prevInkL -ge 0) -and ([Math]::Abs($inkL - $prevInkL) -le 1)) { $inkStable++ } else { $inkStable = 0 }
+        $prevInkL = $inkL
+        $lastInkL = $inkL
+        if ($inkStable -ge 2) { break }
+        Start-Sleep -Milliseconds 700
+      }
+      Log ('CMD-END-WAIT-RECHECK beat=' + $script:beatIdNow + ' ink-stable=' + $inkStable + ' ink=' + $lastInkL)
+      if ($inkStable -ge 2) {
+        Log ('PROMPT-UNVERIFIED beat=' + $script:beatIdNow + ' signal=pixel-ink-stable row-ink=' + $lastInkL + ' - the row holds still within +/-1; no text source exists on this machine')
         if ($script:beatIdNow) { $script:unseenBeats[[string]$script:beatIdNow] = 'prompt-unverified' }
         $script:beatReadyOk = $true
         return 'ok'
       }
-      throw ('CMD-STILL-RUNNING waited=' + $wL + ' s signal=pixel-moving - the row kept changing and never held still')
+      throw ('CMD-STILL-RUNNING waited=' + $wL + ' s signal=pixel-moving - the row kept changing (ink ' + $lastInkL + ') and never held still within +/-1')
     }
     # ONE LINE PER EVENT (Main, 30 Dec): the timeout was logged here and the catch below logged
     # PROMPTWAIT=error for the same wait, so one lost wait read as two faults (151 errors next to
@@ -3832,11 +3853,20 @@ if ($want -eq 'GUI') {
             Start-Sleep -Milliseconds 150
             $ttl = ''
             try { $ttl = [string]([Win]::TitleOf($script:codeHwnd)) } catch { }
-            if (-not $ttl -or $ttl -match 'Untitled' -or $ttl -notlike ('*' + $expectLeaf + '*')) {
+            if ($ttl -match 'Untitled') {
+              # OPEN-DEFER (Main, 30 Dec 06:20): the page opens a file that does not exist yet, so the
+              # buffer is Untitled until the save names it. Checking the title here refused the exact
+              # case the redesign was meant to remove (48/2 Q04_C2: to: ref('dim_members') was in the
+              # buffer and the gate threw because the title said Untitled-1). At a typing beat on an
+              # unsaved page nothing is checked: the lines are recorded and the whole file is compared
+              # from disk at the save beat.
+              Log ('INDENT-DEFER unsaved buffer title=[' + $ttl + '] want=' + $expectLeaf + ' - lines recorded for the disk check at the save')
+            } elseif (-not $ttl -or $ttl -notlike ('*' + $expectLeaf + '*')) {
               Log ('INDENT-GATE-NOFILE want=' + $expectLeaf + ' title=[' + $ttl + ']')
               throw ('INDENT-GATE-NOFILE: the editor does not hold ' + $expectLeaf + ' (title [' + $ttl + ']) - refusing to compare a line from another file')
+            } else {
+              Log ('INDENT-GATE-SOURCE file=' + $expectLeaf)
             }
-            Log ('INDENT-GATE-SOURCE file=' + $expectLeaf)
           }
           # INDENT-PENDING (Main, 30 Dec 05:27): the buffer cannot be read on this machine, so the
           # typed line is recorded here and compared against the file on disk when the page closes.
