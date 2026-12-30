@@ -2201,7 +2201,10 @@ if (Test-Path $bsFile) {
         }
         $needed = @()
         if ($c -match '^open:(.+)$') { $needed += $matches[1] }
-        elseif ($c -match '^cat\s+([\w./-]+)') { $needed += $matches[1] }
+        # FLAG-NOT-PATH (Main, 30 Dec): `cat -A probe/indent.py` was read as `cat -A`, so the dry
+        # run looked for a file called "-A" and refused a good probe. A token that starts with a
+        # dash is a flag, never a path.
+        elseif ($c -match '^cat\s+((?:-[A-Za-z]+\s+)*)([\w./-]+)') { $needed += $matches[2] }
         # `docker run ... python hello.py` runs python INSIDE the image: hello.py is not a file on
         # this machine, so checking it here refused a good beatset (lecture 49, run 52058900565).
         elseif ($c -notmatch '^\s*docker\s' -and $c -match 'python\s+([\w./-]+\.py)') { $needed += $matches[1] }
