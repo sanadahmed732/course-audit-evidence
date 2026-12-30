@@ -228,9 +228,32 @@ def main():
             continue
         if fbd:
             if isinstance(fbd, str): fbd = [fbd]
+            # PARTIAL-COUNT (Main, 30 Dec): a partial count is the same evidence class as a partial
+            # pass - "Created : 0 of 3" is "1 of 6 passed" with a different noun. But it is only
+            # evidence when the page predicted it: the phrase must be in this beat's own expectLines
+            # and the beat must declare a non-zero exit. Without both, the clause would be a rubber
+            # stamp for any number scraped from anywhere, so it does not apply.
+            exp = [str(x) for x in (b.get('expectLines') or [])]
             for ph in fbd:
-                if not is_failure_shape(ph):
-                    fbdesign.append((bid, 'fails_by_design phrase is not a failure shape: %r - PASS=1 WARN=0 ERROR=0 is a page proving there are no errors' % str(ph)[:60]))
+                if is_failure_shape(ph):
+                    continue
+                m = re.search(r'\b(\d+)\s+of\s+(\d+)\b', str(ph))
+                partial = bool(m and int(m.group(1)) < int(m.group(2)))
+                predicted = any(str(ph) in e or e in str(ph) for e in exp)
+                codes = []
+                if isinstance(af, dict):
+                    codes = [af.get('code')]
+                elif isinstance(af, list):
+                    codes = [x.get('code') for x in af if isinstance(x, dict)]
+                nonzero = any(c not in (0, None, '0') for c in codes)
+                if partial and predicted and nonzero:
+                    continue
+                why = 'not a failure shape'
+                if partial and not predicted:
+                    why = 'a partial count that this beat does not expect - the page never predicted it'
+                elif partial and not nonzero:
+                    why = 'a partial count with no non-zero exit declared'
+                fbdesign.append((bid, 'fails_by_design phrase is %s: %r - PASS=1 WARN=0 ERROR=0 is a page proving there are no errors' % (why, str(ph)[:60])))
     # ENV-ERROR-ASSERTED (Main, 30 Dec): a declaration may assert a DESIGNED failure and may never
     # assert a missing input. "FAIL - columns", "WRONG type", "0 of 6 passed" are designed; a
     # FileNotFoundError, "cannot open", "cannot access", a Traceback or an Errno is the environment
