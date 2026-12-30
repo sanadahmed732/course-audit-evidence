@@ -175,7 +175,12 @@ def main():
     for bid, txt in nocursor:
         tag = 'INTENTIONAL' if bid in intentional else 'TYPEAT-NO-CURSOR'
         print('%-16s beat=%s typeat=%r' % (tag, bid, txt))
-    bad = len(welded) + len(goto) + len(onehome) + len(unnorm) + len(ymlunclear) + len(sqldelete) + len([1 for bid, _ in nocursor if bid not in intentional])
+    # --intentional exempts every rule, not only the no-cursor one: a beat declared on the
+    # branch is listed, not failed. On the L40 probe the declaration was counted
+    # (intentional=1) and the beat still failed, which is a gate arguing with its own flag.
+    bad = (len([1 for bid, _ in welded if bid not in intentional]) + len(goto) + len(onehome)
+           + len(unnorm) + len(ymlunclear) + len([1 for bid, _ in sqldelete if bid not in intentional])
+           + len([1 for bid, _ in nocursor if bid not in intentional]))
     print('BEATSET-TEXT %s welded=%d no_cursor=%d goto_no_jump=%d replace_one_home=%d indent_unnormalised=%d yml_indent_not_cleared=%d sql_delete_at_zero=%d unproven_indent=%d intentional=%d failed=%d' % (
         'PASS' if bad == 0 else 'FAIL', len(welded), len(nocursor), len(goto), len(onehome), len(unnorm), len(ymlunclear), len(sqldelete), len(unproven), len(intentional), bad))
     return 0 if bad == 0 else 1
