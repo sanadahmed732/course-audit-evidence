@@ -4242,8 +4242,14 @@ if ($want -eq 'GUI') {
             } catch { Log ('GUI=typed-error ' + $_.Exception.Message) }
             [System.Windows.Forms.SendKeys]::SendWait('^s')
             Start-Sleep -Milliseconds 2200
+            # EMPTY-IS-SAVED (Main, 30 Dec 09:18): existence and size are different facts and this
+            # gate conflated them. An empty file is a save that worked - 12/2's __init__.py is meant
+            # to be empty - and `bytes=0` was treated as "the dialog did not take it", failing a take
+            # that had saved correctly. The title in the same log line named the file, which is the
+            # tell that was sitting there unread. Size is reported; only existence decides.
             $sz = -1
-            try { if (Test-Path -LiteralPath $script:openPath) { $sz = (Get-Item -LiteralPath $script:openPath).Length } } catch { }
+            $exists = $false
+            try { if (Test-Path -LiteralPath $script:openPath) { $exists = $true; $sz = (Get-Item -LiteralPath $script:openPath).Length } } catch { $exists = $false }
             # SAVE-INVARIANT (Main, 30 Dec 08:03): this handler had three failure modes in three hours
             # because it has no single invariant. The invariant is: ONE path, normalised once, typed
             # once, and verified after the dialog - or a named failure that says the dialog is stuck.
@@ -4254,7 +4260,7 @@ if ($want -eq 'GUI') {
             $bufTitle = ''
             try { $bufTitle = [string]([Win]::TitleOf($script:codeHwnd)) } catch { }
             Log ('GUI=savecheck path=' + $script:openPath + ' bytes=' + $sz + ' buffer=[' + $bufTitle + '] typed-as=[' + $saveWin + ']')
-            if ($sz -le 0) {
+            if (-not $exists) {
               # the buffer had no name: the ^s opened Save As and swallowed it. do it deliberately.
               Start-Sleep -Milliseconds 800
               Log ('GUI=saveas-dialog path=' + $saveWin)
@@ -4263,9 +4269,10 @@ if ($want -eq 'GUI') {
               [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
               Start-Sleep -Milliseconds 2500
               $sz2 = -1
-              try { $sz2 = (Get-Item -LiteralPath $script:openPath).Length } catch { }
-              Log ('GUI=saveas path=' + $saveWin + ' bytes=' + $sz2)
-              if ($sz2 -le 0) {
+              $exists2 = $false
+              try { if (Test-Path -LiteralPath $script:openPath) { $exists2 = $true; $sz2 = (Get-Item -LiteralPath $script:openPath).Length } } catch { $exists2 = $false }
+              Log ('GUI=saveas path=' + $saveWin + ' bytes=' + $sz2 + ' exists=' + $exists2)
+              if (-not $exists2) {
                 # a save that leaves nothing behind must say why, and leave a picture. Silence here is
                 # the same blind-instrument defect as the ones removed tonight.
                 try { Shot 'saveas-stuck' } catch { }
