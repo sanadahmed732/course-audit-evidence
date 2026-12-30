@@ -3225,6 +3225,11 @@ if ($want -eq 'GUI') {
       Assert-PendingSaved ('page-close ' + $script:curPage)
       Check-PageIndent ('page-close ' + $script:curPage)
       Check-PendingExpects ('page-close ' + $script:curPage)
+      # PAGE-CLOSE-CLEARS-OPEN (Main, 30 Dec 07:27): the finished page's file must not survive into
+      # the next page's ^s - that stale openPath is what made the promotion get skipped.
+      if ($script:openPath) { Log ('PAGE-CLOSE-CLEAR-OPEN page=' + $script:curPage + ' file=' + $script:openPath) }
+      $script:openPath = $null
+      $script:beatOpenPath = $null
     }
     if ([string]$b.page) { $script:curPage = [string]$b.page }
     # The gate belongs here, not before the loop: the staging beats are what open VS Code and
@@ -4035,7 +4040,13 @@ if ($want -eq 'GUI') {
           # that case - so ^s fell through to the generic key branch, opened Save As and saved nothing.
           # 48/2 Q04_C2 typed both lines correctly and the page then failed OPEN-FAIL-UNSAVED. Promote
           # the pending path to the open path so the save path runs, including its Save-As fallback.
-          if ($matches[1] -eq '^s' -and (-not $script:openPath) -and $script:pendingSavePath) {
+          # SAVE-PROMOTE-OVERRIDE (Main, 30 Dec 07:27): the guard used to be `-not $script:openPath`,
+          # so when openPath still held the PREVIOUS page's file the promotion was skipped and ^s saved
+          # that stale file instead. 48/2 wrote fct_trips.sql while the page declared marts.yml - the
+          # indent gate caught it, but a save into the wrong file corrupts a page. The page's own
+          # pending path wins over whatever a finished page left behind.
+          if ($matches[1] -eq '^s' -and $script:pendingSavePath -and ([string]$script:openPath -ne [string]$script:pendingSavePath)) {
+            if ($script:openPath) { Log ('GUI=save-promote-override stale=[' + $script:openPath + '] want=[' + $script:pendingSavePath + ']') }
             $script:openPath = [string]$script:pendingSavePath
             $script:pendingSavePath = $null
             Log ('GUI=save-promote path=' + $script:openPath)
