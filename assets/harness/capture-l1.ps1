@@ -632,7 +632,10 @@ if ($bsPeek -and $bsPeek.env) {
     # with ENV-NEEDS-MISSING (run 52770576250). A relative path is resolved against the checkout, so
     # a declaration can name assets/l40/needs.txt and mean the branch's copy. An absolute path that
     # does not exist is still refused - the resolution rule never invents a file.
-    $envNeedsResolved = $envNeeds -replace '^/c/','C:/'
+    # ANY drive, not just /c/: GitHub's Windows runner checks out on D:\a\<repo>\<repo>, so a
+    # Git-Bash path starts /d/a/... and a /c/-only rewrite left it literal and threw ENV-NEEDS-MISSING
+    # for a file that PRESTAGE had copied seconds earlier in the same log (run 52770576250).
+    $envNeedsResolved = $envNeeds -replace '^/([A-Za-z])/', '$1:/'
     if (-not ($envNeedsResolved -match '^([A-Za-z]:|/)')) {
       $envNeedsResolved = Join-Path $env:GITHUB_WORKSPACE ($envNeeds -replace '/','\')
       Log ('ENV-NEEDS-RELATIVE ' + $envNeeds + ' -> ' + $envNeedsResolved)
