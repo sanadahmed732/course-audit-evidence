@@ -574,6 +574,101 @@ Log ('TAKE-MODE=' + $TakeMode)
       Log ('GEOMETRY-FROM-BEATSET take=' + $ClientW + 'x' + $ClientH + ' file=' + $peekSrc)
     } catch { }
   }
+# ---------------- ENVIRONMENT (Main, 30 Dec) ----------------
+# The kits write a needs.txt and nothing installs it, so a lecture can film a tool that was never
+# there and pass every appearance gate while it happens. The beatset declares what the lecture needs:
+#   "env": { "venv": "/c/course/48/.venv", "needs": "/c/course/48/needs.txt", "verify": "dbt --version" }
+# verify is REQUIRED whenever env is declared - a lecture with nothing to install declares a verify
+# that is trivially true ("true"), so "no environment declared" and "environment verified empty" are
+# different lines in the log. A verify that does not exit 0 refuses the run: an unverified environment
+# films beautifully and teaches nothing. Nothing here is hard-coded to a lecture or a tool.
+if ($bsPeek -and $bsPeek.env) {
+  $envVenv = [string]$bsPeek.env.venv
+  $envNeeds = [string]$bsPeek.env.needs
+  $envVerify = [string]$bsPeek.env.verify
+  $envBash = 'C:\Program Files\Git\bin\bash.exe'
+  if (-not (Test-Path $envBash)) { $envBash = 'C:\Program Files\Git\usr\bin\bash.exe' }
+  Log ('ENV-DECLARED venv=' + $envVenv + ' needs=' + $envNeeds + ' verify=' + $envVerify)
+  if (-not $envVerify.Trim()) { throw 'ENV-NO-VERIFY: the beatset declares env with no verify command; an environment nobody checked films beautifully and teaches nothing' }
+  $envAct = ''
+  if ($envVenv.Trim()) {
+    $venvWin = $envVenv -replace '^/c/','C:/'
+    if (-not (Test-Path -LiteralPath (Join-Path $venvWin 'Scripts\python.exe'))) {
+      $vo = (& $envBash -lc ('python -m venv ' + $envVenv) 2>&1 | Out-String)
+      $vrc = $LASTEXITCODE
+      Log ('ENV-VENV rc=' + $vrc + ' path=' + $envVenv + ' out=' + ($vo -replace "`r?`n", ' ').Trim())
+      if ($vrc -ne 0) { throw ('ENV-VENV-FAIL rc=' + $vrc + ' path=' + $envVenv + ' :: ' + ($vo -replace "`r?`n", ' ').Trim()) }
+    } else { Log ('ENV-VENV exists path=' + $envVenv) }
+    $envAct = 'source ' + $envVenv + '/Scripts/activate && '
+    $script:envVenvScripts = Join-Path ($envVenv -replace '^/c/','C:/') 'Scripts'
+  }
+  if ($envNeeds.Trim()) {
+    # ENV-NEEDS-RELATIVE (Main, 30 Dec): a beatset written in one agent's workspace carried that
+    # workspace's absolute path (/d/a/course-audit-evidence/...) and the take refused in one second
+    # with ENV-NEEDS-MISSING (run 52770576250). A relative path is resolved against the checkout, so
+    # a declaration can name assets/l40/needs.txt and mean the branch's copy. An absolute path that
+    # does not exist is still refused - the resolution rule never invents a file.
+    # ANY drive, not just /c/: GitHub's Windows runner checks out on D:\a\<repo>\<repo>, so a
+    # Git-Bash path starts /d/a/... and a /c/-only rewrite left it literal and threw ENV-NEEDS-MISSING
+    # for a file that PRESTAGE had copied seconds earlier in the same log (run 52770576250).
+    $envNeedsResolved = $envNeeds -replace '^/([A-Za-z])/', '$1:/'
+    if (-not ($envNeedsResolved -match '^([A-Za-z]:|/)')) {
+      $envNeedsResolved = Join-Path $env:GITHUB_WORKSPACE ($envNeeds -replace '/','\')
+      Log ('ENV-NEEDS-RELATIVE ' + $envNeeds + ' -> ' + $envNeedsResolved)
+    }
+    if (-not (Test-Path -LiteralPath $envNeedsResolved)) { throw ('ENV-NEEDS-MISSING ' + $envNeeds + ' (resolved ' + $envNeedsResolved + ') - the beatset declares requirements that are not in the branch') }
+    $envNeeds = $envNeedsResolved
+    # ENV-PIP-INTERPRETER (Main, 30 Dec): `pip` inside `bash -lc` resolves to the hostedtoolcache
+    # python 3.12, not the pinned Capture python the film's shell calls. The environment smoke proved
+    # it: the login-shell verify passed on C:\hostedtoolcache\windows\Python\3.12.10 while the film's
+    # own shell raised ModuleNotFoundError for the same import. Install with the interpreter the FILM
+    # will call, every time, venv or not.
+    $envPipPy = $pyExe
+    if ($envVenv.Trim()) { $envPipPy = Join-Path ($envVenv -replace '^/c/','C:/') 'Scripts\python.exe' }
+    # BASH-SAFE NEEDS PATH (Main, 30 Dec): the resolved path is a Windows path with backslashes, and
+    # passing it unquoted to bash ate every backslash - pip got D:acourse-audit-evidence... and failed
+    # with a message the notice line then hid (run 52772009333). Forward slashes, quoted, always.
+    $needsArg = ($envNeeds -replace '\\','/')
+    $no = (& $envBash -lc ('"' + ($envPipPy -replace '\\','/') + '" -m pip install -q -r "' + $needsArg + '"') 2>&1 | Out-String)
+    $nrc = $LASTEXITCODE
+    # keep the REASON: pip's upgrade notice is not an error, and keeping only the last 400 characters
+    # let the notice push the real failure out of the log entirely (run 52772009333).
+    $noNoise = (($no -split "`r?`n") | Where-Object { $_ -notmatch '^\s*\[notice\]' }) -join ' '
+    $noTrim = ($noNoise -replace "`r?`n", ' ').Trim()
+    if ($noTrim.Length -gt 400) { $noTrim = $noTrim.Substring($noTrim.Length - 400) }
+    Log ('ENV-PIP rc=' + $nrc + ' needs=' + $envNeeds + ' out=' + $noTrim)
+    if ($nrc -ne 0) { throw ('ENV-PIP-FAIL rc=' + $nrc + ' needs=' + $envNeeds + ' :: ' + $noTrim) }
+  } else { Log 'ENV-NEEDS none' }
+  # VERIFY IN THE FILM'S PATH, IN BOTH SHELLS (Main, 30 Dec, second pass). The first pass ran this one
+  # under `bash -lc` with the login shell's PATH, which resolves python to the hostedtoolcache 3.12 -
+  # an interpreter the film never calls. Once ENV-PIP started installing into the pinned Capture python
+  # this verify began failing on a correct environment (run 52767694673): pyarrow was installed where
+  # the film looks, and the login shell could not import it. A verify must check the interpreter the
+  # film uses, so both shells now get the film PATH; the only difference between them is -lc vs -c.
+  $targetBash = $target -replace '\\', '/'
+  $targetBash = $targetBash -replace '^([A-Za-z]):', '/$1'
+  $filmPre = 'export PATH="/c/vscode/bin:' + $targetBash + ':$PATH"; '
+  if ($script:envVenvScripts) { $filmPre = 'export PATH="' + (($script:envVenvScripts -replace '\\','/') -replace '^([A-Za-z]):','/$1') + ':$PATH"; ' + $filmPre }
+  $vo2 = (& $envBash -lc ($filmPre + $envAct + $envVerify) 2>&1 | Out-String)
+  $vrc2 = $LASTEXITCODE
+  $vo2Trim = ($vo2 -replace "`r?`n", ' ').Trim()
+  if ($vo2Trim.Length -gt 300) { $vo2Trim = $vo2Trim.Substring(0, 300) }
+  Log ('ENV-VERIFY rc=' + $vrc2 + ' cmd=' + $envVerify + ' out=' + $vo2Trim)
+  if ($vrc2 -ne 0) { throw ('ENV-VERIFY-FAIL rc=' + $vrc2 + ' cmd=' + $envVerify + ' :: ' + $vo2Trim) }
+  # ENV-VERIFY-FILM (Main, 30 Dec): the verify above runs under `bash -lc`, a LOGIN shell, which
+  # sources /etc/profile and can resolve a different python than the film's shell does. If the install
+  # landed in one interpreter and the pages call another, that verify still passes and the film fails
+  # exactly where it failed before - a check that passes while the thing it checks is broken. This
+  # second verify runs in the shell SHAPE the film types in: non-login, the pinned Capture python
+  # first on PATH, the same activate prefix, the same start directory. Both must exit 0.
+  $vo3 = (& $envBash -c ($filmPre + 'cd "' + $(if (Test-Path -LiteralPath $startDir) { $startDir } else { $env:GITHUB_WORKSPACE }) + '"; ' + $envAct + $envVerify) 2>&1 | Out-String)
+  $vrc3 = $LASTEXITCODE
+  $vo3Trim = ($vo3 -replace "`r?`n", ' ').Trim()
+  if ($vo3Trim.Length -gt 300) { $vo3Trim = $vo3Trim.Substring(0, 300) }
+  Log ('ENV-VERIFY-FILM rc=' + $vrc3 + ' cmd=' + $envVerify + ' out=' + $vo3Trim)
+  if ($vrc3 -ne 0) { throw ('ENV-VERIFY-FILM-FAIL rc=' + $vrc3 + ' cmd=' + $envVerify + ' - the environment passes in a login shell but not in the shell the film types in :: ' + $vo3Trim) }
+  Log 'ENV-OK'
+} else { Log 'ENV-NONE the beatset declares no environment' }
   # ---- PRESTAGE (off camera, before the shell opens) ----
   # Everything the take needs to exist before the first page - the project tree, the fixtures,
   # the settings - is built here, in the harness's own console, so the filmed terminal starts in
@@ -682,101 +777,7 @@ Log ('TAKE-MODE=' + $TakeMode)
     } else { Log 'WARM-SKIP not a part-two take' }
   }
 }
-# ---------------- ENVIRONMENT (Main, 30 Dec) ----------------
-# The kits write a needs.txt and nothing installs it, so a lecture can film a tool that was never
-# there and pass every appearance gate while it happens. The beatset declares what the lecture needs:
-#   "env": { "venv": "/c/course/48/.venv", "needs": "/c/course/48/needs.txt", "verify": "dbt --version" }
-# verify is REQUIRED whenever env is declared - a lecture with nothing to install declares a verify
-# that is trivially true ("true"), so "no environment declared" and "environment verified empty" are
-# different lines in the log. A verify that does not exit 0 refuses the run: an unverified environment
-# films beautifully and teaches nothing. Nothing here is hard-coded to a lecture or a tool.
-if ($bsPeek -and $bsPeek.env) {
-  $envVenv = [string]$bsPeek.env.venv
-  $envNeeds = [string]$bsPeek.env.needs
-  $envVerify = [string]$bsPeek.env.verify
-  $envBash = 'C:\Program Files\Git\bin\bash.exe'
-  if (-not (Test-Path $envBash)) { $envBash = 'C:\Program Files\Git\usr\bin\bash.exe' }
-  Log ('ENV-DECLARED venv=' + $envVenv + ' needs=' + $envNeeds + ' verify=' + $envVerify)
-  if (-not $envVerify.Trim()) { throw 'ENV-NO-VERIFY: the beatset declares env with no verify command; an environment nobody checked films beautifully and teaches nothing' }
-  $envAct = ''
-  if ($envVenv.Trim()) {
-    $venvWin = $envVenv -replace '^/c/','C:/'
-    if (-not (Test-Path -LiteralPath (Join-Path $venvWin 'Scripts\python.exe'))) {
-      $vo = (& $envBash -lc ('python -m venv ' + $envVenv) 2>&1 | Out-String)
-      $vrc = $LASTEXITCODE
-      Log ('ENV-VENV rc=' + $vrc + ' path=' + $envVenv + ' out=' + ($vo -replace "`r?`n", ' ').Trim())
-      if ($vrc -ne 0) { throw ('ENV-VENV-FAIL rc=' + $vrc + ' path=' + $envVenv + ' :: ' + ($vo -replace "`r?`n", ' ').Trim()) }
-    } else { Log ('ENV-VENV exists path=' + $envVenv) }
-    $envAct = 'source ' + $envVenv + '/Scripts/activate && '
-    $script:envVenvScripts = Join-Path ($envVenv -replace '^/c/','C:/') 'Scripts'
-  }
-  if ($envNeeds.Trim()) {
-    # ENV-NEEDS-RELATIVE (Main, 30 Dec): a beatset written in one agent's workspace carried that
-    # workspace's absolute path (/d/a/course-audit-evidence/...) and the take refused in one second
-    # with ENV-NEEDS-MISSING (run 52770576250). A relative path is resolved against the checkout, so
-    # a declaration can name assets/l40/needs.txt and mean the branch's copy. An absolute path that
-    # does not exist is still refused - the resolution rule never invents a file.
-    # ANY drive, not just /c/: GitHub's Windows runner checks out on D:\a\<repo>\<repo>, so a
-    # Git-Bash path starts /d/a/... and a /c/-only rewrite left it literal and threw ENV-NEEDS-MISSING
-    # for a file that PRESTAGE had copied seconds earlier in the same log (run 52770576250).
-    $envNeedsResolved = $envNeeds -replace '^/([A-Za-z])/', '$1:/'
-    if (-not ($envNeedsResolved -match '^([A-Za-z]:|/)')) {
-      $envNeedsResolved = Join-Path $env:GITHUB_WORKSPACE ($envNeeds -replace '/','\')
-      Log ('ENV-NEEDS-RELATIVE ' + $envNeeds + ' -> ' + $envNeedsResolved)
-    }
-    if (-not (Test-Path -LiteralPath $envNeedsResolved)) { throw ('ENV-NEEDS-MISSING ' + $envNeeds + ' (resolved ' + $envNeedsResolved + ') - the beatset declares requirements that are not in the branch') }
-    $envNeeds = $envNeedsResolved
-    # ENV-PIP-INTERPRETER (Main, 30 Dec): `pip` inside `bash -lc` resolves to the hostedtoolcache
-    # python 3.12, not the pinned Capture python the film's shell calls. The environment smoke proved
-    # it: the login-shell verify passed on C:\hostedtoolcache\windows\Python\3.12.10 while the film's
-    # own shell raised ModuleNotFoundError for the same import. Install with the interpreter the FILM
-    # will call, every time, venv or not.
-    $envPipPy = $pyExe
-    if ($envVenv.Trim()) { $envPipPy = Join-Path ($envVenv -replace '^/c/','C:/') 'Scripts\python.exe' }
-    # BASH-SAFE NEEDS PATH (Main, 30 Dec): the resolved path is a Windows path with backslashes, and
-    # passing it unquoted to bash ate every backslash - pip got D:acourse-audit-evidence... and failed
-    # with a message the notice line then hid (run 52772009333). Forward slashes, quoted, always.
-    $needsArg = ($envNeeds -replace '\\','/')
-    $no = (& $envBash -lc ('"' + ($envPipPy -replace '\\','/') + '" -m pip install -q -r "' + $needsArg + '"') 2>&1 | Out-String)
-    $nrc = $LASTEXITCODE
-    # keep the REASON: pip's upgrade notice is not an error, and keeping only the last 400 characters
-    # let the notice push the real failure out of the log entirely (run 52772009333).
-    $noNoise = (($no -split "`r?`n") | Where-Object { $_ -notmatch '^\s*\[notice\]' }) -join ' '
-    $noTrim = ($noNoise -replace "`r?`n", ' ').Trim()
-    if ($noTrim.Length -gt 400) { $noTrim = $noTrim.Substring($noTrim.Length - 400) }
-    Log ('ENV-PIP rc=' + $nrc + ' needs=' + $envNeeds + ' out=' + $noTrim)
-    if ($nrc -ne 0) { throw ('ENV-PIP-FAIL rc=' + $nrc + ' needs=' + $envNeeds + ' :: ' + $noTrim) }
-  } else { Log 'ENV-NEEDS none' }
-  # VERIFY IN THE FILM'S PATH, IN BOTH SHELLS (Main, 30 Dec, second pass). The first pass ran this one
-  # under `bash -lc` with the login shell's PATH, which resolves python to the hostedtoolcache 3.12 -
-  # an interpreter the film never calls. Once ENV-PIP started installing into the pinned Capture python
-  # this verify began failing on a correct environment (run 52767694673): pyarrow was installed where
-  # the film looks, and the login shell could not import it. A verify must check the interpreter the
-  # film uses, so both shells now get the film PATH; the only difference between them is -lc vs -c.
-  $targetBash = $target -replace '\\', '/'
-  $targetBash = $targetBash -replace '^([A-Za-z]):', '/$1'
-  $filmPre = 'export PATH="/c/vscode/bin:' + $targetBash + ':$PATH"; '
-  if ($script:envVenvScripts) { $filmPre = 'export PATH="' + (($script:envVenvScripts -replace '\\','/') -replace '^([A-Za-z]):','/$1') + ':$PATH"; ' + $filmPre }
-  $vo2 = (& $envBash -lc ($filmPre + $envAct + $envVerify) 2>&1 | Out-String)
-  $vrc2 = $LASTEXITCODE
-  $vo2Trim = ($vo2 -replace "`r?`n", ' ').Trim()
-  if ($vo2Trim.Length -gt 300) { $vo2Trim = $vo2Trim.Substring(0, 300) }
-  Log ('ENV-VERIFY rc=' + $vrc2 + ' cmd=' + $envVerify + ' out=' + $vo2Trim)
-  if ($vrc2 -ne 0) { throw ('ENV-VERIFY-FAIL rc=' + $vrc2 + ' cmd=' + $envVerify + ' :: ' + $vo2Trim) }
-  # ENV-VERIFY-FILM (Main, 30 Dec): the verify above runs under `bash -lc`, a LOGIN shell, which
-  # sources /etc/profile and can resolve a different python than the film's shell does. If the install
-  # landed in one interpreter and the pages call another, that verify still passes and the film fails
-  # exactly where it failed before - a check that passes while the thing it checks is broken. This
-  # second verify runs in the shell SHAPE the film types in: non-login, the pinned Capture python
-  # first on PATH, the same activate prefix, the same start directory. Both must exit 0.
-  $vo3 = (& $envBash -c ($filmPre + 'cd ' + $startDir + '; ' + $envAct + $envVerify) 2>&1 | Out-String)
-  $vrc3 = $LASTEXITCODE
-  $vo3Trim = ($vo3 -replace "`r?`n", ' ').Trim()
-  if ($vo3Trim.Length -gt 300) { $vo3Trim = $vo3Trim.Substring(0, 300) }
-  Log ('ENV-VERIFY-FILM rc=' + $vrc3 + ' cmd=' + $envVerify + ' out=' + $vo3Trim)
-  if ($vrc3 -ne 0) { throw ('ENV-VERIFY-FILM-FAIL rc=' + $vrc3 + ' cmd=' + $envVerify + ' - the environment passes in a login shell but not in the shell the film types in :: ' + $vo3Trim) }
-  Log 'ENV-OK'
-} else { Log 'ENV-NONE the beatset declares no environment' }
+
 $rc = "PS1='\w \$ '`nexport PATH=/c/vscode/bin:`$PATH`ncd $startDir`n"
 # COMMAND-ERROR (Main, 30 Dec): every gate tonight asked whether the film is VISIBLE; none asked
 # whether the work in it WORKED. 48/2 passed every gate while the lecture filmed "dbt: command not
