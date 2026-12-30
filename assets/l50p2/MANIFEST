@@ -1,0 +1,57 @@
+LECTURE 50: Docker II - Compose, a Database and Its Jobs
+Roadmap : not opened for this package, as asked. The subject comes from the end of lecture 49. Page q18 names Orchestration for lecture 51, and that was not compared with the roadmap
+Phase   : 6, lesson 2
+Scope   : compose.yaml, Service, Project, up, down, ps, exec, run, logs, build, config, the network of a project and names in it, depends_on with service_healthy, Healthcheck, Port on 127.0.0.1, Named volume, down -v, Init files, variables from .env, required variables, one night in a script
+Mastery : writes one file that runs PostgreSQL and its jobs together, and knows which command keeps the data and which one throws it away
+Left to 51 : who starts the night, when, and what happens after a failure
+
+COUNTS
+                pages  slides  captures  cues  typed pieces
+part one        19     10      9         52    8
+part two        18     9       9         50    4
+both            37     19      18        102   12
+
+FILES (this MANIFEST is the eleventh)
+pages.json                13456 bytes  sha256 7eb843ae7ef1ffbd  production      part one, pages p01 to p19
+cues.json                  7898 bytes  sha256 0acabae9b40fccdf  production      part one, narration lines
+part-two-pages.json       12115 bytes  sha256 bf4854b0181b33e1  production      part two, pages q01 to q18
+part-two-cues.json         7381 bytes  sha256 d7dcc962d5ffdfa6  production      part two, narration lines
+start_stack.py             8970 bytes  sha256 0b11b92a4a63d831  learner         makes /c/course/50/shop-stack
+check_stack.py            10743 bytes  sha256 1bb853674efec807  learner         checks the two exercises
+camera_stack.py            2938 bytes  sha256 b2d07580cf4089ff  recording only  holds exercise answers, never for learners
+model-answers.md           7003 bytes  sha256 0c4c99ade4337db3  held back       answers, refused answers, limits
+run-log.txt                8001 bytes  sha256 e8ecfe444842202c  production      raw output of part one
+part-two-run-log.txt       8617 bytes  sha256 ffa4e9f0a0579d13  production      raw output of part two
+Each file ends with one line break, and its lines end with LF.
+
+No audio, no WAV and no PNG in this package.
+
+BEFORE THE RECORDING, on the Windows machine
+Docker Desktop is running. docker pull postgres:18.7 and docker pull python:3.14.11-slim were typed once. There is no project with the name shop-stack or stock, and nothing uses the port 5433.
+PostgreSQL of lecture 17 can stay on, with its port 5432. Page p14 uses only its psql.
+The password is the one of the course, not-a-real-password. It is in .env and pg.env, and no page opens them.
+
+RECORDING ORDER
+Part one : p02 to p19, with p01 filmed after p17 and before part two starts.
+Part two : q02 to q18, with q01 filmed after q16.
+Off camera, named in the start lines : git init and the two docker pull lines (p05), camera_stack.py 1 (p17), docker compose build -q report (p01), camera_stack.py 2 (q16), docker compose down (q01).
+Page p11 shows a job that is quicker than the database. If it finds the database ready on a very fast machine, type docker compose down -v and take it again.
+A retake of p09 or p12 : docker compose down -v first, or added is 0.
+A retake of q11 : docker compose down -v and docker compose build -q load, with the old title in load.py.
+
+VERSIONS
+PostgreSQL 18.7 and Python 3.14.11 in the images, psycopg 3.3.11 inside the image of the jobs only. Tests used Docker Engine 29.10.1 and Compose 5.8.1.
+
+TESTED, on Linux, with the clock of Africa/Cairo and stand-ins for the two images
+- Docker Hub cannot be reached from the test machine. python:3.14.11-slim is the stand-in of lecture 49. postgres:18.7 was made there with PostgreSQL 18.7, compiled from source, and with the start script of the official image, taken from GitHub. All commands ran on these two, and not on the images of Docker Hub.
+- start_stack.py once, then every command of both parts in filming order, in one folder, with no reset. The outputs named in the "see" texts were compared with the real output, and so were the line counts and line numbers of the edited files.
+- check_stack.py and camera_stack.py, with right answers and with wrong ones, the commands of part two of TASK.md, and night.sh with a job that fails.
+DOCUMENTATION VERIFIED, on docs.docker.com, hub.docker.com and the GitHub pages of the official images
+- The three conditions of depends_on, the form with :? for a required variable, down with and without -v, 127.0.0.1 before a port, the place of the volume from PostgreSQL 18 on, init files that run on an empty volume only, and the jobs of Compose, which are experimental. The tag postgres:18.7 is in the list of the official images.
+NOT TESTED
+- docker pull, and the two images of Docker Hub themselves.
+- Docker Desktop, WSL, Windows, Git Bash, VS Code, the filming harness, the renderer.
+- psql of Windows on the port 5433. The psql of the test machine did it.
+- How the lines of docker compose look in a real terminal. The logs have the plain form.
+- docker compose ps shortens the command with a character that is not ASCII, and a real terminal can show a check mark. They come from Docker, and not from a script of the lecture.
+- The slide values are the ones of package 49. layout: part one uses exercise, failures, flow, next, rows; part two uses exercise, failures, flow, next, rows. motion: reveal on each slide. do and see: two lists of the same length.
