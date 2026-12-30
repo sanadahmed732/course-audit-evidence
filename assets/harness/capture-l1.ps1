@@ -51,6 +51,10 @@ trap {
 }
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $script:runLog = Join-Path $OutDir ("run-" + $env:GITHUB_RUN_ID + ".log")
+$script:exitLog = 'C:\course\.exitcode'
+$script:exitSeen = -1
+$script:lastBeatId = ''
+$script:lastBeatAllowFail = $false
 $script:beatCount = 0
 try { Start-Transcript -Path $script:runLog -Force | Out-Null } catch { }
 $script:logFile = Join-Path $OutDir ("capture-" + $env:GITHUB_RUN_ID + ".log")
@@ -452,6 +456,12 @@ Log ('TAKE-MODE=' + $TakeMode)
   }
 }
 $rc = "PS1='\w \$ '`nexport PATH=/c/vscode/bin:`$PATH`ncd $startDir`n"
+# COMMAND-ERROR (Main, 30 Dec): every gate tonight asked whether the film is VISIBLE; none asked
+# whether the work in it WORKED. 48/2 passed every gate while the lecture filmed "dbt: command not
+# found" twice and a FileNotFoundError. The shell writes each command's exit status to a file on
+# disk before drawing the next prompt - no pixels, no clipboard, and it does not depend on the band
+# settling, which is exactly where the gate used to go blind. Read by the beat loop below.
+$rc = $rc + "PROMPT_COMMAND='printf ""%s\n"" `$? >> /c/course/.exitcode'`n"
 # PROMPT-PLAIN (Main, 29 Dec): the prompt carried colour escapes (\e]0;...\a, \e[0m). A mangled byte
 # of that sequence landed on the input line and the next command glued onto it
 # ("$'\201\203[0python ...': command not found", 14 of 18 windows in one take). A prompt with no
@@ -3051,6 +3061,26 @@ if ($want -eq 'PROBE') {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    # COMMAND-ERROR (Main, 30 Dec): read the exit statuses the PREVIOUS beat's commands wrote to
+    # disk, before this beat's screen is touched. A command that failed in the film fails the take
+    # and names the beat. A lecture that films a failure on purpose declares allow_fail on that beat.
+    try {
+      if (Test-Path -LiteralPath $script:exitLog) {
+        $codes = @(Get-Content -LiteralPath $script:exitLog -ErrorAction SilentlyContinue | Where-Object { ([string]$_).Trim() -match '^-?\d+$' })
+        if ($script:exitSeen -lt 0) { $script:exitSeen = $codes.Count }
+        $newCodes = @($codes | Select-Object -Skip $script:exitSeen)
+        $script:exitSeen = $codes.Count
+        $bad = @($newCodes | Where-Object { [int](([string]$_).Trim()) -ne 0 })
+        if ($bad.Count -gt 0) {
+          Log ('COMMAND-EXIT codes=' + (($bad | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' allow_fail=' + $script:lastBeatAllowFail)
+          if (-not $script:lastBeatAllowFail) {
+            throw ('COMMAND-EXIT-NONZERO: beat ' + $script:lastBeatId + ' ended with exit ' + (($bad | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' - the command in the film failed')
+          }
+        }
+      }
+    } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('COMMAND-EXIT-UNREADABLE ' + $_.Exception.Message) }
+    $script:lastBeatId = [string]$b.id
+    $script:lastBeatAllowFail = [bool]($b.allow_fail -eq $true)
     # FIXTURE-STALE: a page declares the state of the files it reads, and the harness checks it
     # before anything is filmed. Three defects came from this family: 5-P01 ran a day_total.py
     # that was still the five-line start, the five B pages ran the pre-edit size.py, ship.py and
@@ -3612,6 +3642,26 @@ if ($want -eq 'GUI') {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    # COMMAND-ERROR (Main, 30 Dec): read the exit statuses the PREVIOUS beat's commands wrote to
+    # disk, before this beat's screen is touched. A command that failed in the film fails the take
+    # and names the beat. A lecture that films a failure on purpose declares allow_fail on that beat.
+    try {
+      if (Test-Path -LiteralPath $script:exitLog) {
+        $codes = @(Get-Content -LiteralPath $script:exitLog -ErrorAction SilentlyContinue | Where-Object { ([string]$_).Trim() -match '^-?\d+$' })
+        if ($script:exitSeen -lt 0) { $script:exitSeen = $codes.Count }
+        $newCodes = @($codes | Select-Object -Skip $script:exitSeen)
+        $script:exitSeen = $codes.Count
+        $bad = @($newCodes | Where-Object { [int](([string]$_).Trim()) -ne 0 })
+        if ($bad.Count -gt 0) {
+          Log ('COMMAND-EXIT codes=' + (($bad | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' allow_fail=' + $script:lastBeatAllowFail)
+          if (-not $script:lastBeatAllowFail) {
+            throw ('COMMAND-EXIT-NONZERO: beat ' + $script:lastBeatId + ' ended with exit ' + (($bad | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' - the command in the film failed')
+          }
+        }
+      }
+    } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('COMMAND-EXIT-UNREADABLE ' + $_.Exception.Message) }
+    $script:lastBeatId = [string]$b.id
+    $script:lastBeatAllowFail = [bool]($b.allow_fail -eq $true)
     # BEAT-ANCHOR (Main, 30 Dec 07:59): the cut takes the narration length from the window start, so a
     # command beat that waited 740 s against a 14.6 s window left the following beat's voice pointing at
     # the middle of the wait. The following beat is anchored at the moment the previous command's wait
