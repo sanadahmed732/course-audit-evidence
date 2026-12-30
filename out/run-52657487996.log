@@ -1,0 +1,181 @@
+**********************
+PowerShell transcript start
+Start time: 20261230014828
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\28aecd68-372b-46a9-a5f1-1bd6ac6d20c0.ps1'
+Process ID: 1680
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+01:48:28 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1 sha256=761ca6489feaa0d3e33a9f0f3afe423c3ee8709ffc75f03d45eed94487c3afec bytes=255490
+01:48:28 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+01:48:28 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+01:48:29 NOTIF-FAIL Attempted to perform an unauthorized operation.
+01:48:29 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+01:48:33 DISPLAY_SET rc=0
+SCREEN=1920x1080
+01:49:20 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+01:49:20 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+01:49:23 DUCKDB-OK 2.0.1
+01:49:23 STAGE=C:\course\01 with data, scripts, logs
+01:49:23 STAGE-CONTROL=C:\course\01-foundations\hello.py
+01:49:23 STAGE=assets/l2 into 02\scripts (early)
+01:49:23 STAGE=C:\course\02 with inbox, data, scripts, logs
+01:49:25 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+01:49:25 STAGE05-SOURCE=out/BEATSET-L12P15.json stage05=False
+01:49:25 STAGEL1=True src=out/BEATSET-L12P15.json
+01:49:25 STAGE=files from assets/l1
+01:49:39 PYMANAGER=msstore 0
+01:49:43 LEGACYLAUNCHER=0
+01:50:40 VSCODE=winget 0
+01:52:45 VSCODE=unpacked
+01:52:45 BASH=C:\Program Files\Git\bin\bash.exe
+01:52:45 TWOWIN-FLAG=False
+01:52:45 TYPE-FLOOR value=45 TYPE-CAP value=400
+01:52:45 TAKE-MODE=crop
+01:52:45 CLIPBOARD-PROBE ok=True len=13
+01:52:45 STARTDIR=/c/course/12/shop-report FROM=out/BEATSET-L12P15.json
+01:52:45 LECTURE-DIR-CLEAN 12
+01:52:45 PRESTAGE rc=0 cmd=export PATH="/c/pg18/pgsql/bin:$PATH"
+01:52:45 PRESTAGE rc=0 cmd=export PGDATABASE=postgres
+01:52:46 PRESTAGE rc=0 cmd=mkdir -p /c/vscode/bin && printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version
+01:52:46 PRESTAGE rc=0 cmd=mkdir -p /c/course/17/shop-db
+01:52:46 PRESTAGE rc=0 cmd=[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\nexport PGPORT=5432\nexport PGUSER=postgres\nexport PGPASSWORD=%s\nexport PGDATABASE=postgres\n' "${PGPASSWORD:-not-a-real-password}" > /c/course/17/shop-db/pg.env
+01:52:47 PRESTAGE rc=0 cmd=mkdir -p /c/course/12/
+01:52:47 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/camera_tool.py /c/course/12/
+01:52:47 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/check_env.py /c/course/12/
+01:52:47 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/check_tool.py /c/course/12/
+01:52:48 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/start_tool.py /c/course/12/
+01:52:48 PRESTAGE rc=0 cmd=cd /c/course/12 && python start_tool.py < /dev/null
+01:52:48 PRESTAGE-OK startDir=/c/course/12/shop-report
+01:52:48 RC=PS1='\w \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/course/12/shop-report |
+01:52:48 HARNESS-SHA256=761ca6489feaa0d3e33a9f0f3afe423c3ee8709ffc75f03d45eed94487c3afec path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1
+01:52:48 HARNESS-PIN 761ca6489fea full=761ca6489feaa0d3e33a9f0f3afe423c3ee8709ffc75f03d45eed94487c3afec path=assets/harness/capture-l1.ps1
+01:52:48 HARNESS-GUARD local=assets match=ok pin=761ca6489fea
+01:52:49 MINTTYRC=C:\Users\runneradmin\.minttyrc FONT=Consolas HEIGHT=28
+01:52:49 RUNNER=C:\Users\RUNNER~1\AppData\Local\Temp\course-run.cmd
+01:52:51 MINTTY_PID=5404
+01:52:54 TERM_HWND=459416 TITLE=GITBASH-CAPTURE
+01:52:54 MINTTY_CLIENT=1924x776 CELL=17.18x43.11
+01:52:56 TERM_RECT=-8,-8,1928,1040
+01:52:56 MINTTY_CLIENT_MAX=1920x1009
+01:52:56 TERMCLIENT_ORIGIN=0,23 size=1920x1009 take=1920x1009
+01:52:56 CLEARED_LAUNCHER
+01:52:57 GUIPROFILE=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile
+01:52:57 EDITOR-PROFILE-SEED path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=84a4f9ed776c4522 bytes=1344
+01:52:57 EDITOR-PROFILE path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=84a4f9ed776c4522 bytes=1344 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+01:52:57 EDITOR-PROFILE path=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json sha256=84a4f9ed776c4522 bytes=1344 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+01:52:59 WARM-FROM-BEATSET=C:/course
+01:52:59 VSCODE-EXE=C:\vscode\Code.exe
+01:53:11 GUIWARM=hwnd 197238 rect 0,0,1920,1080 FULL=True title course - Visual Studio Code [Administrator]
+01:53:13 SHELL=hidden taskbar+icons
+01:53:13 TASKBAR auto-hide=on hidden-before-recording=true
+01:53:13 WINDOW-SPAN 1908 px of 1920
+01:53:14 CLEAR-AFTER-FIT ctrl-l
+01:53:17 REC=started
+01:53:18 LECTURE-FROM-BRANCH=capture/l12p15
+01:53:18 CUE=GUI LECTURE=12 beatsetCue=True
+01:53:18 BEATSET-PROOF file=out/BEATSET-L12P15.json lecture=12 session=l12p2-capture beats=25 first_page=12-P02_FIRST_ARGUMENTS_C12-P02
+01:53:18 GUARD=pass file=out/BEATSET-L12P15.json lecture=12 cwd=/c/course/12/shop-report
+01:53:18 DRYRUN-PRESTAGE paths=14
+01:53:18 DRYRUN file=out/BEATSET-L12P15.json cwd=/c/course/12/shop-report paths_checked=15 created_by_beats=19 failures=0
+01:53:18 BEATSET=l12p2-capture BEATS=25
+01:53:18 NEXT_CAPTURE=GUI LINES=0
+01:53:21 PREFLIGHT-GATE-FRAME out\gui-gate.png
+01:53:22 PREFLIGHT-GATE raw={"frame": "out\\gui-gate.png", "ok": true, "reasons": [], "editor_inked": 0.085, "tab_inked": 0.62} |
+01:53:22 PREFLIGHT-GATE pass reasons=0
+01:53:22 BEAT_START=12-P02_FIRST_ARGUMENTS_C12-P02 AT=8.47
+01:53:22 FIXTURE-OK 12-P02_FIRST_ARGUMENTS_C12-P02
+01:53:23 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+01:53:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:53:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:53:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:53:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:53:24 PROMPTWAIT=settled-ink waited=0.87 green=0 ink=13 cmdclock=n/a
+ok
+01:53:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:53:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:53:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:53:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:53:25 PROMPTWAIT=settled-ink waited=0.82 green=0 ink=14 cmdclock=n/a
+ok
+01:53:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:53:26 CLEAR-FALLBACK ctrl-l ink 339->347 noread=2
+01:53:26 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+01:53:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:53:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:53:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:53:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:53:27 PROMPTWAIT=settled-ink waited=0.86 green=0 ink=14 cmdclock=n/a
+ok
+01:53:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:53:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:53:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:53:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:53:28 PROMPTWAIT=settled-ink waited=0.85 green=0 ink=14 cmdclock=n/a
+ok
+01:53:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:53:29 CLEAR-FALLBACK ctrl-l ink 339->347 noread=2
+01:53:29 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+01:53:29 TERMCLEAR-PRE=12-P02_FIRST_ARGUMENTS_C12-P02
+01:53:29 TYPE-MS beat=12-P02_FIRST_ARGUMENTS_C12-P02 ms=48
+01:53:30 GUI=wait 600
+01:53:30 GUIOPEN target=C:/course/12/shop-report/try_args.py exists=False rel=try_args.py
+01:53:30 FOCUSFIT fg=True refit=0 rect 0,0,1920,1080
+01:53:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:53:33 GUI=newfile for missing C:/course/12/shop-report/try_args.py
+01:53:33 GUIWINDOW=0,0,1920,1080 FULL=True title Untitled-1 - course - Visual Studio Code [Administrator]
+01:53:33 GUI=open C:/course/12/shop-report/try_args.py route=quickopen-or-newfile
+01:53:33 EDITOR-ALREADY-FULL
+01:53:33 GUIWINDOW=,,, HWND=197238
+01:53:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:53:34 GUI=open C:/course/12/shop-report/try_args.py refullscreen=asserted
+01:53:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:53:34 GUI=overlay-dismiss esc=2
+01:53:34 OPEN-CHECK-SKIP Cannot find an overload for "GetFileName" and the argument count: "2".
+01:53:35 SHOT=out\gui-preflight.png
+01:53:36 PREFLIGHT-VISUAL PASS
+01:53:37 GUI=wait 1500
+01:53:37 KEY=12-P02_FIRST_ARGUMENTS_C12-P02 value=^{END}
+01:53:37 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:53:38 GUI=key ^{END}
+01:53:38 KEY=12-P02_FIRST_ARGUMENTS_C12-P02 value={ENTER}
+01:53:38 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:53:39 GUI=key {ENTER}
+01:53:39 KEY=12-P02_FIRST_ARGUMENTS_C12-P02 value={HOME}
+01:53:39 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:53:40 GUI=key {HOME}
+01:53:40 KEY=12-P02_FIRST_ARGUMENTS_C12-P02 value={HOME}
+01:53:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:53:41 GUI=key {HOME}
+01:53:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:53:42 TYPE-PACE chars=15 steadyMs=1223 perchar=87 typeMs=48
+01:53:43 GUI=typeat len=15
+PS>TerminatingError(): "Cannot find an overload for "GetFileName" and the argument count: "2"."
+>> TerminatingError(): "Cannot find an overload for "GetFileName" and the argument count: "2"."
+>> TerminatingError(): "Cannot find an overload for "GetFileName" and the argument count: "2"."
+>> TerminatingError(): "Cannot find an overload for "GetFileName" and the argument count: "2"."
+>> TerminatingError(): "Cannot find an overload for "GetFileName" and the argument count: "2"."
+ParentContainsErrorRecordException: D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1:3391
+Line |
+3391 |  … nt -gt 0) { $expectLeaf = [System.IO.Path]::GetFileName((([string]$bo …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot find an overload for "GetFileName" and the argument count: "2".
+
+PS>$global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261230015343
+**********************
