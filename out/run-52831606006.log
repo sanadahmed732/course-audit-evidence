@@ -469,3 +469,289 @@ ok
 20:22:33 GUI=wait 1200
 20:22:34 SAVE-EDITOR beat=P09_C1
 20:22:35 BEAT_START=P09_C2 AT=173.841
+20:22:37 PUSH-OK beat=P09_C2 25/90 branch=capture/l42 add=0 commit=0
+20:22:37 FIXTURE-OK P09_C2
+20:22:37 TYPE-MS beat=P09_C2 ms=47
+20:22:37 GUI=wait 600
+20:22:37 GUIOPEN target=C:/de-course/lecture-42/medallion.py exists=True rel=medallion.py
+20:22:37 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:22:38 GUI=cli-open target=C:\de-course\lecture-42\medallion.py
+20:22:41 GUI=probe0 opened=True title=medallion.py - de-course - Visual Studio Code [Administrator]
+20:22:41 GUI=cli-open medallion.py opened=True
+20:22:41 GUIWINDOW=0,0,1920,1080 FULL=True title medallion.py - de-course - Visual Studio Code [Administrator]
+20:22:41 GUI=open C:/de-course/lecture-42/medallion.py route=quickopen-or-newfile
+20:22:41 EDITOR-ALREADY-FULL
+20:22:41 GUIWINDOW=,,, HWND=262620
+20:22:42 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:22:42 GUI=open C:/de-course/lecture-42/medallion.py refullscreen=asserted
+20:22:42 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:22:42 GUI=overlay-dismiss esc=2
+20:22:42 OPEN-OK file=medallion.py title=medallion.py - de-course - Visual Studio Code [Administrator]
+20:22:44 GUI=wait 1500
+20:22:44 KEY=P09_C2 value=^g
+20:22:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:22:45 GUI=key ^g
+20:22:45 KEY=P09_C2 value=12
+20:22:45 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:22:46 GUI=key 12
+20:22:46 KEY=P09_C2 value={ENTER}
+20:22:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:22:46 GUI=key {ENTER}
+20:22:46 KEY=P09_C2 value={END}
+20:22:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:22:47 GUI=key {END}
+20:22:47 KEY=P09_C2 value={ENTER}
+20:22:47 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:22:48 GUI=key {ENTER}
+20:22:48 KEY=P09_C2 value={HOME}
+20:22:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:22:49 GUI=key {HOME}
+20:22:49 KEY=P09_C2 value={HOME}
+20:22:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:22:50 GUI=key {HOME}
+20:22:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:22:56 TYPE-PACE chars=102 steadyMs=5765 perchar=57 typeMs=47
+20:22:56 GUI=typeat len=102
+20:22:56 INDENT-GATE-SOURCE file=medallion.py
+20:22:56 INDENT-PENDING beat=P09_C2 chars=102 file=[C:\de-course\lecture-42\medallion.py] pending=1
+20:22:57 GUI=wait 500
+20:22:57 KEY=P09_C2 value=^s
+20:22:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:22:58 GUI=typed len=1371 path=C:\de-course\lecture-42\medallion.py
+20:23:00 GUI=savecheck path=C:\de-course\lecture-42\medallion.py bytes=1324 buffer=[medallion.py - de-course - Visual Studio Code [Administrator]] typed-as=[C:\de-course\lecture-42\medallion.py]
+20:23:00 OPEN-OK file=medallion.py title=[medallion.py - de-course - Visual Studio Code [Administrator]] after=save
+20:23:00 INDENT-PARSE why=save file=medallion.py ext=.py result=ok
+20:23:00 INDENT-GATE ok why=save file=medallion.py lines=1
+20:23:00 INDENT-GATE-DONE why=save files=1 lines=1
+20:23:00 GUI=file-after path=C:\de-course\lecture-42\medallion.py chars=1324 sha=a18efc8b6b6d5ac9afdf4f36d77b6999ab462cee1a17417430c46c2da307f5df
+20:23:00 GUI=file-text """Part one: six steps through bronze, silver and gold, on Delta tables.""" | import json |  | import duckdb | from deltalake import DeltaTable, write_deltalake |  |  | def to_bronze(rows, source_file): |     """Keep every row as it arrived, plus where it came from.""" |     bronze = None |     # the text itself, its file, and its line in that file |     lines = enumerate(rows, start=1) |     bronze = [{"payload": json.dumps(row), "source_file": source_file, "line": n} for n, row in lines] |     return bronze |  |  | def append(path, table): |     """Add rows to a Delta table, as one commit.""" |     # new files first, then one new line in the log |  |  | def newest(rows): |     """Return one row for every order: its latest version.""" |     latest = None |     # number the versions of each order, keep number one |     return latest |  |  | def merge(path, rows): |     """Insert new orders, update changed ones, and leave the rest alone.""" |     result = None |     # match by order, and never let an old version win |     return result |  |  | def sales_by_city(silver): |     """The gold table: one line for every city, cancelled orders out.""" |     gold = None |     # one question, already answered |     return gold |  |  | def read_version(path, version): |     """Open the table as it was at an older version.""" |     old = None |     # every commit is still a readable table |     return old |
+20:23:01 GUI=wait 1200
+20:23:02 SAVE-EDITOR beat=P09_C2
+20:23:04 BEAT_START=P09_C3 AT=202.356
+20:23:04 FIXTURE-OK P09_C3
+20:23:04 GUI=wait 500
+20:23:05 PAGE-CLOSE-CLEAR-OPEN page=p09 file=C:\de-course\lecture-42\medallion.py
+20:23:05 BEAT_START=P10_C1 AT=204.091
+20:23:05 FIXTURE-OK P10_C1
+20:23:06 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+20:23:06 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+20:23:06 PROMPTWAIT=skip not-foreground
+skip
+20:23:06 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+20:23:06 PROMPTWAIT=skip not-foreground
+skip
+20:23:07 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+20:23:07 CLEAR-FALLBACK ctrl-l ink 796->513 noread=2
+20:23:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:07 PROMPTWAIT=skip not-foreground
+skip
+20:23:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:07 PROMPTWAIT=skip not-foreground
+skip
+20:23:08 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:08 CLEAR-FALLBACK ctrl-l ink 513->513 noread=2
+20:23:09 CLEAR-RETRY ctrl-l ink 513->513
+20:23:09 TERMCLEAR-PRE=P10_C1
+20:23:09 TYPE-MS beat=P10_C1 ms=71
+20:23:10 TERMFOCUS=True fg=197254 term=197254 editor=262620
+20:23:10 GUI=wait 500
+20:23:13 TERMFIT rect=0,0,1920,777 ok=True
+20:23:13 TERMFOCUS=True fg=197254 term=197254 editor=262620
+20:23:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:14 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:15 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:16 PROMPTWAIT=proc-summary polls=7 root=3176 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+20:23:16 PROMPTWAIT=timeout waited=2.93 budget=2500
+20:23:16 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.94 - nothing running, no long wait
+ok
+20:23:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:18 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:18 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:18 PROMPTWAIT=proc-summary polls=7 root=3176 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+20:23:18 PROMPTWAIT=timeout waited=2.73 budget=2500
+20:23:18 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.73 - nothing running, no long wait
+ok
+20:23:19 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:19 CLEAR-FALLBACK ctrl-l ink 582->582 noread=2
+20:23:20 CLEAR-RETRY ctrl-l ink 582->582
+20:23:20 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:21 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:21 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:22 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:23 PROMPTWAIT=proc-summary polls=7 root=3176 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+20:23:23 PROMPTWAIT=timeout waited=2.86 budget=2500
+20:23:23 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.86 - nothing running, no long wait
+ok
+20:23:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:24 LINE-CLEAR ctrl-u python ../check_lecture_42.py
+20:23:26 TYPED=python ../check_lecture_42.py T=225.002
+20:23:26 TYPE-RATE beat=P10_C1 chars=29 typeMs=beatset perChar=71
+20:23:26 TYPE-END at=20:23:26.817 cmd=python ../check_lecture_42.py
+20:23:28 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+20:23:29 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+20:23:30 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+20:23:30 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+20:23:31 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+20:23:32 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+20:23:33 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+20:23:34 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+20:23:35 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+20:23:35 CMD-END-WAIT beat=P10_C1 waited=7.57 signal=band-prompt proc_seen=False proc_polls=9 root_pid=3176 band-stable=3 band-ink=1764 row-ink=13 max-ink=13 at=233.824
+20:23:37 OUTPUT-SETTLE P10_C1 ticks=3 stable=3 changed=False
+20:23:37 PAGECLOSE=log-settle P10_C1 twoWin=False
+20:23:37 SENTINEL=off P10_C1 PAGECLOSE=log-settle twoWin=False
+20:23:37 TYPE-FILL beat=P10_C1 perchar=71 typedSec=2.06 narrWindow=2.56 fillGap=0
+20:23:37 TYPE-FILL-FRAC beat=P10_C1 used=1 maxLineChars=29
+20:23:38 PAGE-EXPECT-READ P10_C1 chars=0 hwnd=197254 title=GITBASH-CAPTURE                                                   text=
+20:23:38 CLIPBOARD-FAIL P10_C1 the screen read came back empty; comparing the declared text against the session log instead
+20:23:38 PAGE-EXPECT-READ-LOG P10_C1 chars=259 declared=6
+20:23:38 PAGE-EXPECT-OK P10_C1 lines=6 source=session-log
+20:23:38 TYPED-CHECK beat=P10_C1 typed=29 declared=29 lines=1 matched=1
+20:23:40 BEAT_START=P10_C2 AT=238.222
+20:23:40 COMMAND-EXIT codes=1 beat=P10_C1 entries=1 typed_lines=1 allow_fail={"n":1,"code":1} allow=1-1 cmd="python ../check_lecture_42.py" unexpected=
+20:23:40 COMMAND-VOCAB hits=5 beat=P10_C1 (checker words, not a failure - the page may be teaching them)
+20:23:40 FAILS-BY-DESIGN-OK beat=P10_C1 phrases=1
+20:23:40 BEAT-ANCHOR beat=P10_C2 source=cmd-end at=233.824 own-start=238.222
+20:23:40 FIXTURE-OK P10_C2
+20:23:40 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+20:23:40 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+20:23:41 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+20:23:41 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+20:23:41 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+20:23:42 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+20:23:42 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+20:23:42 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+20:23:43 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+20:23:43 PROMPTWAIT=proc-summary polls=7 root=3176 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+20:23:43 PROMPTWAIT=timeout waited=2.62 budget=2500
+20:23:43 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.62 - nothing running, no long wait
+ok
+20:23:43 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+20:23:43 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+20:23:44 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+20:23:44 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+20:23:44 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+20:23:45 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+20:23:45 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+20:23:46 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+20:23:46 PROMPTWAIT=proc-summary polls=7 root=3176 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+20:23:46 PROMPTWAIT=timeout waited=2.59 budget=2500
+20:23:46 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.59 - nothing running, no long wait
+ok
+20:23:46 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+20:23:46 CLEAR-FALLBACK ctrl-l ink 823->573 noread=2
+20:23:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:49 PROMPTWAIT=proc-summary polls=7 root=3176 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+20:23:49 PROMPTWAIT=timeout waited=2.79 budget=2500
+20:23:49 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.8 - nothing running, no long wait
+ok
+20:23:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:52 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:52 PROMPTWAIT=proc-summary polls=7 root=3176 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+20:23:52 PROMPTWAIT=timeout waited=2.73 budget=2500
+20:23:52 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.73 - nothing running, no long wait
+ok
+20:23:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:53 CLEAR-FALLBACK ctrl-l ink 569->573 noread=2
+20:23:53 CLEAR-RETRY ctrl-l ink 573->573
+20:23:54 TERMCLEAR-PRE=P10_C2
+20:23:54 TYPE-MS beat=P10_C2 ms=67
+20:23:54 TERMFOCUS=True fg=197254 term=197254 editor=262620
+20:23:55 GUI=wait 500
+20:23:57 TERMFIT rect=0,0,1920,777 ok=True
+20:23:57 TERMFOCUS=True fg=197254 term=197254 editor=262620
+20:23:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:23:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:23:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:24:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:24:00 PROMPTWAIT=proc-summary polls=7 root=3176 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+20:24:00 PROMPTWAIT=timeout waited=2.78 budget=2500
+20:24:00 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.78 - nothing running, no long wait
+ok
+20:24:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:24:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:24:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:24:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:24:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:24:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:24:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:24:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:24:03 PROMPTWAIT=proc-summary polls=7 root=3176 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+20:24:03 PROMPTWAIT=timeout waited=2.71 budget=2500
+20:24:03 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.71 - nothing running, no long wait
+ok
+20:24:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:24:03 CLEAR-FALLBACK ctrl-l ink 569->573 noread=2
+20:24:04 CLEAR-RETRY ctrl-l ink 573->573
+20:24:05 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:24:05 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:24:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:24:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:24:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:24:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:24:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:24:07 PROMPTWAIT=proc-summary polls=7 root=3176 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+20:24:07 PROMPTWAIT=timeout waited=2.79 budget=2500
+20:24:07 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.79 - nothing running, no long wait
+ok
+20:24:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:24:08 LINE-CLEAR ctrl-u python bronze.py landing/orders_2026-06-01.jsonl
+20:24:12 TYPED=python bronze.py landing/orders_2026-06-01.jsonl T=270.772
+20:24:12 TYPE-RATE beat=P10_C2 chars=48 typeMs=beatset perChar=67
+20:24:12 TYPE-END at=20:24:12.586 cmd=python bronze.py landing/orders_2026-06-01.jsonl
+20:24:13 PROMPT-ROW-TOP y=163 green=0 cand=0,0,0,0
+20:24:14 PROMPT-ROW-TOP y=163 green=0 cand=0,0,0,0
+20:24:15 PROMPT-ROW-TOP y=163 green=0 cand=0,0,0,0
+20:24:16 PROMPT-ROW-TOP y=163 green=0 cand=0,0,0,0
+20:24:17 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+20:24:18 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+20:24:19 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+20:24:20 PROMPT-ROW-TOP y=163 green=0 cand=0,0,0,0
+20:24:20 CMD-END-WAIT beat=P10_C2 waited=6.63 signal=band-prompt proc_seen=False proc_polls=8 root_pid=3176 band-stable=3 band-ink=1493 row-ink=16 max-ink=16 at=278.635
+20:24:22 OUTPUT-SETTLE P10_C2 ticks=3 stable=3 changed=False
+20:24:22 PAGECLOSE=log-settle P10_C2 twoWin=False
+20:24:22 SENTINEL=off P10_C2 PAGECLOSE=log-settle twoWin=False
+20:24:22 TYPE-FILL beat=P10_C2 perchar=67 typedSec=3.22 narrWindow=3.72 fillGap=0
+20:24:22 TYPE-FILL-FRAC beat=P10_C2 used=1 maxLineChars=48
+20:24:23 PAGE-EXPECT-READ P10_C2 chars=0 hwnd=197254 title=GITBASH-CAPTURE                                                   text=
+20:24:23 CLIPBOARD-FAIL P10_C2 the screen read came back empty; comparing the declared text against the session log instead
+20:24:23 PAGE-EXPECT-READ-LOG P10_C2 chars=126 declared=2
+20:24:23 PAGE-EXPECT-OK P10_C2 lines=2 source=session-log
+20:24:23 TYPED-CHECK beat=P10_C2 typed=48 declared=48 lines=1 matched=1
+20:24:24 BEAT_START=P10_C3 AT=282.942
+20:24:24 COMMAND-EXIT codes=1 beat=P10_C2 entries=1 typed_lines=1 allow_fail={"n":1,"code":1} allow=1-1 cmd="python bronze.py landing/orders_2026-06-01.jsonl" unexpected=
+20:24:24 FAILS-BY-DESIGN-OK beat=P10_C2 phrases=1
+20:24:24 BEAT-ANCHOR beat=P10_C3 source=cmd-end at=278.635 own-start=282.942
+20:24:24 FIXTURE-OK P10_C3
+20:24:25 GUI=wait 500
+20:24:26 BEAT_START=P11_C1 AT=284.669
