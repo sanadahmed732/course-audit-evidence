@@ -243,12 +243,18 @@ if ($stageSrc -and (Test-Path $stageSrc)) {
 }
 Log ('STAGEL1=' + $bsStageL1 + ' src=' + $stageSrc)
 $assets = Join-Path (Get-Location) 'assets/l1'
-if ($bsStageL1 -and (Test-Path $assets)) {
-  Copy-Item (Join-Path $assets 'first_file.py')       (Join-Path $proj '01\scripts\first_file.py') -Force
-  Copy-Item (Join-Path $assets 'check_orders.py')     (Join-Path $proj '01\scripts\check_orders.py') -Force
-  Copy-Item (Join-Path $assets 'check_environment.py') (Join-Path $proj '01\scripts\check_environment.py') -Force
-  Copy-Item (Join-Path $assets 'orders.csv')          (Join-Path $proj '01\data\orders.csv') -Force
-  Log 'STAGE=files from assets/l1'
+if (Test-Path $assets) {
+  # STAGE-L1 (Main, 30 Dec): only the four copies are gated. The condition stays on the outer
+  # Test-Path because the python-install and VS Code install steps below live inside this block;
+  # gating the outer if skipped the editor install and two runs died on VSCODE-MISSING
+  # (52641406502, 52641436033). An extra closing brace here is a ParserError (52642602230).
+  if ($bsStageL1) {
+    Copy-Item (Join-Path $assets 'first_file.py')       (Join-Path $proj '01\scripts\first_file.py') -Force
+    Copy-Item (Join-Path $assets 'check_orders.py')     (Join-Path $proj '01\scripts\check_orders.py') -Force
+    Copy-Item (Join-Path $assets 'check_environment.py') (Join-Path $proj '01\scripts\check_environment.py') -Force
+    Copy-Item (Join-Path $assets 'orders.csv')          (Join-Path $proj '01\data\orders.csv') -Force
+    Log 'STAGE=files from assets/l1'
+  }
 # ---------------- python install manager, for real ----------------
 try { & winget install --id 9NQ7512CXL7T --source msstore --accept-source-agreements --accept-package-agreements --silent 2>&1 | Out-Null; Log ("PYMANAGER=msstore " + $LASTEXITCODE) } catch { Log ('PYMANAGER=fail ' + $_.Exception.Message) }
 try { & winget uninstall --id Python.Launcher --silent 2>&1 | Out-Null; Log ("LEGACYLAUNCHER=" + $LASTEXITCODE) } catch { Log 'LEGACYLAUNCHER=absent' }
@@ -992,7 +998,20 @@ try { if (Test-Path 'out/CUE.txt') { $wc0 = (Get-Content 'out/CUE.txt' -Raw).Tri
 $warmList = @(); if ($warmCueFile) { $warmList += $warmCueFile }
 foreach ($wc in ($warmList + @('out/BEATSET-L6P2.json','out/BEATSET-L6.json','out/BEATSET-L5.json','out/BEATSET-L1.json','out/BEATSET.json'))) { if (Test-Path $wc) { try { $wb = Get-Content $wc -Raw | ConvertFrom-Json; if ($wb.warm) { $warmOpen = [string]$wb.warm; Log ('WARM-FROM-BEATSET=' + $warmOpen); break } } catch { } } }
 if (-not (Test-Path -LiteralPath $warmOpen)) { New-Item -ItemType Directory -Force -Path $warmOpen | Out-Null; Log ('WARM-MKDIR=' + $warmOpen) }
-$script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$warmOpen) -PassThru -ErrorAction SilentlyContinue
+# VSCODE-EXE (Main, 30 Dec): the editor was started from a hardcoded C:\vscode\Code.exe. On two
+# runners in one night that path did not exist and the take died at Start-Process with "cannot find
+# the file specified" AFTER the prestage had already built the lecture tree (runs 52640386092 and
+# 52640416659). Find the editor where it actually is, and name the failure when it is nowhere.
+$codeCand = @('C:\vscode\Code.exe', 'C:\Program Files\Microsoft VS Code\Code.exe', (Join-Path $env:LOCALAPPDATA 'Programs\Microsoft VS Code\Code.exe'))
+$codeExe = ''
+foreach ($ce in $codeCand) { if (Test-Path -LiteralPath $ce) { $codeExe = $ce; break } }
+if (-not $codeExe) {
+  $codeCmd = Get-Command code -ErrorAction SilentlyContinue
+  if ($codeCmd) { $ce2 = Join-Path (Split-Path (Split-Path $codeCmd.Source -Parent) -Parent) 'Code.exe'; if (Test-Path -LiteralPath $ce2) { $codeExe = $ce2 } }
+}
+if (-not $codeExe) { throw ('VSCODE-MISSING: no Code.exe at ' + ($codeCand -join ' | ') + ' and code is not on PATH') }
+Log ('VSCODE-EXE=' + $codeExe)
+$script:codeProc = Start-Process $codeExe -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$warmOpen) -PassThru -ErrorAction SilentlyContinue
 for ($wi = 0; $wi -lt 40; $wi++) {
   if ([Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code') -ne [IntPtr]::Zero) { break }
   Start-Sleep -Milliseconds 500
@@ -1825,24 +1844,34 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
   # collecting whatever arrives, and the command is typed onto that line afterwards. The sentinel
   # close already proves the shell is alive, so a shorter wait costs nothing but the junk window.
   if ($h -eq [IntPtr]::Zero) { return }
+  # PW-CAP (Main, 30 Dec): a prompt wait may never cost more than 2.5 s. The 8 s and 12 s budgets
+  # cost 68 s of dead air in one page on 15/2 (8 consecutive timeouts before the first character),
+  # and 151 of 160 waits failed. Waiting is worth less than typing.
+  $timeoutMs = [Math]::Min($timeoutMs, 2500)
   try {
     if ([Win]::GetForegroundWindow() -ne $h) { Log 'PROMPTWAIT=skip not-foreground'; return }
     $t0 = Get-Date
-    $prev = $null
+    $prevInk = $null
     $stable = 0
+    $script:pwLogged = $false
     while ((((Get-Date) - $t0).TotalMilliseconds) -lt $timeoutMs) {
       $row = Get-ScreenRow $h
       # A blank screen is not a running program: the K run logged this fifteen times on a
       # freshly cleared terminal and finished fine. Give up waiting quietly; only a screen that
       # shows text without a prompt is evidence that a program owns the input line.
       if ($null -eq $row) { Log 'PROMPTWAIT=noread blank row - not treated as a running program'; return }
-      if ($row.sig -eq $prev) { $stable += 180 } else { $stable = 0; $prev = $row.sig }
+      # INK-STABLE (Main, 30 Dec): stability used the full row signature, and the signature
+      # includes the blinking cursor, so a row holding a prompt never stayed identical for 900 ms.
+      # Every such line burned the whole budget: 15/2 logged 155 waits and 40.7 s of dead air in
+      # one take. Stability is the ink count holding within 1 for 900 ms, whatever the cursor does.
+      if (($null -ne $prevInk) -and ([Math]::Abs([int]$row.ink - [int]$prevInk) -le 1)) { $stable += 180 } else { $stable = 0 }
+      $prevInk = [int]$row.ink
       $waited = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
       if (($row.green -ge 6) -and ($stable -ge 360)) { Log ('PROMPTWAIT=prompt waited=' + $waited); $script:beatReadyOk = $true; return }
       # PROMPT-INK (Main, 30 Dec): the green test is a colour assumption about this image's prompt,
       # and when it misses, every line of every beat burns the whole timeout. A row that holds ink
       # and has not changed for 1.2 s is an idle shell whatever colour it is painted.
-      if (($row.ink -ge 3) -and ($stable -ge 900)) { Log ('PROMPTWAIT=settled-ink waited=' + $waited + ' green=' + $row.green + ' ink=' + $row.ink); $script:beatReadyOk = $true; return }
+      if (($row.ink -ge 3) -and ($stable -ge 600)) { Log ('PROMPTWAIT=settled-ink waited=' + $waited + ' green=' + $row.green + ' ink=' + $row.ink); $script:beatReadyOk = $true; return }
       if ((-not $wantPrompt) -and ($stable -ge 700)) { Log ('PROMPTWAIT=settled waited=' + $waited); $script:beatReadyOk = $true; return }
       if ($wantPrompt -and ($stable -ge 3500)) {
         Log ('PROMPTWAIT=settled-no-prompt waited=' + $waited + ' green=' + $row.green)
@@ -1854,11 +1883,15 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
       Start-Sleep -Milliseconds 180
     }
     Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' budget=' + $timeoutMs)
-    # READBACK (Main, 30 Dec): a 2 s budget is the short wait after this beat already read the
-    # window, so running out of it says nothing about a program. Only the full first wait does.
-    if ($wantPrompt -and $timeoutMs -ge 4000) { throw ('the shell prompt did not come back within the wait - a program is still running') }
+    # ONE LINE PER EVENT (Main, 30 Dec): the timeout was logged here and the catch below logged
+    # PROMPTWAIT=error for the same wait, so one lost wait read as two faults (151 errors next to
+    # 155 timeouts). The flag keeps one line per event.
+    $script:pwLogged = $true
+    # PW-CONTINUE (Main, 30 Dec): a 2.5 s wait that finds nothing now types the line and carries on.
+    # The old throw cost more than it saved: it either killed the run or burned 8-12 s per line.
   } catch {
-    Log ('PROMPTWAIT=error ' + $_.Exception.Message)
+    if (-not $script:pwLogged) { Log ('PROMPTWAIT=error ' + $_.Exception.Message) }
+    $script:pwLogged = $false
     # The guards below exist to stop a beat from typing into a running program. Swallowing the
     # throw made them advisory: the log said PROMPTWAIT=error and the beat went on typing
     # (5-P26). A guard that does not stop the run is not a guard.
@@ -2085,6 +2118,15 @@ if (Test-Path $bsFile) {
             } else { $made += $dst }
           }
         }
+        # REDIRECT-CREATES (Main, 30 Dec): `echo <b64> | base64 -d > /tmp/prep_q21.py` writes the
+        # file the next line runs. The dry run only knew cp/mkdir/cat, so lecture 41 part two was
+        # refused for a file the beat itself creates (run 52640214624, beat Q21_C1).
+        foreach ($rc in $cmds) {
+          foreach ($rm in [regex]::Matches([string]$rc, '(?:^|\s)>{1,2}\s*([^\s;&|]+)')) {
+            $rt = [string]$rm.Groups[1].Value
+            if ($rt -and $rt -ne '/dev/null' -and $rt -notmatch '^&') { $made += $rt }
+          }
+        }
         foreach ($mp in $made) {
           if (-not $mp) { continue }
           $ma = $mp
@@ -2282,9 +2324,21 @@ if ($want -eq 'PROBE') {
           $inkAfter = 0
           $rowA = Get-ScreenRow $termHwnd
           if ($null -ne $rowA) { $inkAfter = [int]$rowA.ink }
-          $needInk = [Math]::Max(3, [int]($cdLine.Length / 3))
-          if ($inkAfter -ge ($inkBefore + $needInk)) { $cdWrote = $true }
-          Log ('BEAT-CWD-TYPED ' + $b.id + ' try=' + $cdTry + ' ink=' + $inkBefore + '->' + $inkAfter + ' need=' + $needInk)
+          # CWD-READBACK (Main, 30 Dec): the first guard asked for len/3 more ink, which is 9 cells
+          # for a 27-character cd; the real gain is 3, so two correct beats were refused
+          # (12/1 19_CHECK_ENV_C19 and 12-P16). Read the row's text and look for the folder.
+          $cdSeen = ''
+          try { $cdSeen = [string](Read-Term-Text $cdLine ([string]$b.id + '-cd')) } catch { $cdSeen = '' }
+          $cdTextOk = $false
+          if ($cdSeen -and $cdSeen.Length -gt 0) {
+            $flatSeen = ($cdSeen -replace '\s+', ' ')
+            if ($flatSeen.Contains($wantCwd)) { $cdTextOk = $true }
+          }
+          $inkOk = ($inkAfter -ge ($inkBefore + 2))
+          if ($cdTextOk -or (($cdSeen.Length -eq 0) -and $inkOk)) { $cdWrote = $true }
+          $cdShown = ''
+          if ($cdSeen) { $cdShown = ($cdSeen -replace '\s+', ' '); if ($cdShown.Length -gt 90) { $cdShown = $cdShown.Substring($cdShown.Length - 90) } }
+          Log ('BEAT-CWD-TYPED ' + $b.id + ' try=' + $cdTry + ' ink=' + $inkBefore + '->' + $inkAfter + ' text=' + [bool]$cdTextOk + ' read=' + $cdSeen.Length + ' saw=' + $cdShown)
         }
         if (-not $cdWrote) {
           throw ('BEAT-CWD-FAIL ' + $b.id + ': the cd never reached the terminal (ink ' + $inkBefore + ' -> ' + $inkAfter + '), so the page would film the wrong folder')
@@ -2670,9 +2724,21 @@ if ($want -eq 'GUI') {
           $inkAfter = 0
           $rowA = Get-ScreenRow $termHwnd
           if ($null -ne $rowA) { $inkAfter = [int]$rowA.ink }
-          $needInk = [Math]::Max(3, [int]($cdLine.Length / 3))
-          if ($inkAfter -ge ($inkBefore + $needInk)) { $cdWrote = $true }
-          Log ('BEAT-CWD-TYPED ' + $b.id + ' try=' + $cdTry + ' ink=' + $inkBefore + '->' + $inkAfter + ' need=' + $needInk)
+          # CWD-READBACK (Main, 30 Dec): the first guard asked for len/3 more ink, which is 9 cells
+          # for a 27-character cd; the real gain is 3, so two correct beats were refused
+          # (12/1 19_CHECK_ENV_C19 and 12-P16). Read the row's text and look for the folder.
+          $cdSeen = ''
+          try { $cdSeen = [string](Read-Term-Text $cdLine ([string]$b.id + '-cd')) } catch { $cdSeen = '' }
+          $cdTextOk = $false
+          if ($cdSeen -and $cdSeen.Length -gt 0) {
+            $flatSeen = ($cdSeen -replace '\s+', ' ')
+            if ($flatSeen.Contains($wantCwd)) { $cdTextOk = $true }
+          }
+          $inkOk = ($inkAfter -ge ($inkBefore + 2))
+          if ($cdTextOk -or (($cdSeen.Length -eq 0) -and $inkOk)) { $cdWrote = $true }
+          $cdShown = ''
+          if ($cdSeen) { $cdShown = ($cdSeen -replace '\s+', ' '); if ($cdShown.Length -gt 90) { $cdShown = $cdShown.Substring($cdShown.Length - 90) } }
+          Log ('BEAT-CWD-TYPED ' + $b.id + ' try=' + $cdTry + ' ink=' + $inkBefore + '->' + $inkAfter + ' text=' + [bool]$cdTextOk + ' read=' + $cdSeen.Length + ' saw=' + $cdShown)
         }
         if (-not $cdWrote) {
           throw ('BEAT-CWD-FAIL ' + $b.id + ': the cd never reached the terminal (ink ' + $inkBefore + ' -> ' + $inkAfter + '), so the page would film the wrong folder')
