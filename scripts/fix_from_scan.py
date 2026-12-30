@@ -34,8 +34,21 @@ a green scan.
 """
 import json
 import os
+import re
 import subprocess
 import sys
+
+# A line that describes a failure rather than content. If the command that produced it exited 0,
+# the failure is the scan's, not the film's: the scan ran the beat in a state the film never has.
+# L40P1 P05_C3 is the case that cost a take - it runs `ls`, `python make_orders.py`, then
+# `head -n 3 data/orders.csv`, and the declaration it got was `head: cannot open
+# 'data/orders.csv' for reading: No such file or directory`, recorded because the scan's own
+# environment had not created the file that the beat's second command creates. The film prints
+# the header and two rows; the declaration asked for an error the beat makes impossible.
+ERRORISH = re.compile(
+    r"(cannot open|can't open|No such file|not found|Traceback|\bError\b|\berror:|\bErrno\b|WinError|Permission denied)",
+    re.I,
+)
 
 
 def run(replay, bs, kit, extra):
@@ -106,8 +119,19 @@ def main():
         tail = [l.rstrip() for l in full.split('\n')
                 if l.strip() and not l.startswith('--- exit')]
         if tail:
-            b['expectLines'] = [tail[-1]]
-            texts += 1
+            last_code = codes[max(codes)][0] if codes else 0
+            pick = tail[-1]
+            if last_code == 0 and ERRORISH.search(pick):
+                clean = [l for l in reversed(tail) if not ERRORISH.search(l)]
+                if clean:
+                    print('EXPECT-REFUSED %s: the last command exited 0 and printed %r - taking the last line that is not an error instead' % (bid, pick))
+                    pick = clean[0]
+                else:
+                    print('EXPECT-REFUSED %s: every line of a zero-exit command reads like an error - leaving expectLines alone' % bid)
+                    pick = None
+            if pick:
+                b['expectLines'] = [pick]
+                texts += 1
         # the last command that failed decides the declaration
         # INTERACTIVE-ONLY COMMANDS (found on L40P2 Q16_C3, whose only line is `!!`): history
         # expansion does not exist in a non-interactive shell, so the scan sees 127 "command not
