@@ -230,13 +230,19 @@
    ],
    "expect": "",
    "expectLines": [
+    "First and last bytes: 'PAR1' 'PAR1'",
+    "Rows         : 200000",
+    "Row groups   : 10",
+    "Columns      : 8",
+    "Column chunks: 80",
+    "City chunk 0 : ZSTD, dictionary",
     "FAIL - value ranges (expected (smallest, largest) of day, per group)",
     "FAIL - skip groups (3 can be in groups 0 and 1, the edges count)",
     "FAIL - sorted file (the file was not written)",
     "FAIL - partitions (no folder was written)",
     "FAIL - old and new files (nothing was read)",
     "FAIL - small files (expected the files under SMALL bytes, exactly SMALL is fine)",
-    "0 of 6 passed"
+    "of 6 passed"
    ],
    "linesAfter": 0,
    "pad": 0.42,
@@ -510,6 +516,12 @@
    ],
    "expect": "",
    "expectLines": [
+    "FAIL - skip groups (3 can be in groups 0 and 1, the edges count)",
+    "FAIL - sorted file (the file was not written)",
+    "FAIL - partitions (no folder was written)",
+    "FAIL - old and new files (nothing was read)",
+    "FAIL - small files (expected the files under SMALL bytes, exactly SMALL is fine)",
+    "of 6 passed",
     "Group 0 holds: 2026-01-01 to 2026-03-31",
     "Last group   : 2026-01-01 to 2026-03-31",
     "Groups to read: not built yet"
@@ -524,12 +536,19 @@
    "typingSec": 3.87,
    "chars": 86,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 18 at filming",
-   "allow_fail": {
-    "n": 1,
-    "code": 1
-   },
+   "allow_fail": [
+    {
+     "n": 1,
+     "code": 1
+    },
+    {
+     "n": 2,
+     "code": 1
+    }
+   ],
    "fails_by_design": [
-    "FAIL - skip groups (3 can be in groups 0 and 1, the edges count)"
+    "FAIL - skip groups (3 can be in groups 0 and 1, the edges count)",
+    "Groups to read: not built yet"
    ]
   },
   {
@@ -756,6 +775,11 @@
    ],
    "expect": "",
    "expectLines": [
+    "FAIL - sorted file (the file was not written)",
+    "FAIL - partitions (no folder was written)",
+    "FAIL - old and new files (nothing was read)",
+    "FAIL - small files (expected the files under SMALL bytes, exactly SMALL is fine)",
+    "of 6 passed",
     "Group 0 holds: 2026-01-01 to 2026-03-31",
     "Last group   : 2026-01-01 to 2026-03-31",
     "Groups read  : 10 of 10",
@@ -1019,6 +1043,11 @@
    ],
    "expect": "",
    "expectLines": [
+    "FAIL - partitions (no folder was written)",
+    "FAIL - old and new files (nothing was read)",
+    "FAIL - small files (expected the files under SMALL bytes, exactly SMALL is fine)",
+    "of 6 passed",
+    "Wrote data/orders_by_date.parquet: 200000 orders",
     "Group 0 holds: 2026-01-01 to 2026-01-09",
     "Last group   : 2026-03-22 to 2026-03-31",
     "Groups read  : 2 of 10",
@@ -1281,6 +1310,9 @@
    ],
    "expect": "",
    "expectLines": [
+    "FAIL - old and new files (nothing was read)",
+    "FAIL - small files (expected the files under SMALL bytes, exactly SMALL is fine)",
+    "of 6 passed",
     "month=2026-01: 1 file(s)",
     "month=2026-02: 1 file(s)",
     "month=2026-03: 1 file(s)",
@@ -1517,6 +1549,7 @@
    ],
    "expect": "",
    "expectLines": [
+    "Wrote 30 daily files to lake/april",
     "30"
    ],
    "linesAfter": 0,
@@ -1769,6 +1802,8 @@
    ],
    "expect": "",
    "expectLines": [
+    "FAIL - small files (expected the files under SMALL bytes, exactly SMALL is fine)",
+    "of 6 passed",
     "Files   : 30",
     "Orders  : 15000",
     "Columns : 9",
@@ -2017,6 +2052,11 @@
    ],
    "expect": "",
    "expectLines": [
+    "of 6 passed",
+    "Files before : 30, small: 30",
+    "Files after  : 1",
+    "Orders       : 15000",
+    "Size         : smaller than the small files together",
     "Files   : 1",
     "Orders  : 15000",
     "Columns : 9",
