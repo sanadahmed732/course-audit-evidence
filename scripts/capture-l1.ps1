@@ -50,7 +50,17 @@ if ((Test-Path -LiteralPath $checker) -and (Test-Path -LiteralPath $bsPre)) {
     exit 1
   }
   Write-Host ('BEATSET-PRECHECK ' + $bsPre)
-  $pcOut = (& $pyExePre $checker $bsPre 2>&1 | Out-String)
+  # INTENTIONAL (Main, 30 Dec): a beatset that films a known-bad beat declares it in
+  # out/INTENTIONAL.txt, one beat id per line. The checker lists a named beat instead of
+  # failing it, so the probe can film what the gate would otherwise refuse - and the
+  # declaration stays on the branch with the beatset it belongs to.
+  $pcIntPath = Join-Path (Join-Path $repoRoot 'out') 'INTENTIONAL.txt'
+  $pcArgs = @($checker, $bsPre)
+  if (Test-Path -LiteralPath $pcIntPath) {
+    $pcInt = ([string](Get-Content -LiteralPath $pcIntPath -Raw -ErrorAction SilentlyContinue)).Trim()
+    if ($pcInt) { $pcArgs += @('--intentional', ($pcInt -replace '\s+', '')); Write-Host ('BEATSET-PRECHECK-INTENTIONAL ' + ($pcInt -replace '\s+', '')) }
+  }
+  $pcOut = (& $pyExePre @pcArgs 2>&1 | Out-String)
   $pcRc = $LASTEXITCODE
   # PRECHECK-RECORD (Main, 30 Dec): Write-Host only reaches the job console, and the job console is
   # not on the branch - so the record of which rules a beatset passed would vanish with the runner.
