@@ -1855,7 +1855,7 @@ function Cmd-Clock {
   try { return ([math]::Round(((Get-Date) - $script:typeEndAt).TotalSeconds, 2)) } catch { return 'n/a' }
 }
 
-function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
+function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [switch]$long) {
   # 8 s, not 25 (Main, 27 Dec): a prompt wait that times out is time the input line spends
   # collecting whatever arrives, and the command is typed onto that line afterwards. The sentinel
   # close already proves the shell is alive, so a shorter wait costs nothing but the junk window.
@@ -1863,9 +1863,12 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
   # PW-CAP (Main, 30 Dec): a prompt wait may never cost more than 2.5 s. The 8 s and 12 s budgets
   # cost 68 s of dead air in one page on 15/2 (8 consecutive timeouts before the first character),
   # and 151 of 160 waits failed. Waiting is worth less than typing.
-  $timeoutMs = [Math]::Min($timeoutMs, 2500)
+  # CMD-LONG-WAIT (Main, 30 Dec): the 2.5 s cap is for an ordinary prompt. A command that really
+  # runs for 20 s needs its prompt waited for, not abandoned - so a short wait that times out
+  # escalates once to a 60 s wait, and only a prompt that never comes back is a failure.
+  if (-not $long) { $timeoutMs = [Math]::Min($timeoutMs, 2500) }
   try {
-    if ([Win]::GetForegroundWindow() -ne $h) { Log 'PROMPTWAIT=skip not-foreground'; return }
+    if ([Win]::GetForegroundWindow() -ne $h) { Log 'PROMPTWAIT=skip not-foreground'; return 'skip' }
     $t0 = Get-Date
     $prevInk = $null
     $stable = 0
@@ -1875,7 +1878,7 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
       # A blank screen is not a running program: the K run logged this fifteen times on a
       # freshly cleared terminal and finished fine. Give up waiting quietly; only a screen that
       # shows text without a prompt is evidence that a program owns the input line.
-      if ($null -eq $row) { Log 'PROMPTWAIT=noread blank row - not treated as a running program'; return }
+      if ($null -eq $row) { Log 'PROMPTWAIT=noread blank row - not treated as a running program'; return 'blank' }
       # INK-STABLE (Main, 30 Dec): stability used the full row signature, and the signature
       # includes the blinking cursor, so a row holding a prompt never stayed identical for 900 ms.
       # Every such line burned the whole budget: 15/2 logged 155 waits and 40.7 s of dead air in
@@ -1886,13 +1889,13 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
       # READ-AND-COMPARE (Main, 30 Dec): waiting for a row to hold still failed on 83 of 103 waits,
       # because a cursor or a late line keeps the row moving. Read it, wait 400 ms, read it again and
       # compare: two equal reads are an idle shell. Three attempts, then type anyway.
-      if ($null -ne $prevInk -and $stable -ge 350 -and ($row.ink -ge 3)) { Log ('PROMPTWAIT=settled-ink waited=' + $waited + ' green=' + $row.green + ' ink=' + $row.ink + ' cmdclock=' + (Cmd-Clock)); $script:beatReadyOk = $true; return }
-      if (($row.green -ge 6) -and ($stable -ge 360)) { Log ('PROMPTWAIT=prompt waited=' + $waited + ' cmdclock=' + (Cmd-Clock)); $script:beatReadyOk = $true; return }
+      if ($null -ne $prevInk -and $stable -ge 350 -and ($row.ink -ge 3)) { Log ('PROMPTWAIT=settled-ink waited=' + $waited + ' green=' + $row.green + ' ink=' + $row.ink + ' cmdclock=' + (Cmd-Clock)); $script:beatReadyOk = $true; return 'ok' }
+      if (($row.green -ge 6) -and ($stable -ge 360)) { Log ('PROMPTWAIT=prompt waited=' + $waited + ' cmdclock=' + (Cmd-Clock)); $script:beatReadyOk = $true; return 'ok' }
       # PROMPT-INK (Main, 30 Dec): the green test is a colour assumption about this image's prompt,
       # and when it misses, every line of every beat burns the whole timeout. A row that holds ink
       # and has not changed for 1.2 s is an idle shell whatever colour it is painted.
-      if (($row.ink -ge 3) -and ($stable -ge 600)) { Log ('PROMPTWAIT=settled-ink waited=' + $waited + ' green=' + $row.green + ' ink=' + $row.ink); $script:beatReadyOk = $true; return }
-      if ((-not $wantPrompt) -and ($stable -ge 700)) { Log ('PROMPTWAIT=settled waited=' + $waited); $script:beatReadyOk = $true; return }
+      if (($row.ink -ge 3) -and ($stable -ge 600)) { Log ('PROMPTWAIT=settled-ink waited=' + $waited + ' green=' + $row.green + ' ink=' + $row.ink); $script:beatReadyOk = $true; return 'ok' }
+      if ((-not $wantPrompt) -and ($stable -ge 700)) { Log ('PROMPTWAIT=settled waited=' + $waited); $script:beatReadyOk = $true; return 'ok' }
       if ($wantPrompt -and ($stable -ge 3500)) {
         Log ('PROMPTWAIT=settled-no-prompt waited=' + $waited + ' green=' + $row.green)
         # The next line is a shell command and the prompt never came back: a program is still
@@ -1903,6 +1906,19 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
       Start-Sleep -Milliseconds 180
     }
     Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' budget=' + $timeoutMs)
+    if (-not $long) {
+      # the short wait found no prompt: the command may still be running. Give it up to 60 s.
+      $tl = Get-Date
+      $st2 = 'timeout'
+      try { $st2 = Wait-Ready $h $wantPrompt 60000 -long } catch { $st2 = 'timeout' }
+      $wl = [math]::Round(((Get-Date) - $tl).TotalSeconds, 2)
+      if ($st2 -eq 'ok') { Log ('CMD-LONG-WAIT waited=' + $wl + ' the command took longer than the short cap and finished'); $script:beatReadyOk = $true; return 'ok' }
+      if ($st2 -eq 'blank') { return 'blank' }
+      # CMD-STILL-RUNNING (Main, 30 Dec): 62.5 s and still no prompt means a program owns the
+      # input line. Typing the next command into it is what put `python history.py` inside itself
+      # on 42/1 P28_C3. Refuse the beat instead of filming it.
+      throw ('CMD-STILL-RUNNING waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' s and the prompt never came back - a program is still running')
+    }
     # ONE LINE PER EVENT (Main, 30 Dec): the timeout was logged here and the catch below logged
     # PROMPTWAIT=error for the same wait, so one lost wait read as two faults (151 errors next to
     # 155 timeouts). The flag keeps one line per event.
@@ -1937,7 +1953,12 @@ function Type-Line([string]$t, [int]$d = 30) {
   # short wait - the 8 s is for the first read on an unknown screen, not for every command.
   $wd = 8000
   if ($script:beatReadyOk) { $wd = 2000 }
-  try { Wait-Ready $target (Line-Is-Command $t) $wd } catch { Log ('PROMPTWAIT-NONFATAL: ' + $_.Exception.Message) }
+  try { Wait-Ready $target (Line-Is-Command $t) $wd } catch {
+    # a program that owns the input line is a FAIL, not a warning: this catch used to swallow
+    # every guard and the next command was typed into the running program anyway.
+    if ($_.Exception.Message -like 'CMD-STILL-RUNNING*') { throw }
+    Log ('PROMPTWAIT-NONFATAL: ' + $_.Exception.Message)
+  }
   # STRAY-KILL (Main, 27 Dec): whatever arrived while the prompt wait timed out is still sitting on
   # the input line, and the command is then typed after it, so bash reads one line of stray bytes
   # plus the command. That is part two run 52108322143, where the log's TYPED stayed clean ASCII and
