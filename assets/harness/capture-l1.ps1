@@ -4030,12 +4030,22 @@ if ($want -eq 'GUI') {
           # GATE-SOURCE (Main, 30 Dec): a gate that reads content has to prove it reads the right
           # place first. On 12/2 the P13_EDIT_LIVE gate read `import sys` - a line from cli.py, the
           # tab the beat before it left open - and refused a page that was correct on screen.
-          $expectLeaf = ''
-          if ($script:beatOpenPath) { $expectLeaf = [System.IO.Path]::GetFileName((([string]$script:beatOpenPath) -replace '\\', '/')) }
-          if (-not $expectLeaf) {
-            $boOpen = @($b.gui | Where-Object { ([string]$_).StartsWith('open:') } | Select-Object -First 1)
-            if ($boOpen.Count -gt 0) { $expectLeaf = [System.IO.Path]::GetFileName(((([string]$boOpen[0]).Substring(5)) -replace '\\', '/')) }
+          # PAGE-OWNS-THE-FILE (Main, 30 Dec 08:31): the page's own open target wins over whatever
+          # the previous page's save left in beatOpenPath. This is the same rule as SAVE-PROMOTE, in
+          # the read direction: a finished page's leftover must never decide which file a new page is
+          # writing. On 48/2 Q05_C2 the page opened dim_members.sql and typed into it, and this gate
+          # recorded the lines against fct_trips.sql - the file the PREVIOUS page saved - then failed
+          # the take for a line that was never meant to be there. 48/2's Q04_C2 typing loss was the
+          # same shape one level up: the wrong file was the one being checked.
+          $boOpen = @($b.gui | Where-Object { ([string]$_).StartsWith('open:') } | Select-Object -First 1)
+          $beatFile = ''
+          if ($boOpen.Count -gt 0) {
+            $beatFile = [string]$script:openPath
+            if (-not $beatFile) { $beatFile = [string]([string]$boOpen[0]).Substring(5) }
           }
+          if (-not $beatFile -and $script:beatOpenPath) { $beatFile = [string]$script:beatOpenPath }
+          $expectLeaf = ''
+          if ($beatFile) { $expectLeaf = [System.IO.Path]::GetFileName(($beatFile -replace '\\', '/')) }
           if ($expectLeaf) {
             try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }
             Start-Sleep -Milliseconds 150
@@ -4059,7 +4069,8 @@ if ($want -eq 'GUI') {
           # INDENT-PENDING (Main, 30 Dec 05:27): the buffer cannot be read on this machine, so the
           # typed line is recorded here and compared against the file on disk when the page closes.
           $pfile = ''
-          if ($script:beatOpenPath) { $pfile = [string]$script:beatOpenPath }
+          if ($beatFile) { $pfile = [string]$beatFile }
+          elseif ($script:beatOpenPath) { $pfile = [string]$script:beatOpenPath }
           elseif ($script:pendingSavePath) { $pfile = [string]$script:pendingSavePath }
           $script:pageTyped += @{ beat = [string]$b.id; text = [string]$tat; file = $pfile }
           Log ('INDENT-PENDING beat=' + $b.id + ' chars=' + ([string]$tat).Length + ' file=[' + $pfile + '] pending=' + $script:pageTyped.Count)
