@@ -1561,7 +1561,7 @@ if (-not $codeExe) {
 }
 if (-not $codeExe) { throw ('VSCODE-MISSING: no Code.exe at ' + ($codeCand -join ' | ') + ' and code is not on PATH') }
 Log ('VSCODE-EXE=' + $codeExe)
-$script:codeProc = Start-Process $codeExe -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$warmOpen) -PassThru -ErrorAction SilentlyContinue
+$script:codeProc = Start-Process $codeExe -ArgumentList @('--extensions-dir',(Join-Path $udd 'extensions'),'--disable-workspace-trust','--user-data-dir',$udd,$warmOpen) -PassThru -ErrorAction SilentlyContinue
 for ($wi = 0; $wi -lt 40; $wi++) {
   if ([Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code') -ne [IntPtr]::Zero) { break }
   Start-Sleep -Milliseconds 500
@@ -3615,7 +3615,7 @@ if ($want -eq 'GUIPROBE') {
   $gt = 'C:\course\gui_test.sh'
   Set-Content -LiteralPath $gt -Value '# probe' -Encoding ASCII
   Add-Type -AssemblyName System.Windows.Forms
-  $pcode = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions', $gt) -PassThru -ErrorAction SilentlyContinue
+  $pcode = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--extensions-dir',(Join-Path $udd 'extensions'), $gt) -PassThru -ErrorAction SilentlyContinue
   Start-Sleep -Seconds 14
   [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
   Start-Sleep -Milliseconds 700
@@ -4261,7 +4261,7 @@ if ($want -eq 'GUI') {
             if ($proj -match '^(.*?)\\scripts\\') { $proj = $matches[1] }
             if (Test-Path -LiteralPath $proj) {
               Log ('GUIWARM-LATE project=' + $proj)
-              $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$proj) -PassThru -ErrorAction SilentlyContinue
+              $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--extensions-dir',(Join-Path $udd 'extensions'),'--disable-workspace-trust','--user-data-dir',$udd,$proj) -PassThru -ErrorAction SilentlyContinue
               for ($pw2 = 0; $pw2 -lt 40; $pw2++) {
                 Start-Sleep -Milliseconds 500
                 $script:codeHwnd = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code')
@@ -4303,7 +4303,7 @@ if ($want -eq 'GUI') {
               return $false
             }
             try {
-              Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--reuse-window','--disable-extensions','--user-data-dir',$udd,'-g',$winPath) -ErrorAction SilentlyContinue | Out-Null
+              Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--reuse-window','--extensions-dir',(Join-Path $udd 'extensions'),'--user-data-dir',$udd,'-g',$winPath) -ErrorAction SilentlyContinue | Out-Null
             } catch { }
             Start-Sleep -Milliseconds 2600
             if (& $probeOpen 3) { $opened = $true }
@@ -4348,7 +4348,7 @@ if ($want -eq 'GUI') {
               Log ('GUI=rewarm project=' + $proj2)
               try { Get-Process Code -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue } catch { }
               Start-Sleep -Seconds 3
-              $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--disable-extensions','--disable-workspace-trust','--user-data-dir',$udd,$proj2) -PassThru -ErrorAction SilentlyContinue
+              $script:codeProc = Start-Process 'C:\vscode\Code.exe' -ArgumentList @('--extensions-dir',(Join-Path $udd 'extensions'),'--disable-workspace-trust','--user-data-dir',$udd,$proj2) -PassThru -ErrorAction SilentlyContinue
               for ($rw = 0; $rw -lt 40; $rw++) {
                 Start-Sleep -Milliseconds 500
                 $script:codeHwnd = [Win]::ByClassAndTitle('Chrome_WidgetWin_1', 'Visual Studio Code')
