@@ -1,0 +1,59 @@
+{
+ "lecture": 48,
+ "session": "probeB-48p2-Q04_C2",
+ "cwd": "/c/course/48/bike-warehouse",
+ "warm": "C:/course",
+ "prestage": [
+  "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
+  "export PGDATABASE=postgres",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/course/17/shop-db",
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=postgres\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/course/48/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l48/camera_bikes.py /c/course/48/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l48/check_bikes.py /c/course/48/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l48/start_bikes.py /c/course/48/",
+  "cd /c/course/48 && python start_bikes.py < /dev/null"
+ ],
+ "beats": [
+  {
+   "id": "Q04_C2",
+   "page": "q04",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "wait:600",
+    "open:C:/course/48/bike-warehouse/models/marts/marts.yml",
+    "wait:1500",
+    "typeat:                to: ref('dim_members')",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:                field: member_id",
+    "wait:500",
+    "key:^s",
+    "wait:1200",
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [],
+   "expect": "C:/course/48/bike-warehouse/models/marts/marts.yml",
+   "expectLines": [
+    "                to: ref('dim_members')",
+    "                field: member_id"
+   ],
+   "linesAfter": 0,
+   "pad": 2.62,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 110,
+   "clipIndex": 10,
+   "narrWindow": 10.32,
+   "typingSec": 7.7,
+   "chars": 70,
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 10 at filming",
+   "over": false,
+   "overSeconds": 0
+  }
+ ]
+}
