@@ -2084,6 +2084,8 @@ function Type-Line([string]$t, [int]$d = 30) {
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
+  # one line per typed line, so the log says which rate the take actually used and where it came from
+  Log ('TYPE-RATE beat=' + [string]$script:curBeat + ' chars=' + $t.Length + ' typeMs=' + [string]$script:typeRateSrc + ' perChar=' + $d)
   # TYPE-COUNTER (Main, 30 Dec): this is the path a real take types its terminal lines on, and it
   # never added to the beat's counters. TYPE-FILL then read typedSec=0 while the line was on the
   # screen and refused a good page with TYPE-UNDERFILL (run 12/2, beat 12-P04). PostText types at a
@@ -2990,7 +2992,17 @@ if ($want -eq 'GUI') {
     }
     # per-page typing pace (Main, 27 Dec): a page whose typed footage would run past its
     # narration sets typeMs in the 45-120 range. Lines, order and steps stay the kit's.
-    if ($b.typeMs -and $b.typeMs -ge 45 -and $b.typeMs -le 400) { $script:TypeCharMs = [int]$b.typeMs; Log ('TYPE-MS beat=' + $b.id + ' ms=' + $b.typeMs) }
+    # TYPE-RATE (Main, 30 Dec): the default pace is 110 ms/char, and it must be the default for
+    # EVERY beat - the old line only set the rate when the beat declared one, so a beat with
+    # typeMs=0 silently inherited the previous beat's rate (a 248 ms page made the next page 248).
+    # 45 is a hard floor: a faster page is refused, not filmed.
+    $script:TypeCharMs = 110
+    $script:typeRateSrc = 'default'
+    if ($b.typeMs) {
+      $tm = [int]$b.typeMs
+      if ($tm -gt 0 -and $tm -lt 45) { throw ('TYPE-RATE-TOO-FAST ' + $b.id + ': typeMs=' + $tm + ' is below the 45 ms floor') }
+      if ($tm -ge 45 -and $tm -le 400) { $script:TypeCharMs = $tm; $script:typeRateSrc = 'beatset'; Log ('TYPE-MS beat=' + $b.id + ' ms=' + $b.typeMs) }
+    }
     # the per-beat counters have to reset on the path a real take takes, not only on the other one:
     # without this the typing time of every earlier page is added to the current page's fill check
     $script:beatTypedMs = 0; $script:beatTypedChars = 0
