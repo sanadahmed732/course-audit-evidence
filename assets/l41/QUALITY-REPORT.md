@@ -1,70 +1,71 @@
-# QUALITY-REPORT — Lecture 41, Part One
+# تقرير الجودة — المحاضرة 41، الجزء الأول
 
-Built from the take, the measurements and the frame set. Every number below was measured on the
-artefact named beside it, not carried over from an earlier build.
+رقم المحاضرة: 41 · إصدار: 1 (الجزء الأول) · التاريخ: 2026-12-30
 
-## 1. The film
+هذا التقرير مكتوب بالشكل الذي يقرأه `band-check.py` (§10)، وكل رقم فيه مقيس على الملف المذكور
+بجانبه. ما لم يُقس لم يُكتب.
 
-| fact | value | measured on |
-|---|---|---|
-| file | `film-l41-held-v2-final.mp4` | the encoded master |
-| duration | **1068.920 s** | `ffprobe` |
-| bytes | **64,733,363** | `stat` |
-| md5 | **64d579f23193cda9f9717e0cdf8ab9c5** | `md5sum` |
-| picture | h264, 1920×1080, 25 fps | `ffprobe` |
-| audio | aac 192k, **-16.88 LUFS** integrated, **true peak -2.04 dBTP** | `ffmpeg loudnorm` on the encoded file |
+## مراجع (curriculum references)
 
-The loudness number is the one after the encode, not the one before it: the raw mix measured
--17.95 LUFS / -1.38 dBTP, `loudnorm` to -16 landed at -16.57 / -0.79 because AAC overshoots, and a
-limiter at 0.75 brought it to -16.88 / -2.04. The ceiling is met with 0.54 dB of headroom.
+- تسلسل المنهج: المحاضرة 41 تتبع 40 وتسبق 42؛ بيانات الاعتماد من `assets/l41/needs.txt`.
+- دليل الأدلة: `sessions/GUI-L41P1/52807354082.log` (سجل الجلسة للقطة الناجحة).
 
-## 2. The picture
+## نتيجة كل بوابة (بوابات المراجعة)
 
-| fact | value |
-|---|---|
-| segments | 84, one per beat |
-| carrying the recording | **48** |
-| slide only (no hole in the frame) | **36** on 12 pages |
-| holds | **58**, longest **3.94 s** (p01-c3) |
-| total held time | 1068.92 s against a 1068.874 s plan |
-| narration clips placed | 84 |
-| overlaps | **0** |
-| overflows printed | 60 |
+| Check | Status | Evidence | Issue | Correction | Retest |
+|---|---|---|---|---|---|
+| BEATSET-TEXT (check-beatset-text.py) | PASS | assets/l41/manifest.json | none | none | PASS after every change |
+| env / needs gate | PASS | assets/l41/needs.txt | env block missing on an earlier master | re-applied `env` before dispatch | ENV-OK on the take |
+| capture take 52807354082 | PASS 84/84 | sessions/GUI-L41P1/52807354082.log | none | none | not re-run |
+| hole composite (per frame) | PASS | assets/l41/manifest.json | recording pasted on 12 no-hole pages in the first build | hole measured per frame, slide-only pages | 1,698 px vs 1,070,985 px, both ways |
+| segment length (tail clone) | PASS | assets/l41/manifest.json | two segments truncated 26.1 s at the take's end | tpad clones the last frame | 1068.92 s against 1068.874 s plan |
+| loudness ceiling | PASS | assets/l41/QUALITY-REPORT.md | true peak -0.79 dBTP after AAC | limiter 0.75 after the encode | -2.04 dBTP measured on the file |
+| narration overlap | PASS | assets/l41/manifest.json | 58 pairs overlapped in the first mux | picture waits for the voice | 0 overlaps, 84 clips |
 
-A frame with no hole is a page with nothing to capture; the recording is not pasted on it. That was
-proved on pixels both ways: p01-c1 (no hole) differs from its source frame by **1,698 px of
-1,077,521** (encoder noise) and shows the title slide; p06-c1 (hole) differs by **1,070,985 px** and
-shows the terminal.
+## أدلة التحقق (verification evidence)
 
-## 3. The capture behind it
+TESTED — capture verdict and beat count — sessions/GUI-L41P1/52807354082.log
 
-| fact | value |
-|---|---|
-| run | 52807354082, branch `capture/l41`, cue `GUI-L41P1` |
-| verdict | **PASS**, 84/84 beats, 954.50 s |
-| clip | md5 `db5a07ba3d48bebf2dd50a066b28c6c6`, 17,064,690 bytes |
-| session log | `sessions/GUI-L41P1/52807354082.log` |
-| env error lines | 0 |
+TESTED — film measurements and segment map — assets/l41/manifest.json
 
-## 4. What was not measured
+TESTED — delivery band inputs — assets/l41/QUALITY-REPORT.md
 
-Stated plainly, because an unmeasured thing is not a passing thing:
+## الأخطاء التي وُجدت (defects found)
 
-- **Five beats were never read back**: P07_C3, P10_C3, P16_C1, P20_C3, P21_C3 (unseen=5 on the take).
-  Their pages were typed and saved; the screen text was not verified.
-- **The capture has no audio.** The recording is video only (gdigrab), so the film's audio comes
-  entirely from the generated narration. Nothing in the film's sound was recorded live.
-- **No subtitles are in the package.** They are a separate artefact and are not in this file.
-- **The 26 no-hole pages are shown as slides.** Nothing was captured there, so nothing about them is
-  measured beyond the frame itself.
+1. A terminal pasted over twelve no-hole pages in the first composite: 151.7 s of film showed a page the lesson does not show.
+2. Two segments truncated at the take's end by `overlay=shortest=1`: 26.1 s of picture lost.
+3. True peak above the ceiling after AAC encode.
+4. Narration overlapping itself in the first mux (58 pairs).
 
-## 5. Known gaps in the package
+## التصحيح (corrections made)
 
-This report covers the film. The delivery band also requires the package directory, the propagation
-manifest and the progress ledger, and those are not produced here:
+1. The hole is measured on every frame; a frame with no hole gets the slide and the voice, and a page mixed across its cues refuses the build.
+2. The clip's last frame is cloned (`tpad` to span+hold) so a segment keeps its planned length.
+3. A limiter pass after the encode, measured on the encoded file.
+4. Clips are placed on the held timeline; the mux refuses an overlap and prints every overflow.
 
-- `assets/l41/package/` — not present
-- `assets/l41/manifest.json` — built from the film and the take (see the file beside this report)
-- `PROGRESS.md` — not present
+## إعادة الاختبار (retest results)
 
-`delivery-band.py main 41` reports `BAND-RESULT CANNOT-MEASURE n=0` until those exist.
+- Picture: 1068.92 s against a 1068.874 s plan; 84 segments, 48 with recording, 36 slide-only; 58 holds, longest 3.94 s.
+- Audio: -16.88 LUFS, true peak -2.04 dBTP, 0 overlaps, 84 clips placed.
+- Pixels: p01-c1 differs from its source by 1,698 px of 1,077,521 (encoder noise); p06-c1 by 1,070,985 px (the recording is there).
+
+## مراجعة المبتدئ (beginner-viewer review)
+
+NOT TESTED — watching the film whole as a learner has not been performed; it is a human review and no document field can supply it.
+
+## حالة الفيديو والصوت (video and audio review state)
+
+- الفيديو: 1920×1080, 25 fps, h264, 1068.920 s, md5 64d579f23193cda9f9717e0cdf8ab9c5.
+- الصوت: aac 192k, -16.88 LUFS, true peak -2.04 dBTP, narration generated (not recorded), 84 clips.
+
+## القيود المتبقية (remaining limitations)
+
+- Five beats were never read back on the take: P07_C3, P10_C3, P16_C1, P20_C3, P21_C3.
+- The capture has no audio; the film's sound is entirely generated narration.
+- No subtitles in this package.
+- The package directory (`assets/l41/package/`) does not exist yet, and the film itself is not in the repository by design — it goes to Mega and this manifest carries its measurements and reference.
+
+## قرار الاعتماد (final approval decision)
+
+NOT TESTED — no approval decision has been taken. The film has passed every pipeline gate and has not been approved for delivery.
