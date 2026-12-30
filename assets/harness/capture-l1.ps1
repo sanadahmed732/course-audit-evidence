@@ -1331,6 +1331,23 @@ if ($probeOn) {
       [System.Windows.Forms.SendKeys]::SendWait('{DEL}')
       Start-Sleep -Milliseconds 200
     } else { Log 'TERMREAD-EDITOR-NOHWND' }
+    # TERMREAD-FLUSH (Main, 30 Dec 05:04): does the terminal's own log fill in real time, or only
+    # when the buffer fills or the terminal closes? One line, a sleep, a second line: the first must
+    # be in the file before the second exists, or a log-file read would call a finished command
+    # still running.
+    if ($script:termLog) {
+      $fa = 'FLUSHA' + (Get-Random -Maximum 999)
+      $fb = 'FLUSHB' + (Get-Random -Maximum 999)
+      Type-Line ('echo ' + $fa + '; sleep 4; echo ' + $fb) 26
+      Start-Sleep -Milliseconds 1500
+      $mid = ''
+      try { $mid = [System.IO.File]::ReadAllText($script:termLog) } catch { $mid = '' }
+      Log ('TERMREAD-FLUSH mid_a=' + ($mid -match [regex]::Escape($fa)) + ' mid_b=' + ($mid -match [regex]::Escape($fb)) + ' bytes=' + $mid.Length)
+      Start-Sleep -Seconds 5
+      $end = ''
+      try { $end = [System.IO.File]::ReadAllText($script:termLog) } catch { $end = '' }
+      Log ('TERMREAD-FLUSH end_a=' + ($end -match [regex]::Escape($fa)) + ' end_b=' + ($end -match [regex]::Escape($fb)) + ' bytes=' + $end.Length)
+    }
     Log 'TERMREAD-PROBE-END'
   } catch { Log ('TERMREAD-PROBE-FAIL ' + $_.Exception.Message) }
 }
