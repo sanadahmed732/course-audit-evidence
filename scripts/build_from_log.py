@@ -32,10 +32,17 @@ def cut(lines):
         m=re.match(r'^\s*(\d+)\s+of\s+(\d+)\s+passed\s*$', l)
         if m: l='of %s passed' % m.group(2)
         elif RUNTIME.search(l):
-            l=re.sub(r'\s*\d+(?:\.\d+)?\s*%','',l)
-            l=re.sub(r'\s*\b\d+(?:\.\d+)?\s*(?:seconds?|secs?|sec|ms|MB|GB|KB|bytes)\b.*$','',l)
-            l=re.sub(r'(Processors on this computer:)\s*\d+',r'\1',l)
-            l=l.rstrip()
+            # cut at the label, not just at the number: 'Bytes needed : 6% of the Parquet data'
+            # must become 'Bytes needed :', never 'Bytes needed : of the Parquet data', which is a
+            # line no program ever prints.
+            head, sep, _ = l.partition(':')
+            if sep and len(head.strip()) >= 3:
+                l = head + ':'   # keep the padding: the film prints 'As text      :'
+            else:
+                l=re.sub(r'\s*\d+(?:\.\d+)?\s*%','',l)
+                l=re.sub(r'\s*\b\d+(?:\.\d+)?\s*(?:seconds?|secs?|sec|ms|MB|GB|KB|bytes)\b.*$','',l)
+                l=re.sub(r'(Processors on this computer:)\s*\d+',r'\1',l)
+                l=l.rstrip()
         if l and l not in out: out.append(l)
     return out
 def key(s):
