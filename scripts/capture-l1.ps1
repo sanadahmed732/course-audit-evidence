@@ -52,10 +52,19 @@ if ((Test-Path -LiteralPath $checker) -and (Test-Path -LiteralPath $bsPre)) {
   Write-Host ('BEATSET-PRECHECK ' + $bsPre)
   $pcOut = (& $pyExePre $checker $bsPre 2>&1 | Out-String)
   $pcRc = $LASTEXITCODE
+  # PRECHECK-RECORD (Main, 30 Dec): Write-Host only reaches the job console, and the job console is
+  # not on the branch - so the record of which rules a beatset passed would vanish with the runner.
+  # The same lines go to out/PRECHECK.txt, which is committed with out/ like every other artefact.
+  $pcRec = @()
+  $pcRec += ('BEATSET-PRECHECK ' + $bsPre + ' run=' + $runId)
   foreach ($pcLine in ($pcOut -split "`n")) {
     $pcT = $pcLine.Trim()
-    if ($pcT -match '^[A-Z][A-Z0-9-]+ beat=' -or $pcT -match '^BEATSET-TEXT ') { Write-Host ('PRECHECK ' + $pcT) }
+    if ($pcT -match '^[A-Z][A-Z0-9-]+ beat=' -or $pcT -match '^BEATSET-TEXT ') { Write-Host ('PRECHECK ' + $pcT); $pcRec += ('PRECHECK ' + $pcT) }
   }
+  $pcVerdict = 'BEATSET-PRECHECK-PASS'
+  if ($pcRc -ne 0) { $pcVerdict = 'BEATSET-PRECHECK-FAIL' }
+  $pcRec += $pcVerdict
+  try { [IO.File]::WriteAllText((Join-Path (Join-Path $repoRoot 'out') 'PRECHECK.txt'), (($pcRec -join "`r`n") + "`r`n"), [Text.UTF8Encoding]::new($false)) } catch { }
   if ($pcRc -ne 0) {
     Write-Host ('BEATSET-PRECHECK-FAIL ' + $bsPre + ' - the beats listed above must be fixed before this beatset can be captured')
     exit 1
