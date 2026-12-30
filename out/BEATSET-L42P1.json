@@ -391,16 +391,7 @@
    ],
    "lines": [],
    "expect": "",
-   "expectLines": [
-    "add_coupon.py",
-    "bad_update.py",
-    "bronze.py",
-    "find.py",
-    "deltalake==1.7.0",
-    "pyiceberg[pyarrow]==0.12.0",
-    "duckdb==2.0.1",
-    "pyarrow==27.0.0"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 3.88,
    "fixtures": {},
@@ -424,16 +415,7 @@
    ],
    "lines": [],
    "expect": "",
-   "expectLines": [
-    "add_coupon.py",
-    "bad_update.py",
-    "bronze.py",
-    "find.py",
-    "deltalake==1.7.0",
-    "pyiceberg[pyarrow]==0.12.0",
-    "duckdb==2.0.1",
-    "pyarrow==27.0.0"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 4.76,
    "fixtures": {},
@@ -514,12 +496,7 @@
    ],
    "lines": [],
    "expect": "",
-   "expectLines": [
-    "FAIL - bronze rows (keep every row, bad ones too)",
-    "FAIL - append (no table was written)",
-    "FAIL - newest (nothing was returned)",
-    "FAIL - merge (nothing was merged)"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 3.12,
    "fixtures": {},
@@ -543,12 +520,7 @@
    ],
    "lines": [],
    "expect": "",
-   "expectLines": [
-    "FAIL - bronze rows (keep every row, bad ones too)",
-    "FAIL - append (no table was written)",
-    "FAIL - newest (nothing was returned)",
-    "FAIL - merge (nothing was merged)"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 2.8,
    "fixtures": {},
@@ -699,9 +671,7 @@
    ],
    "lines": [],
    "expect": "C:/de-course/lecture-42/medallion.py",
-   "expectLines": [
-    "lines = enumerate(rows, start=1)"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 0.49,
    "fixtures": {},
@@ -738,9 +708,7 @@
    ],
    "lines": [],
    "expect": "C:/de-course/lecture-42/medallion.py",
-   "expectLines": [
-    "bronze = [{\"payload\": json.dumps(row), \"source_file\": source_file, \"line\": n} for n, row in lines]"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 0.47,
    "fixtures": {},
@@ -866,16 +834,7 @@
    ],
    "lines": [],
    "expect": "",
-   "expectLines": [
-    "FAIL - bronze rows (keep every row, bad ones too)",
-    "FAIL - append (no table was written)",
-    "FAIL - newest (nothing was returned)",
-    "FAIL - merge (nothing was merged)",
-    "Prepared : 300 rows, columns payload, source_file, line",
-    "Append   : not built yet",
-    "PASS - p10",
-    "--- p12 Append"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 2.28,
    "fixtures": {},
@@ -984,9 +943,7 @@
    ],
    "lines": [],
    "expect": "C:/de-course/lecture-42/medallion.py",
-   "expectLines": [
-    "write_deltalake(path, table, mode=\"append\")"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 0.49,
    "fixtures": {},
@@ -1216,16 +1173,7 @@
    ],
    "lines": [],
    "expect": "",
-   "expectLines": [
-    "Prepared : 300 rows, columns payload, source_file, line",
-    "Append   : not built yet",
-    "PASS - p10",
-    "--- p12 Append",
-    "Prepared : 231 rows, columns payload, source_file, line",
-    "Bronze   : version 1, 531 rows",
-    "PASS - p14",
-    "--- p16 Newest"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 4.04,
    "fixtures": {},
@@ -1334,9 +1282,7 @@
    ],
    "lines": [],
    "expect": "C:/de-course/lecture-42/medallion.py",
-   "expectLines": [
-    "order = \"PARTITION BY order_id ORDER BY updated_at DESC, line DESC\""
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 0.47,
    "fixtures": {},
@@ -1373,9 +1319,7 @@
    ],
    "lines": [],
    "expect": "C:/de-course/lecture-42/medallion.py",
-   "expectLines": [
-    "query = f\"SELECT * FROM rows QUALIFY row_number() OVER ({order}) = 1\""
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 0.53,
    "fixtures": {},
@@ -1412,9 +1356,7 @@
    ],
    "lines": [],
    "expect": "C:/de-course/lecture-42/medallion.py",
-   "expectLines": [
-    "latest = duckdb.sql(query).to_arrow_table()"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 0.5,
    "fixtures": {},
@@ -1438,16 +1380,7 @@
    ],
    "lines": [],
    "expect": "",
-   "expectLines": [
-    "FAIL - bronze rows (keep every row, bad ones too)",
-    "FAIL - append (no table was written)",
-    "FAIL - newest (nothing was returned)",
-    "FAIL - merge (nothing was merged)",
-    "Bronze   : 531 rows, 3 break a rule and stay in bronze only",
-    "Newest   : 497 orders",
-    "Merge    : not built yet",
-    "PASS - p17"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 1.84,
    "fixtures": {},
@@ -1471,16 +1404,7 @@
    ],
    "lines": [],
    "expect": "",
-   "expectLines": [
-    "FAIL - bronze rows (keep every row, bad ones too)",
-    "FAIL - append (no table was written)",
-    "FAIL - newest (nothing was returned)",
-    "FAIL - merge (nothing was merged)",
-    "Bronze   : 531 rows, 3 break a rule and stay in bronze only",
-    "Newest   : 497 orders",
-    "Merge    : not built yet",
-    "PASS - p17"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 3.96,
    "fixtures": {},
@@ -1639,9 +1563,7 @@
    ],
    "lines": [],
    "expect": "C:/de-course/lecture-42/medallion.py",
-   "expectLines": [
-    "plan = DeltaTable(path).merge(rows, \"new.order_id = old.order_id\", \"new\", \"old\")"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": -0.16,
    "fixtures": {},
@@ -1678,9 +1600,7 @@
    ],
    "lines": [],
    "expect": "C:/de-course/lecture-42/medallion.py",
-   "expectLines": [
-    "plan = plan.when_matched_update_all(\"new.updated_at > old.updated_at\")"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 0.49,
    "fixtures": {},
@@ -1717,9 +1637,7 @@
    ],
    "lines": [],
    "expect": "C:/de-course/lecture-42/medallion.py",
-   "expectLines": [
-    "result = plan.when_not_matched_insert_all().execute()"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 0.5,
    "fixtures": {},
@@ -1743,16 +1661,7 @@
    ],
    "lines": [],
    "expect": "",
-   "expectLines": [
-    "FAIL - bronze rows (keep every row, bad ones too)",
-    "FAIL - append (no table was written)",
-    "FAIL - newest (nothing was returned)",
-    "FAIL - merge (nothing was merged)",
-    "Bronze   : 531 rows, 3 break a rule and stay in bronze only",
-    "Newest   : 497 orders",
-    "Merge    : not built yet",
-    "PASS - p17"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 2.36,
    "fixtures": {},
@@ -1776,16 +1685,7 @@
    ],
    "lines": [],
    "expect": "",
-   "expectLines": [
-    "FAIL - bronze rows (keep every row, bad ones too)",
-    "FAIL - append (no table was written)",
-    "FAIL - newest (nothing was returned)",
-    "FAIL - merge (nothing was merged)",
-    "Bronze   : 531 rows, 3 break a rule and stay in bronze only",
-    "Newest   : 497 orders",
-    "Merge    : not built yet",
-    "PASS - p17"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 1.84,
    "fixtures": {},
@@ -1852,16 +1752,7 @@
    ],
    "lines": [],
    "expect": "",
-   "expectLines": [
-    "Prepared : 267 rows, columns payload, source_file, line",
-    "Bronze   : version 2, 798 rows",
-    "Bronze   : 531 rows, 3 break a rule and stay in bronze only",
-    "Newest   : 497 orders",
-    "Merge    : not built yet",
-    "PASS - p17",
-    "Bronze   : 531 rows, 3 break a rule and stay in bronze only",
-    "Newest   : 497 orders"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 3.68,
    "fixtures": {},
@@ -1885,16 +1776,7 @@
    ],
    "lines": [],
    "expect": "",
-   "expectLines": [
-    "Prepared : 267 rows, columns payload, source_file, line",
-    "Bronze   : version 2, 798 rows",
-    "Bronze   : 531 rows, 3 break a rule and stay in bronze only",
-    "Newest   : 497 orders",
-    "Merge    : not built yet",
-    "PASS - p17",
-    "Bronze   : 531 rows, 3 break a rule and stay in bronze only",
-    "Newest   : 497 orders"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 5.96,
    "fixtures": {},
@@ -2040,9 +1922,7 @@
    ],
    "lines": [],
    "expect": "C:/de-course/lecture-42/medallion.py",
-   "expectLines": [
-    "kept = \"FROM silver WHERE status <> 'cancelled' GROUP BY city ORDER BY city\""
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 0.49,
    "fixtures": {},
@@ -2079,9 +1959,7 @@
    ],
    "lines": [],
    "expect": "C:/de-course/lecture-42/medallion.py",
-   "expectLines": [
-    "query = f\"SELECT city, count(*) AS orders, sum(amount) AS sales {kept}\""
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 0.53,
    "fixtures": {},
@@ -2118,9 +1996,7 @@
    ],
    "lines": [],
    "expect": "C:/de-course/lecture-42/medallion.py",
-   "expectLines": [
-    "gold = duckdb.sql(query).to_arrow_table()"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 0.51,
    "fixtures": {},
@@ -2144,16 +2020,7 @@
    ],
    "lines": [],
    "expect": "",
-   "expectLines": [
-    "FAIL - bronze rows (keep every row, bad ones too)",
-    "FAIL - append (no table was written)",
-    "FAIL - newest (nothing was returned)",
-    "FAIL - merge (nothing was merged)",
-    "Alexandria  175   32472.01",
-    "Cairo       182   33623.04",
-    "Tanta       185   35718.02",
-    "Zifta       189   35311.18"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 2.04,
    "fixtures": {},
@@ -2177,16 +2044,7 @@
    ],
    "lines": [],
    "expect": "",
-   "expectLines": [
-    "FAIL - bronze rows (keep every row, bad ones too)",
-    "FAIL - append (no table was written)",
-    "FAIL - newest (nothing was returned)",
-    "FAIL - merge (nothing was merged)",
-    "Alexandria  175   32472.01",
-    "Cairo       182   33623.04",
-    "Tanta       185   35718.02",
-    "Zifta       189   35311.18"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 3.44,
    "fixtures": {},
@@ -2339,9 +2197,7 @@
    ],
    "lines": [],
    "expect": "C:/de-course/lecture-42/medallion.py",
-   "expectLines": [
-    "table = DeltaTable(path, version=version)"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 0.52,
    "fixtures": {},
@@ -2378,9 +2234,7 @@
    ],
    "lines": [],
    "expect": "C:/de-course/lecture-42/medallion.py",
-   "expectLines": [
-    "old = table.to_pyarrow_table(engine=\"datafusion\")"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 0.51,
    "fixtures": {},
@@ -2428,16 +2282,7 @@
    ],
    "lines": [],
    "expect": "",
-   "expectLines": [
-    "FAIL - bronze rows (keep every row, bad ones too)",
-    "FAIL - append (no table was written)",
-    "FAIL - newest (nothing was returned)",
-    "FAIL - merge (nothing was merged)",
-    "Updated 748 orders, amount = 0",
-    "Alexandria  175   32472.01",
-    "Cairo       182   33623.04",
-    "Tanta       185   35718.02"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 5.24,
    "fixtures": {},
@@ -2461,16 +2306,7 @@
    ],
    "lines": [],
    "expect": "",
-   "expectLines": [
-    "FAIL - bronze rows (keep every row, bad ones too)",
-    "FAIL - append (no table was written)",
-    "FAIL - newest (nothing was returned)",
-    "FAIL - merge (nothing was merged)",
-    "Updated 748 orders, amount = 0",
-    "Alexandria  175   32472.01",
-    "Cairo       182   33623.04",
-    "Tanta       185   35718.02"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 3.4,
    "fixtures": {},
@@ -2532,16 +2368,7 @@
    ],
    "lines": [],
    "expect": "",
-   "expectLines": [
-    "version 3: UPDATE",
-    "version 2: MERGE",
-    "version 1: MERGE",
-    "version 0: WRITE",
-    "Version 2: 748 orders, 140213.15",
-    "Now      : 748 orders, 0.00",
-    "PASS - p28",
-    "--- p29 Bring It Back"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 4.24,
    "fixtures": {},
@@ -2565,16 +2392,7 @@
    ],
    "lines": [],
    "expect": "",
-   "expectLines": [
-    "version 3: UPDATE",
-    "version 2: MERGE",
-    "version 1: MERGE",
-    "version 0: WRITE",
-    "Version 2: 748 orders, 140213.15",
-    "Now      : 748 orders, 0.00",
-    "PASS - p28",
-    "--- p29 Bring It Back"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 3.2,
    "fixtures": {},
@@ -2633,13 +2451,7 @@
    ],
    "lines": [],
    "expect": "",
-   "expectLines": [
-    "Restored : version 2, saved as version 4",
-    "Alexandria  175   32472.01",
-    "Cairo       182   33623.04",
-    "Tanta       185   35718.02",
-    "Zifta       189   35311.18"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 3.24,
    "fixtures": {},
@@ -2663,13 +2475,7 @@
    ],
    "lines": [],
    "expect": "",
-   "expectLines": [
-    "Restored : version 2, saved as version 4",
-    "Alexandria  175   32472.01",
-    "Cairo       182   33623.04",
-    "Tanta       185   35718.02",
-    "Zifta       189   35311.18"
-   ],
+   "expectLines": [],
    "linesAfter": 0,
    "pad": 3.48,
    "fixtures": {},
