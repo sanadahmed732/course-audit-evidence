@@ -39,6 +39,15 @@ SQL-DELETE-AT-ZERO  a typeat into a target that inherits nothing on Enter - .sql
                 there is nothing to clear, and the Delete joins the next line onto this one - fct_trips
                 welded exactly that way. The .sql form is {ENTER}, {END}, {ENTER}, {HOME}, {HOME}, payload.
 
+FAILS-BY-DESIGN  a beat that declares allow_fail must also declare fails_by_design - the phrases the
+                page is meant to show - and a beat that declares fails_by_design must declare allow_fail.
+                One without the other is a declaration nobody can check: the exit code says a failure is
+                expected and the phrases say which one, and a reader needs both to tell a page that
+                teaches an error from a page that has one. The phrases must be a FAILURE SHAPE - WRONG,
+                FAIL, STOPPED:, or ERROR= with a non-zero count - because PASS=1 WARN=0 ERROR=0 is a page
+                proving there are no errors, and matching the bare word ERROR would fail two thirds of
+                the course.
+
 REPLACE-ONE-HOME  a line replace that selects to the end (`key:+{END}`) after only one `key:{HOME}`.
                 One Home lands on the first non-blank column, so the selection starts after the old
                 indentation and the new payload's indent is added to it - the line ends up over-indented
@@ -78,6 +87,7 @@ def main():
     j = json.load(open(path, encoding='utf-8'))
     welded, nocursor, goto, onehome, unnorm, unproven = [], [], [], [], [], []
     ymlunclear, sqldelete = [], []
+    fbdesign = []
     for b in j.get('beats', []):
         bid = b.get('id', '?')
         for kind, txt in payloads(b):
@@ -157,6 +167,23 @@ def main():
             if not any(CURSOR.match(x) for x in before):
                 nocursor.append((bid, s[7:][:70]))
             break
+    # FAILS-BY-DESIGN: the pair, both ways, plus the shape of each phrase.
+    FAILSHAPE = re.compile(r'\bWRONG\b|\bFAIL\b|STOPPED:|ERROR=[1-9]')
+    for b in j.get('beats', []):
+        bid = b.get('id', '?')
+        af = b.get('allow_fail')
+        fbd = b.get('fails_by_design')
+        if af is not None and not fbd:
+            fbdesign.append((bid, 'allow_fail declared with no fails_by_design - the code says a failure is expected, nothing says which'))
+            continue
+        if fbd and af is None:
+            fbdesign.append((bid, 'fails_by_design declared with no allow_fail - the page expects a failure but the take would fail on it'))
+            continue
+        if fbd:
+            if isinstance(fbd, str): fbd = [fbd]
+            for ph in fbd:
+                if not FAILSHAPE.search(str(ph)):
+                    fbdesign.append((bid, 'fails_by_design phrase is not a failure shape: %r - PASS=1 WARN=0 ERROR=0 is a page proving there are no errors' % str(ph)[:60]))
     print('== %s lecture=%s beats=%d' % (path, j.get('lecture'), len(j.get('beats', []))))
     for bid, kind, line in welded:
         print('WELDED-COMMENT beat=%s %s %r' % (bid, kind, line))
@@ -164,6 +191,8 @@ def main():
         print('INDENT-UNNORMALISED beat=%s payload=%s homes=%d' % (bid, pay, homes))
     for bid, pay in unproven:
         print('UNPROVEN-INDENT beat=%s payload=%s' % (bid, pay))
+    for bid, why in fbdesign:
+        print('FAILS-BY-DESIGN beat=%s %s' % (bid, why))
     for bid, pay in ymlunclear:
         print('YML-INDENT-NOT-CLEARED beat=%s payload=%s' % (bid, pay))
     for bid, pay in sqldelete:
@@ -175,9 +204,9 @@ def main():
     for bid, txt in nocursor:
         tag = 'INTENTIONAL' if bid in intentional else 'TYPEAT-NO-CURSOR'
         print('%-16s beat=%s typeat=%r' % (tag, bid, txt))
-    bad = len(welded) + len(goto) + len(onehome) + len(unnorm) + len(ymlunclear) + len(sqldelete) + len([1 for bid, _ in nocursor if bid not in intentional])
-    print('BEATSET-TEXT %s welded=%d no_cursor=%d goto_no_jump=%d replace_one_home=%d indent_unnormalised=%d yml_indent_not_cleared=%d sql_delete_at_zero=%d unproven_indent=%d intentional=%d failed=%d' % (
-        'PASS' if bad == 0 else 'FAIL', len(welded), len(nocursor), len(goto), len(onehome), len(unnorm), len(ymlunclear), len(sqldelete), len(unproven), len(intentional), bad))
+    bad = len(welded) + len(goto) + len(onehome) + len(unnorm) + len(ymlunclear) + len(sqldelete) + len(fbdesign) + len([1 for bid, _ in nocursor if bid not in intentional])
+    print('BEATSET-TEXT %s welded=%d no_cursor=%d goto_no_jump=%d replace_one_home=%d indent_unnormalised=%d yml_indent_not_cleared=%d sql_delete_at_zero=%d fails_by_design=%d unproven_indent=%d intentional=%d failed=%d' % (
+        'PASS' if bad == 0 else 'FAIL', len(welded), len(nocursor), len(goto), len(onehome), len(unnorm), len(ymlunclear), len(sqldelete), len(fbdesign), len(unproven), len(intentional), bad))
     return 0 if bad == 0 else 1
 
 if __name__ == '__main__':
