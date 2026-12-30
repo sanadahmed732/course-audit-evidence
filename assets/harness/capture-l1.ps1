@@ -4791,6 +4791,11 @@ if (-not $rec.HasExited) { try { $rec.Kill() } catch {}; Start-Sleep -Seconds 2 
 $mkvLen = 0
 if (Test-Path $mkv) { $mkvLen = (Get-Item $mkv).Length }
 Log ("REC_EXITED=" + $rec.HasExited + " MKV_BYTES=" + $mkvLen)
+# REC-SECS: how long the recorder actually ran. The clip that lands in out/ must be this long, or it
+# is not this run's footage. Measured here, at the stop, not later.
+$script:recSecs = -1
+try { if ($script:recStart) { $script:recSecs = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 1) } } catch { }
+Log ('REC-SECS=' + $script:recSecs)
 if ($mkvLen -lt 10000) { throw 'RECORDER_EMPTY' }
 
 $take = Join-Path $OutDir ($Id + '.mp4')
@@ -4834,6 +4839,11 @@ if ($TakeMode -eq 'full') {
     $vfArg = ('crop=' + $cw + ':' + $ch + ':' + $cx + ':' + $cy + ',scale=1680:640')
   }
 }
+# CLIP-FRESH (Main, 30 Dec 08:10): out/ is committed to the branch, so the take name that does not
+# carry the run can be holding a previous take. Deleting it before the encode means a failed encode
+# leaves no file at all and TAKE_MISSING fires, instead of leaving lecture 1's rehearsal in place
+# looking like this run's footage.
+if (Test-Path -LiteralPath $take) { Remove-Item -LiteralPath $take -Force }
 if ($vfArg) {
   Log ('CROP=' + $vfArg)
   & $ffmpeg -hide_banner -loglevel error -y -i $mkv -vf $vfArg -c:v libx264 -preset superfast -crf 20 -pix_fmt yuv420p -movflags +faststart $take 2>&1 | ForEach-Object { Log ("REMUX=" + $_) }
@@ -4851,6 +4861,25 @@ $wantGeom = '1680,640'
 if ($TakeMode -eq 'full') { $wantGeom = '1920,1080' }
 if ($gd -notmatch ('^' + $wantGeom)) { throw ('TAKE-GEOM-MISMATCH: expected ' + ($wantGeom -replace ',','x') + ', got ' + $gd) }
 Log ("TAKE=" + $take + " BYTES=" + (Get-Item $take).Length)
+# CLIP-IDENTITY (Main, 30 Dec 08:10): TAKE-HEALTH asserted only that the clip existed and was not
+# zero bytes, and the loader never read that line at all - only TAKE-VERDICT decides the run. So a
+# clip from another lecture could stand in for this take and nothing said a word: on 48/2 the clip
+# sitting in out/ was lecture 1's rehearsal, 298.9 s, while the run reached AT=413. A clip now has to
+# be at least as long as the recording that produced it, and its hash, its length and the recording's
+# length are written into the health line and the verdict.
+$script:clipMd5 = ''
+$script:clipSecs = -1
+try { $script:clipMd5 = (Get-FileHash -Algorithm MD5 -LiteralPath $take).Hash.ToLower() } catch { }
+try {
+  $dsec = (& ffprobe -v error -show_entries format=duration -of csv=p=0 $take 2>&1 | Out-String).Trim()
+  if ($dsec) { $script:clipSecs = [double]$dsec }
+} catch { }
+if ($script:clipSecs -le 0) {
+  Log ('CLIP-UNMEASURED take=' + $take + ' - ffprobe gave no duration; the clip length is unknown, not wrong')
+} elseif ($script:recSecs -gt 0 -and $script:clipSecs -lt ($script:recSecs - 3)) {
+  throw ('CLIP-STALE: the clip is ' + $script:clipSecs + ' s but this run recorded ' + $script:recSecs + ' s - ' + $take + ' is not this take')
+}
+Log ('CLIP-IDENTITY md5=' + $script:clipMd5 + ' secs=' + $script:clipSecs + ' rec_secs=' + $script:recSecs + ' take=' + $take)
 $capIdEarly = $next.id
 $capTakeEarly = Join-Path $OutDir ($capIdEarly + '.mp4')
 Copy-Item $take $capTakeEarly -Force
@@ -5042,9 +5071,13 @@ if ($script:expectText -and $script:expectText.Count -gt 0) {
 if ($script:fileFail -ne 0) {
   throw ('FILE-GATE: ' + $script:fileFail + ' file check(s) failed on this take; a take whose saved file does not match what was asked for is not delivered')
 }
-$hl = 'TAKE-HEALTH=' + $health + ' sync_unmeasured=' + $syncUnmeasured.Count + ' beats=' + $beatsOut + ' pages=' + $pageCount + ' opened_ok=' + $script:openOk + ' opened_fail=' + $script:openFail + ' verify_fail=' + $script:verifyFail + ' files_checked=' + $script:fileCheck + ' files_fail=' + $script:fileFail + ' clip=' + $capTake + ' bytes=' + $takeBytes + ' inputs=main@' + $env:GITHUB_SHA + ' run=' + $env:GITHUB_RUN_ID
+$hl = 'TAKE-HEALTH=' + $health + ' sync_unmeasured=' + $syncUnmeasured.Count + ' beats=' + $beatsOut + ' pages=' + $pageCount + ' opened_ok=' + $script:openOk + ' opened_fail=' + $script:openFail + ' verify_fail=' + $script:verifyFail + ' files_checked=' + $script:fileCheck + ' files_fail=' + $script:fileFail + ' clip=' + $capTake + ' bytes=' + $takeBytes + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }) + ' inputs=main@' + $env:GITHUB_SHA + ' run=' + $env:GITHUB_RUN_ID
 Log $hl
 Write-Host $hl
+# HEALTH-STOPS (Main, 30 Dec 08:10): this summary was computed, printed, and then ignored - the
+# loader reads TAKE-VERDICT and nothing else, so a health of fail still ended in TAKE-VERDICT=PASS.
+# A summary that cannot stop a take is decoration. It stops it now, after the line is written.
+if ($health -ne 'pass') { throw ('TAKE-HEALTH-FAIL ' + $hl) }
 try {
   $anchorOut = @()
   foreach ($an in $script:beatAnchors) { $anchorOut += ('  {"beat":"' + $an[0] + '","anchor":' + $an[1] + ',"own_start":' + $an[2] + '}') }
@@ -5073,5 +5106,5 @@ try {
 
 # TAKE-VERDICT=PASS: the only place this line is written. Everything above it - the preflight gate,
 # every beat, OPEN-FAIL, INDENT-GATE, the geometry check and CAPTAKE - has already run.
-Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count)
+Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }))
 try { Set-Content -LiteralPath $script:verdictOut -Value ('PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count) -Encoding utf8 } catch { }
