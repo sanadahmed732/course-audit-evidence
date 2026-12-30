@@ -282,6 +282,92 @@
     "INDENT-UNNORMALISED",
     "REPLACE-ONE-HOME"
    ]
+  },
+  {
+   "name": "partial count with no provenance is refused",
+   "beatset": {
+    "lecture": 1,
+    "beats": [
+     {
+      "id": "X1",
+      "lines": [
+       "python upload.py s3://lake/"
+      ],
+      "expectLines": [
+       "Bucket   : lake"
+      ],
+      "allow_fail": {
+       "n": 1,
+       "code": 1
+      },
+      "fails_by_design": [
+       "Created  : 0 of 3"
+      ]
+     }
+    ]
+   },
+   "expect": [
+    "FAILS-BY-DESIGN"
+   ],
+   "must_not": []
+  },
+  {
+   "name": "partial count the page predicts, with a non-zero exit, is accepted",
+   "beatset": {
+    "lecture": 1,
+    "beats": [
+     {
+      "id": "X2",
+      "lines": [
+       "python upload.py s3://lake/"
+      ],
+      "expectLines": [
+       "Bucket   : lake",
+       "Created  : 0 of 3",
+       "Verified : 2 of 3"
+      ],
+      "allow_fail": {
+       "n": 1,
+       "code": 1
+      },
+      "fails_by_design": [
+       "Created  : 0 of 3"
+      ]
+     }
+    ]
+   },
+   "expect": [],
+   "must_not": [
+    "FAILS-BY-DESIGN"
+   ]
+  },
+  {
+   "name": "partial count with a zero exit is refused even when predicted",
+   "beatset": {
+    "lecture": 1,
+    "beats": [
+     {
+      "id": "X3",
+      "lines": [
+       "python upload.py s3://lake/"
+      ],
+      "expectLines": [
+       "Created  : 0 of 3"
+      ],
+      "allow_fail": {
+       "n": 1,
+       "code": 0
+      },
+      "fails_by_design": [
+       "Created  : 0 of 3"
+      ]
+     }
+    ]
+   },
+   "expect": [
+    "FAILS-BY-DESIGN"
+   ],
+   "must_not": []
   }
  ]
 }
