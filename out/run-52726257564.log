@@ -705,3 +705,121 @@ ok
 10:06:48 PAGE-CLOSE-CLEAR-OPEN page=q05 file=C:\course\48\bike-warehouse\models\marts\dim_members.sql
 10:06:48 BEAT_START=Q06_C1 AT=271.132
 10:06:48 BEAT-ANCHOR beat=Q06_C1 source=cmd-end at=266.726 own-start=271.132
+10:06:49 PUSH-OK beat=Q06_C1 15/58 branch=capture/l48p2 add=0 commit=0
+10:06:49 FIXTURE-OK Q06_C1
+10:06:50 GUI=wait 500
+10:06:51 BEAT_START=Q06_C2 AT=274.349
+10:06:51 FIXTURE-OK Q06_C2
+10:06:52 GUI=wait 500
+10:06:53 BEAT_START=Q06_C3 AT=276.069
+10:06:53 FIXTURE-OK Q06_C3
+10:06:53 GUI=wait 500
+10:06:54 BEAT_START=Q07_C1 AT=277.796
+10:06:54 FIXTURE-OK Q07_C1
+10:06:54 TYPE-MS beat=Q07_C1 ms=110
+10:06:55 GUI=wait 600
+10:06:55 GUIOPEN target=C:/course/48/bike-warehouse/models/marts/fct_trips.sql exists=True rel=fct_trips.sql
+10:07:03 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+10:07:04 GUI=cli-open target=C:\course\48\bike-warehouse\models\marts\fct_trips.sql
+10:07:06 GUI=probe0 opened=True title=fct_trips.sql - course - Visual Studio Code [Administrator]
+10:07:06 GUI=cli-open fct_trips.sql opened=True
+10:07:06 GUIWINDOW=0,0,1920,1080 FULL=True title fct_trips.sql - course - Visual Studio Code [Administrator]
+10:07:06 GUI=open C:/course/48/bike-warehouse/models/marts/fct_trips.sql route=quickopen-or-newfile
+10:07:06 EDITOR-ALREADY-FULL
+10:07:06 GUIWINDOW=,,, HWND=197266
+10:07:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:07:07 GUI=open C:/course/48/bike-warehouse/models/marts/fct_trips.sql refullscreen=asserted
+10:07:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:07:08 GUI=overlay-dismiss esc=2
+10:07:08 OPEN-OK file=fct_trips.sql title=fct_trips.sql - course - Visual Studio Code [Administrator]
+10:07:09 GUI=wait 1500
+10:07:09 KEY=Q07_C1 value=^g
+10:07:09 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:07:10 GUI=key ^g
+10:07:10 KEY=Q07_C1 value=1
+10:07:10 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:07:11 GUI=key 1
+10:07:11 KEY=Q07_C1 value={ENTER}
+10:07:11 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:07:12 GUI=key {ENTER}
+10:07:12 KEY=Q07_C1 value={END}
+10:07:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:07:12 GUI=key {END}
+10:07:12 KEY=Q07_C1 value={ENTER}
+10:07:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:07:13 GUI=key {ENTER}
+10:07:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:07:21 TYPE-PACE chars=62 steadyMs=7955 perchar=130 typeMs=110
+10:07:22 GUI=typeat len=62
+10:07:22 INDENT-GATE-SOURCE file=fct_trips.sql
+10:07:22 INDENT-PENDING beat=Q07_C1 chars=62 file=[C:\course\48\bike-warehouse\models\marts\fct_trips.sql] pending=1
+10:07:23 GUI=wait 500
+10:07:23 KEY=Q07_C1 value=^s
+10:07:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:07:23 GUI=typed len=552 path=C:\course\48\bike-warehouse\models\marts\fct_trips.sql
+10:07:26 GUI=savecheck path=C:\course\48\bike-warehouse\models\marts\fct_trips.sql bytes=537 buffer=[fct_trips.sql - course - Visual Studio Code [Administrator]] typed-as=[C:\course\48\bike-warehouse\models\marts\fct_trips.sql]
+10:07:26 OPEN-OK file=fct_trips.sql title=[fct_trips.sql - course - Visual Studio Code [Administrator]] after=save
+10:07:26 INDENT-PARSE why=save file=fct_trips.sql ext=.sql result=none
+10:07:26 INDENT-GATE ok why=save file=fct_trips.sql lines=1
+10:07:26 INDENT-GATE-DONE why=save files=1 lines=1
+10:07:26 GUI=file-after path=C:\course\48\bike-warehouse\models\marts\fct_trips.sql chars=537 sha=939c5e963731e8de2fdefbfcc84c8a860e12032b942a9482b10f43e5f0828498
+10:07:26 GUI=file-text -- One row for each trip that ended. Nothing in this file may change that. | {{ config(materialized='incremental', unique_key='trip_id') }} | select |     trips.trip_id, |     coalesce(members.member_id, -1) as member_id, |     trips.station_id, |     trips.day, |     trips.start_hour, |     trips.minutes, |     paid.amount as money, |     trips.loaded_at | from {{ ref('stg_trips') }} as trips | left join {{ ref('stg_payments') }} as paid on paid.trip_id = trips.trip_id | left join {{ ref('stg_members') }} as members on members.member_id = trips.member_id |  |
+10:07:27 GUI=wait 1200
+10:07:28 TERMFOCUS=True fg=393602 term=393602 editor=197266
+10:07:28 GUI=wait 500
+10:07:29 SAVE-EDITOR beat=Q07_C1
+10:07:29 LINEOK-CONTAINS=C:/course/48/bike-warehouse/models/marts/fct_trips.sql want=1 file=14
+10:07:31 BEAT_START=Q07_C2 AT=313.979
+10:07:31 FIXTURE-OK Q07_C2
+10:07:32 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+10:07:32 PROMPT-ROW-TOP y=249 green=0 cand=0,0,0,0
+10:07:32 PROMPTWAIT=skip not-foreground
+skip
+10:07:32 PROMPT-ROW-TOP y=249 green=0 cand=0,0,0,0
+10:07:32 PROMPTWAIT=skip not-foreground
+skip
+10:07:32 PROMPT-ROW-TOP y=249 green=0 cand=0,0,0,0
+10:07:32 CLEAR-FALLBACK ctrl-l ink 770->508 noread=2
+10:07:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:07:32 PROMPTWAIT=skip not-foreground
+skip
+10:07:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:07:32 PROMPTWAIT=skip not-foreground
+skip
+10:07:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:07:33 CLEAR-FALLBACK ctrl-l ink 508->508 noread=2
+10:07:33 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+10:07:33 TERMCLEAR-PRE=Q07_C2
+10:07:33 TYPE-MS beat=Q07_C2 ms=110
+10:07:34 TERMFOCUS=True fg=393602 term=393602 editor=197266
+10:07:35 GUI=wait 500
+10:07:37 TERMFIT rect=0,0,1920,777 ok=True
+10:07:37 TERMFOCUS=True fg=393602 term=393602 editor=197266
+10:07:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:07:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:07:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:07:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:07:38 PROMPTWAIT=settled-ink waited=0.88 green=0 ink=4 cmdclock=68.07
+ok
+10:07:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:07:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:07:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:07:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:07:39 PROMPTWAIT=settled-ink waited=0.82 green=0 ink=4 cmdclock=69.04
+ok
+10:07:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:07:39 CLEAR-FALLBACK ctrl-l ink 577->577 noread=2
+10:07:39 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+10:07:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:07:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:07:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:07:41 PROMPTWAIT=settled-ink waited=0.8 green=0 ink=3 cmdclock=70.81
+ok
+10:07:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:07:41 LINE-CLEAR ctrl-u dbt run -s fct_trips
+10:07:44 TYPED=dbt run -s fct_trips T=327.533
+10:07:44 TYPE-RATE beat=Q07_C2 chars=20 typeMs=beatset perChar=110
+10:07:44 TYPE-END at=10:07:44.735 cmd=dbt run -s fct_trips
+10:07:45 TYPED-CHECK beat=Q07_C2 typed=20 declared=20 lines=1 matched=1
+10:07:47 PAGE-CLOSE-CLEAR-OPEN page=q07 file=C:\course\48\bike-warehouse\models\marts\fct_trips.sql
+10:07:47 BEAT_START=Q08_C1 AT=329.963
