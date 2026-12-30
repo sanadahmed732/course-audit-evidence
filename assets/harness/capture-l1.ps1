@@ -2681,7 +2681,7 @@ if (Test-Path $bsFile) {
   $sessionBeats = @()
   # fixtures and afterSha used to be dropped here, so no beat in a GUI run was ever checked
   # against its declared hashes: the check ran, found nothing to compare, and stayed silent.
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; cwd = [string]$b.cwd; narrWindow = [double]$b.narrWindow; chars = [int]$b.chars; front = [string]$b.front; frontHold = [double]$b.frontHold; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
+  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; cwd = [string]$b.cwd; narrWindow = [double]$b.narrWindow; chars = [int]$b.chars; front = [string]$b.front; frontHold = [double]$b.frontHold; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha; allow_fail = $b.allow_fail } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   # TYPE-MS-REQUIRED (Main, 30 Dec 05:10): a silent default is the same defect as a gate reading the
@@ -3146,7 +3146,23 @@ if ($want -eq 'PROBE') {
             if ($expectCode -ge 0 -and $cn -eq $expectCode -and ($expectIdx -eq 0 -or ($ci + 1) -eq $expectIdx)) { continue }
             $unexpected += ('#' + ($ci + 1) + '=' + $cn)
           }
-          Log ('COMMAND-EXIT codes=' + (($newCodes | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' allow_fail=' + ($af | ConvertTo-Json -Compress -ErrorAction SilentlyContinue) + ' expect_cmd=' + $expectIdx + ' expect_code=' + $expectCode + ' unexpected=' + (($unexpected -join ',') ))
+          # A DECLARATION THAT CANNOT BE APPLIED IS NOT A DECLARATION (Main, 30 Dec): if n points past
+          # the entries the beat produced, the declaration was never exercised - refuse instead of
+          # passing quietly with an index that matched nothing.
+          $declaredCmd = ''
+          if ($expectCode -ge 0 -and $expectIdx -ge 1 -and $expectIdx -le $script:lastBeatLines.Count) { $declaredCmd = [string]$script:lastBeatLines[$expectIdx - 1] }
+          if ($declaredCmd.Length -gt 90) { $declaredCmd = $declaredCmd.Substring(0, 90) }
+          Log ('COMMAND-EXIT codes=' + (($newCodes | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' entries=' + $newCodes.Count + ' typed_lines=' + $script:lastBeatLines.Count + ' allow_fail=' + ($af | ConvertTo-Json -Compress -ErrorAction SilentlyContinue) + ' n=' + $expectIdx + ' code=' + $expectCode + ' cmd="' + $declaredCmd + '" unexpected=' + (($unexpected -join ',')))
+          # THE INDEX MUST BE UNAMBIGUOUS (Main, 30 Dec): one entry per prompt cycle, one prompt per
+          # typed line - but a blank or comment-only line also costs a prompt cycle and adds an entry,
+          # which would shift every index after it. A declared beat whose entry count does not equal its
+          # typed-line count is ambiguous and refuses rather than guessing.
+          if ($expectCode -ge 0 -and $newCodes.Count -ne $script:lastBeatLines.Count) {
+            throw ('COMMAND-EXIT-INDEX-AMBIGUOUS: beat ' + $script:lastBeatId + ' typed ' + $script:lastBeatLines.Count + ' line(s) but produced ' + $newCodes.Count + ' exit entries - the declared index cannot be trusted; remove blank and comment-only lines from this beat')
+          }
+          if ($expectCode -ge 0 -and $expectIdx -ge 1 -and $expectIdx -gt $newCodes.Count) {
+            throw ('COMMAND-EXIT-DECLARATION-UNUSED: beat ' + $script:lastBeatId + ' declares allow_fail for command ' + $expectIdx + ' but the beat produced only ' + $newCodes.Count + ' exit entries - the declaration cannot be applied')
+          }
           if ($unexpected.Count -gt 0) {
             throw ('COMMAND-EXIT-NONZERO: beat ' + $script:lastBeatId + ' ended with exit ' + ($unexpected -join ',') + ' and the page did not declare that code - the command in the film failed')
           }
@@ -3182,6 +3198,7 @@ if ($want -eq 'PROBE') {
     } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('COMMAND-ERROR-TEXT-UNREADABLE ' + $_.Exception.Message) }
     $script:lastBeatId = [string]$b.id
     $script:lastBeatAllowFail = $b.allow_fail
+    $script:lastBeatLines = @($b.lines)
     # FIXTURE-STALE: a page declares the state of the files it reads, and the harness checks it
     # before anything is filmed. Three defects came from this family: 5-P01 ran a day_total.py
     # that was still the five-line start, the five B pages ran the pre-edit size.py, ship.py and
@@ -3776,7 +3793,23 @@ if ($want -eq 'GUI') {
             if ($expectCode -ge 0 -and $cn -eq $expectCode -and ($expectIdx -eq 0 -or ($ci + 1) -eq $expectIdx)) { continue }
             $unexpected += ('#' + ($ci + 1) + '=' + $cn)
           }
-          Log ('COMMAND-EXIT codes=' + (($newCodes | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' allow_fail=' + ($af | ConvertTo-Json -Compress -ErrorAction SilentlyContinue) + ' expect_cmd=' + $expectIdx + ' expect_code=' + $expectCode + ' unexpected=' + (($unexpected -join ',') ))
+          # A DECLARATION THAT CANNOT BE APPLIED IS NOT A DECLARATION (Main, 30 Dec): if n points past
+          # the entries the beat produced, the declaration was never exercised - refuse instead of
+          # passing quietly with an index that matched nothing.
+          $declaredCmd = ''
+          if ($expectCode -ge 0 -and $expectIdx -ge 1 -and $expectIdx -le $script:lastBeatLines.Count) { $declaredCmd = [string]$script:lastBeatLines[$expectIdx - 1] }
+          if ($declaredCmd.Length -gt 90) { $declaredCmd = $declaredCmd.Substring(0, 90) }
+          Log ('COMMAND-EXIT codes=' + (($newCodes | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' entries=' + $newCodes.Count + ' typed_lines=' + $script:lastBeatLines.Count + ' allow_fail=' + ($af | ConvertTo-Json -Compress -ErrorAction SilentlyContinue) + ' n=' + $expectIdx + ' code=' + $expectCode + ' cmd="' + $declaredCmd + '" unexpected=' + (($unexpected -join ',')))
+          # THE INDEX MUST BE UNAMBIGUOUS (Main, 30 Dec): one entry per prompt cycle, one prompt per
+          # typed line - but a blank or comment-only line also costs a prompt cycle and adds an entry,
+          # which would shift every index after it. A declared beat whose entry count does not equal its
+          # typed-line count is ambiguous and refuses rather than guessing.
+          if ($expectCode -ge 0 -and $newCodes.Count -ne $script:lastBeatLines.Count) {
+            throw ('COMMAND-EXIT-INDEX-AMBIGUOUS: beat ' + $script:lastBeatId + ' typed ' + $script:lastBeatLines.Count + ' line(s) but produced ' + $newCodes.Count + ' exit entries - the declared index cannot be trusted; remove blank and comment-only lines from this beat')
+          }
+          if ($expectCode -ge 0 -and $expectIdx -ge 1 -and $expectIdx -gt $newCodes.Count) {
+            throw ('COMMAND-EXIT-DECLARATION-UNUSED: beat ' + $script:lastBeatId + ' declares allow_fail for command ' + $expectIdx + ' but the beat produced only ' + $newCodes.Count + ' exit entries - the declaration cannot be applied')
+          }
           if ($unexpected.Count -gt 0) {
             throw ('COMMAND-EXIT-NONZERO: beat ' + $script:lastBeatId + ' ended with exit ' + ($unexpected -join ',') + ' and the page did not declare that code - the command in the film failed')
           }
@@ -3812,6 +3845,7 @@ if ($want -eq 'GUI') {
     } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('COMMAND-ERROR-TEXT-UNREADABLE ' + $_.Exception.Message) }
     $script:lastBeatId = [string]$b.id
     $script:lastBeatAllowFail = $b.allow_fail
+    $script:lastBeatLines = @($b.lines)
     # BEAT-ANCHOR (Main, 30 Dec 07:59): the cut takes the narration length from the window start, so a
     # command beat that waited 740 s against a 14.6 s window left the following beat's voice pointing at
     # the middle of the wait. The following beat is anchored at the moment the previous command's wait
