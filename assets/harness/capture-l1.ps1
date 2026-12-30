@@ -945,7 +945,7 @@ Log 'CLEARED_LAUNCHER'
 Start-Sleep -Milliseconds 700
 $udd = Join-Path $env:TEMP 'vscode-editor-profile'
 New-Item -ItemType Directory -Force (Join-Path $udd 'User') | Out-Null
-$settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.wordWrap":"on","editor.wordWrapColumn":200,"editor.autoClosingBrackets":"never","editor.autoClosingQuotes":"never","editor.autoClosingOvertype":"never","editor.autoSurround":"never","editor.tabSize":2,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
+$settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.autoIndentOnPaste":false,"editor.formatOnType":false,"editor.trimAutoWhitespace":false,"editor.wordWrap":"on","editor.wordWrapColumn":200,"editor.autoClosingBrackets":"never","editor.autoClosingQuotes":"never","editor.autoClosingOvertype":"never","editor.autoSurround":"never","editor.tabSize":4,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
 [System.IO.File]::WriteAllText((Join-Path $udd 'User\settings.json'), $settings, $u)
   Log ('GUIPROFILE=' + $udd)
   # The warm window runs on $udd, but a beat that TYPES `code .` in the shell starts Code.exe
@@ -3255,6 +3255,30 @@ if ($want -eq 'GUI') {
           TypeText $tat
           Start-Sleep -Milliseconds 600
           Log ('GUI=typeat len=' + $tat.Length)
+          # INDENT-GATE (Main, 30 Dec): the screen must hold the line the beatset asked for, spaces
+          # included. 11/2 filmed 26 s of IndentationError because nothing compared the typed text
+          # with the line that ended up in the buffer. Read the current line and compare it.
+          try {
+            [System.Windows.Forms.SendKeys]::SendWait('{HOME}')
+            Start-Sleep -Milliseconds 130
+            [System.Windows.Forms.SendKeys]::SendWait('+{END}')
+            Start-Sleep -Milliseconds 160
+            try { Set-Clipboard -Value '' } catch { }
+            [System.Windows.Forms.SendKeys]::SendWait('^c')
+            Start-Sleep -Milliseconds 260
+            $gotLine = ([string](Get-Clipboard -Raw)) -replace "`r", '' -replace "`n", ''
+            [System.Windows.Forms.SendKeys]::SendWait('{RIGHT}')
+            $wantArr = ($tat -split "`n")
+            $wantLast = [string]$wantArr[$wantArr.Count - 1]
+            if ($gotLine -ne $wantLast) {
+              Log ('INDENT-GATE-FAIL want=[' + $wantLast + '] got=[' + $gotLine + ']')
+              throw ('INDENT-GATE: the editor line does not match the beatset text, spaces included (want [' + $wantLast + '] got [' + $gotLine + '])')
+            }
+            Log ('INDENT-GATE ok len=' + $gotLine.Length)
+          } catch {
+            if ($_.Exception.Message -like 'INDENT-GATE:*') { throw }
+            Log ('INDENT-GATE-SKIP ' + $_.Exception.Message)
+          }
         } elseif ($st -match '^type:(?s)(.*)$') {
           FocusCode
           # Rule: a beat that writes into a file which already has content clears it first.
