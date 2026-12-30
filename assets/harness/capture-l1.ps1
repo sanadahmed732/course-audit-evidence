@@ -5184,7 +5184,8 @@ if ($want -eq 'GUI') {
                   $x = [regex]::Replace($x, '\[(?:Errno|errno|WinError|Windows error)\s*\d+\]', '[OSERR]')
                   $x = [regex]::Replace($x, 'No such file or directory', 'NOTFOUND')
                   $x = [regex]::Replace($x, 'The system cannot find the (?:path|file) specified', 'NOTFOUND')
-                  return $x
+                  return $x.TrimEnd('.', ' ')
+
                 }
                 $kind = 'text-differs'
                 foreach ($one in @($miss)) {
