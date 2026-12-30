@@ -4054,6 +4054,12 @@ if ($want -eq 'GUI') {
             }
             $fp = $script:openPath
             if ($fp -and (Test-Path -LiteralPath $fp)) {
+              # SAVED-CLEARS-PENDING (Main, 30 Dec 06:34): the save wrote 72 bytes and INDENT-GATE
+              # passed from disk, and the take still failed OPEN-FAIL-UNSAVED because pendingSavePath
+              # was still set from the deferred open. A file that exists on disk after ^s is saved:
+              # clear the pending state that the deferred open left behind.
+              $script:pendingSavePath = $null
+              $script:pendingOpenLeaf = $null
               # the file exists now: the page's typed lines are compared against it from disk
               $script:beatOpenPath = [string]$fp
               Check-PageIndent 'save'
