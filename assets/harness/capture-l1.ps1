@@ -2681,7 +2681,33 @@ if (Test-Path $bsFile) {
   $sessionBeats = @()
   # fixtures and afterSha used to be dropped here, so no beat in a GUI run was ever checked
   # against its declared hashes: the check ran, found nothing to compare, and stayed silent.
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; cwd = [string]$b.cwd; narrWindow = [double]$b.narrWindow; chars = [int]$b.chars; front = [string]$b.front; frontHold = [double]$b.frontHold; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha; allow_fail = $b.allow_fail } }
+  # PASS THE BEAT THROUGH (Main, 30 Dec): this used to rebuild every beat from a hand-written list of
+  # field names, so a field nobody added to the list vanished without a word - allow_fail did exactly
+  # that and a probe filmed "allow_fail=null" on a page that declared it. The beat is copied whole and
+  # only the fields the harness genuinely transforms are overridden below. A new beatset field now
+  # reaches the code that reads it, and the next one will too.
+  foreach ($b in $bs.beats) {
+    $hb = @{}
+    foreach ($bp in $b.PSObject.Properties) { $hb[$bp.Name] = $bp.Value }
+    $hb['id'] = [string]$b.id
+    $hb['page'] = [string]$b.page
+    $hb['lines'] = @($b.lines)
+    $hb['setup'] = @($b.setup)
+    $hb['gui'] = @($b.gui)
+    $hb['verify'] = [string]$b.verify
+    $hb['expect'] = [string]$b.expect
+    $hb['expectLines'] = @($b.expectLines)
+    $hb['linesAfter'] = [int]$b.linesAfter
+    $hb['pad'] = [double]$b.pad
+    $hb['typeMs'] = [int]$b.typeMs
+    $hb['cwd'] = [string]$b.cwd
+    $hb['narrWindow'] = [double]$b.narrWindow
+    $hb['chars'] = [int]$b.chars
+    $hb['front'] = [string]$b.front
+    $hb['frontHold'] = [double]$b.frontHold
+    $hb['fixturesAbsent'] = @($b.fixturesAbsent)
+    $sessionBeats += $hb
+  }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   # TYPE-MS-REQUIRED (Main, 30 Dec 05:10): a silent default is the same defect as a gate reading the
