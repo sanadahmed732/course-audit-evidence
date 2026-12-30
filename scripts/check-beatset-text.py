@@ -77,6 +77,33 @@ def payloads(beat):
             out.append(('type', s[5:]))
     return out
 
+FAILSHAPE_OLD = re.compile(r'\bWRONG\b|\bFAIL\b|STOPPED:|ERROR=[1-9]')
+# FAILSHAPE (30 Dec, widened on Main's decision): the four tokens below were blind to the
+# failure conventions these films actually use - a checker that prints "0 of 6 passed" and
+# exits 1, a python script that raises FileNotFoundError. A rule that refuses a phrase the
+# command really prints is not strict, it is blind. The rule still refuses a phrase that a
+# PASSING run would also print ("Runs : 8", "Verified : 3 of 3", a cost table) - those are
+# the negative fixtures in assets/harness/fails-by-design-phrases.json and they must stay
+# refused forever. Run `check-beatset-text.py --self-test` after any change to this rule.
+FAILSHAPE = re.compile(
+    r'\bWRONG\b|\bFAIL(?:ED|URE|S)?\b|STOPPED:|ERROR\s*=\s*[1-9]'
+    r'|Traceback \(most recent call last\)'
+    r'|\b[A-Za-z_][\w.]*(?:Error|Exception|NoSuchObject)\b'
+    r'|\bNo such (?:file|table|bucket|object|key|directory)\b'
+    r'|\bnot found\b|\bnot built yet\b'
+    r'|\bNothing (?:is published|to build|to do)\b'
+    r'|\brefused\b|\bdenied\b|\binvalid\b|\bmissing\b|\bcannot\b|\bcan\'t\b'
+    r'|\bunknown\b|\bnone\b|\b0 object', re.I)
+def is_failure_shape(phrase):
+    t = str(phrase)
+    if FAILSHAPE.search(t):
+        return True
+    # "N of M passed" is a failure only when N is below M - "6 of 6 passed" proves nothing.
+    m = re.search(r'(\d+)\s+of\s+(\d+)\s+passed', t, re.I)
+    if m and int(m.group(1)) < int(m.group(2)):
+        return True
+    return False
+
 def main():
     if len(sys.argv) < 2:
         print('usage: check-beatset-text.py BEATSET.json [--intentional a,b,c]'); return 2
@@ -168,7 +195,7 @@ def main():
                 nocursor.append((bid, s[7:][:70]))
             break
     # FAILS-BY-DESIGN: the pair, both ways, plus the shape of each phrase.
-    FAILSHAPE = re.compile(r'\bWRONG\b|\bFAIL\b|STOPPED:|ERROR=[1-9]')
+
     for b in j.get('beats', []):
         bid = b.get('id', '?')
         af = b.get('allow_fail')
@@ -182,7 +209,7 @@ def main():
         if fbd:
             if isinstance(fbd, str): fbd = [fbd]
             for ph in fbd:
-                if not FAILSHAPE.search(str(ph)):
+                if not is_failure_shape(ph):
                     fbdesign.append((bid, 'fails_by_design phrase is not a failure shape: %r - PASS=1 WARN=0 ERROR=0 is a page proving there are no errors' % str(ph)[:60]))
     print('== %s lecture=%s beats=%d' % (path, j.get('lecture'), len(j.get('beats', []))))
     for bid, kind, line in welded:
@@ -209,5 +236,35 @@ def main():
         'PASS' if bad == 0 else 'FAIL', len(welded), len(nocursor), len(goto), len(onehome), len(unnorm), len(ymlunclear), len(sqldelete), len(fbdesign), len(unproven), len(intentional), bad))
     return 0 if bad == 0 else 1
 
+def self_test():
+    """Run the FAILS-BY-DESIGN shape rule against the fixture file.
+
+    The rule is a heuristic, and a heuristic that is only checked by eye drifts. Every phrase the
+    rule accepts and every phrase it must still refuse lives in assets/harness/fails-by-design-phrases.json.
+    A refusal that starts passing, or an acceptance that starts failing, is a bug in the rule and
+    exits non-zero here before it can reach a beatset.
+    """
+    import json, os
+    here = os.path.dirname(os.path.abspath(__file__))
+    path = os.path.join(here, '..', 'assets', 'harness', 'fails-by-design-phrases.json')
+    if not os.path.exists(path):
+        print('SELF-TEST-FAIL fixture file not found: %s' % os.path.normpath(path))
+        return 1
+    j = json.load(open(path, encoding='utf-8'))
+    bad = 0
+    for ph in j.get('accept', []):
+        if not is_failure_shape(ph):
+            print('SELF-TEST-FAIL refused a phrase it must accept: %r' % ph)
+            bad += 1
+    for ph in j.get('refuse', []):
+        if is_failure_shape(ph):
+            print('SELF-TEST-FAIL accepted a phrase it must refuse: %r' % ph)
+            bad += 1
+    print('FAILS-BY-DESIGN-SHAPES accept=%d refuse=%d failed=%d %s' % (
+        len(j.get('accept', [])), len(j.get('refuse', [])), bad, 'PASS' if bad == 0 else 'FAIL'))
+    return 0 if bad == 0 else 1
+
 if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1] == '--self-test':
+        sys.exit(self_test())
     sys.exit(main())
