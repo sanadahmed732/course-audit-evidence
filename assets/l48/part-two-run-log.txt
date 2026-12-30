@@ -1,0 +1,413 @@
+Linux 6.18.44-fc-v5705
+Python 3.14.11 compiled on Linux from the official source tag, time zone Africa/Cairo
+Core:   - installed: 1.12.8    The latest version of dbt-core could not be determined!   Make sure that the following URL is accessible:   https://pypi.org/pypi/dbt-core/json
+dbt-core                     1.12.8
+dbt-duckdb                   1.12.0
+duckdb                       2.0.1
+bash 5.2.21(1)-release
+NOT WINDOWS. NOT GIT BASH. VS Code, File Explorer and the harness were not run. ls runs as ls -F, as in Git Bash. Files are saved with CRLF, as VS Code does on Windows.
+One clean start with start_bikes.py, then every command of part one and part two in the order of filming, in one folder, with no reset. Raw output.
+
+--- q04
+$ cp later/marts.yml models/marts/
+(exit 0)
+In VS Code, open models/marts/marts.yml
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In models/marts/marts.yml, add a new line 13, sixteen spaces in: to: ref('dim_members')
+(typed by the build into the real file)
+[editor] In models/marts/marts.yml, add a new line 14, sixteen spaces in: field: member_id
+(typed by the build into the real file)
+[editor] saved, with CRLF
+$ dbt build
+14:13:05  Running with dbt=1.12.8
+14:13:05  Registered adapter: duckdb=1.12.0
+14:13:06  Found 9 models, 12 data tests, 4 sources, 530 macros
+14:13:06  
+14:13:06  Concurrency: 1 threads (target='dev')
+14:13:06  
+14:13:06  1 of 21 START sql table model bikes.dim_dates .................................. [RUN]
+14:13:06  1 of 21 OK created sql table model bikes.dim_dates ............................. [OK 30 in 0.16s]
+14:13:06  2 of 21 START sql view model bikes.stg_members ................................. [RUN]
+14:13:06  2 of 21 OK created sql view model bikes.stg_members ............................ [OK in 0.05s]
+14:13:06  3 of 21 START sql view model bikes.stg_payments ................................ [RUN]
+14:13:06  3 of 21 OK created sql view model bikes.stg_payments ........................... [OK in 0.03s]
+14:13:07  4 of 21 START sql view model bikes.stg_stations ................................ [RUN]
+14:13:07  4 of 21 OK created sql view model bikes.stg_stations ........................... [OK in 0.03s]
+14:13:07  5 of 21 START sql view model bikes.stg_trips ................................... [RUN]
+14:13:07  5 of 21 OK created sql view model bikes.stg_trips .............................. [OK in 0.03s]
+14:13:07  6 of 21 START test not_null_dim_dates_day ...................................... [RUN]
+14:13:07  6 of 21 PASS not_null_dim_dates_day ............................................ [PASS in 0.04s]
+14:13:07  7 of 21 START test unique_dim_dates_day ........................................ [RUN]
+14:13:07  7 of 21 PASS unique_dim_dates_day .............................................. [PASS in 0.02s]
+14:13:07  8 of 21 START sql table model bikes.dim_members ................................ [RUN]
+14:13:07  8 of 21 OK created sql table model bikes.dim_members ........................... [OK 80 in 0.03s]
+14:13:07  9 of 21 START sql view model bikes.int_trip_money .............................. [RUN]
+14:13:07  9 of 21 OK created sql view model bikes.int_trip_money ......................... [OK in 0.04s]
+14:13:07  10 of 21 START sql table model bikes.dim_stations .............................. [RUN]
+14:13:07  10 of 21 OK created sql table model bikes.dim_stations ......................... [OK 6 in 0.03s]
+14:13:07  11 of 21 START test accepted_values_dim_members_plan__monthly__pay_as_you_go__unknown  [RUN]
+14:13:07  11 of 21 PASS accepted_values_dim_members_plan__monthly__pay_as_you_go__unknown  [PASS in 0.01s]
+14:13:07  12 of 21 START test not_null_dim_members_member_id ............................. [RUN]
+14:13:07  12 of 21 PASS not_null_dim_members_member_id ................................... [PASS in 0.01s]
+14:13:07  13 of 21 START test unique_dim_members_member_id ............................... [RUN]
+14:13:07  13 of 21 PASS unique_dim_members_member_id ..................................... [PASS in 0.01s]
+14:13:07  14 of 21 START sql table model bikes.fct_trips ................................. [RUN]
+14:13:07  14 of 21 OK created sql table model bikes.fct_trips ............................ [OK 1488 in 0.03s]
+14:13:07  15 of 21 START test not_null_dim_stations_station_id ........................... [RUN]
+14:13:07  15 of 21 PASS not_null_dim_stations_station_id ................................. [PASS in 0.02s]
+14:13:07  16 of 21 START test unique_dim_stations_station_id ............................. [RUN]
+14:13:07  16 of 21 PASS unique_dim_stations_station_id ................................... [PASS in 0.02s]
+14:13:07  17 of 21 START test not_null_fct_trips_trip_id ................................. [RUN]
+14:13:07  17 of 21 PASS not_null_fct_trips_trip_id ....................................... [PASS in 0.02s]
+14:13:07  18 of 21 START test relationships_fct_trips_day__day__ref_dim_dates_ ........... [RUN]
+14:13:07  18 of 21 PASS relationships_fct_trips_day__day__ref_dim_dates_ ................. [PASS in 0.02s]
+14:13:07  19 of 21 START test relationships_fct_trips_member_id__member_id__ref_dim_members_  [RUN]
+14:13:07  19 of 21 FAIL 7 relationships_fct_trips_member_id__member_id__ref_dim_members_ . [FAIL 7 in 0.02s]
+14:13:07  20 of 21 START test relationships_fct_trips_station_id__station_id__ref_dim_stations_  [RUN]
+14:13:07  20 of 21 PASS relationships_fct_trips_station_id__station_id__ref_dim_stations_  [PASS in 0.02s]
+14:13:07  21 of 21 START test unique_fct_trips_trip_id ................................... [RUN]
+14:13:07  21 of 21 PASS unique_fct_trips_trip_id ......................................... [PASS in 0.02s]
+14:13:07  
+14:13:07  Finished running 4 table models, 12 data tests, 5 view models in 0 hours 0 minutes and 0.84 seconds (0.84s).
+14:13:07  
+14:13:07  Completed with 1 error, 0 partial successes, and 0 warnings:
+14:13:07  
+14:13:07  [ERROR]: in test relationships_fct_trips_member_id__member_id__ref_dim_members_ (models/marts/marts.yml)
+14:13:07    Got 7 results, configured to fail if != 0
+14:13:07  
+14:13:07    compiled code at target/compiled/bike_warehouse/models/marts/marts.yml/relationships_fct_trips_member_id__member_id__ref_dim_members_.sql
+14:13:07  
+14:13:07  Done. PASS=20 WARN=0 ERROR=1 SKIP=0 NO-OP=0 REUSED=0 TOTAL=21
+(exit 1)
+--- q05
+In VS Code, open models/marts/fct_trips.sql
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In models/marts/fct_trips.sql, change line 4 to, four spaces in: coalesce(members.member_id, -1) as member_id,
+(typed by the build into the real file)
+[editor] In models/marts/fct_trips.sql, add a new line 13: left join {{ ref('stg_members') }} as members on members.member_id = trips.member_id
+(typed by the build into the real file)
+[editor] saved, with CRLF
+In VS Code, open models/marts/dim_members.sql
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In models/marts/dim_members.sql, add a new line 4: union all select -1, 'unknown', null
+(typed by the build into the real file)
+[editor] saved, with CRLF
+$ dbt build
+14:13:11  Running with dbt=1.12.8
+14:13:12  Registered adapter: duckdb=1.12.0
+14:13:13  Found 9 models, 12 data tests, 4 sources, 530 macros
+14:13:13  
+14:13:13  Concurrency: 1 threads (target='dev')
+14:13:13  
+14:13:13  1 of 21 START sql table model bikes.dim_dates .................................. [RUN]
+14:13:13  1 of 21 OK created sql table model bikes.dim_dates ............................. [OK 30 in 0.13s]
+14:13:13  2 of 21 START sql view model bikes.stg_members ................................. [RUN]
+14:13:13  2 of 21 OK created sql view model bikes.stg_members ............................ [OK in 0.04s]
+14:13:13  3 of 21 START sql view model bikes.stg_payments ................................ [RUN]
+14:13:13  3 of 21 OK created sql view model bikes.stg_payments ........................... [OK in 0.02s]
+14:13:13  4 of 21 START sql view model bikes.stg_stations ................................ [RUN]
+14:13:13  4 of 21 OK created sql view model bikes.stg_stations ........................... [OK in 0.03s]
+14:13:13  5 of 21 START sql view model bikes.stg_trips ................................... [RUN]
+14:13:13  5 of 21 OK created sql view model bikes.stg_trips .............................. [OK in 0.02s]
+14:13:13  6 of 21 START test not_null_dim_dates_day ...................................... [RUN]
+14:13:13  6 of 21 PASS not_null_dim_dates_day ............................................ [PASS in 0.04s]
+14:13:13  7 of 21 START test unique_dim_dates_day ........................................ [RUN]
+14:13:13  7 of 21 PASS unique_dim_dates_day .............................................. [PASS in 0.02s]
+14:13:13  8 of 21 START sql table model bikes.dim_members ................................ [RUN]
+14:13:13  8 of 21 OK created sql table model bikes.dim_members ........................... [OK 81 in 0.03s]
+14:13:13  9 of 21 START sql view model bikes.int_trip_money .............................. [RUN]
+14:13:13  9 of 21 OK created sql view model bikes.int_trip_money ......................... [OK in 0.03s]
+14:13:13  10 of 21 START sql table model bikes.dim_stations .............................. [RUN]
+14:13:13  10 of 21 OK created sql table model bikes.dim_stations ......................... [OK 6 in 0.03s]
+14:13:13  11 of 21 START test accepted_values_dim_members_plan__monthly__pay_as_you_go__unknown  [RUN]
+14:13:13  11 of 21 PASS accepted_values_dim_members_plan__monthly__pay_as_you_go__unknown  [PASS in 0.02s]
+14:13:13  12 of 21 START test not_null_dim_members_member_id ............................. [RUN]
+14:13:13  12 of 21 PASS not_null_dim_members_member_id ................................... [PASS in 0.01s]
+14:13:13  13 of 21 START test unique_dim_members_member_id ............................... [RUN]
+14:13:13  13 of 21 PASS unique_dim_members_member_id ..................................... [PASS in 0.01s]
+14:13:13  14 of 21 START sql table model bikes.fct_trips ................................. [RUN]
+14:13:13  14 of 21 OK created sql table model bikes.fct_trips ............................ [OK 1488 in 0.04s]
+14:13:14  15 of 21 START test not_null_dim_stations_station_id ........................... [RUN]
+14:13:14  15 of 21 PASS not_null_dim_stations_station_id ................................. [PASS in 0.02s]
+14:13:14  16 of 21 START test unique_dim_stations_station_id ............................. [RUN]
+14:13:14  16 of 21 PASS unique_dim_stations_station_id ................................... [PASS in 0.02s]
+14:13:14  17 of 21 START test not_null_fct_trips_trip_id ................................. [RUN]
+14:13:14  17 of 21 PASS not_null_fct_trips_trip_id ....................................... [PASS in 0.02s]
+14:13:14  18 of 21 START test relationships_fct_trips_day__day__ref_dim_dates_ ........... [RUN]
+14:13:14  18 of 21 PASS relationships_fct_trips_day__day__ref_dim_dates_ ................. [PASS in 0.02s]
+14:13:14  19 of 21 START test relationships_fct_trips_member_id__member_id__ref_dim_members_  [RUN]
+14:13:14  19 of 21 PASS relationships_fct_trips_member_id__member_id__ref_dim_members_ ... [PASS in 0.02s]
+14:13:14  20 of 21 START test relationships_fct_trips_station_id__station_id__ref_dim_stations_  [RUN]
+14:13:14  20 of 21 PASS relationships_fct_trips_station_id__station_id__ref_dim_stations_  [PASS in 0.02s]
+14:13:14  21 of 21 START test unique_fct_trips_trip_id ................................... [RUN]
+14:13:14  21 of 21 PASS unique_fct_trips_trip_id ......................................... [PASS in 0.02s]
+14:13:14  
+14:13:14  Finished running 4 table models, 12 data tests, 5 view models in 0 hours 0 minutes and 0.77 seconds (0.77s).
+14:13:14  
+14:13:14  Completed successfully
+14:13:14  
+14:13:14  Done. PASS=21 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=21
+(exit 0)
+$ python ask.py 3
+Do monthly members ride longer?
+plan           trips  minutes
+pay as you go  748    44.0
+monthly        733    21.8
+unknown        7      28.0
+(exit 0)
+--- q07
+In VS Code, open models/marts/fct_trips.sql
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In models/marts/fct_trips.sql, add a new line 2: {{ config(materialized='incremental', unique_key='trip_id') }}
+(typed by the build into the real file)
+[editor] saved, with CRLF
+$ dbt run -s fct_trips
+14:13:19  Running with dbt=1.12.8
+14:13:19  Registered adapter: duckdb=1.12.0
+14:13:20  Found 9 models, 12 data tests, 4 sources, 530 macros
+14:13:20  
+14:13:20  Concurrency: 1 threads (target='dev')
+14:13:20  
+14:13:20  1 of 1 START sql incremental model bikes.fct_trips ............................. [RUN]
+14:13:20  1 of 1 OK created sql incremental model bikes.fct_trips ........................ [OK 1488 in 0.16s]
+14:13:20  
+14:13:20  Finished running 1 incremental model in 0 hours 0 minutes and 0.31 seconds (0.31s).
+14:13:20  
+14:13:20  Completed successfully
+14:13:20  
+14:13:20  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+(exit 0)
+--- q08
+In VS Code, open models/marts/fct_trips.sql
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In models/marts/fct_trips.sql, add a new line 15: {% if is_incremental() %}
+(typed by the build into the real file)
+[editor] In models/marts/fct_trips.sql, add a new line 16: where trips.loaded_at > (select max(loaded_at) from {{ this }})
+(typed by the build into the real file)
+[editor] In models/marts/fct_trips.sql, add a new line 17: {% endif %}
+(typed by the build into the real file)
+[editor] saved, with CRLF
+$ python load_raw.py 2
+Load 2: 52 trips, 67 payments
+(exit 0)
+$ dbt run -s fct_trips
+14:13:25  Running with dbt=1.12.8
+14:13:26  Registered adapter: duckdb=1.12.0
+14:13:27  Found 9 models, 12 data tests, 4 sources, 530 macros
+14:13:27  
+14:13:27  Concurrency: 1 threads (target='dev')
+14:13:27  
+14:13:27  1 of 1 START sql incremental model bikes.fct_trips ............................. [RUN]
+14:13:27  1 of 1 OK created sql incremental model bikes.fct_trips ........................ [OK 52 in 0.15s]
+14:13:27  
+14:13:27  Finished running 1 incremental model in 0 hours 0 minutes and 0.30 seconds (0.30s).
+14:13:27  
+14:13:27  Completed successfully
+14:13:27  
+14:13:27  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+(exit 0)
+$ python look.py fct
+rows   : 1540
+trips  : 1540, and the source has 1540 that ended
+money  : 33108.50, and the source has 33108.50
+SAME
+(exit 0)
+--- q09
+$ cp later/sources.yml models/staging/
+(exit 0)
+In VS Code, open models/staging/sources.yml
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In models/staging/sources.yml, add a new line 7, eight spaces in: warn_after: {count: 24, period: hour}
+(typed by the build into the real file)
+[editor] In models/staging/sources.yml, add a new line 8, eight spaces in: error_after: {count: 48, period: hour}
+(typed by the build into the real file)
+[editor] saved, with CRLF
+$ dbt source freshness
+14:13:31  Running with dbt=1.12.8
+14:13:32  Registered adapter: duckdb=1.12.0
+14:13:33  Found 9 models, 12 data tests, 4 sources, 530 macros
+14:13:33  
+14:13:33  Concurrency: 1 threads (target='dev')
+14:13:33  
+14:13:33  1 of 2 START freshness of raw.payments ......................................... [RUN]
+14:13:33  1 of 2 PASS freshness of raw.payments .......................................... [PASS in 0.02s]
+14:13:33  2 of 2 START freshness of raw.trips ............................................ [RUN]
+14:13:33  2 of 2 PASS freshness of raw.trips ............................................. [PASS in 0.01s]
+14:13:33  
+14:13:33  Finished running 2 sources in 0 hours 0 minutes and 0.14 seconds (0.14s).
+14:13:33  Done.
+(exit 0)
+--- q11
+In VS Code, open models/marts/marts.yml
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In models/marts/marts.yml, add a new line 26, eight spaces in: description: The hour on the clock when the trip started.
+(typed by the build into the real file)
+[editor] In models/marts/marts.yml, add a new line 28, eight spaces in: description: How long the trip was, in whole minutes.
+(typed by the build into the real file)
+[editor] saved, with CRLF
+$ dbt docs generate -q
+(exit 0)
+$ python dictionary.py
+columns         : 17
+with no meaning : 12
+(exit 0)
+$ grep minutes docs/dictionary.md
+| minutes | BIGINT | How long the trip was, in whole minutes. |
+(exit 0)
+--- q13
+In VS Code, open docs/decisions.md
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In docs/decisions.md, add a new line 10: Why     : The ride happened, and somebody paid for it.
+(typed by the build into the real file)
+[editor] saved, with CRLF
+--- q14
+$ git add .
+(exit 0)
+$ git commit -qm "Test it, describe it and say why"
+(exit 0)
+$ git clone -q . ../bike-copy
+(exit 0)
+$ cd ../bike-copy
+(exit 0)
+$ python load_raw.py 1
+Load 1: 1501 trips, 1784 payments
+(exit 0)
+$ python load_raw.py 2
+Load 2: 52 trips, 67 payments
+(exit 0)
+$ dbt build | tail -n 1
+14:13:52  Done. PASS=21 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=21
+(exit 0)
+$ python ask.py 1
+Which station brings the most money?
+station_name    trips  pounds
+Corniche        470    10275.50
+University      303    6697.00
+Station square  301    6286.00
+Old market      169    3548.00
+River garden    149    3205.00
+Stadium         148    3097.00
+(exit 0)
+$ cd ../bike-warehouse
+(exit 0)
+--- q18
+[off camera] $ python ../camera_bikes.py 2
+Ready to record
+(exit 0)
+$ python ../check_bikes.py 2
+OK       dbt build
+WRONG    questions/4.sql
+         12 trips on the 8 days of the weekend
+         Expected : 1.5
+         Yours    : 6.0
+OK       marts.yml
+OK       decisions.md
+OK       README.md
+OK       Git
+NOT READY: questions/4.sql
+(exit 1)
+$ python ask.py 4
+Is the weekend busier than the other days?
+is_weekend  trips_per_day
+False       52.3
+True        55.7
+(exit 0)
+In VS Code, open questions/4.sql
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In questions/4.sql, change line 6 to: left join bikes.fct_trips as trips on trips.day = dates.day
+(typed by the build into the real file)
+[editor] saved, with CRLF
+$ python ask.py 4
+Is the weekend busier than the other days?
+is_weekend  trips_per_day
+False       52.3
+True        48.8
+(exit 0)
+$ git commit -qam "Count the quiet days too"
+(exit 0)
+$ python ../check_bikes.py 2
+OK       dbt build
+OK       questions/4.sql
+OK       marts.yml
+OK       decisions.md
+OK       README.md
+OK       Git
+READY
+(exit 0)
+--- q01 (recorded last)
+$ bash night.sh
+14:14:58  Running with dbt=1.12.8
+14:14:58  Registered adapter: duckdb=1.12.0
+14:14:59  Found 9 models, 12 data tests, 4 sources, 530 macros
+14:14:59  
+14:14:59  Concurrency: 1 threads (target='dev')
+14:14:59  
+14:14:59  1 of 2 START freshness of raw.payments ......................................... [RUN]
+14:14:59  1 of 2 PASS freshness of raw.payments .......................................... [PASS in 0.02s]
+14:14:59  2 of 2 START freshness of raw.trips ............................................ [RUN]
+14:14:59  2 of 2 PASS freshness of raw.trips ............................................. [PASS in 0.01s]
+14:14:59  
+14:14:59  Finished running 2 sources in 0 hours 0 minutes and 0.16 seconds (0.16s).
+14:14:59  Done.
+14:15:03  Running with dbt=1.12.8
+14:15:04  Registered adapter: duckdb=1.12.0
+14:15:05  Found 9 models, 12 data tests, 4 sources, 530 macros
+14:15:05  
+14:15:05  Concurrency: 1 threads (target='dev')
+14:15:05  
+14:15:05  1 of 21 START sql table model bikes.dim_dates .................................. [RUN]
+14:15:05  1 of 21 OK created sql table model bikes.dim_dates ............................. [OK 30 in 0.16s]
+14:15:05  2 of 21 START sql view model bikes.stg_members ................................. [RUN]
+14:15:05  2 of 21 OK created sql view model bikes.stg_members ............................ [OK in 0.05s]
+14:15:05  3 of 21 START sql view model bikes.stg_payments ................................ [RUN]
+14:15:05  3 of 21 OK created sql view model bikes.stg_payments ........................... [OK in 0.03s]
+14:15:05  4 of 21 START sql view model bikes.stg_stations ................................ [RUN]
+14:15:05  4 of 21 OK created sql view model bikes.stg_stations ........................... [OK in 0.03s]
+14:15:05  5 of 21 START sql view model bikes.stg_trips ................................... [RUN]
+14:15:05  5 of 21 OK created sql view model bikes.stg_trips .............................. [OK in 0.03s]
+14:15:05  6 of 21 START test not_null_dim_dates_day ...................................... [RUN]
+14:15:05  6 of 21 PASS not_null_dim_dates_day ............................................ [PASS in 0.07s]
+14:15:05  7 of 21 START test unique_dim_dates_day ........................................ [RUN]
+14:15:05  7 of 21 PASS unique_dim_dates_day .............................................. [PASS in 0.02s]
+14:15:05  8 of 21 START sql table model bikes.dim_members ................................ [RUN]
+14:15:05  8 of 21 OK created sql table model bikes.dim_members ........................... [OK 81 in 0.04s]
+14:15:05  9 of 21 START sql view model bikes.int_trip_money .............................. [RUN]
+14:15:05  9 of 21 OK created sql view model bikes.int_trip_money ......................... [OK in 0.04s]
+14:15:05  10 of 21 START sql table model bikes.dim_stations .............................. [RUN]
+14:15:05  10 of 21 OK created sql table model bikes.dim_stations ......................... [OK 6 in 0.04s]
+14:15:05  11 of 21 START test accepted_values_dim_members_plan__monthly__pay_as_you_go__unknown  [RUN]
+14:15:06  11 of 21 PASS accepted_values_dim_members_plan__monthly__pay_as_you_go__unknown  [PASS in 0.04s]
+14:15:06  12 of 21 START test not_null_dim_members_member_id ............................. [RUN]
+14:15:06  12 of 21 PASS not_null_dim_members_member_id ................................... [PASS in 0.02s]
+14:15:06  13 of 21 START test unique_dim_members_member_id ............................... [RUN]
+14:15:06  13 of 21 PASS unique_dim_members_member_id ..................................... [PASS in 0.02s]
+14:15:06  14 of 21 START sql incremental model bikes.fct_trips ........................... [RUN]
+14:15:06  14 of 21 OK created sql incremental model bikes.fct_trips ...................... [OK 0 in 0.15s]
+14:15:06  15 of 21 START test not_null_dim_stations_station_id ........................... [RUN]
+14:15:06  15 of 21 PASS not_null_dim_stations_station_id ................................. [PASS in 0.03s]
+14:15:06  16 of 21 START test unique_dim_stations_station_id ............................. [RUN]
+14:15:06  16 of 21 PASS unique_dim_stations_station_id ................................... [PASS in 0.02s]
+14:15:06  17 of 21 START test not_null_fct_trips_trip_id ................................. [RUN]
+14:15:06  17 of 21 PASS not_null_fct_trips_trip_id ....................................... [PASS in 0.02s]
+14:15:06  18 of 21 START test relationships_fct_trips_day__day__ref_dim_dates_ ........... [RUN]
+14:15:06  18 of 21 PASS relationships_fct_trips_day__day__ref_dim_dates_ ................. [PASS in 0.03s]
+14:15:06  19 of 21 START test relationships_fct_trips_member_id__member_id__ref_dim_members_  [RUN]
+14:15:06  19 of 21 PASS relationships_fct_trips_member_id__member_id__ref_dim_members_ ... [PASS in 0.03s]
+14:15:06  20 of 21 START test relationships_fct_trips_station_id__station_id__ref_dim_stations_  [RUN]
+14:15:06  20 of 21 PASS relationships_fct_trips_station_id__station_id__ref_dim_stations_  [PASS in 0.03s]
+14:15:06  21 of 21 START test unique_fct_trips_trip_id ................................... [RUN]
+14:15:06  21 of 21 PASS unique_fct_trips_trip_id ......................................... [PASS in 0.03s]
+14:15:06  
+14:15:06  Finished running 1 incremental model, 3 table models, 12 data tests, 5 view models in 0 hours 0 minutes and 1.14 seconds (1.14s).
+14:15:06  
+14:15:06  Completed successfully
+14:15:06  
+14:15:06  Done. PASS=21 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=21
+The answers are ready
+(exit 0)
+$ python ask.py 4
+Is the weekend busier than the other days?
+is_weekend  trips_per_day
+False       52.3
+True        48.8
+(exit 0)
