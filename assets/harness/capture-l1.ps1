@@ -20,6 +20,18 @@ $anchors = @'
 '@
 $Id = 'L1-REHEARSAL'
 $ErrorActionPreference = 'Stop'
+# TAKE-VERDICT (Main, 30 Dec): two runs died in the harness and GitHub still reported
+# "completed success", so the CI verdict said nothing about the take. Every exit from this script
+# now leaves one line - TAKE-VERDICT=PASS|FAIL reason=... - in the log and in out/VERDICT.txt, and
+# the loader turns a non-PASS into a failed step.
+$script:verdictOut = Join-Path 'out' 'VERDICT.txt'
+trap {
+  $msg = ''
+  try { $msg = ($_.Exception.Message -replace "`r?`n", ' ') } catch { $msg = 'unknown' }
+  try { Log ('TAKE-VERDICT=FAIL reason=' + $msg) } catch { }
+  try { Set-Content -LiteralPath $script:verdictOut -Value ('FAIL ' + $msg) -Encoding utf8 } catch { }
+  exit 1
+}
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $script:runLog = Join-Path $OutDir ("run-" + $env:GITHUB_RUN_ID + ".log")
 $script:beatCount = 0
@@ -1909,6 +1921,28 @@ function Get-ScreenRow([IntPtr]$h) {
     $bmp2.Dispose()
   } catch { Log ('PROMPT-ROW-TOP-FAIL ' + $_.Exception.Message) }
   return $best
+}
+
+function Get-TermText([IntPtr]$h) {
+  # CMD-SIGNAL (Main, 30 Dec): the terminal's own text is the only honest "the command finished"
+  # signal on this image - the prompt row reads zero ink on a cleared screen and settles on
+  # leftover output. Select all, copy, read the clipboard, clear the selection.
+  if ($h -eq [IntPtr]::Zero) { return $null }
+  try { [void][Win]::ForceForeground($h) } catch { }
+  Start-Sleep -Milliseconds 250
+  $fg = [IntPtr]::Zero
+  try { $fg = [Win]::GetForegroundWindow() } catch { }
+  if ($fg -ne $h) { return $null }
+  try { Set-Clipboard -Value '' } catch { }
+  [System.Windows.Forms.SendKeys]::SendWait('^+a')
+  Start-Sleep -Milliseconds 300
+  [System.Windows.Forms.SendKeys]::SendWait('^+c')
+  Start-Sleep -Milliseconds 400
+  $t = ''
+  try { $t = [string](Get-Clipboard -Raw) } catch { $t = '' }
+  [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+  Start-Sleep -Milliseconds 150
+  return $t
 }
 
 function Cmd-Clock {
@@ -3879,20 +3913,33 @@ if ($want -eq 'GUI') {
         $lastLine = [string]$b.lines[$b.lines.Count - 1]
         if ((Line-Is-Command $lastLine) -and $th -ne [IntPtr]::Zero) {
           $tw = Get-Date
-          $sw = 'timeout'
-          try { $sw = Wait-Ready $th $true 60000 -long } catch { $sw = 'timeout' }
+          $signal = ''
+          $lastText = $null
+          $lastChange = Get-Date
+          $sawText = $false
+          for ($k = 0; $k -lt 3; $k++) {
+            $txt = Get-TermText $th
+            if ($null -eq $txt) { Log ('CMD-END-WAIT-READ-FAIL beat=' + $b.id + ' try=' + $k); Start-Sleep -Milliseconds 700; continue }
+            $flat = ($txt -replace "`r", '')
+            $nz = @($flat -split "`n" | Where-Object { $_.Trim() -ne '' })
+            if ($nz.Count -gt 0) { $sawText = $true }
+            $lastLine = ''
+            if ($nz.Count -gt 0) { $lastLine = [string]$nz[$nz.Count - 1] }
+            if ($lastLine -match '\$\s*$') { $signal = 'clipboard-prompt'; break }
+            if ($null -ne $lastText -and $flat -ne $lastText) { $lastChange = Get-Date }
+            $lastText = $flat
+            if ((((Get-Date) - $lastChange).TotalSeconds) -ge 10) { $signal = 'clipboard-still-running'; break }
+            Start-Sleep -Milliseconds 900
+          }
+          if (-not $signal) { if ($sawText) { $signal = 'clipboard-still-running' } else { $signal = 'blank' } }
           $wsec = [math]::Round(((Get-Date) - $tw).TotalSeconds, 2)
-          Log ('CMD-END-WAIT beat=' + $b.id + ' waited=' + $wsec + ' status=' + $sw)
-          if ($sw -ne 'ok' -and $sw -ne 'blank') {
-            # CMD-END-WAIT-UNVERIFIED (Main, 30 Dec): this image's prompt row reads zero ink on a
-            # cleared screen and settles on leftover output, so "the prompt came back" is not a
-            # signal this harness can read. The wait is recorded, the real screen text is quoted,
-            # and the beat goes on - a take that films is worth more than a gate that cannot see.
-            $tail = ''
-            try { $tail = [string](Screen-Text $th) } catch { }
-            $tail = ($tail -replace "`r?`n", ' / ')
-            if ($tail.Length -gt 160) { $tail = $tail.Substring($tail.Length - 160) }
-            Log ('CMD-END-WAIT-UNVERIFIED beat=' + $b.id + ' waited=' + $wsec + ' tail=[' + $tail + ']')
+          Log ('CMD-END-WAIT beat=' + $b.id + ' waited=' + $wsec + ' signal=' + $signal)
+          if ($signal -eq 'blank') {
+            # the terminal's text is empty after a command: the command never reached the shell
+            if ($script:allowBlank) { Log ('BLANK-AFTER-CLEAR beat=' + $b.id) }
+            else { throw ('BLANK-SCREEN-FAIL ' + $b.id + ': the terminal text is empty after the command - it was lost, not finished') }
+          } elseif ($signal -eq 'clipboard-still-running') {
+            throw ('CMD-STILL-RUNNING ' + $b.id + ': the terminal text stopped changing and no prompt returned - a program owns the line')
           }
         }
       }
@@ -4430,3 +4477,8 @@ try {
   Log ('SELF-PUSH=warn rc=' + $LASTEXITCODE + ' branch=' + $script:selfBranch + ' take-branch=' + $script:selfBranch)
   $global:LASTEXITCODE = 0
 } catch { Log ('SELF-PUSH-FAIL ' + $_.Exception.Message) }
+
+# TAKE-VERDICT=PASS: the only place this line is written. Everything above it - the preflight gate,
+# every beat, OPEN-FAIL, INDENT-GATE, the geometry check and CAPTAKE - has already run.
+Log 'TAKE-VERDICT=PASS'
+try { Set-Content -LiteralPath $script:verdictOut -Value 'PASS' -Encoding utf8 } catch { }
