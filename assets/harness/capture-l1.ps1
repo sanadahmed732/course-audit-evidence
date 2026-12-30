@@ -33,6 +33,18 @@ trap {
   try { $msg = ($_.Exception.Message -replace "`r?`n", ' ') } catch { $msg = 'unknown' }
   try { Log ('TAKE-VERDICT=FAIL reason=' + $msg) } catch { }
   try { Set-Content -LiteralPath $script:verdictOut -Value ('FAIL ' + $msg) -Encoding utf8 } catch { }
+  # SESSION-LOG-ON-FAIL (Main, 30 Dec): the copy sits in the push block, which a failed take never
+  # reaches - so the one log someone will want to grep was the one that vanished (run 52779946073).
+  # A failed take now leaves its session log beside its verdict, with the environment-error count,
+  # before anything else happens.
+  try {
+    if (Test-Path -LiteralPath $script:sessionLog) {
+      $slDst2 = Join-Path $OutDir ('SESSION-' + $env:GITHUB_RUN_ID + '.log')
+      Copy-Item -LiteralPath $script:sessionLog -Destination $slDst2 -Force
+      $slH2 = @(Select-String -LiteralPath $slDst2 -Pattern 'FileNotFoundError|No such file|cannot open|cannot access|Traceback \(most recent call last\)|Errno \d|WinError' -AllMatches -ErrorAction SilentlyContinue)
+      Log ('SESSION-LOG-FAILTAKE out/SESSION-' + $env:GITHUB_RUN_ID + '.log bytes=' + (Get-Item -LiteralPath $slDst2).Length + ' env_error_lines=' + $slH2.Count)
+    } else { Log 'SESSION-LOG-FAILTAKE missing' }
+  } catch { Log ('SESSION-LOG-FAILTAKE-ERR ' + $_.Exception.Message) }
   # FAIL-FRAMES (Main, 30 Dec 08:07): a failed take must leave the footage it failed on. The take
   # branch and out/<id>.mp4 are written only after the captures commit, so tonight's two gate
   # failures published no clip at all - and the question "where did the typed characters go" could
