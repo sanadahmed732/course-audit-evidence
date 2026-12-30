@@ -1355,3 +1355,161 @@ ok
 10:11:57 SAVE-EDITOR beat=Q11_C1
 10:11:57 LINEOK-CONTAINS=C:/course/48/bike-warehouse/models/marts/marts.yml want=1 file=56
 10:11:58 BEAT_START=Q11_C2 AT=581.335
+10:12:00 PUSH-OK beat=Q11_C2 30/58 branch=capture/l48p2 add=0 commit=0
+10:12:00 FIXTURE-OK Q11_C2
+10:12:00 TYPE-MS beat=Q11_C2 ms=110
+10:12:00 GUI=wait 600
+10:12:00 GUIOPEN target=C:/course/48/bike-warehouse/models/marts/marts.yml exists=True rel=marts.yml
+10:12:00 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:12:01 GUI=cli-open target=C:\course\48\bike-warehouse\models\marts\marts.yml
+10:12:04 GUI=probe0 opened=True title=marts.yml - course - Visual Studio Code [Administrator]
+10:12:04 GUI=cli-open marts.yml opened=True
+10:12:04 GUIWINDOW=0,0,1920,1080 FULL=True title marts.yml - course - Visual Studio Code [Administrator]
+10:12:04 GUI=open C:/course/48/bike-warehouse/models/marts/marts.yml route=quickopen-or-newfile
+10:12:04 EDITOR-ALREADY-FULL
+10:12:04 GUIWINDOW=,,, HWND=197266
+10:12:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:12:05 GUI=open C:/course/48/bike-warehouse/models/marts/marts.yml refullscreen=asserted
+10:12:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:12:05 GUI=overlay-dismiss esc=2
+10:12:05 OPEN-OK file=marts.yml title=marts.yml - course - Visual Studio Code [Administrator]
+10:12:07 GUI=wait 1500
+10:12:07 KEY=Q11_C2 value=^g
+10:12:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:12:08 GUI=key ^g
+10:12:08 KEY=Q11_C2 value=28
+10:12:08 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:12:08 GUI=key 28
+10:12:08 KEY=Q11_C2 value={ENTER}
+10:12:08 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:12:09 GUI=key {ENTER}
+10:12:09 KEY=Q11_C2 value={END}
+10:12:09 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:12:10 GUI=key {END}
+10:12:10 KEY=Q11_C2 value={ENTER}
+10:12:10 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:12:11 GUI=key {ENTER}
+10:12:11 KEY=Q11_C2 value=+{HOME}
+10:12:11 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:12:12 GUI=key +{HOME}
+10:12:12 KEY=Q11_C2 value={DELETE}
+10:12:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:12:13 GUI=key {DELETE}
+10:12:13 KEY=Q11_C2 value={HOME}
+10:12:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:12:13 GUI=key {HOME}
+10:12:13 KEY=Q11_C2 value={HOME}
+10:12:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:12:14 GUI=key {HOME}
+10:12:14 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:12:22 TYPE-PACE chars=61 steadyMs=7607 perchar=127 typeMs=110
+10:12:23 GUI=typeat len=61
+10:12:23 INDENT-GATE-SOURCE file=marts.yml
+10:12:23 INDENT-PENDING beat=Q11_C2 chars=61 file=[C:\course\48\bike-warehouse\models\marts\marts.yml] pending=1
+10:12:23 GUI=wait 500
+10:12:23 KEY=Q11_C2 value=^s
+10:12:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:12:24 GUI=typed len=1860 path=C:\course\48\bike-warehouse\models\marts\marts.yml
+10:12:26 GUI=savecheck path=C:\course\48\bike-warehouse\models\marts\marts.yml bytes=1803 buffer=[marts.yml - course - Visual Studio Code [Administrator]] typed-as=[C:\course\48\bike-warehouse\models\marts\marts.yml]
+10:12:26 OPEN-OK file=marts.yml title=[marts.yml - course - Visual Studio Code [Administrator]] after=save
+10:12:26 INDENT-PARSE why=save file=marts.yml ext=.yml result=ok
+10:12:26 INDENT-GATE ok why=save file=marts.yml lines=1
+10:12:26 INDENT-GATE-DONE why=save files=1 lines=1
+10:12:26 GUI=file-after path=C:\course\48\bike-warehouse\models\marts\marts.yml chars=1803 sha=20619b8d113b4fb21ded42c0840b211dbd3c78ba3f5f19dd0eaf1dbadfbfe212
+10:12:26 GUI=file-text # What we promise about the marts, and what their columns mean. | models: |   - name: fct_trips |     description: One row for each trip that ended. |     columns: |       - name: trip_id |         description: The number of the trip in the app. |         data_tests: [unique, not_null] |       - name: member_id |         data_tests: |  |           - relationships: |               arguments: |                 to: ref('dim_members') |                 field: member_id |       - name: station_id |         description: The station where the trip started. |         data_tests: |           - relationships: |               arguments: {to: ref('dim_stations'), field: station_id} |       - name: day |         description: The day on which the trip started. |         data_tests: |           - relationships: |               arguments: {to: ref('dim_dates'), field: day} |       - name: start_hour |         description: The hour on the clock when the trip started. |       - name: minutes |         description: How long the trip was, in whole minutes. |       - name: money |       - name: loaded_at |  |   - name: dim_members |     description: One row for each member, and one more for the members who are not known. |     columns: |       - name: member_id |         data_tests: [unique, not_null] |       - name: plan |         data_tests: |           - accepted_values: |               arguments: {values: ['monthly', 'pay as you go', 'unknown']} |       - name: joined_on |   - name: dim_stations |     description: One row for each station. |     columns: |       - name: station_id |         data_tests: [unique, not_null] |       - name: station_name |  |       - name: area |   - name: dim_dates |     description: One row for each day of November 2026, with trips or without. |     columns: |       - name: day |         data_tests: [unique, not_null] |       - name: weekday |       - name: is_weekend |
+10:12:28 GUI=wait 1200
+10:12:28 TERMFOCUS=True fg=393602 term=393602 editor=197266
+10:12:29 GUI=wait 500
+10:12:30 SAVE-EDITOR beat=Q11_C2
+10:12:30 LINEOK-CONTAINS=C:/course/48/bike-warehouse/models/marts/marts.yml want=1 file=57
+10:12:31 BEAT_START=Q11_C3 AT=614.489
+10:12:31 FIXTURE-OK Q11_C3
+10:12:32 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+10:12:32 PROMPT-ROW-TOP y=163 green=0 cand=0,0,0,0
+10:12:32 PROMPTWAIT=skip not-foreground
+skip
+10:12:32 PROMPT-ROW-TOP y=163 green=0 cand=0,0,0,0
+10:12:32 PROMPTWAIT=skip not-foreground
+skip
+10:12:32 PROMPT-ROW-TOP y=163 green=0 cand=0,0,0,0
+10:12:33 CLEAR-FALLBACK ctrl-l ink 608->508 noread=2
+10:12:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:12:33 PROMPTWAIT=skip not-foreground
+skip
+10:12:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:12:33 PROMPTWAIT=skip not-foreground
+skip
+10:12:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:12:34 CLEAR-FALLBACK ctrl-l ink 508->508 noread=2
+10:12:34 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+10:12:34 TERMCLEAR-PRE=Q11_C3
+10:12:34 TYPE-MS beat=Q11_C3 ms=110
+10:12:35 TERMFOCUS=True fg=393602 term=393602 editor=197266
+10:12:35 GUI=wait 500
+10:12:37 TERMFIT rect=0,0,1920,777 ok=True
+10:12:37 TERMFOCUS=True fg=393602 term=393602 editor=197266
+10:12:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:12:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:12:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:12:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:12:38 PROMPTWAIT=settled-ink waited=0.76 green=0 ink=4 cmdclock=87.68
+ok
+10:12:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:12:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:12:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:12:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:12:39 PROMPTWAIT=settled-ink waited=0.83 green=0 ink=4 cmdclock=88.61
+ok
+10:12:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:12:40 CLEAR-FALLBACK ctrl-l ink 581->581 noread=2
+10:12:40 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+10:12:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:12:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:12:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:12:41 PROMPTWAIT=settled-ink waited=0.82 green=0 ink=3 cmdclock=90.41
+ok
+10:12:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:12:42 LINE-CLEAR ctrl-u dbt docs generate -q
+10:12:45 TYPED=dbt docs generate -q T=627.967
+10:12:45 TYPE-RATE beat=Q11_C3 chars=20 typeMs=beatset perChar=110
+10:12:45 TYPE-END at=10:12:45.168 cmd=dbt docs generate -q
+10:12:46 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+10:12:46 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+10:12:47 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+10:12:47 PROMPTWAIT=settled-ink waited=0.87 green=0 ink=3 cmdclock=2.07
+ok
+10:12:47 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+10:12:47 LINE-CLEAR ctrl-u python dictionary.py
+10:12:50 TYPED=python dictionary.py T=633.523
+10:12:50 TYPE-RATE beat=Q11_C3 chars=20 typeMs=beatset perChar=110
+10:12:50 TYPE-END at=10:12:50.725 cmd=python dictionary.py
+10:12:54 PROMPTWAIT=proc-summary polls=8 root=8528 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+10:12:54 PROMPTWAIT=timeout waited=2.18 budget=2000
+10:12:54 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.18 - nothing running, no long wait
+ok
+10:12:54 LINE-CLEAR ctrl-u grep minutes docs/dictionary.md
+10:12:58 TYPED=grep minutes docs/dictionary.md T=641.684
+10:12:58 TYPE-RATE beat=Q11_C3 chars=31 typeMs=beatset perChar=110
+10:12:58 TYPE-END at=10:12:58.886 cmd=grep minutes docs/dictionary.md
+10:13:02 CMD-END-WAIT beat=Q11_C3 waited=2.53 signal=band-prompt proc_seen=False proc_polls=4 root_pid=8528 band-stable=3 band-ink=3300 row-ink=6 max-ink=6 at=645.468
+10:13:04 OUTPUT-SETTLE Q11_C3 ticks=3 stable=3 changed=True
+10:13:04 PAGECLOSE=log-settle Q11_C3 twoWin=False
+10:13:04 SENTINEL=off Q11_C3 PAGECLOSE=log-settle twoWin=False
+10:13:04 TYPE-FILL beat=Q11_C3 perchar=110 typedSec=7.81 narrWindow=11.92 fillGap=3.61
+10:13:04 TYPE-FILL-FRAC beat=Q11_C3 used=0.68 maxLineChars=31
+10:13:05 PAGE-EXPECT-READ Q11_C3 chars=0 hwnd=393602 title=GITBASH-CAPTURE                                                   text=
+10:13:05 CLIPBOARD-FAIL Q11_C3 the screen read came back empty; the page is not refused for it
+10:13:05 PAGE-EXPECT-NOREAD Q11_C3 declared=columns         : 17 | with no meaning : 12 | | minutes | BIGINT | How long the trip was, in whole minutes. | | --- q13 | In VS Code, open docs/decisions.md | --- q14 read=
+10:13:05 TYPED-CHECK beat=Q11_C3 typed=71 declared=71 lines=3 matched=3
+10:13:07 PAGE-CLOSE-CLEAR-OPEN page=q11 file=C:\course\48\bike-warehouse\models\marts\marts.yml
+10:13:07 BEAT_START=Q12_C1 AT=649.812
+10:13:07 BEAT-ANCHOR beat=Q12_C1 source=cmd-end at=645.468 own-start=649.812
+10:13:07 FIXTURE-OK Q12_C1
+10:13:07 GUI=wait 500
+10:13:08 BEAT_START=Q12_C2 AT=651.545
+10:13:08 FIXTURE-OK Q12_C2
+10:13:09 GUI=wait 500
+10:13:10 BEAT_START=Q12_C3 AT=653.257
+10:13:10 FIXTURE-OK Q12_C3
+10:13:10 GUI=wait 500
+10:13:12 BEAT_START=Q13_C1 AT=654.98
