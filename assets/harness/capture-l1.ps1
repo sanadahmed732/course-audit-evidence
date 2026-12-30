@@ -1274,7 +1274,13 @@ if ($rec.HasExited) { throw ("RECORDER_EARLY_EXIT: " + $rec.ExitCode) }
 if ($probeOn) {
   try {
     $pm = 'PROBEMARK' + (Get-Random -Maximum 9999)
-    Type-Line ('echo ' + $pm) 26
+    # PROBE-ORDER (Main, 30 Dec 05:11): this block runs before Type-Line is defined, so it types with
+    # the raw keystroke path. Run 52668340055 died here with "Type-Line is not recognized".
+    try { [void][Win]::ForceForeground($termHwnd) } catch { }
+    Start-Sleep -Milliseconds 300
+    [Keys]::PostText($termHwnd, ('echo ' + $pm), 110)
+    Start-Sleep -Milliseconds 400
+    [Keys]::PostChar($termHwnd, [char]13)
     Start-Sleep -Seconds 2
     Log ('TERMREAD-MARKER=' + $pm)
     for ($pr = 1; $pr -le 3; $pr++) {
@@ -1338,7 +1344,11 @@ if ($probeOn) {
     if ($script:termLog) {
       $fa = 'FLUSHA' + (Get-Random -Maximum 999)
       $fb = 'FLUSHB' + (Get-Random -Maximum 999)
-      Type-Line ('echo ' + $fa + '; sleep 4; echo ' + $fb) 26
+      try { [void][Win]::ForceForeground($termHwnd) } catch { }
+      Start-Sleep -Milliseconds 300
+      [Keys]::PostText($termHwnd, ('echo ' + $fa + '; sleep 4; echo ' + $fb), 110)
+      Start-Sleep -Milliseconds 400
+      [Keys]::PostChar($termHwnd, [char]13)
       Start-Sleep -Milliseconds 1500
       $mid = ''
       try { $mid = [System.IO.File]::ReadAllText($script:termLog) } catch { $mid = '' }
