@@ -1,0 +1,287 @@
+{
+ "note": "Fixtures for the three text-class rules. Each case is a miniature beatset run through the checker; expect = rules that must fire, must_not = rules that must stay silent. The REPLACE form ({HOME},{HOME},+{END},{DELETE}) is a named case because refusing it welded four L49P2 beats and three L50P2 beats on 30 Dec.",
+ "cases": [
+  {
+   "name": "replace-form py is a landing",
+   "beatset": {
+    "lecture": 1,
+    "beats": [
+     {
+      "id": "R1",
+      "expect": "/c/x/job.py",
+      "gui": [
+       "open:/c/x/job.py",
+       "key:^g",
+       "key:9",
+       "key:{ENTER}",
+       "key:{HOME}",
+       "key:{HOME}",
+       "key:+{END}",
+       "key:{DELETE}",
+       "typeat:TITLE = \"Report\""
+      ]
+     }
+    ]
+   },
+   "expect": [],
+   "must_not": [
+    "SQL-DELETE-AT-ZERO",
+    "INDENT-UNNORMALISED",
+    "REPLACE-ONE-HOME"
+   ]
+  },
+  {
+   "name": "bare delete into py welds",
+   "beatset": {
+    "lecture": 1,
+    "beats": [
+     {
+      "id": "R2",
+      "expect": "/c/x/job.py",
+      "gui": [
+       "open:/c/x/job.py",
+       "key:^g",
+       "key:9",
+       "key:{ENTER}",
+       "key:{HOME}",
+       "key:{HOME}",
+       "key:{DELETE}",
+       "typeat:TITLE = \"Report\""
+      ]
+     }
+    ]
+   },
+   "expect": [
+    "SQL-DELETE-AT-ZERO"
+   ],
+   "must_not": []
+  },
+  {
+   "name": "yml cleared by +{HOME} then delete",
+   "beatset": {
+    "lecture": 1,
+    "beats": [
+     {
+      "id": "R3",
+      "expect": "/c/x/compose.yaml",
+      "gui": [
+       "open:/c/x/compose.yaml",
+       "key:^g",
+       "key:9",
+       "key:{ENTER}",
+       "key:{HOME}",
+       "key:{HOME}",
+       "key:+{HOME}",
+       "key:{DELETE}",
+       "typeat:      POSTGRES_PASSWORD: x"
+      ]
+     }
+    ]
+   },
+   "expect": [],
+   "must_not": [
+    "YML-INDENT-NOT-CLEARED",
+    "INDENT-UNNORMALISED"
+   ]
+  },
+  {
+   "name": "yml cleared by +{END} then delete",
+   "beatset": {
+    "lecture": 1,
+    "beats": [
+     {
+      "id": "R4",
+      "expect": "/c/x/compose.yaml",
+      "gui": [
+       "open:/c/x/compose.yaml",
+       "key:^g",
+       "key:9",
+       "key:{ENTER}",
+       "key:{HOME}",
+       "key:{HOME}",
+       "key:+{END}",
+       "key:{DELETE}",
+       "typeat:      POSTGRES_PASSWORD: x"
+      ]
+     }
+    ]
+   },
+   "expect": [],
+   "must_not": [
+    "YML-INDENT-NOT-CLEARED",
+    "INDENT-UNNORMALISED",
+    "SQL-DELETE-AT-ZERO"
+   ]
+  },
+  {
+   "name": "yml indented payload never cleared",
+   "beatset": {
+    "lecture": 1,
+    "beats": [
+     {
+      "id": "R5",
+      "expect": "/c/x/compose.yaml",
+      "gui": [
+       "open:/c/x/compose.yaml",
+       "key:{ENTER}",
+       "key:{END}",
+       "key:{ENTER}",
+       "typeat:      POSTGRES_PASSWORD: x"
+      ]
+     }
+    ]
+   },
+   "expect": [
+    "YML-INDENT-NOT-CLEARED",
+    "INDENT-UNNORMALISED"
+   ],
+   "must_not": []
+  },
+  {
+   "name": "one home is not column zero",
+   "beatset": {
+    "lecture": 1,
+    "beats": [
+     {
+      "id": "R6",
+      "expect": "/c/x/job.py",
+      "gui": [
+       "open:/c/x/job.py",
+       "key:^g",
+       "key:9",
+       "key:{ENTER}",
+       "key:{HOME}",
+       "typeat:    indented = 1"
+      ]
+     }
+    ]
+   },
+   "expect": [
+    "INDENT-UNNORMALISED"
+   ],
+   "must_not": []
+  },
+  {
+   "name": "two homes are column zero",
+   "beatset": {
+    "lecture": 1,
+    "beats": [
+     {
+      "id": "R7",
+      "expect": "/c/x/job.py",
+      "gui": [
+       "open:/c/x/job.py",
+       "key:^g",
+       "key:9",
+       "key:{ENTER}",
+       "key:{HOME}",
+       "key:{HOME}",
+       "typeat:    indented = 1"
+      ]
+     }
+    ]
+   },
+   "expect": [],
+   "must_not": [
+    "INDENT-UNNORMALISED"
+   ]
+  },
+  {
+   "name": "caret home is column zero",
+   "beatset": {
+    "lecture": 1,
+    "beats": [
+     {
+      "id": "R8",
+      "expect": "/c/x/job.py",
+      "gui": [
+       "open:/c/x/job.py",
+       "key:^{HOME}",
+       "typeat:    indented = 1"
+      ]
+     }
+    ]
+   },
+   "expect": [],
+   "must_not": [
+    "INDENT-UNNORMALISED"
+   ]
+  },
+  {
+   "name": "welded comment",
+   "beatset": {
+    "lecture": 1,
+    "beats": [
+     {
+      "id": "R9",
+      "expect": "/c/x/job.py",
+      "gui": [
+       "open:/c/x/job.py",
+       "key:^{HOME}",
+       "typeat:period: hour}# The tables are"
+      ]
+     }
+    ]
+   },
+   "expect": [
+    "WELDED-COMMENT"
+   ],
+   "must_not": []
+  },
+  {
+   "name": "one home before a replace",
+   "beatset": {
+    "lecture": 1,
+    "beats": [
+     {
+      "id": "R10",
+      "expect": "/c/x/job.py",
+      "gui": [
+       "open:/c/x/job.py",
+       "key:^g",
+       "key:9",
+       "key:{ENTER}",
+       "key:{HOME}",
+       "key:+{END}",
+       "typeat:TITLE = 1"
+      ]
+     }
+    ]
+   },
+   "expect": [
+    "REPLACE-ONE-HOME"
+   ],
+   "must_not": []
+  },
+  {
+   "name": "documented limit: every rule passes, the buffer still decides",
+   "note": "L49P2 and L50P1 were built from beats that look like this one and passed every rule in this file. The replay produced a job.py with a syntax error and a compose.yaml that would not parse. This case exists so the gap is recorded, not discovered again: it must stay silent here, and it is NOT a claim that the file is right.",
+   "beatset": {
+    "lecture": 1,
+    "beats": [
+     {
+      "id": "L1",
+      "expect": "/c/x/job.py",
+      "gui": [
+       "open:/c/x/job.py",
+       "key:^g",
+       "key:9",
+       "key:{ENTER}",
+       "key:{HOME}",
+       "key:{HOME}",
+       "key:+{END}",
+       "key:{DELETE}",
+       "typeat:TITLE = \"Report\""
+      ]
+     }
+    ]
+   },
+   "expect": [],
+   "must_not": [
+    "SQL-DELETE-AT-ZERO",
+    "INDENT-UNNORMALISED",
+    "REPLACE-ONE-HOME"
+   ]
+  }
+ ]
+}
