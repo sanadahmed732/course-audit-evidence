@@ -1485,7 +1485,12 @@ Log 'CLEARED_LAUNCHER'
 Start-Sleep -Milliseconds 700
 $udd = Join-Path $env:TEMP 'vscode-editor-profile'
 New-Item -ItemType Directory -Force (Join-Path $udd 'User') | Out-Null
-$settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.autoIndentOnPaste":false,"editor.formatOnType":false,"editor.trimAutoWhitespace":false,"editor.wordWrap":"on","editor.wordWrapColumn":400,"editor.autoClosingBrackets":"never","editor.autoClosingQuotes":"never","editor.autoClosingOvertype":"never","editor.autoSurround":"never","editor.tabSize":4,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
+# WRAP-MODE (Main, 30 Dec, second pass): "on" wraps at the VIEWPORT, so wordWrapColumn is
+# ignored and a 90-character line still wraps at the window width - {END} then goes to the end
+# of the visual line and the next {ENTER} splits the line in two. Run 52841093649 logged
+# WRAP-READBACK wordWrap=on wordWrapColumn=400 and died the same way as the take before it.
+# "wordWrapColumn" is the mode that honours the column; at 400 nothing a lecture types wraps.
+$settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.autoIndentOnPaste":false,"editor.formatOnType":false,"editor.trimAutoWhitespace":false,"editor.wordWrap":"wordWrapColumn","editor.wordWrapColumn":400,"editor.autoClosingBrackets":"never","editor.autoClosingQuotes":"never","editor.autoClosingOvertype":"never","editor.autoSurround":"never","editor.tabSize":4,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
 [System.IO.File]::WriteAllText((Join-Path $udd 'User\settings.json'), $settings, $u)
 # WRAP-READBACK (Main, 30 Dec): {END} goes to the end of the VISUAL line while word wrap is on, so the
 # next {ENTER} cuts a long typed line in two - l41p2 Q06_C2 split a 90-character answer at column 76
@@ -1500,7 +1505,7 @@ $wCol = ''
 if ($wtxt -match '"editor\.wordWrap"\s*:\s*"([^"]*)"') { $wWrap = $matches[1] }
 if ($wtxt -match '"editor\.wordWrapColumn"\s*:\s*(\d+)') { $wCol = $matches[1] }
 Log ('WRAP-READBACK file=' + $wsj + ' wordWrap=' + $wWrap + ' wordWrapColumn=' + $wCol)
-if ($wWrap -ne 'on' -or $wCol -ne '400') {
+if ($wWrap -ne 'wordWrapColumn' -or $wCol -ne '400') {
   throw ('WRAP-READBACK-FAIL wordWrap=' + $wWrap + ' wordWrapColumn=' + $wCol + ' - a long typed line would be split at the wrap column and the next {ENTER} would cut it in two')
 }
 
