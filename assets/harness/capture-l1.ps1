@@ -66,6 +66,7 @@ $script:clearUncleared = 0
 # A verdict line has to say "could not measure" and "passed" differently - collapsing them is how a
 # PASS came to mean less than it said.
 $script:unmeasuredChecks = 0
+$script:pageDeclared = @{}
 if (Test-Path $script:logFile) { Remove-Item $script:logFile -Force }
 function Log([string]$m) {
   $line = (Get-Date).ToString('HH:mm:ss') + ' ' + $m
@@ -5133,6 +5134,13 @@ if ($want -eq 'GUI') {
           # text already read for the sentinel: no extra selection on camera.
           $exp = @()
           if ($b.expectLines) { $exp = @($b.expectLines) }
+          # PAGE-EXPECT-NONE (Main, 30 Dec, from the content line): a page that declares no text
+          # asserts nothing and passes vacuously - a check that is absent is indistinguishable from a
+          # check that passed unless it is counted. l43 shipped with 28 pages and 17 declarations; the
+          # other 11 were reported as "28 pages, all compared", which was wrong.
+          $pgKey = [string]$b.page
+          if (-not $script:pageDeclared.ContainsKey($pgKey)) { $script:pageDeclared[$pgKey] = $false }
+          if (@($exp).Count -gt 0) { $script:pageDeclared[$pgKey] = $true }
           $readProbe = ([string]$lastTxt) -replace "`r?`n", ' / '
           if ($readProbe.Length -gt 200) { $readProbe = $readProbe.Substring(0, 200) }
           if ($exp.Count -gt 0) {
@@ -5526,6 +5534,11 @@ if (Test-Path $gateFrame) {
     $bmpE = [System.Drawing.Bitmap]::FromFile($gateFrame)
     $bw = $bmpE.Width; $bh = $bmpE.Height
     $edgeRow = -1; $m1s = 0.0; $m2s = 0.0
+    # WHOLE-FRAME (Main, 30 Dec): this used to read the last 60 rows only and log "none in the last
+    # 60 rows" when it found no edge there - a strip check reporting clean because it looked at a
+    # strip. The desktop wallpaper and the "Windows Server 2025 / Test Mode" watermark sit above that
+    # strip. Every row is measured now, and a bright band anywhere in the bottom third is a frame that
+    # still shows the desktop.
     $rows = @{}
     for ($y = [math]::Max(0, $bh - 62); $y -lt $bh; $y++) {
       $sum = 0.0; $n = 0
@@ -5546,7 +5559,19 @@ if (Test-Path $gateFrame) {
         throw ('SCREEN-NOT-FULL: a hard horizontal edge sits ' + ($bh - $edgeRow) + ' px above the bottom of the frame (' + [math]::Round($m1s,1) + ' -> ' + [math]::Round($m2s,1) + '). A capture take ends at the window, so this is a taskbar or a second window in the frame.')
       }
     }
-    Log ('FRAME-BOTTOM-EDGE none in the last 60 rows')
+    # the bottom third, row by row: a wallpaper band is bright and flat, the recorded window is dark
+    $bright = @()
+    for ($y = [math]::Max(0, [int]($bh * 0.66)); $y -lt $bh; $y++) {
+      $sum = 0.0; $n = 0
+      for ($x = 0; $x -lt $bw; $x += 16) { $c = $bmpE.GetPixel($x, $y); $sum += ($c.R + $c.G + $c.B) / 3.0; $n++ }
+      $m = $sum / [math]::Max(1, $n)
+      if ($m -gt 60) { $bright += $y }
+    }
+    if ($bright.Count -gt 0) {
+      Log ('FRAME-BRIGHT-BAND rows=' + $bright.Count + ' first=' + $bright[0] + ' last=' + $bright[$bright.Count - 1] + ' of ' + $bh)
+      throw ('SCREEN-NOT-FULL: ' + $bright.Count + ' bright rows in the bottom third of the frame (first ' + $bright[0] + ', last ' + $bright[$bright.Count - 1] + ' of ' + $bh + '). The recorded window is dark; a wallpaper band or a taskbar is not.')
+    }
+    Log ('FRAME-BOTTOM-EDGE none in the last 60 rows; FRAME-BRIGHT-BAND none in the bottom third')
     $bmpE.Dispose()
   } catch {
     if ($_.Exception.Message -like 'SCREEN-NOT-FULL*') { throw }
@@ -5712,5 +5737,7 @@ try {
 
 # TAKE-VERDICT=PASS: the only place this line is written. Everything above it - the preflight gate,
 # every beat, OPEN-FAIL, INDENT-GATE, the geometry check and CAPTAKE - has already run.
-Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count + ' uncleared=' + [int]$script:clearUncleared + ' unmeasured=' + [int]$script:unmeasuredChecks + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }) + ' empty_s=' + $(if ($null -ne $script:emptyTotal) { $script:emptyTotal } else { 'none' }) + ' empty_longest_s=' + $(if ($null -ne $script:emptyLongest) { $script:emptyLongest } else { 'none' }))
+$unassertedNames = @($script:pageDeclared.Keys | Where-Object { -not $script:pageDeclared[$_] } | Sort-Object)
+if ($unassertedNames.Count -gt 0) { Log ('PAGE-EXPECT-NONE pages=' + $unassertedNames.Count + ' of ' + $script:pageDeclared.Count + ' names=' + ($unassertedNames -join ',')) }
+Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count + ' uncleared=' + [int]$script:clearUncleared + ' unmeasured=' + [int]$script:unmeasuredChecks + ' unasserted=' + [int](@($script:pageDeclared.Keys | Where-Object { -not $script:pageDeclared[$_] }).Count) + ' pages=' + [int]$script:pageDeclared.Count + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }) + ' empty_s=' + $(if ($null -ne $script:emptyTotal) { $script:emptyTotal } else { 'none' }) + ' empty_longest_s=' + $(if ($null -ne $script:emptyLongest) { $script:emptyLongest } else { 'none' }))
 try { Set-Content -LiteralPath $script:verdictOut -Value ('PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count) -Encoding utf8 } catch { }
