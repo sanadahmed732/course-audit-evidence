@@ -38,7 +38,18 @@ if (Test-Path -LiteralPath $cuePath) { $cueName = [string](Get-Content -LiteralP
 $cueName = $cueName.Trim()
 $bsPre = ''
 if ($cueName -match '^(GUI|SESSION)-(.+)$') { $bsPre = Join-Path (Join-Path $repoRoot 'out') ('BEATSET-' + $Matches[2] + '.json') }
-if ((-not $bsPre) -or (-not (Test-Path -LiteralPath $bsPre))) { $bsPre = Join-Path (Join-Path $repoRoot 'out') 'BEATSET.json' }
+# NO SILENT SUBSTITUTION (Main, 30 Dec): this used to fall back to out/BEATSET.json whenever the
+# cue's own beatset was missing, so a branch carrying a stale out/CUE.txt - or a cue whose file was
+# never pushed - checked and filmed a DIFFERENT beatset without a word. The L40 probe branch carried
+# "GUI-L49" in its CUE.txt and was prechecked against L49, which is how one lecture's defects appeared
+# under another lecture's name. If the cue names a suffix, that file must exist; only a cue with no
+# suffix may use out/BEATSET.json.
+$bsFromCue = ($cueName -match '^(GUI|SESSION)-(.+)$')
+if (-not $bsPre) { $bsPre = Join-Path (Join-Path $repoRoot 'out') 'BEATSET.json' }
+if ($bsFromCue -and -not (Test-Path -LiteralPath $bsPre)) {
+  Write-Host ('BEATSET-PRECHECK-NO-BEATSET cue=' + $cueName + ' expected=' + $bsPre + ' - the cue names a beatset that is not on this branch; refusing rather than checking a different one')
+  exit 1
+}
 if ((Test-Path -LiteralPath $checker) -and (Test-Path -LiteralPath $bsPre)) {
   $pyExePre = ''
   foreach ($cand in @('python', 'py', 'python3')) {
@@ -71,7 +82,12 @@ if ((Test-Path -LiteralPath $checker) -and (Test-Path -LiteralPath $bsPre)) {
   }
   Write-Host 'BEATSET-PRECHECK-PASS'
 } else {
-  Write-Host ('BEATSET-PRECHECK-SKIPPED no checker or no beatset (checker=' + $checker + ' beatset=' + $bsPre + ')')
+  # NO SILENT SKIP (Main, 30 Dec): this branch used to print SKIPPED and film. The checker is not on
+  # every branch - capture/l43 had no scripts/check-beatset-text.py at all, so 43/1 filmed with the
+  # precheck quietly absent while the same file on main would have refused it. A gate that cannot run
+  # does not pass; it says so and stops.
+  Write-Host ('BEATSET-PRECHECK-NO-CHECKER checker=' + $checker + ' beatset=' + $bsPre + ' - the beatset precheck cannot run on this branch, refusing to capture unchecked')
+  exit 1
 }
 
 & $harness @args
