@@ -801,3 +801,79 @@ ok
 17:37:27 TYPE-MS beat=P14_C1 ms=45
 17:37:27 GUI=wait 500
 17:37:28 BEAT_START=P14_C2 AT=313.439
+17:37:30 PUSH-OK beat=P14_C2 40/84 branch=capture/l41 add=0 commit=0
+17:37:30 FIXTURE-OK P14_C2
+17:37:30 TYPE-MS beat=P14_C2 ms=45
+17:37:30 GUI=wait 500
+17:37:31 BEAT_START=P14_C3 AT=316.558
+17:37:31 FIXTURE-OK P14_C3
+17:37:31 TYPE-MS beat=P14_C3 ms=45
+17:37:32 GUI=wait 500
+17:37:33 BEAT_START=P15_C1 AT=318.268
+17:37:33 FIXTURE-OK P15_C1
+17:37:33 TYPE-MS beat=P15_C1 ms=93
+17:37:34 GUI=wait 600
+17:37:34 GUIOPEN target=C:/de-course/lecture-41/objects.py exists=True rel=objects.py
+17:37:41 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+17:37:42 GUI=cli-open target=C:\de-course\lecture-41\objects.py
+17:37:45 GUI=probe0 opened=True title=objects.py - de-course - Visual Studio Code [Administrator]
+17:37:45 GUI=cli-open objects.py opened=True
+17:37:45 GUIWINDOW=0,0,1920,1080 FULL=True title objects.py - de-course - Visual Studio Code [Administrator]
+17:37:45 GUI=open C:/de-course/lecture-41/objects.py route=quickopen-or-newfile
+17:37:45 EDITOR-ALREADY-FULL
+17:37:45 GUIWINDOW=,,, HWND=262808
+17:37:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+17:37:46 GUI=open C:/de-course/lecture-41/objects.py refullscreen=asserted
+17:37:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+17:37:46 GUI=overlay-dismiss esc=2
+17:37:46 OPEN-OK file=objects.py title=objects.py - de-course - Visual Studio Code [Administrator]
+17:37:48 GUI=wait 1500
+17:37:48 KEY=P15_C1 value=^g
+17:37:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+17:37:49 GUI=key ^g
+17:37:49 KEY=P15_C1 value=24
+17:37:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+17:37:50 GUI=key 24
+17:37:50 KEY=P15_C1 value={ENTER}
+17:37:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+17:37:50 GUI=key {ENTER}
+17:37:50 KEY=P15_C1 value={END}
+17:37:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+17:37:51 GUI=key {END}
+17:37:51 KEY=P15_C1 value={ENTER}
+17:37:51 FOCUSFIT fast=1 rect 0,0,1920,1080
+17:37:52 GUI=key {ENTER}
+17:37:52 KEY=P15_C1 value={HOME}
+17:37:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+17:37:53 GUI=key {HOME}
+17:37:53 KEY=P15_C1 value={HOME}
+17:37:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+17:37:54 GUI=key {HOME}
+17:37:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+17:38:00 TYPE-PACE chars=60 steadyMs=6523 perchar=111 typeMs=93
+17:38:01 GUI=typeat len=60
+17:38:01 INDENT-GATE-SOURCE file=objects.py
+17:38:01 INDENT-PENDING beat=P15_C1 chars=60 file=[C:\de-course\lecture-41\objects.py] pending=1
+17:38:02 GUI=wait 500
+17:38:02 KEY=P15_C1 value=^s
+17:38:02 FOCUSFIT fast=1 rect 0,0,1920,1080
+17:38:02 GUI=typed len=1499 path=C:\de-course\lecture-41\objects.py
+17:38:05 GUI=savecheck path=C:\de-course\lecture-41\objects.py bytes=1450 buffer=[objects.py - de-course - Visual Studio Code [Administrator]] typed-as=[C:\de-course\lecture-41\objects.py]
+17:38:05 OPEN-OK file=objects.py title=[objects.py - de-course - Visual Studio Code [Administrator]] after=save
+17:38:05 INDENT-PARSE why=save file=objects.py ext=.py result=ok
+17:38:05 INDENT-GATE ok why=save file=objects.py lines=1
+17:38:05 INDENT-GATE-DONE why=save files=1 lines=1
+17:38:05 GUI=file-after path=C:\de-course\lecture-41\objects.py chars=1450 sha=8387d905c6f60208317f1d525263ed890c0ae8ed8582b013ed48cb30f7d2032a
+17:38:05 GUI=file-text """Part one: six small rules for working with an object store.""" | import hashlib |  |  | def split_uri(uri): |     """Split s3://bucket/some/key into (bucket, key).""" |     bucket = key = None |     # the first slash after the bucket ends its name |     bucket, _, key = uri.removeprefix("s3://").partition("/") |     return bucket, key |  |  | def raw_key(source, table, day, name): |     """Build the full key of one raw file.""" |     key = None |     # source, table, day, then the file itself |     key = f"raw/{source}/{table}/ingest_date={day}/{name}" |     return key |  |  | def put_once(store, bucket, key, data): |     """Create the object, or leave the old one alone. True means created.""" |     created = None |     # a raw object is written one time only |     created = store.put(bucket, key, data, only_if_new=True) |     return created |  |  | def same_bytes(data, facts): |     """Return True when the stored object is exactly these bytes.""" |     same = None |     # compare the fingerprint, not the name and not the size |     return same |  |  | def folders(keys, prefix): |     """Return the names that look like folders directly under the prefix.""" |     names = None |     # cut the prefix, then keep the part before the next slash |     return names |  |  | def move(store, bucket, old, new): |     """There is no rename here: copy, prove the copy, and only then delete.""" |     moved = None |     # copy first, then compare both fingerprints |     if moved: |         store.delete(bucket, old) |     return moved |
+17:38:06 GUI=wait 1200
+17:38:07 SAVE-EDITOR beat=P15_C1
+17:38:08 BEAT_START=P15_C2 AT=353.503
+17:38:08 FIXTURE-OK P15_C2
+17:38:08 TYPE-MS beat=P15_C2 ms=45
+17:38:09 GUI=wait 500
+17:38:10 BEAT_START=P15_C3 AT=355.225
+17:38:10 FIXTURE-OK P15_C3
+17:38:10 TYPE-MS beat=P15_C3 ms=45
+17:38:11 GUI=wait 500
+17:38:12 PAGE-CLOSE-CLEAR-OPEN page=p15 file=C:\de-course\lecture-41\objects.py
+17:38:12 BEAT_START=P16_C1 AT=356.956
