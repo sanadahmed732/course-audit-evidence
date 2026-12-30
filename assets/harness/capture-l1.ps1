@@ -60,6 +60,7 @@ $script:lastBeatAllowFail = $false
 $script:beatCount = 0
 try { Start-Transcript -Path $script:runLog -Force | Out-Null } catch { }
 $script:logFile = Join-Path $OutDir ("capture-" + $env:GITHUB_RUN_ID + ".log")
+$script:clearUncleared = 0
 if (Test-Path $script:logFile) { Remove-Item $script:logFile -Force }
 function Log([string]$m) {
   $line = (Get-Date).ToString('HH:mm:ss') + ' ' + $m
@@ -626,7 +627,21 @@ if ($bsPeek -and $bsPeek.env) {
     $script:envVenvScripts = Join-Path ($envVenv -replace '^/c/','C:/') 'Scripts'
   }
   if ($envNeeds.Trim()) {
-    if (-not (Test-Path -LiteralPath ($envNeeds -replace '^/c/','C:/'))) { throw ('ENV-NEEDS-MISSING ' + $envNeeds + ' - the beatset declares requirements that are not in the branch') }
+    # ENV-NEEDS-RELATIVE (Main, 30 Dec): a beatset written in one agent's workspace carried that
+    # workspace's absolute path (/d/a/course-audit-evidence/...) and the take refused in one second
+    # with ENV-NEEDS-MISSING (run 52770576250). A relative path is resolved against the checkout, so
+    # a declaration can name assets/l40/needs.txt and mean the branch's copy. An absolute path that
+    # does not exist is still refused - the resolution rule never invents a file.
+    # ANY drive, not just /c/: GitHub's Windows runner checks out on D:\a\<repo>\<repo>, so a
+    # Git-Bash path starts /d/a/... and a /c/-only rewrite left it literal and threw ENV-NEEDS-MISSING
+    # for a file that PRESTAGE had copied seconds earlier in the same log (run 52770576250).
+    $envNeedsResolved = $envNeeds -replace '^/([A-Za-z])/', '$1:/'
+    if (-not ($envNeedsResolved -match '^([A-Za-z]:|/)')) {
+      $envNeedsResolved = Join-Path $env:GITHUB_WORKSPACE ($envNeeds -replace '/','\')
+      Log ('ENV-NEEDS-RELATIVE ' + $envNeeds + ' -> ' + $envNeedsResolved)
+    }
+    if (-not (Test-Path -LiteralPath $envNeedsResolved)) { throw ('ENV-NEEDS-MISSING ' + $envNeeds + ' (resolved ' + $envNeedsResolved + ') - the beatset declares requirements that are not in the branch') }
+    $envNeeds = $envNeedsResolved
     # ENV-PIP-INTERPRETER (Main, 30 Dec): `pip` inside `bash -lc` resolves to the hostedtoolcache
     # python 3.12, not the pinned Capture python the film's shell calls. The environment smoke proved
     # it: the login-shell verify passed on C:\hostedtoolcache\windows\Python\3.12.10 while the film's
@@ -2048,9 +2063,20 @@ function Clear-Term([IntPtr]$h) {
         [Keys]::PostChar($h, [char]12)
         Start-Sleep -Milliseconds 400
         $ink1 = Get-ScreenInk $h
+        # CLEAR-INK (Main, 30 Dec): this used to end in a WARNING when the ink did not drop. On the
+        # three l43 takes we have, that warning fired on 35 of 51 clears - it measures the detector,
+        # not the page, and a warning that fires on two thirds of everything teaches people to skip
+        # warnings. The ink pair is kept as a DATA POINT, the clear is retried once, and a screen that
+        # still did not empty is COUNTED into the verdict as uncleared=N rather than hidden or used
+        # to fail a take on a proxy. The pixels are not the guarantee here: PAGE-EXPECT compares the
+        # beat's own slice of the session log, bounded by the prompt and the exit-code marker.
         Log ('CLEAR-FALLBACK ctrl-l ink ' + $ink0 + '->' + $ink1 + ' noread=2')
         if (($ink0 -ge 0) -and ($ink1 -ge 0) -and ($ink1 -ge $ink0)) {
-          Log 'CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L'
+          [Keys]::PostChar($h, [char]12)
+          Start-Sleep -Milliseconds 500
+          $ink2 = Get-ScreenInk $h
+          Log ('CLEAR-RETRY ctrl-l ink ' + $ink1 + '->' + $ink2)
+          if (($ink2 -ge 0) -and ($ink2 -ge $ink0)) { $script:clearUncleared = [int]$script:clearUncleared + 1 }
         }
         return
       }
@@ -5653,5 +5679,5 @@ try {
 
 # TAKE-VERDICT=PASS: the only place this line is written. Everything above it - the preflight gate,
 # every beat, OPEN-FAIL, INDENT-GATE, the geometry check and CAPTAKE - has already run.
-Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }) + ' empty_s=' + $(if ($null -ne $script:emptyTotal) { $script:emptyTotal } else { 'none' }) + ' empty_longest_s=' + $(if ($null -ne $script:emptyLongest) { $script:emptyLongest } else { 'none' }))
+Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count + ' uncleared=' + [int]$script:clearUncleared + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }) + ' empty_s=' + $(if ($null -ne $script:emptyTotal) { $script:emptyTotal } else { 'none' }) + ' empty_longest_s=' + $(if ($null -ne $script:emptyLongest) { $script:emptyLongest } else { 'none' }))
 try { Set-Content -LiteralPath $script:verdictOut -Value ('PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count) -Encoding utf8 } catch { }
