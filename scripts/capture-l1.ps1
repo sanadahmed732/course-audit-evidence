@@ -36,6 +36,11 @@ $verdict = ''
 if (Test-Path -LiteralPath $verdictPath) { $verdict = [string](Get-Content -LiteralPath $verdictPath -Raw -ErrorAction SilentlyContinue) }
 $verdict = $verdict.Trim()
 Write-Host ('TAKE-VERDICT-LOADER ' + $verdict)
+# VERDICT-FRESH (Main, 30 Dec): out/ is committed to the branch, so a PASS from an earlier run is
+# still sitting there when the next one starts. A verdict older than this step is not this run's.
+$fresh = $false
+try { if (Test-Path -LiteralPath $verdictPath) { $fresh = ((Get-Item -LiteralPath $verdictPath).LastWriteTime -ge $started.AddSeconds(-5)) } } catch { $fresh = $false }
+if (-not $fresh) { Write-Host 'STEP-FAIL out/VERDICT.txt is missing or is not from this run'; exit 1 }
 if (-not $verdict.StartsWith('PASS')) {
   Write-Host 'STEP-FAIL the harness did not leave a PASS verdict'
   exit 1
