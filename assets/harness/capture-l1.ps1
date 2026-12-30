@@ -2287,6 +2287,7 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
         if ($busyN -gt 0) { $procBusySeen = $true; $procQuietPolls = 0 }
         elseif ($procBusySeen) { $procQuietPolls++ }
         if ($procBusySeen -and $procQuietPolls -ge 2) {
+          Log ('PROMPTWAIT=proc-summary polls=' + $procPollCount + ' root=' + $procRoot + ' name=' + $procRootName + ' max_desc=' + $procMaxDesc + ' max_grand=' + $procMaxGrand + ' seen=' + $procBusySeen + ' err=' + ($procErr -replace "`r?`n", ' '))
           Log ('PROMPTWAIT=proc-tree waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' root_pid=' + $procRoot + ' polls=' + $procPollCount)
           $script:beatReadyOk = $true
           return 'ok'
