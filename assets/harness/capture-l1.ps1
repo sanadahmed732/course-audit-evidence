@@ -22,6 +22,7 @@ $Id = 'L1-REHEARSAL'
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $script:runLog = Join-Path $OutDir ("run-" + $env:GITHUB_RUN_ID + ".log")
+$script:beatCount = 0
 try { Start-Transcript -Path $script:runLog -Force | Out-Null } catch { }
 $script:logFile = Join-Path $OutDir ("capture-" + $env:GITHUB_RUN_ID + ".log")
 if (Test-Path $script:logFile) { Remove-Item $script:logFile -Force }
@@ -350,18 +351,40 @@ Log ('TAKE-MODE=' + $TakeMode)
     Log ('LECTURE-DIR-CLEAN ' + $lecNum)
   }
   if ($bsPeek -and $bsPeek.prestage -and @($bsPeek.prestage).Count -gt 0) {
+    # PRESTAGE-ASSETS (Main, 30 Dec): a prestage that copies out of assets/l<N> used to fail on the
+    # first missing file, which hides the cause (run 52655804310: cp ... assets/l12/camera_tool.py
+    # No such file). Check the folder before any command runs.
+    if ($cuePeek -match '^GUI-L(\d+)') {
+      $assetsDirP = 'assets/l' + $matches[1]
+      if (-not (Test-Path -LiteralPath $assetsDirP)) {
+        Log ('PRESTAGE-FAIL assets-missing dir=' + $assetsDirP)
+        throw ('PRESTAGE-FAIL assets-missing ' + $assetsDirP + ': this branch does not carry the lecture assets')
+      }
+      Log ('PRESTAGE-ASSETS ok dir=' + $assetsDirP)
+    }
     $bashExeP = 'C:\Program Files\Git\bin\bash.exe'
     if (-not (Test-Path $bashExeP)) { $bashExeP = 'C:\Program Files\Git\usr\bin\bash.exe' }
+    $pcAll = ''
     foreach ($pc in @($bsPeek.prestage)) {
       if (-not $pc) { continue }
       $pcClean = (([string]$pc) -replace '\s*@\d+\s*$','').Trim()
       $pcOut = (& $bashExeP -lc $pcClean 2>&1 | Out-String)
       $pcRc = $LASTEXITCODE
       Log ('PRESTAGE rc=' + $pcRc + ' cmd=' + $pcClean)
-      if ($pcRc -ne 0) { throw ('PRESTAGE-FAIL rc=' + $pcRc + ' ' + $pcClean + ' :: ' + ($pcOut -replace "`r?`n", ' | ').Trim()) }
+      # PRESTAGE-OUT (Main, 30 Dec): the log used to say rc=0 and nothing else, so a kit script that
+      # stopped on its own ("STOPPED: already here") looked like a success and the take died later
+      # with PRESTAGE-DID-NOT-CREATE and no reason.
+      $pcTrim = ($pcOut -replace "`r?`n", ' | ').Trim()
+      if ($pcTrim.Length -gt 700) { $pcTrim = $pcTrim.Substring($pcTrim.Length - 700) }
+      if ($pcTrim) { Log ('PRESTAGE-OUT rc=' + $pcRc + ' cmd=' + $pcClean + ' out=' + $pcTrim) }
+      $pcAll = $pcAll + ' ;; ' + $pcClean + ' :: ' + $pcTrim
+      if ($pcRc -ne 0) { throw ('PRESTAGE-FAIL rc=' + $pcRc + ' ' + $pcClean + ' :: ' + $pcTrim) }
+      # a kit script that decides to stop is a stop, never a pass: the runner is clean, so
+      # "already here" means the branch carried it, and the take would film the leftovers.
+      if ($pcTrim -match 'STOPPED:') { throw ('PRESTAGE-STOPPED ' + $pcClean + ' :: ' + $pcTrim) }
     }
     $sdWin = $startDir -replace '^/c/','C:/'
-    if (-not (Test-Path -LiteralPath $sdWin)) { throw ('PRESTAGE-DID-NOT-CREATE ' + $startDir) }
+    if (-not (Test-Path -LiteralPath $sdWin)) { throw ('PRESTAGE-DID-NOT-CREATE ' + $startDir + ' :: ' + $pcAll) }
     Log ('PRESTAGE-OK startDir=' + $startDir)
   }
 }
@@ -1446,8 +1469,13 @@ function Read-Term-Text([string]$cmd, [string]$beat) {
   # nowhere and the read came back empty. Focus, read, and if it is empty focus again and retry once.
   for ($rd = 0; $rd -lt 2; $rd++) {
     try { [void][Win]::ForceForeground($t) } catch { }
-    Log ('TERMFOCUS-READ beat=' + $beat + ' try=' + $rd)
     Start-Sleep -Milliseconds 250
+    # GATE-SOURCE on the terminal read: a copy taken while another window is in front reads
+    # nothing (or reads that window), so prove the terminal is in front before copying.
+    $fgNow = [IntPtr]::Zero
+    try { $fgNow = [Win]::GetForegroundWindow() } catch { }
+    Log ('TERMFOCUS-READ beat=' + $beat + ' try=' + $rd + ' fg=' + $fgNow + ' term=' + $t + ' ok=' + ($fgNow -eq $t))
+    if ($fgNow -ne $t) { Log ('TERMFOCUS-FAIL beat=' + $beat + ' try=' + $rd + ' another window is in front; not copying from it') }
     try { Set-Clipboard -Value '' } catch { }
     [System.Windows.Forms.SendKeys]::SendWait('^+a')
     Start-Sleep -Milliseconds 400
@@ -1457,6 +1485,17 @@ function Read-Term-Text([string]$cmd, [string]$beat) {
     try { $txt = [string](Get-Clipboard -Raw) } catch { $txt = '' }
     if ($txt.Length -gt 0) { break }
     Log ('CLIPBOARD-READ-RETRY beat=' + $beat + ' try=' + $rd + ' empty')
+  }
+  # READ-VERDICT (Main, 30 Dec): focus succeeding is not the read succeeding. A copy can land on
+  # the wrong window or on an empty clipboard, so a read is good only when the terminal was in
+  # front AND text actually came back. One line says which of the two failed.
+  $fgAfter = [IntPtr]::Zero
+  try { $fgAfter = [Win]::GetForegroundWindow() } catch { }
+  $readOk = (($fgAfter -eq $t) -and ($txt.Length -gt 0))
+  if ($readOk) {
+    Log ('READ-OK beat=' + $beat + ' fg=' + $fgAfter + ' chars=' + $txt.Length)
+  } else {
+    Log ('READ-FAIL beat=' + $beat + ' fg=' + $fgAfter + ' term=' + $t + ' chars=' + $txt.Length + ' (focus=' + ($fgAfter -eq $t) + ' text=' + ($txt.Length -gt 0) + ')')
   }
   if ($txt.Length -eq 0) { $script:clipFail = 1 + [int]$script:clipFail; Log ('CLIPBOARD-READ-FAIL beat=' + $beat + ' count=' + $script:clipFail) }
   [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
@@ -1756,6 +1795,30 @@ $script:lastTerm = [IntPtr]::Zero
 Add-Type -AssemblyName System.Drawing -ErrorAction SilentlyContinue
 $script:shellCmds = @('cd','ls','pwd','cat','python','python3','bash','sh','mkdir','touch','cp','mv','rm','rmdir','echo','wc','grep','sort','cut','head','tail','printf','clear','sleep','git','chmod','find','uniq','tr','diff','which','source','export','env','less','more','file','du','df','type','history','test','date','whoami','dirname','basename','xargs','sed','awk','tar','zip','unzip','nano','vim')
 
+function Push-Progress([string]$beat, [int]$done, [int]$total) {
+  # PROGRESS-PUSH (Main, 30 Dec): the run log is only committed when the take ends, so a bad take
+  # was discovered after twenty minutes. Push the log every few beats instead: a hidden process,
+  # no credential prompt, never a rebase or merge, never the video, and never a failed take.
+  try {
+    if ($done -ge ($total - 4)) { return }          # never race the workflow's own final commit
+    if (-not (Test-Path -LiteralPath $script:runLog)) { return }
+    $br = [string]$env:GITHUB_REF_NAME
+    if (-not $br) { return }
+    $logRel = [string]$script:runLog
+    $here = (Get-Location).Path
+    $msg = 'progress ' + $beat + ' (' + $done + '/' + $total + ')'
+    $inner = "Set-Location -LiteralPath '" + $here + "'; " +
+             "$env:GIT_TERMINAL_PROMPT='0'; " +
+             "git add -f -- '" + $logRel + "' 2>&1 | Out-Null; " +
+             "git -c user.email=capture@local -c user.name=capture commit -q -m '" + $msg + "' 2>&1 | Out-Null; " +
+             "git -c credential.helper= push -q origin 'HEAD:" + $br + "' 2>&1 | Out-Null; " +
+             "if ($LASTEXITCODE -ne 0) { Add-Content -Path 'out/push.log' -Value ('PUSH-FAIL " + $beat + " exit=' + $LASTEXITCODE + '') } " +
+             "else { Add-Content -Path 'out/push.log' -Value 'PUSH-OK " + $beat + " " + $done + "/" + $total + "' }"
+    Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-Command', $inner) | Out-Null
+    Log ('PUSH-QUEUED beat=' + $beat + ' done=' + $done + '/' + $total)
+  } catch { Log ('PUSH-FAIL ' + $beat + ' ' + $_.Exception.Message) }
+}
+
 function Line-Is-Command([string]$t) {
   if (-not $t) { return $false }
   $first = (($t.Trim()) -split '\s+')[0].ToLower()
@@ -1872,6 +1935,11 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
     $t0 = Get-Date
     $prevInk = $null
     $stable = 0
+    # BLANK-SCREEN (Main, 30 Dec): this terminal's prompt row often reads 0 ink (PROMPT-ROW-TOP
+    # cand=0,0,0,0), so a cleared prompt is indistinguishable from a missing one. A screen with no
+    # text at all can never be evidence that a program owns the line, and treating it as one cost
+    # 43/1 run 52654439230 three 60 s waits and the whole take.
+    $maxInk = 0
     $script:pwLogged = $false
     while ((((Get-Date) - $t0).TotalMilliseconds) -lt $timeoutMs) {
       $row = Get-ScreenRow $h
@@ -1885,6 +1953,7 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
       # one take. Stability is the ink count holding within 1 for 900 ms, whatever the cursor does.
       if (($null -ne $prevInk) -and ([Math]::Abs([int]$row.ink - [int]$prevInk) -le 1)) { $stable += 180 } else { $stable = 0 }
       $prevInk = [int]$row.ink
+      if ([int]$row.ink -gt $maxInk) { $maxInk = [int]$row.ink }
       $waited = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
       # READ-AND-COMPARE (Main, 30 Dec): waiting for a row to hold still failed on 83 of 103 waits,
       # because a cursor or a late line keeps the row moving. Read it, wait 400 ms, read it again and
@@ -1896,7 +1965,7 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
       # and has not changed for 1.2 s is an idle shell whatever colour it is painted.
       if (($row.ink -ge 3) -and ($stable -ge 600)) { Log ('PROMPTWAIT=settled-ink waited=' + $waited + ' green=' + $row.green + ' ink=' + $row.ink); $script:beatReadyOk = $true; return 'ok' }
       if ((-not $wantPrompt) -and ($stable -ge 700)) { Log ('PROMPTWAIT=settled waited=' + $waited); $script:beatReadyOk = $true; return 'ok' }
-      if ($wantPrompt -and ($stable -ge 3500)) {
+      if ($wantPrompt -and ($stable -ge 3500) -and ($maxInk -ge 3)) {
         Log ('PROMPTWAIT=settled-no-prompt waited=' + $waited + ' green=' + $row.green)
         # The next line is a shell command and the prompt never came back: a program is still
         # running. Typing now puts the command inside that program (5-P19b did exactly that,
@@ -1906,6 +1975,10 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
       Start-Sleep -Milliseconds 180
     }
     Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' budget=' + $timeoutMs)
+    if ($maxInk -lt 3) {
+      Log ('PROMPTWAIT=blank-screen maxink=' + $maxInk + ' - no text on the row, not a running program')
+      return 'blank'
+    }
     if (-not $long) {
       # the short wait found no prompt: the command may still be running. Give it up to 60 s.
       $tl = Get-Date
@@ -2810,6 +2883,8 @@ if ($want -eq 'GUI') {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    $script:beatCount = 1 + [int]$script:beatCount
+    if (($script:beatCount % 5) -eq 1 -and $script:beatCount -gt 1) { Push-Progress ([string]$b.id) ([int]$script:beatCount - 1) ([int]$sessionBeats.Count) }
     # FIXTURE-STALE: a page declares the state of the files it reads, and the harness checks it
     # before anything is filmed. Three defects came from this family: 5-P01 ran a day_total.py
     # that was still the five-line start, the five B pages ran the pre-edit size.py, ship.py and
@@ -3146,6 +3221,9 @@ if ($want -eq 'GUI') {
               throw ('OPEN-FAIL: the editor does not hold ' + $wantLeaf + ' (title [' + $titleNow + '])')
             }
             Log ('OPEN-OK file=' + $wantLeaf + ' title=' + $titleNow)
+            # GATE-SOURCE: remember the file this beat opened, so a content gate can prove it is
+            # reading that file and not a tab an earlier beat left in front.
+            $script:beatOpenPath = [string]$op
           } catch {
             if ($_.Exception.Message -like 'OPEN-FAIL:*') { throw }
             Log ('OPEN-CHECK-SKIP ' + $_.Exception.Message)
@@ -3335,6 +3413,26 @@ if ($want -eq 'GUI') {
           # INDENT-GATE (Main, 30 Dec): the screen must hold the line the beatset asked for, spaces
           # included. 11/2 filmed 26 s of IndentationError because nothing compared the typed text
           # with the line that ended up in the buffer. Read the current line and compare it.
+          # GATE-SOURCE (Main, 30 Dec): a gate that reads content has to prove it reads the right
+          # place first. On 12/2 the P13_EDIT_LIVE gate read `import sys` - a line from cli.py, the
+          # tab the beat before it left open - and refused a page that was correct on screen.
+          $expectLeaf = ''
+          if ($script:beatOpenPath) { $expectLeaf = [System.IO.Path]::GetFileName(([string]$script:beatOpenPath) -replace '\\', '/') }
+          if (-not $expectLeaf) {
+            $boOpen = @($b.gui | Where-Object { ([string]$_).StartsWith('open:') } | Select-Object -First 1)
+            if ($boOpen.Count -gt 0) { $expectLeaf = [System.IO.Path]::GetFileName((([string]$boOpen[0]).Substring(5)) -replace '\\', '/') }
+          }
+          if ($expectLeaf) {
+            try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }
+            Start-Sleep -Milliseconds 150
+            $ttl = ''
+            try { $ttl = [string]([Win]::TitleOf($script:codeHwnd)) } catch { }
+            if (-not $ttl -or $ttl -match 'Untitled' -or $ttl -notlike ('*' + $expectLeaf + '*')) {
+              Log ('INDENT-GATE-NOFILE want=' + $expectLeaf + ' title=[' + $ttl + ']')
+              throw ('INDENT-GATE-NOFILE: the editor does not hold ' + $expectLeaf + ' (title [' + $ttl + ']) - refusing to compare a line from another file')
+            }
+            Log ('INDENT-GATE-SOURCE file=' + $expectLeaf)
+          }
           try {
             # BUFFER-READ: HOME/+END reads one VISUAL row, and editor.wordWrap splits a long line,
             # so a correct 90-character line failed the gate on its tail (43/1 re-take 52649751566).
@@ -3357,6 +3455,7 @@ if ($want -eq 'GUI') {
             Log ('INDENT-GATE ok len=' + $gotLine.Length)
           } catch {
             if ($_.Exception.Message -like 'INDENT-GATE:*') { throw }
+            if ($_.Exception.Message -like 'INDENT-GATE-NOFILE*') { throw }
             Log ('INDENT-GATE-SKIP ' + $_.Exception.Message)
           }
         } elseif ($st -match '^type:(?s)(.*)$') {
@@ -3962,15 +4061,38 @@ if ($want -eq 'GUI') {
       }
     }
     if ($b.expect) {
-      if (Test-Path -LiteralPath ([string]$b.expect)) {
-        if ($b.expectLines -and @($b.expectLines).Count -gt 0) {
-          Check-Or-Repair ([string]$b.expect) @($b.expectLines) ([string]$b.id)
-        } else {
-          Check-Lines ([string]$b.expect) @($b.expectLines)
+      # EXPECT-PATH-DERIVED (Main, 30 Dec): a declared path that does not exist used to fall
+      # through to EXPECT-TEXT-DECLARED, so the page passed with nothing checked at all - the worst
+      # of both worlds, because the log looked clean. On 12/2 P07 the declared path was the wrong
+      # file (cli.py at the lecture root instead of src/shop_report/cli.py).
+      # THE RULE: a gate that cannot verify something fails. No "passed with a warning" on any
+      # path that checks content.
+      $expPath = [string]$b.expect
+      if (-not (Test-Path -LiteralPath $expPath)) {
+        $declared = $expPath
+        $derived = ''
+        $openItems = @($b.gui | Where-Object { ([string]$_).StartsWith('open:') })
+        if ($openItems.Count -gt 0) {
+          $cand = ([string]$openItems[$openItems.Count - 1]).Substring(5)
+          if ([System.IO.Path]::GetFileName(($cand -replace '\\', '/')) -eq [System.IO.Path]::GetFileName(($declared -replace '\\', '/'))) { $derived = $cand }
         }
-      } else {
-        $script:expectText += ,@([string]$b.id, [string]$b.expect)
-        Log ('EXPECT-TEXT-DECLARED beat=' + $b.id + ' text=' + $b.expect)
+        if ($derived -and (Test-Path -LiteralPath $derived)) {
+          Log ('EXPECT-PATH-DERIVED beat=' + $b.id + ' declared=' + $declared + ' used=' + $derived)
+          $expPath = $derived
+        } elseif ($openItems.Count -gt 0) {
+          Log ('EXPECT-PATH-MISSING beat=' + $b.id + ' declared=' + $declared + ' derived=[' + $derived + ']')
+          throw ('EXPECT-PATH-MISSING ' + $b.id + ': the page opens a file but there is no file to verify (declared ' + $declared + ', derived ' + $derived + ')')
+        } else {
+          $script:expectText += ,@([string]$b.id, [string]$b.expect)
+          Log ('EXPECT-TEXT-DECLARED beat=' + $b.id + ' text=' + $b.expect)
+        }
+      }
+      if (Test-Path -LiteralPath $expPath) {
+        if ($b.expectLines -and @($b.expectLines).Count -gt 0) {
+          Check-Or-Repair $expPath @($b.expectLines) ([string]$b.id)
+        } else {
+          Check-Lines $expPath @($b.expectLines)
+        }
       }
     }
     if ($b.verify) {
