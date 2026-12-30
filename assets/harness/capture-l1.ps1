@@ -3124,9 +3124,23 @@ if ($want -eq 'PROBE') {
         $script:exitSeen = $codes.Count
         $bad = @($newCodes | Where-Object { [int](([string]$_).Trim()) -ne 0 })
         if ($bad.Count -gt 0) {
-          Log ('COMMAND-EXIT codes=' + (($bad | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' allow_fail=' + $script:lastBeatAllowFail)
-          if (-not $script:lastBeatAllowFail) {
-            throw ('COMMAND-EXIT-NONZERO: beat ' + $script:lastBeatId + ' ended with exit ' + (($bad | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' - the command in the film failed')
+          # allow_fail DECLARES THE CODE (Main, 30 Dec): dbt build exits non-zero whenever a test
+          # fails, and half these pages end with a failing test on purpose. The page says which code
+          # is the lesson - allow_fail: 1 - and any other code is still a failure. true means any.
+          $af = $script:lastBeatAllowFail
+          $expectCode = -1
+          if ($null -ne $af -and ([string]$af) -match '^\d+$') { $expectCode = [int]$af }
+          $allowAny = ($af -eq $true)
+          $unexpected = @()
+          foreach ($cv in $bad) {
+            $cn = [int](([string]$cv).Trim())
+            if ($allowAny) { continue }
+            if ($expectCode -ge 0 -and $cn -eq $expectCode) { continue }
+            $unexpected += $cn
+          }
+          Log ('COMMAND-EXIT codes=' + (($bad | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' allow_fail=' + ([string]$af) + ' expected=' + $expectCode + ' unexpected=' + $unexpected.Count)
+          if ($unexpected.Count -gt 0) {
+            throw ('COMMAND-EXIT-NONZERO: beat ' + $script:lastBeatId + ' ended with exit ' + ($unexpected -join ',') + ' and the page did not declare that code - the command in the film failed')
           }
         }
       }
@@ -3138,20 +3152,28 @@ if ($want -eq 'PROBE') {
         if ($script:sessionSeen -lt 0) { $script:sessionSeen = $sl.Count }
         $newS = @($sl | Select-Object -Skip $script:sessionSeen)
         $script:sessionSeen = $sl.Count
-        $pat = 'command not found|not recognized as an internal or external command|Traceback \(most recent call last\)|ModuleNotFoundError|No such file or directory|^Error:|^error:'
+        # TWO PATTERN SETS (Main, 30 Dec). Shell failures mean the work did not run and fail the take.
+        # Checker vocabulary - WRONG, FAIL, PASS=, WARN=, ERROR=, STOPPED: - is NEVER a failure on its
+        # own: eleven pages across six lectures show those words on purpose, and L46 p15 exists to show
+        # PASS=0 WARN=0 ERROR=1. A gate that matches ERROR anywhere would fail a correct film.
+        $pat = 'command not found|not recognized as an internal or external command|Traceback \(most recent call last\)|ModuleNotFoundError|No such file or directory|Permission denied'
+        $patVocab = '\bWRONG\b|\bFAIL\b|PASS=|WARN=|ERROR=|STOPPED:'
+        $vocabHits = @($newS | Where-Object { ([string]$_) -match $patVocab })
+        if ($vocabHits.Count -gt 0) { Log ('COMMAND-VOCAB hits=' + $vocabHits.Count + ' beat=' + $script:lastBeatId + ' (checker words, not a failure - the page may be teaching them)') }
         $hits = @($newS | Where-Object { ([string]$_) -match $pat })
         if ($hits.Count -gt 0) {
           $first = ([string]$hits[0]).Trim()
           if ($first.Length -gt 140) { $first = $first.Substring(0, 140) }
           Log ('COMMAND-ERROR-TEXT hits=' + $hits.Count + ' beat=' + $script:lastBeatId + ' allow_fail=' + $script:lastBeatAllowFail + ' first=' + $first)
-          if (-not $script:lastBeatAllowFail) {
+          $afT = $script:lastBeatAllowFail
+          if ($null -eq $afT -or $afT -eq $false) {
             throw ('COMMAND-ERROR-TEXT: beat ' + $script:lastBeatId + ' printed an error in the film: ' + $first)
           }
         }
       }
     } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('COMMAND-ERROR-TEXT-UNREADABLE ' + $_.Exception.Message) }
     $script:lastBeatId = [string]$b.id
-    $script:lastBeatAllowFail = [bool]($b.allow_fail -eq $true)
+    $script:lastBeatAllowFail = $b.allow_fail
     # FIXTURE-STALE: a page declares the state of the files it reads, and the harness checks it
     # before anything is filmed. Three defects came from this family: 5-P01 ran a day_total.py
     # that was still the five-line start, the five B pages ran the pre-edit size.py, ship.py and
@@ -3724,9 +3746,23 @@ if ($want -eq 'GUI') {
         $script:exitSeen = $codes.Count
         $bad = @($newCodes | Where-Object { [int](([string]$_).Trim()) -ne 0 })
         if ($bad.Count -gt 0) {
-          Log ('COMMAND-EXIT codes=' + (($bad | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' allow_fail=' + $script:lastBeatAllowFail)
-          if (-not $script:lastBeatAllowFail) {
-            throw ('COMMAND-EXIT-NONZERO: beat ' + $script:lastBeatId + ' ended with exit ' + (($bad | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' - the command in the film failed')
+          # allow_fail DECLARES THE CODE (Main, 30 Dec): dbt build exits non-zero whenever a test
+          # fails, and half these pages end with a failing test on purpose. The page says which code
+          # is the lesson - allow_fail: 1 - and any other code is still a failure. true means any.
+          $af = $script:lastBeatAllowFail
+          $expectCode = -1
+          if ($null -ne $af -and ([string]$af) -match '^\d+$') { $expectCode = [int]$af }
+          $allowAny = ($af -eq $true)
+          $unexpected = @()
+          foreach ($cv in $bad) {
+            $cn = [int](([string]$cv).Trim())
+            if ($allowAny) { continue }
+            if ($expectCode -ge 0 -and $cn -eq $expectCode) { continue }
+            $unexpected += $cn
+          }
+          Log ('COMMAND-EXIT codes=' + (($bad | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' allow_fail=' + ([string]$af) + ' expected=' + $expectCode + ' unexpected=' + $unexpected.Count)
+          if ($unexpected.Count -gt 0) {
+            throw ('COMMAND-EXIT-NONZERO: beat ' + $script:lastBeatId + ' ended with exit ' + ($unexpected -join ',') + ' and the page did not declare that code - the command in the film failed')
           }
         }
       }
@@ -3738,20 +3774,28 @@ if ($want -eq 'GUI') {
         if ($script:sessionSeen -lt 0) { $script:sessionSeen = $sl.Count }
         $newS = @($sl | Select-Object -Skip $script:sessionSeen)
         $script:sessionSeen = $sl.Count
-        $pat = 'command not found|not recognized as an internal or external command|Traceback \(most recent call last\)|ModuleNotFoundError|No such file or directory|^Error:|^error:'
+        # TWO PATTERN SETS (Main, 30 Dec). Shell failures mean the work did not run and fail the take.
+        # Checker vocabulary - WRONG, FAIL, PASS=, WARN=, ERROR=, STOPPED: - is NEVER a failure on its
+        # own: eleven pages across six lectures show those words on purpose, and L46 p15 exists to show
+        # PASS=0 WARN=0 ERROR=1. A gate that matches ERROR anywhere would fail a correct film.
+        $pat = 'command not found|not recognized as an internal or external command|Traceback \(most recent call last\)|ModuleNotFoundError|No such file or directory|Permission denied'
+        $patVocab = '\bWRONG\b|\bFAIL\b|PASS=|WARN=|ERROR=|STOPPED:'
+        $vocabHits = @($newS | Where-Object { ([string]$_) -match $patVocab })
+        if ($vocabHits.Count -gt 0) { Log ('COMMAND-VOCAB hits=' + $vocabHits.Count + ' beat=' + $script:lastBeatId + ' (checker words, not a failure - the page may be teaching them)') }
         $hits = @($newS | Where-Object { ([string]$_) -match $pat })
         if ($hits.Count -gt 0) {
           $first = ([string]$hits[0]).Trim()
           if ($first.Length -gt 140) { $first = $first.Substring(0, 140) }
           Log ('COMMAND-ERROR-TEXT hits=' + $hits.Count + ' beat=' + $script:lastBeatId + ' allow_fail=' + $script:lastBeatAllowFail + ' first=' + $first)
-          if (-not $script:lastBeatAllowFail) {
+          $afT = $script:lastBeatAllowFail
+          if ($null -eq $afT -or $afT -eq $false) {
             throw ('COMMAND-ERROR-TEXT: beat ' + $script:lastBeatId + ' printed an error in the film: ' + $first)
           }
         }
       }
     } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('COMMAND-ERROR-TEXT-UNREADABLE ' + $_.Exception.Message) }
     $script:lastBeatId = [string]$b.id
-    $script:lastBeatAllowFail = [bool]($b.allow_fail -eq $true)
+    $script:lastBeatAllowFail = $b.allow_fail
     # BEAT-ANCHOR (Main, 30 Dec 07:59): the cut takes the narration length from the window start, so a
     # command beat that waited 740 s against a 14.6 s window left the following beat's voice pointing at
     # the middle of the wait. The following beat is anchored at the moment the previous command's wait
