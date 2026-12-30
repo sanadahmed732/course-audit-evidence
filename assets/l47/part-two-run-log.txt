@@ -1,0 +1,355 @@
+Linux 6.18.44-fc-v5705
+Python 3.14.11 compiled on Linux from the official source tag, time zone Africa/Cairo
+Core:   - installed: 1.12.8    The latest version of dbt-core could not be determined!   Make sure that the following URL is accessible:   https://pypi.org/pypi/dbt-core/json
+dbt-core                     1.12.8
+dbt-duckdb                   1.12.0
+duckdb                       2.0.1
+bash 5.2.21(1)-release
+NOT WINDOWS. NOT GIT BASH. VS Code, File Explorer and the harness were not run. ls runs as ls -F, as in Git Bash. Files are saved with CRLF, as VS Code does on Windows.
+One clean start with start_grow.py, then every command of part one and part two in the order of filming, in one folder, with no reset. Raw output.
+
+--- q04
+$ cp later/customers_history.yml snapshots/
+(exit 0)
+In VS Code, open snapshots/customers_history.yml
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In snapshots/customers_history.yml, add a new line 7, six spaces in: unique_key: id
+
+(typed by the build into the real file)
+[editor] In snapshots/customers_history.yml, add a new line 8, six spaces in: strategy: timestamp
+(typed by the build into the real file)
+[editor] In snapshots/customers_history.yml, add a new line 9, six spaces in: updated_at: changed_at
+(typed by the build into the real file)
+[editor] saved, with CRLF
+$ dbt snapshot
+13:26:53  Running with dbt=1.12.8
+13:26:54  Registered adapter: duckdb=1.12.0
+13:26:55  Found 6 models, 4 data tests, 1 snapshot, 5 sources, 531 macros
+13:26:55  
+13:26:55  Concurrency: 1 threads (target='dev')
+13:26:55  
+13:26:55  1 of 1 START snapshot shop_history.customers_history ........................... [RUN]
+13:26:55  1 of 1 OK snapshotted shop_history.customers_history ........................... [OK 12 in 0.13s]
+13:26:55  
+
+13:26:55  Finished running 1 snapshot in 0 hours 0 minutes and 0.29 seconds (0.29s).
+13:26:55  
+13:26:55  Completed successfully
+13:26:55  
+13:26:55  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+(exit 0)
+$ python show.py history 1
+id  name  area  from        to
+1   Mona  East  2026-11-01
+(exit 0)
+--- q05
+$ cp later/fct_area_sales.sql models/marts/
+(exit 0)
+$ dbt run -s fct_area_sales
+13:27:00  Running with dbt=1.12.8
+13:27:00  Registered adapter: duckdb=1.12.0
+
+13:27:01  Found 7 models, 4 data tests, 1 snapshot, 5 sources, 531 macros
+13:27:01  
+13:27:01  Concurrency: 1 threads (target='dev')
+13:27:01  
+13:27:01  1 of 1 START sql table model shop.fct_area_sales ............................... [RUN]
+13:27:01  1 of 1 OK created sql table model shop.fct_area_sales .......................... [OK 3 in 0.13s]
+13:27:01  
+13:27:01  Finished running 1 table model in 0 hours 0 minutes and 0.29 seconds (0.29s).
+13:27:01  
+13:27:01  Completed successfully
+13:27:01  
+13:27:01  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+(exit 0)
+$ python show.py areas
+area    orders  money
+Center  214     141117.50
+
+East    191     119611.25
+West    223     154679.25
+all     628     415408.00
+(exit 0)
+--- q07
+$ python arrive.py 5
+Night 5: 0 new orders
+Night 5: customer 1 moved to West
+(exit 0)
+$ python show.py customer 1
+id  name  area  changed
+1   Mona  West  2026-12-18
+(exit 0)
+$ dbt snapshot
+13:27:06  Running with dbt=1.12.8
+13:27:07  Registered adapter: duckdb=1.12.0
+
+13:27:08  Found 7 models, 4 data tests, 1 snapshot, 5 sources, 531 macros
+13:27:08  
+13:27:08  Concurrency: 1 threads (target='dev')
+13:27:08  
+13:27:08  1 of 1 START snapshot shop_history.customers_history ........................... [RUN]
+13:27:08  1 of 1 OK snapshotted shop_history.customers_history ........................... [OK 1 in 0.27s]
+13:27:08  
+13:27:08  Finished running 1 snapshot in 0 hours 0 minutes and 0.45 seconds (0.45s).
+13:27:08  
+13:27:08  Completed successfully
+13:27:08  
+13:27:08  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+(exit 0)
+$ python show.py history 1
+id  name  area  from        to
+1   Mona  East  2026-11-01  2026-12-18
+
+1   Mona  West  2026-12-18
+(exit 0)
+--- q08
+$ dbt run -s fct_area_sales
+13:27:13  Running with dbt=1.12.8
+13:27:13  Registered adapter: duckdb=1.12.0
+13:27:13  Found 7 models, 4 data tests, 1 snapshot, 5 sources, 531 macros
+13:27:13  
+13:27:13  Concurrency: 1 threads (target='dev')
+13:27:13  
+13:27:14  1 of 1 START sql table model shop.fct_area_sales ............................... [RUN]
+13:27:14  1 of 1 OK created sql table model shop.fct_area_sales .......................... [OK 3 in 0.14s]
+13:27:14  
+13:27:14  Finished running 1 table model in 0 hours 0 minutes and 0.31 seconds (0.31s).
+13:27:14  
+13:27:14  Completed successfully
+
+13:27:14  
+13:27:14  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+(exit 0)
+$ python show.py areas
+area    orders  money
+Center  214     141117.50
+East    151     92814.75
+West    263     181475.75
+all     628     415408.00
+(exit 0)
+--- q10
+In VS Code, open models/marts/fct_area_sales.sql
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In models/marts/fct_area_sales.sql, change line 9 to, four spaces in: and orders.order_day >= customers.dbt_valid_from
+(typed by the build into the real file)
+[editor] In models/marts/fct_area_sales.sql, add a new line 10, four spaces in: and orders.order_day < coalesce(customers.dbt_valid_to, '9999-12-31')
+
+(typed by the build into the real file)
+[editor] saved, with CRLF
+$ dbt run -s fct_area_sales
+13:27:19  Running with dbt=1.12.8
+13:27:19  Registered adapter: duckdb=1.12.0
+13:27:20  Found 7 models, 4 data tests, 1 snapshot, 5 sources, 531 macros
+13:27:20  
+13:27:20  Concurrency: 1 threads (target='dev')
+13:27:20  
+13:27:20  1 of 1 START sql table model shop.fct_area_sales ............................... [RUN]
+13:27:20  1 of 1 OK created sql table model shop.fct_area_sales .......................... [OK 3 in 0.13s]
+13:27:20  
+13:27:20  Finished running 1 table model in 0 hours 0 minutes and 0.28 seconds (0.28s).
+13:27:20  
+13:27:20  Completed successfully
+13:27:20  
+
+13:27:20  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+(exit 0)
+$ python show.py areas
+area    orders  money
+Center  214     141117.50
+East    191     119611.25
+West    223     154679.25
+all     628     415408.00
+(exit 0)
+--- q11
+$ python arrive.py 6
+Night 6: 40 new orders
+(exit 0)
+$ dbt build
+13:27:25  Running with dbt=1.12.8
+13:27:25  Registered adapter: duckdb=1.12.0
+
+13:27:26  Found 7 models, 4 data tests, 1 snapshot, 5 sources, 531 macros
+13:27:26  
+13:27:26  Concurrency: 1 threads (target='dev')
+13:27:26  
+13:27:26  1 of 12 START sql view model shop.stg_order_items .............................. [RUN]
+13:27:26  1 of 12 OK created sql view model shop.stg_order_items ......................... [OK in 0.09s]
+13:27:26  2 of 12 START sql view model shop.stg_orders ................................... [RUN]
+13:27:26  2 of 12 OK created sql view model shop.stg_orders .............................. [OK in 0.03s]
+13:27:26  3 of 12 START sql view model shop.stg_payments ................................. [RUN]
+13:27:26  3 of 12 OK created sql view model shop.stg_payments ............................ [OK in 0.03s]
+13:27:26  4 of 12 START snapshot shop_history.customers_history .......................... [RUN]
+13:27:27  4 of 12 OK snapshotted shop_history.customers_history .......................... [OK 0 in 0.16s]
+13:27:27  5 of 12 START sql incremental model shop.fct_orders ............................ [RUN]
+13:27:27  5 of 12 OK created sql incremental model shop.fct_orders ....................... [OK 40 in 0.09s]
+13:27:27  6 of 12 START sql incremental model shop.fct_payments .......................... [RUN]
+13:27:27  6 of 12 OK created sql incremental model shop.fct_payments ..................... [OK 666 in 0.04s]
+
+13:27:27  7 of 12 START test not_null_fct_orders_order_id ................................ [RUN]
+13:27:27  7 of 12 PASS not_null_fct_orders_order_id ...................................... [PASS in 0.04s]
+13:27:27  8 of 12 START test unique_fct_orders_order_id .................................. [RUN]
+13:27:27  8 of 12 PASS unique_fct_orders_order_id ........................................ [PASS in 0.02s]
+13:27:27  9 of 12 START test not_null_fct_payments_payment_id ............................ [RUN]
+13:27:27  9 of 12 PASS not_null_fct_payments_payment_id .................................. [PASS in 0.01s]
+13:27:27  10 of 12 START test unique_fct_payments_payment_id ............................. [RUN]
+13:27:27  10 of 12 PASS unique_fct_payments_payment_id ................................... [PASS in 0.02s]
+13:27:27  11 of 12 START sql table model shop.fct_area_sales ............................. [RUN]
+13:27:27  11 of 12 OK created sql table model shop.fct_area_sales ........................ [OK 3 in 0.06s]
+13:27:27  12 of 12 START sql table model shop.fct_daily_sales ............................ [RUN]
+13:27:27  12 of 12 OK created sql table model shop.fct_daily_sales ....................... [OK 18 in 0.03s]
+13:27:27  
+13:27:27  Finished running 2 incremental models, 1 snapshot, 2 table models, 4 data tests, 3 view models in 0 hours 0 minutes and 0.85 seconds (0.85s).
+13:27:27  
+13:27:27  Completed successfully
+
+13:27:27  
+13:27:27  Done. PASS=12 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=12
+(exit 0)
+$ python show.py areas
+area    orders  money
+Center  228     150762.25
+East    200     125377.00
+West    236     162800.75
+all     664     438940.00
+(exit 0)
+--- q13
+$ python arrive.py 7
+Night 7: 0 new orders
+Night 7: customer 9 closed her account
+(exit 0)
+$ dbt snapshot
+
+13:27:32  Running with dbt=1.12.8
+13:27:32  Registered adapter: duckdb=1.12.0
+13:27:32  Found 7 models, 4 data tests, 1 snapshot, 5 sources, 531 macros
+13:27:32  
+13:27:32  Concurrency: 1 threads (target='dev')
+13:27:32  
+13:27:33  1 of 1 START snapshot shop_history.customers_history ........................... [RUN]
+13:27:33  1 of 1 OK snapshotted shop_history.customers_history ........................... [OK 0 in 0.19s]
+13:27:33  
+13:27:33  Finished running 1 snapshot in 0 hours 0 minutes and 0.35 seconds (0.35s).
+13:27:33  
+13:27:33  Completed successfully
+13:27:33  
+13:27:33  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+(exit 0)
+$ python show.py history 9
+
+id  name  area    from        to
+9   Dina  Center  2026-11-01
+(exit 0)
+In VS Code, open snapshots/customers_history.yml
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In snapshots/customers_history.yml, add a new line 10, six spaces in: hard_deletes: invalidate
+(typed by the build into the real file)
+[editor] saved, with CRLF
+$ dbt snapshot
+13:27:38  Running with dbt=1.12.8
+13:27:38  Registered adapter: duckdb=1.12.0
+13:27:39  Found 7 models, 4 data tests, 1 snapshot, 5 sources, 531 macros
+13:27:39  
+13:27:39  Concurrency: 1 threads (target='dev')
+13:27:39  
+13:27:39  1 of 1 START snapshot shop_history.customers_history ........................... [RUN]
+
+13:27:39  1 of 1 OK snapshotted shop_history.customers_history ........................... [OK 0 in 0.21s]
+13:27:39  
+13:27:39  Finished running 1 snapshot in 0 hours 0 minutes and 0.37 seconds (0.37s).
+13:27:39  
+13:27:39  Completed successfully
+13:27:39  
+13:27:39  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+(exit 0)
+$ python show.py history 9
+id  name  area    from        to
+9   Dina  Center  2026-11-01  2026-12-26
+(exit 0)
+--- q15
+$ dbt build --full-refresh
+13:27:44  Running with dbt=1.12.8
+13:27:44  Registered adapter: duckdb=1.12.0
+
+13:27:45  Found 7 models, 4 data tests, 1 snapshot, 5 sources, 531 macros
+13:27:45  
+13:27:45  Concurrency: 1 threads (target='dev')
+13:27:45  
+13:27:45  1 of 12 START sql view model shop.stg_order_items .............................. [RUN]
+13:27:45  1 of 12 OK created sql view model shop.stg_order_items ......................... [OK in 0.09s]
+13:27:45  2 of 12 START sql view model shop.stg_orders ................................... [RUN]
+13:27:45  2 of 12 OK created sql view model shop.stg_orders .............................. [OK in 0.02s]
+13:27:45  3 of 12 START sql view model shop.stg_payments ................................. [RUN]
+13:27:45  3 of 12 OK created sql view model shop.stg_payments ............................ [OK in 0.03s]
+13:27:45  4 of 12 START snapshot shop_history.customers_history .......................... [RUN]
+13:27:46  4 of 12 OK snapshotted shop_history.customers_history .......................... [OK 0 in 0.16s]
+13:27:46  5 of 12 START sql incremental model shop.fct_orders ............................ [RUN]
+13:27:46  5 of 12 OK created sql incremental model shop.fct_orders ....................... [OK 761 in 0.10s]
+13:27:46  6 of 12 START sql incremental model shop.fct_payments .......................... [RUN]
+13:27:46  6 of 12 OK created sql incremental model shop.fct_payments ..................... [OK 666 in 0.03s]
+
+13:27:46  7 of 12 START test not_null_fct_orders_order_id ................................ [RUN]
+13:27:46  7 of 12 PASS not_null_fct_orders_order_id ...................................... [PASS in 0.03s]
+13:27:46  8 of 12 START test unique_fct_orders_order_id .................................. [RUN]
+13:27:46  8 of 12 PASS unique_fct_orders_order_id ........................................ [PASS in 0.02s]
+13:27:46  9 of 12 START test not_null_fct_payments_payment_id ............................ [RUN]
+13:27:46  9 of 12 PASS not_null_fct_payments_payment_id .................................. [PASS in 0.01s]
+13:27:46  10 of 12 START test unique_fct_payments_payment_id ............................. [RUN]
+13:27:46  10 of 12 PASS unique_fct_payments_payment_id ................................... [PASS in 0.01s]
+13:27:46  11 of 12 START sql table model shop.fct_area_sales ............................. [RUN]
+13:27:46  11 of 12 OK created sql table model shop.fct_area_sales ........................ [OK 3 in 0.06s]
+13:27:46  12 of 12 START sql table model shop.fct_daily_sales ............................ [RUN]
+13:27:46  12 of 12 OK created sql table model shop.fct_daily_sales ....................... [OK 18 in 0.03s]
+13:27:46  
+13:27:46  Finished running 2 incremental models, 1 snapshot, 2 table models, 4 data tests, 3 view models in 0 hours 0 minutes and 0.80 seconds (0.80s).
+13:27:46  
+13:27:46  Completed successfully
+
+13:27:46  
+13:27:46  Done. PASS=12 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=12
+(exit 0)
+$ python show.py history 1
+id  name  area  from        to
+1   Mona  East  2026-11-01  2026-12-18
+1   Mona  West  2026-12-18
+(exit 0)
+--- q18
+[off camera] $ python ../camera_grow.py 2
+Ready to record
+(exit 0)
+$ python ../check_grow.py 2
+WRONG    products_history.yml
+         Product 1 has a new price
+         Expected : 2 rows
+
+         Yours    : 1
+OK       prices_now.sql
+OK       Git
+NOT READY: products_history.yml
+(exit 1)
+In VS Code, open snapshots/products_history.yml
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In snapshots/products_history.yml, change line 9 to, six spaces in: check_cols: ['list_price_piasters', 'cat']
+(typed by the build into the real file)
+[editor] saved, with CRLF
+$ git commit -qam "Watch the price too"
+(exit 0)
+$ python ../check_grow.py 2
+OK       products_history.yml
+OK       prices_now.sql
+OK       Git
+
+READY
+(exit 0)
+--- q01 (recorded last)
+$ python show.py history 1
+id  name  area  from        to
+1   Mona  East  2026-11-01  2026-12-18
+1   Mona  West  2026-12-18
+(exit 0)
+$ python show.py areas
+area    orders  money
+Center  228     150762.25
+East    200     125377.00
+West    236     162800.75
+all     664     438940.00
+(exit 0)
