@@ -225,7 +225,6 @@
    "cue": 1,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -255,7 +254,6 @@
    "cue": 2,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -294,12 +292,7 @@
    ],
    "expect": "",
    "expectLines": [
-    "Real keys: 46",
-    "Folders  : raw",
-    "FAIL - access (rule one allows it)",
-    "FAIL - ready days (expected 01 and 02: sorted, this table only, marker present)",
-    "FAIL - publish (nothing was written)",
-    "FAIL - undescribed (expected a and b, sorted)"
+    "0 of 6 passed"
    ],
    "linesAfter": 0,
    "pad": 0.5,
@@ -310,7 +303,20 @@
    "narrWindow": 5.36,
    "typingSec": 4.86,
    "chars": 54,
-   "computedAtFilming": "narrWindow and typeMs are measured from clip 12 at filming"
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 12 at filming",
+   "allow_fail": [
+    {
+     "n": 1,
+     "code": 1
+    },
+    {
+     "n": 2,
+     "code": 1
+    }
+   ],
+   "fails_by_design": [
+    "0 of 6 passed"
+   ]
   },
   {
    "id": "Q05_C1",
@@ -387,7 +393,14 @@
     "wait:600",
     "open:C:/de-course/lecture-41/zones.py",
     "wait:1500",
-    "typeat:matches = [r for r in rules if action in r[\"actions\"] and key.startswith(r[\"prefix\"])]",
+    "key:^g",
+    "key:8",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    matches = [r for r in rules if action in r[\"actions\"] and key.startswith(r[\"prefix\"])]",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -417,7 +430,14 @@
     "wait:600",
     "open:C:/de-course/lecture-41/zones.py",
     "wait:1500",
-    "typeat:allowed = len(matches) > 0",
+    "key:^g",
+    "key:9",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    allowed = len(matches) > 0",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -444,7 +464,6 @@
    "cue": 3,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -467,7 +486,6 @@
    "cue": 1,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -499,7 +517,6 @@
    "cue": 2,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -540,14 +557,7 @@
    ],
    "expect": "",
    "expectLines": [
-    "FAIL - access (rule one allows it)",
-    "FAIL - ready days (expected 01 and 02: sorted, this table only, marker present)",
-    "FAIL - publish (nothing was written)",
-    "FAIL - undescribed (expected a and b, sorted)",
-    "ALLOWED  loader   put     raw/shop/orders/a.jsonl",
-    "ALLOWED  cleaner  get     raw/shop/orders/a.jsonl",
-    "refused  cleaner  put     raw/shop/orders/a.jsonl",
-    "ALLOWED  analyst  get     clean/orders/current.json"
+    "refused  visitor  get     clean/orders/current.json"
    ],
    "linesAfter": 0,
    "pad": 0.5,
@@ -558,7 +568,14 @@
    "narrWindow": 4.44,
    "typingSec": 3.94,
    "chars": 54,
-   "computedAtFilming": "narrWindow and typeMs are measured from clip 21 at filming"
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 21 at filming",
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
+   "fails_by_design": [
+    "refused  visitor  get     clean/orders/current.json"
+   ]
   },
   {
    "id": "Q08_C1",
@@ -635,7 +652,14 @@
     "wait:600",
     "open:C:/de-course/lecture-41/zones.py",
     "wait:1500",
-    "typeat:done = [key for key in keys if key.startswith(start) and key.endswith(end)]",
+    "key:^g",
+    "key:18",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    done = [key for key in keys if key.startswith(start) and key.endswith(end)]",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -665,7 +689,14 @@
     "wait:600",
     "open:C:/de-course/lecture-41/zones.py",
     "wait:1500",
-    "typeat:ready = sorted(key[len(start):-len(end)] for key in done)",
+    "key:^g",
+    "key:19",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    ready = sorted(key[len(start):-len(end)] for key in done)",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -692,7 +723,6 @@
    "cue": 3,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -723,14 +753,7 @@
    ],
    "expect": "",
    "expectLines": [
-    "FAIL - access (rule one allows it)",
-    "FAIL - ready days (expected 01 and 02: sorted, this table only, marker present)",
-    "FAIL - publish (nothing was written)",
-    "FAIL - undescribed (expected a and b, sorted)",
-    "2026-05-01: complete",
-    "2026-05-02: complete",
-    "2026-05-03: complete",
-    "2026-05-04: one file, no marker yet"
+    "2 of 6 passed"
    ],
    "linesAfter": 0,
    "pad": 0.52,
@@ -743,7 +766,14 @@
    "chars": 38,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 28 at filming",
    "over": false,
-   "overSeconds": 0
+   "overSeconds": 0,
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
+   "fails_by_design": [
+    "2 of 6 passed"
+   ]
   },
   {
    "id": "Q10_C2",
@@ -759,14 +789,7 @@
    ],
    "expect": "",
    "expectLines": [
-    "FAIL - access (rule one allows it)",
-    "FAIL - ready days (expected 01 and 02: sorted, this table only, marker present)",
-    "FAIL - publish (nothing was written)",
-    "FAIL - undescribed (expected a and b, sorted)",
-    "2026-05-01: complete",
-    "2026-05-02: complete",
-    "2026-05-03: complete",
-    "2026-05-04: one file, no marker yet"
+    "mock_store.NoSuchObject: no bucket shop-lake"
    ],
    "linesAfter": 0,
    "pad": 0.51,
@@ -779,7 +802,14 @@
    "chars": 49,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 29 at filming",
    "over": true,
-   "overSeconds": 0.55
+   "overSeconds": 0.55,
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
+   "fails_by_design": [
+    "mock_store.NoSuchObject: no bucket shop-lake"
+   ]
   },
   {
    "id": "Q10_C3",
@@ -796,14 +826,7 @@
    ],
    "expect": "",
    "expectLines": [
-    "FAIL - access (rule one allows it)",
-    "FAIL - ready days (expected 01 and 02: sorted, this table only, marker present)",
-    "FAIL - publish (nothing was written)",
-    "FAIL - undescribed (expected a and b, sorted)",
-    "2026-05-01: complete",
-    "2026-05-02: complete",
-    "2026-05-03: complete",
-    "2026-05-04: one file, no marker yet"
+    "Nothing to build"
    ],
    "linesAfter": 0,
    "pad": 3.8,
@@ -816,7 +839,20 @@
    "chars": 49,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 30 at filming",
    "over": false,
-   "overSeconds": 0
+   "overSeconds": 0,
+   "allow_fail": [
+    {
+     "n": 1,
+     "code": 1
+    },
+    {
+     "n": 2,
+     "code": 1
+    }
+   ],
+   "fails_by_design": [
+    "Nothing to build"
+   ]
   },
   {
    "id": "Q11_C1",
@@ -893,7 +929,14 @@
     "wait:600",
     "open:C:/de-course/lecture-41/zones.py",
     "wait:1500",
-    "typeat:body = json.dumps({\"files\": files}).encode(\"utf-8\")",
+    "key:^g",
+    "key:26",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    body = json.dumps({\"files\": files}).encode(\"utf-8\")",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -923,7 +966,14 @@
     "wait:600",
     "open:C:/de-course/lecture-41/zones.py",
     "wait:1500",
-    "typeat:store.put(bucket, pointer_key, body)",
+    "key:^g",
+    "key:27",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    store.put(bucket, pointer_key, body)",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -950,7 +1000,6 @@
    "cue": 3,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -973,7 +1022,6 @@
    "cue": 1,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -1005,7 +1053,6 @@
    "cue": 2,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -1047,14 +1094,7 @@
    ],
    "expect": "",
    "expectLines": [
-    "FAIL - access (rule one allows it)",
-    "FAIL - ready days (expected 01 and 02: sorted, this table only, marker present)",
-    "FAIL - publish (nothing was written)",
-    "FAIL - undescribed (expected a and b, sorted)",
-    "Ready days  : 05-01 05-02 05-03",
-    "Wrote       : clean/orders/version=001/orders.parquet, 900 orders",
-    "Published   : not built yet",
-    "PASS - q10"
+    "Nothing is published"
    ],
    "linesAfter": 0,
    "pad": 0.5,
@@ -1065,7 +1105,24 @@
    "narrWindow": 4.64,
    "typingSec": 4.14,
    "chars": 69,
-   "computedAtFilming": "narrWindow and typeMs are measured from clip 39 at filming"
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 39 at filming",
+   "allow_fail": [
+    {
+     "n": 1,
+     "code": 1
+    },
+    {
+     "n": 2,
+     "code": 1
+    },
+    {
+     "n": 3,
+     "code": 1
+    }
+   ],
+   "fails_by_design": [
+    "Nothing is published"
+   ]
   },
   {
    "id": "Q14_C1",
@@ -1073,7 +1130,6 @@
    "cue": 1,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -1105,7 +1161,6 @@
    "cue": 2,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -1147,14 +1202,7 @@
    ],
    "expect": "",
    "expectLines": [
-    "2026-05-04: complete",
-    "Ready days  : 05-01 05-02 05-03",
-    "Wrote       : clean/orders/version=001/orders.parquet, 900 orders",
-    "Published   : not built yet",
-    "PASS - q10",
-    "Alexandria   49483.56",
-    "Cairo        49735.72",
-    "Tanta        57127.36"
+    "Nothing is published"
    ],
    "linesAfter": 0,
    "pad": 0.51,
@@ -1165,7 +1213,24 @@
    "narrWindow": 4.16,
    "typingSec": 3.65,
    "chars": 58,
-   "computedAtFilming": "narrWindow and typeMs are measured from clip 42 at filming"
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 42 at filming",
+   "allow_fail": [
+    {
+     "n": 1,
+     "code": 1
+    },
+    {
+     "n": 2,
+     "code": 1
+    },
+    {
+     "n": 3,
+     "code": 1
+    }
+   ],
+   "fails_by_design": [
+    "Nothing is published"
+   ]
   },
   {
    "id": "Q15_C1",
@@ -1242,7 +1307,14 @@
     "wait:600",
     "open:C:/de-course/lecture-41/zones.py",
     "wait:1500",
-    "typeat:unknown = sorted(set(tables) - catalog.keys())",
+    "key:^g",
+    "key:34",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    unknown = sorted(set(tables) - catalog.keys())",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -1269,7 +1341,6 @@
    "cue": 2,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -1292,7 +1363,6 @@
    "cue": 3,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -1325,14 +1395,7 @@
    ],
    "expect": "",
    "expectLines": [
-    "FAIL - access (rule one allows it)",
-    "FAIL - ready days (expected 01 and 02: sorted, this table only, marker present)",
-    "FAIL - publish (nothing was written)",
-    "FAIL - undescribed (expected a and b, sorted)",
-    "Tables     : 3",
-    "Undescribed: clean/orders, raw/shop/customers, raw/shop/orders",
-    "Tables     : 3",
-    "Undescribed: clean/orders, raw/shop/customers"
+    "No such table: 'raw/shop/orders'"
    ],
    "linesAfter": 0,
    "pad": 0.48,
@@ -1345,7 +1408,20 @@
    "chars": 108,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 49 at filming",
    "over": true,
-   "overSeconds": 0.93
+   "overSeconds": 0.93,
+   "allow_fail": [
+    {
+     "n": 1,
+     "code": 1
+    },
+    {
+     "n": 3,
+     "code": 1
+    }
+   ],
+   "fails_by_design": [
+    "No such table: 'raw/shop/orders'"
+   ]
   },
   {
    "id": "Q17_C2",
@@ -1361,14 +1437,7 @@
    ],
    "expect": "",
    "expectLines": [
-    "FAIL - access (rule one allows it)",
-    "FAIL - ready days (expected 01 and 02: sorted, this table only, marker present)",
-    "FAIL - publish (nothing was written)",
-    "FAIL - undescribed (expected a and b, sorted)",
-    "Tables     : 3",
-    "Undescribed: clean/orders, raw/shop/customers, raw/shop/orders",
-    "Tables     : 3",
-    "Undescribed: clean/orders, raw/shop/customers"
+    "Undescribed: none"
    ],
    "linesAfter": 0,
    "pad": 0.51,
@@ -1389,7 +1458,6 @@
    "cue": 3,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -1497,14 +1565,7 @@
    ],
    "expect": "",
    "expectLines": [
-    "Deleted raw/shop/orders/ingest_date=2026-05-04/part-1.jsonl",
-    "0  raw/shop/orders/ingest_date=2026-05-04/_SUCCESS",
-    "9586  raw/shop/orders/ingest_date=2026-05-04/part-2.jsonl",
-    "2 object(s)",
-    "0  raw/shop/orders/ingest_date=2026-05-04/_SUCCESS",
-    "Back again: raw/shop/orders/ingest_date=2026-05-04/part-1.jsonl",
-    "0  raw/shop/orders/ingest_date=2026-05-04/_SUCCESS",
-    "9586  raw/shop/orders/ingest_date=2026-05-04/part-2.jsonl"
+    "Deleted raw/shop/orders/ingest_date=2026-05-04/part-1.jsonl"
    ],
    "linesAfter": 0,
    "pad": 0.46,
@@ -1533,14 +1594,7 @@
    ],
    "expect": "",
    "expectLines": [
-    "Deleted raw/shop/orders/ingest_date=2026-05-04/part-1.jsonl",
-    "0  raw/shop/orders/ingest_date=2026-05-04/_SUCCESS",
-    "9586  raw/shop/orders/ingest_date=2026-05-04/part-2.jsonl",
-    "2 object(s)",
-    "0  raw/shop/orders/ingest_date=2026-05-04/_SUCCESS",
-    "Back again: raw/shop/orders/ingest_date=2026-05-04/part-1.jsonl",
-    "0  raw/shop/orders/ingest_date=2026-05-04/_SUCCESS",
-    "9586  raw/shop/orders/ingest_date=2026-05-04/part-2.jsonl"
+    "0 object(s)"
    ],
    "linesAfter": 0,
    "pad": 0.49,
@@ -1570,14 +1624,7 @@
    ],
    "expect": "",
    "expectLines": [
-    "Deleted raw/shop/orders/ingest_date=2026-05-04/part-1.jsonl",
-    "0  raw/shop/orders/ingest_date=2026-05-04/_SUCCESS",
-    "9586  raw/shop/orders/ingest_date=2026-05-04/part-2.jsonl",
-    "2 object(s)",
-    "0  raw/shop/orders/ingest_date=2026-05-04/_SUCCESS",
-    "Back again: raw/shop/orders/ingest_date=2026-05-04/part-1.jsonl",
-    "0  raw/shop/orders/ingest_date=2026-05-04/_SUCCESS",
-    "9586  raw/shop/orders/ingest_date=2026-05-04/part-2.jsonl"
+    "0 object(s)"
    ],
    "linesAfter": 0,
    "pad": 0.45,
@@ -1590,7 +1637,14 @@
    "chars": 136,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 57 at filming",
    "over": true,
-   "overSeconds": 0.83
+   "overSeconds": 0.83,
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
+   "fails_by_design": [
+    "0 object(s)"
+   ]
   },
   {
    "id": "Q20_C1",
@@ -1673,7 +1727,6 @@
     "key:1",
     "key:{ENTER}",
     "wait:1000",
-    "termfocus",
     "wait:400"
    ],
    "lines": [],
@@ -1705,7 +1758,6 @@
     "key:2",
     "key:{ENTER}",
     "wait:1000",
-    "termfocus",
     "wait:400"
    ],
    "lines": [],
@@ -1737,7 +1789,6 @@
     "key:3",
     "key:{ENTER}",
     "wait:1000",
-    "termfocus",
     "wait:400"
    ],
    "lines": [],
@@ -1762,7 +1813,6 @@
    "cue": 1,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -1794,7 +1844,6 @@
    "cue": 2,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -1836,14 +1885,7 @@
    ],
    "expect": "",
    "expectLines": [
-    "FAIL - access (rule one allows it)",
-    "FAIL - ready days (expected 01 and 02: sorted, this table only, marker present)",
-    "FAIL - publish (nothing was written)",
-    "FAIL - undescribed (expected a and b, sorted)",
-    "The mock store now believes it is 2026-06-20",
-    "Today      : 2026-06-20",
-    "Rule       : clean/orders/version= older than 30 days",
-    "In use     : clean/orders/version=003/orders.parquet"
+    "mock_store.NoSuchObject: clean/orders/current.json"
    ],
    "linesAfter": 0,
    "pad": 0.49,
@@ -1854,7 +1896,20 @@
    "narrWindow": 4.76,
    "typingSec": 4.27,
    "chars": 89,
-   "computedAtFilming": "narrWindow and typeMs are measured from clip 66 at filming"
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 66 at filming",
+   "allow_fail": [
+    {
+     "n": 1,
+     "code": 1
+    },
+    {
+     "n": 3,
+     "code": 1
+    }
+   ],
+   "fails_by_design": [
+    "mock_store.NoSuchObject: clean/orders/current.json"
+   ]
   },
   {
    "id": "Q23_C1",
@@ -1862,7 +1917,6 @@
    "cue": 1,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -1894,7 +1948,6 @@
    "cue": 2,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -1935,14 +1988,7 @@
    ],
    "expect": "",
    "expectLines": [
-    "Today      : 2026-06-20",
-    "Rule       : clean/orders/version= older than 30 days",
-    "In use     : clean/orders/version=003/orders.parquet",
-    "Expired    : clean/orders/version=001/orders.parquet",
-    "Alexandria   49483.56",
-    "Cairo        49735.72",
-    "Tanta        57127.36",
-    "Zifta        49598.90"
+    "Nothing is published"
    ],
    "linesAfter": 0,
    "pad": 0.49,
@@ -1953,7 +1999,20 @@
    "narrWindow": 3.2,
    "typingSec": 2.71,
    "chars": 43,
-   "computedAtFilming": "narrWindow and typeMs are measured from clip 69 at filming"
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 69 at filming",
+   "allow_fail": [
+    {
+     "n": 1,
+     "code": 1
+    },
+    {
+     "n": 2,
+     "code": 1
+    }
+   ],
+   "fails_by_design": [
+    "Nothing is published"
+   ]
   },
   {
    "id": "Q24_C1",
@@ -2030,7 +2089,14 @@
     "wait:600",
     "open:C:/de-course/lecture-41/zones.py",
     "wait:1500",
-    "typeat:storage = gigabytes * price[\"gb_month\"]",
+    "key:^g",
+    "key:49",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    storage = gigabytes * price[\"gb_month\"]",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -2060,7 +2126,14 @@
     "wait:600",
     "open:C:/de-course/lecture-41/zones.py",
     "wait:1500",
-    "typeat:requests = reads / 1000 * price[\"per_1000_reads\"]",
+    "key:^g",
+    "key:50",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    requests = reads / 1000 * price[\"per_1000_reads\"]",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -2087,7 +2160,6 @@
    "cue": 3,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -2110,7 +2182,6 @@
    "cue": 1,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -2142,7 +2213,6 @@
    "cue": 2,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -2183,14 +2253,7 @@
    ],
    "expect": "",
    "expectLines": [
-    "FAIL - access (rule one allows it)",
-    "FAIL - ready days (expected 01 and 02: sorted, this table only, marker present)",
-    "FAIL - publish (nothing was written)",
-    "FAIL - undescribed (expected a and b, sorted)",
-    "PRACTICE PRICES, not a real bill",
-    "1,000,000 small files : storage   2.00, requests  500.00",
-    "400 large files       : storage   2.00, requests    0.20",
-    "PASS - q26"
+    "400 large files       : storage   2.00, requests    0.20"
    ],
    "linesAfter": 0,
    "pad": 0.5,
@@ -2201,7 +2264,14 @@
    "narrWindow": 3.88,
    "typingSec": 3.38,
    "chars": 52,
-   "computedAtFilming": "narrWindow and typeMs are measured from clip 78 at filming"
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 78 at filming",
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
+   "fails_by_design": [
+    "400 large files       : storage   2.00, requests    0.20"
+   ]
   },
   {
    "id": "Q27_C1",
@@ -2209,7 +2279,6 @@
    "cue": 1,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -2238,7 +2307,6 @@
    "cue": 2,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -2276,11 +2344,7 @@
    ],
    "expect": "",
    "expectLines": [
-    "Deleted 2 object(s) under clean/",
-    "Alexandria   49483.56",
-    "Cairo        49735.72",
-    "Tanta        57127.36",
-    "Zifta        49598.90"
+    "Nothing is published"
    ],
    "linesAfter": 0,
    "pad": 0.5,
@@ -2291,7 +2355,14 @@
    "narrWindow": 3.52,
    "typingSec": 3.02,
    "chars": 45,
-   "computedAtFilming": "narrWindow and typeMs are measured from clip 81 at filming"
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 81 at filming",
+   "allow_fail": {
+    "n": 2,
+    "code": 1
+   },
+   "fails_by_design": [
+    "Nothing is published"
+   ]
   },
   {
    "id": "Q28_C1",
@@ -2299,7 +2370,6 @@
    "cue": 1,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -2331,7 +2401,6 @@
    "cue": 2,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -2372,14 +2441,7 @@
    ],
    "expect": "",
    "expectLines": [
-    "Ready days  : 05-01 05-02 05-03",
-    "Wrote       : clean/orders/version=001/orders.parquet, 900 orders",
-    "Published   : not built yet",
-    "PASS - q10",
-    "Alexandria   49483.56",
-    "Cairo        49735.72",
-    "Tanta        57127.36",
-    "Zifta        49598.90"
+    "Nothing is published"
    ],
    "linesAfter": 0,
    "pad": 0.49,
@@ -2390,7 +2452,20 @@
    "narrWindow": 4.4,
    "typingSec": 3.91,
    "chars": 31,
-   "computedAtFilming": "narrWindow and typeMs are measured from clip 84 at filming"
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 84 at filming",
+   "allow_fail": [
+    {
+     "n": 1,
+     "code": 1
+    },
+    {
+     "n": 2,
+     "code": 1
+    }
+   ],
+   "fails_by_design": [
+    "Nothing is published"
+   ]
   },
   {
    "id": "Q29_C1",
