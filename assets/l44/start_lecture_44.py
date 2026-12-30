@@ -295,6 +295,8 @@ def rollback_demo(con):
     return None
 '''
 
+FILES['needs.txt'] = "duckdb==2.0.1\n"
+
 
 def write_tree(folder):
     """Write a clean source tree. The folder must not exist yet."""
