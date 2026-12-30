@@ -7,6 +7,7 @@
 import os
 import sys
 import tempfile
+import time
 from decimal import Decimal
 from pathlib import Path
 
@@ -61,11 +62,24 @@ def write():
             "use ROW_GROUP rows in every group"
 
 
+def _read_retry(path, tries=20):
+    """Windows can still hold the write handle for a moment after it is closed.
+    WinError 32 is that moment, not a fault in read_columns: wait it out."""
+    for attempt in range(tries):
+        try:
+            return columns.read_columns(path, ["n", "code"])
+        except OSError as error:
+            if getattr(error, "winerror", None) != 32 or attempt == tries - 1:
+                raise
+            time.sleep(0.15)
+
+
 def read():
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "t.parquet"
-        pq.write_table(pa.Table.from_pylist(ROWS, schema=SCHEMA), path)
-        table = columns.read_columns(path, ["n", "code"])
+        with open(path, "wb") as handle:
+            pq.write_table(pa.Table.from_pylist(ROWS, schema=SCHEMA), handle)
+        table = _read_retry(path)
         assert table is not None, "nothing was read"
         assert sorted(table.column_names) == ["code", "n"], \
             "read only the columns that were asked for"
