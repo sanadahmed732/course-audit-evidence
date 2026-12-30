@@ -1146,3 +1146,76 @@ ok
 13:29:18 FIXTURE-OK P13_C3
 13:29:18 GUI=wait 500
 13:29:19 BEAT_START=P14_C1 AT=436.903
+13:29:21 PUSH-OK beat=P14_C1 40/87 branch=capture/l43 add=0 commit=0
+13:29:21 FIXTURE-OK P14_C1
+13:29:21 TYPE-MS beat=P14_C1 ms=110
+13:29:22 GUI=wait 600
+13:29:22 GUIOPEN target=C:/de-course/lecture-43/workers.py exists=True rel=workers.py
+13:29:29 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+13:29:30 GUI=cli-open target=C:\de-course\lecture-43\workers.py
+13:29:33 GUI=probe0 opened=True title=workers.py - de-course - Visual Studio Code [Administrator]
+13:29:33 GUI=cli-open workers.py opened=True
+13:29:33 GUIWINDOW=0,0,1920,1080 FULL=True title workers.py - de-course - Visual Studio Code [Administrator]
+13:29:33 GUI=open C:/de-course/lecture-43/workers.py route=quickopen-or-newfile
+13:29:33 EDITOR-ALREADY-FULL
+13:29:33 GUIWINDOW=,,, HWND=197254
+13:29:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:29:34 GUI=open C:/de-course/lecture-43/workers.py refullscreen=asserted
+13:29:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:29:34 GUI=overlay-dismiss esc=2
+13:29:34 OPEN-OK file=workers.py title=workers.py - de-course - Visual Studio Code [Administrator]
+13:29:36 GUI=wait 1500
+13:29:36 KEY=P14_C1 value=^g
+13:29:36 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:29:36 GUI=key ^g
+13:29:36 KEY=P14_C1 value=24
+13:29:36 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:29:37 GUI=key 24
+13:29:37 KEY=P14_C1 value={ENTER}
+13:29:37 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:29:38 GUI=key {ENTER}
+13:29:38 KEY=P14_C1 value={END}
+13:29:38 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:29:39 GUI=key {END}
+13:29:39 KEY=P14_C1 value={ENTER}
+13:29:39 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:29:40 GUI=key {ENTER}
+13:29:40 KEY=P14_C1 value={HOME}
+13:29:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:29:41 GUI=key {HOME}
+13:29:41 KEY=P14_C1 value={HOME}
+13:29:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:29:41 GUI=key {HOME}
+13:29:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:29:50 TYPE-PACE chars=65 steadyMs=8282 perchar=129 typeMs=110
+13:29:50 GUI=typeat len=65
+13:29:51 INDENT-GATE-SOURCE file=workers.py
+13:29:51 INDENT-PENDING beat=P14_C1 chars=65 file=[C:\de-course\lecture-43\workers.py] pending=1
+13:29:51 GUI=wait 500
+13:29:51 KEY=P14_C1 value=^s
+13:29:51 FOCUSFIT fast=1 rect 0,0,1920,1080
+13:29:52 GUI=typed len=1446 path=C:\de-course\lecture-43\workers.py
+13:29:54 GUI=savecheck path=C:\de-course\lecture-43\workers.py bytes=1400 buffer=[workers.py - de-course - Visual Studio Code [Administrator]] typed-as=[C:\de-course\lecture-43\workers.py]
+13:29:54 OPEN-OK file=workers.py title=[workers.py - de-course - Visual Studio Code [Administrator]] after=save
+13:29:54 INDENT-PARSE why=save file=workers.py ext=.py result=ok
+13:29:54 INDENT-GATE ok why=save file=workers.py lines=1
+13:29:54 INDENT-GATE-DONE why=save files=1 lines=1
+13:29:54 GUI=file-after path=C:\de-course\lecture-43\workers.py chars=1400 sha=dbca5ce28b033ed476bb194bafddc1b6c8f6f2a46d63401961a383b4b3467200
+13:29:54 GUI=file-text """Part one: six small decisions behind every distributed job.""" | import zlib |  |  | def split(rows, parts): |     """Cut the rows into equal chunks, one for every worker.""" |     chunks = None |     # deal the rows like cards |     chunks = [rows[n::parts] for n in range(parts)] |     return chunks |  |  | def add_order(partial, row): |     """Add one order to {city: (cents, orders)}. Runs inside a worker.""" |     # keep the sum and the count, never an average |     cents, orders = partial.get(row["city"], (0, 0)) |     partial[row["city"]] = (cents + row["cents"], orders + 1) |  |  | def merge(final, partial): |     """Add the small result of one worker to the final result.""" |     for city, (cents, orders) in partial.items(): |         previous = final.get(city, (0, 0)) |         # add sum to sum, and count to count |         final[city] = (previous[0] + cents, previous[1] + orders) |  |  | def partition_of(key, parts): |     """Return the partition of a key: the same answer in every process.""" |     number = None |     # a hash that does not change between processes |     return number |  |  | def salt_key(key, n, heavy, spread): |     """Break a heavy key into a few smaller ones. Others stay as they are.""" |     salted = None |     # row number n decides which piece it goes to |     return salted |  |  | def lost_tasks(tasks, done): |     """Return the tasks whose result never arrived.""" |     lost = None |     # only these run again |     return lost |
+13:29:55 GUI=wait 1200
+13:29:57 SAVE-EDITOR beat=P14_C1
+13:29:57 LINEOK-CONTAINS=C:/de-course/lecture-43/workers.py want=1 file=46
+13:29:58 BEAT_START=P14_C2 AT=475.363
+13:29:58 FIXTURE-OK P14_C2
+13:29:58 GUI=wait 500
+13:30:00 BEAT_START=P14_C3 AT=477.103
+13:30:00 FIXTURE-OK P14_C3
+13:30:00 GUI=wait 500
+13:30:01 PAGE-CLOSE-CLEAR-OPEN page=p14 file=C:\de-course\lecture-43\workers.py
+13:30:01 BEAT_START=P15_C1 AT=478.848
+13:30:01 FIXTURE-OK P15_C1
+13:30:02 GUI=wait 500
+13:30:03 BEAT_START=P15_C2 AT=480.585
+13:30:03 FIXTURE-OK P15_C2
+13:30:04 GUI=wait 500
+13:30:05 BEAT_START=P15_C3 AT=482.309
