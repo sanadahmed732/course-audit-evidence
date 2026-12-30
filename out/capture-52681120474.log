@@ -1,0 +1,155 @@
+04:44:04 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1 sha256=53d47e88684299c767cdc3c69896258fbae4a60a915294d432abd54e27154981 bytes=293041
+04:44:04 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+04:44:04 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+04:44:04 NOTIF-FAIL Attempted to perform an unauthorized operation.
+04:44:04 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+04:44:08 DISPLAY_SET rc=0
+SCREEN=1920x1080
+04:44:50 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+04:44:50 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+04:44:53 DUCKDB-OK 2.0.1
+04:44:53 STAGE=C:\course\01 with data, scripts, logs
+04:44:53 STAGE-CONTROL=C:\course\01-foundations\hello.py
+04:44:53 STAGE=assets/l2 into 02\scripts (early)
+04:44:53 STAGE=C:\course\02 with inbox, data, scripts, logs
+04:44:55 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+04:44:55 STAGE05-SOURCE=out/BEATSET-L12P15.json stage05=False
+04:44:55 STAGEL1=True src=out/BEATSET-L12P15.json
+04:44:55 STAGE=files from assets/l1
+04:45:07 PYMANAGER=msstore 0
+04:45:10 LEGACYLAUNCHER=0
+04:46:00 VSCODE=winget 0
+04:46:10 VSCODE=unpacked
+04:46:10 BASH=C:\Program Files\Git\bin\bash.exe
+04:46:10 TWOWIN-FLAG=False
+04:46:10 TYPE-FLOOR value=45 TYPE-CAP value=400
+04:46:10 TAKE-MODE=crop
+04:46:10 CLIPBOARD-PROBE ok=True len=13
+04:46:10 STARTDIR=/c/course/12/shop-report FROM=out/BEATSET-L12P15.json
+04:46:10 LECTURE-DIR-CLEAN 12
+04:46:10 PRESTAGE-ASSETS ok dir=assets/l12
+04:46:10 PRESTAGE rc=0 cmd=export PATH="/c/pg18/pgsql/bin:$PATH"
+04:46:11 PRESTAGE rc=0 cmd=export PGDATABASE=postgres
+04:46:11 PRESTAGE rc=0 cmd=mkdir -p /c/vscode/bin && printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version
+04:46:11 PRESTAGE-OUT rc=0 cmd=mkdir -p /c/vscode/bin && printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version out=Python 3.14.11 |
+04:46:11 PRESTAGE rc=0 cmd=mkdir -p /c/course/17/shop-db
+04:46:11 PRESTAGE rc=0 cmd=[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\nexport PGPORT=5432\nexport PGUSER=postgres\nexport PGPASSWORD=%s\nexport PGDATABASE=postgres\n' "${PGPASSWORD:-not-a-real-password}" > /c/course/17/shop-db/pg.env
+04:46:11 PRESTAGE rc=0 cmd=mkdir -p /c/course/12/
+04:46:12 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/camera_tool.py /c/course/12/
+04:46:12 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/check_env.py /c/course/12/
+04:46:12 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/check_tool.py /c/course/12/
+04:46:12 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/start_tool.py /c/course/12/
+04:46:12 PRESTAGE rc=0 cmd=cd /c/course/12 && python start_tool.py < /dev/null
+04:46:12 PRESTAGE-OUT rc=0 cmd=cd /c/course/12 && python start_tool.py < /dev/null out=Made : shop-report, stock-alert | Data : made up |
+04:46:19 PRESTAGE rc=0 cmd=cd /c/course/12/shop-report && /c/vscode/bin/python -m venv .venv && .venv/Scripts/python.exe -m pip install prettytable && .venv/Scripts/python.exe -m pip freeze > requirements.txt
+04:46:19 PRESTAGE-OUT rc=0 cmd=cd /c/course/12/shop-report && /c/vscode/bin/python -m venv .venv && .venv/Scripts/python.exe -m pip install prettytable && .venv/Scripts/python.exe -m pip freeze > requirements.txt out=Collecting prettytable |   Downloading prettytable-3.19.0-py3-none-any.whl.metadata (37 kB) | Collecting wcwidth>=0.3.5 (from prettytable) |   Downloading wcwidth-0.9.6-cp310-abi3-win_amd64.whl.metadata (26 kB) | Downloading prettytable-3.19.0-py3-none-any.whl (37 kB) | Downloading wcwidth-0.9.6-cp310-abi3-win_amd64.whl (620 kB) |    ---------------------------------------- 620.5/620.5 kB 7.7 MB/s  0:00:00 | Installing collected packages: wcwidth, prettytable |  | Successfully installed prettytable-3.19.0 wcwidth-0.9.6 |  | [notice] A new release of pip is available: 26.3 -> 26.3.1 | [notice] To update, run: C:\course\12\shop-report\.venv\Scripts\python.exe -m pip install --upgrade pip |
+04:46:25 PRESTAGE rc=0 cmd=cd /c/course/12/stock-alert && /c/vscode/bin/python -m venv .venv && .venv/Scripts/python.exe -m pip install -r needs.txt && .venv/Scripts/python.exe -m pip freeze > requirements.txt
+04:46:25 PRESTAGE-OUT rc=0 cmd=cd /c/course/12/stock-alert && /c/vscode/bin/python -m venv .venv && .venv/Scripts/python.exe -m pip install -r needs.txt && .venv/Scripts/python.exe -m pip freeze > requirements.txt out=Collecting prettytable<4,>=3.0 (from -r needs.txt (line 1)) |   Using cached prettytable-3.19.0-py3-none-any.whl.metadata (37 kB) | Collecting wcwidth>=0.3.5 (from prettytable<4,>=3.0->-r needs.txt (line 1)) |   Using cached wcwidth-0.9.6-cp310-abi3-win_amd64.whl.metadata (26 kB) | Using cached prettytable-3.19.0-py3-none-any.whl (37 kB) | Using cached wcwidth-0.9.6-cp310-abi3-win_amd64.whl (620 kB) | Installing collected packages: wcwidth, prettytable |  | Successfully installed prettytable-3.19.0 wcwidth-0.9.6 |  | [notice] A new release of pip is available: 26.3 -> 26.3.1 | [notice] To update, run: C:\course\12\stock-alert\.venv\Scripts\python.exe -m pip install --upgrade pip |
+04:46:25 PRESTAGE-OK startDir=/c/course/12/shop-report
+04:46:25 RC=PS1='\w \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/course/12/shop-report | 
+04:46:25 HARNESS-SHA256=53d47e88684299c767cdc3c69896258fbae4a60a915294d432abd54e27154981 path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1
+04:46:25 HARNESS-PIN 53d47e886842 full=53d47e88684299c767cdc3c69896258fbae4a60a915294d432abd54e27154981 path=assets/harness/capture-l1.ps1
+04:46:25 HARNESS-GUARD local=assets match=ok pin=53d47e886842
+04:46:25 MINTTYRC=C:\Users\runneradmin\.minttyrc FONT=Consolas HEIGHT=28
+04:46:25 RUNNER=C:\Users\RUNNER~1\AppData\Local\Temp\course-run.cmd
+04:46:26 MINTTY_PID=9180 LOG=
+04:46:29 TERM_HWND=328350 TITLE=GITBASH-CAPTURE                                                  
+04:46:29 MINTTY_CLIENT=1924x776 CELL=17.18x43.11
+04:46:31 TERM_RECT=-8,-8,1928,1040
+04:46:31 MINTTY_CLIENT_MAX=1920x1009
+04:46:31 TERMCLIENT_ORIGIN=0,23 size=1920x1009 take=1920x1009
+04:46:32 CLEARED_LAUNCHER
+04:46:32 GUIPROFILE=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile
+04:46:32 EDITOR-PROFILE-SEED path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=84a4f9ed776c4522 bytes=1344
+04:46:32 EDITOR-PROFILE path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=84a4f9ed776c4522 bytes=1344 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+04:46:33 EDITOR-PROFILE path=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json sha256=84a4f9ed776c4522 bytes=1344 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+04:46:35 WARM-FROM-BEATSET=C:/course
+04:46:35 VSCODE-EXE=C:\vscode\Code.exe
+04:46:47 GUIWARM=hwnd 197294 rect 0,0,1920,1080 FULL=True title course - Visual Studio Code [Administrator]
+04:46:48 SHELL=hidden taskbar+icons
+04:46:48 TASKBAR auto-hide=on hidden-before-recording=true
+04:46:49 WINDOW-SPAN 1908 px of 1920
+04:46:49 CLEAR-AFTER-FIT ctrl-l
+04:46:52 REC=started
+04:46:53 LECTURE-FROM-BRANCH=capture/l12p15
+04:46:53 CUE=GUI LECTURE=12 beatsetCue=True
+04:46:53 BEATSET-PROOF file=out/BEATSET-L12P15.json lecture=12 session=l12p2-capture beats=32 first_page=12-P02_FIRST_ARGUMENTS_C12-P02
+04:46:53 TYPE-MS-DECLARED beats=32 typing=21 every typing beat names its rate
+04:46:53 GUARD=pass file=out/BEATSET-L12P15.json lecture=12 cwd=/c/course/12/shop-report
+04:46:53 DRYRUN-PRESTAGE paths=14
+04:46:53 DRYRUN-CLONE dest=C:/course/12/stranger mirrors=C:/course/12/shop-report
+04:46:53 DRYRUN-OPENLEAF ok beats_with_open=5
+04:46:53 DRYRUN file=out/BEATSET-L12P15.json cwd=/c/course/12/shop-report paths_checked=15 created_by_beats=21 failures=0
+04:46:53 BEATSET=l12p2-capture BEATS=32
+04:46:53 NEXT_CAPTURE=GUI LINES=0
+04:46:56 PREFLIGHT-GATE-FRAME out\gui-gate.png
+04:46:57 PREFLIGHT-GATE raw={"frame": "out\\gui-gate.png", "ok": true, "reasons": [], "editor_inked": 0.097, "tab_inked": 0.3} | 
+04:46:57 PREFLIGHT-GATE pass reasons=0
+04:46:57 BEAT_START=12-P02_FIRST_ARGUMENTS_C12-P02 AT=8.103
+04:46:57 FIXTURE-OK 12-P02_FIRST_ARGUMENTS_C12-P02
+04:46:57 TYPE-MS beat=12-P02_FIRST_ARGUMENTS_C12-P02 ms=110
+04:46:58 GUI=wait 600
+04:46:58 GUIOPEN target=C:/course/12/shop-report/try_args.py exists=False rel=try_args.py
+04:46:58 FOCUSFIT fg=True refit=0 rect 0,0,1920,1080
+04:46:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:47:01 GUI=newfile for missing C:/course/12/shop-report/try_args.py
+04:47:01 GUIWINDOW=0,0,1920,1080 FULL=True title Untitled-1 - course - Visual Studio Code [Administrator]
+04:47:01 GUI=open C:/course/12/shop-report/try_args.py route=quickopen-or-newfile
+04:47:01 EDITOR-ALREADY-FULL
+04:47:01 GUIWINDOW=,,, HWND=197294
+04:47:02 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:47:02 GUI=open C:/course/12/shop-report/try_args.py refullscreen=asserted
+04:47:02 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:47:02 GUI=overlay-dismiss esc=2
+04:47:02 OPEN-DEFER want=try_args.py title=[Untitled-1 - course - Visual Studio Code [Administrator]] reason=newfile-save-pending
+04:47:03 SHOT=out\gui-preflight.png
+04:47:04 PREFLIGHT-VISUAL PASS
+04:47:05 GUI=wait 1500
+04:47:05 KEY=12-P02_FIRST_ARGUMENTS_C12-P02 value=^{END}
+04:47:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:47:06 GUI=key ^{END}
+04:47:06 KEY=12-P02_FIRST_ARGUMENTS_C12-P02 value={ENTER}
+04:47:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:47:07 GUI=key {ENTER}
+04:47:07 KEY=12-P02_FIRST_ARGUMENTS_C12-P02 value={HOME}
+04:47:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:47:08 GUI=key {HOME}
+04:47:08 KEY=12-P02_FIRST_ARGUMENTS_C12-P02 value={HOME}
+04:47:08 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:47:08 GUI=key {HOME}
+04:47:08 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:47:11 TYPE-PACE chars=15 steadyMs=1884 perchar=135 typeMs=110
+04:47:11 GUI=typeat len=15
+04:47:11 INDENT-DEFER unsaved buffer title=[? Untitled-1 - course - Visual Studio Code [Administrator]] want=try_args.py - lines recorded for the disk check at the save
+04:47:11 INDENT-PENDING beat=12-P02_FIRST_ARGUMENTS_C12-P02 chars=15 file=[C:/course/12/shop-report/try_args.py] pending=1
+04:47:11 KEY=12-P02_FIRST_ARGUMENTS_C12-P02 value={ENTER}
+04:47:11 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:47:12 GUI=key {ENTER}
+04:47:12 KEY=12-P02_FIRST_ARGUMENTS_C12-P02 value={HOME}
+04:47:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:47:13 GUI=key {HOME}
+04:47:13 KEY=12-P02_FIRST_ARGUMENTS_C12-P02 value={HOME}
+04:47:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:47:14 GUI=key {HOME}
+04:47:14 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:47:18 TYPE-PACE chars=34 steadyMs=4244 perchar=129 typeMs=110
+04:47:19 GUI=typeat len=34
+04:47:19 INDENT-DEFER unsaved buffer title=[? Untitled-1 - course - Visual Studio Code [Administrator]] want=try_args.py - lines recorded for the disk check at the save
+04:47:19 INDENT-PENDING beat=12-P02_FIRST_ARGUMENTS_C12-P02 chars=34 file=[C:/course/12/shop-report/try_args.py] pending=2
+04:47:19 KEY=12-P02_FIRST_ARGUMENTS_C12-P02 value={ENTER}
+04:47:19 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:47:20 GUI=key {ENTER}
+04:47:20 KEY=12-P02_FIRST_ARGUMENTS_C12-P02 value={HOME}
+04:47:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:47:21 GUI=key {HOME}
+04:47:21 KEY=12-P02_FIRST_ARGUMENTS_C12-P02 value={HOME}
+04:47:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:47:21 GUI=key {HOME}
+04:47:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:47:25 TYPE-PACE chars=27 steadyMs=3383 perchar=130 typeMs=110
+04:47:26 GUI=typeat len=27
+04:47:26 INDENT-DEFER unsaved buffer title=[? Untitled-1 - course - Visual Studio Code [Administrator]] want=try_args.py - lines recorded for the disk check at the save
+04:47:26 INDENT-PENDING beat=12-P02_FIRST_ARGUMENTS_C12-P02 chars=27 file=[C:/course/12/shop-report/try_args.py] pending=3
+04:47:27 SAVE-EDITOR beat=12-P02_FIRST_ARGUMENTS_C12-P02
+04:47:27 EXPECT-PATH-MISSING beat=12-P02_FIRST_ARGUMENTS_C12-P02 declared=C:/course/12/shop-report/try_args.py derived=[C:/course/12/shop-report/try_args.py]
+04:47:27 TAKE-VERDICT=FAIL reason=EXPECT-PATH-MISSING 12-P02_FIRST_ARGUMENTS_C12-P02: the page opens a file but there is no file to verify (declared C:/course/12/shop-report/try_args.py, derived C:/course/12/shop-report/try_args.py)
