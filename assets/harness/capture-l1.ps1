@@ -28,6 +28,15 @@ $script:verdictOut = Join-Path 'out' 'VERDICT.txt'
 # VERDICT-FRESH (Main, 30 Dec): out/ is committed to the branch, so a PASS from an earlier run sits
 # there when the next one starts. A run that dies before writing its verdict must never inherit it.
 try { if (Test-Path -LiteralPath $script:verdictOut) { Remove-Item -LiteralPath $script:verdictOut -Force } } catch { }
+# SESSION-LOG-FRESH (Main, 30 Dec): a stale session log would be worse than none - it would grep clean
+# for a film it did not come from. Every SESSION-*.log in out/ is removed at the start of a take, so a
+# branch carries at most the log of the run that just happened.
+try {
+  Get-ChildItem -LiteralPath $OutDir -Filter 'SESSION-*.log' -ErrorAction SilentlyContinue | ForEach-Object {
+    Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
+    Log ('SESSION-LOG-CLEARED ' + $_.Name)
+  }
+} catch { }
 trap {
   $msg = ''
   try { $msg = ($_.Exception.Message -replace "`r?`n", ' ') } catch { $msg = 'unknown' }
