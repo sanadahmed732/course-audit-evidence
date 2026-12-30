@@ -41,7 +41,7 @@ PSQL="$ROOT/bin/psql.exe"
 v=$(PGPASSWORD=not-a-real-password "$PSQL" -h 127.0.0.1 -U shop -d postgres -tAc "SHOW server_version" | tr -d '[:space:]')
 echo "PG-SETUP server_version=$v"
 case "$v" in 18.7*) ;; *) echo "PG-SETUP VERSION-DIFFERENT: stop before recording"; exit 1;; esac
-git config --global user.name "Ahmed Sanad"
-git config --global user.email "sanadahmed732@gmail.com"
+git config --global user.name "course-student"
+git config --global user.email "course-student@users.noreply.github.com"
 git config --global init.defaultBranch main
 echo "PG-SETUP done"
