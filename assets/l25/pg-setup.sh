@@ -72,7 +72,7 @@ echo "PG-SETUP rows customers=$c orders=$o lines=$l total=$s"
 if [ "$c" != "8" ] || [ "$o" != "12" ] || [ "$l" != "17" ] || [ "$s" != "4369.00" ]; then
   echo "PG-SETUP NUMBERS-DIFFERENT: stop before recording"; exit 1
 fi
-git config --global user.name "Ahmed Sanad"
-git config --global user.email "sanadahmed732@gmail.com"
+git config --global user.name "course-student"
+git config --global user.email "course-student@users.noreply.github.com"
 git config --global init.defaultBranch main
 echo "PG-SETUP done"
