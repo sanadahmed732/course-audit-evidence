@@ -1918,7 +1918,7 @@ function Cmd-Clock {
   try { return ([math]::Round(((Get-Date) - $script:typeEndAt).TotalSeconds, 2)) } catch { return 'n/a' }
 }
 
-function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [switch]$long) {
+function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [switch]$long, [switch]$strict) {
   # 8 s, not 25 (Main, 27 Dec): a prompt wait that times out is time the input line spends
   # collecting whatever arrives, and the command is typed onto that line afterwards. The sentinel
   # close already proves the shell is alive, so a shorter wait costs nothing but the junk window.
@@ -1940,6 +1940,8 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
     # text at all can never be evidence that a program owns the line, and treating it as one cost
     # 43/1 run 52654439230 three 60 s waits and the whole take.
     $maxInk = 0
+    $lastSig = ''
+    $sigChangedAt = $null
     $script:pwLogged = $false
     while ((((Get-Date) - $t0).TotalMilliseconds) -lt $timeoutMs) {
       $row = Get-ScreenRow $h
@@ -1954,6 +1956,7 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
       if (($null -ne $prevInk) -and ([Math]::Abs([int]$row.ink - [int]$prevInk) -le 1)) { $stable += 180 } else { $stable = 0 }
       $prevInk = [int]$row.ink
       if ([int]$row.ink -gt $maxInk) { $maxInk = [int]$row.ink }
+      if ($row.sig -ne $lastSig) { $lastSig = [string]$row.sig; $sigChangedAt = Get-Date }
       $waited = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
       # READ-AND-COMPARE (Main, 30 Dec): waiting for a row to hold still failed on 83 of 103 waits,
       # because a cursor or a late line keeps the row moving. Read it, wait 400 ms, read it again and
@@ -1976,7 +1979,20 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
     }
     Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' budget=' + $timeoutMs)
     if ($maxInk -lt 3) {
-      Log ('PROMPTWAIT=blank-screen maxink=' + $maxInk + ' - no text on the row, not a running program')
+      # BLANK-SCREEN (Main, 30 Dec): an empty terminal is not proof the command ran - the focus may
+      # have gone elsewhere and the command may never have reached the shell. Refocus, wait, read
+      # once more; only a beat that cleared the screen itself may pass on an empty screen.
+      Log ('PROMPTWAIT=blank-screen maxink=' + $maxInk + ' - refocusing and reading once more')
+      try { [void][Win]::ForceForeground($h) } catch { }
+      Start-Sleep -Milliseconds 500
+      $rowB = $null
+      try { $rowB = Get-ScreenRow $h } catch { }
+      if ($null -ne $rowB -and [int]$rowB.ink -ge 3) { Log ('PROMPTWAIT=blank-recovered ink=' + $rowB.ink); $script:beatReadyOk = $true; return 'ok' }
+      if ($script:allowBlank) { Log ('BLANK-AFTER-CLEAR beat=' + $script:beatIdNow + ' the beat cleared the screen itself'); return 'blank' }
+      # STRICT (Main, 30 Dec): only the wait that follows a typed command fails on an empty screen.
+      # The wait before a line is typed is a readiness check, and the harness itself clears the
+      # screen before typing, so an empty screen there is normal.
+      if ($strict) { throw ('BLANK-SCREEN-FAIL: the terminal shows nothing after a command (beat ' + $script:beatIdNow + ') - the command was lost, not finished') }
       return 'blank'
     }
     if (-not $long) {
@@ -1987,6 +2003,14 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
       $wl = [math]::Round(((Get-Date) - $tl).TotalSeconds, 2)
       if ($st2 -eq 'ok') { Log ('CMD-LONG-WAIT waited=' + $wl + ' the command took longer than the short cap and finished'); $script:beatReadyOk = $true; return 'ok' }
       if ($st2 -eq 'blank') { return 'blank' }
+      # STILL-PRINTING (Main, 30 Dec): text that keeps changing is a program that is still working,
+      # and waiting is better than failing. Only text that has stood still for 10 s means the
+      # program owns the line and is waiting for input.
+      if ($sigChangedAt -and (((Get-Date) - $sigChangedAt).TotalSeconds -lt 10) -and ([int]$script:pwExtend -lt 3)) {
+        $script:pwExtend = 1 + [int]$script:pwExtend
+        Log ('PROMPTWAIT=still-printing extend=' + $script:pwExtend + ' the screen is still changing')
+        return (Wait-Ready $h $wantPrompt 60000 -long)
+      }
       # CMD-STILL-RUNNING (Main, 30 Dec): 62.5 s and still no prompt means a program owns the
       # input line. Typing the next command into it is what put `python history.py` inside itself
       # on 42/1 P28_C3. Refuse the beat instead of filming it.
@@ -2883,6 +2907,14 @@ if ($want -eq 'GUI') {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    # a beat whose own command clears the screen is the only one allowed to end on an empty screen
+    $script:beatIdNow = [string]$b.id
+    $script:pwExtend = 0
+    $script:allowBlank = $false
+    if ($b.lines -and @($b.lines).Count -gt 0) {
+      $lastL = ([string]@($b.lines)[@($b.lines).Count - 1]).Trim()
+      if ($lastL -match '^(clear|cls)\b') { $script:allowBlank = $true }
+    }
     $script:beatCount = 1 + [int]$script:beatCount
     if (($script:beatCount % 5) -eq 1 -and $script:beatCount -gt 1) { Push-Progress ([string]$b.id) ([int]$script:beatCount - 1) ([int]$sessionBeats.Count) }
     # FIXTURE-STALE: a page declares the state of the files it reads, and the harness checks it
@@ -3836,7 +3868,11 @@ if ($want -eq 'GUI') {
         if ((Line-Is-Command $lastLine) -and $th -ne [IntPtr]::Zero) {
           $tw = Get-Date
           $sw = 'timeout'
-          try { $sw = Wait-Ready $th $true 60000 -long } catch { $sw = 'timeout' }
+          try { $sw = Wait-Ready $th $true 60000 -long -strict } catch {
+            # BLANK-SCREEN-FAIL is a real refusal, not a timeout to be swallowed
+            if ($_.Exception.Message -like 'BLANK-SCREEN-FAIL*') { throw }
+            $sw = 'timeout'
+          }
           Log ('CMD-END-WAIT beat=' + $b.id + ' waited=' + [math]::Round(((Get-Date) - $tw).TotalSeconds, 2) + ' status=' + $sw)
           if ($sw -ne 'ok' -and $sw -ne 'blank') {
             throw ('CMD-STILL-RUNNING ' + $b.id + ': the command was still running 60 s after it was typed')
