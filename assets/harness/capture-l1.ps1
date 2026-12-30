@@ -343,6 +343,27 @@ if (-not (Test-Path -LiteralPath $pyExe)) {
 }
 if (-not (Test-Path -LiteralPath $pyExe)) { throw 'PIN_INSTALL_FAILED: python.exe missing' }
 $ver = (& $pyExe --version | Out-String).Trim()
+# ---------------- ENV-GUARD (Main, 30 Dec) ----------------
+# Assert the MACHINE'S ACTUAL STATE before anything is recorded: the film's own interpreter at the
+# pinned version, and VS Code. The prep step upstream carries continue-on-error, so its exit code
+# cannot be trusted - a prep can exit 0 and leave a broken environment, which is exactly what the
+# login-shell verify did. A guard that asks the machine what it has cannot be fooled by a step that
+# thinks it succeeded. A take that fails here dies in seconds with a named reason instead of filming
+# for twenty-three minutes and failing at beat 37 with an error that blames the lecture.
+$guardBad = @()
+if (-not (Test-Path -LiteralPath $pyExe)) { $guardBad += 'python-missing' }
+else {
+  $gv = (& $pyExe -c "import sys; print('%d.%d.%d' % sys.version_info[:3])" 2>&1 | Out-String).Trim()
+  if ($gv -notlike '3.14.11*') { $guardBad += ('python-version=' + $gv) }
+}
+$codeExe = $null
+foreach ($cc in @('C:\vscode\Code.exe', (Join-Path $env:LOCALAPPDATA 'Programs\Microsoft VS Code\Code.exe'))) {
+  if (Test-Path -LiteralPath $cc) { $codeExe = $cc; break }
+}
+if (-not $codeExe) { $c = Get-Command code -ErrorAction SilentlyContinue; if ($c) { $codeExe = $c.Source } }
+if (-not $codeExe) { $guardBad += 'vscode-missing' }
+if ($guardBad.Count -gt 0) { throw ('ENV-GUARD ' + ($guardBad -join ',') + ' - the machine does not have what the take needs; nothing was recorded') }
+Log ('ENV-GUARD-OK python=' + $gv + ' code=' + $codeExe)
 if ($ver -ne 'Python 3.14.11') { throw ("PIN_VERSION_MISMATCH: " + $ver) }
 Log ("PIN=" + $ver + " DIR=" + $target)
 
