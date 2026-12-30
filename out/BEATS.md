@@ -1,4 +1,4 @@
 | beat | starts at (s) | lines |
 |---|---|---|
-| L1_SHOWS_IT | 7.718 | termfocus ; wait:500 ; echo WRONG fct_payments.sql |
-| L2_LAST_MISSING | 49.216 | termfocus ; wait:500 ; echo hello |
+| S1_LIST_OK | 7.952 | termfocus ; wait:500 ; python -c "print('WRONG x'); raise SystemExit(1)" ; echo ok |
+| S2_UNUSED | 53.195 | termfocus ; wait:500 ; python -c "print('WRONG x'); raise SystemExit(1)" ; echo ok |
