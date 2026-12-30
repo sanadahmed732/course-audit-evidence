@@ -2970,8 +2970,14 @@ if ($want -eq 'PROBE') {
         $scClean = (([string]$sc) -replace '\s*@\d+\s*$','').Trim()
         $scOut = (& $bashExe -lc $scClean 2>&1 | Out-String)
         $scRc = $LASTEXITCODE
-        Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cmd=' + $scClean)
-        if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' ' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
+        # SETUP-CWD (Main, 30 Dec): setup runs in the harness's own console, NOT in the filmed
+        # terminal's project folder, so a relative path here does not resolve the way the same path
+        # does in `lines`. Run 52725179773 died on "cp later/fct_trips.sql ... No such file or
+        # directory" and the film agent went looking for a file that was there all along. Name the
+        # directory in both the log line and the failure.
+        $scCwd = (Get-Location).Path
+        Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cwd=' + $scCwd + ' cmd=' + $scClean)
+        if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' cwd=' + $scCwd + ' (setup runs in this directory, not in the filmed terminal''s folder - use an absolute path) cmd=' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
       }
     }
     # per-beat typing rate: a page whose narration is short types faster so the footage still
@@ -3351,8 +3357,18 @@ if ($want -eq 'GUI') {
           ($script:pageTyped | Where-Object { $_.file -and ([string]$_.file -eq $file) } | ForEach-Object { [string]$_.text }) -join "`n" | Set-Content -LiteralPath ($ev + '.wanted.txt') -Encoding UTF8
           Log ('INDENT-EVIDENCE ' + $ev + ' (+.wanted.txt)')
         } catch { Log ('INDENT-EVIDENCE-FAIL ' + $_.Exception.Message) }
-        Log ('INDENT-GATE-FAIL why=' + $why + ' file=' + $file + ' missing=' + ($bad -join ' ; '))
-        throw ('INDENT-GATE: what the page typed is not what landed in ' + $file + ' (missing ' + ($bad -join ' ; ') + ')')
+        # SAY WHAT WAS MEASURED (Main, 30 Dec): probe 52721404661 typed ZZZ at the end of a line, so it
+        # landed as `    aaaZZZ`, and this gate reported "missing [ZZZ]" - which sends the next reader
+        # after a typing defect when the real defect is that no new line was opened. If the typed text
+        # is in the file but not on a line of its own, say that.
+        $offLine = @($bad | Where-Object { $norm.Contains((([string]$_) -replace '^\[','' -replace '\]$','')) })
+        if ($offLine.Count -gt 0) {
+          $say = 'typed text is not on a line of its own: ' + ($offLine -join ' ; ')
+        } else {
+          $say = 'missing ' + ($bad -join ' ; ')
+        }
+        Log ('INDENT-GATE-FAIL why=' + $why + ' file=' + $file + ' ' + $say)
+        throw ('INDENT-GATE: ' + $say + ' in ' + $file)
       }
       $checked += $n
       Log ('INDENT-GATE ok why=' + $why + ' file=' + [System.IO.Path]::GetFileName($file) + ' lines=' + $n)
@@ -3516,8 +3532,14 @@ if ($want -eq 'GUI') {
         $scClean = (([string]$sc) -replace '\s*@\d+\s*$','').Trim()
         $scOut = (& $bashExe -lc $scClean 2>&1 | Out-String)
         $scRc = $LASTEXITCODE
-        Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cmd=' + $scClean)
-        if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' ' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
+        # SETUP-CWD (Main, 30 Dec): setup runs in the harness's own console, NOT in the filmed
+        # terminal's project folder, so a relative path here does not resolve the way the same path
+        # does in `lines`. Run 52725179773 died on "cp later/fct_trips.sql ... No such file or
+        # directory" and the film agent went looking for a file that was there all along. Name the
+        # directory in both the log line and the failure.
+        $scCwd = (Get-Location).Path
+        Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cwd=' + $scCwd + ' cmd=' + $scClean)
+        if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' cwd=' + $scCwd + ' (setup runs in this directory, not in the filmed terminal''s folder - use an absolute path) cmd=' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
       }
     }
     # BEAT-CWD (Main, 30 Dec): the filmed terminal only changes folder by being typed at, and a page
