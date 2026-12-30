@@ -243,17 +243,18 @@ if ($stageSrc -and (Test-Path $stageSrc)) {
 }
 Log ('STAGEL1=' + $bsStageL1 + ' src=' + $stageSrc)
 $assets = Join-Path (Get-Location) 'assets/l1'
-if ($bsStageL1 -and (Test-Path $assets)) {
-  Copy-Item (Join-Path $assets 'first_file.py')       (Join-Path $proj '01\scripts\first_file.py') -Force
-  Copy-Item (Join-Path $assets 'check_orders.py')     (Join-Path $proj '01\scripts\check_orders.py') -Force
-  Copy-Item (Join-Path $assets 'check_environment.py') (Join-Path $proj '01\scripts\check_environment.py') -Force
-  Copy-Item (Join-Path $assets 'orders.csv')          (Join-Path $proj '01\data\orders.csv') -Force
-  Log 'STAGE=files from assets/l1'
-}
-# BRACE (Main, 30 Dec): this block never had its closing brace, so the python-install and the
-# VS Code install below lived inside `if (Test-Path assets/l1)`. Turning that stage off for
-# lecture 1 therefore skipped the editor install entirely and two runs died on VSCODE-MISSING
-# (52641406502, 52641436033). Closed here; the install steps are top level again.
+if (Test-Path $assets) {
+  # STAGE-L1 (Main, 30 Dec): only the four copies are gated. The condition stays on the outer
+  # Test-Path because the python-install and VS Code install steps below live inside this block;
+  # gating the outer if skipped the editor install and two runs died on VSCODE-MISSING
+  # (52641406502, 52641436033). An extra closing brace here is a ParserError (52642602230).
+  if ($bsStageL1) {
+    Copy-Item (Join-Path $assets 'first_file.py')       (Join-Path $proj '01\scripts\first_file.py') -Force
+    Copy-Item (Join-Path $assets 'check_orders.py')     (Join-Path $proj '01\scripts\check_orders.py') -Force
+    Copy-Item (Join-Path $assets 'check_environment.py') (Join-Path $proj '01\scripts\check_environment.py') -Force
+    Copy-Item (Join-Path $assets 'orders.csv')          (Join-Path $proj '01\data\orders.csv') -Force
+    Log 'STAGE=files from assets/l1'
+  }
 # ---------------- python install manager, for real ----------------
 try { & winget install --id 9NQ7512CXL7T --source msstore --accept-source-agreements --accept-package-agreements --silent 2>&1 | Out-Null; Log ("PYMANAGER=msstore " + $LASTEXITCODE) } catch { Log ('PYMANAGER=fail ' + $_.Exception.Message) }
 try { & winget uninstall --id Python.Launcher --silent 2>&1 | Out-Null; Log ("LEGACYLAUNCHER=" + $LASTEXITCODE) } catch { Log 'LEGACYLAUNCHER=absent' }
