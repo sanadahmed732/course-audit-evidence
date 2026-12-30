@@ -60,6 +60,7 @@ $script:lastBeatAllowFail = $false
 $script:beatCount = 0
 try { Start-Transcript -Path $script:runLog -Force | Out-Null } catch { }
 $script:logFile = Join-Path $OutDir ("capture-" + $env:GITHUB_RUN_ID + ".log")
+$script:clearUncleared = 0
 if (Test-Path $script:logFile) { Remove-Item $script:logFile -Force }
 function Log([string]$m) {
   $line = (Get-Date).ToString('HH:mm:ss') + ' ' + $m
@@ -623,22 +624,73 @@ if ($bsPeek -and $bsPeek.env) {
       if ($vrc -ne 0) { throw ('ENV-VENV-FAIL rc=' + $vrc + ' path=' + $envVenv + ' :: ' + ($vo -replace "`r?`n", ' ').Trim()) }
     } else { Log ('ENV-VENV exists path=' + $envVenv) }
     $envAct = 'source ' + $envVenv + '/Scripts/activate && '
+    $script:envVenvScripts = Join-Path ($envVenv -replace '^/c/','C:/') 'Scripts'
   }
   if ($envNeeds.Trim()) {
-    if (-not (Test-Path -LiteralPath ($envNeeds -replace '^/c/','C:/'))) { throw ('ENV-NEEDS-MISSING ' + $envNeeds + ' - the beatset declares requirements that are not in the branch') }
-    $no = (& $envBash -lc ($envAct + 'pip install -q -r ' + $envNeeds) 2>&1 | Out-String)
+    # ENV-NEEDS-RELATIVE (Main, 30 Dec): a beatset written in one agent's workspace carried that
+    # workspace's absolute path (/d/a/course-audit-evidence/...) and the take refused in one second
+    # with ENV-NEEDS-MISSING (run 52770576250). A relative path is resolved against the checkout, so
+    # a declaration can name assets/l40/needs.txt and mean the branch's copy. An absolute path that
+    # does not exist is still refused - the resolution rule never invents a file.
+    # ANY drive, not just /c/: GitHub's Windows runner checks out on D:\a\<repo>\<repo>, so a
+    # Git-Bash path starts /d/a/... and a /c/-only rewrite left it literal and threw ENV-NEEDS-MISSING
+    # for a file that PRESTAGE had copied seconds earlier in the same log (run 52770576250).
+    $envNeedsResolved = $envNeeds -replace '^/([A-Za-z])/', '$1:/'
+    if (-not ($envNeedsResolved -match '^([A-Za-z]:|/)')) {
+      $envNeedsResolved = Join-Path $env:GITHUB_WORKSPACE ($envNeeds -replace '/','\')
+      Log ('ENV-NEEDS-RELATIVE ' + $envNeeds + ' -> ' + $envNeedsResolved)
+    }
+    if (-not (Test-Path -LiteralPath $envNeedsResolved)) { throw ('ENV-NEEDS-MISSING ' + $envNeeds + ' (resolved ' + $envNeedsResolved + ') - the beatset declares requirements that are not in the branch') }
+    $envNeeds = $envNeedsResolved
+    # ENV-PIP-INTERPRETER (Main, 30 Dec): `pip` inside `bash -lc` resolves to the hostedtoolcache
+    # python 3.12, not the pinned Capture python the film's shell calls. The environment smoke proved
+    # it: the login-shell verify passed on C:\hostedtoolcache\windows\Python\3.12.10 while the film's
+    # own shell raised ModuleNotFoundError for the same import. Install with the interpreter the FILM
+    # will call, every time, venv or not.
+    $envPipPy = $pyExe
+    if ($envVenv.Trim()) { $envPipPy = Join-Path ($envVenv -replace '^/c/','C:/') 'Scripts\python.exe' }
+    # BASH-SAFE NEEDS PATH (Main, 30 Dec): the resolved path is a Windows path with backslashes, and
+    # passing it unquoted to bash ate every backslash - pip got D:acourse-audit-evidence... and failed
+    # with a message the notice line then hid (run 52772009333). Forward slashes, quoted, always.
+    $needsArg = ($envNeeds -replace '\\','/')
+    $no = (& $envBash -lc ('"' + ($envPipPy -replace '\\','/') + '" -m pip install -q -r "' + $needsArg + '"') 2>&1 | Out-String)
     $nrc = $LASTEXITCODE
-    $noTrim = ($no -replace "`r?`n", ' ').Trim()
+    # keep the REASON: pip's upgrade notice is not an error, and keeping only the last 400 characters
+    # let the notice push the real failure out of the log entirely (run 52772009333).
+    $noNoise = (($no -split "`r?`n") | Where-Object { $_ -notmatch '^\s*\[notice\]' }) -join ' '
+    $noTrim = ($noNoise -replace "`r?`n", ' ').Trim()
     if ($noTrim.Length -gt 400) { $noTrim = $noTrim.Substring($noTrim.Length - 400) }
     Log ('ENV-PIP rc=' + $nrc + ' needs=' + $envNeeds + ' out=' + $noTrim)
     if ($nrc -ne 0) { throw ('ENV-PIP-FAIL rc=' + $nrc + ' needs=' + $envNeeds + ' :: ' + $noTrim) }
   } else { Log 'ENV-NEEDS none' }
-  $vo2 = (& $envBash -lc ($envAct + $envVerify) 2>&1 | Out-String)
+  # VERIFY IN THE FILM'S PATH, IN BOTH SHELLS (Main, 30 Dec, second pass). The first pass ran this one
+  # under `bash -lc` with the login shell's PATH, which resolves python to the hostedtoolcache 3.12 -
+  # an interpreter the film never calls. Once ENV-PIP started installing into the pinned Capture python
+  # this verify began failing on a correct environment (run 52767694673): pyarrow was installed where
+  # the film looks, and the login shell could not import it. A verify must check the interpreter the
+  # film uses, so both shells now get the film PATH; the only difference between them is -lc vs -c.
+  $targetBash = $target -replace '\\', '/'
+  $targetBash = $targetBash -replace '^([A-Za-z]):', '/$1'
+  $filmPre = 'export PATH="/c/vscode/bin:' + $targetBash + ':$PATH"; '
+  if ($script:envVenvScripts) { $filmPre = 'export PATH="' + (($script:envVenvScripts -replace '\\','/') -replace '^([A-Za-z]):','/$1') + ':$PATH"; ' + $filmPre }
+  $vo2 = (& $envBash -lc ($filmPre + $envAct + $envVerify) 2>&1 | Out-String)
   $vrc2 = $LASTEXITCODE
   $vo2Trim = ($vo2 -replace "`r?`n", ' ').Trim()
   if ($vo2Trim.Length -gt 300) { $vo2Trim = $vo2Trim.Substring(0, 300) }
   Log ('ENV-VERIFY rc=' + $vrc2 + ' cmd=' + $envVerify + ' out=' + $vo2Trim)
   if ($vrc2 -ne 0) { throw ('ENV-VERIFY-FAIL rc=' + $vrc2 + ' cmd=' + $envVerify + ' :: ' + $vo2Trim) }
+  # ENV-VERIFY-FILM (Main, 30 Dec): the verify above runs under `bash -lc`, a LOGIN shell, which
+  # sources /etc/profile and can resolve a different python than the film's shell does. If the install
+  # landed in one interpreter and the pages call another, that verify still passes and the film fails
+  # exactly where it failed before - a check that passes while the thing it checks is broken. This
+  # second verify runs in the shell SHAPE the film types in: non-login, the pinned Capture python
+  # first on PATH, the same activate prefix, the same start directory. Both must exit 0.
+  $vo3 = (& $envBash -c ($filmPre + 'cd ' + $startDir + '; ' + $envAct + $envVerify) 2>&1 | Out-String)
+  $vrc3 = $LASTEXITCODE
+  $vo3Trim = ($vo3 -replace "`r?`n", ' ').Trim()
+  if ($vo3Trim.Length -gt 300) { $vo3Trim = $vo3Trim.Substring(0, 300) }
+  Log ('ENV-VERIFY-FILM rc=' + $vrc3 + ' cmd=' + $envVerify + ' out=' + $vo3Trim)
+  if ($vrc3 -ne 0) { throw ('ENV-VERIFY-FILM-FAIL rc=' + $vrc3 + ' cmd=' + $envVerify + ' - the environment passes in a login shell but not in the shell the film types in :: ' + $vo3Trim) }
   Log 'ENV-OK'
 } else { Log 'ENV-NONE the beatset declares no environment' }
 $rc = "PS1='\w \$ '`nexport PATH=/c/vscode/bin:`$PATH`ncd $startDir`n"
@@ -935,6 +987,8 @@ if ($winDup) {
 Add-Type -TypeDefinition $winCs -ErrorAction Stop
 
 $env:PATH = "$target;" + $env:PATH
+# a declared venv is the interpreter the film must call, so its Scripts directory comes first
+if ($script:envVenvScripts) { $env:PATH = $script:envVenvScripts + ';' + $env:PATH }
 $env:TERM = 'xterm-256color'
 
 # ---------------- mintty: its own config, 28 px, no tabs ----------------
@@ -2016,9 +2070,20 @@ function Clear-Term([IntPtr]$h) {
         [Keys]::PostChar($h, [char]12)
         Start-Sleep -Milliseconds 400
         $ink1 = Get-ScreenInk $h
+        # CLEAR-INK (Main, 30 Dec): this used to end in a WARNING when the ink did not drop. On the
+        # three l43 takes we have, that warning fired on 35 of 51 clears - it measures the detector,
+        # not the page, and a warning that fires on two thirds of everything teaches people to skip
+        # warnings. The ink pair is kept as a DATA POINT, the clear is retried once, and a screen that
+        # still did not empty is COUNTED into the verdict as uncleared=N rather than hidden or used
+        # to fail a take on a proxy. The pixels are not the guarantee here: PAGE-EXPECT compares the
+        # beat's own slice of the session log, bounded by the prompt and the exit-code marker.
         Log ('CLEAR-FALLBACK ctrl-l ink ' + $ink0 + '->' + $ink1 + ' noread=2')
         if (($ink0 -ge 0) -and ($ink1 -ge 0) -and ($ink1 -ge $ink0)) {
-          Log 'CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L'
+          [Keys]::PostChar($h, [char]12)
+          Start-Sleep -Milliseconds 500
+          $ink2 = Get-ScreenInk $h
+          Log ('CLEAR-RETRY ctrl-l ink ' + $ink1 + '->' + $ink2)
+          if (($ink2 -ge 0) -and ($ink2 -ge $ink0)) { $script:clearUncleared = [int]$script:clearUncleared + 1 }
         }
         return
       }
@@ -5621,5 +5686,5 @@ try {
 
 # TAKE-VERDICT=PASS: the only place this line is written. Everything above it - the preflight gate,
 # every beat, OPEN-FAIL, INDENT-GATE, the geometry check and CAPTAKE - has already run.
-Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }) + ' empty_s=' + $(if ($null -ne $script:emptyTotal) { $script:emptyTotal } else { 'none' }) + ' empty_longest_s=' + $(if ($null -ne $script:emptyLongest) { $script:emptyLongest } else { 'none' }))
+Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count + ' uncleared=' + [int]$script:clearUncleared + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }) + ' empty_s=' + $(if ($null -ne $script:emptyTotal) { $script:emptyTotal } else { 'none' }) + ' empty_longest_s=' + $(if ($null -ne $script:emptyLongest) { $script:emptyLongest } else { 'none' }))
 try { Set-Content -LiteralPath $script:verdictOut -Value ('PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count) -Encoding utf8 } catch { }
