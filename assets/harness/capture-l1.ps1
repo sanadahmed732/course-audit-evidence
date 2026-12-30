@@ -2094,6 +2094,30 @@ function Get-ScreenRow([IntPtr]$h) {
   return $best
 }
 
+# PROC-TREE (Main, 30 Dec 08:11): the OS knows when a command finished; the screen only suggests it.
+# The waits were costing 300-400 s a beat because they polled pixels for a fact the process table
+# already holds. A command is running while a descendant of the terminal that was NOT there before
+# the command still exists. No row, no band, no clipboard. The pixel path stays as the slow backstop
+# for commands that finish between two polls, where there is no child left to see.
+function Get-DescendantPids([int]$rootPid) {
+  $all = @(Get-CimInstance -ClassName Win32_Process -Property ProcessId,ParentProcessId -ErrorAction SilentlyContinue)
+  $kids = @{}
+  foreach ($q in $all) {
+    $pp = [int]$q.ParentProcessId; $cp = [int]$q.ProcessId
+    if (-not $kids.ContainsKey($pp)) { $kids[$pp] = New-Object System.Collections.ArrayList }
+    [void]$kids[$pp].Add($cp)
+  }
+  $res = New-Object System.Collections.ArrayList
+  $stack = New-Object System.Collections.Stack
+  if ($kids.ContainsKey($rootPid)) { foreach ($c in $kids[$rootPid]) { $stack.Push($c) } }
+  while ($stack.Count -gt 0) {
+    $cur = [int]$stack.Pop()
+    [void]$res.Add($cur)
+    if ($kids.ContainsKey($cur)) { foreach ($c in $kids[$cur]) { $stack.Push($c) } }
+  }
+  return $res
+}
+
 function Get-BandInk([IntPtr]$h) {
   # BAND-INK (Main, 30 Dec 06:32): a single row is not a stable object on this image - the bottom
   # scan and the top-band fallback report different rows for the same line, and the row's ink swings
@@ -4406,6 +4430,14 @@ if ($want -eq 'GUI') {
           # at 90 s on row-ink equal to max-ink: the same row-flip reading, in the copy that still threw.
           # It gets the identical treatment: total band ink, five samples 700 ms apart, tolerance 3, and
           # then the honest fallback rather than a failure. A single row is not evidence on this image.
+          # PROC-TREE baseline: what the terminal already owns before we look for the command.
+          $rootPid = 0
+          try { $rootPid = [Win]::PidOf($th) } catch { $rootPid = 0 }
+          $procBase = @()
+          $procSeen = $false
+          $procQuiet = 0
+          $procPolls = 0
+          if ($rootPid -gt 0) { try { $procBase = @(Get-DescendantPids $rootPid) } catch { $procBase = @() } }
           $tw = Get-Date
           $signal = ''
           $bandStable = 0
@@ -4416,6 +4448,14 @@ if ($want -eq 'GUI') {
           $budgetSec = 90
           for ($si = 0; $si -lt 14; $si++) {
             if ((((Get-Date) - $tw).TotalSeconds) -ge $budgetSec) { break }
+            if ($rootPid -gt 0) {
+              $procPolls++
+              $nowP = @()
+              try { $nowP = @(Get-DescendantPids $rootPid) } catch { $nowP = @() }
+              $liveP = @($nowP | Where-Object { $procBase -notcontains $_ })
+              if ($liveP.Count -gt 0) { $procSeen = $true; $procQuiet = 0 } elseif ($procSeen) { $procQuiet++ }
+              if ($procSeen -and $procQuiet -ge 2) { $signal = 'proc-tree'; break }
+            }
             $rowW = $null
             try { $rowW = Get-ScreenRow $th } catch { $rowW = $null }
             if ($null -ne $rowW) {
@@ -4439,7 +4479,7 @@ if ($want -eq 'GUI') {
           # whether the wait settled or fell back to CMD-UNVERIFIED. The beat that follows is anchored
           # here, so the cut jumps from the command to its output instead of sitting on the wait.
           $script:cmdEndAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
-          Log ('CMD-END-WAIT beat=' + $b.id + ' waited=' + $wsec + ' signal=' + $signal + ' band-stable=' + $bandStable + ' band-ink=' + $lastBand + ' row-ink=' + $prevInk + ' max-ink=' + $maxInkSeen + ' at=' + $script:cmdEndAt)
+          Log ('CMD-END-WAIT beat=' + $b.id + ' waited=' + $wsec + ' signal=' + $signal + ' proc_seen=' + $procSeen + ' proc_polls=' + $procPolls + ' root_pid=' + $rootPid + ' band-stable=' + $bandStable + ' band-ink=' + $lastBand + ' row-ink=' + $prevInk + ' max-ink=' + $maxInkSeen + ' at=' + $script:cmdEndAt)
           if ($signal -eq 'blank') {
             # TOOL-FAILURE-IS-NOT-EVIDENCE (Main, 30 Dec 05:11): an empty READ says the copy failed,
             # not that the command was lost. The screen is the evidence: a terminal with ink on it
