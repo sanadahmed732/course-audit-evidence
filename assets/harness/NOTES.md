@@ -29,3 +29,15 @@ every take that reached the line had encoded its own footage in that run, which 
 circumstance, and the code could not have proven it. When the evidence is an argument from
 circumstance, fix the code instead of the argument. The take is deleted before the encode now, and
 the verdict carries the clip's hash, its length and the recording's length.
+
+## A mismatch is a finding, never a reason to soften the check (Main, 30 Dec)
+
+When a new check fails a take we wanted to pass, the pressure arrives immediately: relax the check,
+re-run, get the green. That is how a gate becomes a comment.
+
+- A `PAGE-EXPECT-MISMATCH`, a `FAILS-BY-DESIGN-MISSING`, a `COMMAND-EXIT-NONZERO` is a **finding**.
+- The fix is the beat's text or the page's, **never the check**.
+- The only legitimate change to a gate is one that makes it **stricter**.
+
+Two checks reading the same tee'd session log is one mechanism doing two jobs, not two copies of a
+mechanism. Prefer that shape: same source, same comparison, more questions asked of it.
