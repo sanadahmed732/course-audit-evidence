@@ -23,6 +23,31 @@ UNPROVEN-INDENT  a typeat with no leading whitespace into a .py or .yml target a
                 normalisation. It may be a legitimate top-level line, so this warns rather than fails -
                 but it is not proven, and it is listed rather than passed.
 
+YML-INDENT-NOT-CLEARED  a typeat with leading whitespace into a .yml/.yaml target that does not clear
+                the indentation the new line inherited first. Measured on 30 Dec (probes 52721369317 and
+                52721443640, identical on two pins): under autoIndent=none, Enter in a .sql opens an
+                EMPTY line, and Enter in a .yml opens a line already carrying the previous line's
+                indentation - 14 spaces inherited from a 14-space line. So the same payload lands in two
+                different columns in the two file types, and a YAML payload that brings its own indent
+                lands doubled. That is 48/2's marts.yml at 08:31. The .yml form clears first:
+                {ENTER}, {END}, {ENTER}, +{HOME}, {DELETE}, {HOME}, {HOME}, then the payload.
+
+SQL-DELETE-AT-ZERO  a typeat into a target that inherits nothing on Enter - .sql, .py, .sh, anything
+                but .yml/.yaml - preceded by a {DELETE}. Python was measured on 30 Dec (probe
+                52723338299): at four spaces and at eight, Enter opens an empty line, so Python takes the
+                .sql form and a Delete there welds. Nothing was inherited there, so
+                there is nothing to clear, and the Delete joins the next line onto this one - fct_trips
+                welded exactly that way. The .sql form is {ENTER}, {END}, {ENTER}, {HOME}, {HOME}, payload.
+
+FAILS-BY-DESIGN  a beat that declares allow_fail must also declare fails_by_design - the phrases the
+                page is meant to show - and a beat that declares fails_by_design must declare allow_fail.
+                One without the other is a declaration nobody can check: the exit code says a failure is
+                expected and the phrases say which one, and a reader needs both to tell a page that
+                teaches an error from a page that has one. The phrases must be a FAILURE SHAPE - WRONG,
+                FAIL, STOPPED:, or ERROR= with a non-zero count - because PASS=1 WARN=0 ERROR=0 is a page
+                proving there are no errors, and matching the bare word ERROR would fail two thirds of
+                the course.
+
 REPLACE-ONE-HOME  a line replace that selects to the end (`key:+{END}`) after only one `key:{HOME}`.
                 One Home lands on the first non-blank column, so the selection starts after the old
                 indentation and the new payload's indent is added to it - the line ends up over-indented
@@ -52,6 +77,33 @@ def payloads(beat):
             out.append(('type', s[5:]))
     return out
 
+FAILSHAPE_OLD = re.compile(r'\bWRONG\b|\bFAIL\b|STOPPED:|ERROR=[1-9]')
+# FAILSHAPE (30 Dec, widened on Main's decision): the four tokens below were blind to the
+# failure conventions these films actually use - a checker that prints "0 of 6 passed" and
+# exits 1, a python script that raises FileNotFoundError. A rule that refuses a phrase the
+# command really prints is not strict, it is blind. The rule still refuses a phrase that a
+# PASSING run would also print ("Runs : 8", "Verified : 3 of 3", a cost table) - those are
+# the negative fixtures in assets/harness/fails-by-design-phrases.json and they must stay
+# refused forever. Run `check-beatset-text.py --self-test` after any change to this rule.
+FAILSHAPE = re.compile(
+    r'\bWRONG\b|\bFAIL(?:ED|URE|S)?\b|STOPPED:|ERROR\s*=\s*[1-9]'
+    r'|Traceback \(most recent call last\)'
+    r'|\b[A-Za-z_][\w.]*(?:Error|Exception|NoSuchObject)\b'
+    r'|\bNo such (?:file|table|bucket|object|key|directory)\b|\bNo delete marker\b'
+    r'|\bnot found\b|\bnot built yet\b'
+    r'|\bNothing (?:is published|to build|to do)\b'
+    r'|\brefused\b|\bdenied\b|\binvalid\b|\bmissing\b|\bcannot\b|\bcan\'t\b'
+    r'|\bunknown\b|\bnone\b|\b0 object', re.I)
+def is_failure_shape(phrase):
+    t = str(phrase)
+    if FAILSHAPE.search(t):
+        return True
+    # "N of M passed" is a failure only when N is below M - "6 of 6 passed" proves nothing.
+    m = re.search(r'(\d+)\s+of\s+(\d+)\s+passed', t, re.I)
+    if m and int(m.group(1)) < int(m.group(2)):
+        return True
+    return False
+
 def main():
     if len(sys.argv) < 2:
         print('usage: check-beatset-text.py BEATSET.json [--intentional a,b,c]'); return 2
@@ -61,6 +113,8 @@ def main():
         intentional = set(sys.argv[sys.argv.index('--intentional') + 1].split(','))
     j = json.load(open(path, encoding='utf-8'))
     welded, nocursor, goto, onehome, unnorm, unproven = [], [], [], [], [], []
+    ymlunclear, sqldelete = [], []
+    fbdesign = []
     for b in j.get('beats', []):
         bid = b.get('id', '?')
         for kind, txt in payloads(b):
@@ -105,6 +159,24 @@ def main():
                 unnorm.append((bid, repr(payload[:40]), homes))
             if (not first.isspace()) and (not at_zero) and str(b.get('expect', '')).lower().endswith(('.py', '.yml', '.yaml')):
                 unproven.append((bid, repr(payload[:40])))
+            # LANDING-BY-FILE-TYPE (measured 30 Dec): Enter inherits the previous line's indentation in
+            # .yml/.yaml and nothing at all in .sql, so each file type needs its own steps and each
+            # form is wrong on the other file type.
+            target = ''
+            for st in steps[:ti]:
+                if st.startswith('open:'):
+                    target = st[5:].strip().lower()
+            if not target:
+                target = str(b.get('expect', '')).lower()
+            cleared = ('key:+{HOME}' in tail and 'key:{DELETE}' in tail)
+            if target.endswith(('.yml', '.yaml')):
+                if first.isspace() and not cleared:
+                    ymlunclear.append((bid, repr(payload[:40])))
+            elif not target.endswith(('.yml', '.yaml')):
+                # .sql, .py and .sh inherit nothing on Enter (measured: .py at four and eight spaces,
+                # probe 52723338299), so a Delete there has nothing to clear and joins the next line.
+                if 'key:{DELETE}' in tail:
+                    sqldelete.append((bid, repr(payload[:40])))
         for hi, hs in enumerate(steps):
             if hs.strip() != 'key:+{END}':
                 continue
@@ -122,6 +194,23 @@ def main():
             if not any(CURSOR.match(x) for x in before):
                 nocursor.append((bid, s[7:][:70]))
             break
+    # FAILS-BY-DESIGN: the pair, both ways, plus the shape of each phrase.
+
+    for b in j.get('beats', []):
+        bid = b.get('id', '?')
+        af = b.get('allow_fail')
+        fbd = b.get('fails_by_design')
+        if af is not None and not fbd:
+            fbdesign.append((bid, 'allow_fail declared with no fails_by_design - the code says a failure is expected, nothing says which'))
+            continue
+        if fbd and af is None:
+            fbdesign.append((bid, 'fails_by_design declared with no allow_fail - the page expects a failure but the take would fail on it'))
+            continue
+        if fbd:
+            if isinstance(fbd, str): fbd = [fbd]
+            for ph in fbd:
+                if not is_failure_shape(ph):
+                    fbdesign.append((bid, 'fails_by_design phrase is not a failure shape: %r - PASS=1 WARN=0 ERROR=0 is a page proving there are no errors' % str(ph)[:60]))
     print('== %s lecture=%s beats=%d' % (path, j.get('lecture'), len(j.get('beats', []))))
     for bid, kind, line in welded:
         print('WELDED-COMMENT beat=%s %s %r' % (bid, kind, line))
@@ -129,6 +218,12 @@ def main():
         print('INDENT-UNNORMALISED beat=%s payload=%s homes=%d' % (bid, pay, homes))
     for bid, pay in unproven:
         print('UNPROVEN-INDENT beat=%s payload=%s' % (bid, pay))
+    for bid, why in fbdesign:
+        print('FAILS-BY-DESIGN beat=%s %s' % (bid, why))
+    for bid, pay in ymlunclear:
+        print('YML-INDENT-NOT-CLEARED beat=%s payload=%s' % (bid, pay))
+    for bid, pay in sqldelete:
+        print('SQL-DELETE-AT-ZERO beat=%s payload=%s' % (bid, pay))
     for bid, seq in onehome:
         print('REPLACE-ONE-HOME beat=%s %s' % (bid, seq))
     for bid, seq in goto:
@@ -136,10 +231,40 @@ def main():
     for bid, txt in nocursor:
         tag = 'INTENTIONAL' if bid in intentional else 'TYPEAT-NO-CURSOR'
         print('%-16s beat=%s typeat=%r' % (tag, bid, txt))
-    bad = len(welded) + len(goto) + len(onehome) + len(unnorm) + len([1 for bid, _ in nocursor if bid not in intentional])
-    print('BEATSET-TEXT %s welded=%d no_cursor=%d goto_no_jump=%d replace_one_home=%d indent_unnormalised=%d unproven_indent=%d intentional=%d failed=%d' % (
-        'PASS' if bad == 0 else 'FAIL', len(welded), len(nocursor), len(goto), len(onehome), len(unnorm), len(unproven), len(intentional), bad))
+    bad = len(welded) + len(goto) + len(onehome) + len(unnorm) + len(ymlunclear) + len(sqldelete) + len(fbdesign) + len([1 for bid, _ in nocursor if bid not in intentional])
+    print('BEATSET-TEXT %s welded=%d no_cursor=%d goto_no_jump=%d replace_one_home=%d indent_unnormalised=%d yml_indent_not_cleared=%d sql_delete_at_zero=%d fails_by_design=%d unproven_indent=%d intentional=%d failed=%d' % (
+        'PASS' if bad == 0 else 'FAIL', len(welded), len(nocursor), len(goto), len(onehome), len(unnorm), len(ymlunclear), len(sqldelete), len(fbdesign), len(unproven), len(intentional), bad))
+    return 0 if bad == 0 else 1
+
+def self_test():
+    """Run the FAILS-BY-DESIGN shape rule against the fixture file.
+
+    The rule is a heuristic, and a heuristic that is only checked by eye drifts. Every phrase the
+    rule accepts and every phrase it must still refuse lives in assets/harness/fails-by-design-phrases.json.
+    A refusal that starts passing, or an acceptance that starts failing, is a bug in the rule and
+    exits non-zero here before it can reach a beatset.
+    """
+    import json, os
+    here = os.path.dirname(os.path.abspath(__file__))
+    path = os.path.join(here, '..', 'assets', 'harness', 'fails-by-design-phrases.json')
+    if not os.path.exists(path):
+        print('SELF-TEST-FAIL fixture file not found: %s' % os.path.normpath(path))
+        return 1
+    j = json.load(open(path, encoding='utf-8'))
+    bad = 0
+    for ph in j.get('accept', []):
+        if not is_failure_shape(ph):
+            print('SELF-TEST-FAIL refused a phrase it must accept: %r' % ph)
+            bad += 1
+    for ph in j.get('refuse', []):
+        if is_failure_shape(ph):
+            print('SELF-TEST-FAIL accepted a phrase it must refuse: %r' % ph)
+            bad += 1
+    print('FAILS-BY-DESIGN-SHAPES accept=%d refuse=%d failed=%d %s' % (
+        len(j.get('accept', [])), len(j.get('refuse', [])), bad, 'PASS' if bad == 0 else 'FAIL'))
     return 0 if bad == 0 else 1
 
 if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1] == '--self-test':
+        sys.exit(self_test())
     sys.exit(main())
