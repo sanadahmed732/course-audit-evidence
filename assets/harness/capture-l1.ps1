@@ -2273,6 +2273,16 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
     $procMaxGrand = 0
     $procErr = ''
     $procRootName = ''
+    # BAND-SETTLE-IN-WAIT (Main, 30 Dec 10:12): the post-beat copy of this wait settles a command in
+    # about 6.5 s with the band rule; this copy had no band rule at all and burned the whole 60 s
+    # budget, which is where 12/1's 44 minutes went. Same rule here: total band ink, samples at least
+    # 650 ms apart, tolerance 3, three consecutive stable samples. The 60 s stays as the ceiling, not
+    # the default. It runs last in the loop body, so a prompt that the row rule can already prove is
+    # still answered in under a second and this never slows the common case.
+    $bandPrev = -1
+    $bandStableIn = 0
+    $bandLastAt = Get-Date
+    $bandMaxIn = 0
     try { if ($procRoot -gt 0) { $procRootName = (Get-Process -Id $procRoot -ErrorAction Stop).ProcessName } } catch { $procRootName = 'unknown' }
     while ((((Get-Date) - $t0).TotalMilliseconds) -lt $timeoutMs) {
       if ($procRoot -gt 0) {
@@ -2326,6 +2336,21 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
         if ($script:beatIdNow) { $script:unseenBeats[[string]$script:beatIdNow] = 'prompt-unverified' }
         $script:beatReadyOk = $true
         return 'ok'
+      }
+      if ((((Get-Date) - $bandLastAt).TotalMilliseconds) -ge 650) {
+        $bandLastAt = Get-Date
+        $bInk = -1
+        try { $bInk = [int](Get-BandInk $h) } catch { $bInk = -1 }
+        if ($bInk -ge 0) {
+          if ($bInk -gt $bandMaxIn) { $bandMaxIn = $bInk }
+          if (($bandPrev -ge 0) -and ([Math]::Abs($bInk - $bandPrev) -le 3)) { $bandStableIn++ } else { $bandStableIn = 0 }
+          $bandPrev = $bInk
+          if ($bandStableIn -ge 3) {
+            Log ('PROMPTWAIT=band-settle waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' band-ink=' + $bInk + ' max-band=' + $bandMaxIn + ' band-stable=' + $bandStableIn)
+            $script:beatReadyOk = $true
+            return 'ok'
+          }
+        }
       }
       Start-Sleep -Milliseconds 180
     }
