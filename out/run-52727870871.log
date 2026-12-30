@@ -2355,3 +2355,70 @@ ok
 10:28:56 FIXTURE-OK Q25_C3
 10:28:56 GUI=wait 500
 10:28:57 BEAT_START=Q26_C1 AT=992.897
+10:28:58 PUSH-FAIL beat=Q26_C1 75/99 branch=capture/l43p2 add=0 commit=0 push=1
+10:28:58 PUSH-STALL the progress log has NOT reached the branch; a run with no commits is not proof the take is dead
+10:28:58 FIXTURE-OK Q26_C1
+10:28:59 GUI=wait 500
+10:29:00 BEAT_START=Q26_C2 AT=995.326
+10:29:00 FIXTURE-OK Q26_C2
+10:29:00 GUI=wait 500
+10:29:02 BEAT_START=Q26_C3 AT=997.034
+10:29:02 FIXTURE-OK Q26_C3
+10:29:02 GUI=wait 500
+10:29:03 BEAT_START=Q27_C1 AT=998.741
+10:29:03 FIXTURE-OK Q27_C1
+10:29:03 TYPE-MS beat=Q27_C1 ms=110
+10:29:04 GUI=wait 600
+10:29:04 GUIOPEN target=C:/de-course/lecture-43/stream.py exists=True rel=stream.py
+10:29:11 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+10:29:12 GUI=cli-open target=C:\de-course\lecture-43\stream.py
+10:29:15 GUI=probe0 opened=True title=stream.py - de-course - Visual Studio Code [Administrator]
+10:29:15 GUI=cli-open stream.py opened=True
+10:29:15 GUIWINDOW=0,0,1920,1080 FULL=True title stream.py - de-course - Visual Studio Code [Administrator]
+10:29:15 GUI=open C:/de-course/lecture-43/stream.py route=quickopen-or-newfile
+10:29:15 EDITOR-ALREADY-FULL
+10:29:15 GUIWINDOW=,,, HWND=197292
+10:29:16 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:29:16 GUI=open C:/de-course/lecture-43/stream.py refullscreen=asserted
+10:29:16 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:29:16 GUI=overlay-dismiss esc=2
+10:29:16 OPEN-OK file=stream.py title=stream.py - de-course - Visual Studio Code [Administrator]
+10:29:18 GUI=wait 1500
+10:29:18 KEY=Q27_C1 value=^g
+10:29:18 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:29:19 GUI=key ^g
+10:29:19 KEY=Q27_C1 value=47
+10:29:19 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:29:20 GUI=key 47
+10:29:20 KEY=Q27_C1 value={ENTER}
+10:29:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:29:20 GUI=key {ENTER}
+10:29:20 KEY=Q27_C1 value={END}
+10:29:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:29:21 GUI=key {END}
+10:29:21 KEY=Q27_C1 value={ENTER}
+10:29:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:29:22 GUI=key {ENTER}
+10:29:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:29:29 TYPE-PACE chars=58 steadyMs=7143 perchar=125 typeMs=110
+10:29:30 GUI=typeat len=58
+10:29:30 INDENT-GATE-SOURCE file=stream.py
+10:29:30 INDENT-PENDING beat=Q27_C1 chars=58 file=[C:\de-course\lecture-43\stream.py] pending=1
+10:29:31 GUI=wait 500
+10:29:31 KEY=Q27_C1 value=^s
+10:29:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:29:31 GUI=typed len=1550 path=C:\de-course\lecture-43\stream.py
+10:29:34 GUI=savecheck path=C:\de-course\lecture-43\stream.py bytes=1501 buffer=[stream.py - de-course - Visual Studio Code [Administrator]] typed-as=[C:\de-course\lecture-43\stream.py]
+10:29:34 OPEN-OK file=stream.py title=[stream.py - de-course - Visual Studio Code [Administrator]] after=save
+10:29:34 INDENT-PARSE why=save file=stream.py ext=.py result=ok
+10:29:34 INDENT-GATE ok why=save file=stream.py lines=1
+10:29:34 INDENT-GATE-DONE why=save files=1 lines=1
+10:29:34 GUI=file-after path=C:\de-course\lecture-43\stream.py chars=1501 sha=4c92a3d429ea7ac3bc16539974fe5f5fb55b8b5d92b966efecce5a38dbc8ae28
+10:29:34 GUI=file-text """Part two: six small decisions behind every stream.""" |  |  | def poll(log, offset, limit): |     """Return the next events after our place in the log.""" |     batch = None |     # start at our offset, and take only a few |     batch = log[offset:offset + limit] |     return batch |  |  | def handle(batch, offset, process, commit): |     """Process a batch and remember our new place, in the safe order.""" |     # do the work first, then move the bookmark |     process(batch) |     commit(offset + len(batch)) |  |  | def fresh_only(batch, seen): |     """Return the events that this group did not count before.""" |     fresh = None |     # the event id decides, not its place in the log |     fresh = [event for event in batch if event["event_id"] not in seen] |     return fresh |  |  | def window_start(minute, size): |     """Return the first minute of the window that holds this minute.""" |     start = None |     # cut time into equal pieces |     start = minute - minute % size |     return start |  |  | def closed_windows(windows, newest, allowed, size): |     """Return the windows that we stop waiting for.""" |     closed = None |     # wait a little behind the newest event we saw |     watermark = newest - allowed |     closed = [start for start in windows if start + size <= watermark] |     return closed |  |  | def assign(partitions, members, index): |     """Return the partitions of one member of the group.""" |     mine = None |     # every partition has exactly one reader in a group |     mine = [p for p in partitions if p % members == index] |     return mine |
+10:29:35 GUI=wait 1200
+10:29:36 SAVE-EDITOR beat=Q27_C1
+10:29:36 LINEOK-CONTAINS=C:/de-course/lecture-43/stream.py want=1 file=49
+10:29:37 BEAT_START=Q27_C2 AT=1032.842
+10:29:37 FIXTURE-OK Q27_C2
+10:29:38 GUI=wait 500
+10:29:39 BEAT_START=Q27_C3 AT=1034.553
