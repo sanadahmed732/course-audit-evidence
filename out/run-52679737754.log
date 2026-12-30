@@ -1,0 +1,170 @@
+**********************
+PowerShell transcript start
+Start time: 20261230043318
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\35a3161c-074b-4fba-add1-9be7ff9882fd.ps1'
+Process ID: 6704
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+04:33:18 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1 sha256=53d47e88684299c767cdc3c69896258fbae4a60a915294d432abd54e27154981 bytes=293041
+04:33:18 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+04:33:18 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+04:33:18 NOTIF-FAIL Attempted to perform an unauthorized operation.
+04:33:18 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+04:33:22 DISPLAY_SET rc=0
+SCREEN=1920x1080
+04:33:52 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+04:33:52 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+04:33:54 DUCKDB-OK 2.0.1
+04:33:54 STAGE=C:\course\01 with data, scripts, logs
+04:33:54 STAGE-CONTROL=C:\course\01-foundations\hello.py
+04:33:54 STAGE=assets/l2 into 02\scripts (early)
+04:33:54 STAGE=C:\course\02 with inbox, data, scripts, logs
+04:33:56 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+04:33:56 STAGE05-SOURCE=out/BEATSET-L48P11.json stage05=False
+04:33:56 STAGEL1=True src=out/BEATSET-L48P11.json
+04:33:56 STAGE=files from assets/l1
+04:34:06 PYMANAGER=msstore 0
+04:34:09 LEGACYLAUNCHER=0
+04:34:54 VSCODE=winget 0
+04:35:06 VSCODE=unpacked
+04:35:06 BASH=C:\Program Files\Git\bin\bash.exe
+04:35:06 TWOWIN-FLAG=False
+04:35:06 TYPE-FLOOR value=45 TYPE-CAP value=400
+04:35:06 TAKE-MODE=crop
+04:35:06 CLIPBOARD-PROBE ok=True len=13
+04:35:06 STARTDIR=/c/course/48/bike-warehouse FROM=out/BEATSET-L48P11.json
+04:35:06 LECTURE-DIR-CLEAN 48
+04:35:06 PRESTAGE-ASSETS ok dir=assets/l48
+04:35:06 PRESTAGE rc=0 cmd=export PATH="/c/pg18/pgsql/bin:$PATH"
+04:35:07 PRESTAGE rc=0 cmd=export PGDATABASE=postgres
+04:35:07 PRESTAGE rc=0 cmd=mkdir -p /c/vscode/bin && printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version
+04:35:07 PRESTAGE-OUT rc=0 cmd=mkdir -p /c/vscode/bin && printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version out=Python 3.14.11 |
+04:35:07 PRESTAGE rc=0 cmd=mkdir -p /c/course/17/shop-db
+04:35:07 PRESTAGE rc=0 cmd=[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\nexport PGPORT=5432\nexport PGUSER=postgres\nexport PGPASSWORD=%s\nexport PGDATABASE=postgres\n' "${PGPASSWORD:-not-a-real-password}" > /c/course/17/shop-db/pg.env
+04:35:07 PRESTAGE rc=0 cmd=mkdir -p /c/course/48/
+04:35:08 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l48/camera_bikes.py /c/course/48/
+04:35:08 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l48/check_bikes.py /c/course/48/
+04:35:08 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l48/start_bikes.py /c/course/48/
+04:35:08 PRESTAGE rc=0 cmd=cd /c/course/48 && python start_bikes.py < /dev/null
+04:35:08 PRESTAGE-OUT rc=0 cmd=cd /c/course/48 && python start_bikes.py < /dev/null out=Made  : bike-warehouse | Data  : made up, seed 2027 |
+04:35:08 PRESTAGE-OK startDir=/c/course/48/bike-warehouse
+04:35:08 RC=PS1='\w \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/course/48/bike-warehouse |
+04:35:08 HARNESS-SHA256=53d47e88684299c767cdc3c69896258fbae4a60a915294d432abd54e27154981 path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1
+04:35:08 HARNESS-PIN 53d47e886842 full=53d47e88684299c767cdc3c69896258fbae4a60a915294d432abd54e27154981 path=assets/harness/capture-l1.ps1
+04:35:08 HARNESS-GUARD local=assets match=ok pin=53d47e886842
+04:35:08 MINTTYRC=C:\Users\runneradmin\.minttyrc FONT=Consolas HEIGHT=28
+04:35:08 RUNNER=C:\Users\RUNNER~1\AppData\Local\Temp\course-run.cmd
+04:35:10 MINTTY_PID=5780 LOG=
+04:35:13 TERM_HWND=328404 TITLE=GITBASH-CAPTURE
+04:35:13 MINTTY_CLIENT=1924x776 CELL=17.18x43.11
+04:35:15 TERM_RECT=-8,-8,1928,1040
+04:35:15 MINTTY_CLIENT_MAX=1920x1009
+04:35:15 TERMCLIENT_ORIGIN=0,23 size=1920x1009 take=1920x1009
+04:35:15 CLEARED_LAUNCHER
+04:35:16 GUIPROFILE=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile
+04:35:16 EDITOR-PROFILE-SEED path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=84a4f9ed776c4522 bytes=1344
+04:35:16 EDITOR-PROFILE path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=84a4f9ed776c4522 bytes=1344 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+04:35:16 EDITOR-PROFILE path=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json sha256=84a4f9ed776c4522 bytes=1344 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+04:35:18 WARM-FROM-BEATSET=C:/course
+04:35:18 VSCODE-EXE=C:\vscode\Code.exe
+04:35:30 GUIWARM=hwnd 197260 rect 0,0,1920,1080 FULL=True title course - Visual Studio Code [Administrator]
+04:35:31 SHELL=hidden taskbar+icons
+04:35:31 TASKBAR auto-hide=on hidden-before-recording=true
+04:35:31 WINDOW-SPAN 1908 px of 1920
+04:35:32 CLEAR-AFTER-FIT ctrl-l
+04:35:35 REC=started
+04:35:36 LECTURE-FROM-BRANCH=capture/l48p11
+04:35:36 CUE=GUI LECTURE=48 beatsetCue=True
+04:35:36 BEATSET-PROOF file=out/BEATSET-L48P11.json lecture=48 session=probeB-48p2-Q04_C2 beats=1 first_page=Q04_C2
+04:35:36 TYPE-MS-DECLARED beats=1 typing=1 every typing beat names its rate
+04:35:36 GUARD=pass file=out/BEATSET-L48P11.json lecture=48 cwd=/c/course/48/bike-warehouse
+04:35:36 DRYRUN-PRESTAGE paths=14
+04:35:36 DRYRUN-OPENLEAF ok beats_with_open=1
+04:35:36 DRYRUN file=out/BEATSET-L48P11.json cwd=/c/course/48/bike-warehouse paths_checked=1 created_by_beats=1 failures=0
+04:35:36 BEATSET=probeB-48p2-Q04_C2 BEATS=1
+04:35:36 NEXT_CAPTURE=GUI LINES=0
+04:35:39 PREFLIGHT-GATE-FRAME out\gui-gate.png
+04:35:39 PREFLIGHT-GATE raw={"frame": "out\\gui-gate.png", "ok": true, "reasons": [], "editor_inked": 0.092, "tab_inked": 0.3} |
+04:35:39 PREFLIGHT-GATE pass reasons=0
+04:35:39 BEAT_START=Q04_C2 AT=7.502
+04:35:39 FIXTURE-OK Q04_C2
+04:35:39 TYPE-MS beat=Q04_C2 ms=110
+04:35:40 GUI=wait 600
+04:35:40 GUIOPEN target=C:/course/48/bike-warehouse/models/marts/marts.yml exists=False rel=marts.yml
+04:35:41 FOCUSFIT fg=True refit=0 rect 0,0,1920,1080
+04:35:42 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:35:43 GUI=newfile for missing C:/course/48/bike-warehouse/models/marts/marts.yml
+04:35:43 GUIWINDOW=0,0,1920,1080 FULL=True title Untitled-1 - course - Visual Studio Code [Administrator]
+04:35:43 GUI=open C:/course/48/bike-warehouse/models/marts/marts.yml route=quickopen-or-newfile
+04:35:43 EDITOR-ALREADY-FULL
+04:35:43 GUIWINDOW=,,, HWND=197260
+04:35:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:35:44 GUI=open C:/course/48/bike-warehouse/models/marts/marts.yml refullscreen=asserted
+04:35:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:35:44 GUI=overlay-dismiss esc=2
+04:35:44 OPEN-DEFER want=marts.yml title=[Untitled-1 - course - Visual Studio Code [Administrator]] reason=newfile-save-pending
+04:35:45 SHOT=out\gui-preflight.png
+04:35:46 PREFLIGHT-VISUAL PASS
+04:35:47 GUI=wait 1500
+04:35:47 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:35:52 TYPE-PACE chars=38 steadyMs=4820 perchar=130 typeMs=110
+04:35:53 GUI=typeat len=38
+04:35:53 INDENT-DEFER unsaved buffer title=[? to: ref('dim_members') • Untitled-1 - course - Visual Studio Code [Administrator]] want=marts.yml - lines recorded for the disk check at the save
+04:35:53 INDENT-PENDING beat=Q04_C2 chars=38 file=[C:/course/48/bike-warehouse/models/marts/marts.yml] pending=1
+04:35:53 KEY=Q04_C2 value={ENTER}
+04:35:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:35:54 GUI=key {ENTER}
+04:35:54 KEY=Q04_C2 value={HOME}
+04:35:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:35:55 GUI=key {HOME}
+04:35:55 KEY=Q04_C2 value={HOME}
+04:35:55 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:35:55 GUI=key {HOME}
+04:35:55 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:36:00 TYPE-PACE chars=32 steadyMs=3980 perchar=128 typeMs=110
+04:36:00 GUI=typeat len=32
+04:36:00 INDENT-DEFER unsaved buffer title=[? to: ref('dim_members') • Untitled-1 - course - Visual Studio Code [Administrator]] want=marts.yml - lines recorded for the disk check at the save
+04:36:00 INDENT-PENDING beat=Q04_C2 chars=32 file=[C:/course/48/bike-warehouse/models/marts/marts.yml] pending=2
+04:36:01 GUI=wait 500
+04:36:01 KEY=Q04_C2 value=^s
+04:36:01 FOCUSFIT fast=1 rect 0,0,1920,1080
+04:36:02 GUI=typed len=72 path=C:\course\48\bike-warehouse\models\marts\marts.yml
+04:36:04 GUI=savecheck path=C:\course\48\bike-warehouse\models\marts\marts.yml bytes=-1
+04:36:12 TYPE-PACE chars=50 steadyMs=7048 perchar=144 typeMs=110
+04:36:15 GUI=saveas path=C:\course\48\bike-warehouse\models\marts\marts.yml bytes=72
+04:36:15 INDENT-GATE ok why=save file=marts.yml lines=2
+04:36:15 INDENT-GATE-DONE why=save files=1 lines=2
+04:36:15 GUI=file-after path=C:\course\48\bike-warehouse\models\marts\marts.yml chars=72 sha=01c164bdd635007118dab7287cd3397fbfc687f661eb7b4a14cca1d884837ef5
+04:36:15 GUI=file-text                 to: ref('dim_members') |                 field: member_id
+04:36:17 GUI=wait 1200
+04:36:17 TERMFOCUS=True fg=328404 term=328404 editor=197260
+04:36:18 GUI=wait 500
+04:36:19 SAVE-EDITOR beat=Q04_C2
+04:36:19 LINEOK=C:/course/48/bike-warehouse/models/marts/marts.yml lines=2
+04:36:20 VERIFY-COUNT expected=0 got=0
+04:36:21 REC_EXITED=True MKV_BYTES=533952
+04:36:21 CROP-GEOM effective=1920x1009 fullscreen=False take=1680x640
+04:36:21 CROP=none - terminal rect unknown, take is the raw desktop
+04:36:21 TAKE-GEOM=1920,1080
+04:36:21 TAKE-VERDICT=FAIL reason=TAKE-GEOM-MISMATCH: expected 1680x640, got 1920,1080
+TAKE-VERDICT-LOADER FAIL TAKE-GEOM-MISMATCH: expected 1680x640, got 1920,1080
+STEP-FAIL the harness did not leave a PASS verdict
+PS>$global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261230043621
+**********************
