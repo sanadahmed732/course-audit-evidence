@@ -83,17 +83,24 @@ def main():
                 continue
             payload = ts[7:]
             first = payload[:1]
-            # a column-zero landing is any of: two Homes (start of the current line), ^{END} then
-            # {ENTER} (a new line at column 0), or ^{HOME} (top of the file). Anything else leaves the
-            # landing column to the editor's auto-indent, which is the thing that has bitten us.
+            # A column-zero landing is any of: two Homes (smart-home reaches column 0), or ^{HOME}
+            # (top of the file), or the insertion form the film agent settled on - ^{END}, {ENTER},
+            # +{HOME}, {DELETE}, {HOME}, {HOME} - which deletes the indentation the new line inherited
+            # before the two Homes can mean column zero. ^{END} followed by {ENTER} is NOT a landing:
+            # this harness runs with autoIndent=none, so Enter keeps the leading whitespace of the line
+            # it splits and the cursor sits after it. That is how 43 lost a line at column 0 and how
+            # 48/2 doubled one - the same missing step, seen from both sides.
             homes = 0
             k = ti - 1
+            # a replace beat selects the line first: `{HOME}`, `{HOME}`, `+{END}`, then the payload.
+            # The selection starts at column zero, so the Homes are counted before the +{END}.
+            if k >= 0 and steps[k].strip() == 'key:+{END}':
+                k -= 1
             while k >= 0 and steps[k].strip() == 'key:{HOME}':
                 homes += 1
                 k -= 1
-            tail = [x.strip() for x in steps[max(0, ti - 3):ti]]
-            at_zero = (homes >= 2) or ('key:^{HOME}' in tail) or (
-                'key:^{END}' in tail and 'key:{ENTER}' in tail[tail.index('key:^{END}'):])
+            tail = [x.strip() for x in steps[max(0, ti - 8):ti]]
+            at_zero = (homes >= 2) or ('key:^{HOME}' in tail)
             if first.isspace() and not at_zero:
                 unnorm.append((bid, repr(payload[:40]), homes))
             if (not first.isspace()) and (not at_zero) and str(b.get('expect', '')).lower().endswith(('.py', '.yml', '.yaml')):
