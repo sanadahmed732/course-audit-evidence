@@ -215,6 +215,7 @@ def main():
     # FAILS-BY-DESIGN: the pair, both ways, plus the shape of each phrase.
 
     envassert = []
+    shapeshape = []
     for b in j.get('beats', []):
         bid = b.get('id', '?')
         af = b.get('allow_fail')
@@ -227,9 +228,32 @@ def main():
             continue
         if fbd:
             if isinstance(fbd, str): fbd = [fbd]
+            # PARTIAL-COUNT (Main, 30 Dec): a partial count is the same evidence class as a partial
+            # pass - "Created : 0 of 3" is "1 of 6 passed" with a different noun. But it is only
+            # evidence when the page predicted it: the phrase must be in this beat's own expectLines
+            # and the beat must declare a non-zero exit. Without both, the clause would be a rubber
+            # stamp for any number scraped from anywhere, so it does not apply.
+            exp = [str(x) for x in (b.get('expectLines') or [])]
             for ph in fbd:
-                if not is_failure_shape(ph):
-                    fbdesign.append((bid, 'fails_by_design phrase is not a failure shape: %r - PASS=1 WARN=0 ERROR=0 is a page proving there are no errors' % str(ph)[:60]))
+                if is_failure_shape(ph):
+                    continue
+                m = re.search(r'\b(\d+)\s+of\s+(\d+)\b', str(ph))
+                partial = bool(m and int(m.group(1)) < int(m.group(2)))
+                predicted = any(str(ph) in e or e in str(ph) for e in exp)
+                codes = []
+                if isinstance(af, dict):
+                    codes = [af.get('code')]
+                elif isinstance(af, list):
+                    codes = [x.get('code') for x in af if isinstance(x, dict)]
+                nonzero = any(c not in (0, None, '0') for c in codes)
+                if partial and predicted and nonzero:
+                    continue
+                why = 'not a failure shape'
+                if partial and not predicted:
+                    why = 'a partial count that this beat does not expect - the page never predicted it'
+                elif partial and not nonzero:
+                    why = 'a partial count with no non-zero exit declared'
+                fbdesign.append((bid, 'fails_by_design phrase is %s: %r - PASS=1 WARN=0 ERROR=0 is a page proving there are no errors' % (why, str(ph)[:60])))
     # ENV-ERROR-ASSERTED (Main, 30 Dec): a declaration may assert a DESIGNED failure and may never
     # assert a missing input. "FAIL - columns", "WRONG type", "0 of 6 passed" are designed; a
     # FileNotFoundError, "cannot open", "cannot access", a Traceback or an Errno is the environment
@@ -252,6 +276,30 @@ def main():
             if ENVFAIL.search(str(t)):
                 envassert.append((b.get('id', '?'), str(t)[:70]))
                 break
+    # PLATFORM-SHAPE (Main, 30 Dec, from the design logs): the design runs were Git Bash on Windows
+    # inside Linux containers, so their OUTPUT is the same shape the film has. What is NOT stable is
+    # (a) the header - "TESTED on Linux", "GNU bash ...", "=== CONTINUOUS RUN ... Linux ..." - which
+    # describes the container and never appears in a film; (b) pip download lines, which change with
+    # any pip release; and (c) any line carrying an absolute path, because MSYS path conversion turns
+    # /hello.py into //hello.py on the way through Git Bash. A declaration built from one of those
+    # can never match the film, and "changes with the platform" and "changes with the tool version"
+    # are different failures: narrowing fixes the first, only a different line fixes the second.
+    SHAPE = [
+        (re.compile(r'^\s*(?:TESTED on Linux|GNU bash|=== CONTINUOUS RUN)', re.I), 'container header, never on screen'),
+        (re.compile(r'^\s*(?:Collecting|Downloading|Using cached|Successfully installed)\b'), 'pip output, changes with the tool version'),
+        (re.compile(r'(?<![A-Za-z0-9])//[A-Za-z0-9_.-]+'), 'a doubled slash is MSYS path conversion, not what the film prints'),
+    ]
+    for b in j.get('beats', []):
+        texts = list(b.get('expectLines') or [])
+        if isinstance(b.get('fails_by_design'), (list, tuple)):
+            texts += list(b['fails_by_design'])
+        elif b.get('fails_by_design'):
+            texts.append(b['fails_by_design'])
+        for t in texts:
+            for rx, why in SHAPE:
+                if rx.search(str(t)):
+                    shapeshape.append((b.get('id', '?'), str(t)[:60], why))
+                    break
     print('== %s lecture=%s beats=%d' % (path, j.get('lecture'), len(j.get('beats', []))))
     for bid, kind, line in welded:
         print('WELDED-COMMENT beat=%s %s %r' % (bid, kind, line))
@@ -261,6 +309,8 @@ def main():
         print('UNPROVEN-INDENT beat=%s payload=%s' % (bid, pay))
     for bid, why in fbdesign:
         print('FAILS-BY-DESIGN beat=%s %s' % (bid, why))
+    for bid, txt, why in shapeshape:
+        print('PLATFORM-SHAPE beat=%s %r - %s' % (bid, txt, why))
     for bid, txt in envassert:
         print('ENV-ERROR-ASSERTED beat=%s %r - an environment failure asserted as page text, with no allow_fail' % (bid, txt))
     for bid, pay in ymlunclear:
@@ -274,7 +324,23 @@ def main():
     for bid, txt in nocursor:
         tag = 'INTENTIONAL' if bid in intentional else 'TYPEAT-NO-CURSOR'
         print('%-16s beat=%s typeat=%r' % (tag, bid, txt))
-    bad = len(welded) + len(goto) + len(onehome) + len(unnorm) + len(ymlunclear) + len(sqldelete) + len(fbdesign) + len(envassert) + len([1 for bid, _ in nocursor if bid not in intentional])
+    # EXPECT-ON-EMPTY-BEAT (Main, 30 Dec): the harness only checks expectations on a beat that runs a
+    # command, so an expectation on a beat with no command can never fail. Those were 25 to 34 per
+    # beatset - decorative coverage that reads exactly like a real mismatch. It is a failure here.
+    empty = [(b.get('id', '?'), len(b.get('expectLines') or []))
+             for b in j.get('beats', []) if not b.get('lines') and b.get('expectLines')]
+    for bid, n in empty:
+        print('EXPECT-ON-EMPTY-BEAT beat=%s expectations=%d - this beat runs no command, so these can never fail' % (bid, n))
+    withboth = len([1 for b in j.get('beats', []) if b.get('lines') and b.get('expectLines')])
+    nocmd = len([1 for b in j.get('beats', []) if not b.get('lines')])
+    gap = len([1 for b in j.get('beats', []) if b.get('lines') and not b.get('expectLines')])
+    pages = {}
+    for b in j.get('beats', []):
+        pages.setdefault(b.get('page'), []).append(bool(b.get('lines')))
+    dead = sorted(pg for pg, v in pages.items() if not any(v))
+    print('BEATSET-COVERAGE beats_with_command_and_expectation=%d no_command=%d command_without_expectation=%d pages=%d pages_without_any_command=%d dead_pages=%s' % (
+        withboth, nocmd, gap, len(pages), len(dead), ','.join(dead[:40]) if dead else 'none'))
+    bad = len(welded) + len(goto) + len(onehome) + len(unnorm) + len(ymlunclear) + len(sqldelete) + len(fbdesign) + len(envassert) + len(shapeshape) + len(empty) + len([1 for bid, _ in nocursor if bid not in intentional])
     print('BEATSET-TEXT %s welded=%d no_cursor=%d goto_no_jump=%d replace_one_home=%d indent_unnormalised=%d yml_indent_not_cleared=%d sql_delete_at_zero=%d fails_by_design=%d unproven_indent=%d intentional=%d failed=%d' % (
         'PASS' if bad == 0 else 'FAIL', len(welded), len(nocursor), len(goto), len(onehome), len(unnorm), len(ymlunclear), len(sqldelete), len(fbdesign), len(unproven), len(intentional), bad))
     return 0 if bad == 0 else 1
