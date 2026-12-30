@@ -214,6 +214,7 @@ def main():
             break
     # FAILS-BY-DESIGN: the pair, both ways, plus the shape of each phrase.
 
+    envassert = []
     for b in j.get('beats', []):
         bid = b.get('id', '?')
         af = b.get('allow_fail')
@@ -229,6 +230,28 @@ def main():
             for ph in fbd:
                 if not is_failure_shape(ph):
                     fbdesign.append((bid, 'fails_by_design phrase is not a failure shape: %r - PASS=1 WARN=0 ERROR=0 is a page proving there are no errors' % str(ph)[:60]))
+    # ENV-ERROR-ASSERTED (Main, 30 Dec): a declaration may assert a DESIGNED failure and may never
+    # assert a missing input. "FAIL - columns", "WRONG type", "0 of 6 passed" are designed; a
+    # FileNotFoundError, "cannot open", "cannot access", a Traceback or an Errno is the environment
+    # failing to do its job. L40 P05_C3 asserted `head: cannot open ... No such file or directory`
+    # on a page where an earlier beat had just created that file - the scan had recorded a broken
+    # environment's error as the page's text, and a take that matched it would be a broken take
+    # signed off as green. A beat may still declare one of these if it declares allow_fail, because
+    # then it is saying "this command is meant to fail"; without that, it is asserting the film is
+    # broken.
+    ENVFAIL = re.compile(r'FileNotFoundError|No such file|cannot open|cannot access|Traceback \(most recent call last\)|\bErrno \d|WinError', re.I)
+    for b in j.get('beats', []):
+        if b.get('allow_fail'):
+            continue
+        texts = list(b.get('expectLines') or [])
+        if isinstance(b.get('fails_by_design'), (list, tuple)):
+            texts += list(b['fails_by_design'])
+        elif b.get('fails_by_design'):
+            texts.append(b['fails_by_design'])
+        for t in texts:
+            if ENVFAIL.search(str(t)):
+                envassert.append((b.get('id', '?'), str(t)[:70]))
+                break
     print('== %s lecture=%s beats=%d' % (path, j.get('lecture'), len(j.get('beats', []))))
     for bid, kind, line in welded:
         print('WELDED-COMMENT beat=%s %s %r' % (bid, kind, line))
@@ -238,6 +261,8 @@ def main():
         print('UNPROVEN-INDENT beat=%s payload=%s' % (bid, pay))
     for bid, why in fbdesign:
         print('FAILS-BY-DESIGN beat=%s %s' % (bid, why))
+    for bid, txt in envassert:
+        print('ENV-ERROR-ASSERTED beat=%s %r - an environment failure asserted as page text, with no allow_fail' % (bid, txt))
     for bid, pay in ymlunclear:
         print('YML-INDENT-NOT-CLEARED beat=%s payload=%s' % (bid, pay))
     for bid, pay in sqldelete:
@@ -249,7 +274,7 @@ def main():
     for bid, txt in nocursor:
         tag = 'INTENTIONAL' if bid in intentional else 'TYPEAT-NO-CURSOR'
         print('%-16s beat=%s typeat=%r' % (tag, bid, txt))
-    bad = len(welded) + len(goto) + len(onehome) + len(unnorm) + len(ymlunclear) + len(sqldelete) + len(fbdesign) + len([1 for bid, _ in nocursor if bid not in intentional])
+    bad = len(welded) + len(goto) + len(onehome) + len(unnorm) + len(ymlunclear) + len(sqldelete) + len(fbdesign) + len(envassert) + len([1 for bid, _ in nocursor if bid not in intentional])
     print('BEATSET-TEXT %s welded=%d no_cursor=%d goto_no_jump=%d replace_one_home=%d indent_unnormalised=%d yml_indent_not_cleared=%d sql_delete_at_zero=%d fails_by_design=%d unproven_indent=%d intentional=%d failed=%d' % (
         'PASS' if bad == 0 else 'FAIL', len(welded), len(nocursor), len(goto), len(onehome), len(unnorm), len(ymlunclear), len(sqldelete), len(fbdesign), len(unproven), len(intentional), bad))
     return 0 if bad == 0 else 1
