@@ -32,7 +32,10 @@ YML-INDENT-NOT-CLEARED  a typeat with leading whitespace into a .yml/.yaml targe
                 lands doubled. That is 48/2's marts.yml at 08:31. The .yml form clears first:
                 {ENTER}, {END}, {ENTER}, +{HOME}, {DELETE}, {HOME}, {HOME}, then the payload.
 
-SQL-DELETE-AT-ZERO  a typeat into a .sql target preceded by a {DELETE}. Nothing was inherited there, so
+SQL-DELETE-AT-ZERO  a typeat into a target that inherits nothing on Enter - .sql, .py, .sh, anything
+                but .yml/.yaml - preceded by a {DELETE}. Python was measured on 30 Dec (probe
+                52723338299): at four spaces and at eight, Enter opens an empty line, so Python takes the
+                .sql form and a Delete there welds. Nothing was inherited there, so
                 there is nothing to clear, and the Delete joins the next line onto this one - fct_trips
                 welded exactly that way. The .sql form is {ENTER}, {END}, {ENTER}, {HOME}, {HOME}, payload.
 
@@ -132,7 +135,9 @@ def main():
             if target.endswith(('.yml', '.yaml')):
                 if first.isspace() and not cleared:
                     ymlunclear.append((bid, repr(payload[:40])))
-            elif target.endswith('.sql'):
+            elif not target.endswith(('.yml', '.yaml')):
+                # .sql, .py and .sh inherit nothing on Enter (measured: .py at four and eight spaces,
+                # probe 52723338299), so a Delete there has nothing to clear and joins the next line.
                 if 'key:{DELETE}' in tail:
                     sqldelete.append((bid, repr(payload[:40])))
         for hi, hs in enumerate(steps):
