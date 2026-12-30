@@ -22,6 +22,7 @@ $Id = 'L1-REHEARSAL'
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $script:runLog = Join-Path $OutDir ("run-" + $env:GITHUB_RUN_ID + ".log")
+$script:beatCount = 0
 try { Start-Transcript -Path $script:runLog -Force | Out-Null } catch { }
 $script:logFile = Join-Path $OutDir ("capture-" + $env:GITHUB_RUN_ID + ".log")
 if (Test-Path $script:logFile) { Remove-Item $script:logFile -Force }
@@ -1772,6 +1773,30 @@ $script:lastTerm = [IntPtr]::Zero
 Add-Type -AssemblyName System.Drawing -ErrorAction SilentlyContinue
 $script:shellCmds = @('cd','ls','pwd','cat','python','python3','bash','sh','mkdir','touch','cp','mv','rm','rmdir','echo','wc','grep','sort','cut','head','tail','printf','clear','sleep','git','chmod','find','uniq','tr','diff','which','source','export','env','less','more','file','du','df','type','history','test','date','whoami','dirname','basename','xargs','sed','awk','tar','zip','unzip','nano','vim')
 
+function Push-Progress([string]$beat, [int]$done, [int]$total) {
+  # PROGRESS-PUSH (Main, 30 Dec): the run log is only committed when the take ends, so a bad take
+  # was discovered after twenty minutes. Push the log every few beats instead: a hidden process,
+  # no credential prompt, never a rebase or merge, never the video, and never a failed take.
+  try {
+    if ($done -ge ($total - 4)) { return }          # never race the workflow's own final commit
+    if (-not (Test-Path -LiteralPath $script:runLog)) { return }
+    $br = [string]$env:GITHUB_REF_NAME
+    if (-not $br) { return }
+    $logRel = [string]$script:runLog
+    $here = (Get-Location).Path
+    $msg = 'progress ' + $beat + ' (' + $done + '/' + $total + ')'
+    $inner = "Set-Location -LiteralPath '" + $here + "'; " +
+             "$env:GIT_TERMINAL_PROMPT='0'; " +
+             "git add -f -- '" + $logRel + "' 2>&1 | Out-Null; " +
+             "git -c user.email=capture@local -c user.name=capture commit -q -m '" + $msg + "' 2>&1 | Out-Null; " +
+             "git -c credential.helper= push -q origin 'HEAD:" + $br + "' 2>&1 | Out-Null; " +
+             "if ($LASTEXITCODE -ne 0) { Add-Content -Path 'out/push.log' -Value ('PUSH-FAIL " + $beat + " exit=' + $LASTEXITCODE + '') } " +
+             "else { Add-Content -Path 'out/push.log' -Value 'PUSH-OK " + $beat + " " + $done + "/" + $total + "' }"
+    Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-Command', $inner) | Out-Null
+    Log ('PUSH-QUEUED beat=' + $beat + ' done=' + $done + '/' + $total)
+  } catch { Log ('PUSH-FAIL ' + $beat + ' ' + $_.Exception.Message) }
+}
+
 function Line-Is-Command([string]$t) {
   if (-not $t) { return $false }
   $first = (($t.Trim()) -split '\s+')[0].ToLower()
@@ -2826,6 +2851,8 @@ if ($want -eq 'GUI') {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    $script:beatCount = 1 + [int]$script:beatCount
+    if (($script:beatCount % 5) -eq 1 -and $script:beatCount -gt 1) { Push-Progress ([string]$b.id) ([int]$script:beatCount - 1) ([int]$sessionBeats.Count) }
     # FIXTURE-STALE: a page declares the state of the files it reads, and the harness checks it
     # before anything is filmed. Three defects came from this family: 5-P01 ran a day_total.py
     # that was still the five-line start, the five B pages ran the pre-edit size.py, ship.py and
