@@ -2264,14 +2264,40 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
     $procBusySeen = $false
     $procQuietPolls = 0
     $procPollCount = 0
+    # PROC-SUMMARY (Main, 30 Dec 10:09): this detector has never fired once - zero proc-tree lines in
+    # every log from every pin that carries it, while PROMPTWAIT=timeout appears eight to twenty-eight
+    # times per run. A detector that only speaks when it succeeds is the TAKE-HEALTH mistake again.
+    # It now reports what it saw on every wait, so the next run answers from the log whether the
+    # terminal root has no descendants, the query throws, or the count is right and the marker is wrong.
+    $procMaxDesc = 0
+    $procMaxGrand = 0
+    $procErr = ''
+    $procRootName = ''
+    # BAND-SETTLE-IN-WAIT (Main, 30 Dec 10:12): the post-beat copy of this wait settles a command in
+    # about 6.5 s with the band rule; this copy had no band rule at all and burned the whole 60 s
+    # budget, which is where 12/1's 44 minutes went. Same rule here: total band ink, samples at least
+    # 650 ms apart, tolerance 3, three consecutive stable samples. The 60 s stays as the ceiling, not
+    # the default. It runs last in the loop body, so a prompt that the row rule can already prove is
+    # still answered in under a second and this never slows the common case.
+    $bandPrev = -1
+    $bandStableIn = 0
+    $bandLastAt = Get-Date
+    $bandMaxIn = 0
+    try { if ($procRoot -gt 0) { $procRootName = (Get-Process -Id $procRoot -ErrorAction Stop).ProcessName } } catch { $procRootName = 'unknown' }
     while ((((Get-Date) - $t0).TotalMilliseconds) -lt $timeoutMs) {
       if ($procRoot -gt 0) {
         $procPollCount++
         $busyN = -1
-        try { $busyN = [int](Get-ProcBusy $procRoot) } catch { $busyN = -1 }
+        try { $busyN = [int](Get-ProcBusy $procRoot) } catch { $busyN = -1; if (-not $procErr) { $procErr = $_.Exception.Message } }
+        try {
+          $dN = @(Get-DescendantPids $procRoot)
+          if ($dN.Count -gt $procMaxDesc) { $procMaxDesc = $dN.Count }
+          if ($busyN -gt $procMaxGrand) { $procMaxGrand = $busyN }
+        } catch { if (-not $procErr) { $procErr = $_.Exception.Message } }
         if ($busyN -gt 0) { $procBusySeen = $true; $procQuietPolls = 0 }
         elseif ($procBusySeen) { $procQuietPolls++ }
         if ($procBusySeen -and $procQuietPolls -ge 2) {
+          Log ('PROMPTWAIT=proc-summary polls=' + $procPollCount + ' root=' + $procRoot + ' name=' + $procRootName + ' max_desc=' + $procMaxDesc + ' max_grand=' + $procMaxGrand + ' seen=' + $procBusySeen + ' err=' + ($procErr -replace "`r?`n", ' '))
           Log ('PROMPTWAIT=proc-tree waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' root_pid=' + $procRoot + ' polls=' + $procPollCount)
           $script:beatReadyOk = $true
           return 'ok'
@@ -2311,8 +2337,24 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
         $script:beatReadyOk = $true
         return 'ok'
       }
+      if ((((Get-Date) - $bandLastAt).TotalMilliseconds) -ge 650) {
+        $bandLastAt = Get-Date
+        $bInk = -1
+        try { $bInk = [int](Get-BandInk $h) } catch { $bInk = -1 }
+        if ($bInk -ge 0) {
+          if ($bInk -gt $bandMaxIn) { $bandMaxIn = $bInk }
+          if (($bandPrev -ge 0) -and ([Math]::Abs($bInk - $bandPrev) -le 3)) { $bandStableIn++ } else { $bandStableIn = 0 }
+          $bandPrev = $bInk
+          if ($bandStableIn -ge 3) {
+            Log ('PROMPTWAIT=band-settle waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' band-ink=' + $bInk + ' max-band=' + $bandMaxIn + ' band-stable=' + $bandStableIn)
+            $script:beatReadyOk = $true
+            return 'ok'
+          }
+        }
+      }
       Start-Sleep -Milliseconds 180
     }
+    Log ('PROMPTWAIT=proc-summary polls=' + $procPollCount + ' root=' + $procRoot + ' name=' + $procRootName + ' max_desc=' + $procMaxDesc + ' max_grand=' + $procMaxGrand + ' seen=' + $procBusySeen + ' err=' + ($procErr -replace "`r?`n", ' '))
     Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' budget=' + $timeoutMs)
     if ($maxInk -lt 3) {
       # BLANK-SCREEN (Main, 30 Dec): an empty terminal is not proof the command ran - the focus may
