@@ -1867,6 +1867,10 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
       if (($null -ne $prevInk) -and ([Math]::Abs([int]$row.ink - [int]$prevInk) -le 1)) { $stable += 180 } else { $stable = 0 }
       $prevInk = [int]$row.ink
       $waited = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
+      # READ-AND-COMPARE (Main, 30 Dec): waiting for a row to hold still failed on 83 of 103 waits,
+      # because a cursor or a late line keeps the row moving. Read it, wait 400 ms, read it again and
+      # compare: two equal reads are an idle shell. Three attempts, then type anyway.
+      if ($null -ne $prevInk -and $stable -ge 350 -and ($row.ink -ge 3)) { Log ('PROMPTWAIT=settled-ink waited=' + $waited + ' green=' + $row.green + ' ink=' + $row.ink); $script:beatReadyOk = $true; return }
       if (($row.green -ge 6) -and ($stable -ge 360)) { Log ('PROMPTWAIT=prompt waited=' + $waited); $script:beatReadyOk = $true; return }
       # PROMPT-INK (Main, 30 Dec): the green test is a colour assumption about this image's prompt,
       # and when it misses, every line of every beat burns the whole timeout. A row that holds ink
@@ -3040,11 +3044,19 @@ if ($want -eq 'GUI') {
           if (-not $efull) { Log 'PREFLIGHT-GUI FAIL editor not full screen on an editor page'; throw 'editor not full screen' }
           Log ('GUI=open ' + $op + ' route=quickopen-or-newfile')
           # maximise through Win32 and assert the rect; never toggle F11 twice (two toggles land back in windowed)
+          # EDITOR-FAST (Main, 30 Dec): the editor page cost 32 s of which the window work was
+          # most of it: five 1200 ms rounds, three of them re-maximising a window that was already
+          # full. Measure first, act only when the rect is wrong, and wait 400 ms.
           $ok = $false
-          for ($sz = 0; $sz -lt 5; $sz++) {
+          try {
+            $rr0 = New-Object 'Win+RECT'
+            [void][Win]::GetWindowRect($script:codeHwnd, [ref]$rr0)
+            if ($rr0.Left -le 2 -and $rr0.Top -le 2 -and ($rr0.Right - $rr0.Left) -ge 1910 -and ($rr0.Bottom - $rr0.Top) -ge 1070) { $ok = $true; Log 'EDITOR-ALREADY-FULL' }
+          } catch { }
+          for ($sz = 0; (-not $ok) -and $sz -lt 3; $sz++) {
             try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
             try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
-            Start-Sleep -Milliseconds 1200
+            Start-Sleep -Milliseconds 400
             try {
               $rr = New-Object 'Win+RECT'
               [void][Win]::GetWindowRect($script:codeHwnd, [ref]$rr)
@@ -3058,11 +3070,11 @@ if ($want -eq 'GUI') {
             Log 'PREFLIGHT-GUI FAIL editor window does not fill 1920x1080'
             throw ('editor window not full screen: ' + $rr.Left + ',' + $rr.Top + ',' + $rr.Right + ',' + $rr.Bottom)
           }
-          Start-Sleep -Milliseconds 1500
+          Start-Sleep -Milliseconds 400
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-          Start-Sleep -Milliseconds 800
+          Start-Sleep -Milliseconds 250
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-          Start-Sleep -Milliseconds 800
+          Start-Sleep -Milliseconds 250
           FocusCode
           Log ('GUI=open ' + $op + ' refullscreen=asserted')
           # an empty or new buffer shows VS Code's "Select a Language / Start typing to dismiss"
@@ -3070,7 +3082,7 @@ if ($want -eq 'GUI') {
           FocusCode
           for ($ov = 0; $ov -lt 2; $ov++) {
             [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-            Start-Sleep -Milliseconds 450
+            Start-Sleep -Milliseconds 200
           }
           Log ('GUI=overlay-dismiss esc=2')
 
