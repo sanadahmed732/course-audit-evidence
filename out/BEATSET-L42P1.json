@@ -387,7 +387,6 @@
    "cue": 1,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -421,7 +420,6 @@
    "cue": 2,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -493,7 +491,6 @@
    "cue": 1,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -523,7 +520,6 @@
    "cue": 2,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -660,7 +656,14 @@
     "wait:600",
     "open:C:/de-course/lecture-42/medallion.py",
     "wait:1500",
-    "typeat:lines = enumerate(rows, start=1)",
+    "key:^g",
+    "key:11",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    lines = enumerate(rows, start=1)",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -692,7 +695,14 @@
     "wait:600",
     "open:C:/de-course/lecture-42/medallion.py",
     "wait:1500",
-    "typeat:bronze = [{\"payload\": json.dumps(row), \"source_file\": source_file, \"line\": n} for n, row in lines]",
+    "key:^g",
+    "key:12",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    bronze = [{\"payload\": json.dumps(row), \"source_file\": source_file, \"line\": n} for n, row in lines]",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -721,7 +731,6 @@
    "cue": 3,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -818,7 +827,6 @@
    "cue": 3,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -927,7 +935,14 @@
     "wait:600",
     "open:C:/de-course/lecture-42/medallion.py",
     "wait:1500",
-    "typeat:write_deltalake(path, table, mode=\"append\")",
+    "key:^g",
+    "key:19",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    write_deltalake(path, table, mode=\"append\")",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -956,7 +971,6 @@
    "cue": 2,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -981,7 +995,6 @@
    "cue": 3,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -1186,7 +1199,6 @@
    "cue": 3,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -1295,7 +1307,14 @@
     "wait:600",
     "open:C:/de-course/lecture-42/medallion.py",
     "wait:1500",
-    "typeat:order = \"PARTITION BY order_id ORDER BY updated_at DESC, line DESC\"",
+    "key:^g",
+    "key:26",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    order = \"PARTITION BY order_id ORDER BY updated_at DESC, line DESC\"",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -1327,7 +1346,14 @@
     "wait:600",
     "open:C:/de-course/lecture-42/medallion.py",
     "wait:1500",
-    "typeat:query = f\"SELECT * FROM rows QUALIFY row_number() OVER ({order}) = 1\"",
+    "key:^g",
+    "key:27",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    query = f\"SELECT * FROM rows QUALIFY row_number() OVER ({order}) = 1\"",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -1359,7 +1385,14 @@
     "wait:600",
     "open:C:/de-course/lecture-42/medallion.py",
     "wait:1500",
-    "typeat:latest = duckdb.sql(query).to_arrow_table()",
+    "key:^g",
+    "key:28",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    latest = duckdb.sql(query).to_arrow_table()",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -1388,7 +1421,6 @@
    "cue": 1,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -1422,7 +1454,6 @@
    "cue": 2,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -1568,7 +1599,14 @@
     "wait:600",
     "open:C:/de-course/lecture-42/medallion.py",
     "wait:1500",
-    "typeat:plan = DeltaTable(path).merge(rows, \"new.order_id = old.order_id\", \"new\", \"old\")",
+    "key:^g",
+    "key:36",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    plan = DeltaTable(path).merge(rows, \"new.order_id = old.order_id\", \"new\", \"old\")",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -1600,7 +1638,14 @@
     "wait:600",
     "open:C:/de-course/lecture-42/medallion.py",
     "wait:1500",
-    "typeat:plan = plan.when_matched_update_all(\"new.updated_at > old.updated_at\")",
+    "key:^g",
+    "key:37",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    plan = plan.when_matched_update_all(\"new.updated_at > old.updated_at\")",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -1632,7 +1677,14 @@
     "wait:600",
     "open:C:/de-course/lecture-42/medallion.py",
     "wait:1500",
-    "typeat:result = plan.when_not_matched_insert_all().execute()",
+    "key:^g",
+    "key:38",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    result = plan.when_not_matched_insert_all().execute()",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -1661,7 +1713,6 @@
    "cue": 1,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -1695,7 +1746,6 @@
    "cue": 2,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -1766,7 +1816,6 @@
    "cue": 1,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -1800,7 +1849,6 @@
    "cue": 2,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -1947,7 +1995,14 @@
     "wait:600",
     "open:C:/de-course/lecture-42/medallion.py",
     "wait:1500",
-    "typeat:kept = \"FROM silver WHERE status <> 'cancelled' GROUP BY city ORDER BY city\"",
+    "key:^g",
+    "key:46",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    kept = \"FROM silver WHERE status <> 'cancelled' GROUP BY city ORDER BY city\"",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -1979,7 +2034,14 @@
     "wait:600",
     "open:C:/de-course/lecture-42/medallion.py",
     "wait:1500",
-    "typeat:query = f\"SELECT city, count(*) AS orders, sum(amount) AS sales {kept}\"",
+    "key:^g",
+    "key:47",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    query = f\"SELECT city, count(*) AS orders, sum(amount) AS sales {kept}\"",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -2011,7 +2073,14 @@
     "wait:600",
     "open:C:/de-course/lecture-42/medallion.py",
     "wait:1500",
-    "typeat:gold = duckdb.sql(query).to_arrow_table()",
+    "key:^g",
+    "key:48",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    gold = duckdb.sql(query).to_arrow_table()",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -2040,7 +2109,6 @@
    "cue": 1,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -2074,7 +2142,6 @@
    "cue": 2,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -2220,7 +2287,14 @@
     "wait:600",
     "open:C:/de-course/lecture-42/medallion.py",
     "wait:1500",
-    "typeat:table = DeltaTable(path, version=version)",
+    "key:^g",
+    "key:56",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    table = DeltaTable(path, version=version)",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -2252,7 +2326,14 @@
     "wait:600",
     "open:C:/de-course/lecture-42/medallion.py",
     "wait:1500",
-    "typeat:old = table.to_pyarrow_table(engine=\"datafusion\")",
+    "key:^g",
+    "key:57",
+    "key:{ENTER}",
+    "key:{END}",
+    "key:{ENTER}",
+    "key:{HOME}",
+    "key:{HOME}",
+    "typeat:    old = table.to_pyarrow_table(engine=\"datafusion\")",
     "wait:500",
     "key:^s",
     "wait:1200"
@@ -2281,7 +2362,6 @@
    "cue": 3,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -2306,7 +2386,6 @@
    "cue": 1,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -2340,7 +2419,6 @@
    "cue": 2,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -2412,7 +2490,6 @@
    "cue": 1,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -2446,7 +2523,6 @@
    "cue": 2,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -2517,7 +2593,6 @@
    "cue": 1,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -2548,7 +2623,6 @@
    "cue": 2,
    "setup": [],
    "gui": [
-    "termfocus",
     "wait:500"
    ],
    "lines": [],
@@ -2680,32 +2754,7 @@
    "overSeconds": 0
   }
  ],
- "declares": {
-  "P01_C1": [
-   "/c/de-course/lecture-42/requirements.txt",
-   "/c/de-course/lecture-42/medallion.py",
-   "/c/de-course/lecture-42/tables.py",
-   "/c/de-course/lecture-42/shop.py",
-   "/c/de-course/lecture-42/make_landing.py",
-   "/c/de-course/lecture-42/bronze.py",
-   "/c/de-course/lecture-42/silver.py",
-   "/c/de-course/lecture-42/gold.py",
-   "/c/de-course/lecture-42/history.py",
-   "/c/de-course/lecture-42/bad_update.py",
-   "/c/de-course/lecture-42/lesson_catalog.py",
-   "/c/de-course/lecture-42/race.py",
-   "/c/de-course/lecture-42/publish.py",
-   "/c/de-course/lecture-42/find.py",
-   "/c/de-course/lecture-42/add_coupon.py",
-   "/c/de-course/lecture-42/snapshots.py",
-   "/c/de-course/lecture-42/two_writers.py",
-   "/c/de-course/lecture-42/owner.py",
-   "/c/de-course/lecture-42/reconcile.py",
-   "/c/de-course/lecture-42/rebuild.py",
-   "/c/de-course/lecture-42/.vscode/settings.json",
-   "/c/de-course/lecture-42"
-  ]
- },
+ "declares": {},
  "overBudget": [
   {
    "id": "P19_C1",
@@ -2713,5 +2762,9 @@
    "window": 3.44,
    "needsSeconds": 0.66
   }
- ]
+ ],
+ "env": {
+  "needs": "/d/a/course-audit-evidence/course-audit-evidence/assets/l42/needs.txt",
+  "verify": "python -c \"import deltalake\""
+ }
 }
