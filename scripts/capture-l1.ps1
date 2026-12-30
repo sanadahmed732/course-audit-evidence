@@ -60,6 +60,25 @@ if ((Test-Path -LiteralPath $checker) -and (Test-Path -LiteralPath $bsPre)) {
     Write-Host 'BEATSET-PRECHECK-NO-PYTHON the beatset checker cannot run on this machine; refusing to capture unchecked'
     exit 1
   }
+  # SINGLE-IMPL (Main, 30 Dec): scripts/check-single-impl.py asserts that every operation which must
+  # exist once exists once, with its expected call sites - the postmortem of five failures that all
+  # came from the second copy of something. It was written, proved on nineteen operations, and called
+  # from nowhere. It runs here, on the harness this take will actually run, before the beatset check:
+  # a second copy of a gate must stop the take, not be found afterwards.
+  $singleImpl = Join-Path $PSScriptRoot 'check-single-impl.py'
+  $harnessForImpl = Join-Path $repoRoot 'assets/harness/capture-l1.ps1'
+  if (Test-Path -LiteralPath $singleImpl) {
+    $siOut = (& $pyExePre $singleImpl $harnessForImpl 2>&1 | Out-String)
+    $siRc = $LASTEXITCODE
+    foreach ($siLine in ($siOut -split "`n")) { if ($siLine.Trim()) { Write-Host ('SINGLE-IMPL ' + $siLine.Trim()) } }
+    if ($siRc -ne 0) {
+      Write-Host 'SINGLE-IMPL-FAIL an operation that must exist once exists twice, or a declared call site changed - the harness is not one implementation and this take will not run on it'
+      exit 1
+    }
+  } else {
+    Write-Host ('SINGLE-IMPL-NO-CHECKER ' + $singleImpl + ' - the single-implementation check cannot run on this branch, refusing to capture unchecked')
+    exit 1
+  }
   Write-Host ('BEATSET-PRECHECK ' + $bsPre)
   $pcOut = (& $pyExePre $checker $bsPre 2>&1 | Out-String)
   $pcRc = $LASTEXITCODE
