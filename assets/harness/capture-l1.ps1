@@ -33,6 +33,20 @@ trap {
   try { $msg = ($_.Exception.Message -replace "`r?`n", ' ') } catch { $msg = 'unknown' }
   try { Log ('TAKE-VERDICT=FAIL reason=' + $msg) } catch { }
   try { Set-Content -LiteralPath $script:verdictOut -Value ('FAIL ' + $msg) -Encoding utf8 } catch { }
+  # FAIL-FRAMES (Main, 30 Dec 08:07): a failed take must leave the footage it failed on. The take
+  # branch and out/<id>.mp4 are written only after the captures commit, so tonight's two gate
+  # failures published no clip at all - and the question "where did the typed characters go" could
+  # not be answered from a picture, while the clip sitting on the branch was a stale take from
+  # another lecture. Convert whatever the recorder actually wrote, under this run's own name.
+  try {
+    if ($mkv -and (Test-Path -LiteralPath $mkv) -and ((Get-Item -LiteralPath $mkv).Length -gt 10000)) {
+      $failMp4 = Join-Path $OutDir ('fail-' + $env:GITHUB_RUN_ID + '.mp4')
+      & $ffmpeg -hide_banner -loglevel error -y -i $mkv -fps_mode cfr -r 30 -pix_fmt yuv420p -c:v libx264 -preset veryfast -crf 22 $failMp4 2>&1 | Out-Null
+      if ((Test-Path -LiteralPath $failMp4) -and ((Get-Item -LiteralPath $failMp4).Length -gt 10000)) {
+        Log ('FAIL-FRAMES out=fail-' + $env:GITHUB_RUN_ID + '.mp4 bytes=' + (Get-Item -LiteralPath $failMp4).Length + ' mkv_bytes=' + (Get-Item -LiteralPath $mkv).Length)
+      } else { Log 'FAIL-FRAMES-FAIL converted file missing or empty' }
+    } else { Log 'FAIL-FRAMES=none no recording on disk' }
+  } catch { Log ('FAIL-FRAMES-FAIL ' + $_.Exception.Message) }
   exit 1
 }
 New-Item -ItemType Directory -Force $OutDir | Out-Null
@@ -4184,6 +4198,20 @@ if ($want -eq 'GUI') {
                 throw ('SAVE-DIALOG-STUCK: the Save As dialog did not take ' + $saveWin + ' (foreground [' + $dlgTitle + ']); a screenshot is in out/saveas-stuck.png')
               }
             }
+            # OPEN-AFTER-SAVE, moved here from the deleted duplicate branch (Main, 30 Dec 08:07). That
+            # branch was the only place that checked the editor's title after a save, and the promote
+            # made it unreachable - so nothing verified that the ^s named the buffer. On 48/2 the
+            # editor sat on Untitled-1 through the save and only page close noticed, 38 seconds later,
+            # as an indent mismatch instead of a save failure. A save that leaves the title on
+            # Untitled did not save, and that is a fact the window already knows.
+            $saveLeaf = [System.IO.Path]::GetFileName(($script:openPath -replace '\\', '/'))
+            $titleSaved = ''
+            try { $titleSaved = [string]([Win]::TitleOf($script:codeHwnd)) } catch { }
+            if (-not $titleSaved -or $titleSaved -match 'Untitled' -or $titleSaved -notlike ('*' + $saveLeaf + '*')) {
+              Log ('OPEN-FAIL want=' + $saveLeaf + ' title=[' + $titleSaved + '] after=save path=' + $script:openPath)
+              throw ('OPEN-FAIL: the save did not put ' + $saveLeaf + ' in the editor (title [' + $titleSaved + '])')
+            }
+            Log ('OPEN-OK file=' + $saveLeaf + ' title=[' + $titleSaved + '] after=save')
             $fp = $script:openPath
             if ($fp -and (Test-Path -LiteralPath $fp)) {
               # SAVED-CLEARS-PENDING (Main, 30 Dec 06:34): the save wrote 72 bytes and INDENT-GATE
@@ -4219,40 +4247,6 @@ if ($want -eq 'GUI') {
                 }
               }
             }
-            continue
-          }
-          if ($matches[1] -eq '^s' -and $script:pendingSavePath) {
-            $savePath = [string]$script:pendingSavePath
-            FocusCode
-            [System.Windows.Forms.SendKeys]::SendWait('^s')
-            Start-Sleep -Milliseconds 3000
-            TypeText ($savePath -replace '/', '\')
-            Start-Sleep -Milliseconds 900
-            [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
-            Start-Sleep -Milliseconds 2500
-            Log ('GUI=save ' + $savePath)
-            $script:pendingSavePath = $null
-            # OPEN-AFTER-SAVE (Main, 30 Dec 04:14): this is where the OPEN-FAIL gate belongs for a
-            # file the page created. A save that did not land leaves the editor Untitled - and that
-            # is a FAIL, not a pass. A title that names the file but no file on disk is the same
-            # lie in another form.
-            $saveLeaf = [System.IO.Path]::GetFileName(($savePath -replace '\\', '/'))
-            $titleSaved = ''
-            try { $titleSaved = [string]([Win]::TitleOf($script:codeHwnd)) } catch { }
-            if (-not $titleSaved -or $titleSaved -match 'Untitled' -or $titleSaved -match 'cannot be opened' -or $titleSaved -notlike ('*' + $saveLeaf + '*')) {
-              Log ('OPEN-FAIL want=' + $saveLeaf + ' title=[' + $titleSaved + '] after=save path=' + $savePath)
-              throw ('OPEN-FAIL: the save did not put ' + $saveLeaf + ' in the editor (title [' + $titleSaved + '])')
-            }
-            if (-not (Test-Path -LiteralPath $savePath)) {
-              Log ('OPEN-FAIL want=' + $saveLeaf + ' title=[' + $titleSaved + '] file=missing path=' + $savePath)
-              throw ('OPEN-FAIL: the editor says ' + $saveLeaf + ' but no such file exists on disk (' + $savePath + ')')
-            }
-            Log ('OPEN-OK file=' + $saveLeaf + ' title=[' + $titleSaved + '] after=save')
-            $script:beatOpenPath = $savePath
-            $script:pendingOpenLeaf = $null
-            $script:openOk++
-            Check-PageIndent 'save'
-            Start-Sleep -Milliseconds 300
             continue
           }
           FocusCode
