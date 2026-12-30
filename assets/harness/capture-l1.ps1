@@ -51,6 +51,12 @@ trap {
 }
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $script:runLog = Join-Path $OutDir ("run-" + $env:GITHUB_RUN_ID + ".log")
+$script:exitLog = 'C:\course\.exitcode'
+$script:sessionLog = 'C:\course\.session.log'
+$script:sessionSeen = -1
+$script:exitSeen = -1
+$script:lastBeatId = ''
+$script:lastBeatAllowFail = $false
 $script:beatCount = 0
 try { Start-Transcript -Path $script:runLog -Force | Out-Null } catch { }
 $script:logFile = Join-Path $OutDir ("capture-" + $env:GITHUB_RUN_ID + ".log")
@@ -60,6 +66,146 @@ function Log([string]$m) {
   Write-Host $line
   Add-Content -LiteralPath $script:logFile -Value $line -Encoding UTF8
 }
+# Check-BeatOutcome (Main, 30 Dec): the checks that judge a beat - exit codes, shell error text, and
+# the fails_by_design assertion - in one place, because they are now called TWICE: once at the start of
+# the next beat, and once at take end for the LAST beat. Until this existed the final beat of every
+# film was never judged: no exit code, no phrase assertion, and a lecture could end on a failed command
+# and still be called PASS.
+function Check-BeatOutcome {
+# COMMAND-ERROR (Main, 30 Dec): read the exit statuses the PREVIOUS beat's commands wrote to
+# disk, before this beat's screen is touched. A command that failed in the film fails the take
+# and names the beat. A lecture that films a failure on purpose declares allow_fail on that beat.
+try {
+  if (Test-Path -LiteralPath $script:exitLog) {
+    $codes = @(Get-Content -LiteralPath $script:exitLog -ErrorAction SilentlyContinue | Where-Object { ([string]$_).Trim() -match '^-?\d+$' })
+    if ($script:exitSeen -lt 0) { $script:exitSeen = $codes.Count }
+    $newCodes = @($codes | Select-Object -Skip $script:exitSeen)
+    $script:exitSeen = $codes.Count
+    $bad = @($newCodes | Where-Object { [int](([string]$_).Trim()) -ne 0 })
+    if ($bad.Count -gt 0) {
+      # allow_fail DECLARES THE CODE (Main, 30 Dec): dbt build exits non-zero whenever a test
+      # fails, and half these pages end with a failing test on purpose. The page says which code
+      # is the lesson - allow_fail: 1 - and any other code is still a failure. true means any.
+      # allow_fail NAMES THE COMMAND (Main, 30 Dec): every declared page runs more than one
+      # command - a checker that must fail and then a git commit that must succeed. Applied to the
+      # whole beat, a code would excuse a real failure in the other command. So the declaration is
+      # { "n": 2, "code": 1 }: the second command may exit 1, everything else must exit 0. The short
+      # form (allow_fail: 1) means command 1, which is what a single-command beat wants.
+      # allow_fail AS A LIST (Main, 30 Dec): a page can run two commands that both fail on purpose
+      # - a checker that must fail and a script that shows the work is not built yet. One {n, code}
+      # cannot express that, and `true` would excuse a real failure in a command that must succeed,
+      # which is the thing n exists to prevent. Accepted forms:
+      #   [{"n":1,"code":1},{"n":2,"code":1}]   {"n":2,"code":1}   1   true
+      $af = $script:lastBeatAllowFail
+      $allowAny = ($af -eq $true)
+      $allowed = @()
+      if ($null -ne $af -and -not $allowAny) {
+        if (([string]$af) -match '^\d+$') { $allowed += ,@(1, [int]$af) }
+        elseif ($af -is [System.Array]) {
+          foreach ($one in $af) {
+            if (([string]$one) -match '^\d+$') { $allowed += ,@(1, [int]$one) }
+            elseif ($null -ne $one.n -and $null -ne $one.code) { $allowed += ,@([int]$one.n, [int]$one.code) }
+          }
+        }
+        elseif ($null -ne $af.n -and $null -ne $af.code) { $allowed += ,@([int]$af.n, [int]$af.code) }
+      }
+      $unexpected = @()
+      for ($ci = 0; $ci -lt $newCodes.Count; $ci++) {
+        $cn = [int](([string]$newCodes[$ci]).Trim())
+        if ($cn -eq 0) { continue }
+        if ($allowAny) { continue }
+        $okHere = $false
+        foreach ($pair in $allowed) {
+          if ($cn -eq $pair[1] -and ($pair[0] -eq 0 -or ($ci + 1) -eq $pair[0])) { $okHere = $true; break }
+        }
+        if ($okHere) { continue }
+        $unexpected += ('#' + ($ci + 1) + '=' + $cn)
+      }
+      # A DECLARATION THAT CANNOT BE APPLIED IS NOT A DECLARATION (Main, 30 Dec): if n points past
+      # the entries the beat produced, the declaration was never exercised - refuse instead of
+      # passing quietly with an index that matched nothing.
+      # CMD-ALWAYS (Main, 30 Dec): when the beat declares nothing, name the command it actually typed
+      # rather than leaving the field empty - an empty field beside a beat id is how two readers spent
+      # twenty minutes arguing about which command a line belonged to.
+      $declaredCmd = ''
+      if ($allowed.Count -ge 1 -and $allowed[0][0] -ge 1 -and $allowed[0][0] -le $script:lastBeatLines.Count) {
+        $declaredCmd = [string]$script:lastBeatLines[$allowed[0][0] - 1]
+      } elseif ($script:lastBeatLines.Count -gt 0) {
+        $declaredCmd = [string]$script:lastBeatLines[0]
+      }
+      if ($declaredCmd.Length -gt 90) { $declaredCmd = $declaredCmd.Substring(0, 90) }
+      Log ('COMMAND-EXIT codes=' + (($newCodes | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' entries=' + $newCodes.Count + ' typed_lines=' + $script:lastBeatLines.Count + ' allow_fail=' + ($af | ConvertTo-Json -Compress -ErrorAction SilentlyContinue) + ' allow=' + (($allowed | ForEach-Object { $p = $_; ([string]$p[0] + '-' + [string]$p[1]) }) -join ',') + ' cmd="' + $declaredCmd + '" unexpected=' + (($unexpected -join ',')))
+      # THE INDEX MUST BE UNAMBIGUOUS (Main, 30 Dec): one entry per prompt cycle, one prompt per
+      # typed line - but a blank or comment-only line also costs a prompt cycle and adds an entry,
+      # which would shift every index after it. A declared beat whose entry count does not equal its
+      # typed-line count is ambiguous and refuses rather than guessing.
+      if ($allowed.Count -gt 0 -and $newCodes.Count -ne $script:lastBeatLines.Count) {
+        throw ('COMMAND-EXIT-INDEX-AMBIGUOUS: beat ' + $script:lastBeatId + ' typed ' + $script:lastBeatLines.Count + ' line(s) but produced ' + $newCodes.Count + ' exit entries - the declared index cannot be trusted; remove blank and comment-only lines from this beat')
+      }
+      foreach ($pair in $allowed) {
+        if ($pair[0] -ge 1 -and $pair[0] -gt $newCodes.Count) {
+          throw ('COMMAND-EXIT-DECLARATION-UNUSED: beat ' + $script:lastBeatId + ' declares allow_fail for command ' + $pair[0] + ' but the beat produced only ' + $newCodes.Count + ' exit entries - the declaration cannot be applied')
+        }
+      }
+      if ($unexpected.Count -gt 0) {
+        throw ('COMMAND-EXIT-NONZERO: beat ' + $script:lastBeatId + ' ended with exit ' + ($unexpected -join ',') + ' and the page did not declare that code - the command in the film failed')
+      }
+    }
+  }
+} catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('COMMAND-EXIT-UNREADABLE ' + $_.Exception.Message) }
+# TEXT half: the exit code cannot see a command that prints an error and returns 0.
+try {
+  if (Test-Path -LiteralPath $script:sessionLog) {
+    $sl = @(Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue)
+    if ($script:sessionSeen -lt 0) { $script:sessionSeen = $sl.Count }
+    $newS = @($sl | Select-Object -Skip $script:sessionSeen)
+    $script:sessionSeen = $sl.Count
+    # TWO PATTERN SETS (Main, 30 Dec). Shell failures mean the work did not run and fail the take.
+    # Checker vocabulary - WRONG, FAIL, PASS=, WARN=, ERROR=, STOPPED: - is NEVER a failure on its
+    # own: eleven pages across six lectures show those words on purpose, and L46 p15 exists to show
+    # PASS=0 WARN=0 ERROR=1. A gate that matches ERROR anywhere would fail a correct film.
+    $pat = 'command not found|not recognized as an internal or external command|Traceback \(most recent call last\)|ModuleNotFoundError|No such file or directory|Permission denied'
+    $patVocab = '\bWRONG\b|\bFAIL\b|PASS=|WARN=|ERROR=|STOPPED:'
+    $vocabHits = @($newS | Where-Object { ([string]$_) -match $patVocab })
+    if ($vocabHits.Count -gt 0) { Log ('COMMAND-VOCAB hits=' + $vocabHits.Count + ' beat=' + $script:lastBeatId + ' (checker words, not a failure - the page may be teaching them)') }
+    $hits = @($newS | Where-Object { ([string]$_) -match $pat })
+    if ($hits.Count -gt 0) {
+      $first = ([string]$hits[0]).Trim()
+      if ($first.Length -gt 140) { $first = $first.Substring(0, 140) }
+      Log ('COMMAND-ERROR-TEXT hits=' + $hits.Count + ' beat=' + $script:lastBeatId + ' allow_fail=' + $script:lastBeatAllowFail + ' first=' + $first)
+      $afT = $script:lastBeatAllowFail
+      if ($null -eq $afT -or $afT -eq $false) {
+        throw ('COMMAND-ERROR-TEXT: beat ' + $script:lastBeatId + ' printed an error in the film: ' + $first)
+      }
+    }
+  }
+} catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('COMMAND-ERROR-TEXT-UNREADABLE ' + $_.Exception.Message) }
+# FAILS-BY-DESIGN ASSERTED (Main, 30 Dec): the declaration is not a comment - if the page says the
+# film shows "WRONG fct_payments.sql", the session log for that beat must contain it. Compared
+# against the file on disk, not the screen: exact characters, no OCR, and whitespace runs collapsed
+# on both sides so the checker's column padding does not decide whether the gate passes.
+try {
+  if ($script:lastBeatFails -and $script:lastBeatFails.Count -gt 0) {
+    $logText = ''
+    # SCOPE (Main, 30 Dec): exactly this beat's slice of the log, never the whole file - a phrase
+    # printed by an EARLIER beat must not satisfy this beat's declaration. The slice is the lines
+    # added since the previous check, which is the same slice the exit codes are read from, so a
+    # long dbt build that scrolls the phrase far back is still covered: it is inside the beat.
+    $logText = (($newS) -join "`n")
+    $logNorm = ($logText -replace '\s+', ' ')
+    $missing = @()
+    foreach ($ph in $script:lastBeatFails) {
+      $needle = (([string]$ph) -replace '\s+', ' ').Trim()
+      if ($needle -and -not $logNorm.Contains($needle)) { $missing += $needle }
+    }
+    if ($missing.Count -gt 0) {
+      throw ('FAILS-BY-DESIGN-MISSING: beat ' + $script:lastBeatId + ' declared the page shows [' + ($missing -join ' ; ') + '] and the output does not contain it')
+    }
+    Log ('FAILS-BY-DESIGN-OK beat=' + $script:lastBeatId + ' phrases=' + $script:lastBeatFails.Count)
+  }
+} catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('FAILS-BY-DESIGN-UNREADABLE ' + $_.Exception.Message) }
+}
+
 function LogRaw([string]$m) {
   Write-Host $m
   Add-Content -LiteralPath $script:logFile -Value $m -Encoding UTF8
@@ -206,6 +352,21 @@ Log ('PYYAML=' + $yamlOk)
 
 # ---------------- stage C:\course ----------------
 $proj = 'C:\course'
+# STALE-LECTURE-DIR SNAPSHOT (Main, 30 Dec, ruling on probe runs 52718832962 / 52718874954): the
+# check further down asks whether the lecture's own directory was already on the machine before the
+# take. It used to ask that AFTER this block had created C:\course\01 for the CONTROL step, so for
+# any cue named GUI-L1* it found the harness's own work and called it a leftover - the third gate
+# today pointed at a source the run itself had written. The snapshot is taken here, before anything
+# in this run touches C:\course, and the check compares against it: one rule for every lecture and
+# every cue, no special case for 01.
+$preStageSnapAt = (Get-Date -Format 'HH:mm:ss')
+$preStageCourse = @()
+if (Test-Path -LiteralPath $proj) {
+  $preStageCourse = @(Get-ChildItem -LiteralPath $proj -Directory -Force -ErrorAction SilentlyContinue | ForEach-Object { ([string]$_.Name).ToLower() })
+}
+$snapDirs = 'none'
+if ($preStageCourse.Count -gt 0) { $snapDirs = $preStageCourse -join ',' }
+Log ('PRESTAGE-COURSE-SNAPSHOT at=' + $preStageSnapAt + ' dirs=' + $snapDirs)
 foreach ($d in @('01\data','01\scripts','01\logs')) { New-Item -ItemType Directory -Force (Join-Path $proj $d) | Out-Null }
 $u = New-Object System.Text.UTF8Encoding($false)
 
@@ -385,8 +546,15 @@ Log ('TAKE-MODE=' + $TakeMode)
     foreach ($cand in $cands) {
       $candWin = $cand -replace '^/c/','C:/'
       if (Test-Path -LiteralPath $candWin) {
-        Log ('STALE-LECTURE-DIR path=' + $candWin)
-        throw ('STALE-LECTURE-DIR ' + $candWin + ' already exists before the take started: a page that creates it would film "File exists"')
+        # Present now. Whether that is a leftover is decided by the pre-staging snapshot, not by
+        # this Test-Path: staging creates C:\course\01 in every run, so the directory existing
+        # says nothing about a previous take (Main, 30 Dec).
+        $leaf = ([string](Split-Path $candWin -Leaf)).ToLower()
+        if ($preStageCourse -contains $leaf) {
+          Log ('STALE-LECTURE-DIR path=' + $candWin + ' snapshot=' + $preStageSnapAt + ' ' + $leaf + ' was present before staging')
+          throw ('STALE-LECTURE-DIR ' + $candWin + ' was on the machine before staging (snapshot taken at ' + $preStageSnapAt + '): a page that creates it would film "File exists"')
+        }
+        Log ('LECTURE-DIR-STAGED path=' + $candWin + ' absent from the snapshot at ' + $preStageSnapAt + ' - this run created it, not a previous take')
       }
     }
     Log ('LECTURE-DIR-CLEAN ' + $lecNum)
@@ -429,7 +597,78 @@ Log ('TAKE-MODE=' + $TakeMode)
     Log ('PRESTAGE-OK startDir=' + $startDir)
   }
 }
+# ---------------- ENVIRONMENT (Main, 30 Dec) ----------------
+# The kits write a needs.txt and nothing installs it, so a lecture can film a tool that was never
+# there and pass every appearance gate while it happens. The beatset declares what the lecture needs:
+#   "env": { "venv": "/c/course/48/.venv", "needs": "/c/course/48/needs.txt", "verify": "dbt --version" }
+# verify is REQUIRED whenever env is declared - a lecture with nothing to install declares a verify
+# that is trivially true ("true"), so "no environment declared" and "environment verified empty" are
+# different lines in the log. A verify that does not exit 0 refuses the run: an unverified environment
+# films beautifully and teaches nothing. Nothing here is hard-coded to a lecture or a tool.
+if ($bsPeek -and $bsPeek.env) {
+  $envVenv = [string]$bsPeek.env.venv
+  $envNeeds = [string]$bsPeek.env.needs
+  $envVerify = [string]$bsPeek.env.verify
+  $envBash = 'C:\Program Files\Git\bin\bash.exe'
+  if (-not (Test-Path $envBash)) { $envBash = 'C:\Program Files\Git\usr\bin\bash.exe' }
+  Log ('ENV-DECLARED venv=' + $envVenv + ' needs=' + $envNeeds + ' verify=' + $envVerify)
+  if (-not $envVerify.Trim()) { throw 'ENV-NO-VERIFY: the beatset declares env with no verify command; an environment nobody checked films beautifully and teaches nothing' }
+  $envAct = ''
+  if ($envVenv.Trim()) {
+    $venvWin = $envVenv -replace '^/c/','C:/'
+    if (-not (Test-Path -LiteralPath (Join-Path $venvWin 'Scripts\python.exe'))) {
+      $vo = (& $envBash -lc ('python -m venv ' + $envVenv) 2>&1 | Out-String)
+      $vrc = $LASTEXITCODE
+      Log ('ENV-VENV rc=' + $vrc + ' path=' + $envVenv + ' out=' + ($vo -replace "`r?`n", ' ').Trim())
+      if ($vrc -ne 0) { throw ('ENV-VENV-FAIL rc=' + $vrc + ' path=' + $envVenv + ' :: ' + ($vo -replace "`r?`n", ' ').Trim()) }
+    } else { Log ('ENV-VENV exists path=' + $envVenv) }
+    $envAct = 'source ' + $envVenv + '/Scripts/activate && '
+  }
+  if ($envNeeds.Trim()) {
+    if (-not (Test-Path -LiteralPath ($envNeeds -replace '^/c/','C:/'))) { throw ('ENV-NEEDS-MISSING ' + $envNeeds + ' - the beatset declares requirements that are not in the branch') }
+    $no = (& $envBash -lc ($envAct + 'pip install -q -r ' + $envNeeds) 2>&1 | Out-String)
+    $nrc = $LASTEXITCODE
+    $noTrim = ($no -replace "`r?`n", ' ').Trim()
+    if ($noTrim.Length -gt 400) { $noTrim = $noTrim.Substring($noTrim.Length - 400) }
+    Log ('ENV-PIP rc=' + $nrc + ' needs=' + $envNeeds + ' out=' + $noTrim)
+    if ($nrc -ne 0) { throw ('ENV-PIP-FAIL rc=' + $nrc + ' needs=' + $envNeeds + ' :: ' + $noTrim) }
+  } else { Log 'ENV-NEEDS none' }
+  $vo2 = (& $envBash -lc ($envAct + $envVerify) 2>&1 | Out-String)
+  $vrc2 = $LASTEXITCODE
+  $vo2Trim = ($vo2 -replace "`r?`n", ' ').Trim()
+  if ($vo2Trim.Length -gt 300) { $vo2Trim = $vo2Trim.Substring(0, 300) }
+  Log ('ENV-VERIFY rc=' + $vrc2 + ' cmd=' + $envVerify + ' out=' + $vo2Trim)
+  if ($vrc2 -ne 0) { throw ('ENV-VERIFY-FAIL rc=' + $vrc2 + ' cmd=' + $envVerify + ' :: ' + $vo2Trim) }
+  # ENV-VERIFY-FILM (Main, 30 Dec): the verify above runs under `bash -lc`, a LOGIN shell, which
+  # sources /etc/profile and can resolve a different python than the film's shell does. If the install
+  # landed in one interpreter and the pages call another, that verify still passes and the film fails
+  # exactly where it failed before - a check that passes while the thing it checks is broken. This
+  # second verify runs in the shell SHAPE the film types in: non-login, the pinned Capture python
+  # first on PATH, the same activate prefix, the same start directory. Both must exit 0.
+  $targetBash = $target -replace '\\', '/'
+  $targetBash = $targetBash -replace '^([A-Za-z]):', '/$1'
+  $filmPre = 'export PATH="/c/vscode/bin:' + $targetBash + ':$PATH"; '
+  $vo3 = (& $envBash -c ($filmPre + 'cd ' + $startDir + '; ' + $envAct + $envVerify) 2>&1 | Out-String)
+  $vrc3 = $LASTEXITCODE
+  $vo3Trim = ($vo3 -replace "`r?`n", ' ').Trim()
+  if ($vo3Trim.Length -gt 300) { $vo3Trim = $vo3Trim.Substring(0, 300) }
+  Log ('ENV-VERIFY-FILM rc=' + $vrc3 + ' cmd=' + $envVerify + ' out=' + $vo3Trim)
+  if ($vrc3 -ne 0) { throw ('ENV-VERIFY-FILM-FAIL rc=' + $vrc3 + ' cmd=' + $envVerify + ' - the environment passes in a login shell but not in the shell the film types in :: ' + $vo3Trim) }
+  Log 'ENV-OK'
+} else { Log 'ENV-NONE the beatset declares no environment' }
 $rc = "PS1='\w \$ '`nexport PATH=/c/vscode/bin:`$PATH`ncd $startDir`n"
+# COMMAND-ERROR (Main, 30 Dec): every gate tonight asked whether the film is VISIBLE; none asked
+# whether the work in it WORKED. 48/2 passed every gate while the lecture filmed "dbt: command not
+# found" twice and a FileNotFoundError. The shell writes each command's exit status to a file on
+# disk before drawing the next prompt - no pixels, no clipboard, and it does not depend on the band
+# settling, which is exactly where the gate used to go blind. Read by the beat loop below.
+$rc = $rc + "PROMPT_COMMAND='printf ""%s\n"" `$? >> /c/course/.exitcode'`n"
+# TEXT half (Main, 30 Dec): the exit status cannot see a command that prints an error and returns 0,
+# and in these lectures that is the common case - a script that catches its own error and carries on,
+# a five-line night.sh that reports its last line, a traceback printed inside a try. The session is
+# copied to a file as it prints, so the error text can be read from disk instead of the screen. The
+# cost is that stdout is a pipe, so a command that colours only on a terminal films plain.
+$rc = $rc + "exec > >(tee -a /c/course/.session.log) 2>&1`n"
 # PROMPT-PLAIN (Main, 29 Dec): the prompt carried colour escapes (\e]0;...\a, \e[0m). A mangled byte
 # of that sequence landed on the input line and the next command glued onto it
 # ("$'\201\203[0python ...': command not found", 14 of 18 windows in one take). A prompt with no
@@ -2597,7 +2836,33 @@ if (Test-Path $bsFile) {
   $sessionBeats = @()
   # fixtures and afterSha used to be dropped here, so no beat in a GUI run was ever checked
   # against its declared hashes: the check ran, found nothing to compare, and stayed silent.
-  foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; cwd = [string]$b.cwd; narrWindow = [double]$b.narrWindow; chars = [int]$b.chars; front = [string]$b.front; frontHold = [double]$b.frontHold; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
+  # PASS THE BEAT THROUGH (Main, 30 Dec): this used to rebuild every beat from a hand-written list of
+  # field names, so a field nobody added to the list vanished without a word - allow_fail did exactly
+  # that and a probe filmed "allow_fail=null" on a page that declared it. The beat is copied whole and
+  # only the fields the harness genuinely transforms are overridden below. A new beatset field now
+  # reaches the code that reads it, and the next one will too.
+  foreach ($b in $bs.beats) {
+    $hb = @{}
+    foreach ($bp in $b.PSObject.Properties) { $hb[$bp.Name] = $bp.Value }
+    $hb['id'] = [string]$b.id
+    $hb['page'] = [string]$b.page
+    $hb['lines'] = @($b.lines)
+    $hb['setup'] = @($b.setup)
+    $hb['gui'] = @($b.gui)
+    $hb['verify'] = [string]$b.verify
+    $hb['expect'] = [string]$b.expect
+    $hb['expectLines'] = @($b.expectLines)
+    $hb['linesAfter'] = [int]$b.linesAfter
+    $hb['pad'] = [double]$b.pad
+    $hb['typeMs'] = [int]$b.typeMs
+    $hb['cwd'] = [string]$b.cwd
+    $hb['narrWindow'] = [double]$b.narrWindow
+    $hb['chars'] = [int]$b.chars
+    $hb['front'] = [string]$b.front
+    $hb['frontHold'] = [double]$b.frontHold
+    $hb['fixturesAbsent'] = @($b.fixturesAbsent)
+    $sessionBeats += $hb
+  }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
   # TYPE-MS-REQUIRED (Main, 30 Dec 05:10): a silent default is the same defect as a gate reading the
@@ -2924,7 +3189,7 @@ if ($want -eq 'PROBE') {
       Log ('PREFLIGHT-GATE raw=' + ($pfRaw -replace "`r?`n", ' | '))
       $pfReasons = @()
       try { $pfReasons = @(($pfRaw | ConvertFrom-Json).reasons) } catch { Log 'PREFLIGHT-GATE-SKIPPED unparsable output' }
-      $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST)' })
+      $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST|EMPTY)' })
       if ($pfBlock.Count -gt 0) {
         foreach ($r in $pfBlock) { Log ('PREFLIGHT-GATE-FAIL ' + $r) }
         throw ('REFUSING TO RECORD: the screen before the first beat is not clean: ' + ($pfBlock -join ' / '))
@@ -2948,8 +3213,14 @@ if ($want -eq 'PROBE') {
         $scClean = (([string]$sc) -replace '\s*@\d+\s*$','').Trim()
         $scOut = (& $bashExe -lc $scClean 2>&1 | Out-String)
         $scRc = $LASTEXITCODE
-        Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cmd=' + $scClean)
-        if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' ' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
+        # SETUP-CWD (Main, 30 Dec): setup runs in the harness's own console, NOT in the filmed
+        # terminal's project folder, so a relative path here does not resolve the way the same path
+        # does in `lines`. Run 52725179773 died on "cp later/fct_trips.sql ... No such file or
+        # directory" and the film agent went looking for a file that was there all along. Name the
+        # directory in both the log line and the failure.
+        $scCwd = (Get-Location).Path
+        Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cwd=' + $scCwd + ' cmd=' + $scClean)
+        if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' cwd=' + $scCwd + ' (setup runs in this directory, not in the filmed terminal''s folder - use an absolute path) cmd=' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
       }
     }
     # per-beat typing rate: a page whose narration is short types faster so the footage still
@@ -3023,6 +3294,12 @@ if ($want -eq 'PROBE') {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    # judge the PREVIOUS beat before this one touches the screen (and once more at take end for the last)
+    Check-BeatOutcome
+    $script:lastBeatId = [string]$b.id
+    $script:lastBeatAllowFail = $b.allow_fail
+    $script:lastBeatLines = @($b.lines)
+    $script:lastBeatFails = @($b.fails_by_design)
     # FIXTURE-STALE: a page declares the state of the files it reads, and the harness checks it
     # before anything is filmed. Three defects came from this family: 5-P01 ran a day_total.py
     # that was still the five-line start, the five B pages ran the pre-edit size.py, ship.py and
@@ -3329,8 +3606,18 @@ if ($want -eq 'GUI') {
           ($script:pageTyped | Where-Object { $_.file -and ([string]$_.file -eq $file) } | ForEach-Object { [string]$_.text }) -join "`n" | Set-Content -LiteralPath ($ev + '.wanted.txt') -Encoding UTF8
           Log ('INDENT-EVIDENCE ' + $ev + ' (+.wanted.txt)')
         } catch { Log ('INDENT-EVIDENCE-FAIL ' + $_.Exception.Message) }
-        Log ('INDENT-GATE-FAIL why=' + $why + ' file=' + $file + ' missing=' + ($bad -join ' ; '))
-        throw ('INDENT-GATE: what the page typed is not what landed in ' + $file + ' (missing ' + ($bad -join ' ; ') + ')')
+        # SAY WHAT WAS MEASURED (Main, 30 Dec): probe 52721404661 typed ZZZ at the end of a line, so it
+        # landed as `    aaaZZZ`, and this gate reported "missing [ZZZ]" - which sends the next reader
+        # after a typing defect when the real defect is that no new line was opened. If the typed text
+        # is in the file but not on a line of its own, say that.
+        $offLine = @($bad | Where-Object { $norm.Contains((([string]$_) -replace '^\[','' -replace '\]$','')) })
+        if ($offLine.Count -gt 0) {
+          $say = 'typed text is not on a line of its own: ' + ($offLine -join ' ; ')
+        } else {
+          $say = 'missing ' + ($bad -join ' ; ')
+        }
+        Log ('INDENT-GATE-FAIL why=' + $why + ' file=' + $file + ' ' + $say)
+        throw ('INDENT-GATE: ' + $say + ' in ' + $file)
       }
       $checked += $n
       Log ('INDENT-GATE ok why=' + $why + ' file=' + [System.IO.Path]::GetFileName($file) + ' lines=' + $n)
@@ -3471,7 +3758,7 @@ if ($want -eq 'GUI') {
         Log ('PREFLIGHT-GATE raw=' + ($pfRaw -replace "`r?`n", ' | '))
         $pfReasons = @()
         try { $pfReasons = @(($pfRaw | ConvertFrom-Json).reasons) } catch { Log 'PREFLIGHT-GATE-SKIPPED unparsable output' }
-        $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST)' })
+        $pfBlock = @($pfReasons | Where-Object { $_ -match '^(TAB|TOAST|EMPTY)' })
         if ($pfBlock.Count -gt 0) {
           foreach ($r in $pfBlock) { Log ('PREFLIGHT-GATE-FAIL ' + $r) }
           throw ('REFUSING TO RECORD: the screen before the first beat is not clean: ' + ($pfBlock -join ' / '))
@@ -3494,8 +3781,14 @@ if ($want -eq 'GUI') {
         $scClean = (([string]$sc) -replace '\s*@\d+\s*$','').Trim()
         $scOut = (& $bashExe -lc $scClean 2>&1 | Out-String)
         $scRc = $LASTEXITCODE
-        Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cmd=' + $scClean)
-        if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' ' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
+        # SETUP-CWD (Main, 30 Dec): setup runs in the harness's own console, NOT in the filmed
+        # terminal's project folder, so a relative path here does not resolve the way the same path
+        # does in `lines`. Run 52725179773 died on "cp later/fct_trips.sql ... No such file or
+        # directory" and the film agent went looking for a file that was there all along. Name the
+        # directory in both the log line and the failure.
+        $scCwd = (Get-Location).Path
+        Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cwd=' + $scCwd + ' cmd=' + $scClean)
+        if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' cwd=' + $scCwd + ' (setup runs in this directory, not in the filmed terminal''s folder - use an absolute path) cmd=' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
       }
     }
     # BEAT-CWD (Main, 30 Dec): the filmed terminal only changes folder by being typed at, and a page
@@ -3568,6 +3861,12 @@ if ($want -eq 'GUI') {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    # judge the PREVIOUS beat before this one touches the screen (and once more at take end for the last)
+    Check-BeatOutcome
+    $script:lastBeatId = [string]$b.id
+    $script:lastBeatAllowFail = $b.allow_fail
+    $script:lastBeatLines = @($b.lines)
+    $script:lastBeatFails = @($b.fails_by_design)
     # BEAT-ANCHOR (Main, 30 Dec 07:59): the cut takes the narration length from the window start, so a
     # command beat that waited 740 s against a 14.6 s window left the following beat's voice pointing at
     # the middle of the wait. The following beat is anchored at the moment the previous command's wait
@@ -4794,11 +5093,35 @@ if ($want -eq 'GUI') {
             if ($isEditorPage) {
               Log ('PAGE-EXPECT-EDITOR ' + $b.id + ' checked by the file gate, lines=' + $exp.Count)
             } elseif (-not $lastTxt) {
-              # the screen reader copies through the clipboard, and on a runner whose clipboard is
-              # not healthy it returns nothing while the page is good (run 52582175870). A warning,
-              # not a refusal: the film is checked on pixels after the take.
-              Log ('CLIPBOARD-FAIL ' + $b.id + ' the screen read came back empty; the page is not refused for it')
-              Log ('PAGE-EXPECT-NOREAD ' + $b.id + ' declared=' + ($exp -join ' | ') + ' read=' + $readProbe)
+              # PAGE-EXPECT-FROM-DISK (Main, 30 Dec): the screen reader returns nothing on this image on
+              # every beat, so a page that declared text was never compared to anything and passed
+              # anyway - "the page is not refused for it". A check that can be absent is not a check.
+              # The session is tee'd to disk now, so the comparison moves to the file: exact characters,
+              # no OCR, no clipboard. A page whose declared text is not in what the shell printed FAILS.
+              $logSlice = ''
+              if (Test-Path -LiteralPath $script:sessionLog) {
+                try {
+                  $all = @(Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue)
+                  $from = [Math]::Max(0, $script:sessionSeen)
+                  $logSlice = (@($all | Select-Object -Skip $from) -join "`n")
+                } catch { $logSlice = '' }
+              }
+              Log ('CLIPBOARD-FAIL ' + $b.id + ' the screen read came back empty; comparing the declared text against the session log instead')
+              Log ('PAGE-EXPECT-READ-LOG ' + $b.id + ' chars=' + $logSlice.Length + ' declared=' + $exp.Count)
+              if (-not $logSlice) {
+                throw ('PAGE-EXPECT-NOREAD ' + $b.id + ': the page declares text, the screen read is empty and there is no session log to compare against - an unchecked page is not a pass')
+              }
+              # STRINGS ONLY (30 Dec): -join on a scalar that is not a string throws "Int32 does not
+              # contain a method named Join" and kills the take with a PowerShell error instead of a
+              # finding. The list is built as strings explicitly so the comparison cannot fail that way.
+              $miss = @()
+              foreach ($one in @($exp)) { if ($logSlice.IndexOf([string]$one, [StringComparison]::OrdinalIgnoreCase) -lt 0) { $miss += [string]$one } }
+              $missText = (@($miss) | ForEach-Object { [string]$_ }) -join ' | '
+              if ($miss.Count -gt 0) {
+                Log ('PAGE-EXPECT-MISMATCH beat=' + $b.id + ' missing=' + $missText + ' source=session-log')
+                throw ('PAGE-EXPECT-MISMATCH ' + $b.id + ': the film does not print ' + $missText)
+              }
+              Log ('PAGE-EXPECT-OK ' + $b.id + ' lines=' + $exp.Count + ' source=session-log')
             } else {
               $miss = @($exp | Where-Object { $lastTxt.IndexOf([string]$_, [StringComparison]::OrdinalIgnoreCase) -lt 0 })
               if ($miss.Count -gt 0) {
@@ -5273,6 +5596,11 @@ if ($script:expectText -and $script:expectText.Count -gt 0) {
 if ($script:fileFail -ne 0) {
   throw ('FILE-GATE: ' + $script:fileFail + ' file check(s) failed on this take; a take whose saved file does not match what was asked for is not delivered')
 }
+# LAST-BEAT (Main, 30 Dec): the beat checks run at the start of the NEXT beat, so until this line
+# existed the final beat of every film was never judged - no exit code, no phrase assertion, and a
+# lecture could end on a failed command and still be called PASS. Judge it now, before the verdict.
+Log ('LAST-BEAT-CHECK beat=' + $script:lastBeatId)
+Check-BeatOutcome
 $hl = 'TAKE-HEALTH=' + $health + ' sync_unmeasured=' + $syncUnmeasured.Count + ' beats=' + $beatsOut + ' pages=' + $pageCount + ' opened_ok=' + $script:openOk + ' opened_fail=' + $script:openFail + ' verify_fail=' + $script:verifyFail + ' files_checked=' + $script:fileCheck + ' files_fail=' + $script:fileFail + ' clip=' + $capTake + ' bytes=' + $takeBytes + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }) + ' inputs=main@' + $env:GITHUB_SHA + ' run=' + $env:GITHUB_RUN_ID
 Log $hl
 Write-Host $hl
