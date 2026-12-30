@@ -3229,7 +3229,11 @@ if ($want -eq 'PROBE') {
     try {
       if ($script:lastBeatFails -and $script:lastBeatFails.Count -gt 0) {
         $logText = ''
-        if (Test-Path -LiteralPath $script:sessionLog) { $logText = ((Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue | Select-Object -Skip ([Math]::Max(0, $script:sessionSeen - 400))) -join "`n") }
+        # SCOPE (Main, 30 Dec): exactly this beat's slice of the log, never the whole file - a phrase
+        # printed by an EARLIER beat must not satisfy this beat's declaration. The slice is the lines
+        # added since the previous check, which is the same slice the exit codes are read from, so a
+        # long dbt build that scrolls the phrase far back is still covered: it is inside the beat.
+        $logText = (($newS) -join "`n")
         $logNorm = ($logText -replace '\s+', ' ')
         $missing = @()
         foreach ($ph in $script:lastBeatFails) {
@@ -3897,7 +3901,11 @@ if ($want -eq 'GUI') {
     try {
       if ($script:lastBeatFails -and $script:lastBeatFails.Count -gt 0) {
         $logText = ''
-        if (Test-Path -LiteralPath $script:sessionLog) { $logText = ((Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue | Select-Object -Skip ([Math]::Max(0, $script:sessionSeen - 400))) -join "`n") }
+        # SCOPE (Main, 30 Dec): exactly this beat's slice of the log, never the whole file - a phrase
+        # printed by an EARLIER beat must not satisfy this beat's declaration. The slice is the lines
+        # added since the previous check, which is the same slice the exit codes are read from, so a
+        # long dbt build that scrolls the phrase far back is still covered: it is inside the beat.
+        $logText = (($newS) -join "`n")
         $logNorm = ($logText -replace '\s+', ' ')
         $missing = @()
         foreach ($ph in $script:lastBeatFails) {
