@@ -2970,8 +2970,14 @@ if ($want -eq 'PROBE') {
         $scClean = (([string]$sc) -replace '\s*@\d+\s*$','').Trim()
         $scOut = (& $bashExe -lc $scClean 2>&1 | Out-String)
         $scRc = $LASTEXITCODE
-        Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cmd=' + $scClean)
-        if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' ' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
+        # SETUP-CWD (Main, 30 Dec): setup runs in the harness's own console, NOT in the filmed
+        # terminal's project folder, so a relative path here does not resolve the way the same path
+        # does in `lines`. Run 52725179773 died on "cp later/fct_trips.sql ... No such file or
+        # directory" and the film agent went looking for a file that was there all along. Name the
+        # directory in both the log line and the failure.
+        $scCwd = (Get-Location).Path
+        Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cwd=' + $scCwd + ' cmd=' + $scClean)
+        if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' cwd=' + $scCwd + ' (setup runs in this directory, not in the filmed terminal''s folder - use an absolute path) cmd=' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
       }
     }
     # per-beat typing rate: a page whose narration is short types faster so the footage still
@@ -3526,8 +3532,14 @@ if ($want -eq 'GUI') {
         $scClean = (([string]$sc) -replace '\s*@\d+\s*$','').Trim()
         $scOut = (& $bashExe -lc $scClean 2>&1 | Out-String)
         $scRc = $LASTEXITCODE
-        Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cmd=' + $scClean)
-        if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' ' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
+        # SETUP-CWD (Main, 30 Dec): setup runs in the harness's own console, NOT in the filmed
+        # terminal's project folder, so a relative path here does not resolve the way the same path
+        # does in `lines`. Run 52725179773 died on "cp later/fct_trips.sql ... No such file or
+        # directory" and the film agent went looking for a file that was there all along. Name the
+        # directory in both the log line and the failure.
+        $scCwd = (Get-Location).Path
+        Log ('SETUP-OFFCAMERA rc=' + $scRc + ' cwd=' + $scCwd + ' cmd=' + $scClean)
+        if ($scRc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' cwd=' + $scCwd + ' (setup runs in this directory, not in the filmed terminal''s folder - use an absolute path) cmd=' + $scClean + ' :: ' + ($scOut -replace "`r?`n", ' | ').Trim()) }
       }
     }
     # BEAT-CWD (Main, 30 Dec): the filmed terminal only changes folder by being typed at, and a page
