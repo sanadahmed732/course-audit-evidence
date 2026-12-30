@@ -2353,6 +2353,23 @@ if (Test-Path $bsFile) {
   foreach ($b in $bs.beats) { $sessionBeats += @{ id = [string]$b.id; page = [string]$b.page; lines = @($b.lines); setup = @($b.setup); gui = @($b.gui); verify = [string]$b.verify; expect = [string]$b.expect; expectLines = @($b.expectLines); linesAfter = [int]$b.linesAfter; pad = [double]$b.pad; typeMs = [int]$b.typeMs; cwd = [string]$b.cwd; narrWindow = [double]$b.narrWindow; chars = [int]$b.chars; front = [string]$b.front; frontHold = [double]$b.frontHold; fixtures = $b.fixtures; fixturesAbsent = @($b.fixturesAbsent); afterSha = $b.afterSha } }
   # (02 tree staged earlier, before the shell opens)
   Log ('BEATSET-PROOF file=' + $bsFile + ' lecture=' + $bs.lecture + ' session=' + $bs.session + ' beats=' + $sessionBeats.Count + ' first_page=' + $sessionBeats[0].id)
+  # TYPE-MS-REQUIRED (Main, 30 Dec 05:10): a silent default is the same defect as a gate reading the
+  # wrong source. A beat that types must name its speed in the beatset. The old default was the 45 ms
+  # floor, which is 2.4x faster than the course's 110 ms standard and is what made the code outrun
+  # the narration from lecture 1 on. The harness will not choose a typing speed for a human.
+  $noRate = @()
+  foreach ($tb in @($bs.beats)) {
+    $tLines = @($tb.lines | Where-Object { $_ -and -not ([string]$_).TrimStart().StartsWith('#') -and ([string]$_) -notmatch '^\[.+\]$' })
+    $tTypeat = @($tb.gui | Where-Object { ([string]$_).StartsWith('typeat:') })
+    $tTypes = ($tLines.Count -gt 0) -or ($tTypeat.Count -gt 0) -or ([string]$tb.cwd)
+    if (-not $tTypes) { continue }
+    if (-not ($tb.typeMs -and ([int]$tb.typeMs -gt 0))) { $noRate += [string]$tb.id }
+  }
+  if ($noRate.Count -gt 0) {
+    Log ('TYPE-MS-MISSING beats=' + $noRate.Count + ' first=' + $noRate[0] + ' all=[' + ($noRate -join ',') + ']')
+    throw ('TYPE-MS-MISSING: ' + $noRate.Count + ' beat(s) type and do not declare typeMs (first: ' + $noRate[0] + ') - the harness will not choose a typing speed for a human')
+  }
+  Log ('TYPE-MS-DECLARED beats=' + @($bs.beats).Count + ' all typing beats name their rate')
   if ($l5Cue) {
     if ($bsFile -ne ('out/BEATSET-L' + $lec + $cueVariant + '.json')) { throw ('REFUSING TO RUN: cue named out/BEATSET-L' + $lec + $cueVariant + '.json but the harness would read ' + $bsFile) }
     if (([string]$bs.lecture) -ne $lec) { throw ('REFUSING TO RUN: ' + $bsFile + ' declares lecture ' + $bs.lecture + ', not ' + $lec) }
@@ -3256,6 +3273,12 @@ if ($want -eq 'GUI') {
     # EVERY beat - the old line only set the rate when the beat declared one, so a beat with
     # typeMs=0 silently inherited the previous beat's rate (a 248 ms page made the next page 248).
     # 45 is a hard floor: a faster page is refused, not filmed.
+    $tLinesNow = @($b.lines | Where-Object { $_ -and -not ([string]$_).TrimStart().StartsWith('#') -and ([string]$_) -notmatch '^\[.+\]$' })
+    $tTypeatNow = @($b.gui | Where-Object { ([string]$_).StartsWith('typeat:') })
+    if ((($tLinesNow.Count -gt 0) -or ($tTypeatNow.Count -gt 0) -or ([string]$b.cwd)) -and -not ($b.typeMs -and ([int]$b.typeMs -gt 0))) {
+      Log ('TYPE-MS-MISSING beat=' + $b.id)
+      throw ('TYPE-MS-MISSING ' + $b.id + ': the beat types and the beatset does not declare typeMs - the harness will not choose a typing speed for a human')
+    }
     $script:TypeCharMs = 110
     $script:typeRateSrc = 'default'
     if ($b.typeMs) {
