@@ -16,3 +16,16 @@ them came from the first:
 
 When you change a gate, grep the file for the other copies before you push. When you make a branch
 unreachable, delete it in the same change: dead code is the next person's live bug.
+
+## A verdict you cannot prove is not a verdict
+
+TAKE-HEALTH was computed, printed twice, and ignored: the loader reads TAKE-VERDICT and nothing
+else, and nothing in the harness threw on health=fail. Its only assertion about the clip was that
+the file existed and was not zero bytes, while out/ is committed to the branch and the take's name
+does not carry the run - so a clip from another lecture could stand in for this take.
+
+The honest sentence is not "no verdict depended on it". It is: no verdict depended on it because
+every take that reached the line had encoded its own footage in that run, which is an argument from
+circumstance, and the code could not have proven it. When the evidence is an argument from
+circumstance, fix the code instead of the argument. The take is deleted before the encode now, and
+the verdict carries the clip's hash, its length and the recording's length.
