@@ -124,6 +124,20 @@ def main():
     bad = [g for g in gaps if g[1] > GAP_BAD]
     longest = max(gaps, key=lambda g: g[1]) if gaps else (0.0, 0.0)
     print("SILENCE_PCT %.1f %%" % pct)
+    # PAD-VS-SILENCE (Main, 30 Dec): one number does not say whether the silence is fill the build
+    # added or waiting the take filmed. normalize.json knows the fill; report both.
+    norm = None
+    for a in sys.argv[2:]:
+        if a.endswith('normalize.json') and os.path.exists(a):
+            norm = a
+    if norm:
+        rows = json.load(open(norm))
+        pad = sum(float(r['pad'][1:-1]) for r in rows if isinstance(r, dict) and 'pad' in r)
+        print("PAD_TOTAL %.2f s" % pad)
+        print("PAD_PCT %.1f %%" % ((100.0 * pad / dur) if dur else 0.0))
+        print("SILENCE_MINUS_PAD %.1f %%" % (pct - ((100.0 * pad / dur) if dur else 0.0)))
+    else:
+        print("PAD_TOTAL UNMEASURABLE (pass <segdir>/normalize.json as the second argument)")
     print("SILENCE_GAPS_OVER_2S %d" % len(bad))
     print("LONGEST_SILENCE %.2f s at %.2f s" % (longest[1], longest[0]))
     print("LONGEST_SILENCE_IN_SEGMENT %.2f s at %.2f s" % (longest[1], longest[0]))
