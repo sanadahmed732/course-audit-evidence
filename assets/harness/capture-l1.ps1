@@ -641,7 +641,17 @@ if ($bsPeek -and $bsPeek.env) {
     Log ('ENV-PIP rc=' + $nrc + ' needs=' + $envNeeds + ' out=' + $noTrim)
     if ($nrc -ne 0) { throw ('ENV-PIP-FAIL rc=' + $nrc + ' needs=' + $envNeeds + ' :: ' + $noTrim) }
   } else { Log 'ENV-NEEDS none' }
-  $vo2 = (& $envBash -lc ($envAct + $envVerify) 2>&1 | Out-String)
+  # VERIFY IN THE FILM'S PATH, IN BOTH SHELLS (Main, 30 Dec, second pass). The first pass ran this one
+  # under `bash -lc` with the login shell's PATH, which resolves python to the hostedtoolcache 3.12 -
+  # an interpreter the film never calls. Once ENV-PIP started installing into the pinned Capture python
+  # this verify began failing on a correct environment (run 52767694673): pyarrow was installed where
+  # the film looks, and the login shell could not import it. A verify must check the interpreter the
+  # film uses, so both shells now get the film PATH; the only difference between them is -lc vs -c.
+  $targetBash = $target -replace '\\', '/'
+  $targetBash = $targetBash -replace '^([A-Za-z]):', '/$1'
+  $filmPre = 'export PATH="/c/vscode/bin:' + $targetBash + ':$PATH"; '
+  if ($script:envVenvScripts) { $filmPre = 'export PATH="' + (($script:envVenvScripts -replace '\\','/') -replace '^([A-Za-z]):','/$1') + ':$PATH"; ' + $filmPre }
+  $vo2 = (& $envBash -lc ($filmPre + $envAct + $envVerify) 2>&1 | Out-String)
   $vrc2 = $LASTEXITCODE
   $vo2Trim = ($vo2 -replace "`r?`n", ' ').Trim()
   if ($vo2Trim.Length -gt 300) { $vo2Trim = $vo2Trim.Substring(0, 300) }
@@ -653,10 +663,6 @@ if ($bsPeek -and $bsPeek.env) {
   # exactly where it failed before - a check that passes while the thing it checks is broken. This
   # second verify runs in the shell SHAPE the film types in: non-login, the pinned Capture python
   # first on PATH, the same activate prefix, the same start directory. Both must exit 0.
-  $targetBash = $target -replace '\\', '/'
-  $targetBash = $targetBash -replace '^([A-Za-z]):', '/$1'
-  $filmPre = 'export PATH="/c/vscode/bin:' + $targetBash + ':$PATH"; '
-  if ($script:envVenvScripts) { $filmPre = 'export PATH="' + (($script:envVenvScripts -replace '\\','/') -replace '^([A-Za-z]):','/$1') + ':$PATH"; ' + $filmPre }
   $vo3 = (& $envBash -c ($filmPre + 'cd ' + $startDir + '; ' + $envAct + $envVerify) 2>&1 | Out-String)
   $vrc3 = $LASTEXITCODE
   $vo3Trim = ($vo3 -replace "`r?`n", ' ').Trim()
