@@ -1847,15 +1847,21 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
   try {
     if ([Win]::GetForegroundWindow() -ne $h) { Log 'PROMPTWAIT=skip not-foreground'; return }
     $t0 = Get-Date
-    $prev = $null
+    $prevInk = $null
     $stable = 0
+    $script:pwLogged = $false
     while ((((Get-Date) - $t0).TotalMilliseconds) -lt $timeoutMs) {
       $row = Get-ScreenRow $h
       # A blank screen is not a running program: the K run logged this fifteen times on a
       # freshly cleared terminal and finished fine. Give up waiting quietly; only a screen that
       # shows text without a prompt is evidence that a program owns the input line.
       if ($null -eq $row) { Log 'PROMPTWAIT=noread blank row - not treated as a running program'; return }
-      if ($row.sig -eq $prev) { $stable += 180 } else { $stable = 0; $prev = $row.sig }
+      # INK-STABLE (Main, 30 Dec): stability used the full row signature, and the signature
+      # includes the blinking cursor, so a row holding a prompt never stayed identical for 900 ms.
+      # Every such line burned the whole budget: 15/2 logged 155 waits and 40.7 s of dead air in
+      # one take. Stability is the ink count holding within 1 for 900 ms, whatever the cursor does.
+      if (($null -ne $prevInk) -and ([Math]::Abs([int]$row.ink - [int]$prevInk) -le 1)) { $stable += 180 } else { $stable = 0 }
+      $prevInk = [int]$row.ink
       $waited = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
       if (($row.green -ge 6) -and ($stable -ge 360)) { Log ('PROMPTWAIT=prompt waited=' + $waited); $script:beatReadyOk = $true; return }
       # PROMPT-INK (Main, 30 Dec): the green test is a colour assumption about this image's prompt,
@@ -1873,11 +1879,16 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
       Start-Sleep -Milliseconds 180
     }
     Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' budget=' + $timeoutMs)
+    # ONE LINE PER EVENT (Main, 30 Dec): the timeout was logged here and the catch below logged
+    # PROMPTWAIT=error for the same wait, so one lost wait read as two faults (151 errors next to
+    # 155 timeouts). The flag keeps one line per event.
+    $script:pwLogged = $true
     # READBACK (Main, 30 Dec): a 2 s budget is the short wait after this beat already read the
     # window, so running out of it says nothing about a program. Only the full first wait does.
     if ($wantPrompt -and $timeoutMs -ge 4000) { throw ('the shell prompt did not come back within the wait - a program is still running') }
   } catch {
-    Log ('PROMPTWAIT=error ' + $_.Exception.Message)
+    if (-not $script:pwLogged) { Log ('PROMPTWAIT=error ' + $_.Exception.Message) }
+    $script:pwLogged = $false
     # The guards below exist to stop a beat from typing into a running program. Swallowing the
     # throw made them advisory: the log said PROMPTWAIT=error and the beat went on typing
     # (5-P26). A guard that does not stop the run is not a guard.
