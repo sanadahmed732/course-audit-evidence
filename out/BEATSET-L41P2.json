@@ -767,6 +767,10 @@
    ],
    "expect": "",
    "expectLines": [
+    "FAIL - publish (nothing was written)",
+    "FAIL - undescribed (expected a and b, sorted)",
+    "FAIL - expiry (older than 30 days, and only under the prefix)",
+    "FAIL - cost (expected storage 20 and requests 15)",
     "2 of 6 passed"
    ],
    "linesAfter": 0,
@@ -803,7 +807,9 @@
    ],
    "expect": "",
    "expectLines": [
-    "mock_store.NoSuchObject: no bucket shop-lake"
+    "2026-05-01: complete",
+    "2026-05-02: complete",
+    "2026-05-03: complete"
    ],
    "linesAfter": 0,
    "pad": 0.51,
@@ -840,7 +846,10 @@
    ],
    "expect": "",
    "expectLines": [
-    "Nothing to build"
+    "2026-05-04: one file, no marker yet",
+    "Ready days  : 05-01 05-02 05-03",
+    "Wrote       : clean/orders/version=001/orders.parquet, 900 orders",
+    "Published   : not built yet"
    ],
    "linesAfter": 0,
    "pad": 3.8,
@@ -1401,7 +1410,12 @@
    ],
    "expect": "",
    "expectLines": [
-    "No such table: 'raw/shop/orders'"
+    "FAIL - expiry (older than 30 days, and only under the prefix)",
+    "FAIL - cost (expected storage 20 and requests 15)",
+    "4 of 6 passed",
+    "Tables     : 3",
+    "Undescribed: clean/orders, raw/shop/customers, raw/shop/orders",
+    "Described raw/shop/orders, owner: sales-team"
    ],
    "linesAfter": 0,
    "pad": 0.48,
@@ -1443,7 +1457,8 @@
    ],
    "expect": "",
    "expectLines": [
-    "Undescribed: none"
+    "Tables     : 3",
+    "Undescribed: clean/orders, raw/shop/customers"
    ],
    "linesAfter": 0,
    "pad": 0.51,
@@ -1600,7 +1615,9 @@
    ],
    "expect": "",
    "expectLines": [
-    "0 object(s)"
+    "      0  raw/shop/orders/ingest_date=2026-05-04/_SUCCESS",
+    "   9586  raw/shop/orders/ingest_date=2026-05-04/part-2.jsonl",
+    "2 object(s)"
    ],
    "linesAfter": 0,
    "pad": 0.49,
@@ -1630,7 +1647,11 @@
    ],
    "expect": "",
    "expectLines": [
-    "0 object(s)"
+    "Back again: raw/shop/orders/ingest_date=2026-05-04/part-1.jsonl",
+    "      0  raw/shop/orders/ingest_date=2026-05-04/_SUCCESS",
+    "   9557  raw/shop/orders/ingest_date=2026-05-04/part-1.jsonl",
+    "   9586  raw/shop/orders/ingest_date=2026-05-04/part-2.jsonl",
+    "3 object(s)"
    ],
    "linesAfter": 0,
    "pad": 0.45,
