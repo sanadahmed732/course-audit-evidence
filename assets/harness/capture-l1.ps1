@@ -649,9 +649,16 @@ if ($bsPeek -and $bsPeek.env) {
     # will call, every time, venv or not.
     $envPipPy = $pyExe
     if ($envVenv.Trim()) { $envPipPy = Join-Path ($envVenv -replace '^/c/','C:/') 'Scripts\python.exe' }
-    $no = (& $envBash -lc ('"' + ($envPipPy -replace '\\','/') + '" -m pip install -q -r ' + $envNeeds) 2>&1 | Out-String)
+    # BASH-SAFE NEEDS PATH (Main, 30 Dec): the resolved path is a Windows path with backslashes, and
+    # passing it unquoted to bash ate every backslash - pip got D:acourse-audit-evidence... and failed
+    # with a message the notice line then hid (run 52772009333). Forward slashes, quoted, always.
+    $needsArg = ($envNeeds -replace '\\','/')
+    $no = (& $envBash -lc ('"' + ($envPipPy -replace '\\','/') + '" -m pip install -q -r "' + $needsArg + '"') 2>&1 | Out-String)
     $nrc = $LASTEXITCODE
-    $noTrim = ($no -replace "`r?`n", ' ').Trim()
+    # keep the REASON: pip's upgrade notice is not an error, and keeping only the last 400 characters
+    # let the notice push the real failure out of the log entirely (run 52772009333).
+    $noNoise = (($no -split "`r?`n") | Where-Object { $_ -notmatch '^\s*\[notice\]' }) -join ' '
+    $noTrim = ($noNoise -replace "`r?`n", ' ').Trim()
     if ($noTrim.Length -gt 400) { $noTrim = $noTrim.Substring($noTrim.Length - 400) }
     Log ('ENV-PIP rc=' + $nrc + ' needs=' + $envNeeds + ' out=' + $noTrim)
     if ($nrc -ne 0) { throw ('ENV-PIP-FAIL rc=' + $nrc + ' needs=' + $envNeeds + ' :: ' + $noTrim) }
