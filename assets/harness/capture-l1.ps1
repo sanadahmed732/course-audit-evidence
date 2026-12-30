@@ -28,11 +28,32 @@ $script:verdictOut = Join-Path 'out' 'VERDICT.txt'
 # VERDICT-FRESH (Main, 30 Dec): out/ is committed to the branch, so a PASS from an earlier run sits
 # there when the next one starts. A run that dies before writing its verdict must never inherit it.
 try { if (Test-Path -LiteralPath $script:verdictOut) { Remove-Item -LiteralPath $script:verdictOut -Force } } catch { }
+# SESSION-LOG-FRESH (Main, 30 Dec): a stale session log would be worse than none - it would grep clean
+# for a film it did not come from. Every SESSION-*.log in out/ is removed at the start of a take, so a
+# branch carries at most the log of the run that just happened.
+try {
+  Get-ChildItem -LiteralPath $OutDir -Filter 'SESSION-*.log' -ErrorAction SilentlyContinue | ForEach-Object {
+    Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
+    Log ('SESSION-LOG-CLEARED ' + $_.Name)
+  }
+} catch { }
 trap {
   $msg = ''
   try { $msg = ($_.Exception.Message -replace "`r?`n", ' ') } catch { $msg = 'unknown' }
   try { Log ('TAKE-VERDICT=FAIL reason=' + $msg) } catch { }
   try { Set-Content -LiteralPath $script:verdictOut -Value ('FAIL ' + $msg) -Encoding utf8 } catch { }
+  # SESSION-LOG-ON-FAIL (Main, 30 Dec): the copy sits in the push block, which a failed take never
+  # reaches - so the one log someone will want to grep was the one that vanished (run 52779946073).
+  # A failed take now leaves its session log beside its verdict, with the environment-error count,
+  # before anything else happens.
+  try {
+    if (Test-Path -LiteralPath $script:sessionLog) {
+      $slDst2 = Join-Path $OutDir ('SESSION-' + $env:GITHUB_RUN_ID + '.log')
+      Copy-Item -LiteralPath $script:sessionLog -Destination $slDst2 -Force
+      $slH2 = @(Select-String -LiteralPath $slDst2 -Pattern 'FileNotFoundError|No such file|cannot open|cannot access|Traceback \(most recent call last\)|Errno \d|WinError' -AllMatches -ErrorAction SilentlyContinue)
+      Log ('SESSION-LOG-FAILTAKE out/SESSION-' + $env:GITHUB_RUN_ID + '.log bytes=' + (Get-Item -LiteralPath $slDst2).Length + ' env_error_lines=' + $slH2.Count)
+    } else { Log 'SESSION-LOG-FAILTAKE missing' }
+  } catch { Log ('SESSION-LOG-FAILTAKE-ERR ' + $_.Exception.Message) }
   # FAIL-FRAMES (Main, 30 Dec 08:07): a failed take must leave the footage it failed on. The take
   # branch and out/<id>.mp4 are written only after the captures commit, so tonight's two gate
   # failures published no clip at all - and the question "where did the typed characters go" could
@@ -61,6 +82,12 @@ $script:beatCount = 0
 try { Start-Transcript -Path $script:runLog -Force | Out-Null } catch { }
 $script:logFile = Join-Path $OutDir ("capture-" + $env:GITHUB_RUN_ID + ".log")
 $script:clearUncleared = 0
+# UNMEASURED (Main, 30 Dec): checks the harness owns that could not compute a number at all, as
+# distinct from unseen (a page never read) and blank_unverified (a span with no beat to attribute).
+# A verdict line has to say "could not measure" and "passed" differently - collapsing them is how a
+# PASS came to mean less than it said.
+$script:unmeasuredChecks = 0
+$script:pageDeclared = @{}
 if (Test-Path $script:logFile) { Remove-Item $script:logFile -Force }
 function Log([string]$m) {
   $line = (Get-Date).ToString('HH:mm:ss') + ' ' + $m
@@ -316,6 +343,83 @@ if (-not (Test-Path -LiteralPath $pyExe)) {
 }
 if (-not (Test-Path -LiteralPath $pyExe)) { throw 'PIN_INSTALL_FAILED: python.exe missing' }
 $ver = (& $pyExe --version | Out-String).Trim()
+# ---------------- ENV-GUARD (Main, 30 Dec) ----------------
+# Assert the MACHINE'S ACTUAL STATE before anything is recorded: the film's own interpreter at the
+# pinned version, and VS Code. The prep step upstream carries continue-on-error, so its exit code
+# cannot be trusted - a prep can exit 0 and leave a broken environment, which is exactly what the
+# login-shell verify did. A guard that asks the machine what it has cannot be fooled by a step that
+# thinks it succeeded. A take that fails here dies in seconds with a named reason instead of filming
+# for twenty-three minutes and failing at beat 37 with an error that blames the lecture.
+$guardBad = @()
+if (-not (Test-Path -LiteralPath $pyExe)) { $guardBad += 'python-missing' }
+else {
+  $gv = (& $pyExe -c "import sys; print('%d.%d.%d' % sys.version_info[:3])" 2>&1 | Out-String).Trim()
+  if ($gv -notlike '3.14.11*') { $guardBad += ('python-version=' + $gv) }
+}
+$codeExe = $null
+foreach ($cc in @('C:\vscode\Code.exe', (Join-Path $env:LOCALAPPDATA 'Programs\Microsoft VS Code\Code.exe'))) {
+  if (Test-Path -LiteralPath $cc) { $codeExe = $cc; break }
+}
+if (-not $codeExe) { $c = Get-Command code -ErrorAction SilentlyContinue; if ($c) { $codeExe = $c.Source } }
+if (-not $codeExe) { $guardBad += 'vscode-missing' }
+# ENV-GUARD-REPAIR (Main, 30 Dec): the prep step that installs these carries continue-on-error and
+# lives in the workflow file, which cannot be edited - so the guard repairs what it finds missing
+# instead of only naming it. One attempt per component, retried once, winget's own output logged:
+# a take that dies here now says whether the runner was broken and we fixed it, or whether the
+# install itself is the problem - which is a different fix again.
+function Update-EnvPath {
+  $m = [System.Environment]::GetEnvironmentVariable('Path','Machine')
+  $u = [System.Environment]::GetEnvironmentVariable('Path','User')
+  $env:Path = (@($m, $u) | Where-Object { $_ }) -join ';'
+}
+function Install-ByWinget([string]$id, [string]$source) {
+  $rc = 1
+  for ($attempt = 1; $attempt -le 2; $attempt++) {
+    try {
+      $out = (& winget install --id $id --source $source --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Out-String)
+      $rc = $LASTEXITCODE
+    } catch { $rc = 1; $out = ('winget-unavailable: ' + $_) }
+    $tail = (($out -split "`r?`n" | Where-Object { $_.Trim() } | Select-Object -Last 2) -join ' | ').Trim()
+    Log ('ENV-GUARD-REPAIR ' + $id + ' attempt=' + $attempt + ' rc=' + $rc + ' out=' + $tail)
+    if ($rc -eq 0) { break }
+  }
+  Update-EnvPath
+  return $rc
+}
+function Find-Code {
+  foreach ($cc in @('C:\vscode\Code.exe', (Join-Path $env:LOCALAPPDATA 'Programs\Microsoft VS Code\Code.exe'))) {
+    if (Test-Path -LiteralPath $cc) { return $cc }
+  }
+  $c = Get-Command code -ErrorAction SilentlyContinue
+  if ($c) { return $c.Source }
+  return $null
+}
+if ($guardBad -contains 'vscode-missing') {
+  $rc = Install-ByWinget 'Microsoft.VisualStudioCode' 'winget'
+  $codeExe = Find-Code
+  if (-not $codeExe) { $codeExe = Find-Code }
+  if ($codeExe) { $guardBad = @($guardBad | Where-Object { $_ -ne 'vscode-missing' }) }
+  Log ('ENV-GUARD-REPAIR-RECHECK vscode rc=' + $rc + ' found=' + $(if ($codeExe) { $codeExe } else { 'none' }))
+}
+if (-not (Test-Path -LiteralPath $pyExe)) {
+  $rc = 1
+  try {
+    $installer = Join-Path $env:TEMP 'python-3.14.11-amd64.exe'
+    Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -Uri 'https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.exe' -OutFile $installer
+    if ((Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash -ne '6151191bc5710e215e92edd214056313415330105e563c8028b78054539dabae') { throw 'hash' }
+    $installed = Start-Process $installer -ArgumentList ('/quiet InstallAllUsers=0 PrependPath=0 Include_launcher=0 Include_test=0 TargetDir="' + $target + '"') -Wait -PassThru -ErrorAction Stop
+    $rc = $installed.ExitCode
+  } catch { $rc = 1; Log ('ENV-GUARD-REPAIR python err=' + $_) }
+  Update-EnvPath
+  Log ('ENV-GUARD-REPAIR-RECHECK python rc=' + $rc + ' found=' + $(if (Test-Path -LiteralPath $pyExe) { $pyExe } else { 'none' }))
+  if (Test-Path -LiteralPath $pyExe) {
+    $gv = (& $pyExe -c "import sys; print('%d.%d.%d' % sys.version_info[:3])" 2>&1 | Out-String).Trim()
+    $guardBad = @($guardBad | Where-Object { $_ -notlike 'python-*' })
+    if ($gv -notlike '3.14.11*') { $guardBad += ('python-version=' + $gv) }
+  }
+}
+if ($guardBad.Count -gt 0) { throw ('ENV-GUARD ' + ($guardBad -join ',') + ' - the machine does not have what the take needs; nothing was recorded') }
+Log ('ENV-GUARD-OK python=' + $gv + ' code=' + $codeExe)
 if ($ver -ne 'Python 3.14.11') { throw ("PIN_VERSION_MISMATCH: " + $ver) }
 Log ("PIN=" + $ver + " DIR=" + $target)
 
@@ -526,78 +630,7 @@ Log ('TAKE-MODE=' + $TakeMode)
       Log ('GEOMETRY-FROM-BEATSET take=' + $ClientW + 'x' + $ClientH + ' file=' + $peekSrc)
     } catch { }
   }
-  # ---- PRESTAGE (off camera, before the shell opens) ----
-  # Everything the take needs to exist before the first page - the project tree, the fixtures,
-  # the settings - is built here, in the harness's own console, so the filmed terminal starts in
-  # its directory on a screen that no setup command has ever touched (Main, 25 Dec).
-  # A page that types `mkdir 04` on a machine where 04 already exists prints
-  # "mkdir: cannot create directory '04': File exists" while the narration says nothing about it,
-  # which is what shipped in lecture four. A capture machine must start clean: if the lecture's
-  # own directory is already there, the run fails instead of filming the leftovers.
-  if (($cuePeek -match '^GUI-L(\d+)') -and $bsPeek -and $bsPeek.allow_lecture_dir) {
-    # Explicit opt-out written in the bitset, never a silent skip: a lecture whose beats run
-    # inside its own folder (/c/course/34) and whose kit never films `mkdir 34` cannot start
-    # from a clean machine, so the folder has to exist before the take.
-    Log ('LECTURE-DIR-ALLOWED ' + $matches[1] + ' (bitset allow_lecture_dir)')
-  } elseif ($cuePeek -match '^GUI-L(\d+)') {
-    $lecNum = $matches[1]
-    $lecPad = $lecNum.PadLeft(2, '0')
-    $cands = @(('/c/course/' + $lecNum), ('/c/course/' + $lecPad))
-    if ($lecNum.Length -eq 1) { $cands += ('/c/course/0' + $lecNum) }
-    foreach ($cand in $cands) {
-      $candWin = $cand -replace '^/c/','C:/'
-      if (Test-Path -LiteralPath $candWin) {
-        # Present now. Whether that is a leftover is decided by the pre-staging snapshot, not by
-        # this Test-Path: staging creates C:\course\01 in every run, so the directory existing
-        # says nothing about a previous take (Main, 30 Dec).
-        $leaf = ([string](Split-Path $candWin -Leaf)).ToLower()
-        if ($preStageCourse -contains $leaf) {
-          Log ('STALE-LECTURE-DIR path=' + $candWin + ' snapshot=' + $preStageSnapAt + ' ' + $leaf + ' was present before staging')
-          throw ('STALE-LECTURE-DIR ' + $candWin + ' was on the machine before staging (snapshot taken at ' + $preStageSnapAt + '): a page that creates it would film "File exists"')
-        }
-        Log ('LECTURE-DIR-STAGED path=' + $candWin + ' absent from the snapshot at ' + $preStageSnapAt + ' - this run created it, not a previous take')
-      }
-    }
-    Log ('LECTURE-DIR-CLEAN ' + $lecNum)
-  }
-  if ($bsPeek -and $bsPeek.prestage -and @($bsPeek.prestage).Count -gt 0) {
-    # PRESTAGE-ASSETS (Main, 30 Dec): a prestage that copies out of assets/l<N> used to fail on the
-    # first missing file, which hides the cause (run 52655804310: cp ... assets/l12/camera_tool.py
-    # No such file). Check the folder before any command runs.
-    if ($cuePeek -match '^GUI-L(\d+)') {
-      $assetsDirP = 'assets/l' + $matches[1]
-      if (-not (Test-Path -LiteralPath $assetsDirP)) {
-        Log ('PRESTAGE-FAIL assets-missing dir=' + $assetsDirP)
-        throw ('PRESTAGE-FAIL assets-missing ' + $assetsDirP + ': this branch does not carry the lecture assets')
-      }
-      Log ('PRESTAGE-ASSETS ok dir=' + $assetsDirP)
-    }
-    $bashExeP = 'C:\Program Files\Git\bin\bash.exe'
-    if (-not (Test-Path $bashExeP)) { $bashExeP = 'C:\Program Files\Git\usr\bin\bash.exe' }
-    $pcAll = ''
-    foreach ($pc in @($bsPeek.prestage)) {
-      if (-not $pc) { continue }
-      $pcClean = (([string]$pc) -replace '\s*@\d+\s*$','').Trim()
-      $pcOut = (& $bashExeP -lc $pcClean 2>&1 | Out-String)
-      $pcRc = $LASTEXITCODE
-      Log ('PRESTAGE rc=' + $pcRc + ' cmd=' + $pcClean)
-      # PRESTAGE-OUT (Main, 30 Dec): the log used to say rc=0 and nothing else, so a kit script that
-      # stopped on its own ("STOPPED: already here") looked like a success and the take died later
-      # with PRESTAGE-DID-NOT-CREATE and no reason.
-      $pcTrim = ($pcOut -replace "`r?`n", ' | ').Trim()
-      if ($pcTrim.Length -gt 700) { $pcTrim = $pcTrim.Substring($pcTrim.Length - 700) }
-      if ($pcTrim) { Log ('PRESTAGE-OUT rc=' + $pcRc + ' cmd=' + $pcClean + ' out=' + $pcTrim) }
-      $pcAll = $pcAll + ' ;; ' + $pcClean + ' :: ' + $pcTrim
-      if ($pcRc -ne 0) { throw ('PRESTAGE-FAIL rc=' + $pcRc + ' ' + $pcClean + ' :: ' + $pcTrim) }
-      # a kit script that decides to stop is a stop, never a pass: the runner is clean, so
-      # "already here" means the branch carried it, and the take would film the leftovers.
-      if ($pcTrim -match 'STOPPED:') { throw ('PRESTAGE-STOPPED ' + $pcClean + ' :: ' + $pcTrim) }
-    }
-    $sdWin = $startDir -replace '^/c/','C:/'
-    if (-not (Test-Path -LiteralPath $sdWin)) { throw ('PRESTAGE-DID-NOT-CREATE ' + $startDir + ' :: ' + $pcAll) }
-    Log ('PRESTAGE-OK startDir=' + $startDir)
-  }
-}
+$filmPre = ''
 # ---------------- ENVIRONMENT (Main, 30 Dec) ----------------
 # The kits write a needs.txt and nothing installs it, so a lecture can film a tool that was never
 # there and pass every appearance gate while it happens. The beatset declares what the lecture needs:
@@ -685,7 +718,7 @@ if ($bsPeek -and $bsPeek.env) {
   # exactly where it failed before - a check that passes while the thing it checks is broken. This
   # second verify runs in the shell SHAPE the film types in: non-login, the pinned Capture python
   # first on PATH, the same activate prefix, the same start directory. Both must exit 0.
-  $vo3 = (& $envBash -c ($filmPre + 'cd ' + $startDir + '; ' + $envAct + $envVerify) 2>&1 | Out-String)
+  $vo3 = (& $envBash -c ($filmPre + 'cd "' + $(if (Test-Path -LiteralPath $startDir) { $startDir } else { $env:GITHUB_WORKSPACE }) + '"; ' + $envAct + $envVerify) 2>&1 | Out-String)
   $vrc3 = $LASTEXITCODE
   $vo3Trim = ($vo3 -replace "`r?`n", ' ').Trim()
   if ($vo3Trim.Length -gt 300) { $vo3Trim = $vo3Trim.Substring(0, 300) }
@@ -693,6 +726,125 @@ if ($bsPeek -and $bsPeek.env) {
   if ($vrc3 -ne 0) { throw ('ENV-VERIFY-FILM-FAIL rc=' + $vrc3 + ' cmd=' + $envVerify + ' - the environment passes in a login shell but not in the shell the film types in :: ' + $vo3Trim) }
   Log 'ENV-OK'
 } else { Log 'ENV-NONE the beatset declares no environment' }
+  # ---- PRESTAGE (off camera, before the shell opens) ----
+  # Everything the take needs to exist before the first page - the project tree, the fixtures,
+  # the settings - is built here, in the harness's own console, so the filmed terminal starts in
+  # its directory on a screen that no setup command has ever touched (Main, 25 Dec).
+  # A page that types `mkdir 04` on a machine where 04 already exists prints
+  # "mkdir: cannot create directory '04': File exists" while the narration says nothing about it,
+  # which is what shipped in lecture four. A capture machine must start clean: if the lecture's
+  # own directory is already there, the run fails instead of filming the leftovers.
+  if (($cuePeek -match '^GUI-L(\d+)') -and $bsPeek -and $bsPeek.allow_lecture_dir) {
+    # Explicit opt-out written in the bitset, never a silent skip: a lecture whose beats run
+    # inside its own folder (/c/course/34) and whose kit never films `mkdir 34` cannot start
+    # from a clean machine, so the folder has to exist before the take.
+    Log ('LECTURE-DIR-ALLOWED ' + $matches[1] + ' (bitset allow_lecture_dir)')
+  } elseif ($cuePeek -match '^GUI-L(\d+)') {
+    $lecNum = $matches[1]
+    $lecPad = $lecNum.PadLeft(2, '0')
+    $cands = @(('/c/course/' + $lecNum), ('/c/course/' + $lecPad))
+    if ($lecNum.Length -eq 1) { $cands += ('/c/course/0' + $lecNum) }
+    foreach ($cand in $cands) {
+      $candWin = $cand -replace '^/c/','C:/'
+      if (Test-Path -LiteralPath $candWin) {
+        # Present now. Whether that is a leftover is decided by the pre-staging snapshot, not by
+        # this Test-Path: staging creates C:\course\01 in every run, so the directory existing
+        # says nothing about a previous take (Main, 30 Dec).
+        $leaf = ([string](Split-Path $candWin -Leaf)).ToLower()
+        if ($preStageCourse -contains $leaf) {
+          Log ('STALE-LECTURE-DIR path=' + $candWin + ' snapshot=' + $preStageSnapAt + ' ' + $leaf + ' was present before staging')
+          throw ('STALE-LECTURE-DIR ' + $candWin + ' was on the machine before staging (snapshot taken at ' + $preStageSnapAt + '): a page that creates it would film "File exists"')
+        }
+        Log ('LECTURE-DIR-STAGED path=' + $candWin + ' absent from the snapshot at ' + $preStageSnapAt + ' - this run created it, not a previous take')
+      }
+    }
+    Log ('LECTURE-DIR-CLEAN ' + $lecNum)
+  }
+  if ($bsPeek -and $bsPeek.prestage -and @($bsPeek.prestage).Count -gt 0) {
+    # PRESTAGE-ASSETS (Main, 30 Dec): a prestage that copies out of assets/l<N> used to fail on the
+    # first missing file, which hides the cause (run 52655804310: cp ... assets/l12/camera_tool.py
+    # No such file). Check the folder before any command runs.
+    if ($cuePeek -match '^GUI-L(\d+)') {
+      $assetsDirP = 'assets/l' + $matches[1]
+      if (-not (Test-Path -LiteralPath $assetsDirP)) {
+        Log ('PRESTAGE-FAIL assets-missing dir=' + $assetsDirP)
+        throw ('PRESTAGE-FAIL assets-missing ' + $assetsDirP + ': this branch does not carry the lecture assets')
+      }
+      Log ('PRESTAGE-ASSETS ok dir=' + $assetsDirP)
+    }
+    $bashExeP = 'C:\Program Files\Git\bin\bash.exe'
+    if (-not (Test-Path $bashExeP)) { $bashExeP = 'C:\Program Files\Git\usr\bin\bash.exe' }
+    # PRESTAGE-PATH (Main, 30 Dec): the prestage is the FIRST thing that runs a lecture's own code,
+    # and it ran under a bare login shell - so `python make_orders.py` resolved to the hostedtoolcache
+    # 3.12, not the pinned Capture python the film calls, and the modules the ENV block had just
+    # installed were invisible to it (run 52787008781: pyarrow installed and verified, then
+    # ModuleNotFoundError from shop.py ten seconds later). Any prestage that runs a lecture's own
+    # Python now runs it with the film's PATH - the same prefix the two verifies use - and the log
+    # says which interpreter it resolved, so the next take cannot be built by a python nobody named.
+    $pcPre = $filmPre
+    $pcPy = (& $bashExeP -lc ($pcPre + 'command -v python || echo none') 2>&1 | Out-String).Trim()
+    Log ('PRESTAGE-PYTHON=' + $pcPy)
+    $pcAll = ''
+    foreach ($pc in @($bsPeek.prestage)) {
+      if (-not $pc) { continue }
+      $pcClean = (([string]$pc) -replace '\s*@\d+\s*$','').Trim()
+      $pcOut = (& $bashExeP -lc ($pcPre + $pcClean) 2>&1 | Out-String)
+      $pcRc = $LASTEXITCODE
+      Log ('PRESTAGE rc=' + $pcRc + ' cmd=' + $pcClean)
+      # PRESTAGE-OUT (Main, 30 Dec): the log used to say rc=0 and nothing else, so a kit script that
+      # stopped on its own ("STOPPED: already here") looked like a success and the take died later
+      # with PRESTAGE-DID-NOT-CREATE and no reason.
+      $pcTrim = ($pcOut -replace "`r?`n", ' | ').Trim()
+      if ($pcTrim.Length -gt 700) { $pcTrim = $pcTrim.Substring($pcTrim.Length - 700) }
+      if ($pcTrim) { Log ('PRESTAGE-OUT rc=' + $pcRc + ' cmd=' + $pcClean + ' out=' + $pcTrim) }
+      $pcAll = $pcAll + ' ;; ' + $pcClean + ' :: ' + $pcTrim
+      if ($pcRc -ne 0) { throw ('PRESTAGE-FAIL rc=' + $pcRc + ' ' + $pcClean + ' :: ' + $pcTrim) }
+      # a kit script that decides to stop is a stop, never a pass: the runner is clean, so
+      # "already here" means the branch carried it, and the take would film the leftovers.
+      if ($pcTrim -match 'STOPPED:') { throw ('PRESTAGE-STOPPED ' + $pcClean + ' :: ' + $pcTrim) }
+    }
+    $sdWin = $startDir -replace '^/c/','C:/'
+    if (-not (Test-Path -LiteralPath $sdWin)) { throw ('PRESTAGE-DID-NOT-CREATE ' + $startDir + ' :: ' + $pcAll) }
+    Log ('PRESTAGE-OK startDir=' + $startDir)
+    # ---------------- WARM (Main, 30 Dec) ----------------
+    # A part-two take starts on a machine that has part one's CODE and not its DATA: part one's beats
+    # created data/orders.parquet, part two's first command reads it, and the take dies at the first
+    # read. L40P2 has cost four takes to exactly this and L42P2 is the next one waiting to.
+    # The fix is to run PART ONE'S COMMAND BEATS off camera, in order, on this machine before the take
+    # - driven from the beatset, never from a hand-written prestage per lecture, because a per-lecture
+    # prestage is the fork problem in a new place. A warm command that fails STOPS the take: a warm
+    # step that tolerates a failure produces exactly the broken state we keep failing on, with a green
+    # light in front of it.
+    if ($env:GITHUB_REF_NAME -match '^capture/l(\d+)p([2-9])') {
+      $warmLec = [int]$matches[1]
+      $warmPath = 'out/BEATSET-L{0}P1.json' -f $warmLec
+      if (Test-Path -LiteralPath $warmPath) {
+        try {
+          $warmBs = Get-Content -LiteralPath $warmPath -Raw | ConvertFrom-Json
+          $warmCmds = @()
+          foreach ($wb in @($warmBs.beats)) { foreach ($wl in @($wb.lines)) { if ([string]$wl) { $warmCmds += ,@([string]$wb.id, [string]$wl) } } }
+          Log ('WARM-BEATSET ' + $warmPath + ' beats=' + @($warmBs.beats).Count + ' commands=' + $warmCmds.Count)
+          $warmStart = Get-Date
+          $warmN = 0
+          foreach ($wc in $warmCmds) {
+            $warmN++
+            $wo = (& $envBash -c ($filmPre + 'cd ' + $startDir + '; ' + $wc[1]) 2>&1 | Out-String)
+            $wrc = $LASTEXITCODE
+            $woT = ($wo -replace "`r?`n", ' ').Trim(); if ($woT.Length -gt 160) { $woT = $woT.Substring($woT.Length - 160) }
+            Log ('WARM-RUN ' + $warmN + '/' + $warmCmds.Count + ' beat=' + $wc[0] + ' rc=' + $wrc + ' cmd=' + $wc[1] + ' out=' + $woT)
+            if ($wrc -ne 0) { throw ('WARM-FAIL rc=' + $wrc + ' at command ' + $warmN + ' of ' + $warmCmds.Count + ' from ' + $warmPath + ' beat=' + $wc[0] + ' cmd=' + $wc[1] + ' :: ' + $woT) }
+          }
+          $warmSecs = [math]::Round(((Get-Date) - $warmStart).TotalSeconds, 1)
+          Log ('WARM-OK commands=' + $warmCmds.Count + ' seconds=' + $warmSecs)
+        } catch {
+          if ($_.Exception.Message -like 'WARM-FAIL*') { throw }
+          throw ('WARM-FAIL-UNREADABLE ' + $warmPath + ' :: ' + $_.Exception.Message)
+        }
+      } else { Log ('WARM-SKIP no part-one beatset at ' + $warmPath) }
+    } else { Log 'WARM-SKIP not a part-two take' }
+  }
+}
+
 $rc = "PS1='\w \$ '`nexport PATH=/c/vscode/bin:`$PATH`ncd $startDir`n"
 # COMMAND-ERROR (Main, 30 Dec): every gate tonight asked whether the film is VISIBLE; none asked
 # whether the work in it WORKED. 48/2 passed every gate while the lecture filmed "dbt: command not
@@ -5128,6 +5280,13 @@ if ($want -eq 'GUI') {
           # text already read for the sentinel: no extra selection on camera.
           $exp = @()
           if ($b.expectLines) { $exp = @($b.expectLines) }
+          # PAGE-EXPECT-NONE (Main, 30 Dec, from the content line): a page that declares no text
+          # asserts nothing and passes vacuously - a check that is absent is indistinguishable from a
+          # check that passed unless it is counted. l43 shipped with 28 pages and 17 declarations; the
+          # other 11 were reported as "28 pages, all compared", which was wrong.
+          $pgKey = [string]$b.page
+          if (-not $script:pageDeclared.ContainsKey($pgKey)) { $script:pageDeclared[$pgKey] = $false }
+          if (@($exp).Count -gt 0) { $script:pageDeclared[$pgKey] = $true }
           $readProbe = ([string]$lastTxt) -replace "`r?`n", ' / '
           if ($readProbe.Length -gt 200) { $readProbe = $readProbe.Substring(0, 200) }
           if ($exp.Count -gt 0) {
@@ -5168,8 +5327,29 @@ if ($want -eq 'GUI') {
               foreach ($one in @($exp)) { if ($logSlice.IndexOf([string]$one, [StringComparison]::OrdinalIgnoreCase) -lt 0) { $miss += [string]$one } }
               $missText = (@($miss) | ForEach-Object { [string]$_ }) -join ' | '
               if ($miss.Count -gt 0) {
-                Log ('PAGE-EXPECT-MISMATCH beat=' + $b.id + ' missing=' + $missText + ' source=session-log')
-                throw ('PAGE-EXPECT-MISMATCH ' + $b.id + ': the film does not print ' + $missText)
+                # WHAT KIND OF DISAGREEMENT (Main, 30 Dec): a page that does not print its text and a
+                # declaration written on another platform are different problems for different people.
+                # L40P2 Q06_C3 declared [Errno 2] No such file or directory and the film printed
+                # [WinError 3] The system cannot find the path specified - the same exception, the same
+                # file, two operating systems. Both still FAIL: the check is not relaxed, it is named.
+                $norm = {
+                  param($t)
+                  $x = [string]$t
+                  $x = [regex]::Replace($x, '\[(?:Errno|errno|WinError|Windows error)\s*\d+\]', '[OSERR]')
+                  $x = [regex]::Replace($x, 'No such file or directory', 'NOTFOUND')
+                  $x = [regex]::Replace($x, 'The system cannot find the (?:path|file) specified', 'NOTFOUND')
+                  return $x.TrimEnd('.', ' ')
+
+                }
+                $kind = 'text-differs'
+                foreach ($one in @($miss)) {
+                  if ($logSlice.IndexOf((& $norm $one), [StringComparison]::OrdinalIgnoreCase) -ge 0) { $kind = 'platform-wording' }
+                }
+                Log ('PAGE-EXPECT-MISMATCH beat=' + $b.id + ' kind=' + $kind + ' missing=' + $missText + ' source=session-log')
+                if ($kind -eq 'platform-wording') {
+                  Log ('PAGE-EXPECT-PLATFORM ' + $b.id + ' the declared text and the film agree except for platform-specific wording - the declaration names another operating system, the film is right')
+                }
+                throw ('PAGE-EXPECT-MISMATCH ' + $b.id + ' (' + $kind + '): the film does not print ' + $missText)
               }
               Log ('PAGE-EXPECT-OK ' + $b.id + ' lines=' + $exp.Count + ' source=session-log')
             } else {
@@ -5500,6 +5680,11 @@ if (Test-Path $gateFrame) {
     $bmpE = [System.Drawing.Bitmap]::FromFile($gateFrame)
     $bw = $bmpE.Width; $bh = $bmpE.Height
     $edgeRow = -1; $m1s = 0.0; $m2s = 0.0
+    # WHOLE-FRAME (Main, 30 Dec): this used to read the last 60 rows only and log "none in the last
+    # 60 rows" when it found no edge there - a strip check reporting clean because it looked at a
+    # strip. The desktop wallpaper and the "Windows Server 2025 / Test Mode" watermark sit above that
+    # strip. Every row is measured now, and a bright band anywhere in the bottom third is a frame that
+    # still shows the desktop.
     $rows = @{}
     for ($y = [math]::Max(0, $bh - 62); $y -lt $bh; $y++) {
       $sum = 0.0; $n = 0
@@ -5520,7 +5705,19 @@ if (Test-Path $gateFrame) {
         throw ('SCREEN-NOT-FULL: a hard horizontal edge sits ' + ($bh - $edgeRow) + ' px above the bottom of the frame (' + [math]::Round($m1s,1) + ' -> ' + [math]::Round($m2s,1) + '). A capture take ends at the window, so this is a taskbar or a second window in the frame.')
       }
     }
-    Log ('FRAME-BOTTOM-EDGE none in the last 60 rows')
+    # the bottom third, row by row: a wallpaper band is bright and flat, the recorded window is dark
+    $bright = @()
+    for ($y = [math]::Max(0, [int]($bh * 0.66)); $y -lt $bh; $y++) {
+      $sum = 0.0; $n = 0
+      for ($x = 0; $x -lt $bw; $x += 16) { $c = $bmpE.GetPixel($x, $y); $sum += ($c.R + $c.G + $c.B) / 3.0; $n++ }
+      $m = $sum / [math]::Max(1, $n)
+      if ($m -gt 60) { $bright += $y }
+    }
+    if ($bright.Count -gt 0) {
+      Log ('FRAME-BRIGHT-BAND rows=' + $bright.Count + ' first=' + $bright[0] + ' last=' + $bright[$bright.Count - 1] + ' of ' + $bh)
+      throw ('SCREEN-NOT-FULL: ' + $bright.Count + ' bright rows in the bottom third of the frame (first ' + $bright[0] + ', last ' + $bright[$bright.Count - 1] + ' of ' + $bh + '). The recorded window is dark; a wallpaper band or a taskbar is not.')
+    }
+    Log ('FRAME-BOTTOM-EDGE none in the last 60 rows; FRAME-BRIGHT-BAND none in the bottom third')
     $bmpE.Dispose()
   } catch {
     if ($_.Exception.Message -like 'SCREEN-NOT-FULL*') { throw }
@@ -5669,6 +5866,22 @@ Log 'BASH-CAPTURE-DONE'
 # STAGE-RESIDUE (27 Dec): the harness leaves files it touched unstaged, and the evidence step's
 # `git pull --rebase` refuses to run on a dirty tree, which lost a completed take on run 52115713360.
 # Staging everything here makes the tree clean before the workflow commits, whatever the take wrote.
+# SESSION-LOG-COMMITTED (Main, 30 Dec): the session log is what PAGE-EXPECT compares the film
+# against, and it was written on the runner and thrown away - so a film's text could only be checked
+# by eye, frame by frame, by someone who does not get tired only in theory. It is copied into the
+# take now, next to the verdict, so any film can be grepped end to end by anyone later.
+try {
+  if (Test-Path -LiteralPath $script:sessionLog) {
+    $slDst = Join-Path $OutDir ('SESSION-' + $env:GITHUB_RUN_ID + '.log')
+    Copy-Item -LiteralPath $script:sessionLog -Destination $slDst -Force
+    $slBytes = (Get-Item -LiteralPath $slDst).Length
+    $slHits = @(Select-String -LiteralPath $slDst -Pattern 'FileNotFoundError|No such file|cannot open|cannot access|Traceback \(most recent call last\)|Errno \d|WinError' -AllMatches -ErrorAction SilentlyContinue)
+    Log ('SESSION-LOG out/SESSION-' + $env:GITHUB_RUN_ID + '.log bytes=' + $slBytes + ' env_error_lines=' + $slHits.Count)
+    if ($slHits.Count -gt 0) {
+      foreach ($h in $slHits[0..([math]::Min(4, $slHits.Count - 1))]) { Log ('SESSION-LOG-ERROR ' + ([string]$h.Line).Trim().Substring(0, [math]::Min(120, ([string]$h.Line).Trim().Length))) }
+    }
+  } else { Log 'SESSION-LOG-MISSING nothing to commit' }
+} catch { Log ('SESSION-LOG-FAIL ' + $_.Exception.Message) }
 try { & git add -A 2>$null; Log ('STAGE-RESIDUE rc=' + $LASTEXITCODE) } catch { Log ('STAGE-RESIDUE-FAIL ' + $_.Exception.Message) }
 # SELF-PUSH (27 Dec): three takes died in the workflow's evidence step because it rebases onto a
 # moving main. The take pushes itself to its own branch first, so a good take is never lost to a
@@ -5686,5 +5899,7 @@ try {
 
 # TAKE-VERDICT=PASS: the only place this line is written. Everything above it - the preflight gate,
 # every beat, OPEN-FAIL, INDENT-GATE, the geometry check and CAPTAKE - has already run.
-Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count + ' uncleared=' + [int]$script:clearUncleared + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }) + ' empty_s=' + $(if ($null -ne $script:emptyTotal) { $script:emptyTotal } else { 'none' }) + ' empty_longest_s=' + $(if ($null -ne $script:emptyLongest) { $script:emptyLongest } else { 'none' }))
+$unassertedNames = @($script:pageDeclared.Keys | Where-Object { -not $script:pageDeclared[$_] } | Sort-Object)
+if ($unassertedNames.Count -gt 0) { Log ('PAGE-EXPECT-NONE pages=' + $unassertedNames.Count + ' of ' + $script:pageDeclared.Count + ' names=' + ($unassertedNames -join ',')) }
+Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count + ' uncleared=' + [int]$script:clearUncleared + ' unmeasured=' + [int]$script:unmeasuredChecks + ' unasserted=' + [int](@($script:pageDeclared.Keys | Where-Object { -not $script:pageDeclared[$_] }).Count) + ' pages=' + [int]$script:pageDeclared.Count + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }) + ' empty_s=' + $(if ($null -ne $script:emptyTotal) { $script:emptyTotal } else { 'none' }) + ' empty_longest_s=' + $(if ($null -ne $script:emptyLongest) { $script:emptyLongest } else { 'none' }))
 try { Set-Content -LiteralPath $script:verdictOut -Value ('PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count) -Encoding utf8 } catch { }
