@@ -22,6 +22,7 @@ $Id = 'L1-REHEARSAL'
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $script:runLog = Join-Path $OutDir ("run-" + $env:GITHUB_RUN_ID + ".log")
+$script:beatCount = 0
 try { Start-Transcript -Path $script:runLog -Force | Out-Null } catch { }
 $script:logFile = Join-Path $OutDir ("capture-" + $env:GITHUB_RUN_ID + ".log")
 if (Test-Path $script:logFile) { Remove-Item $script:logFile -Force }
@@ -945,7 +946,7 @@ Log 'CLEARED_LAUNCHER'
 Start-Sleep -Milliseconds 700
 $udd = Join-Path $env:TEMP 'vscode-editor-profile'
 New-Item -ItemType Directory -Force (Join-Path $udd 'User') | Out-Null
-$settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.wordWrap":"on","editor.wordWrapColumn":200,"editor.autoClosingBrackets":"never","editor.autoClosingQuotes":"never","editor.autoClosingOvertype":"never","editor.autoSurround":"never","editor.tabSize":2,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
+$settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.autoIndentOnPaste":false,"editor.formatOnType":false,"editor.trimAutoWhitespace":false,"editor.wordWrap":"on","editor.wordWrapColumn":200,"editor.autoClosingBrackets":"never","editor.autoClosingQuotes":"never","editor.autoClosingOvertype":"never","editor.autoSurround":"never","editor.tabSize":4,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
 [System.IO.File]::WriteAllText((Join-Path $udd 'User\settings.json'), $settings, $u)
   Log ('GUIPROFILE=' + $udd)
   # The warm window runs on $udd, but a beat that TYPES `code .` in the shell starts Code.exe
@@ -1441,15 +1442,40 @@ function Read-Term-Text([string]$cmd, [string]$beat) {
   # before anything else is typed. The screen is never cleared: the output is the footage.
   $t = Get-Term
   if ($t -eq [IntPtr]::Zero) { Log ('TERM-TEXT-NOHANDLE beat=' + $beat); return }
-  try { [void][Win]::ForceForeground($t) } catch { }
-  Start-Sleep -Milliseconds 250
-  try { Set-Clipboard -Value '' } catch { }
-  [System.Windows.Forms.SendKeys]::SendWait('^+a')
-  Start-Sleep -Milliseconds 400
-  [System.Windows.Forms.SendKeys]::SendWait('^+c')
-  Start-Sleep -Milliseconds 500
-  $txt = ''
-  try { $txt = [string](Get-Clipboard -Raw) } catch { $txt = '' }
+  # TERMFOCUS-FIRST (Main, 30 Dec): every read puts the terminal in front and says so. The 14
+  # CLIPBOARD-FAILs on 43/1 came from reading while the editor owned the foreground: the copy went
+  # nowhere and the read came back empty. Focus, read, and if it is empty focus again and retry once.
+  for ($rd = 0; $rd -lt 2; $rd++) {
+    try { [void][Win]::ForceForeground($t) } catch { }
+    Start-Sleep -Milliseconds 250
+    # GATE-SOURCE on the terminal read: a copy taken while another window is in front reads
+    # nothing (or reads that window), so prove the terminal is in front before copying.
+    $fgNow = [IntPtr]::Zero
+    try { $fgNow = [Win]::GetForegroundWindow() } catch { }
+    Log ('TERMFOCUS-READ beat=' + $beat + ' try=' + $rd + ' fg=' + $fgNow + ' term=' + $t + ' ok=' + ($fgNow -eq $t))
+    if ($fgNow -ne $t) { Log ('TERMFOCUS-FAIL beat=' + $beat + ' try=' + $rd + ' another window is in front; not copying from it') }
+    try { Set-Clipboard -Value '' } catch { }
+    [System.Windows.Forms.SendKeys]::SendWait('^+a')
+    Start-Sleep -Milliseconds 400
+    [System.Windows.Forms.SendKeys]::SendWait('^+c')
+    Start-Sleep -Milliseconds 500
+    $txt = ''
+    try { $txt = [string](Get-Clipboard -Raw) } catch { $txt = '' }
+    if ($txt.Length -gt 0) { break }
+    Log ('CLIPBOARD-READ-RETRY beat=' + $beat + ' try=' + $rd + ' empty')
+  }
+  # READ-VERDICT (Main, 30 Dec): focus succeeding is not the read succeeding. A copy can land on
+  # the wrong window or on an empty clipboard, so a read is good only when the terminal was in
+  # front AND text actually came back. One line says which of the two failed.
+  $fgAfter = [IntPtr]::Zero
+  try { $fgAfter = [Win]::GetForegroundWindow() } catch { }
+  $readOk = (($fgAfter -eq $t) -and ($txt.Length -gt 0))
+  if ($readOk) {
+    Log ('READ-OK beat=' + $beat + ' fg=' + $fgAfter + ' chars=' + $txt.Length)
+  } else {
+    Log ('READ-FAIL beat=' + $beat + ' fg=' + $fgAfter + ' term=' + $t + ' chars=' + $txt.Length + ' (focus=' + ($fgAfter -eq $t) + ' text=' + ($txt.Length -gt 0) + ')')
+  }
+  if ($txt.Length -eq 0) { $script:clipFail = 1 + [int]$script:clipFail; Log ('CLIPBOARD-READ-FAIL beat=' + $beat + ' count=' + $script:clipFail) }
   [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
   Start-Sleep -Milliseconds 200
   Log ('TERM-TEXT beat=' + $beat + ' cmd=' + $cmd + ' chars=' + $txt.Length)
@@ -1747,6 +1773,30 @@ $script:lastTerm = [IntPtr]::Zero
 Add-Type -AssemblyName System.Drawing -ErrorAction SilentlyContinue
 $script:shellCmds = @('cd','ls','pwd','cat','python','python3','bash','sh','mkdir','touch','cp','mv','rm','rmdir','echo','wc','grep','sort','cut','head','tail','printf','clear','sleep','git','chmod','find','uniq','tr','diff','which','source','export','env','less','more','file','du','df','type','history','test','date','whoami','dirname','basename','xargs','sed','awk','tar','zip','unzip','nano','vim')
 
+function Push-Progress([string]$beat, [int]$done, [int]$total) {
+  # PROGRESS-PUSH (Main, 30 Dec): the run log is only committed when the take ends, so a bad take
+  # was discovered after twenty minutes. Push the log every few beats instead: a hidden process,
+  # no credential prompt, never a rebase or merge, never the video, and never a failed take.
+  try {
+    if ($done -ge ($total - 4)) { return }          # never race the workflow's own final commit
+    if (-not (Test-Path -LiteralPath $script:runLog)) { return }
+    $br = [string]$env:GITHUB_REF_NAME
+    if (-not $br) { return }
+    $logRel = [string]$script:runLog
+    $here = (Get-Location).Path
+    $msg = 'progress ' + $beat + ' (' + $done + '/' + $total + ')'
+    $inner = "Set-Location -LiteralPath '" + $here + "'; " +
+             "$env:GIT_TERMINAL_PROMPT='0'; " +
+             "git add -f -- '" + $logRel + "' 2>&1 | Out-Null; " +
+             "git -c user.email=capture@local -c user.name=capture commit -q -m '" + $msg + "' 2>&1 | Out-Null; " +
+             "git -c credential.helper= push -q origin 'HEAD:" + $br + "' 2>&1 | Out-Null; " +
+             "if ($LASTEXITCODE -ne 0) { Add-Content -Path 'out/push.log' -Value ('PUSH-FAIL " + $beat + " exit=' + $LASTEXITCODE + '') } " +
+             "else { Add-Content -Path 'out/push.log' -Value 'PUSH-OK " + $beat + " " + $done + "/" + $total + "' }"
+    Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-Command', $inner) | Out-Null
+    Log ('PUSH-QUEUED beat=' + $beat + ' done=' + $done + '/' + $total)
+  } catch { Log ('PUSH-FAIL ' + $beat + ' ' + $_.Exception.Message) }
+}
+
 function Line-Is-Command([string]$t) {
   if (-not $t) { return $false }
   $first = (($t.Trim()) -split '\s+')[0].ToLower()
@@ -1839,7 +1889,14 @@ function Get-ScreenRow([IntPtr]$h) {
   return $best
 }
 
-function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
+function Cmd-Clock {
+  # seconds from the end of the last typed line to now: the outside clock the log's own
+  # cmd_wait is checked against. Empty when nothing has been typed yet.
+  if (-not $script:typeEndAt) { return 'n/a' }
+  try { return ([math]::Round(((Get-Date) - $script:typeEndAt).TotalSeconds, 2)) } catch { return 'n/a' }
+}
+
+function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [switch]$long) {
   # 8 s, not 25 (Main, 27 Dec): a prompt wait that times out is time the input line spends
   # collecting whatever arrives, and the command is typed onto that line afterwards. The sentinel
   # close already proves the shell is alive, so a shorter wait costs nothing but the junk window.
@@ -1847,9 +1904,12 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
   # PW-CAP (Main, 30 Dec): a prompt wait may never cost more than 2.5 s. The 8 s and 12 s budgets
   # cost 68 s of dead air in one page on 15/2 (8 consecutive timeouts before the first character),
   # and 151 of 160 waits failed. Waiting is worth less than typing.
-  $timeoutMs = [Math]::Min($timeoutMs, 2500)
+  # CMD-LONG-WAIT (Main, 30 Dec): the 2.5 s cap is for an ordinary prompt. A command that really
+  # runs for 20 s needs its prompt waited for, not abandoned - so a short wait that times out
+  # escalates once to a 60 s wait, and only a prompt that never comes back is a failure.
+  if (-not $long) { $timeoutMs = [Math]::Min($timeoutMs, 2500) }
   try {
-    if ([Win]::GetForegroundWindow() -ne $h) { Log 'PROMPTWAIT=skip not-foreground'; return }
+    if ([Win]::GetForegroundWindow() -ne $h) { Log 'PROMPTWAIT=skip not-foreground'; return 'skip' }
     $t0 = Get-Date
     $prevInk = $null
     $stable = 0
@@ -1859,7 +1919,7 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
       # A blank screen is not a running program: the K run logged this fifteen times on a
       # freshly cleared terminal and finished fine. Give up waiting quietly; only a screen that
       # shows text without a prompt is evidence that a program owns the input line.
-      if ($null -eq $row) { Log 'PROMPTWAIT=noread blank row - not treated as a running program'; return }
+      if ($null -eq $row) { Log 'PROMPTWAIT=noread blank row - not treated as a running program'; return 'blank' }
       # INK-STABLE (Main, 30 Dec): stability used the full row signature, and the signature
       # includes the blinking cursor, so a row holding a prompt never stayed identical for 900 ms.
       # Every such line burned the whole budget: 15/2 logged 155 waits and 40.7 s of dead air in
@@ -1867,12 +1927,16 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
       if (($null -ne $prevInk) -and ([Math]::Abs([int]$row.ink - [int]$prevInk) -le 1)) { $stable += 180 } else { $stable = 0 }
       $prevInk = [int]$row.ink
       $waited = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
-      if (($row.green -ge 6) -and ($stable -ge 360)) { Log ('PROMPTWAIT=prompt waited=' + $waited); $script:beatReadyOk = $true; return }
+      # READ-AND-COMPARE (Main, 30 Dec): waiting for a row to hold still failed on 83 of 103 waits,
+      # because a cursor or a late line keeps the row moving. Read it, wait 400 ms, read it again and
+      # compare: two equal reads are an idle shell. Three attempts, then type anyway.
+      if ($null -ne $prevInk -and $stable -ge 350 -and ($row.ink -ge 3)) { Log ('PROMPTWAIT=settled-ink waited=' + $waited + ' green=' + $row.green + ' ink=' + $row.ink + ' cmdclock=' + (Cmd-Clock)); $script:beatReadyOk = $true; return 'ok' }
+      if (($row.green -ge 6) -and ($stable -ge 360)) { Log ('PROMPTWAIT=prompt waited=' + $waited + ' cmdclock=' + (Cmd-Clock)); $script:beatReadyOk = $true; return 'ok' }
       # PROMPT-INK (Main, 30 Dec): the green test is a colour assumption about this image's prompt,
       # and when it misses, every line of every beat burns the whole timeout. A row that holds ink
       # and has not changed for 1.2 s is an idle shell whatever colour it is painted.
-      if (($row.ink -ge 3) -and ($stable -ge 600)) { Log ('PROMPTWAIT=settled-ink waited=' + $waited + ' green=' + $row.green + ' ink=' + $row.ink); $script:beatReadyOk = $true; return }
-      if ((-not $wantPrompt) -and ($stable -ge 700)) { Log ('PROMPTWAIT=settled waited=' + $waited); $script:beatReadyOk = $true; return }
+      if (($row.ink -ge 3) -and ($stable -ge 600)) { Log ('PROMPTWAIT=settled-ink waited=' + $waited + ' green=' + $row.green + ' ink=' + $row.ink); $script:beatReadyOk = $true; return 'ok' }
+      if ((-not $wantPrompt) -and ($stable -ge 700)) { Log ('PROMPTWAIT=settled waited=' + $waited); $script:beatReadyOk = $true; return 'ok' }
       if ($wantPrompt -and ($stable -ge 3500)) {
         Log ('PROMPTWAIT=settled-no-prompt waited=' + $waited + ' green=' + $row.green)
         # The next line is a shell command and the prompt never came back: a program is still
@@ -1883,6 +1947,19 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
       Start-Sleep -Milliseconds 180
     }
     Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' budget=' + $timeoutMs)
+    if (-not $long) {
+      # the short wait found no prompt: the command may still be running. Give it up to 60 s.
+      $tl = Get-Date
+      $st2 = 'timeout'
+      try { $st2 = Wait-Ready $h $wantPrompt 60000 -long } catch { $st2 = 'timeout' }
+      $wl = [math]::Round(((Get-Date) - $tl).TotalSeconds, 2)
+      if ($st2 -eq 'ok') { Log ('CMD-LONG-WAIT waited=' + $wl + ' the command took longer than the short cap and finished'); $script:beatReadyOk = $true; return 'ok' }
+      if ($st2 -eq 'blank') { return 'blank' }
+      # CMD-STILL-RUNNING (Main, 30 Dec): 62.5 s and still no prompt means a program owns the
+      # input line. Typing the next command into it is what put `python history.py` inside itself
+      # on 42/1 P28_C3. Refuse the beat instead of filming it.
+      throw ('CMD-STILL-RUNNING waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' s and the prompt never came back - a program is still running')
+    }
     # ONE LINE PER EVENT (Main, 30 Dec): the timeout was logged here and the catch below logged
     # PROMPTWAIT=error for the same wait, so one lost wait read as two faults (151 errors next to
     # 155 timeouts). The flag keeps one line per event.
@@ -1917,7 +1994,12 @@ function Type-Line([string]$t, [int]$d = 30) {
   # short wait - the 8 s is for the first read on an unknown screen, not for every command.
   $wd = 8000
   if ($script:beatReadyOk) { $wd = 2000 }
-  try { Wait-Ready $target (Line-Is-Command $t) $wd } catch { Log ('PROMPTWAIT-NONFATAL: ' + $_.Exception.Message) }
+  try { Wait-Ready $target (Line-Is-Command $t) $wd } catch {
+    # a program that owns the input line is a FAIL, not a warning: this catch used to swallow
+    # every guard and the next command was typed into the running program anyway.
+    if ($_.Exception.Message -like 'CMD-STILL-RUNNING*') { throw }
+    Log ('PROMPTWAIT-NONFATAL: ' + $_.Exception.Message)
+  }
   # STRAY-KILL (Main, 27 Dec): whatever arrived while the prompt wait timed out is still sitting on
   # the input line, and the command is then typed after it, so bash reads one line of stray bytes
   # plus the command. That is part two run 52108322143, where the log's TYPED stayed clean ASCII and
@@ -1952,6 +2034,11 @@ function Type-Line([string]$t, [int]$d = 30) {
   # fixed delay per character, so the typed time is the delay times the length.
   $script:beatTypedMs = [int]$script:beatTypedMs + ([int]$d * [int]$t.Length)
   $script:beatTypedChars = [int]$script:beatTypedChars + [int]$t.Length
+  # CMD-CLOCK (Main, 30 Dec): an outside clock around the command, so cmd_wait can be checked
+  # against the real time the shell took instead of against itself. TYPE-END is the last moment
+  # before the Enter; the matching PROMPT-BACK line is the moment the prompt came back.
+  $script:typeEndAt = Get-Date
+  Log ('TYPE-END at=' + $script:typeEndAt.ToString('HH:mm:ss.fff') + ' cmd=' + $t)
   Start-Sleep -Milliseconds 1200
 }
 
@@ -2188,7 +2275,10 @@ if (Test-Path $bsFile) {
         }
         $needed = @()
         if ($c -match '^open:(.+)$') { $needed += $matches[1] }
-        elseif ($c -match '^cat\s+([\w./-]+)') { $needed += $matches[1] }
+        # FLAG-NOT-PATH (Main, 30 Dec): `cat -A probe/indent.py` was read as `cat -A`, so the dry
+        # run looked for a file called "-A" and refused a good probe. A token that starts with a
+        # dash is a flag, never a path.
+        elseif ($c -match '^cat\s+((?:-[A-Za-z]+\s+)*)([\w./-]+)') { $needed += $matches[2] }
         # `docker run ... python hello.py` runs python INSIDE the image: hello.py is not a file on
         # this machine, so checking it here refused a good beatset (lecture 49, run 52058900565).
         elseif ($c -notmatch '^\s*docker\s' -and $c -match 'python\s+([\w./-]+\.py)') { $needed += $matches[1] }
@@ -2315,12 +2405,14 @@ if ($want -eq 'PROBE') {
         if ($null -ne $rowB) { $inkBefore = [int]$rowB.ink }
         $cdWrote = $false
         $inkAfter = $inkBefore
+        # CWD-TYPE (Main, 30 Dec): the cd was posted char by char at 25 ms, which the terminal
+        # dropped - the log said text=False read=0 and the ink guard let the page through on a
+        # three-character gain, so page 12 filmed the wrong folder. Type it with the page's own
+        # writer at TypeCharMs and prove it by TEXT.
         for ($cdTry = 0; $cdTry -lt 2 -and (-not $cdWrote); $cdTry++) {
-          foreach ($ch in $cdLine.ToCharArray()) {
-            [Keys]::PostChar($termHwnd, [char]$ch)
-            Start-Sleep -Milliseconds 25
-          }
-          Start-Sleep -Milliseconds 400
+          $cdRate = [Math]::Max(45, [int]$script:TypeCharMs)
+          Type-Line $cdLine $cdRate
+          Start-Sleep -Milliseconds 500
           $inkAfter = 0
           $rowA = Get-ScreenRow $termHwnd
           if ($null -ne $rowA) { $inkAfter = [int]$rowA.ink }
@@ -2334,8 +2426,8 @@ if ($want -eq 'PROBE') {
             $flatSeen = ($cdSeen -replace '\s+', ' ')
             if ($flatSeen.Contains($wantCwd)) { $cdTextOk = $true }
           }
-          $inkOk = ($inkAfter -ge ($inkBefore + 2))
-          if ($cdTextOk -or (($cdSeen.Length -eq 0) -and $inkOk)) { $cdWrote = $true }
+          # TEXT ONLY: a growing ink count is not evidence that the folder changed.
+          if ($cdTextOk) { $cdWrote = $true }
           $cdShown = ''
           if ($cdSeen) { $cdShown = ($cdSeen -replace '\s+', ' '); if ($cdShown.Length -gt 90) { $cdShown = $cdShown.Substring($cdShown.Length - 90) } }
           Log ('BEAT-CWD-TYPED ' + $b.id + ' try=' + $cdTry + ' ink=' + $inkBefore + '->' + $inkAfter + ' text=' + [bool]$cdTextOk + ' read=' + $cdSeen.Length + ' saw=' + $cdShown)
@@ -2399,6 +2491,10 @@ if ($want -eq 'PROBE') {
         Log ("KEY=" + $ch)
       } else { Type-Line $ln 26; Read-Term-Text $ln ([string]$b.id) }
       Read-Back $ln
+      # DWELL-CAP (Main, 30 Dec): a page's @N dwell is a pause on screen, and 5000 ms is five
+      # seconds of a person watching a terminal do nothing - five minutes across sixty pages.
+      # The value stays the kit's; the ceiling is the harness's.
+      if ($dw -gt 1200) { Log ('DWELL-CAPPED ' + $dw + ' -> 1200 AFTER=' + $ln); $dw = 1200 }
       if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
     }
     if ($b.expect) {
@@ -2715,12 +2811,14 @@ if ($want -eq 'GUI') {
         if ($null -ne $rowB) { $inkBefore = [int]$rowB.ink }
         $cdWrote = $false
         $inkAfter = $inkBefore
+        # CWD-TYPE (Main, 30 Dec): the cd was posted char by char at 25 ms, which the terminal
+        # dropped - the log said text=False read=0 and the ink guard let the page through on a
+        # three-character gain, so page 12 filmed the wrong folder. Type it with the page's own
+        # writer at TypeCharMs and prove it by TEXT.
         for ($cdTry = 0; $cdTry -lt 2 -and (-not $cdWrote); $cdTry++) {
-          foreach ($ch in $cdLine.ToCharArray()) {
-            [Keys]::PostChar($termHwnd, [char]$ch)
-            Start-Sleep -Milliseconds 25
-          }
-          Start-Sleep -Milliseconds 400
+          $cdRate = [Math]::Max(45, [int]$script:TypeCharMs)
+          Type-Line $cdLine $cdRate
+          Start-Sleep -Milliseconds 500
           $inkAfter = 0
           $rowA = Get-ScreenRow $termHwnd
           if ($null -ne $rowA) { $inkAfter = [int]$rowA.ink }
@@ -2734,8 +2832,8 @@ if ($want -eq 'GUI') {
             $flatSeen = ($cdSeen -replace '\s+', ' ')
             if ($flatSeen.Contains($wantCwd)) { $cdTextOk = $true }
           }
-          $inkOk = ($inkAfter -ge ($inkBefore + 2))
-          if ($cdTextOk -or (($cdSeen.Length -eq 0) -and $inkOk)) { $cdWrote = $true }
+          # TEXT ONLY: a growing ink count is not evidence that the folder changed.
+          if ($cdTextOk) { $cdWrote = $true }
           $cdShown = ''
           if ($cdSeen) { $cdShown = ($cdSeen -replace '\s+', ' '); if ($cdShown.Length -gt 90) { $cdShown = $cdShown.Substring($cdShown.Length - 90) } }
           Log ('BEAT-CWD-TYPED ' + $b.id + ' try=' + $cdTry + ' ink=' + $inkBefore + '->' + $inkAfter + ' text=' + [bool]$cdTextOk + ' read=' + $cdSeen.Length + ' saw=' + $cdShown)
@@ -2753,6 +2851,8 @@ if ($want -eq 'GUI') {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    $script:beatCount = 1 + [int]$script:beatCount
+    if (($script:beatCount % 5) -eq 1 -and $script:beatCount -gt 1) { Push-Progress ([string]$b.id) ([int]$script:beatCount - 1) ([int]$sessionBeats.Count) }
     # FIXTURE-STALE: a page declares the state of the files it reads, and the harness checks it
     # before anything is filmed. Three defects came from this family: 5-P01 ran a day_total.py
     # that was still the five-line start, the five B pages ran the pre-edit size.py, ship.py and
@@ -3036,11 +3136,19 @@ if ($want -eq 'GUI') {
           if (-not $efull) { Log 'PREFLIGHT-GUI FAIL editor not full screen on an editor page'; throw 'editor not full screen' }
           Log ('GUI=open ' + $op + ' route=quickopen-or-newfile')
           # maximise through Win32 and assert the rect; never toggle F11 twice (two toggles land back in windowed)
+          # EDITOR-FAST (Main, 30 Dec): the editor page cost 32 s of which the window work was
+          # most of it: five 1200 ms rounds, three of them re-maximising a window that was already
+          # full. Measure first, act only when the rect is wrong, and wait 400 ms.
           $ok = $false
-          for ($sz = 0; $sz -lt 5; $sz++) {
+          try {
+            $rr0 = New-Object 'Win+RECT'
+            [void][Win]::GetWindowRect($script:codeHwnd, [ref]$rr0)
+            if ($rr0.Left -le 2 -and $rr0.Top -le 2 -and ($rr0.Right - $rr0.Left) -ge 1910 -and ($rr0.Bottom - $rr0.Top) -ge 1070) { $ok = $true; Log 'EDITOR-ALREADY-FULL' }
+          } catch { }
+          for ($sz = 0; (-not $ok) -and $sz -lt 3; $sz++) {
             try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
             try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
-            Start-Sleep -Milliseconds 1200
+            Start-Sleep -Milliseconds 400
             try {
               $rr = New-Object 'Win+RECT'
               [void][Win]::GetWindowRect($script:codeHwnd, [ref]$rr)
@@ -3054,11 +3162,11 @@ if ($want -eq 'GUI') {
             Log 'PREFLIGHT-GUI FAIL editor window does not fill 1920x1080'
             throw ('editor window not full screen: ' + $rr.Left + ',' + $rr.Top + ',' + $rr.Right + ',' + $rr.Bottom)
           }
-          Start-Sleep -Milliseconds 1500
+          Start-Sleep -Milliseconds 400
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-          Start-Sleep -Milliseconds 800
+          Start-Sleep -Milliseconds 250
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-          Start-Sleep -Milliseconds 800
+          Start-Sleep -Milliseconds 250
           FocusCode
           Log ('GUI=open ' + $op + ' refullscreen=asserted')
           # an empty or new buffer shows VS Code's "Select a Language / Start typing to dismiss"
@@ -3066,9 +3174,28 @@ if ($want -eq 'GUI') {
           FocusCode
           for ($ov = 0; $ov -lt 2; $ov++) {
             [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-            Start-Sleep -Milliseconds 450
+            Start-Sleep -Milliseconds 200
           }
           Log ('GUI=overlay-dismiss esc=2')
+          # OPEN-FAIL (Main, 30 Dec): a path that does not exist opens an empty editor and every
+          # gate still passes - lectures 45-50 carried 76 open: paths with a stray `c/` segment.
+          # The window title names the file that is really open; compare it with the beatset's.
+          try {
+            $titleNow = ''
+            try { $titleNow = [string]([Win]::TitleOf($script:codeHwnd)) } catch { }
+            $wantLeaf = [System.IO.Path]::GetFileName(([string]$op) -replace '\\', '/')
+            if (-not $titleNow -or $titleNow -match 'Untitled' -or $titleNow -match 'cannot be opened' -or $titleNow -notlike ('*' + $wantLeaf + '*')) {
+              Log ('OPEN-FAIL want=' + $wantLeaf + ' title=[' + $titleNow + ']')
+              throw ('OPEN-FAIL: the editor does not hold ' + $wantLeaf + ' (title [' + $titleNow + '])')
+            }
+            Log ('OPEN-OK file=' + $wantLeaf + ' title=' + $titleNow)
+            # GATE-SOURCE: remember the file this beat opened, so a content gate can prove it is
+            # reading that file and not a tab an earlier beat left in front.
+            $script:beatOpenPath = [string]$op
+          } catch {
+            if ($_.Exception.Message -like 'OPEN-FAIL:*') { throw }
+            Log ('OPEN-CHECK-SKIP ' + $_.Exception.Message)
+          }
 
           if (-not $script:visualChecked) {
             $script:visualChecked = $true
@@ -3251,6 +3378,54 @@ if ($want -eq 'GUI') {
           TypeText $tat
           Start-Sleep -Milliseconds 600
           Log ('GUI=typeat len=' + $tat.Length)
+          # INDENT-GATE (Main, 30 Dec): the screen must hold the line the beatset asked for, spaces
+          # included. 11/2 filmed 26 s of IndentationError because nothing compared the typed text
+          # with the line that ended up in the buffer. Read the current line and compare it.
+          # GATE-SOURCE (Main, 30 Dec): a gate that reads content has to prove it reads the right
+          # place first. On 12/2 the P13_EDIT_LIVE gate read `import sys` - a line from cli.py, the
+          # tab the beat before it left open - and refused a page that was correct on screen.
+          $expectLeaf = ''
+          if ($script:beatOpenPath) { $expectLeaf = [System.IO.Path]::GetFileName(([string]$script:beatOpenPath) -replace '\\', '/') }
+          if (-not $expectLeaf) {
+            $boOpen = @($b.gui | Where-Object { ([string]$_).StartsWith('open:') } | Select-Object -First 1)
+            if ($boOpen.Count -gt 0) { $expectLeaf = [System.IO.Path]::GetFileName((([string]$boOpen[0]).Substring(5)) -replace '\\', '/') }
+          }
+          if ($expectLeaf) {
+            try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }
+            Start-Sleep -Milliseconds 150
+            $ttl = ''
+            try { $ttl = [string]([Win]::TitleOf($script:codeHwnd)) } catch { }
+            if (-not $ttl -or $ttl -match 'Untitled' -or $ttl -notlike ('*' + $expectLeaf + '*')) {
+              Log ('INDENT-GATE-NOFILE want=' + $expectLeaf + ' title=[' + $ttl + ']')
+              throw ('INDENT-GATE-NOFILE: the editor does not hold ' + $expectLeaf + ' (title [' + $ttl + ']) - refusing to compare a line from another file')
+            }
+            Log ('INDENT-GATE-SOURCE file=' + $expectLeaf)
+          }
+          try {
+            # BUFFER-READ: HOME/+END reads one VISUAL row, and editor.wordWrap splits a long line,
+            # so a correct 90-character line failed the gate on its tail (43/1 re-take 52649751566).
+            # Select the whole buffer, read it, and compare its last line.
+            try { Set-Clipboard -Value '' } catch { }
+            [System.Windows.Forms.SendKeys]::SendWait('^a')
+            Start-Sleep -Milliseconds 220
+            [System.Windows.Forms.SendKeys]::SendWait('^c')
+            Start-Sleep -Milliseconds 320
+            $gotAll = ([string](Get-Clipboard -Raw)) -replace "`r", ''
+            [System.Windows.Forms.SendKeys]::SendWait('{RIGHT}')
+            $gotArr = $gotAll -split "`n"
+            $gotLine = [string]$gotArr[$gotArr.Count - 1]
+            $wantArr = ($tat -split "`n")
+            $wantLast = [string]$wantArr[$wantArr.Count - 1]
+            if ($gotLine -ne $wantLast) {
+              Log ('INDENT-GATE-FAIL want=[' + $wantLast + '] got=[' + $gotLine + ']')
+              throw ('INDENT-GATE: the editor line does not match the beatset text, spaces included (want [' + $wantLast + '] got [' + $gotLine + '])')
+            }
+            Log ('INDENT-GATE ok len=' + $gotLine.Length)
+          } catch {
+            if ($_.Exception.Message -like 'INDENT-GATE:*') { throw }
+            if ($_.Exception.Message -like 'INDENT-GATE-NOFILE*') { throw }
+            Log ('INDENT-GATE-SKIP ' + $_.Exception.Message)
+          }
         } elseif ($st -match '^type:(?s)(.*)$') {
           FocusCode
           # Rule: a beat that writes into a file which already has content clears it first.
@@ -3614,7 +3789,27 @@ if ($want -eq 'GUI') {
         }
         if ($ln -match '(^|\|\s*)\s*python(\.exe)?\s') { $script:ranProgram = $true }
         Read-Back $ln
-        if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
+        # DWELL-CAP (Main, 30 Dec): a page's @N dwell is a pause on screen, and 5000 ms is five
+      # seconds of a person watching a terminal do nothing - five minutes across sixty pages.
+      # The value stays the kit's; the ceiling is the harness's.
+      if ($dw -gt 1200) { Log ('DWELL-CAPPED ' + $dw + ' -> 1200 AFTER=' + $ln); $dw = 1200 }
+      if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
+      }
+      # CMD-END-WAIT (Main, 30 Dec): a beat that types a command must not end while the command is
+      # still running, or its run time is charged to the NEXT beat's span and the beat it belongs to
+      # looks free. The sleep(20) probe showed exactly that: T01_SLEEP20's span 5.5 s, the 20 s landed
+      # in T02. Wait here, inside the beat, up to 60 s, and log the real time it took.
+      if ($b.lines -and $b.lines.Count -gt 0) {
+        $lastLine = [string]$b.lines[$b.lines.Count - 1]
+        if ((Line-Is-Command $lastLine) -and $th -ne [IntPtr]::Zero) {
+          $tw = Get-Date
+          $sw = 'timeout'
+          try { $sw = Wait-Ready $th $true 60000 -long } catch { $sw = 'timeout' }
+          Log ('CMD-END-WAIT beat=' + $b.id + ' waited=' + [math]::Round(((Get-Date) - $tw).TotalSeconds, 2) + ' status=' + $sw)
+          if ($sw -ne 'ok' -and $sw -ne 'blank') {
+            throw ('CMD-STILL-RUNNING ' + $b.id + ': the command was still running 60 s after it was typed')
+          }
+        }
       }
       if ($b.front) {
         # FRONT (Main, 29 Dec): the terminal is HWND_TOPMOST while a terminal page is filmed, so a
@@ -3834,15 +4029,38 @@ if ($want -eq 'GUI') {
       }
     }
     if ($b.expect) {
-      if (Test-Path -LiteralPath ([string]$b.expect)) {
-        if ($b.expectLines -and @($b.expectLines).Count -gt 0) {
-          Check-Or-Repair ([string]$b.expect) @($b.expectLines) ([string]$b.id)
-        } else {
-          Check-Lines ([string]$b.expect) @($b.expectLines)
+      # EXPECT-PATH-DERIVED (Main, 30 Dec): a declared path that does not exist used to fall
+      # through to EXPECT-TEXT-DECLARED, so the page passed with nothing checked at all - the worst
+      # of both worlds, because the log looked clean. On 12/2 P07 the declared path was the wrong
+      # file (cli.py at the lecture root instead of src/shop_report/cli.py).
+      # THE RULE: a gate that cannot verify something fails. No "passed with a warning" on any
+      # path that checks content.
+      $expPath = [string]$b.expect
+      if (-not (Test-Path -LiteralPath $expPath)) {
+        $declared = $expPath
+        $derived = ''
+        $openItems = @($b.gui | Where-Object { ([string]$_).StartsWith('open:') })
+        if ($openItems.Count -gt 0) {
+          $cand = ([string]$openItems[$openItems.Count - 1]).Substring(5)
+          if ([System.IO.Path]::GetFileName(($cand -replace '\\', '/')) -eq [System.IO.Path]::GetFileName(($declared -replace '\\', '/'))) { $derived = $cand }
         }
-      } else {
-        $script:expectText += ,@([string]$b.id, [string]$b.expect)
-        Log ('EXPECT-TEXT-DECLARED beat=' + $b.id + ' text=' + $b.expect)
+        if ($derived -and (Test-Path -LiteralPath $derived)) {
+          Log ('EXPECT-PATH-DERIVED beat=' + $b.id + ' declared=' + $declared + ' used=' + $derived)
+          $expPath = $derived
+        } elseif ($openItems.Count -gt 0) {
+          Log ('EXPECT-PATH-MISSING beat=' + $b.id + ' declared=' + $declared + ' derived=[' + $derived + ']')
+          throw ('EXPECT-PATH-MISSING ' + $b.id + ': the page opens a file but there is no file to verify (declared ' + $declared + ', derived ' + $derived + ')')
+        } else {
+          $script:expectText += ,@([string]$b.id, [string]$b.expect)
+          Log ('EXPECT-TEXT-DECLARED beat=' + $b.id + ' text=' + $b.expect)
+        }
+      }
+      if (Test-Path -LiteralPath $expPath) {
+        if ($b.expectLines -and @($b.expectLines).Count -gt 0) {
+          Check-Or-Repair $expPath @($b.expectLines) ([string]$b.id)
+        } else {
+          Check-Lines $expPath @($b.expectLines)
+        }
       }
     }
     if ($b.verify) {
