@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""needs_gate.py - refuse a lecture whose env installs less than its code imports.
+
+Main, 30 Dec: "needs.txt must be a superset of the modules the lecture's own
+requirements.txt names, and verify must import every one that the code imports."
+
+Why this exists. Lecture 42 part one shipped a needs.txt with one word in it,
+`deltalake`. The env gate installed it, verified `python -c "import deltalake"`,
+logged ENV-OK - and the film died four minutes later on
+`ModuleNotFoundError: No module named 'pyarrow'`, because shop.py imports pyarrow
+and nothing had ever asked for it. The gate passed on the question it was told to
+ask. This gate asks the question the film will ask.
+
+What it checks, per lecture folder (assets/lNN):
+  1. Every distribution named in the lecture's own requirements.txt (the one the
+     start script writes into the lecture folder) is named in needs.txt.
+  2. Every third-party module imported by the lecture's code - the shipped .py
+     files and the .py files the start script embeds - is provided by needs.txt,
+     either directly or as the extra of an entry (pyiceberg[pyarrow] provides
+     pyarrow).
+
+A lecture with no needs.txt passes only when it imports nothing third-party.
+Modules the lecture itself writes (shop.py, medallion.py, ...) are not
+requirements; stdlib is not a requirement. A module the lecture names as a
+`.py` file anywhere in its own text is one the learner writes on camera, so it
+is not a requirement either - that is how `check_lecture_38.py` imports
+`diagnose` and `investigate`, and how `check_prices.py` imports `prices`.
+
+usage: needs_gate.py [ASSETS_DIR ...]        default: assets/
+Exit 0 = every lecture covered. Exit 1 = at least one gap, printed as
+`NEEDS-GAP <lecture> <module> not provided by needs.txt`.
+"""
+import ast
+import os
+import re
+import sys
+
+STDLIB = set(getattr(sys, 'stdlib_module_names', ()))
+
+EMBEDDED = re.compile(r"FILES\[['\"]([^'\"]+)['\"]\]\s*=\s*r?'''(.*?)'''", re.S)
+
+
+def entries(text):
+    """requirement lines -> {dist: set(provided module names)}"""
+    out = {}
+    for raw in text.splitlines():
+        line = raw.split('#', 1)[0].strip()
+        if not line:
+            continue
+        name = re.split(r'[<>=!~;\s\[]', line, 1)[0].lower().replace('-', '_')
+        if not name:
+            continue
+        extras = set()
+        m = re.search(r'\[([^\]]*)\]', line)
+        if m:
+            extras = {e.strip().lower().replace('-', '_') for e in m.group(1).split(',') if e.strip()}
+        out.setdefault(name, set()).update({name} | extras)
+    return out
+
+
+def imports_of(src):
+    mods = set()
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return None
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for a in node.names:
+                mods.add(a.name.split('.')[0])
+        elif isinstance(node, ast.ImportFrom):
+            if node.level == 0 and node.module:
+                mods.add(node.module.split('.')[0])
+    return mods
+
+
+def check_lecture(path):
+    name = os.path.basename(path)
+    py = [f for f in os.listdir(path) if f.endswith('.py')]
+    local = {f[:-3] for f in py}
+    embedded = {}
+    for f in py:
+        try:
+            src = open(os.path.join(path, f), encoding='utf-8', errors='replace').read()
+        except OSError:
+            continue
+        for fname, body in EMBEDDED.findall(src):
+            embedded[fname] = body
+    local |= {f[:-3] for f in embedded if f.endswith('.py')}
+    # A module the lecture names as <name>.py is written by the learner on camera.
+    for src in [open(os.path.join(path, f), encoding='utf-8', errors='replace').read() for f in py]:
+        local |= set(re.findall(r'\b([A-Za-z_]\w*)\.py\b', src))
+    for body in embedded.values():
+        local |= set(re.findall(r'\b([A-Za-z_]\w*)\.py\b', body))
+
+    imported, unparsed = set(), []
+    sources = [(f, open(os.path.join(path, f), encoding='utf-8', errors='replace').read()) for f in py]
+    sources += [(f, b) for f, b in embedded.items() if f.endswith('.py')]
+    for fname, src in sources:
+        mods = imports_of(src)
+        if mods is None:
+            unparsed.append(fname)
+            continue
+        imported |= mods
+    third = {m for m in imported if m not in STDLIB and m not in local}
+
+    needs_path = os.path.join(path, 'needs.txt')
+    needs = {}
+    if os.path.exists(needs_path):
+        needs = entries(open(needs_path, encoding='utf-8').read())
+    provided = set().union(*needs.values()) if needs else set()
+
+    req_text = embedded.get('requirements.txt')
+    req = entries(req_text) if req_text else {}
+    req_dists = set(req)
+
+    gaps = []
+    for d in sorted(req_dists - set(needs)):
+        gaps.append((d, 'named in the lecture requirements.txt'))
+    for m in sorted(third):
+        if m not in provided:
+            gaps.append((m, 'imported by the lecture code'))
+    for fname in unparsed:
+        if fname in py:
+            gaps.append((fname, 'UNPARSED shipped file - cannot prove its imports'))
+        else:
+            print('NEEDS-WARN %s %s is a learner file that does not parse yet' % (name, fname))
+
+    return name, sorted(third), sorted(req_dists), gaps
+
+
+def main(argv):
+    roots = argv[1:] or ['assets']
+    lectures = []
+    for root in roots:
+        if os.path.isdir(os.path.join(root, 'l42')):
+            lectures += [os.path.join(root, d) for d in sorted(os.listdir(root)) if d.startswith('l')]
+        elif os.path.isdir(root):
+            lectures.append(root)
+    fails = 0
+    for path in lectures:
+        name, third, req, gaps = check_lecture(path)
+        if gaps:
+            fails += 1
+            for mod, why in gaps:
+                print('NEEDS-GAP %s %s not provided by needs.txt (%s)' % (name, mod, why))
+        else:
+            print('NEEDS-OK %s third_party=%s requirements=%s' % (
+                name, ','.join(third) or '-', ','.join(req) or '-'))
+    print('NEEDS-GATE %s lectures=%d failing=%d' % ('FAIL' if fails else 'PASS', len(lectures), fails))
+    return 1 if fails else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

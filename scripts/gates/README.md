@@ -93,3 +93,29 @@ Exit 0 = clean, 1 = something on screen, 2 = could not run.
 
 Mandatory on every film: a take that shows an error is thrown away and re-filmed, never repaired
 after the fact.
+
+## needs_gate.py — the env installs everything the lecture imports
+
+    python3 scripts/gates/needs_gate.py assets/
+
+Refuses a lecture whose `assets/lNN/needs.txt` names less than the lecture needs.
+Two checks per lecture folder:
+
+1. Every distribution in the lecture's own `requirements.txt` (the one the start
+   script writes into the lecture folder) is named in `needs.txt`.
+2. Every third-party module imported by the lecture's code — the shipped `.py`
+   files and the `.py` files the start script embeds — is provided by
+   `needs.txt`, directly or as an extra (`pyiceberg[pyarrow]` provides `pyarrow`).
+
+Modules the lecture writes itself, and modules it names as `<name>.py` anywhere in
+its text (the learner's files), are not requirements; neither is stdlib.
+
+Exit 0 = every lecture covered, printed as `NEEDS-OK lNN third_party=... requirements=...`.
+Exit 1 = at least one gap, printed as `NEEDS-GAP lNN <module> not provided by needs.txt (<why>)`.
+
+It exists because lecture 42 part one shipped `needs.txt` with one word in it,
+`deltalake`. The env gate installed it, verified `import deltalake`, logged
+`ENV-OK`, and the film died four minutes later on
+`ModuleNotFoundError: No module named 'pyarrow'` — `shop.py` imports pyarrow and
+nothing had asked for it. A verify that names fewer modules than the code imports
+passes on the wrong question; this gate asks the question the film will ask.
