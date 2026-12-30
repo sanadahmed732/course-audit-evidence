@@ -3,8 +3,18 @@
 
 Usage:  python measure_film.py <film.mp4> [--json]
 
-Prints one line per number. Any field it cannot measure prints UNMEASURABLE
-and the script exits non-zero, so a pipeline cannot pass a film it never measured.
+Prints one line per number. A field it cannot measure prints UNMEASURABLE and is
+reported as unmeasurable, not as a failure: a film with no silence has no silence
+for PAGE_CHANGE_IN_SILENCE to look in, and a capture take has no segments for
+PAD_TOTAL to compare against, and neither is a defect in the film. A field that is
+measured and out of bounds - a page change inside a real silence, a duration that
+cannot be read, pages that cannot be sampled - fails the film and the script exits
+non-zero.
+
+Main, 30 Dec: "a thing that cannot be measured yet is not a failure, and 'I cannot
+answer' is not 'the answer is bad'." Before this, a clean zero-silence film exited
+FAILED on PAGE_CHANGE_IN_SILENCE alone, and a measured page change inside silence
+was printed but never failed anything.
 """
 import json
 import os
@@ -107,6 +117,7 @@ def main():
     film = sys.argv[1]
     as_json = "--json" in sys.argv
     failed = []
+    unmeasured = []
     out = {"film": os.path.basename(film)}
 
     dur = duration(film)
@@ -138,6 +149,7 @@ def main():
         print("SILENCE_MINUS_PAD %.1f %%" % (pct - ((100.0 * pad / dur) if dur else 0.0)))
     else:
         print("PAD_TOTAL UNMEASURABLE (pass <segdir>/normalize.json as the second argument)")
+        unmeasured.append("pad_total")
     print("SILENCE_GAPS_OVER_2S %d" % len(bad))
     print("LONGEST_SILENCE %.2f s at %.2f s" % (longest[1], longest[0]))
     print("LONGEST_SILENCE_IN_SEGMENT %.2f s at %.2f s" % (longest[1], longest[0]))
@@ -171,15 +183,22 @@ def main():
             print("PAGE_CHANGE_IN_SILENCE %d" % page_changes_in_silence)
             out["page_change_in_silence"] = page_changes_in_silence
             out["page_change_in_silence_list"] = hits[:20]
+            if page_changes_in_silence:
+                failed.append("page_change_in_silence")
         else:
-            print("PAGE_CHANGE_IN_SILENCE UNMEASURABLE")
-            failed.append("page_change_in_silence")
+            print("PAGE_CHANGE_IN_SILENCE UNMEASURABLE (no silence of %.1f s or more in this film)" % GAP_BAD)
+            unmeasured.append("page_change_in_silence")
 
+    out["unmeasurable"] = unmeasured
     if as_json:
         print(json.dumps(out, ensure_ascii=False))
     if failed:
         print("FAILED: %s" % ", ".join(failed))
         return 1
+    if unmeasured:
+        print("MEASURE-STATUS PASS unmeasurable=%s" % ",".join(unmeasured))
+    else:
+        print("MEASURE-STATUS PASS")
     return 0
 
 
