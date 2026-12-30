@@ -1956,15 +1956,24 @@ function Get-PromptSignal([IntPtr]$h) {
   # that owns the line - it reads zero ink on a cleared screen and settles on leftover output. The
   # terminal's own text can. Same three names the take uses: clipboard-prompt, clipboard-still-running,
   # blank. A read that fails is not a signal, and a gate that cannot verify fails.
-  if ($h -eq [IntPtr]::Zero) { return @{ signal = 'read-failed'; text = 'no-handle' } }
-  $t = $null
-  try { $t = Get-TermText $h } catch { return @{ signal = 'read-failed'; text = ([string]$_.Exception.Message) } }
-  if ($null -eq $t) { return @{ signal = 'read-failed'; text = 'clipboard-not-held' } }
-  $lines = @(($t -split "`r?`n") | Where-Object { $_.Trim().Length -gt 0 })
-  if ($lines.Count -eq 0) { return @{ signal = 'blank'; text = '' } }
-  $last = [string]$lines[$lines.Count - 1]
-  if ($last -match '\$\s*$') { return @{ signal = 'clipboard-prompt'; text = $last } }
-  return @{ signal = 'clipboard-still-running'; text = $last }
+  # TOOL-FAILURE-IS-NOT-EVIDENCE (Main, 30 Dec 04:47): a read that comes back empty says the copy
+  # failed, not that a program owns the line. Retry twice, half a second apart, and only then call
+  # it blank - and blank never fails a take on its own.
+  if ($h -eq [IntPtr]::Zero) { return @{ signal = 'blank'; text = 'no-handle' } }
+  for ($k = 0; $k -lt 3; $k++) {
+    $t = $null
+    try { $t = Get-TermText $h } catch { $t = $null }
+    if ($null -ne $t) {
+      $lines = @(($t -split "`r?`n") | Where-Object { $_.Trim().Length -gt 0 })
+      if ($lines.Count -gt 0) {
+        $last = [string]$lines[$lines.Count - 1]
+        if ($last -match '\$\s*$') { return @{ signal = 'clipboard-prompt'; text = $last } }
+        return @{ signal = 'clipboard-still-running'; text = $last }
+      }
+    }
+    if ($k -lt 2) { Start-Sleep -Milliseconds 500 }
+  }
+  return @{ signal = 'blank'; text = '' }
 }
 
 function Cmd-Clock {
@@ -2029,13 +2038,15 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
         # The next line is a shell command. Before refusing, ask the terminal itself: the pixels
         # settle on leftover output while the shell is idle (that is how `cd 12` was killed).
         $sig1 = Get-PromptSignal $h
-        if ($sig1.signal -eq 'clipboard-prompt') {
-          Log ('CMD-END-WAIT beat=' + $script:beatIdNow + ' waited=' + $waited + ' signal=clipboard-prompt line=[' + $sig1.text + ']')
-          $script:beatReadyOk = $true
-          return 'ok'
-        }
         Log ('CMD-END-WAIT beat=' + $script:beatIdNow + ' waited=' + $waited + ' signal=' + $sig1.signal + ' line=[' + $sig1.text + ']')
-        throw ('CMD-STILL-RUNNING waited=' + $waited + ' s signal=' + $sig1.signal + ' - the prompt never came back and the terminal text does not end in one')
+        if ($sig1.signal -eq 'clipboard-still-running') {
+          throw ('CMD-STILL-RUNNING waited=' + $waited + ' s signal=clipboard-still-running - the terminal text does not end in a prompt')
+        }
+        # clipboard-prompt, or a read that could not be made: the row itself is the evidence here.
+        # A row that holds ink and has not changed for 3.5 s is an idle shell on this image.
+        Log ('PROMPT-UNVERIFIED beat=' + $script:beatIdNow + ' signal=' + $sig1.signal + ' row-ink=' + $row.ink + ' stable-ms=' + $stable + ' - the row is the evidence, not the failed read')
+        $script:beatReadyOk = $true
+        return 'ok'
       }
       Start-Sleep -Milliseconds 180
     }
@@ -2079,13 +2090,16 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
       # terminal's own text is. A trailing prompt means the shell is idle whatever the row shows.
       $sigL = Get-PromptSignal $h
       $wL = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
-      if ($sigL.signal -eq 'clipboard-prompt') {
-        Log ('CMD-END-WAIT beat=' + $script:beatIdNow + ' waited=' + $wL + ' signal=clipboard-prompt line=[' + $sigL.text + ']')
-        $script:beatReadyOk = $true
-        return 'ok'
-      }
       Log ('CMD-END-WAIT beat=' + $script:beatIdNow + ' waited=' + $wL + ' signal=' + $sigL.signal + ' line=[' + $sigL.text + ']')
-      throw ('CMD-STILL-RUNNING waited=' + $wL + ' s signal=' + $sigL.signal + ' - the prompt never came back and the terminal text does not end in one')
+      if ($sigL.signal -eq 'clipboard-still-running') {
+        throw ('CMD-STILL-RUNNING waited=' + $wL + ' s signal=clipboard-still-running - the terminal text does not end in a prompt')
+      }
+      # A read that could not be made is not a program holding the line (Main, 30 Dec 04:47). The
+      # pixel row is the evidence: a row with ink that has stood still is an idle shell.
+      Log ('PROMPT-UNVERIFIED beat=' + $script:beatIdNow + ' signal=' + $sigL.signal + ' row-ink=' + $row.ink + ' stable-ms=' + $stable + ' - the row is the evidence, not the failed read')
+      if ($maxInk -lt 3) { return 'blank' }
+      $script:beatReadyOk = $true
+      return 'ok'
     }
     # ONE LINE PER EVENT (Main, 30 Dec): the timeout was logged here and the catch below logged
     # PROMPTWAIT=error for the same wait, so one lost wait read as two faults (151 errors next to
@@ -2246,6 +2260,7 @@ if (Test-Path $bsFile) {
     $dryFails = @()
     $checked = 0
     $willExist = @{}
+    $dryMirror = @{}
     $written = 0
     if ($bs.prestage) {
       foreach ($pc in @($bs.prestage)) {
@@ -2321,6 +2336,33 @@ if (Test-Path $bsFile) {
         if ($c -match '^mkdir\s+(.+)$') { $made += ($matches[1] -split '\s+') }
         elseif ($c -match '^touch\s+(.+)$') { $made += ($matches[1] -split '\s+') }
         elseif ($c -match '>\s*([\w./-]+)\s*$') { $made += $matches[1] }
+        elseif ($c -match '^git\s+clone\s+(.+)$') {
+          # CLONE-MIRROR (Main, 30 Dec 04:47): `git clone -q . ../bike-copy` copies the repo the page
+          # stands in, so every committed file is in the new folder. The dry run cannot read a clone,
+          # so it records the destination as a mirror of its source and judges paths under it against
+          # that source. Without this, lecture 48 part two was refused for load_raw.py and ask.py -
+          # files the clone carries.
+          $cargs = @(($matches[1] -split '\s+') | Where-Object { $_ -and -not $_.StartsWith('-') })
+          if ($cargs.Count -ge 1) {
+            $srcRel = [string]$cargs[0]
+            $dstRel = ''
+            if ($cargs.Count -ge 2) { $dstRel = [string]$cargs[$cargs.Count - 1] }
+            if ($dstRel) {
+              $srcAbs = $srcRel
+              if ($srcAbs -notmatch '^/' -and $srcAbs -notmatch '^[A-Za-z]:') { $srcAbs = "$lineBase1/$srcAbs" }
+              $srcAbs = ($srcAbs -replace '^/c/','C:/') -replace '//','/'
+              try { $srcAbs = ([System.IO.Path]::GetFullPath($srcAbs)) -replace '\\','/' } catch { }
+              $dstAbs = $dstRel
+              if ($dstAbs -notmatch '^/' -and $dstAbs -notmatch '^[A-Za-z]:') { $dstAbs = "$lineBase1/$dstAbs" }
+              $dstAbs = ($dstAbs -replace '^/c/','C:/') -replace '//','/'
+              try { $dstAbs = ([System.IO.Path]::GetFullPath($dstAbs)) -replace '\\','/' } catch { }
+              $dryMirror[$dstAbs.ToLower()] = $srcAbs
+              $willExist[$dstAbs.ToLower()] = 1
+              $written++
+              Log ('DRYRUN-CLONE dest=' + $dstAbs + ' mirrors=' + $srcAbs)
+            }
+          }
+        }
         elseif ($c -match '^(cp|mv)\s+(.+)$') {
           # `cp ../a.py ../b.py .` is how a page moves its two files in: the destination is the
           # last word, and a destination of '.' or 'dir/' keeps each source's own name.
@@ -2421,6 +2463,14 @@ if (Test-Path $bsFile) {
           try { $abs = ([System.IO.Path]::GetFullPath($abs)) -replace '\\','/' } catch { }
           $checked++
           $key = ($abs -replace '//','/').ToLower()
+          # CLONE-MIRROR: a path inside a cloned folder is judged against the folder it came from.
+          foreach ($mk in @($dryMirror.Keys)) {
+            if ($key.StartsWith($mk + '/')) {
+              $abs = ([string]$dryMirror[$mk] + $key.Substring($mk.Length))
+              $key = $abs.ToLower()
+              break
+            }
+          }
           $ok = (Test-Path -LiteralPath $abs) -or $willExist.ContainsKey($key)
           # a folder is not always named on its own line: `save:scripts/read.py` creates scripts/.
           # Without this, `cd scripts` was refused on a folder the run itself had just made.
@@ -3140,7 +3190,20 @@ if ($want -eq 'GUI') {
           # a missing target used to take the Ctrl+N route and type into Untitled-1: the learner saw
           # writing in a file that does not exist (runs 52561651802, 52570303676). Only a page that
           # saves a new file on camera may open a path that is not there yet.
-          $savesNew = @($b.gui | Where-Object { $_ -match '^key:\^s' }).Count -gt 0
+          # PAGE-SCOPE (Main, 30 Dec 04:47): a page is often split over several beats and only the
+          # last one saves (12-P02 opens and writes, 12-P02B continues, 12-P02C holds key:^s). The
+          # question is whether the PAGE saves a new file, not whether this beat does.
+          $savesNew = $false
+          $pgOpen = [string]$b.page
+          if ($pgOpen) {
+            foreach ($pbOpen in $sessionBeats) {
+              if ([string]$pbOpen.page -ne $pgOpen) { continue }
+              if (@($pbOpen.gui | Where-Object { $_ -match '^key:\^s' }).Count -gt 0) { $savesNew = $true; break }
+            }
+          } else {
+            $savesNew = @($b.gui | Where-Object { $_ -match '^key:\^s' }).Count -gt 0
+          }
+          if (-not $exists -and -not $savesNew) { Log ('EDITOR-OPEN-MISSING-PAGE page=' + $pgOpen + ' no save in this page') }
           if (-not $exists -and -not $savesNew) {
             Log ('EDITOR-OPEN-MISSING target=' + $op + ' path=' + $winPath)
             throw ('EDITOR-OPEN-MISSING: refusing to record, this page opens a file that is not on disk: ' + $winPath)
