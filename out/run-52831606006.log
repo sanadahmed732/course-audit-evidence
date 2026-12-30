@@ -1788,3 +1788,228 @@ ok
 20:31:43 GUI=wait 1200
 20:31:44 SAVE-EDITOR beat=P19_C1
 20:31:45 BEAT_START=P19_C2 AT=724.157
+20:31:47 PUSH-OK beat=P19_C2 55/90 branch=capture/l42 add=0 commit=0
+20:31:47 FIXTURE-OK P19_C2
+20:31:47 TYPE-MS beat=P19_C2 ms=65
+20:31:48 GUI=wait 600
+20:31:48 GUIOPEN target=C:/de-course/lecture-42/medallion.py exists=True rel=medallion.py
+20:31:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:31:49 GUI=cli-open target=C:\de-course\lecture-42\medallion.py
+20:31:51 GUI=probe0 opened=True title=medallion.py - de-course - Visual Studio Code [Administrator]
+20:31:51 GUI=cli-open medallion.py opened=True
+20:31:51 GUIWINDOW=0,0,1920,1080 FULL=True title medallion.py - de-course - Visual Studio Code [Administrator]
+20:31:51 GUI=open C:/de-course/lecture-42/medallion.py route=quickopen-or-newfile
+20:31:51 EDITOR-ALREADY-FULL
+20:31:51 GUIWINDOW=,,, HWND=262620
+20:31:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:31:52 GUI=open C:/de-course/lecture-42/medallion.py refullscreen=asserted
+20:31:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:31:53 GUI=overlay-dismiss esc=2
+20:31:53 OPEN-OK file=medallion.py title=medallion.py - de-course - Visual Studio Code [Administrator]
+20:31:54 GUI=wait 1500
+20:31:54 KEY=P19_C2 value=^g
+20:31:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:31:55 GUI=key ^g
+20:31:55 KEY=P19_C2 value=37
+20:31:55 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:31:56 GUI=key 37
+20:31:56 KEY=P19_C2 value={ENTER}
+20:31:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:31:57 GUI=key {ENTER}
+20:31:57 KEY=P19_C2 value={END}
+20:31:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:31:58 GUI=key {END}
+20:31:58 KEY=P19_C2 value={ENTER}
+20:31:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:31:58 GUI=key {ENTER}
+20:31:58 KEY=P19_C2 value={HOME}
+20:31:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:31:59 GUI=key {HOME}
+20:31:59 KEY=P19_C2 value={HOME}
+20:31:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:32:00 GUI=key {HOME}
+20:32:00 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:32:07 TYPE-PACE chars=74 steadyMs=6913 perchar=95 typeMs=65
+20:32:08 GUI=typeat len=74
+20:32:08 INDENT-GATE-SOURCE file=medallion.py
+20:32:08 INDENT-PENDING beat=P19_C2 chars=74 file=[C:\de-course\lecture-42\medallion.py] pending=1
+20:32:08 GUI=wait 500
+20:32:08 KEY=P19_C2 value=^s
+20:32:08 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:32:09 GUI=typed len=1779 path=C:\de-course\lecture-42\medallion.py
+20:32:11 GUI=savecheck path=C:\de-course\lecture-42\medallion.py bytes=1726 buffer=[medallion.py - de-course - Visual Studio Code [Administrator]] typed-as=[C:\de-course\lecture-42\medallion.py]
+20:32:11 OPEN-OK file=medallion.py title=[medallion.py - de-course - Visual Studio Code [Administrator]] after=save
+20:32:12 INDENT-PARSE why=save file=medallion.py ext=.py result=ok
+20:32:12 INDENT-GATE ok why=save file=medallion.py lines=1
+20:32:12 INDENT-GATE-DONE why=save files=1 lines=1
+20:32:12 GUI=file-after path=C:\de-course\lecture-42\medallion.py chars=1726 sha=40f398a00f6e394674c3b8b823a87314d8937603b6f74dae11180cb885dd9826
+20:32:12 GUI=file-text """Part one: six steps through bronze, silver and gold, on Delta tables.""" | import json |  | import duckdb | from deltalake import DeltaTable, write_deltalake |  |  | def to_bronze(rows, source_file): |     """Keep every row as it arrived, plus where it came from.""" |     bronze = None |     # the text itself, its file, and its line in that file |     lines = enumerate(rows, start=1) |     bronze = [{"payload": json.dumps(row), "source_file": source_file, "line": n} for n, row in lines] |     return bronze |  |  | def append(path, table): |     """Add rows to a Delta table, as one commit.""" |     # new files first, then one new line in the log |     write_deltalake(path, table, mode="append") |  |  | def newest(rows): |     """Return one row for every order: its latest version.""" |     latest = None |     # number the versions of each order, keep number one |     order = "PARTITION BY order_id ORDER BY updated_at DESC, line DESC" |     query = f"SELECT * FROM rows QUALIFY row_number() OVER ({order}) = 1" |     latest = duckdb.sql(query).to_arrow_table() |     return latest |  |  | def merge(path, rows): |     """Insert new orders, update changed ones, and leave the rest alone.""" |     result = None |     # match by order, and never let an old version win |     plan = DeltaTable(path).merge(rows, "new.order_id = old.order_id", "new", "old") |     plan = plan.when_matched_update_all("new.updated_at > old.updated_at") |     return result |  |  | def sales_by_city(silver): |     """The gold table: one line for every city, cancelled orders out.""" |     gold = None |     # one question, already answered |     return gold |  |  | def read_version(path, version): |     """Open the table as it was at an older version.""" |     old = None |     # every commit is still a readable table |     return old |
+20:32:13 GUI=wait 1200
+20:32:14 SAVE-EDITOR beat=P19_C2
+20:32:15 BEAT_START=P19_C3 AT=753.844
+20:32:15 FIXTURE-OK P19_C3
+20:32:15 TYPE-MS beat=P19_C3 ms=72
+20:32:16 GUI=wait 600
+20:32:16 GUIOPEN target=C:/de-course/lecture-42/medallion.py exists=True rel=medallion.py
+20:32:16 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:32:17 GUI=cli-open target=C:\de-course\lecture-42\medallion.py
+20:32:19 GUI=probe0 opened=True title=medallion.py - de-course - Visual Studio Code [Administrator]
+20:32:19 GUI=cli-open medallion.py opened=True
+20:32:19 GUIWINDOW=0,0,1920,1080 FULL=True title medallion.py - de-course - Visual Studio Code [Administrator]
+20:32:19 GUI=open C:/de-course/lecture-42/medallion.py route=quickopen-or-newfile
+20:32:19 EDITOR-ALREADY-FULL
+20:32:19 GUIWINDOW=,,, HWND=262620
+20:32:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:32:20 GUI=open C:/de-course/lecture-42/medallion.py refullscreen=asserted
+20:32:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:32:21 GUI=overlay-dismiss esc=2
+20:32:21 OPEN-OK file=medallion.py title=medallion.py - de-course - Visual Studio Code [Administrator]
+20:32:22 GUI=wait 1500
+20:32:22 KEY=P19_C3 value=^g
+20:32:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:32:23 GUI=key ^g
+20:32:23 KEY=P19_C3 value=38
+20:32:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:32:24 GUI=key 38
+20:32:24 KEY=P19_C3 value={ENTER}
+20:32:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:32:25 GUI=key {ENTER}
+20:32:25 KEY=P19_C3 value={END}
+20:32:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:32:26 GUI=key {END}
+20:32:26 KEY=P19_C3 value={ENTER}
+20:32:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:32:27 GUI=key {ENTER}
+20:32:27 KEY=P19_C3 value={HOME}
+20:32:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:32:27 GUI=key {HOME}
+20:32:27 KEY=P19_C3 value={HOME}
+20:32:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:32:28 GUI=key {HOME}
+20:32:28 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:32:34 TYPE-PACE chars=57 steadyMs=5367 perchar=96 typeMs=72
+20:32:34 GUI=typeat len=57
+20:32:34 INDENT-GATE-SOURCE file=medallion.py
+20:32:34 INDENT-PENDING beat=P19_C3 chars=57 file=[C:\de-course\lecture-42\medallion.py] pending=1
+20:32:35 GUI=wait 500
+20:32:35 KEY=P19_C3 value=^s
+20:32:35 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:32:36 GUI=typed len=1838 path=C:\de-course\lecture-42\medallion.py
+20:32:38 GUI=savecheck path=C:\de-course\lecture-42\medallion.py bytes=1784 buffer=[medallion.py - de-course - Visual Studio Code [Administrator]] typed-as=[C:\de-course\lecture-42\medallion.py]
+20:32:38 OPEN-OK file=medallion.py title=[medallion.py - de-course - Visual Studio Code [Administrator]] after=save
+20:32:38 INDENT-PARSE why=save file=medallion.py ext=.py result=ok
+20:32:38 INDENT-GATE ok why=save file=medallion.py lines=1
+20:32:38 INDENT-GATE-DONE why=save files=1 lines=1
+20:32:38 GUI=file-after path=C:\de-course\lecture-42\medallion.py chars=1784 sha=7d63348c984936150c79411a7c881b4b36d96f583f380f5a9e8ebfaaa064bf01
+20:32:38 GUI=file-text """Part one: six steps through bronze, silver and gold, on Delta tables.""" | import json |  | import duckdb | from deltalake import DeltaTable, write_deltalake |  |  | def to_bronze(rows, source_file): |     """Keep every row as it arrived, plus where it came from.""" |     bronze = None |     # the text itself, its file, and its line in that file |     lines = enumerate(rows, start=1) |     bronze = [{"payload": json.dumps(row), "source_file": source_file, "line": n} for n, row in lines] |     return bronze |  |  | def append(path, table): |     """Add rows to a Delta table, as one commit.""" |     # new files first, then one new line in the log |     write_deltalake(path, table, mode="append") |  |  | def newest(rows): |     """Return one row for every order: its latest version.""" |     latest = None |     # number the versions of each order, keep number one |     order = "PARTITION BY order_id ORDER BY updated_at DESC, line DESC" |     query = f"SELECT * FROM rows QUALIFY row_number() OVER ({order}) = 1" |     latest = duckdb.sql(query).to_arrow_table() |     return latest |  |  | def merge(path, rows): |     """Insert new orders, update changed ones, and leave the rest alone.""" |     result = None |     # match by order, and never let an old version win |     plan = DeltaTable(path).merge(rows, "new.order_id = old.order_id", "new", "old") |     plan = plan.when_matched_update_all("new.updated_at > old.updated_at") |     result = plan.when_not_matched_insert_all().execute() |     return result |  |  | def sales_by_city(silver): |     """The gold table: one line for every city, cancelled orders out.""" |     gold = None |     # one question, already answered |     return gold |  |  | def read_version(path, version): |     """Open the table as it was at an older version.""" |     old = None |     # every commit is still a readable table |     return old |
+20:32:39 GUI=wait 1200
+20:32:41 SAVE-EDITOR beat=P19_C3
+20:32:42 PAGE-CLOSE-CLEAR-OPEN page=p19 file=C:\de-course\lecture-42\medallion.py
+20:32:42 BEAT_START=P20_C1 AT=780.495
+20:32:42 FIXTURE-OK P20_C1
+20:32:42 GUI=wait 500
+20:32:44 BEAT_START=P20_C2 AT=782.222
+20:32:44 FIXTURE-OK P20_C2
+20:32:44 GUI=wait 500
+20:32:45 BEAT_START=P20_C3 AT=783.961
+20:32:45 FIXTURE-OK P20_C3
+20:32:46 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+20:32:46 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+20:32:46 PROMPTWAIT=skip not-foreground
+skip
+20:32:46 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+20:32:46 PROMPTWAIT=skip not-foreground
+skip
+20:32:46 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+20:32:47 CLEAR-FALLBACK ctrl-l ink 848->513 noread=2
+20:32:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:32:47 PROMPTWAIT=skip not-foreground
+skip
+20:32:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:32:47 PROMPTWAIT=skip not-foreground
+skip
+20:32:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:32:48 CLEAR-FALLBACK ctrl-l ink 513->513 noread=2
+20:32:48 CLEAR-RETRY ctrl-l ink 513->513
+20:32:49 TERMCLEAR-PRE=P20_C3
+20:32:49 TYPE-MS beat=P20_C3 ms=69
+20:32:49 TERMFOCUS=True fg=197254 term=197254 editor=262620
+20:32:50 GUI=wait 500
+20:32:52 TERMFIT rect=0,0,1920,777 ok=True
+20:32:52 TERMFOCUS=True fg=197254 term=197254 editor=262620
+20:32:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:32:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:32:53 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:32:53 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:32:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:32:54 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:32:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:32:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:32:55 PROMPTWAIT=proc-summary polls=7 root=3176 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+20:32:55 PROMPTWAIT=timeout waited=2.71 budget=2500
+20:32:55 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.71 - nothing running, no long wait
+ok
+20:32:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:32:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:32:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:32:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:32:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:32:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:32:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:32:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:32:58 PROMPTWAIT=proc-summary polls=7 root=3176 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+20:32:58 PROMPTWAIT=timeout waited=2.7 budget=2500
+20:32:58 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.71 - nothing running, no long wait
+ok
+20:32:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:32:58 CLEAR-FALLBACK ctrl-l ink 574->582 noread=2
+20:32:59 CLEAR-RETRY ctrl-l ink 582->582
+20:33:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:33:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:33:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:33:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:33:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:33:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:33:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+20:33:02 PROMPTWAIT=proc-summary polls=7 root=3176 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+20:33:02 PROMPTWAIT=timeout waited=2.77 budget=2500
+20:33:02 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.77 - nothing running, no long wait
+ok
+20:33:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+20:33:03 LINE-CLEAR ctrl-u python ../check_lecture_42.py
+20:33:06 TYPED=python ../check_lecture_42.py T=804.304
+20:33:06 TYPE-RATE beat=P20_C3 chars=29 typeMs=beatset perChar=69
+20:33:06 TYPE-END at=20:33:06.118 cmd=python ../check_lecture_42.py
+20:33:07 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+20:33:07 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+20:33:08 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+20:33:08 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+20:33:08 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+20:33:09 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+20:33:09 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+20:33:09 PROMPTWAIT=proc-summary polls=7 root=3176 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+20:33:09 PROMPTWAIT=timeout waited=2.63 budget=2500
+20:33:09 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.63 - nothing running, no long wait
+ok
+20:33:10 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+20:33:10 LINE-CLEAR ctrl-u python silver.py
+20:33:12 TYPED=python silver.py T=810.53
+20:33:12 TYPE-RATE beat=P20_C3 chars=16 typeMs=beatset perChar=69
+20:33:12 TYPE-END at=20:33:12.344 cmd=python silver.py
+20:33:25 CMD-END-WAIT beat=P20_C3 waited=12.12 signal=band-moving proc_seen=False proc_polls=14 root_pid=3176 band-stable=0 band-ink=2037 row-ink=4 max-ink=22 at=823.904
+20:33:25 CMD-UNVERIFIED beat=P20_C3 waited=12.12 s band-stable=0 band-ink=2037 - completion could not be proven from the screen; the beat continues and is counted unseen
+20:33:27 OUTPUT-SETTLE P20_C3 ticks=3 stable=3 changed=False
+20:33:27 PAGECLOSE=log-settle P20_C3 twoWin=False
+20:33:27 SENTINEL=off P20_C3 PAGECLOSE=log-settle twoWin=False
+20:33:27 TYPE-FILL beat=P20_C3 perchar=69 typedSec=3.1 narrWindow=3.6 fillGap=0
+20:33:27 TYPE-FILL-FRAC beat=P20_C3 used=1 maxLineChars=29
+20:33:28 PAGE-EXPECT-READ P20_C3 chars=0 hwnd=197254 title=GITBASH-CAPTURE                                                   text=
+20:33:28 CLIPBOARD-FAIL P20_C3 the screen read came back empty; comparing the declared text against the session log instead
+20:33:28 PAGE-EXPECT-READ-LOG P20_C3 chars=412 declared=7
+20:33:28 PAGE-EXPECT-OK P20_C3 lines=7 source=session-log
+20:33:28 TYPED-CHECK beat=P20_C3 typed=45 declared=45 lines=2 matched=2
+20:33:30 BEAT_START=P21_C1 AT=828.243
+20:33:30 COMMAND-EXIT codes=1,0 beat=P20_C3 entries=2 typed_lines=2 allow_fail={"n":1,"code":1} allow=1-1 cmd="python ../check_lecture_42.py" unexpected=
+20:33:30 COMMAND-VOCAB hits=2 beat=P20_C3 (checker words, not a failure - the page may be teaching them)
+20:33:30 FAILS-BY-DESIGN-OK beat=P20_C3 phrases=1
+20:33:30 BEAT-ANCHOR beat=P21_C1 source=cmd-end at=823.904 own-start=828.243
