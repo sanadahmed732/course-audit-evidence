@@ -3222,9 +3222,30 @@ if ($want -eq 'PROBE') {
         }
       }
     } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('COMMAND-ERROR-TEXT-UNREADABLE ' + $_.Exception.Message) }
+    # FAILS-BY-DESIGN ASSERTED (Main, 30 Dec): the declaration is not a comment - if the page says the
+    # film shows "WRONG fct_payments.sql", the session log for that beat must contain it. Compared
+    # against the file on disk, not the screen: exact characters, no OCR, and whitespace runs collapsed
+    # on both sides so the checker's column padding does not decide whether the gate passes.
+    try {
+      if ($script:lastBeatFails -and $script:lastBeatFails.Count -gt 0) {
+        $logText = ''
+        if (Test-Path -LiteralPath $script:sessionLog) { $logText = ((Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue | Select-Object -Skip ([Math]::Max(0, $script:sessionSeen - 400))) -join "`n") }
+        $logNorm = ($logText -replace '\s+', ' ')
+        $missing = @()
+        foreach ($ph in $script:lastBeatFails) {
+          $needle = (([string]$ph) -replace '\s+', ' ').Trim()
+          if ($needle -and -not $logNorm.Contains($needle)) { $missing += $needle }
+        }
+        if ($missing.Count -gt 0) {
+          throw ('FAILS-BY-DESIGN-MISSING: beat ' + $script:lastBeatId + ' declared the page shows [' + ($missing -join ' ; ') + '] and the output does not contain it')
+        }
+        Log ('FAILS-BY-DESIGN-OK beat=' + $script:lastBeatId + ' phrases=' + $script:lastBeatFails.Count)
+      }
+    } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('FAILS-BY-DESIGN-UNREADABLE ' + $_.Exception.Message) }
     $script:lastBeatId = [string]$b.id
     $script:lastBeatAllowFail = $b.allow_fail
     $script:lastBeatLines = @($b.lines)
+    $script:lastBeatFails = @($b.fails_by_design)
     # FIXTURE-STALE: a page declares the state of the files it reads, and the harness checks it
     # before anything is filmed. Three defects came from this family: 5-P01 ran a day_total.py
     # that was still the five-line start, the five B pages ran the pre-edit size.py, ship.py and
@@ -3869,9 +3890,30 @@ if ($want -eq 'GUI') {
         }
       }
     } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('COMMAND-ERROR-TEXT-UNREADABLE ' + $_.Exception.Message) }
+    # FAILS-BY-DESIGN ASSERTED (Main, 30 Dec): the declaration is not a comment - if the page says the
+    # film shows "WRONG fct_payments.sql", the session log for that beat must contain it. Compared
+    # against the file on disk, not the screen: exact characters, no OCR, and whitespace runs collapsed
+    # on both sides so the checker's column padding does not decide whether the gate passes.
+    try {
+      if ($script:lastBeatFails -and $script:lastBeatFails.Count -gt 0) {
+        $logText = ''
+        if (Test-Path -LiteralPath $script:sessionLog) { $logText = ((Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue | Select-Object -Skip ([Math]::Max(0, $script:sessionSeen - 400))) -join "`n") }
+        $logNorm = ($logText -replace '\s+', ' ')
+        $missing = @()
+        foreach ($ph in $script:lastBeatFails) {
+          $needle = (([string]$ph) -replace '\s+', ' ').Trim()
+          if ($needle -and -not $logNorm.Contains($needle)) { $missing += $needle }
+        }
+        if ($missing.Count -gt 0) {
+          throw ('FAILS-BY-DESIGN-MISSING: beat ' + $script:lastBeatId + ' declared the page shows [' + ($missing -join ' ; ') + '] and the output does not contain it')
+        }
+        Log ('FAILS-BY-DESIGN-OK beat=' + $script:lastBeatId + ' phrases=' + $script:lastBeatFails.Count)
+      }
+    } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('FAILS-BY-DESIGN-UNREADABLE ' + $_.Exception.Message) }
     $script:lastBeatId = [string]$b.id
     $script:lastBeatAllowFail = $b.allow_fail
     $script:lastBeatLines = @($b.lines)
+    $script:lastBeatFails = @($b.fails_by_design)
     # BEAT-ANCHOR (Main, 30 Dec 07:59): the cut takes the narration length from the window start, so a
     # command beat that waited 740 s against a 14.6 s window left the following beat's voice pointing at
     # the middle of the wait. The following beat is anchored at the moment the previous command's wait
