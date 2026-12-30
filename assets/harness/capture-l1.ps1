@@ -3259,7 +3259,7 @@ if ($want -eq 'GUI') {
           try {
             $titleNow = ''
             try { $titleNow = [string]([Win]::TitleOf($script:codeHwnd)) } catch { }
-            $wantLeaf = [System.IO.Path]::GetFileName(([string]$op) -replace '\\', '/')
+            $wantLeaf = [System.IO.Path]::GetFileName((([string]$op) -replace '\\', '/'))
             if (-not $titleNow -or $titleNow -match 'Untitled' -or $titleNow -match 'cannot be opened' -or $titleNow -notlike ('*' + $wantLeaf + '*')) {
               Log ('OPEN-FAIL want=' + $wantLeaf + ' title=[' + $titleNow + ']')
               throw ('OPEN-FAIL: the editor does not hold ' + $wantLeaf + ' (title [' + $titleNow + '])')
@@ -3461,10 +3461,10 @@ if ($want -eq 'GUI') {
           # place first. On 12/2 the P13_EDIT_LIVE gate read `import sys` - a line from cli.py, the
           # tab the beat before it left open - and refused a page that was correct on screen.
           $expectLeaf = ''
-          if ($script:beatOpenPath) { $expectLeaf = [System.IO.Path]::GetFileName(([string]$script:beatOpenPath) -replace '\\', '/') }
+          if ($script:beatOpenPath) { $expectLeaf = [System.IO.Path]::GetFileName((([string]$script:beatOpenPath) -replace '\\', '/')) }
           if (-not $expectLeaf) {
             $boOpen = @($b.gui | Where-Object { ([string]$_).StartsWith('open:') } | Select-Object -First 1)
-            if ($boOpen.Count -gt 0) { $expectLeaf = [System.IO.Path]::GetFileName((([string]$boOpen[0]).Substring(5)) -replace '\\', '/') }
+            if ($boOpen.Count -gt 0) { $expectLeaf = [System.IO.Path]::GetFileName(((([string]$boOpen[0]).Substring(5)) -replace '\\', '/')) }
           }
           if ($expectLeaf) {
             try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }
