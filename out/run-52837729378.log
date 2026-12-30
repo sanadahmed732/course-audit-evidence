@@ -935,3 +935,79 @@ ok
 21:02:27 TYPE-MS beat=P14_C1 ms=45
 21:02:27 GUI=wait 500
 21:02:28 BEAT_START=P14_C2 AT=375.133
+21:02:30 PUSH-OK beat=P14_C2 40/81 branch=capture/l40 add=0 commit=0
+21:02:30 FIXTURE-OK P14_C2
+21:02:30 TYPE-MS beat=P14_C2 ms=45
+21:02:30 GUI=wait 500
+21:02:31 BEAT_START=P14_C3 AT=378.282
+21:02:31 FIXTURE-OK P14_C3
+21:02:31 TYPE-MS beat=P14_C3 ms=45
+21:02:32 GUI=wait 500
+21:02:33 BEAT_START=P15_C1 AT=379.995
+21:02:33 FIXTURE-OK P15_C1
+21:02:33 TYPE-MS beat=P15_C1 ms=53
+21:02:34 GUI=wait 600
+21:02:34 GUIOPEN target=C:/de-course/lecture-40/columns.py exists=True rel=columns.py
+21:02:41 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+21:02:42 GUI=cli-open target=C:\de-course\lecture-40\columns.py
+21:02:45 GUI=probe0 opened=True title=columns.py - de-course - Visual Studio Code [Administrator]
+21:02:45 GUI=cli-open columns.py opened=True
+21:02:45 GUIWINDOW=0,0,1920,1080 FULL=True title columns.py - de-course - Visual Studio Code [Administrator]
+21:02:45 GUI=open C:/de-course/lecture-40/columns.py route=quickopen-or-newfile
+21:02:45 EDITOR-ALREADY-FULL
+21:02:45 GUIWINDOW=,,, HWND=197266
+21:02:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+21:02:46 GUI=open C:/de-course/lecture-40/columns.py refullscreen=asserted
+21:02:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+21:02:46 GUI=overlay-dismiss esc=2
+21:02:46 OPEN-OK file=columns.py title=columns.py - de-course - Visual Studio Code [Administrator]
+21:02:48 GUI=wait 1500
+21:02:48 KEY=P15_C1 value=^g
+21:02:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+21:02:49 GUI=key ^g
+21:02:49 KEY=P15_C1 value=31
+21:02:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+21:02:50 GUI=key 31
+21:02:50 KEY=P15_C1 value={ENTER}
+21:02:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+21:02:50 GUI=key {ENTER}
+21:02:50 KEY=P15_C1 value={END}
+21:02:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+21:02:51 GUI=key {END}
+21:02:51 KEY=P15_C1 value={ENTER}
+21:02:51 FOCUSFIT fast=1 rect 0,0,1920,1080
+21:02:52 GUI=key {ENTER}
+21:02:52 KEY=P15_C1 value={HOME}
+21:02:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+21:02:53 GUI=key {HOME}
+21:02:53 KEY=P15_C1 value={HOME}
+21:02:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+21:02:54 GUI=key {HOME}
+21:02:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+21:02:59 TYPE-PACE chars=74 steadyMs=5309 perchar=73 typeMs=53
+21:03:00 GUI=typeat len=74
+21:03:00 INDENT-GATE-SOURCE file=columns.py
+21:03:00 INDENT-PENDING beat=P15_C1 chars=74 file=[C:\de-course\lecture-40\columns.py] pending=1
+21:03:00 GUI=wait 500
+21:03:00 KEY=P15_C1 value=^s
+21:03:00 FOCUSFIT fast=1 rect 0,0,1920,1080
+21:03:01 GUI=typed len=1643 path=C:\de-course\lecture-40\columns.py
+21:03:04 GUI=savecheck path=C:\de-course\lecture-40\columns.py bytes=1591 buffer=[columns.py - de-course - Visual Studio Code [Administrator]] typed-as=[C:\de-course\lecture-40\columns.py]
+21:03:04 OPEN-OK file=columns.py title=[columns.py - de-course - Visual Studio Code [Administrator]] after=save
+21:03:04 INDENT-PARSE why=save file=columns.py ext=.py result=ok
+21:03:04 INDENT-GATE ok why=save file=columns.py lines=1
+21:03:04 INDENT-GATE-DONE why=save files=1 lines=1
+21:03:04 GUI=file-after path=C:\de-course\lecture-40\columns.py chars=1591 sha=e20f79e6acc50b5b4537fd29c6ec4617f96c858cf2d751d58fc3772989a5cbd0
+21:03:04 GUI=file-text """Part one: six small steps from rows of text to typed columns.""" | from itertools import groupby |  | import pyarrow as pa | import pyarrow.parquet as pq |  | ROW_GROUP = 20_000  # small on purpose, so that the lesson has ten groups |  |  | def to_columns(rows): |     """Turn a list of row dictionaries into {column name: list of values}.""" |     columns = None |     # one list for every column name |     columns = {name: [row[name] for row in rows] for name in rows[0]} |     return columns |  |  | def dictionary_encode(values): |     """Return (distinct values, one small number for every value).""" |     distinct = codes = None |     # keep every text once, and write its position instead |     distinct = list(dict.fromkeys(values)) |     position = {value: n for n, value in enumerate(distinct)} |     codes = [position[value] for value in values] |     return distinct, codes |  |  | def run_lengths(values): |     """Return [(value, how many times in a row), ...].""" |     runs = None |     # count neighbours that are equal |     runs = [(value, len(list(group))) for value, group in groupby(values)] |     return runs |  |  | def write_parquet(rows, schema, path): |     """Write the rows to one Parquet file, with the agreed types.""" |     # typed table first, then compressed column chunks |  |  | def read_columns(path, names): |     """Read only the named columns of a Parquet file.""" |     table = None |     # ask for the names, not for the whole file |     return table |  |  | def lost_types(expected, actual): |     """Return the names of the columns whose type is not the agreed one.""" |     lost = None |     # compare the types name by name |     return lost |
+21:03:05 GUI=wait 1200
+21:03:06 SAVE-EDITOR beat=P15_C1
+21:03:07 BEAT_START=P15_C2 AT=414.028
+21:03:07 FIXTURE-OK P15_C2
+21:03:07 TYPE-MS beat=P15_C2 ms=45
+21:03:08 GUI=wait 500
+21:03:09 BEAT_START=P15_C3 AT=415.749
+21:03:09 FIXTURE-OK P15_C3
+21:03:09 TYPE-MS beat=P15_C3 ms=45
+21:03:09 GUI=wait 500
+21:03:11 PAGE-CLOSE-CLEAR-OPEN page=p15 file=C:\de-course\lecture-40\columns.py
+21:03:11 BEAT_START=P16_C1 AT=417.512
