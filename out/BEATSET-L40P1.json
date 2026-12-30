@@ -364,7 +364,8 @@
    "expect": "",
    "expectLines": [
     "order_id,order_date,customer_code,city,status,quantity,amount,comment",
-    "O-000001,2026-01-11,7726,Luxor,shipped,1,89.75,box 449491 packed by worker 63 on shelf 6309"
+    "O-000001,2026-01-11,7726,Luxor,shipped,1,89.75,box 449491 packed by worker 63 on shelf 6309",
+    "O-000002,2026-02-15,8630,Cairo,paid,5,324.95,box 735969 packed by worker 64 on shelf 2465"
    ],
    "linesAfter": 0,
    "pad": 0.51,
@@ -445,6 +446,12 @@
    ],
    "expect": "",
    "expectLines": [
+    "FAIL - columns (expected one list per column, in row order)",
+    "FAIL - dictionary (keep every text once, first seen first)",
+    "FAIL - run lengths (count neighbours only, a later 7 starts a new run)",
+    "FAIL - write parquet (the file was not written)",
+    "FAIL - read columns (nothing was read)",
+    "FAIL - types (compare by name, and keep the order of the agreed schema)",
     "0 of 6 passed"
    ],
    "linesAfter": 0,
@@ -462,7 +469,7 @@
     "code": 1
    },
    "fails_by_design": [
-    "0 of 6 passed"
+    "FAIL - columns (expected one list per column, in row order)"
    ]
   },
   {
@@ -689,6 +696,7 @@
    ],
    "expect": "",
    "expectLines": [
+    "By row   : O-000001 Luxor 1 | O-000002 Cairo 5 | O-000003 Tanta 2 | O-000004 Zifta 2",
     "By column: O-000001 O-000002 O-000003 O-000004 | Luxor Cairo Tanta Zifta | 1 5 2 2"
    ],
    "linesAfter": 0,
@@ -706,7 +714,7 @@
     "code": 1
    },
    "fails_by_design": [
-    "1 of 6 passed"
+    "FAIL - dictionary (keep every text once, first seen first)"
    ]
   },
   {
@@ -1029,6 +1037,9 @@
    ],
    "expect": "",
    "expectLines": [
+    "Values       : 200000",
+    "As text      : 1.18 MB",
+    "Dictionary   : 8 texts, codes 0.20 MB",
     "Runs         : not built yet"
    ],
    "linesAfter": 0,
@@ -1041,18 +1052,12 @@
    "typingSec": 3.87,
    "chars": 45,
    "computedAtFilming": "narrWindow and typeMs are measured from clip 39 at filming",
-   "allow_fail": [
-    {
-     "n": 1,
-     "code": 1
-    },
-    {
-     "n": 2,
-     "code": 1
-    }
-   ],
+   "allow_fail": {
+    "n": 1,
+    "code": 1
+   },
    "fails_by_design": [
-    "2 of 6 passed"
+    "FAIL - run lengths (count neighbours only, a later 7 starts a new run)"
    ]
   },
   {
@@ -1280,6 +1285,9 @@
    ],
    "expect": "",
    "expectLines": [
+    "Values       : 200000",
+    "As text      : 1.18 MB",
+    "Dictionary   : 8 texts, codes 0.20 MB",
     "Runs         : 8"
    ],
    "linesAfter": 0,
@@ -1297,7 +1305,7 @@
     "code": 1
    },
    "fails_by_design": [
-    "3 of 6 passed"
+    "FAIL - write parquet (the file was not written)"
    ]
   },
   {
@@ -1539,7 +1547,10 @@
    ],
    "expect": "",
    "expectLines": [
-    "orders.parquet :"
+    "Same 200000 orders in three formats",
+    "orders.jsonl   :  41.73 MB, 228% of the CSV",
+    "orders.csv     :  18.33 MB, 100% of the CSV",
+    "orders.parquet :   3.58 MB,  20% of the CSV"
    ],
    "linesAfter": 0,
    "pad": 0.5,
@@ -1556,7 +1567,7 @@
     "code": 1
    },
    "fails_by_design": [
-    "4 of 6 passed"
+    "FAIL - read columns (nothing was read)"
    ]
   },
   {
@@ -1783,7 +1794,17 @@
    ],
    "expect": "",
    "expectLines": [
-    "FileNotFoundError: data/orders.parquet"
+    "Columns read : city, amount",
+    "Bytes needed : 6% of the Parquet data",
+    "  Alexandria   7094797.45",
+    "  Aswan        7069531.03",
+    "  Cairo        6947142.22",
+    "  Luxor        7075996.77",
+    "  Mansoura     7105339.77",
+    "  Suez         7072497.34",
+    "  Tanta        7096894.85",
+    "  Zifta        7092729.35",
+    "Same totals from the CSV: yes"
    ],
    "linesAfter": 0,
    "pad": 0.51,
@@ -1800,7 +1821,7 @@
     "code": 1
    },
    "fails_by_design": [
-    "5 of 6 passed"
+    "FAIL - types (compare by name, and keep the order of the agreed schema)"
    ]
   },
   {
@@ -2025,7 +2046,13 @@
    ],
    "expect": "",
    "expectLines": [
-    "Failed to open local file 'data/orders.parquet'"
+    "CSV     : 2 types lost",
+    "          customer_code: string became int64",
+    "          amount: decimal128(10, 2) became double",
+    "Parquet : 0 types lost",
+    "One customer code : 0204",
+    "After the guess   : 204",
+    "Part ONE: 14 of 14 capture pages passed"
    ],
    "linesAfter": 0,
    "pad": 0.48,
@@ -2036,20 +2063,7 @@
    "narrWindow": 3.88,
    "typingSec": 3.4,
    "chars": 50,
-   "computedAtFilming": "narrWindow and typeMs are measured from clip 75 at filming",
-   "allow_fail": [
-    {
-     "n": 1,
-     "code": 1
-    },
-    {
-     "n": 2,
-     "code": 1
-    }
-   ],
-   "fails_by_design": [
-    "5 of 6 passed"
-   ]
+   "computedAtFilming": "narrWindow and typeMs are measured from clip 75 at filming"
   },
   {
    "id": "P26_C1",
