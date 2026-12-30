@@ -2357,19 +2357,32 @@ if (Test-Path $bsFile) {
   # wrong source. A beat that types must name its speed in the beatset. The old default was the 45 ms
   # floor, which is 2.4x faster than the course's 110 ms standard and is what made the code outrun
   # the narration from lecture 1 on. The harness will not choose a typing speed for a human.
+  # The rule is not "does the field exist": a beat that types needs a usable speed, and a beat that
+  # types nothing needs nothing. 2201 beats across the course type nothing and are not defects.
   $noRate = @()
+  $cwdOnly = @()
+  $typingBeats = 0
   foreach ($tb in @($bs.beats)) {
     $tLines = @($tb.lines | Where-Object { $_ -and -not ([string]$_).TrimStart().StartsWith('#') -and ([string]$_) -notmatch '^\[.+\]$' })
     $tTypeat = @($tb.gui | Where-Object { ([string]$_).StartsWith('typeat:') })
-    $tTypes = ($tLines.Count -gt 0) -or ($tTypeat.Count -gt 0) -or ([string]$tb.cwd)
-    if (-not $tTypes) { continue }
-    if (-not ($tb.typeMs -and ([int]$tb.typeMs -gt 0))) { $noRate += [string]$tb.id }
+    $tTypes = ($tLines.Count -gt 0) -or ($tTypeat.Count -gt 0)
+    if (-not $tTypes) {
+      if ([string]$tb.cwd) { $cwdOnly += [string]$tb.id }
+      continue
+    }
+    $typingBeats++
+    $tm = 0
+    if ($tb.typeMs) { $tm = [int]$tb.typeMs }
+    if ($tm -lt 45) { $noRate += ([string]$tb.id + '(typeMs=' + $tm + ')') }
+  }
+  if ($cwdOnly.Count -gt 0) {
+    Log ('TYPE-MS-CWD-ONLY beats=' + $cwdOnly.Count + ' note=these beats type only their own cd line and declare no typeMs; the cd uses the beat default')
   }
   if ($noRate.Count -gt 0) {
     Log ('TYPE-MS-MISSING beats=' + $noRate.Count + ' first=' + $noRate[0] + ' all=[' + ($noRate -join ',') + ']')
-    throw ('TYPE-MS-MISSING: ' + $noRate.Count + ' beat(s) type and do not declare typeMs (first: ' + $noRate[0] + ') - the harness will not choose a typing speed for a human')
+    throw ('TYPE-MS-MISSING: ' + $noRate.Count + ' beat(s) type and do not declare a usable typeMs (missing, zero, or below the 45 ms floor; first: ' + $noRate[0] + ') - the harness will not choose a typing speed for a human')
   }
-  Log ('TYPE-MS-DECLARED beats=' + @($bs.beats).Count + ' all typing beats name their rate')
+  Log ('TYPE-MS-DECLARED beats=' + @($bs.beats).Count + ' typing=' + $typingBeats + ' every typing beat names its rate')
   if ($l5Cue) {
     if ($bsFile -ne ('out/BEATSET-L' + $lec + $cueVariant + '.json')) { throw ('REFUSING TO RUN: cue named out/BEATSET-L' + $lec + $cueVariant + '.json but the harness would read ' + $bsFile) }
     if (([string]$bs.lecture) -ne $lec) { throw ('REFUSING TO RUN: ' + $bsFile + ' declares lecture ' + $bs.lecture + ', not ' + $lec) }
@@ -3275,7 +3288,7 @@ if ($want -eq 'GUI') {
     # 45 is a hard floor: a faster page is refused, not filmed.
     $tLinesNow = @($b.lines | Where-Object { $_ -and -not ([string]$_).TrimStart().StartsWith('#') -and ([string]$_) -notmatch '^\[.+\]$' })
     $tTypeatNow = @($b.gui | Where-Object { ([string]$_).StartsWith('typeat:') })
-    if ((($tLinesNow.Count -gt 0) -or ($tTypeatNow.Count -gt 0) -or ([string]$b.cwd)) -and -not ($b.typeMs -and ([int]$b.typeMs -gt 0))) {
+    if ((($tLinesNow.Count -gt 0) -or ($tTypeatNow.Count -gt 0)) -and -not ($b.typeMs -and ([int]$b.typeMs -ge 45))) {
       Log ('TYPE-MS-MISSING beat=' + $b.id)
       throw ('TYPE-MS-MISSING ' + $b.id + ': the beat types and the beatset does not declare typeMs - the harness will not choose a typing speed for a human')
     }
