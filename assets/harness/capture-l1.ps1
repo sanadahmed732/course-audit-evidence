@@ -3351,8 +3351,18 @@ if ($want -eq 'GUI') {
           ($script:pageTyped | Where-Object { $_.file -and ([string]$_.file -eq $file) } | ForEach-Object { [string]$_.text }) -join "`n" | Set-Content -LiteralPath ($ev + '.wanted.txt') -Encoding UTF8
           Log ('INDENT-EVIDENCE ' + $ev + ' (+.wanted.txt)')
         } catch { Log ('INDENT-EVIDENCE-FAIL ' + $_.Exception.Message) }
-        Log ('INDENT-GATE-FAIL why=' + $why + ' file=' + $file + ' missing=' + ($bad -join ' ; '))
-        throw ('INDENT-GATE: what the page typed is not what landed in ' + $file + ' (missing ' + ($bad -join ' ; ') + ')')
+        # SAY WHAT WAS MEASURED (Main, 30 Dec): probe 52721404661 typed ZZZ at the end of a line, so it
+        # landed as `    aaaZZZ`, and this gate reported "missing [ZZZ]" - which sends the next reader
+        # after a typing defect when the real defect is that no new line was opened. If the typed text
+        # is in the file but not on a line of its own, say that.
+        $offLine = @($bad | Where-Object { $norm.Contains((([string]$_) -replace '^\[','' -replace '\]$','')) })
+        if ($offLine.Count -gt 0) {
+          $say = 'typed text is not on a line of its own: ' + ($offLine -join ' ; ')
+        } else {
+          $say = 'missing ' + ($bad -join ' ; ')
+        }
+        Log ('INDENT-GATE-FAIL why=' + $why + ' file=' + $file + ' ' + $say)
+        throw ('INDENT-GATE: ' + $say + ' in ' + $file)
       }
       $checked += $n
       Log ('INDENT-GATE ok why=' + $why + ' file=' + [System.IO.Path]::GetFileName($file) + ' lines=' + $n)
