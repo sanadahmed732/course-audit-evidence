@@ -1,0 +1,376 @@
+Linux 6.18.44-fc-v5705
+Python 3.14.11 compiled on Linux from the official source tag, time zone Africa/Cairo
+Core:   - installed: 1.12.8    The latest version of dbt-core could not be determined!   Make sure that the following URL is accessible:   https://pypi.org/pypi/dbt-core/json
+dbt-core                     1.12.8
+dbt-duckdb                   1.12.0
+duckdb                       2.0.1
+bash 5.2.21(1)-release
+NOT WINDOWS. NOT GIT BASH. VS Code, File Explorer and the harness were not run. ls runs as ls -F, as in Git Bash. Files are saved with CRLF, as VS Code does on Windows.
+One clean start with start_grow.py, then every command of part one and part two in the order of filming, in one folder, with no reset. Raw output.
+
+--- p04
+$ python start_grow.py
+Made  : shop-dbt
+Data  : made up, seed 2027
+(exit 0)
+$ cd shop-dbt
+
+(exit 0)
+$ head -n 6 TASK.md
+# Shop dbt, incremental and snapshots: the task
+Before anything else, in shop-dbt, with the internet on. It brings three libraries, and it can take some minutes:
+  git init -b main
+  python -m venv .venv
+  source .venv/Scripts/activate
+  python -m pip install -r needs.txt
+(exit 0)
+--- p06
+[off camera] $ git init -q -b main
+(exit 0)
+[off camera] $ /opt/py31411/bin/python3.14 -m venv .venv
+(exit 0)
+[off camera] $ python -m pip install -r needs.txt
+Successfully installed Babel-2.19.0 MarkupSafe-3.0.4 agate-1.9.1 annotated-types-0.8.0 attrs-26.1.0 certifi-2026.11.20 charset_normalizer-3.5.3 click-8.5.1 colorama-0.4.6 daff-1.4.2 dbt-adapters-1.25.0 dbt-common-1.39.0 dbt-core-1.12.8 dbt-core-experimental-parser-2.0.15 dbt-duckdb-1.12.0 dbt-extractor-0.6.0 dbt-protos-1.0.658 deepdiff-8.6.2 duckdb-2.0.1 idna-3.22 importlib-metadata-10.2.0 isodate-0.7.2 jinja2-3.1.6 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 lazy-importer-0.1.0 leather-0.4.1 mashumaro-3.17 metricflow-0.214.0 more-itertools-10.8.0 msgpack-1.2.4 networkx-3.7 opentelemetry-api-1.46.2 orderly-set-5.5.0 packaging-26.4 parsedatetime-2.7 pathspec-1.0.4 protobuf-6.33.6 pydantic-2.14.4 pydantic-core-2.50.5 python-dateutil-2.9.0.post0 python-dotenv-1.2.5 python-slugify-9.2.1 pytimeparse-1.1.10 pytz-2026.6 pyyaml-6.0.5 rapidfuzz-3.14.7 referencing-0.37.0 requests-2.34.2 rpds-py-2026.12.2 six-1.17.0 snowplow-tracker-1.1.1 sqlglot-30.41.0 sqlparse-0.6.1 tabulate-0.10.0 text-unidecode-1.3 typing-extensions-4.16.0 typing-inspection-0.4.5 urllib3-2.8.1 zipp-4.1.2
+
+(exit 0)
+$ python arrive.py 1
+Night 1: 600 new orders
+(exit 0)
+$ dbt run
+13:24:41  Running with dbt=1.12.8
+13:24:42  Registered adapter: duckdb=1.12.0
+13:24:42  Unable to do partial parsing because saved manifest not found. Starting full parse.
+13:24:44  Found 5 models, 2 data tests, 5 sources, 531 macros
+13:24:44  
+13:24:44  Concurrency: 1 threads (target='dev')
+13:24:44  
+13:24:44  1 of 5 START sql view model shop.stg_order_items ............................... [RUN]
+13:24:44  1 of 5 OK created sql view model shop.stg_order_items .......................... [OK in 0.09s]
+13:24:44  2 of 5 START sql view model shop.stg_orders .................................... [RUN]
+13:24:44  2 of 5 OK created sql view model shop.stg_orders ............................... [OK in 0.02s]
+
+13:24:44  3 of 5 START sql view model shop.stg_payments .................................. [RUN]
+13:24:44  3 of 5 OK created sql view model shop.stg_payments ............................. [OK in 0.02s]
+13:24:44  4 of 5 START sql table model shop.fct_orders ................................... [RUN]
+13:24:44  4 of 5 OK created sql table model shop.fct_orders .............................. [OK 600 in 0.09s]
+13:24:44  5 of 5 START sql table model shop.fct_daily_sales .............................. [RUN]
+13:24:44  5 of 5 OK created sql table model shop.fct_daily_sales ......................... [OK 14 in 0.02s]
+13:24:44  
+13:24:44  Finished running 2 table models, 3 view models in 0 hours 0 minutes and 0.39 seconds (0.39s).
+13:24:44  
+13:24:44  Completed successfully
+13:24:44  
+13:24:44  Done. PASS=5 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=5
+(exit 0)
+--- p07
+$ python arrive.py 2
+Night 2: 40 new orders
+
+(exit 0)
+$ dbt run -s fct_orders
+13:24:49  Running with dbt=1.12.8
+13:24:50  Registered adapter: duckdb=1.12.0
+13:24:50  Found 5 models, 2 data tests, 5 sources, 531 macros
+13:24:50  
+13:24:50  Concurrency: 1 threads (target='dev')
+13:24:50  
+13:24:50  1 of 1 START sql table model shop.fct_orders ................................... [RUN]
+13:24:50  1 of 1 OK created sql table model shop.fct_orders .............................. [OK 640 in 0.15s]
+13:24:50  
+13:24:50  Finished running 1 table model in 0 hours 0 minutes and 0.27 seconds (0.27s).
+13:24:50  
+13:24:50  Completed successfully
+13:24:50  
+13:24:50  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+
+(exit 0)
+$ python show.py rows
+rows   : 640
+orders : 640
+money  : 422403.75 pounds
+(exit 0)
+--- p09
+In VS Code, open models/marts/fct_orders.sql
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In models/marts/fct_orders.sql, add a new line 2: {{ config(materialized='incremental') }}
+(typed by the build into the real file)
+[editor] saved, with CRLF
+$ dbt run -s fct_orders
+13:24:55  Running with dbt=1.12.8
+13:24:55  Registered adapter: duckdb=1.12.0
+13:24:56  Found 5 models, 2 data tests, 5 sources, 531 macros
+
+13:24:56  
+13:24:56  Concurrency: 1 threads (target='dev')
+13:24:56  
+13:24:56  1 of 1 START sql incremental model shop.fct_orders ............................. [RUN]
+13:24:57  1 of 1 OK created sql incremental model shop.fct_orders ........................ [OK 640 in 0.15s]
+13:24:57  
+13:24:57  Finished running 1 incremental model in 0 hours 0 minutes and 0.32 seconds (0.32s).
+13:24:57  
+13:24:57  Completed successfully
+13:24:57  
+13:24:57  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+(exit 0)
+$ python show.py rows
+rows   : 1280
+orders : 640
+money  : 844807.50 pounds
+
+(exit 0)
+--- p11
+In VS Code, open models/marts/fct_orders.sql
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In models/marts/fct_orders.sql, add a new line 18: {% if is_incremental() %}
+(typed by the build into the real file)
+[editor] In models/marts/fct_orders.sql, add a new line 19: where orders.loaded_at > (select max(loaded_at) from {{ this }})
+(typed by the build into the real file)
+[editor] In models/marts/fct_orders.sql, add a new line 20: {% endif %}
+(typed by the build into the real file)
+[editor] saved, with CRLF
+$ dbt run -s fct_orders --full-refresh
+13:25:01  Running with dbt=1.12.8
+13:25:02  Registered adapter: duckdb=1.12.0
+13:25:03  Found 5 models, 2 data tests, 5 sources, 531 macros
+13:25:03  
+
+13:25:03  Concurrency: 1 threads (target='dev')
+13:25:03  
+13:25:03  1 of 1 START sql incremental model shop.fct_orders ............................. [RUN]
+13:25:03  1 of 1 OK created sql incremental model shop.fct_orders ........................ [OK 640 in 0.17s]
+13:25:03  
+13:25:03  Finished running 1 incremental model in 0 hours 0 minutes and 0.30 seconds (0.30s).
+13:25:03  
+13:25:03  Completed successfully
+13:25:03  
+13:25:03  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+(exit 0)
+$ python show.py rows
+rows   : 640
+orders : 640
+money  : 422403.75 pounds
+(exit 0)
+
+--- p12
+$ python arrive.py 3
+Night 3: 40 new orders
+Night 3: order 1007 was cancelled
+(exit 0)
+$ dbt build -s fct_orders
+13:25:08  Running with dbt=1.12.8
+13:25:09  Registered adapter: duckdb=1.12.0
+13:25:09  Found 5 models, 2 data tests, 5 sources, 531 macros
+13:25:09  
+13:25:09  Concurrency: 1 threads (target='dev')
+13:25:09  
+13:25:09  1 of 3 START sql incremental model shop.fct_orders ............................. [RUN]
+13:25:09  1 of 3 OK created sql incremental model shop.fct_orders ........................ [OK 41 in 0.16s]
+13:25:09  2 of 3 START test not_null_fct_orders_order_id ................................. [RUN]
+13:25:10  2 of 3 PASS not_null_fct_orders_order_id ....................................... [PASS in 0.04s]
+
+13:25:10  3 of 3 START test unique_fct_orders_order_id ................................... [RUN]
+13:25:10  3 of 3 FAIL 1 unique_fct_orders_order_id ....................................... [FAIL 1 in 0.02s]
+13:25:10  
+13:25:10  Finished running 1 incremental model, 2 data tests in 0 hours 0 minutes and 0.42 seconds (0.42s).
+13:25:10  
+13:25:10  Completed with 1 error, 0 partial successes, and 0 warnings:
+13:25:10  
+13:25:10  [ERROR]: in test unique_fct_orders_order_id (models/marts/fct_orders.yml)
+13:25:10    Got 1 result, configured to fail if != 0
+13:25:10  
+13:25:10    compiled code at target/compiled/shop_dbt/models/marts/fct_orders.yml/unique_fct_orders_order_id.sql
+13:25:10  
+13:25:10  Done. PASS=2 WARN=0 ERROR=1 SKIP=0 NO-OP=0 REUSED=0 TOTAL=3
+(exit 1)
+$ python show.py order 1007
+order_id  status     money   arrived
+
+1007      paid       453.50  2026-12-15
+1007      cancelled  453.50  2026-12-17
+(exit 0)
+--- p14
+In VS Code, open models/marts/fct_orders.sql
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In models/marts/fct_orders.sql, change line 2 to: {{ config(materialized='incremental', unique_key='order_id') }}
+(typed by the build into the real file)
+[editor] saved, with CRLF
+$ dbt run -s fct_orders --full-refresh
+13:25:14  Running with dbt=1.12.8
+13:25:15  Registered adapter: duckdb=1.12.0
+13:25:16  Found 5 models, 2 data tests, 5 sources, 531 macros
+13:25:16  
+13:25:16  Concurrency: 1 threads (target='dev')
+13:25:16  
+
+13:25:16  1 of 1 START sql incremental model shop.fct_orders ............................. [RUN]
+13:25:16  1 of 1 OK created sql incremental model shop.fct_orders ........................ [OK 680 in 0.18s]
+13:25:16  
+13:25:16  Finished running 1 incremental model in 0 hours 0 minutes and 0.32 seconds (0.32s).
+13:25:16  
+13:25:16  Completed successfully
+13:25:16  
+13:25:16  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+(exit 0)
+$ python show.py order 1007
+order_id  status     money   arrived
+1007      cancelled  453.50  2026-12-17
+(exit 0)
+$ python show.py rows
+rows   : 680
+orders : 680
+
+money  : 448897.75 pounds
+(exit 0)
+--- p15
+$ python arrive.py 4
+Night 4: 41 new orders
+Night 4: order 1021 was cancelled
+(exit 0)
+$ dbt build -s fct_orders
+13:25:22  Running with dbt=1.12.8
+13:25:22  Registered adapter: duckdb=1.12.0
+13:25:23  Found 5 models, 2 data tests, 5 sources, 531 macros
+13:25:23  
+13:25:23  Concurrency: 1 threads (target='dev')
+13:25:23  
+13:25:23  1 of 3 START sql incremental model shop.fct_orders ............................. [RUN]
+13:25:23  1 of 3 OK created sql incremental model shop.fct_orders ........................ [OK 42 in 0.16s]
+
+13:25:23  2 of 3 START test not_null_fct_orders_order_id ................................. [RUN]
+13:25:23  2 of 3 PASS not_null_fct_orders_order_id ....................................... [PASS in 0.04s]
+13:25:23  3 of 3 START test unique_fct_orders_order_id ................................... [RUN]
+13:25:23  3 of 3 PASS unique_fct_orders_order_id ......................................... [PASS in 0.02s]
+13:25:23  
+13:25:23  Finished running 1 incremental model, 2 data tests in 0 hours 0 minutes and 0.39 seconds (0.39s).
+13:25:23  
+13:25:23  Completed successfully
+13:25:23  
+13:25:23  Done. PASS=3 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=3
+(exit 0)
+$ python show.py order 1721
+order_id  status  money   arrived
+1721      paid    660.00  2026-12-18
+(exit 0)
+$ dbt run -s fct_orders
+
+13:25:28  Running with dbt=1.12.8
+13:25:28  Registered adapter: duckdb=1.12.0
+13:25:29  Found 5 models, 2 data tests, 5 sources, 531 macros
+13:25:29  
+13:25:29  Concurrency: 1 threads (target='dev')
+13:25:29  
+13:25:29  1 of 1 START sql incremental model shop.fct_orders ............................. [RUN]
+13:25:29  1 of 1 OK created sql incremental model shop.fct_orders ........................ [OK 0 in 0.17s]
+13:25:29  
+13:25:29  Finished running 1 incremental model in 0 hours 0 minutes and 0.33 seconds (0.33s).
+13:25:29  
+13:25:29  Completed successfully
+13:25:29  
+13:25:29  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+(exit 0)
+$ python show.py rows
+
+rows   : 721
+orders : 721
+money  : 476411.00 pounds
+(exit 0)
+--- p17
+In VS Code, open models/marts/fct_orders.sql
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In models/marts/fct_orders.sql, add a new line 15, four spaces in: items.money / items.units as pounds_per_unit,
+(typed by the build into the real file)
+[editor] saved, with CRLF
+$ dbt run -s fct_orders
+13:25:35  Running with dbt=1.12.8
+13:25:35  Registered adapter: duckdb=1.12.0
+13:25:36  Found 5 models, 2 data tests, 5 sources, 531 macros
+13:25:36  
+13:25:36  Concurrency: 1 threads (target='dev')
+
+13:25:36  
+13:25:37  1 of 1 START sql incremental model shop.fct_orders ............................. [RUN]
+13:25:37  1 of 1 OK created sql incremental model shop.fct_orders ........................ [OK 0 in 0.12s]
+13:25:37  
+13:25:37  Finished running 1 incremental model in 0 hours 0 minutes and 0.29 seconds (0.29s).
+13:25:37  
+13:25:37  Completed successfully
+13:25:37  
+13:25:37  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+(exit 0)
+$ python show.py columns
+order_id, customer_id, status, order_day, units, money, loaded_at
+(exit 0)
+$ dbt run -s fct_orders --full-refresh
+13:25:42  Running with dbt=1.12.8
+13:25:42  Registered adapter: duckdb=1.12.0
+
+13:25:43  Found 5 models, 2 data tests, 5 sources, 531 macros
+13:25:43  
+13:25:43  Concurrency: 1 threads (target='dev')
+13:25:43  
+13:25:43  1 of 1 START sql incremental model shop.fct_orders ............................. [RUN]
+13:25:43  1 of 1 OK created sql incremental model shop.fct_orders ........................ [OK 721 in 0.20s]
+13:25:43  
+13:25:43  Finished running 1 incremental model in 0 hours 0 minutes and 0.35 seconds (0.35s).
+13:25:43  
+13:25:43  Completed successfully
+13:25:43  
+13:25:43  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+(exit 0)
+$ python show.py columns
+order_id, customer_id, status, order_day, units, money, pounds_per_unit, loaded_at
+(exit 0)
+
+--- p20
+[off camera] $ python ../camera_grow.py 1
+Ready to record
+(exit 0)
+$ python ../check_grow.py 1
+WRONG    fct_payments.sql
+         Payment 4: paid on 2026-12-05, arrived on 2026-12-11
+         Expected : 12.00
+         Yours    : not here
+OK       fct_payments.yml
+OK       Git
+NOT READY: fct_payments.sql
+(exit 1)
+In VS Code, open models/marts/fct_payments.sql
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In models/marts/fct_payments.sql, change line 6 to: where loaded_at > (select max(loaded_at) from {{ this }})
+
+(typed by the build into the real file)
+[editor] saved, with CRLF
+$ git commit -qam "Follow the arrival, not the day of the payment"
+(exit 0)
+$ python ../check_grow.py 1
+OK       fct_payments.sql
+OK       fct_payments.yml
+OK       Git
+READY
+(exit 0)
+--- p01 (recorded last)
+$ python show.py nights
+arrived     rows
+2026-12-15  598
+2026-12-16  40
+2026-12-17  41
+
+2026-12-18  42
+(exit 0)
+$ dbt run -s fct_orders
+13:26:47  Running with dbt=1.12.8
+13:26:47  Registered adapter: duckdb=1.12.0
+13:26:48  Found 6 models, 4 data tests, 5 sources, 531 macros
+13:26:48  
+13:26:48  Concurrency: 1 threads (target='dev')
+13:26:48  
+13:26:49  1 of 1 START sql incremental model shop.fct_orders ............................. [RUN]
+13:26:49  1 of 1 OK created sql incremental model shop.fct_orders ........................ [OK 0 in 0.17s]
+13:26:49  
+13:26:49  Finished running 1 incremental model in 0 hours 0 minutes and 0.34 seconds (0.34s).
+13:26:49  
+13:26:49  Completed successfully
+13:26:49  
+
+13:26:49  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+(exit 0)
