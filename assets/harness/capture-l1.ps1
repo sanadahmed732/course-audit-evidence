@@ -2399,6 +2399,10 @@ if ($want -eq 'PROBE') {
         Log ("KEY=" + $ch)
       } else { Type-Line $ln 26; Read-Term-Text $ln ([string]$b.id) }
       Read-Back $ln
+      # DWELL-CAP (Main, 30 Dec): a page's @N dwell is a pause on screen, and 5000 ms is five
+      # seconds of a person watching a terminal do nothing - five minutes across sixty pages.
+      # The value stays the kit's; the ceiling is the harness's.
+      if ($dw -gt 1200) { Log ('DWELL-CAPPED ' + $dw + ' -> 1200 AFTER=' + $ln); $dw = 1200 }
       if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
     }
     if ($b.expect) {
@@ -3614,7 +3618,11 @@ if ($want -eq 'GUI') {
         }
         if ($ln -match '(^|\|\s*)\s*python(\.exe)?\s') { $script:ranProgram = $true }
         Read-Back $ln
-        if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
+        # DWELL-CAP (Main, 30 Dec): a page's @N dwell is a pause on screen, and 5000 ms is five
+      # seconds of a person watching a terminal do nothing - five minutes across sixty pages.
+      # The value stays the kit's; the ceiling is the harness's.
+      if ($dw -gt 1200) { Log ('DWELL-CAPPED ' + $dw + ' -> 1200 AFTER=' + $ln); $dw = 1200 }
+      if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
       }
       if ($b.front) {
         # FRONT (Main, 29 Dec): the terminal is HWND_TOPMOST while a terminal page is filmed, so a
