@@ -1,0 +1,49 @@
+{
+ "lecture": 1,
+ "session": "probe-env",
+ "cwd": "/c/course/probe",
+ "warm": "C:/course",
+ "env": {
+  "needs": "/c/course/needs-smoke.txt",
+  "verify": "python -c \"import pyarrow, sys; print(sys.executable)\""
+ },
+ "prestage": [
+  "mkdir -p /c/course/probe",
+  "printf 'ok\\n' > /c/course/probe/ok.txt",
+  "printf 'pyarrow\\n' > /c/course/needs-smoke.txt",
+  "rm -f /c/course/.exitcode /c/course/.session.log"
+ ],
+ "beats": [
+  {
+   "id": "E1_ENV",
+   "page": "p1",
+   "cue": 1,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "python -c \"import pyarrow; print('pyarrow ok')\""
+   ],
+   "allow_fail": null,
+   "fails_by_design": null,
+   "expect": "C:/course/probe/ok.txt",
+   "expectLines": [
+    "ok"
+   ],
+   "linesAfter": 0,
+   "pad": 1.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 110,
+   "clipIndex": 1,
+   "narrWindow": 16.0,
+   "typingSec": 0.0,
+   "chars": 0,
+   "computedAtFilming": "probe",
+   "over": false,
+   "overSeconds": 0
+  }
+ ]
+}
