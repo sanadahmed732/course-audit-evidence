@@ -1,0 +1,194 @@
+Lecture 40, part one: raw log, unedited. One continuous run cut in two at the start of part two.
+TESTED on Linux with Python 3.14.6 and pyarrow 27.0.0; NOT TESTED on Windows
+$ bash --version | head -n 1
+GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+$ python camera_lecture_40.py --continuous
+=== CONTINUOUS RUN, PART ONE: gate started 2026-12-25T01:46:16+00:00, Linux 6.18.44-fc-v5705, Python 3.14.6, pyarrow 27.0.0 ===
+clean source tree, written once: .vscode/settings.json, add_april.py, anatomy.py, check_types.py, city_sales.py, columns.py, compact.py, convert.py, encode.py, layout.py, make_orders.py, one_day.py, partition.py, read_april.py, requirements.txt, shop.py, show_layout.py, sort_orders.py
+
+--- p05 The Export
+$ ls
+add_april.py
+anatomy.py
+check_types.py
+city_sales.py
+columns.py
+compact.py
+convert.py
+encode.py
+layout.py
+make_orders.py
+one_day.py
+partition.py
+read_april.py
+requirements.txt
+shop.py
+show_layout.py
+sort_orders.py
+$ python make_orders.py
+Wrote data/orders.csv: 200000 orders, 8 columns
+$ head -n 3 data/orders.csv
+order_id,order_date,customer_code,city,status,quantity,amount,comment
+O-000001,2026-01-11,7726,Luxor,shipped,1,89.75,box 449491 packed by worker 63 on shelf 6309
+O-000002,2026-02-15,8630,Cairo,paid,5,324.95,box 735969 packed by worker 64 on shelf 2465
+PASS - p05
+
+--- p06 First Check
+$ python ../check_lecture_40.py
+FAIL - columns (expected one list per column, in row order)
+FAIL - dictionary (keep every text once, first seen first)
+FAIL - run lengths (count neighbours only, a later 7 starts a new run)
+FAIL - write parquet (the file was not written)
+FAIL - read columns (nothing was read)
+FAIL - types (compare by name, and keep the order of the agreed schema)
+0 of 6 passed
+PASS - p06
+
+--- p08 To Columns
+typed in columns.py: columns = {name: [row[name] for row in rows] for name in rows[0]}
+$ python ../check_lecture_40.py | tail -n 1
+1 of 6 passed
+PASS - p08
+
+--- p09 Same Four Orders
+$ python ../check_lecture_40.py
+PASS - columns
+FAIL - dictionary (keep every text once, first seen first)
+FAIL - run lengths (count neighbours only, a later 7 starts a new run)
+FAIL - write parquet (the file was not written)
+FAIL - read columns (nothing was read)
+FAIL - types (compare by name, and keep the order of the agreed schema)
+1 of 6 passed
+$ python show_layout.py
+By row   : O-000001 Luxor 1 | O-000002 Cairo 5 | O-000003 Tanta 2 | O-000004 Zifta 2
+By column: O-000001 O-000002 O-000003 O-000004 | Luxor Cairo Tanta Zifta | 1 5 2 2
+PASS - p09
+
+--- p12 Dictionary
+typed in columns.py: distinct = list(dict.fromkeys(values))
+typed in columns.py: position = {value: n for n, value in enumerate(distinct)}
+typed in columns.py: codes = [position[value] for value in values]
+$ python ../check_lecture_40.py | tail -n 1
+2 of 6 passed
+PASS - p12
+
+--- p13 Eight Cities
+$ python ../check_lecture_40.py
+PASS - columns
+PASS - dictionary
+FAIL - run lengths (count neighbours only, a later 7 starts a new run)
+FAIL - write parquet (the file was not written)
+FAIL - read columns (nothing was read)
+FAIL - types (compare by name, and keep the order of the agreed schema)
+2 of 6 passed
+$ python encode.py
+Values       : 200000
+As text      : 1.18 MB
+Dictionary   : 8 texts, codes 0.20 MB
+Runs         : not built yet
+PASS - p13
+
+--- p15 Runs
+typed in columns.py: runs = [(value, len(list(group))) for value, group in groupby(values)]
+$ python ../check_lecture_40.py | tail -n 1
+3 of 6 passed
+PASS - p15
+
+--- p16 Order Matters
+$ python ../check_lecture_40.py
+PASS - columns
+PASS - dictionary
+PASS - run lengths
+FAIL - write parquet (the file was not written)
+FAIL - read columns (nothing was read)
+FAIL - types (compare by name, and keep the order of the agreed schema)
+3 of 6 passed
+$ python encode.py
+Values       : 200000
+As text      : 1.18 MB
+Dictionary   : 8 texts, codes 0.20 MB
+Runs         : 174927
+$ python encode.py --sorted
+Values       : 200000
+As text      : 1.18 MB
+Dictionary   : 8 texts, codes 0.20 MB
+Runs         : 8
+PASS - p16
+
+--- p18 Write Parquet
+typed in columns.py: table = pa.Table.from_pylist(rows, schema=schema)
+typed in columns.py: pq.write_table(table, path, compression="zstd", row_group_size=ROW_GROUP)
+$ python ../check_lecture_40.py | tail -n 1
+4 of 6 passed
+PASS - p18
+
+--- p19 Three Files
+$ python ../check_lecture_40.py
+PASS - columns
+PASS - dictionary
+PASS - run lengths
+PASS - write parquet
+FAIL - read columns (nothing was read)
+FAIL - types (compare by name, and keep the order of the agreed schema)
+4 of 6 passed
+$ python convert.py
+Same 200000 orders in three formats
+orders.jsonl   :  41.73 MB, 228% of the CSV
+orders.csv     :  18.33 MB, 100% of the CSV
+orders.parquet :   3.58 MB,  20% of the CSV
+PASS - p19
+
+--- p21 Read Two Columns
+typed in columns.py: table = pq.read_table(path, columns=names)
+$ python ../check_lecture_40.py | tail -n 1
+5 of 6 passed
+PASS - p21
+
+--- p22 The Fast Report
+$ python ../check_lecture_40.py
+PASS - columns
+PASS - dictionary
+PASS - run lengths
+PASS - write parquet
+PASS - read columns
+FAIL - types (compare by name, and keep the order of the agreed schema)
+5 of 6 passed
+$ python city_sales.py
+Columns read : city, amount
+Bytes needed : 6% of the Parquet data
+  Alexandria   7094797.45
+  Aswan        7069531.03
+  Cairo        6947142.22
+  Luxor        7075996.77
+  Mansoura     7105339.77
+  Suez         7072497.34
+  Tanta        7096894.85
+  Zifta        7092729.35
+Same totals from the CSV: yes
+PASS - p22
+
+--- p24 Find Lost Types
+typed in columns.py: lost = [f.name for f in expected if actual.field(f.name).type != f.type]
+$ python ../check_lecture_40.py | tail -n 1
+6 of 6 passed
+PASS - p24
+
+--- p25 Six Of Six
+$ python ../check_lecture_40.py
+PASS - columns
+PASS - dictionary
+PASS - run lengths
+PASS - write parquet
+PASS - read columns
+PASS - types
+6 of 6 passed
+$ python check_types.py
+CSV     : 2 types lost
+          customer_code: string became int64
+          amount: decimal128(10, 2) became double
+Parquet : 0 types lost
+One customer code : 0204
+After the guess   : 204
+PASS - p25
+
+Part ONE: 14 of 14 capture pages passed
