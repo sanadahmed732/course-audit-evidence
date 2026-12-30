@@ -2076,3 +2076,277 @@ ok
 10:24:46 SAVE-EDITOR beat=Q24_C1
 10:24:46 LINEOK-CONTAINS=C:/de-course/lecture-43/stream.py want=1 file=47
 10:24:47 BEAT_START=Q24_C2 AT=876.693
+10:24:49 PUSH-OK beat=Q24_C2 70/99 branch=capture/l43p2 add=0 commit=0
+10:24:49 FIXTURE-OK Q24_C2
+10:24:49 TYPE-MS beat=Q24_C2 ms=110
+10:24:50 GUI=wait 600
+10:24:50 GUIOPEN target=C:/de-course/lecture-43/stream.py exists=True rel=stream.py
+10:24:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:24:51 GUI=cli-open target=C:\de-course\lecture-43\stream.py
+10:24:53 GUI=probe0 opened=True title=stream.py - de-course - Visual Studio Code [Administrator]
+10:24:53 GUI=cli-open stream.py opened=True
+10:24:53 GUIWINDOW=0,0,1920,1080 FULL=True title stream.py - de-course - Visual Studio Code [Administrator]
+10:24:53 GUI=open C:/de-course/lecture-43/stream.py route=quickopen-or-newfile
+10:24:53 EDITOR-ALREADY-FULL
+10:24:53 GUIWINDOW=,,, HWND=197304
+10:24:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:24:54 GUI=open C:/de-course/lecture-43/stream.py refullscreen=asserted
+10:24:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:24:55 GUI=overlay-dismiss esc=2
+10:24:55 OPEN-OK file=stream.py title=stream.py - de-course - Visual Studio Code [Administrator]
+10:24:56 GUI=wait 1500
+10:24:56 KEY=Q24_C2 value=^g
+10:24:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:24:57 GUI=key ^g
+10:24:57 KEY=Q24_C2 value=39
+10:24:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:24:58 GUI=key 39
+10:24:58 KEY=Q24_C2 value={ENTER}
+10:24:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:24:59 GUI=key {ENTER}
+10:24:59 KEY=Q24_C2 value={END}
+10:24:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:25:00 GUI=key {END}
+10:25:00 KEY=Q24_C2 value={ENTER}
+10:25:00 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:25:00 GUI=key {ENTER}
+10:25:00 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:25:09 TYPE-PACE chars=70 steadyMs=8633 perchar=125 typeMs=110
+10:25:10 GUI=typeat len=70
+10:25:10 INDENT-GATE-SOURCE file=stream.py
+10:25:10 INDENT-PENDING beat=Q24_C2 chars=70 file=[C:\de-course\lecture-43\stream.py] pending=1
+10:25:10 GUI=wait 500
+10:25:10 KEY=Q24_C2 value=^s
+10:25:10 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:25:11 GUI=typed len=1490 path=C:\de-course\lecture-43\stream.py
+10:25:14 GUI=savecheck path=C:\de-course\lecture-43\stream.py bytes=1442 buffer=[stream.py - de-course - Visual Studio Code [Administrator]] typed-as=[C:\de-course\lecture-43\stream.py]
+10:25:14 OPEN-OK file=stream.py title=[stream.py - de-course - Visual Studio Code [Administrator]] after=save
+10:25:14 INDENT-PARSE why=save file=stream.py ext=.py result=ok
+10:25:14 INDENT-GATE ok why=save file=stream.py lines=1
+10:25:14 INDENT-GATE-DONE why=save files=1 lines=1
+10:25:14 GUI=file-after path=C:\de-course\lecture-43\stream.py chars=1442 sha=681984830bf1688aa5b8f351f42014f998e0e79e94caaa97738f049d8c32cdce
+10:25:14 GUI=file-text """Part two: six small decisions behind every stream.""" |  |  | def poll(log, offset, limit): |     """Return the next events after our place in the log.""" |     batch = None |     # start at our offset, and take only a few |     batch = log[offset:offset + limit] |     return batch |  |  | def handle(batch, offset, process, commit): |     """Process a batch and remember our new place, in the safe order.""" |     # do the work first, then move the bookmark |     process(batch) |     commit(offset + len(batch)) |  |  | def fresh_only(batch, seen): |     """Return the events that this group did not count before.""" |     fresh = None |     # the event id decides, not its place in the log |     fresh = [event for event in batch if event["event_id"] not in seen] |     return fresh |  |  | def window_start(minute, size): |     """Return the first minute of the window that holds this minute.""" |     start = None |     # cut time into equal pieces |     start = minute - minute % size |     return start |  |  | def closed_windows(windows, newest, allowed, size): |     """Return the windows that we stop waiting for.""" |     closed = None |     # wait a little behind the newest event we saw |     watermark = newest - allowed |     closed = [start for start in windows if start + size <= watermark] |     return closed |  |  | def assign(partitions, members, index): |     """Return the partitions of one member of the group.""" |     mine = None |     # every partition has exactly one reader in a group |     return mine |
+10:25:15 GUI=wait 1200
+10:25:16 SAVE-EDITOR beat=Q24_C2
+10:25:16 LINEOK-CONTAINS=C:/de-course/lecture-43/stream.py want=1 file=48
+10:25:17 BEAT_START=Q24_C3 AT=906.568
+10:25:17 FIXTURE-OK Q24_C3
+10:25:18 GUI=wait 500
+10:25:19 PAGE-CLOSE-CLEAR-OPEN page=q24 file=C:\de-course\lecture-43\stream.py
+10:25:19 BEAT_START=Q25_C1 AT=908.288
+10:25:19 FIXTURE-OK Q25_C1
+10:25:20 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+10:25:20 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+10:25:20 PROMPTWAIT=skip not-foreground
+skip
+10:25:20 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+10:25:20 PROMPTWAIT=skip not-foreground
+skip
+10:25:20 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+10:25:21 CLEAR-FALLBACK ctrl-l ink 843->512 noread=2
+10:25:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:25:21 PROMPTWAIT=skip not-foreground
+skip
+10:25:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:25:21 PROMPTWAIT=skip not-foreground
+skip
+10:25:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:25:21 CLEAR-FALLBACK ctrl-l ink 512->512 noread=2
+10:25:21 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+10:25:22 TERMCLEAR-PRE=Q25_C1
+10:25:22 TYPE-MS beat=Q25_C1 ms=110
+10:25:23 TERMFOCUS=True fg=590536 term=590536 editor=197304
+10:25:23 GUI=wait 500
+10:25:25 TERMFIT rect=0,0,1920,777 ok=True
+10:25:25 TERMFOCUS=True fg=590536 term=590536 editor=197304
+10:25:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:25:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:25:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:25:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:25:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:25:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:25:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:25:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:25:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:25:28 PROMPTWAIT=proc-summary polls=8 root=8284 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+10:25:28 PROMPTWAIT=timeout waited=2.83 budget=2500
+10:25:28 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.83 - nothing running, no long wait
+ok
+10:25:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:25:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:25:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:25:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:25:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:25:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:25:30 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:25:31 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:25:31 PROMPTWAIT=proc-summary polls=7 root=8284 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+10:25:31 PROMPTWAIT=timeout waited=2.58 budget=2500
+10:25:31 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.58 - nothing running, no long wait
+ok
+10:25:31 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:25:32 CLEAR-FALLBACK ctrl-l ink 573->581 noread=2
+10:25:32 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+10:25:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:25:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:25:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:25:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:25:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:25:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:25:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:25:35 PROMPTWAIT=proc-summary polls=7 root=8284 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+10:25:35 PROMPTWAIT=timeout waited=2.62 budget=2500
+10:25:35 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.62 - nothing running, no long wait
+ok
+10:25:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:25:35 LINE-CLEAR ctrl-u python ../check_lecture_43_part_two.py
+10:25:40 TYPED=python ../check_lecture_43_part_two.py T=929.665
+10:25:40 TYPE-RATE beat=Q25_C1 chars=38 typeMs=beatset perChar=110
+10:25:40 TYPE-END at=10:25:40.867 cmd=python ../check_lecture_43_part_two.py
+10:25:42 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+10:25:42 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+10:25:42 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+10:25:43 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+10:25:43 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+10:25:43 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+10:25:44 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+10:25:44 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+10:25:44 PROMPTWAIT=proc-summary polls=8 root=8284 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+10:25:44 PROMPTWAIT=timeout waited=2.72 budget=2500
+10:25:44 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.72 - nothing running, no long wait
+ok
+10:25:45 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+10:25:45 LINE-CLEAR ctrl-u python windows.py --allow 0
+10:25:49 TYPED=python windows.py --allow 0 T=937.952
+10:25:49 TYPE-RATE beat=Q25_C1 chars=27 typeMs=beatset perChar=110
+10:25:49 TYPE-END at=10:25:49.153 cmd=python windows.py --allow 0
+10:26:02 CMD-END-WAIT beat=Q25_C1 waited=11.78 signal=band-moving proc_seen=False proc_polls=14 root_pid=8284 band-stable=0 band-ink=2047 row-ink=4 max-ink=21 at=950.968
+10:26:02 CMD-UNVERIFIED beat=Q25_C1 waited=11.78 s band-stable=0 band-ink=2047 - completion could not be proven from the screen; the beat continues and is counted unseen
+10:26:03 OUTPUT-SETTLE Q25_C1 ticks=3 stable=3 changed=False
+10:26:03 PAGECLOSE=log-settle Q25_C1 twoWin=False
+10:26:03 SENTINEL=off Q25_C1 PAGECLOSE=log-settle twoWin=False
+10:26:03 TYPE-FILL beat=Q25_C1 perchar=110 typedSec=7.15 narrWindow=7.56 fillGap=-0.09
+10:26:03 TYPE-FILL-FRAC beat=Q25_C1 used=1.01 maxLineChars=38
+10:26:05 PAGE-EXPECT-READ Q25_C1 chars=0 hwnd=590536 title=GITBASH-CAPTURE                                                   text=
+10:26:05 CLIPBOARD-FAIL Q25_C1 the screen read came back empty; the page is not refused for it
+10:26:05 PAGE-EXPECT-NOREAD Q25_C1 declared=FAIL - poll (start at the offset, and respect the limit) | FAIL - commit order (nothing was called) | FAIL - no duplicates (expected a and c, whole events and in order) | FAIL - window (609 belongs to 600, and 610 starts new) | Waiting  : 0 minutes behind the newest event | Closed   : 11 windows, 106 events | Open     : 1 windows, 10 events | Too late : 4 E-006 E-015 E-076 E-075 read=
+10:26:05 TYPED-CHECK beat=Q25_C1 typed=65 declared=65 lines=2 matched=2
+10:26:06 BEAT_START=Q25_C2 AT=955.331
+10:26:06 BEAT-ANCHOR beat=Q25_C2 source=cmd-end at=950.968 own-start=955.331
+10:26:06 FIXTURE-OK Q25_C2
+10:26:07 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+10:26:10 PROMPTWAIT=proc-summary polls=9 root=8284 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+10:26:10 PROMPTWAIT=timeout waited=2.76 budget=2500
+10:26:10 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.76 - nothing running, no long wait
+ok
+10:26:12 PROMPTWAIT=proc-summary polls=9 root=8284 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+10:26:12 PROMPTWAIT=timeout waited=2.63 budget=2500
+10:26:12 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.63 - nothing running, no long wait
+ok
+10:26:13 CLEAR-FALLBACK ctrl-l ink 937->572 noread=2
+10:26:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:26:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:26:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:26:14 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:26:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:26:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:26:15 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:26:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:26:15 PROMPTWAIT=proc-summary polls=7 root=8284 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+10:26:15 PROMPTWAIT=timeout waited=2.53 budget=2500
+10:26:15 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.53 - nothing running, no long wait
+ok
+10:26:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:26:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:26:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:26:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:26:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:26:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:26:18 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:26:18 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:26:18 PROMPTWAIT=proc-summary polls=7 root=8284 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+10:26:18 PROMPTWAIT=timeout waited=2.56 budget=2500
+10:26:18 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.56 - nothing running, no long wait
+ok
+10:26:18 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:26:19 CLEAR-FALLBACK ctrl-l ink 572->572 noread=2
+10:26:19 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+10:26:19 TERMCLEAR-PRE=Q25_C2
+10:26:19 TYPE-MS beat=Q25_C2 ms=110
+10:26:20 TERMFOCUS=True fg=590536 term=590536 editor=197304
+10:26:20 GUI=wait 500
+10:26:23 TERMFIT rect=0,0,1920,777 ok=True
+10:26:23 TERMFOCUS=True fg=590536 term=590536 editor=197304
+10:26:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:26:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:26:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:26:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:26:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:26:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:26:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:26:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:26:25 PROMPTWAIT=proc-summary polls=7 root=8284 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+10:26:25 PROMPTWAIT=timeout waited=2.51 budget=2500
+10:26:25 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.51 - nothing running, no long wait
+ok
+10:26:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:26:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:26:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:26:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:26:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:26:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:26:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:26:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:26:28 PROMPTWAIT=proc-summary polls=7 root=8284 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+10:26:28 PROMPTWAIT=timeout waited=2.63 budget=2500
+10:26:28 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.65 - nothing running, no long wait
+ok
+10:26:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:26:29 CLEAR-FALLBACK ctrl-l ink 572->572 noread=2
+10:26:29 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+10:26:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:26:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:26:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:26:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:26:31 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:26:31 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:26:31 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:26:32 PROMPTWAIT=proc-summary polls=7 root=8284 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+10:26:32 PROMPTWAIT=timeout waited=2.62 budget=2500
+10:26:32 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.62 - nothing running, no long wait
+ok
+10:26:32 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:26:32 LINE-CLEAR ctrl-u python windows.py --allow 10
+10:26:36 TYPED=python windows.py --allow 10 T=985.425
+10:26:36 TYPE-RATE beat=Q25_C2 chars=28 typeMs=beatset perChar=110
+10:26:36 TYPE-END at=10:26:36.626 cmd=python windows.py --allow 10
+10:26:37 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+10:26:38 PROMPT-ROW-TOP y=249 green=0 cand=0,0,0,0
+10:26:39 PROMPT-ROW-TOP y=249 green=0 cand=0,0,0,0
+10:26:40 PROMPT-ROW-TOP y=249 green=0 cand=0,0,0,0
+10:26:41 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+10:26:42 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+10:26:43 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+10:26:44 PROMPT-ROW-TOP y=249 green=0 cand=0,0,0,0
+10:26:44 PROMPT-ROW-TOP y=249 green=0 cand=0,0,0,0
+10:26:45 PROMPT-ROW-TOP y=249 green=0 cand=0,0,0,0
+10:26:46 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+10:26:47 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+10:26:48 PROMPT-ROW-TOP y=249 green=0 cand=0,0,0,0
+10:26:49 PROMPT-ROW-TOP y=249 green=0 cand=0,0,0,0
+10:26:50 CMD-END-WAIT beat=Q25_C2 waited=12.22 signal=band-moving proc_seen=False proc_polls=14 root_pid=8284 band-stable=1 band-ink=1532 row-ink=15 max-ink=15 at=998.869
+10:26:50 CMD-UNVERIFIED beat=Q25_C2 waited=12.22 s band-stable=1 band-ink=1532 - completion could not be proven from the screen; the beat continues and is counted unseen
+10:26:51 OUTPUT-SETTLE Q25_C2 ticks=3 stable=3 changed=False
+10:26:51 PAGECLOSE=log-settle Q25_C2 twoWin=False
+10:26:51 SENTINEL=off Q25_C2 PAGECLOSE=log-settle twoWin=False
+10:26:51 TYPE-FILL beat=Q25_C2 perchar=110 typedSec=3.08 narrWindow=4.68 fillGap=1.1
+10:26:51 TYPE-FILL-FRAC beat=Q25_C2 used=0.74 maxLineChars=28
+10:26:53 PAGE-EXPECT-READ Q25_C2 chars=0 hwnd=590536 title=GITBASH-CAPTURE                                                   text=
+10:26:53 CLIPBOARD-FAIL Q25_C2 the screen read came back empty; the page is not refused for it
+10:26:53 PAGE-EXPECT-NOREAD Q25_C2 declared=FAIL - poll (start at the offset, and respect the limit) | FAIL - commit order (nothing was called) | FAIL - no duplicates (expected a and c, whole events and in order) | FAIL - window (609 belongs to 600, and 610 starts new) | Waiting  : 0 minutes behind the newest event | Closed   : 11 windows, 106 events | Open     : 1 windows, 10 events | Too late : 4 E-006 E-015 E-076 E-075 read=
+10:26:53 TYPED-CHECK beat=Q25_C2 typed=28 declared=28 lines=1 matched=1
+10:26:54 BEAT_START=Q25_C3 AT=1003.15
+10:26:54 BEAT-ANCHOR beat=Q25_C3 source=cmd-end at=998.869 own-start=1003.15
+10:26:54 FIXTURE-OK Q25_C3
+10:26:54 GUI=wait 500
+10:26:56 BEAT_START=Q26_C1 AT=1004.862
