@@ -1,0 +1,244 @@
+Linux 6.18.44-fc-v5705
+Python 3.14.11 on the machine and in the image, compiled on Linux from the official source tag, time zone Africa/Cairo
+Docker Engine 29.10.1, buildx v0.39.1, compose 5.8.1, bash 5.2.21(1)-release
+NOT WINDOWS. NOT GIT BASH. NOT DOCKER DESKTOP. VS Code, the browser and the harness were not run.
+THE TWO IMAGES ARE STAND-INS. Docker Hub cannot be reached from this machine, so docker pull was not run. python:3.14.11-slim was made here from a small Ubuntu with Python 3.14.11.
+postgres:18.7 was made here from the same Ubuntu with PostgreSQL 18.7, compiled from source, and with the start script of the official image, from GitHub. They are not the images of Docker Hub.
+The lines of docker compose are plain, because this is not a real terminal. In the page with source pg.env, psql is the one of this machine.
+One clean start with start_stack.py, then every command of part one and part two in the order of filming, in one folder, with no reset. Raw output.
+
+--- q03
+$ docker compose down
+ Container shop-stack-db-1 Stopping 
+ Container shop-stack-db-1 Stopped 
+ Container shop-stack-db-1 Removing 
+ Container shop-stack-db-1 Removed 
+ Network shop-stack_default Removing 
+ Network shop-stack_default Removed 
+(exit 0)
+$ docker compose up -d --wait db
+ Network shop-stack_default Creating 
+ Network shop-stack_default Created 
+ Container shop-stack-db-1 Creating 
+ Container shop-stack-db-1 Created 
+ Container shop-stack-db-1 Starting 
+ Container shop-stack-db-1 Started 
+ Container shop-stack-db-1 Waiting 
+ Container shop-stack-db-1 Healthy 
+(exit 0)
+$ docker compose exec -T db psql -U postgres -d shop -c "SELECT count(*) FROM orders"
+ count 
+-------
+   120
+(1 row)
+
+(exit 0)
+--- q04
+$ docker compose down -v
+ Container shop-stack-db-1 Stopping 
+ Container shop-stack-db-1 Stopped 
+ Container shop-stack-db-1 Removing 
+ Container shop-stack-db-1 Removed 
+ Network shop-stack_default Removing 
+ Volume shop-stack_pgdata Removing 
+ Network shop-stack_default Removed 
+ Volume shop-stack_pgdata Removed 
+(exit 0)
+$ docker compose up -d --wait db
+ Network shop-stack_default Creating 
+ Volume shop-stack_pgdata Creating 
+ Volume shop-stack_pgdata Created 
+ Network shop-stack_default Created 
+ Container shop-stack-db-1 Creating 
+ Container shop-stack-db-1 Created 
+ Container shop-stack-db-1 Starting 
+ Container shop-stack-db-1 Started 
+ Container shop-stack-db-1 Waiting 
+ Container shop-stack-db-1 Healthy 
+(exit 0)
+$ docker compose exec -T db psql -U postgres -d shop -c "SELECT count(*) FROM orders"
+ERROR:  relation "orders" does not exist
+LINE 1: SELECT count(*) FROM orders
+                             ^
+(exit 1)
+$ docker compose run --rm load
+ Container shop-stack-db-1 Running 
+ Container shop-stack-db-1 Waiting 
+ Container shop-stack-db-1 Healthy 
+ Container shop-stack-load-run-d45c440b8965 Creating 
+ Container shop-stack-load-run-d45c440b8965 Created 
+Load
+in the file  : 120
+added        : 120
+in the table : 120
+(exit 0)
+--- q06
+In VS Code, open compose.yaml
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In compose.yaml, add a new line 12, six spaces in: - ./init:/docker-entrypoint-initdb.d:ro
+(typed by the build into the real file)
+[editor] saved, with LF, because the file has LF already
+$ docker compose up -d --wait db
+ Container shop-stack-db-1 Recreate 
+ Container shop-stack-db-1 Recreated 
+ Container shop-stack-db-1 Starting 
+ Container shop-stack-db-1 Started 
+ Container shop-stack-db-1 Waiting 
+ Container shop-stack-db-1 Healthy 
+(exit 0)
+$ docker compose exec -T db psql -U postgres -d shop -c "TABLE products"
+ERROR:  relation "products" does not exist
+LINE 1: TABLE products
+              ^
+(exit 1)
+$ docker compose logs db | grep Skipping
+db-1  | PostgreSQL Database directory appears to contain a database; Skipping initialization
+(exit 0)
+--- q07
+$ docker compose down -v
+ Container shop-stack-db-1 Stopping 
+ Container shop-stack-db-1 Stopped 
+ Container shop-stack-db-1 Removing 
+ Container shop-stack-db-1 Removed 
+ Volume shop-stack_pgdata Removing 
+ Network shop-stack_default Removing 
+ Network shop-stack_default Removed 
+ Volume shop-stack_pgdata Removed 
+(exit 0)
+$ docker compose up -d --wait db
+ Network shop-stack_default Creating 
+ Volume shop-stack_pgdata Creating 
+ Volume shop-stack_pgdata Created 
+ Network shop-stack_default Created 
+ Container shop-stack-db-1 Creating 
+ Container shop-stack-db-1 Created 
+ Container shop-stack-db-1 Starting 
+ Container shop-stack-db-1 Started 
+ Container shop-stack-db-1 Waiting 
+ Container shop-stack-db-1 Healthy 
+(exit 0)
+$ docker compose exec -T db psql -U postgres -d shop -c "TABLE products"
+  product   | shelf 
+------------+-------
+ Tea 250 g  | A1
+ Rice 5 kg  | B2
+ Oil 1 L    | B3
+ Sugar 1 kg | A2
+(4 rows)
+
+(exit 0)
+--- q09
+$ mv .env keep.env
+(exit 0)
+$ docker compose config -q
+time="2026-12-26T17:32:15+02:00" level=warning msg="The \"POSTGRES_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-26T17:32:15+02:00" level=warning msg="The \"POSTGRES_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-26T17:32:15+02:00" level=warning msg="The \"POSTGRES_PASSWORD\" variable is not set. Defaulting to a blank string."
+(exit 0)
+In VS Code, open compose.yaml
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In compose.yaml, change line 9 to, six spaces in: POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?write it in .env}
+(typed by the build into the real file)
+[editor] saved, with LF, because the file has LF already
+$ docker compose config -q
+time="2026-12-26T17:32:15+02:00" level=warning msg="The \"POSTGRES_PASSWORD\" variable is not set. Defaulting to a blank string."
+time="2026-12-26T17:32:15+02:00" level=warning msg="The \"POSTGRES_PASSWORD\" variable is not set. Defaulting to a blank string."
+error while interpolating services.db.environment.POSTGRES_PASSWORD: required variable POSTGRES_PASSWORD is missing a value: write it in .env
+(exit 1)
+$ mv keep.env .env
+(exit 0)
+$ docker compose config -q
+(exit 0)
+--- q11
+In VS Code, open load.py
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In load.py, change line 9 to: TITLE = "Orders"
+(typed by the build into the real file)
+[editor] saved, with LF, because the file has LF already
+$ docker compose run --rm load
+ Container shop-stack-db-1 Running 
+ Container shop-stack-db-1 Waiting 
+ Container shop-stack-db-1 Healthy 
+ Container shop-stack-load-run-7cf65ab5cbe9 Creating 
+ Container shop-stack-load-run-7cf65ab5cbe9 Created 
+Load
+in the file  : 120
+added        : 120
+in the table : 120
+(exit 0)
+$ docker compose build -q load
+ Image shop-stack-load Building 
+ Image shop-stack-load Built 
+(exit 0)
+$ docker compose run --rm load
+ Container shop-stack-db-1 Running 
+ Container shop-stack-db-1 Waiting 
+ Container shop-stack-db-1 Healthy 
+ Container shop-stack-load-run-5c915c4a43e1 Creating 
+ Container shop-stack-load-run-5c915c4a43e1 Created 
+Orders
+in the file  : 120
+added        : 0
+in the table : 120
+(exit 0)
+--- q12
+$ cat night.sh
+# One night of the shop: bash night.sh
+# It stops at the first job that fails. At the end the containers go, and the volume stays.
+set -e
+trap "docker compose --progress quiet down" EXIT
+docker compose --progress quiet run --rm load
+docker compose --progress quiet run --rm report
+(exit 0)
+$ bash night.sh
+Orders
+in the file  : 120
+added        : 0
+in the table : 120
+Report
+products : 4
+money    : 30151.00 pounds
+(exit 0)
+$ docker volume ls --filter name=shop-stack
+DRIVER    VOLUME NAME
+local     shop-stack_pgdata
+(exit 0)
+--- q16
+[off camera] $ python ../camera_stack.py 2
+Ready to record
+(exit 0)
+$ python ../check_stack.py 2
+WRONG    stock/compose.yaml
+         db stopped before it started. Its log says :
+         /var/lib/postgresql/data (unused mount/volume)
+         From PostgreSQL 18 on, the volume goes to /var/lib/postgresql
+OK       Git
+NOT READY: stock/compose.yaml
+(exit 1)
+In VS Code, open stock/compose.yaml
+(NOT RUN: a step of VS Code or File Explorer)
+[editor] In stock/compose.yaml, change line 9 to, six spaces in: - stockdata:/var/lib/postgresql
+(typed by the build into the real file)
+[editor] saved, with LF, because the file has LF already
+$ git commit -qam "Put the volume in the new place"
+(exit 0)
+$ python ../check_stack.py 2
+OK       stock/compose.yaml
+OK       Git
+READY
+(exit 0)
+--- q01 (recorded last)
+[off camera] $ docker compose down
+(exit 0)
+$ bash night.sh
+Orders
+in the file  : 120
+added        : 0
+in the table : 120
+Report
+products : 4
+money    : 30151.00 pounds
+(exit 0)
+$ docker compose ps -a
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+(exit 0)
