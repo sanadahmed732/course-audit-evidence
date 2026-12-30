@@ -108,8 +108,15 @@ try {
       # A DECLARATION THAT CANNOT BE APPLIED IS NOT A DECLARATION (Main, 30 Dec): if n points past
       # the entries the beat produced, the declaration was never exercised - refuse instead of
       # passing quietly with an index that matched nothing.
+      # CMD-ALWAYS (Main, 30 Dec): when the beat declares nothing, name the command it actually typed
+      # rather than leaving the field empty - an empty field beside a beat id is how two readers spent
+      # twenty minutes arguing about which command a line belonged to.
       $declaredCmd = ''
-      if ($expectCode -ge 0 -and $expectIdx -ge 1 -and $expectIdx -le $script:lastBeatLines.Count) { $declaredCmd = [string]$script:lastBeatLines[$expectIdx - 1] }
+      if ($expectCode -ge 0 -and $expectIdx -ge 1 -and $expectIdx -le $script:lastBeatLines.Count) {
+        $declaredCmd = [string]$script:lastBeatLines[$expectIdx - 1]
+      } elseif ($script:lastBeatLines.Count -gt 0) {
+        $declaredCmd = [string]$script:lastBeatLines[0]
+      }
       if ($declaredCmd.Length -gt 90) { $declaredCmd = $declaredCmd.Substring(0, 90) }
       Log ('COMMAND-EXIT codes=' + (($newCodes | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' entries=' + $newCodes.Count + ' typed_lines=' + $script:lastBeatLines.Count + ' allow_fail=' + ($af | ConvertTo-Json -Compress -ErrorAction SilentlyContinue) + ' n=' + $expectIdx + ' code=' + $expectCode + ' cmd="' + $declaredCmd + '" unexpected=' + (($unexpected -join ',')))
       # THE INDEX MUST BE UNAMBIGUOUS (Main, 30 Dec): one entry per prompt cycle, one prompt per
