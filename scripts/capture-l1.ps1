@@ -24,6 +24,47 @@ if (-not $runId) { $runId = 'local' }
 $logPath = Join-Path (Join-Path (Split-Path -Parent $PSScriptRoot) 'out') ('run-' + $runId + '.log')
 
 $started = Get-Date
+# BEATSET-PRECHECK (Main, 30 Dec): the seven text gates in scripts/check-beatset-text.py caught 178
+# cursorless beats, 8 bad Python payloads and the YAML that lands doubled tonight, and nothing ran
+# them automatically - the audit found no reference to the checker anywhere outside the file itself,
+# so every dispatch depended on somebody remembering. A beatset that fails the checker cannot be
+# captured now. This lives in the loader rather than the workflow because the loader is the first
+# thing that runs and because l1-timed.yml cannot be pushed with this token.
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$checker = Join-Path $PSScriptRoot 'check-beatset-text.py'
+$cuePath = Join-Path (Join-Path $repoRoot 'out') 'CUE.txt'
+$cueName = ''
+if (Test-Path -LiteralPath $cuePath) { $cueName = [string](Get-Content -LiteralPath $cuePath -Raw -ErrorAction SilentlyContinue) }
+$cueName = $cueName.Trim()
+$bsPre = ''
+if ($cueName -match '^(GUI|SESSION)-(.+)$') { $bsPre = Join-Path (Join-Path $repoRoot 'out') ('BEATSET-' + $Matches[2] + '.json') }
+if ((-not $bsPre) -or (-not (Test-Path -LiteralPath $bsPre))) { $bsPre = Join-Path (Join-Path $repoRoot 'out') 'BEATSET.json' }
+if ((Test-Path -LiteralPath $checker) -and (Test-Path -LiteralPath $bsPre)) {
+  $pyExePre = ''
+  foreach ($cand in @('python', 'py', 'python3')) {
+    try { $v = (& $cand -c "print(1)" 2>&1 | Out-String); if ($LASTEXITCODE -eq 0 -and $v.Trim() -eq '1') { $pyExePre = $cand; break } } catch { }
+  }
+  if (-not $pyExePre) {
+    # a gate that cannot run does not pass: say so and stop, rather than capture unchecked
+    Write-Host 'BEATSET-PRECHECK-NO-PYTHON the beatset checker cannot run on this machine; refusing to capture unchecked'
+    exit 1
+  }
+  Write-Host ('BEATSET-PRECHECK ' + $bsPre)
+  $pcOut = (& $pyExePre $checker $bsPre 2>&1 | Out-String)
+  $pcRc = $LASTEXITCODE
+  foreach ($pcLine in ($pcOut -split "`n")) {
+    $pcT = $pcLine.Trim()
+    if ($pcT -match '^[A-Z][A-Z0-9-]+ beat=' -or $pcT -match '^BEATSET-TEXT ') { Write-Host ('PRECHECK ' + $pcT) }
+  }
+  if ($pcRc -ne 0) {
+    Write-Host ('BEATSET-PRECHECK-FAIL ' + $bsPre + ' - the beats listed above must be fixed before this beatset can be captured')
+    exit 1
+  }
+  Write-Host 'BEATSET-PRECHECK-PASS'
+} else {
+  Write-Host ('BEATSET-PRECHECK-SKIPPED no checker or no beatset (checker=' + $checker + ' beatset=' + $bsPre + ')')
+}
+
 & $harness @args
 $code = $LASTEXITCODE
 
