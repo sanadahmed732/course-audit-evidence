@@ -24,8 +24,97 @@ if (-not $runId) { $runId = 'local' }
 $logPath = Join-Path (Join-Path (Split-Path -Parent $PSScriptRoot) 'out') ('run-' + $runId + '.log')
 
 $started = Get-Date
+# BEATSET-PRECHECK (Main, 30 Dec): the seven text gates in scripts/check-beatset-text.py caught 178
+# cursorless beats, 8 bad Python payloads and the YAML that lands doubled tonight, and nothing ran
+# them automatically - the audit found no reference to the checker anywhere outside the file itself,
+# so every dispatch depended on somebody remembering. A beatset that fails the checker cannot be
+# captured now. This lives in the loader rather than the workflow because the loader is the first
+# thing that runs and because l1-timed.yml cannot be pushed with this token.
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$checker = Join-Path $PSScriptRoot 'check-beatset-text.py'
+$cuePath = Join-Path (Join-Path $repoRoot 'out') 'CUE.txt'
+$cueName = ''
+if (Test-Path -LiteralPath $cuePath) { $cueName = [string](Get-Content -LiteralPath $cuePath -Raw -ErrorAction SilentlyContinue) }
+$cueName = $cueName.Trim()
+$bsPre = ''
+if ($cueName -match '^(GUI|SESSION)-(.+)$') { $bsPre = Join-Path (Join-Path $repoRoot 'out') ('BEATSET-' + $Matches[2] + '.json') }
+# NO SILENT SUBSTITUTION (Main, 30 Dec): this used to fall back to out/BEATSET.json whenever the
+# cue's own beatset was missing, so a branch carrying a stale out/CUE.txt - or a cue whose file was
+# never pushed - checked and filmed a DIFFERENT beatset without a word. The L40 probe branch carried
+# "GUI-L49" in its CUE.txt and was prechecked against L49, which is how one lecture's defects appeared
+# under another lecture's name. If the cue names a suffix, that file must exist; only a cue with no
+# suffix may use out/BEATSET.json.
+$bsFromCue = ($cueName -match '^(GUI|SESSION)-(.+)$')
+if (-not $bsPre) { $bsPre = Join-Path (Join-Path $repoRoot 'out') 'BEATSET.json' }
+if ($bsFromCue -and -not (Test-Path -LiteralPath $bsPre)) {
+  Write-Host ('BEATSET-PRECHECK-NO-BEATSET cue=' + $cueName + ' expected=' + $bsPre + ' - the cue names a beatset that is not on this branch; refusing rather than checking a different one')
+  exit 1
+}
+if ((Test-Path -LiteralPath $checker) -and (Test-Path -LiteralPath $bsPre)) {
+  $pyExePre = ''
+  foreach ($cand in @('python', 'py', 'python3')) {
+    try { $v = (& $cand -c "print(1)" 2>&1 | Out-String); if ($LASTEXITCODE -eq 0 -and $v.Trim() -eq '1') { $pyExePre = $cand; break } } catch { }
+  }
+  if (-not $pyExePre) {
+    # a gate that cannot run does not pass: say so and stop, rather than capture unchecked
+    Write-Host 'BEATSET-PRECHECK-NO-PYTHON the beatset checker cannot run on this machine; refusing to capture unchecked'
+    exit 1
+  }
+  Write-Host ('BEATSET-PRECHECK ' + $bsPre)
+  $pcOut = (& $pyExePre $checker $bsPre 2>&1 | Out-String)
+  $pcRc = $LASTEXITCODE
+  # PRECHECK-RECORD (Main, 30 Dec): Write-Host only reaches the job console, and the job console is
+  # not on the branch - so the record of which rules a beatset passed would vanish with the runner.
+  # The same lines go to out/PRECHECK.txt, which is committed with out/ like every other artefact.
+  $pcRec = @()
+  $pcRec += ('BEATSET-PRECHECK ' + $bsPre + ' run=' + $runId)
+  foreach ($pcLine in ($pcOut -split "`n")) {
+    $pcT = $pcLine.Trim()
+    if ($pcT -match '^[A-Z][A-Z0-9-]+ beat=' -or $pcT -match '^BEATSET-TEXT ') { Write-Host ('PRECHECK ' + $pcT); $pcRec += ('PRECHECK ' + $pcT) }
+  }
+  $pcVerdict = 'BEATSET-PRECHECK-PASS'
+  if ($pcRc -ne 0) { $pcVerdict = 'BEATSET-PRECHECK-FAIL' }
+  $pcRec += $pcVerdict
+  try { [IO.File]::WriteAllText((Join-Path (Join-Path $repoRoot 'out') 'PRECHECK.txt'), (($pcRec -join "`r`n") + "`r`n"), [Text.UTF8Encoding]::new($false)) } catch { }
+  if ($pcRc -ne 0) {
+    Write-Host ('BEATSET-PRECHECK-FAIL ' + $bsPre + ' - the beats listed above must be fixed before this beatset can be captured')
+    exit 1
+  }
+  Write-Host 'BEATSET-PRECHECK-PASS'
+} else {
+  # NO SILENT SKIP (Main, 30 Dec): this branch used to print SKIPPED and film. The checker is not on
+  # every branch - capture/l43 had no scripts/check-beatset-text.py at all, so 43/1 filmed with the
+  # precheck quietly absent while the same file on main would have refused it. A gate that cannot run
+  # does not pass; it says so and stops.
+  Write-Host ('BEATSET-PRECHECK-NO-CHECKER checker=' + $checker + ' beatset=' + $bsPre + ' - the beatset precheck cannot run on this branch, refusing to capture unchecked')
+  exit 1
+}
+
 & $harness @args
 $code = $LASTEXITCODE
+
+# TAKE-VERDICT (Main, 30 Dec): the step used to end "success" on a run whose harness threw, because
+# nothing here looked at the outcome. The harness writes out/VERDICT.txt on every exit; a verdict
+# that is missing or not PASS fails the step, so "completed success" means a film that passed.
+$outDir = Join-Path (Split-Path -Parent $PSScriptRoot) 'out'
+$verdictPath = Join-Path $outDir 'VERDICT.txt'
+$verdict = ''
+if (Test-Path -LiteralPath $verdictPath) { $verdict = [string](Get-Content -LiteralPath $verdictPath -Raw -ErrorAction SilentlyContinue) }
+$verdict = $verdict.Trim()
+Write-Host ('TAKE-VERDICT-LOADER ' + $verdict)
+# VERDICT-FRESH (Main, 30 Dec): out/ is committed to the branch, so a PASS from an earlier run is
+# still sitting there when the next one starts. A verdict older than this step is not this run's.
+$fresh = $false
+try { if (Test-Path -LiteralPath $verdictPath) { $fresh = ((Get-Item -LiteralPath $verdictPath).LastWriteTime -ge $started.AddSeconds(-5)) } } catch { $fresh = $false }
+if (-not $fresh) { Write-Host 'STEP-FAIL out/VERDICT.txt is missing or is not from this run'; exit 1 }
+if (-not $verdict.StartsWith('PASS')) {
+  Write-Host 'STEP-FAIL the harness did not leave a PASS verdict'
+  exit 1
+}
+if (-not (Test-Path -LiteralPath (Join-Path $outDir 'GUI.mp4'))) {
+  Write-Host 'STEP-FAIL no out/GUI.mp4 on the branch'
+  exit 1
+}
 
 $txt = ''
 if (Test-Path -LiteralPath $logPath) { $txt = Get-Content -LiteralPath $logPath -Raw -ErrorAction SilentlyContinue }
