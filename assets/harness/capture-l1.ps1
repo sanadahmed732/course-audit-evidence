@@ -5096,10 +5096,15 @@ if ($want -eq 'GUI') {
               if (-not $logSlice) {
                 throw ('PAGE-EXPECT-NOREAD ' + $b.id + ': the page declares text, the screen read is empty and there is no session log to compare against - an unchecked page is not a pass')
               }
-              $miss = @($exp | Where-Object { $logSlice.IndexOf([string]$_, [StringComparison]::OrdinalIgnoreCase) -lt 0 })
+              # STRINGS ONLY (30 Dec): -join on a scalar that is not a string throws "Int32 does not
+              # contain a method named Join" and kills the take with a PowerShell error instead of a
+              # finding. The list is built as strings explicitly so the comparison cannot fail that way.
+              $miss = @()
+              foreach ($one in @($exp)) { if ($logSlice.IndexOf([string]$one, [StringComparison]::OrdinalIgnoreCase) -lt 0) { $miss += [string]$one } }
+              $missText = (@($miss) | ForEach-Object { [string]$_ }) -join ' | '
               if ($miss.Count -gt 0) {
-                Log ('PAGE-EXPECT-MISMATCH beat=' + $b.id + ' missing=' + ($miss -join ' | ') + ' source=session-log')
-                throw ('PAGE-EXPECT-MISMATCH ' + $b.id + ': the film does not print ' + ($miss -join ' | '))
+                Log ('PAGE-EXPECT-MISMATCH beat=' + $b.id + ' missing=' + $missText + ' source=session-log')
+                throw ('PAGE-EXPECT-MISMATCH ' + $b.id + ': the film does not print ' + $missText)
               }
               Log ('PAGE-EXPECT-OK ' + $b.id + ' lines=' + $exp.Count + ' source=session-log')
             } else {
