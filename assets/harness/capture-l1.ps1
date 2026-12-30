@@ -362,6 +362,62 @@ foreach ($cc in @('C:\vscode\Code.exe', (Join-Path $env:LOCALAPPDATA 'Programs\M
 }
 if (-not $codeExe) { $c = Get-Command code -ErrorAction SilentlyContinue; if ($c) { $codeExe = $c.Source } }
 if (-not $codeExe) { $guardBad += 'vscode-missing' }
+# ENV-GUARD-REPAIR (Main, 30 Dec): the prep step that installs these carries continue-on-error and
+# lives in the workflow file, which cannot be edited - so the guard repairs what it finds missing
+# instead of only naming it. One attempt per component, retried once, winget's own output logged:
+# a take that dies here now says whether the runner was broken and we fixed it, or whether the
+# install itself is the problem - which is a different fix again.
+function Update-EnvPath {
+  $m = [System.Environment]::GetEnvironmentVariable('Path','Machine')
+  $u = [System.Environment]::GetEnvironmentVariable('Path','User')
+  $env:Path = (@($m, $u) | Where-Object { $_ }) -join ';'
+}
+function Install-ByWinget([string]$id, [string]$source) {
+  $rc = 1
+  for ($attempt = 1; $attempt -le 2; $attempt++) {
+    try {
+      $out = (& winget install --id $id --source $source --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Out-String)
+      $rc = $LASTEXITCODE
+    } catch { $rc = 1; $out = ('winget-unavailable: ' + $_) }
+    $tail = (($out -split "`r?`n" | Where-Object { $_.Trim() } | Select-Object -Last 2) -join ' | ').Trim()
+    Log ('ENV-GUARD-REPAIR ' + $id + ' attempt=' + $attempt + ' rc=' + $rc + ' out=' + $tail)
+    if ($rc -eq 0) { break }
+  }
+  Update-EnvPath
+  return $rc
+}
+function Find-Code {
+  foreach ($cc in @('C:\vscode\Code.exe', (Join-Path $env:LOCALAPPDATA 'Programs\Microsoft VS Code\Code.exe'))) {
+    if (Test-Path -LiteralPath $cc) { return $cc }
+  }
+  $c = Get-Command code -ErrorAction SilentlyContinue
+  if ($c) { return $c.Source }
+  return $null
+}
+if ($guardBad -contains 'vscode-missing') {
+  $rc = Install-ByWinget 'Microsoft.VisualStudioCode' 'winget'
+  $codeExe = Find-Code
+  if (-not $codeExe) { $codeExe = Find-Code }
+  if ($codeExe) { $guardBad = @($guardBad | Where-Object { $_ -ne 'vscode-missing' }) }
+  Log ('ENV-GUARD-REPAIR-RECHECK vscode rc=' + $rc + ' found=' + $(if ($codeExe) { $codeExe } else { 'none' }))
+}
+if (-not (Test-Path -LiteralPath $pyExe)) {
+  $rc = 1
+  try {
+    $installer = Join-Path $env:TEMP 'python-3.14.11-amd64.exe'
+    Invoke-WebRequest -UseBasicParsing -ErrorAction Stop -Uri 'https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.exe' -OutFile $installer
+    if ((Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash -ne '6151191bc5710e215e92edd214056313415330105e563c8028b78054539dabae') { throw 'hash' }
+    $installed = Start-Process $installer -ArgumentList ('/quiet InstallAllUsers=0 PrependPath=0 Include_launcher=0 Include_test=0 TargetDir="' + $target + '"') -Wait -PassThru -ErrorAction Stop
+    $rc = $installed.ExitCode
+  } catch { $rc = 1; Log ('ENV-GUARD-REPAIR python err=' + $_) }
+  Update-EnvPath
+  Log ('ENV-GUARD-REPAIR-RECHECK python rc=' + $rc + ' found=' + $(if (Test-Path -LiteralPath $pyExe) { $pyExe } else { 'none' }))
+  if (Test-Path -LiteralPath $pyExe) {
+    $gv = (& $pyExe -c "import sys; print('%d.%d.%d' % sys.version_info[:3])" 2>&1 | Out-String).Trim()
+    $guardBad = @($guardBad | Where-Object { $_ -notlike 'python-*' })
+    if ($gv -notlike '3.14.11*') { $guardBad += ('python-version=' + $gv) }
+  }
+}
 if ($guardBad.Count -gt 0) { throw ('ENV-GUARD ' + ($guardBad -join ',') + ' - the machine does not have what the take needs; nothing was recorded') }
 Log ('ENV-GUARD-OK python=' + $gv + ' code=' + $codeExe)
 if ($ver -ne 'Python 3.14.11') { throw ("PIN_VERSION_MISMATCH: " + $ver) }
