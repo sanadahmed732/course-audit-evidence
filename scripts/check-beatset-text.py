@@ -12,6 +12,12 @@ TYPEAT-NO-CURSOR  a beat whose gui types into the editor with no cursor-position
                 line. Only ^{HOME}, ^{END}, ^g, {HOME} or {END} count. Fifteen beats across the two
                 43 beatsets and two in 48/2 welded their text onto a neighbouring line this way.
 
+REPLACE-ONE-HOME  a line replace that selects to the end (`key:+{END}`) after only one `key:{HOME}`.
+                One Home lands on the first non-blank column, so the selection starts after the old
+                indentation and the new payload's indent is added to it - the line ends up over-indented
+                and the file stops compiling. Two Homes select from column zero. Found by the film
+                agent's replay on L12P15 before any run reached it.
+
 GOTO-NO-JUMP    a ^g that is not followed by digits and then {ENTER}. ^g opens the Go to Line box and
                 the digits type into the box; without the Enter to confirm, the jump never happens and
                 the payload lands wherever the cursor was. Fifteen ^g beats had no Enter on 48/2, and
@@ -43,7 +49,7 @@ def main():
     if '--intentional' in sys.argv:
         intentional = set(sys.argv[sys.argv.index('--intentional') + 1].split(','))
     j = json.load(open(path, encoding='utf-8'))
-    welded, nocursor, goto = [], [], []
+    welded, nocursor, goto, onehome = [], [], [], []
     for b in j.get('beats', []):
         bid = b.get('id', '?')
         for kind, txt in payloads(b):
@@ -61,6 +67,16 @@ def main():
             after = steps[gi + 2] if gi + 2 < len(steps) else ''
             if not (re.match(r'^key:\d+$', nxt.strip()) and after.strip() == 'key:{ENTER}'):
                 goto.append((bid, ' '.join(x.strip() for x in steps[gi:gi + 3])))
+        for hi, hs in enumerate(steps):
+            if hs.strip() != 'key:+{END}':
+                continue
+            homes = 0
+            k = hi - 1
+            while k >= 0 and steps[k].strip() == 'key:{HOME}':
+                homes += 1
+                k -= 1
+            if homes < 2:
+                onehome.append((bid, 'homes=%d before +{END}' % homes))
         for i, s in enumerate(steps):
             if not s.startswith('typeat:'):
                 continue
@@ -71,14 +87,16 @@ def main():
     print('== %s lecture=%s beats=%d' % (path, j.get('lecture'), len(j.get('beats', []))))
     for bid, kind, line in welded:
         print('WELDED-COMMENT beat=%s %s %r' % (bid, kind, line))
+    for bid, seq in onehome:
+        print('REPLACE-ONE-HOME beat=%s %s' % (bid, seq))
     for bid, seq in goto:
         print('GOTO-NO-JUMP beat=%s seq=%r' % (bid, seq))
     for bid, txt in nocursor:
         tag = 'INTENTIONAL' if bid in intentional else 'TYPEAT-NO-CURSOR'
         print('%-16s beat=%s typeat=%r' % (tag, bid, txt))
-    bad = len(welded) + len(goto) + len([1 for bid, _ in nocursor if bid not in intentional])
-    print('BEATSET-TEXT %s welded=%d no_cursor=%d goto_no_jump=%d intentional=%d failed=%d' % (
-        'PASS' if bad == 0 else 'FAIL', len(welded), len(nocursor), len(goto), len(intentional), bad))
+    bad = len(welded) + len(goto) + len(onehome) + len([1 for bid, _ in nocursor if bid not in intentional])
+    print('BEATSET-TEXT %s welded=%d no_cursor=%d goto_no_jump=%d replace_one_home=%d intentional=%d failed=%d' % (
+        'PASS' if bad == 0 else 'FAIL', len(welded), len(nocursor), len(goto), len(onehome), len(intentional), bad))
     return 0 if bad == 0 else 1
 
 if __name__ == '__main__':
