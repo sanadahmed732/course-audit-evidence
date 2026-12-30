@@ -755,3 +755,74 @@ ok
 20:24:24 FIXTURE-OK P10_C3
 20:24:25 GUI=wait 500
 20:24:26 BEAT_START=P11_C1 AT=284.669
+20:24:28 PUSH-OK beat=P11_C1 30/90 branch=capture/l42 add=0 commit=0
+20:24:28 FIXTURE-OK P11_C1
+20:24:28 GUI=wait 500
+20:24:29 BEAT_START=P11_C2 AT=288.077
+20:24:29 FIXTURE-OK P11_C2
+20:24:30 GUI=wait 500
+20:24:31 BEAT_START=P11_C3 AT=289.789
+20:24:31 FIXTURE-OK P11_C3
+20:24:32 GUI=wait 500
+20:24:33 BEAT_START=P12_C1 AT=291.502
+20:24:33 FIXTURE-OK P12_C1
+20:24:33 TYPE-MS beat=P12_C1 ms=77
+20:24:33 GUI=wait 600
+20:24:33 GUIOPEN target=C:/de-course/lecture-42/medallion.py exists=True rel=medallion.py
+20:24:41 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+20:24:42 GUI=cli-open target=C:\de-course\lecture-42\medallion.py
+20:24:45 GUI=probe0 opened=True title=medallion.py - de-course - Visual Studio Code [Administrator]
+20:24:45 GUI=cli-open medallion.py opened=True
+20:24:45 GUIWINDOW=0,0,1920,1080 FULL=True title medallion.py - de-course - Visual Studio Code [Administrator]
+20:24:45 GUI=open C:/de-course/lecture-42/medallion.py route=quickopen-or-newfile
+20:24:45 EDITOR-ALREADY-FULL
+20:24:45 GUIWINDOW=,,, HWND=262620
+20:24:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:24:46 GUI=open C:/de-course/lecture-42/medallion.py refullscreen=asserted
+20:24:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:24:46 GUI=overlay-dismiss esc=2
+20:24:46 OPEN-OK file=medallion.py title=medallion.py - de-course - Visual Studio Code [Administrator]
+20:24:48 GUI=wait 1500
+20:24:48 KEY=P12_C1 value=^g
+20:24:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:24:48 GUI=key ^g
+20:24:48 KEY=P12_C1 value=19
+20:24:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:24:49 GUI=key 19
+20:24:49 KEY=P12_C1 value={ENTER}
+20:24:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:24:50 GUI=key {ENTER}
+20:24:50 KEY=P12_C1 value={END}
+20:24:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:24:51 GUI=key {END}
+20:24:51 KEY=P12_C1 value={ENTER}
+20:24:51 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:24:52 GUI=key {ENTER}
+20:24:52 KEY=P12_C1 value={HOME}
+20:24:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:24:53 GUI=key {HOME}
+20:24:53 KEY=P12_C1 value={HOME}
+20:24:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:24:53 GUI=key {HOME}
+20:24:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:24:58 TYPE-PACE chars=47 steadyMs=4426 perchar=96 typeMs=77
+20:24:58 GUI=typeat len=47
+20:24:59 INDENT-GATE-SOURCE file=medallion.py
+20:24:59 INDENT-PENDING beat=P12_C1 chars=47 file=[C:\de-course\lecture-42\medallion.py] pending=1
+20:24:59 GUI=wait 500
+20:24:59 KEY=P12_C1 value=^s
+20:24:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+20:25:00 GUI=typed len=1420 path=C:\de-course\lecture-42\medallion.py
+20:25:02 GUI=savecheck path=C:\de-course\lecture-42\medallion.py bytes=1372 buffer=[medallion.py - de-course - Visual Studio Code [Administrator]] typed-as=[C:\de-course\lecture-42\medallion.py]
+20:25:02 OPEN-OK file=medallion.py title=[medallion.py - de-course - Visual Studio Code [Administrator]] after=save
+20:25:02 INDENT-PARSE why=save file=medallion.py ext=.py result=ok
+20:25:02 INDENT-GATE ok why=save file=medallion.py lines=1
+20:25:02 INDENT-GATE-DONE why=save files=1 lines=1
+20:25:02 GUI=file-after path=C:\de-course\lecture-42\medallion.py chars=1372 sha=e7fde16d54641e87da084ed2a2ff50b26a9169d3f1e2e4525d028a1199d73cdb
+20:25:02 GUI=file-text """Part one: six steps through bronze, silver and gold, on Delta tables.""" | import json |  | import duckdb | from deltalake import DeltaTable, write_deltalake |  |  | def to_bronze(rows, source_file): |     """Keep every row as it arrived, plus where it came from.""" |     bronze = None |     # the text itself, its file, and its line in that file |     lines = enumerate(rows, start=1) |     bronze = [{"payload": json.dumps(row), "source_file": source_file, "line": n} for n, row in lines] |     return bronze |  |  | def append(path, table): |     """Add rows to a Delta table, as one commit.""" |     # new files first, then one new line in the log |     write_deltalake(path, table, mode="append") |  |  | def newest(rows): |     """Return one row for every order: its latest version.""" |     latest = None |     # number the versions of each order, keep number one |     return latest |  |  | def merge(path, rows): |     """Insert new orders, update changed ones, and leave the rest alone.""" |     result = None |     # match by order, and never let an old version win |     return result |  |  | def sales_by_city(silver): |     """The gold table: one line for every city, cancelled orders out.""" |     gold = None |     # one question, already answered |     return gold |  |  | def read_version(path, version): |     """Open the table as it was at an older version.""" |     old = None |     # every commit is still a readable table |     return old |
+20:25:04 GUI=wait 1200
+20:25:05 SAVE-EDITOR beat=P12_C1
+20:25:06 BEAT_START=P12_C2 AT=324.655
+20:25:06 FIXTURE-OK P12_C2
+20:25:06 GUI=wait 500
+20:25:08 BEAT_START=P12_C3 AT=326.376
