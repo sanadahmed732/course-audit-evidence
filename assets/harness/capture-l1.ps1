@@ -60,6 +60,7 @@ $script:lastBeatAllowFail = $false
 $script:beatCount = 0
 try { Start-Transcript -Path $script:runLog -Force | Out-Null } catch { }
 $script:logFile = Join-Path $OutDir ("capture-" + $env:GITHUB_RUN_ID + ".log")
+$script:clearUncleared = 0
 if (Test-Path $script:logFile) { Remove-Item $script:logFile -Force }
 function Log([string]$m) {
   $line = (Get-Date).ToString('HH:mm:ss') + ' ' + $m
@@ -2048,9 +2049,20 @@ function Clear-Term([IntPtr]$h) {
         [Keys]::PostChar($h, [char]12)
         Start-Sleep -Milliseconds 400
         $ink1 = Get-ScreenInk $h
+        # CLEAR-INK (Main, 30 Dec): this used to end in a WARNING when the ink did not drop. On the
+        # three l43 takes we have, that warning fired on 35 of 51 clears - it measures the detector,
+        # not the page, and a warning that fires on two thirds of everything teaches people to skip
+        # warnings. The ink pair is kept as a DATA POINT, the clear is retried once, and a screen that
+        # still did not empty is COUNTED into the verdict as uncleared=N rather than hidden or used
+        # to fail a take on a proxy. The pixels are not the guarantee here: PAGE-EXPECT compares the
+        # beat's own slice of the session log, bounded by the prompt and the exit-code marker.
         Log ('CLEAR-FALLBACK ctrl-l ink ' + $ink0 + '->' + $ink1 + ' noread=2')
         if (($ink0 -ge 0) -and ($ink1 -ge 0) -and ($ink1 -ge $ink0)) {
-          Log 'CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L'
+          [Keys]::PostChar($h, [char]12)
+          Start-Sleep -Milliseconds 500
+          $ink2 = Get-ScreenInk $h
+          Log ('CLEAR-RETRY ctrl-l ink ' + $ink1 + '->' + $ink2)
+          if (($ink2 -ge 0) -and ($ink2 -ge $ink0)) { $script:clearUncleared = [int]$script:clearUncleared + 1 }
         }
         return
       }
@@ -5653,5 +5665,5 @@ try {
 
 # TAKE-VERDICT=PASS: the only place this line is written. Everything above it - the preflight gate,
 # every beat, OPEN-FAIL, INDENT-GATE, the geometry check and CAPTAKE - has already run.
-Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }) + ' empty_s=' + $(if ($null -ne $script:emptyTotal) { $script:emptyTotal } else { 'none' }) + ' empty_longest_s=' + $(if ($null -ne $script:emptyLongest) { $script:emptyLongest } else { 'none' }))
+Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count + ' uncleared=' + [int]$script:clearUncleared + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }) + ' empty_s=' + $(if ($null -ne $script:emptyTotal) { $script:emptyTotal } else { 'none' }) + ' empty_longest_s=' + $(if ($null -ne $script:emptyLongest) { $script:emptyLongest } else { 'none' }))
 try { Set-Content -LiteralPath $script:verdictOut -Value ('PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count) -Encoding utf8 } catch { }
