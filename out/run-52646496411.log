@@ -1,0 +1,1312 @@
+**********************
+PowerShell transcript start
+Start time: 20261230003214
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\8c692b12-0eb5-45cf-9a2a-0c1dbd74469b.ps1'
+Process ID: 8412
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+00:32:14 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1 sha256=0c9599a68f3a989a18158fc52b084b29b642e96e67323b609e6b550af384328f bytes=239696
+00:32:14 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+00:32:14 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+PS>TerminatingError(New-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Attempted to perform an unauthorized operation."
+00:32:14 NOTIF-FAIL Attempted to perform an unauthorized operation.
+00:32:14 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+00:32:18 DISPLAY_SET rc=0
+SCREEN=1920x1080
+00:32:58 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+00:32:58 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+00:33:01 DUCKDB-OK 2.0.1
+00:33:01 STAGE=C:\course\01 with data, scripts, logs
+00:33:01 STAGE-CONTROL=C:\course\01-foundations\hello.py
+00:33:01 STAGE=assets/l2 into 02\scripts (early)
+00:33:01 STAGE=C:\course\02 with inbox, data, scripts, logs
+00:33:03 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+00:33:03 STAGE05-SOURCE=out/BEATSET-L12P15.json stage05=False
+00:33:03 STAGEL1=True src=out/BEATSET-L12P15.json
+00:33:03 STAGE=files from assets/l1
+00:33:13 PYMANAGER=msstore 0
+00:33:16 LEGACYLAUNCHER=0
+00:34:08 VSCODE=winget 0
+00:34:21 VSCODE=unpacked
+00:34:21 BASH=C:\Program Files\Git\bin\bash.exe
+00:34:21 TWOWIN-FLAG=False
+00:34:21 TYPE-FLOOR value=45 TYPE-CAP value=400
+00:34:21 TAKE-MODE=crop
+00:34:21 CLIPBOARD-PROBE ok=True len=13
+00:34:21 STARTDIR=/c/course/12/shop-report FROM=out/BEATSET-L12P15.json
+00:34:21 LECTURE-DIR-CLEAN 12
+00:34:21 PRESTAGE rc=0 cmd=export PATH="/c/pg18/pgsql/bin:$PATH"
+00:34:21 PRESTAGE rc=0 cmd=export PGDATABASE=postgres
+00:34:22 PRESTAGE rc=0 cmd=mkdir -p /c/vscode/bin && printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version
+00:34:22 PRESTAGE rc=0 cmd=mkdir -p /c/course/17/shop-db
+00:34:22 PRESTAGE rc=0 cmd=[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\nexport PGPORT=5432\nexport PGUSER=postgres\nexport PGPASSWORD=%s\nexport PGDATABASE=postgres\n' "${PGPASSWORD:-not-a-real-password}" > /c/course/17/shop-db/pg.env
+00:34:22 PRESTAGE rc=0 cmd=mkdir -p /c/course/12/
+00:34:22 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/camera_tool.py /c/course/12/
+00:34:23 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/check_env.py /c/course/12/
+00:34:23 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/check_tool.py /c/course/12/
+00:34:23 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l12/start_tool.py /c/course/12/
+00:34:24 PRESTAGE rc=0 cmd=cd /c/course/12 && python start_tool.py < /dev/null
+00:34:24 PRESTAGE-OK startDir=/c/course/12/shop-report
+00:34:24 RC=PS1='\w \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/course/12/shop-report |
+00:34:24 HARNESS-SHA256=0c9599a68f3a989a18158fc52b084b29b642e96e67323b609e6b550af384328f path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1
+00:34:24 HARNESS-PIN 0c9599a68f3a full=0c9599a68f3a989a18158fc52b084b29b642e96e67323b609e6b550af384328f path=assets/harness/capture-l1.ps1
+00:34:24 HARNESS-GUARD local=assets match=ok pin=0c9599a68f3a
+00:34:24 MINTTYRC=C:\Users\runneradmin\.minttyrc FONT=Consolas HEIGHT=28
+00:34:24 RUNNER=C:\Users\RUNNER~1\AppData\Local\Temp\course-run.cmd
+00:34:25 MINTTY_PID=9668
+00:34:28 TERM_HWND=328314 TITLE=GITBASH-CAPTURE
+00:34:28 MINTTY_CLIENT=1924x776 CELL=17.18x43.11
+00:34:31 TERM_RECT=-8,-8,1928,1040
+00:34:31 MINTTY_CLIENT_MAX=1920x1009
+00:34:31 TERMCLIENT_ORIGIN=0,23 size=1920x1009 take=1920x1009
+00:34:31 CLEARED_LAUNCHER
+00:34:32 GUIPROFILE=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile
+00:34:32 EDITOR-PROFILE-SEED path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=851e993c29206a27 bytes=1249
+00:34:32 EDITOR-PROFILE path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=851e993c29206a27 bytes=1249 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+00:34:32 EDITOR-PROFILE path=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json sha256=851e993c29206a27 bytes=1249 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+00:34:34 WARM-FROM-BEATSET=C:/course
+00:34:34 VSCODE-EXE=C:\vscode\Code.exe
+00:34:46 GUIWARM=hwnd 197256 rect 0,0,1920,1080 FULL=True title course - Visual Studio Code [Administrator]
+00:34:47 SHELL=hidden taskbar+icons
+00:34:47 TASKBAR auto-hide=on hidden-before-recording=true
+00:34:47 WINDOW-SPAN 1908 px of 1920
+00:34:48 CLEAR-AFTER-FIT ctrl-l
+00:34:51 REC=started
+00:34:52 LECTURE-FROM-BRANCH=capture/l12p15
+00:34:52 CUE=GUI LECTURE=12 beatsetCue=True
+00:34:52 BEATSET-PROOF file=out/BEATSET-L12P15.json lecture=12 session=l12p2-capture beats=25 first_page=12-P02_FIRST_ARGUMENTS_C12-P02
+00:34:52 GUARD=pass file=out/BEATSET-L12P15.json lecture=12 cwd=/c/course/12/shop-report
+00:34:52 DRYRUN-PRESTAGE paths=14
+00:34:52 DRYRUN file=out/BEATSET-L12P15.json cwd=/c/course/12/shop-report paths_checked=15 created_by_beats=12 failures=0
+00:34:52 BEATSET=l12p2-capture BEATS=25
+00:34:52 NEXT_CAPTURE=GUI LINES=0
+00:34:55 PREFLIGHT-GATE-FRAME out\gui-gate.png
+00:34:56 PREFLIGHT-GATE raw={"frame": "out\\gui-gate.png", "ok": true, "reasons": [], "editor_inked": 0.097, "tab_inked": 0.3} |
+00:34:56 PREFLIGHT-GATE pass reasons=0
+00:34:56 BEAT_START=12-P02_FIRST_ARGUMENTS_C12-P02 AT=7.863
+00:34:56 FIXTURE-OK 12-P02_FIRST_ARGUMENTS_C12-P02
+00:34:57 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:34:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:58 PROMPTWAIT=settled-ink waited=1.56 green=0 ink=14
+00:34:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:35:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:35:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:35:00 PROMPTWAIT=settled-ink waited=1.48 green=0 ink=13
+00:35:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:35:01 CLEAR-FALLBACK ctrl-l ink 339->347 noread=2
+00:35:01 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:35:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:35:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:35:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:35:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:35:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:35:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:35:02 PROMPTWAIT=settled-ink waited=1.44 green=0 ink=13
+00:35:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:35:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:35:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:35:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:35:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:35:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:35:04 PROMPTWAIT=settled-ink waited=1.34 green=0 ink=14
+00:35:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:35:04 CLEAR-FALLBACK ctrl-l ink 347->347 noread=2
+00:35:04 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:35:05 TERMCLEAR-PRE=12-P02_FIRST_ARGUMENTS_C12-P02
+00:35:05 TYPE-MS beat=12-P02_FIRST_ARGUMENTS_C12-P02 ms=96
+00:35:05 GUI=wait 600
+00:35:05 GUIOPEN target=C:/course/12/shop-report/try_args.py exists=False rel=try_args.py
+00:35:06 FOCUSFIT fg=True refit=0 rect 0,0,1920,1080
+00:35:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:08 GUI=newfile for missing C:/course/12/shop-report/try_args.py
+00:35:08 GUIWINDOW=0,0,1920,1080 FULL=True title Untitled-1 - course - Visual Studio Code [Administrator]
+00:35:08 GUI=open C:/course/12/shop-report/try_args.py route=quickopen-or-newfile
+00:35:09 GUIWINDOW=0,0,1920,1080 HWND=197256
+00:35:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:12 GUI=open C:/course/12/shop-report/try_args.py refullscreen=asserted
+00:35:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:13 GUI=overlay-dismiss esc=2
+00:35:15 SHOT=out\gui-preflight.png
+00:35:15 PREFLIGHT-VISUAL PASS
+00:35:16 GUI=wait 1500
+00:35:16 KEY=12-P02_FIRST_ARGUMENTS_C12-P02 value=^{END}
+00:35:16 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:17 GUI=key ^{END}
+00:35:17 KEY=12-P02_FIRST_ARGUMENTS_C12-P02 value={ENTER}
+00:35:17 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:18 GUI=key {ENTER}
+00:35:18 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:20 TYPE-PACE chars=15 steadyMs=1724 perchar=123 typeMs=96
+00:35:21 GUI=typeat len=15
+00:35:21 KEY=12-P02_FIRST_ARGUMENTS_C12-P02 value={ENTER}
+00:35:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:21 GUI=key {ENTER}
+00:35:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:26 TYPE-PACE chars=34 steadyMs=4102 perchar=124 typeMs=96
+00:35:26 GUI=typeat len=34
+00:35:26 KEY=12-P02_FIRST_ARGUMENTS_C12-P02 value={ENTER}
+00:35:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:27 GUI=key {ENTER}
+00:35:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:30 TYPE-PACE chars=27 steadyMs=3226 perchar=124 typeMs=96
+00:35:31 GUI=typeat len=27
+00:35:31 KEY=12-P02_FIRST_ARGUMENTS_C12-P02 value={ENTER}
+00:35:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:32 GUI=key {ENTER}
+00:35:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:38 TYPE-PACE chars=49 steadyMs=5920 perchar=123 typeMs=96
+00:35:38 GUI=typeat len=49
+00:35:38 KEY=12-P02_FIRST_ARGUMENTS_C12-P02 value={ENTER}
+00:35:38 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:39 GUI=key {ENTER}
+00:35:39 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:42 TYPE-PACE chars=26 steadyMs=3018 perchar=121 typeMs=96
+00:35:43 GUI=typeat len=26
+00:35:43 KEY=12-P02_FIRST_ARGUMENTS_C12-P02 value={ENTER}
+00:35:43 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:44 GUI=key {ENTER}
+00:35:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:47 TYPE-PACE chars=26 steadyMs=3035 perchar=121 typeMs=96
+00:35:48 GUI=typeat len=26
+00:35:48 GUI=wait 500
+00:35:48 KEY=12-P02_FIRST_ARGUMENTS_C12-P02 value=^s
+00:35:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:35:49 GUI=typed len=189 path=C:\course\12\shop-report\try_args.py
+00:35:51 GUI=savecheck path=C:\course\12\shop-report\try_args.py bytes=-1
+00:35:57 TYPE-PACE chars=36 steadyMs=4726 perchar=135 typeMs=96
+00:36:00 GUI=saveas path=C:\course\12\shop-report\try_args.py bytes=189
+00:36:00 GUI=file-after path=C:\course\12\shop-report\try_args.py chars=189 sha=ed61dbb9f23c3f02ee0a9c26e11bb4180b0324957ffe3dd7badf53713672e328
+00:36:00 GUI=file-text  | import argparse | parser = argparse.ArgumentParser() | parser.add_argument("path") | parser.add_argument("--top", type=int, default=3) | args = parser.parse_args() | print(args.path, args.top)
+00:36:02 GUI=wait 1200
+00:36:02 TERMFOCUS=True fg=328314 term=328314 editor=197256
+00:36:03 GUI=wait 500
+00:36:05 TERMFIT rect=0,0,1920,777 ok=True
+00:36:05 TERMFOCUS=True fg=328314 term=328314 editor=197256
+00:36:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:05 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:07 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:08 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:08 PROMPTWAIT=timeout waited=2.66 budget=2500
+00:36:08 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:08 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:11 PROMPTWAIT=timeout waited=2.51 budget=2500
+00:36:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:11 CLEAR-FALLBACK ctrl-l ink 563->571 noread=2
+00:36:11 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:36:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:36:14 PROMPTWAIT=timeout waited=2.02 budget=2000
+00:36:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:14 LINE-CLEAR ctrl-u source .venv/Scripts/activate
+00:36:18 TYPED=source .venv/Scripts/activate T=89.981
+00:36:19 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:36:19 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+00:36:20 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+00:36:20 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:36:20 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:36:21 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+00:36:21 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+00:36:21 PROMPTWAIT=timeout waited=2.14 budget=2000
+00:36:21 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:36:22 LINE-CLEAR ctrl-u python try_args.py /c/course/12/shop-report/data/orders.csv --top 2
+00:36:29 TYPED=python try_args.py /c/course/12/shop-report/data/orders.csv --top 2 T=101.462
+00:36:31 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:36:31 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:36:31 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+00:36:31 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+00:36:32 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:36:32 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:36:32 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+00:36:32 PROMPTWAIT=timeout waited=2 budget=2000
+00:36:33 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:36:33 LINE-CLEAR ctrl-u python try_args.py /c/course/12/shop-report/data/orders.csv
+00:36:40 TYPED=python try_args.py /c/course/12/shop-report/data/orders.csv T=112.076
+00:36:43 OUTPUT-SETTLE 12-P02_FIRST_ARGUMENTS_C12-P02 ticks=3 stable=3 changed=False
+00:36:43 PAGECLOSE=log-settle 12-P02_FIRST_ARGUMENTS_C12-P02 twoWin=False
+00:36:43 SENTINEL=off 12-P02_FIRST_ARGUMENTS_C12-P02 PAGECLOSE=log-settle twoWin=False
+00:36:43 TYPE-FILL beat=12-P02_FIRST_ARGUMENTS_C12-P02 perchar=112 typedSec=41.3 narrWindow=14.72 fillGap=-27.08
+00:36:43 TYPE-FILL-FRAC beat=12-P02_FIRST_ARGUMENTS_C12-P02 used=2.9 maxLineChars=67
+00:36:44 PAGE-EXPECT-READ 12-P02_FIRST_ARGUMENTS_C12-P02 chars=0 hwnd=328314 title=GITBASH-CAPTURE                                                   text=
+00:36:44 PAGE-EXPECT-EDITOR 12-P02_FIRST_ARGUMENTS_C12-P02 checked by the file gate, lines=6
+00:36:46 SAVE-EDITOR beat=12-P02_FIRST_ARGUMENTS_C12-P02
+00:36:46 EXPECT-TEXT-DECLARED beat=12-P02_FIRST_ARGUMENTS_C12-P02 text=C:/course/12/lecture-12/try_args.py
+00:36:47 BEAT_START=12-P03_ARGUMENTS_C12-P03 AT=118.905
+00:36:47 FIXTURE-OK 12-P03_ARGUMENTS_C12-P03
+00:36:47 GUI=wait 500
+00:36:48 BEAT_START=12-P04_WRONG_ARGUMENT_C12-P04 AT=120.626
+00:36:48 FIXTURE-OK 12-P04_WRONG_ARGUMENT_C12-P04
+00:36:49 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:36:49 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+00:36:49 PROMPTWAIT=skip not-foreground
+00:36:50 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+00:36:50 PROMPTWAIT=skip not-foreground
+00:36:50 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+00:36:50 CLEAR-FALLBACK ctrl-l ink 851->498 noread=2
+00:36:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:50 PROMPTWAIT=skip not-foreground
+00:36:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:50 PROMPTWAIT=skip not-foreground
+00:36:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:51 CLEAR-FALLBACK ctrl-l ink 498->498 noread=2
+00:36:51 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:36:51 TERMCLEAR-PRE=12-P04_WRONG_ARGUMENT_C12-P04
+00:36:51 TYPE-MS beat=12-P04_WRONG_ARGUMENT_C12-P04 ms=140
+00:36:52 TERMFOCUS=True fg=328314 term=328314 editor=197256
+00:36:53 GUI=wait 500
+00:36:55 TERMFIT rect=0,0,1920,777 ok=True
+00:36:55 TERMFOCUS=True fg=328314 term=328314 editor=197256
+00:36:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:56 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+00:36:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:57 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+00:36:57 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+00:36:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:58 PROMPTWAIT=timeout waited=2.7 budget=2500
+00:36:58 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+00:36:58 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+00:36:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:36:59 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+00:36:59 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+00:37:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:37:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:37:00 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+00:37:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:37:01 PROMPTWAIT=timeout waited=2.74 budget=2500
+00:37:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:37:01 CLEAR-FALLBACK ctrl-l ink 563->567 noread=2
+00:37:01 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:37:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:37:02 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+00:37:02 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+00:37:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:37:03 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+00:37:03 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+00:37:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:37:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:37:04 PROMPTWAIT=timeout waited=2.54 budget=2500
+00:37:04 PROMPT-ROW-TOP y=43 green=0 cand=0,0,0,0
+00:37:05 LINE-CLEAR ctrl-u python try_args.py /c/course/12/shop-report/data/orders.csv --top five
+00:37:15 TYPED=python try_args.py /c/course/12/shop-report/data/orders.csv --top five T=147.585
+00:37:17 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+00:37:17 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+00:37:17 PROMPT-ROW-TOP y=163 green=0 cand=0,0,0,0
+00:37:18 PROMPT-ROW-TOP y=163 green=0 cand=0,0,0,0
+00:37:18 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+00:37:18 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+00:37:19 PROMPT-ROW-TOP y=163 green=0 cand=0,0,0,0
+00:37:19 PROMPT-ROW-TOP y=163 green=0 cand=0,0,0,0
+00:37:19 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+00:37:19 PROMPTWAIT=timeout waited=2.71 budget=2500
+00:37:20 PROMPT-ROW-TOP y=163 green=0 cand=0,0,0,0
+00:37:20 LINE-CLEAR ctrl-u echo $?
+00:37:21 TYPED=echo $? T=153.622
+00:37:23 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+00:37:23 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+00:37:23 PROMPT-ROW-TOP y=249 green=0 cand=0,0,0,0
+00:37:24 PROMPT-ROW-TOP y=249 green=0 cand=0,0,0,0
+00:37:24 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+00:37:24 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+00:37:24 PROMPT-ROW-TOP y=249 green=0 cand=0,0,0,0
+00:37:25 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+00:37:25 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+00:37:25 PROMPTWAIT=timeout waited=2.61 budget=2500
+00:37:25 PROMPT-ROW-TOP y=249 green=0 cand=0,0,0,0
+00:37:26 LINE-CLEAR ctrl-u python try_args.py --help
+00:37:30 TYPED=python try_args.py --help T=162.133
+00:37:33 OUTPUT-SETTLE 12-P04_WRONG_ARGUMENT_C12-P04 ticks=3 stable=3 changed=True
+00:37:33 PAGECLOSE=log-settle 12-P04_WRONG_ARGUMENT_C12-P04 twoWin=False
+00:37:33 SENTINEL=off 12-P04_WRONG_ARGUMENT_C12-P04 PAGECLOSE=log-settle twoWin=False
+00:37:33 TYPE-FILL beat=12-P04_WRONG_ARGUMENT_C12-P04 perchar=140 typedSec=14.28 narrWindow=13.88 fillGap=-0.9
+00:37:33 TYPE-FILL-FRAC beat=12-P04_WRONG_ARGUMENT_C12-P04 used=1.07 maxLineChars=70
+00:37:36 BEAT_START=12-P05_CLI_C12-P05 AT=167.696
+00:37:36 FIXTURE-OK 12-P05_CLI_C12-P05
+00:37:36 GUI=wait 500
+00:37:37 BEAT_START=12-P06_MOVE_CODE_C12-P06 AT=169.412
+00:37:37 FIXTURE-OK 12-P06_MOVE_CODE_C12-P06
+00:37:38 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:37:38 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:37:38 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:37:39 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:37:39 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:37:39 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:37:39 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:37:39 PROMPTWAIT=settled-ink waited=1.23 green=0 ink=8
+00:37:40 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:37:40 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:37:40 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:37:40 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:37:41 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:37:41 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:37:41 PROMPTWAIT=settled-ink waited=1.24 green=0 ink=8
+00:37:41 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:37:41 CLEAR-FALLBACK ctrl-l ink 990->570 noread=2
+00:37:42 PROMPT-ROW-TOP y=31 green=7 cand=5,5,7,7
+00:37:42 TERMCLEAR-PRE=12-P06_MOVE_CODE_C12-P06
+00:37:42 TYPE-MS beat=12-P06_MOVE_CODE_C12-P06 ms=215
+00:37:43 GUI=wait 600
+00:37:43 GUIOPEN target=C:/course/12/shop-report/src/shop_report/__init__.py exists=False rel=__init__.py
+00:37:50 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+00:37:51 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:37:53 GUI=newfile for missing C:/course/12/shop-report/src/shop_report/__init__.py
+00:37:53 GUIWINDOW=0,0,1920,1080 FULL=True title Untitled-1 - course - Visual Studio Code [Administrator]
+00:37:53 GUI=open C:/course/12/shop-report/src/shop_report/__init__.py route=quickopen-or-newfile
+00:37:54 GUIWINDOW=0,0,1920,1080 HWND=197256
+00:37:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:37:57 GUI=open C:/course/12/shop-report/src/shop_report/__init__.py refullscreen=asserted
+00:37:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:37:58 GUI=overlay-dismiss esc=2
+00:38:00 GUI=wait 1500
+00:38:00 KEY=12-P06_MOVE_CODE_C12-P06 value=^s
+00:38:00 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:38:00 GUI=typed len=2 path=C:\course\12\shop-report\src\shop_report\__init__.py
+00:38:03 GUI=savecheck path=C:\course\12\shop-report\src\shop_report\__init__.py bytes=-1
+00:38:16 TYPE-PACE chars=52 steadyMs=12499 perchar=245 typeMs=215
+PS>TerminatingError(Get-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find path 'C:\course\12\shop-report\src\shop_report\__init__.py' because it does not exist."
+00:38:20 GUI=saveas path=C:\course\12\shop-report\src\shop_report\__init__.py bytes=-1
+00:38:20 GUI=unknown # line 19
+00:38:20 KEY=12-P06_MOVE_CODE_C12-P06 value=^+k
+00:38:20 FOCUSFIT fg=True refit=0 rect 0,0,1920,1080
+00:38:21 GUI=key ^+k
+00:38:22 GUI=wait 500
+00:38:22 KEY=12-P06_MOVE_CODE_C12-P06 value=^s
+00:38:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:38:22 GUI=typed len=2 path=C:\course\12\shop-report\src\shop_report\__init__.py
+00:38:25 GUI=savecheck path=C:\course\12\shop-report\src\shop_report\__init__.py bytes=-1
+00:38:38 TYPE-PACE chars=52 steadyMs=11919 perchar=234 typeMs=215
+PS>TerminatingError(Get-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find path 'C:\course\12\shop-report\src\shop_report\__init__.py' because it does not exist."
+00:38:41 GUI=saveas path=C:\course\12\shop-report\src\shop_report\__init__.py bytes=-1
+00:38:42 GUI=wait 1200
+00:38:43 TERMFOCUS=True fg=328314 term=328314 editor=197256
+00:38:44 GUI=wait 500
+00:38:46 TERMFIT rect=0,0,1920,777 ok=True
+00:38:46 TERMFOCUS=True fg=328314 term=328314 editor=197256
+00:38:46 PROMPT-ROW-TOP y=31 green=7 cand=5,5,7,7
+00:38:47 PROMPT-ROW-TOP y=31 green=7 cand=5,5,7,7
+00:38:47 PROMPT-ROW-TOP y=31 green=7 cand=5,5,7,7
+00:38:48 PROMPT-ROW-TOP y=35 green=5 cand=0,4,5,5
+00:38:48 PROMPT-ROW-TOP y=31 green=7 cand=5,5,7,7
+00:38:48 PROMPT-ROW-TOP y=31 green=7 cand=5,5,7,7
+00:38:48 PROMPT-ROW-TOP y=35 green=5 cand=0,4,5,5
+00:38:49 PROMPT-ROW-TOP y=35 green=5 cand=0,4,5,5
+00:38:49 PROMPTWAIT=timeout waited=2.04 budget=2000
+00:38:49 PROMPT-ROW-TOP y=31 green=7 cand=5,5,7,7
+00:38:49 LINE-CLEAR skip clean prompt
+00:38:55 TYPED=mkdir -p src/shop_report T=247.009
+00:38:56 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:38:56 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+00:38:57 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+00:38:57 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:38:57 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:38:58 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+00:38:58 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+00:38:58 PROMPTWAIT=timeout waited=2.11 budget=2000
+00:38:58 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:38:59 LINE-CLEAR ctrl-u cp report.py src/shop_report/table.py
+00:39:07 TYPED=cp report.py src/shop_report/table.py T=259.644
+00:39:09 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:39:09 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:39:09 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+00:39:10 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+00:39:10 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:39:10 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+00:39:10 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+00:39:11 PROMPTWAIT=timeout waited=2.02 budget=2000
+00:39:11 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:39:11 LINE-CLEAR ctrl-u ls src/shop_report
+00:39:16 TYPED=ls src/shop_report T=268.014
+00:39:18 SAVE-EDITOR beat=12-P06_MOVE_CODE_C12-P06
+00:39:18 EXPECT-TEXT-DECLARED beat=12-P06_MOVE_CODE_C12-P06 text=C:/course/12/lecture-12/src/shop_report/__init__.py
+00:39:19 BEAT_START=12-P07_CLI_FILE_C12-P07 AT=271.68
+00:39:19 FIXTURE-OK 12-P07_CLI_FILE_C12-P07
+00:39:20 GUI=wait 600
+00:39:20 GUIOPEN target=C:/course/12/shop-report/src/shop_report/cli.py exists=False rel=cli.py
+00:39:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:39:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:39:22 GUI=newfile for missing C:/course/12/shop-report/src/shop_report/cli.py
+00:39:22 GUIWINDOW=0,0,1920,1080 FULL=True title Untitled-2 - course - Visual Studio Code [Administrator]
+00:39:22 GUI=open C:/course/12/shop-report/src/shop_report/cli.py route=quickopen-or-newfile
+00:39:24 GUIWINDOW=0,0,1920,1080 HWND=197256
+00:39:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:39:27 GUI=open C:/course/12/shop-report/src/shop_report/cli.py refullscreen=asserted
+00:39:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:39:28 GUI=overlay-dismiss esc=2
+00:39:29 GUI=wait 1500
+00:39:29 KEY=12-P07_CLI_FILE_C12-P07 value=^{END}
+00:39:29 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:39:30 GUI=key ^{END}
+00:39:30 KEY=12-P07_CLI_FILE_C12-P07 value={ENTER}
+00:39:30 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:39:31 GUI=key {ENTER}
+00:39:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:39:34 TYPE-PACE chars=15 steadyMs=3183 perchar=227 typeMs=215
+00:39:35 GUI=typeat len=15
+00:39:35 KEY=12-P07_CLI_FILE_C12-P07 value={ENTER}
+00:39:35 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:39:36 GUI=key {ENTER}
+00:39:36 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:39:45 TYPE-PACE chars=40 steadyMs=8992 perchar=231 typeMs=215
+00:39:46 GUI=typeat len=40
+00:39:46 KEY=12-P07_CLI_FILE_C12-P07 value={ENTER}
+00:39:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:39:46 GUI=key {ENTER}
+00:39:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:39:49 TYPE-PACE chars=11 steadyMs=2318 perchar=232 typeMs=215
+00:39:50 GUI=typeat len=11
+00:39:50 KEY=12-P07_CLI_FILE_C12-P07 value={ENTER}
+00:39:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:39:50 GUI=key {ENTER}
+00:39:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:40:03 TYPE-PACE chars=56 steadyMs=12321 perchar=224 typeMs=215
+00:40:03 GUI=typeat len=56
+00:40:03 KEY=12-P07_CLI_FILE_C12-P07 value={ENTER}
+00:40:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:40:04 GUI=key {ENTER}
+00:40:04 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:40:18 TYPE-PACE chars=60 steadyMs=13190 perchar=224 typeMs=215
+00:40:18 GUI=typeat len=60
+00:40:18 KEY=12-P07_CLI_FILE_C12-P07 value={ENTER}
+00:40:18 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:40:19 GUI=key {ENTER}
+00:40:19 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:40:37 TYPE-PACE chars=79 steadyMs=17518 perchar=225 typeMs=215
+00:40:38 GUI=typeat len=79
+00:40:38 KEY=12-P07_CLI_FILE_C12-P07 value={ENTER}
+00:40:38 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:40:38 GUI=key {ENTER}
+00:40:38 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:40:45 TYPE-PACE chars=30 steadyMs=6497 perchar=224 typeMs=215
+00:40:46 GUI=typeat len=30
+00:40:46 KEY=12-P07_CLI_FILE_C12-P07 value={ENTER}
+00:40:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:40:46 GUI=key {ENTER}
+00:40:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:40:56 TYPE-PACE chars=42 steadyMs=9244 perchar=225 typeMs=215
+00:40:57 GUI=typeat len=42
+00:40:57 KEY=12-P07_CLI_FILE_C12-P07 value=^s
+00:40:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:40:57 GUI=typed len=349 path=C:\course\12\shop-report\src\shop_report\cli.py
+00:41:00 GUI=savecheck path=C:\course\12\shop-report\src\shop_report\cli.py bytes=-1
+00:41:11 TYPE-PACE chars=47 steadyMs=10260 perchar=223 typeMs=215
+PS>TerminatingError(Get-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find path 'C:\course\12\shop-report\src\shop_report\cli.py' because it does not exist."
+00:41:14 GUI=saveas path=C:\course\12\shop-report\src\shop_report\cli.py bytes=-1
+00:41:15 GUI=wait 500
+00:41:15 KEY=12-P07_CLI_FILE_C12-P07 value=^s
+00:41:15 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:41:16 GUI=typed len=398 path=C:\course\12\shop-report\src\shop_report\cli.py
+00:41:18 GUI=savecheck path=C:\course\12\shop-report\src\shop_report\cli.py bytes=-1
+00:41:30 TYPE-PACE chars=47 steadyMs=10400 perchar=226 typeMs=215
+PS>TerminatingError(Get-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find path 'C:\course\12\shop-report\src\shop_report\cli.py' because it does not exist."
+00:41:33 GUI=saveas path=C:\course\12\shop-report\src\shop_report\cli.py bytes=-1
+00:41:34 GUI=wait 1200
+00:41:35 SAVE-EDITOR beat=12-P07_CLI_FILE_C12-P07
+00:41:35 EXPECT-TEXT-DECLARED beat=12-P07_CLI_FILE_C12-P07 text=C:/course/12/lecture-12/cli.py
+00:41:37 BEAT_START=12-P08_LAYOUT_C12-P08 AT=408.796
+00:41:37 FIXTURE-OK 12-P08_LAYOUT_C12-P08
+00:41:37 GUI=wait 500
+00:41:38 BEAT_START=12-P09_PYPROJECT_C12-P09 AT=410.518
+00:41:38 FIXTURE-OK 12-P09_PYPROJECT_C12-P09
+00:41:39 GUI=wait 600
+00:41:39 GUIOPEN target=C:/course/12/shop-report/pyproject.toml exists=False rel=pyproject.toml
+00:41:39 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:41:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:41:41 GUI=newfile for missing C:/course/12/shop-report/pyproject.toml
+00:41:41 GUIWINDOW=0,0,1920,1080 FULL=True title Untitled-3 - course - Visual Studio Code [Administrator]
+00:41:41 GUI=open C:/course/12/shop-report/pyproject.toml route=quickopen-or-newfile
+00:41:42 GUIWINDOW=0,0,1920,1080 HWND=197256
+00:41:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:41:46 GUI=open C:/course/12/shop-report/pyproject.toml refullscreen=asserted
+00:41:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:41:47 GUI=overlay-dismiss esc=2
+00:41:48 GUI=wait 1500
+00:41:48 KEY=12-P09_PYPROJECT_C12-P09 value=^{END}
+00:41:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:41:49 GUI=key ^{END}
+00:41:49 KEY=12-P09_PYPROJECT_C12-P09 value={ENTER}
+00:41:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:41:50 GUI=key {ENTER}
+00:41:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:41:53 TYPE-PACE chars=14 steadyMs=3038 perchar=234 typeMs=215
+00:41:54 GUI=typeat len=14
+00:41:54 KEY=12-P09_PYPROJECT_C12-P09 value={ENTER}
+00:41:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:41:54 GUI=key {ENTER}
+00:41:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:42:01 TYPE-PACE chars=29 steadyMs=6478 perchar=231 typeMs=215
+00:42:02 GUI=typeat len=29
+00:42:02 KEY=12-P09_PYPROJECT_C12-P09 value={ENTER}
+00:42:02 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:42:03 GUI=key {ENTER}
+00:42:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:42:12 TYPE-PACE chars=39 steadyMs=8764 perchar=231 typeMs=215
+00:42:12 GUI=typeat len=39
+00:42:12 KEY=12-P09_PYPROJECT_C12-P09 value={ENTER}
+00:42:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:42:13 GUI=key {ENTER}
+00:42:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:42:15 TYPE-PACE chars=9 steadyMs=1804 perchar=226 typeMs=215
+00:42:16 GUI=typeat len=9
+00:42:16 KEY=12-P09_PYPROJECT_C12-P09 value={ENTER}
+00:42:16 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:42:16 GUI=key {ENTER}
+00:42:16 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:42:21 TYPE-PACE chars=20 steadyMs=4414 perchar=232 typeMs=215
+00:42:22 GUI=typeat len=20
+00:42:22 KEY=12-P09_PYPROJECT_C12-P09 value={ENTER}
+00:42:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:42:23 GUI=key {ENTER}
+00:42:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:42:26 TYPE-PACE chars=17 steadyMs=3712 perchar=232 typeMs=215
+00:42:27 GUI=typeat len=17
+00:42:27 KEY=12-P09_PYPROJECT_C12-P09 value={ENTER}
+00:42:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:42:28 GUI=key {ENTER}
+00:42:28 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:42:34 TYPE-PACE chars=26 steadyMs=5753 perchar=230 typeMs=215
+00:42:34 GUI=typeat len=26
+00:42:34 KEY=12-P09_PYPROJECT_C12-P09 value={ENTER}
+00:42:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:42:35 GUI=key {ENTER}
+00:42:35 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:42:44 TYPE-PACE chars=38 steadyMs=8551 perchar=231 typeMs=215
+00:42:45 GUI=typeat len=38
+00:42:45 KEY=12-P09_PYPROJECT_C12-P09 value={ENTER}
+00:42:45 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:42:46 GUI=key {ENTER}
+00:42:46 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:42:49 TYPE-PACE chars=17 steadyMs=3668 perchar=229 typeMs=215
+00:42:50 GUI=typeat len=17
+00:42:50 KEY=12-P09_PYPROJECT_C12-P09 value={ENTER}
+00:42:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:42:51 GUI=key {ENTER}
+00:42:51 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:42:59 TYPE-PACE chars=36 steadyMs=8054 perchar=230 typeMs=215
+00:43:00 GUI=typeat len=36
+00:43:00 KEY=12-P09_PYPROJECT_C12-P09 value=^s
+00:43:00 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:43:00 GUI=typed len=265 path=C:\course\12\shop-report\pyproject.toml
+00:43:03 GUI=savecheck path=C:\course\12\shop-report\pyproject.toml bytes=-1
+00:43:13 TYPE-PACE chars=39 steadyMs=8821 perchar=232 typeMs=215
+PS>TerminatingError(Get-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find path 'C:\course\12\shop-report\pyproject.toml' because it does not exist."
+00:43:16 GUI=saveas path=C:\course\12\shop-report\pyproject.toml bytes=-1
+00:43:17 GUI=wait 500
+00:43:17 KEY=12-P09_PYPROJECT_C12-P09 value=^s
+00:43:17 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:43:17 GUI=typed len=306 path=C:\course\12\shop-report\pyproject.toml
+00:43:20 GUI=savecheck path=C:\course\12\shop-report\pyproject.toml bytes=-1
+00:43:30 TYPE-PACE chars=39 steadyMs=8811 perchar=232 typeMs=215
+PS>TerminatingError(Get-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find path 'C:\course\12\shop-report\pyproject.toml' because it does not exist."
+00:43:33 GUI=saveas path=C:\course\12\shop-report\pyproject.toml bytes=-1
+00:43:34 GUI=wait 1200
+00:43:36 SAVE-EDITOR beat=12-P09_PYPROJECT_C12-P09
+00:43:36 EXPECT-TEXT-DECLARED beat=12-P09_PYPROJECT_C12-P09 text=C:/course/12/lecture-12/pyproject.toml
+00:43:37 BEAT_START=12-P10_PYPROJECT_PARTS_C12-P10 AT=528.917
+00:43:37 FIXTURE-OK 12-P10_PYPROJECT_PARTS_C12-P10
+00:43:37 GUI=wait 500
+00:43:39 BEAT_START=12-P11_INSTALL_TOOL_C12-P11 AT=530.731
+00:43:39 FIXTURE-OK 12-P11_INSTALL_TOOL_C12-P11
+00:43:39 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:43:40 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+00:43:40 PROMPTWAIT=skip not-foreground
+00:43:40 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+00:43:40 PROMPTWAIT=skip not-foreground
+00:43:40 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+00:43:40 CLEAR-FALLBACK ctrl-l ink 858->498 noread=2
+00:43:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:40 PROMPTWAIT=skip not-foreground
+00:43:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:40 PROMPTWAIT=skip not-foreground
+00:43:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:41 CLEAR-FALLBACK ctrl-l ink 498->498 noread=2
+00:43:41 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:43:41 TERMCLEAR-PRE=12-P11_INSTALL_TOOL_C12-P11
+00:43:41 TYPE-MS beat=12-P11_INSTALL_TOOL_C12-P11 ms=191
+00:43:42 TERMFOCUS=True fg=328314 term=328314 editor=197256
+00:43:43 GUI=wait 500
+00:43:45 TERMFIT rect=0,0,1920,777 ok=True
+00:43:45 TERMFOCUS=True fg=328314 term=328314 editor=197256
+00:43:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:45 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:46 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:47 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:47 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:48 PROMPTWAIT=timeout waited=2.77 budget=2500
+00:43:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:51 PROMPTWAIT=timeout waited=2.65 budget=2500
+00:43:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:51 CLEAR-FALLBACK ctrl-l ink 563->571 noread=2
+00:43:51 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:43:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:52 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:52 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:53 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:53 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:54 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:43:54 PROMPTWAIT=timeout waited=2.68 budget=2500
+00:43:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:43:55 LINE-CLEAR ctrl-u python -m pip install -e /c/course/12/shop-report
+00:44:05 TYPED=python -m pip install -e /c/course/12/shop-report T=557.506
+00:44:07 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+00:44:07 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+00:44:07 PROMPT-ROW-TOP y=335 green=0 cand=0,0,0,0
+00:44:07 PROMPT-ROW-TOP y=335 green=0 cand=0,0,0,0
+00:44:08 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+00:44:08 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+00:44:08 PROMPT-ROW-TOP y=335 green=0 cand=0,0,0,0
+00:44:09 PROMPT-ROW-TOP y=335 green=0 cand=0,0,0,0
+00:44:09 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+00:44:09 PROMPTWAIT=timeout waited=2.54 budget=2500
+00:44:09 PROMPT-ROW-TOP y=335 green=0 cand=0,0,0,0
+00:44:10 LINE-CLEAR ctrl-u shop-report data/orders.csv --top 2
+00:44:17 TYPED=shop-report data/orders.csv --top 2 T=569.42
+00:44:20 OUTPUT-SETTLE 12-P11_INSTALL_TOOL_C12-P11 ticks=3 stable=3 changed=False
+00:44:20 PAGECLOSE=log-settle 12-P11_INSTALL_TOOL_C12-P11 twoWin=False
+00:44:20 SENTINEL=off 12-P11_INSTALL_TOOL_C12-P11 PAGECLOSE=log-settle twoWin=False
+00:44:20 TYPE-FILL beat=12-P11_INSTALL_TOOL_C12-P11 perchar=191 typedSec=16.04 narrWindow=15.04 fillGap=-1.5
+00:44:20 TYPE-FILL-FRAC beat=12-P11_INSTALL_TOOL_C12-P11 used=1.1 maxLineChars=49
+00:44:23 BEAT_START=12-P12_EDITABLE_C12-P12 AT=574.896
+00:44:23 FIXTURE-OK 12-P12_EDITABLE_C12-P12
+00:44:23 GUI=wait 500
+00:44:24 BEAT_START=12-P13_EDIT_LIVE_C12-P13 AT=576.628
+00:44:24 FIXTURE-OK 12-P13_EDIT_LIVE_C12-P13
+00:44:25 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:44:25 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:44:25 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:44:26 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:44:26 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:44:26 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:44:27 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:44:27 PROMPTWAIT=settled-ink waited=1.18 green=0 ink=10
+00:44:27 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:44:27 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:44:27 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:44:27 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:44:28 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:44:28 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:44:28 PROMPTWAIT=settled-ink waited=1.27 green=0 ink=11
+00:44:28 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:44:28 CLEAR-FALLBACK ctrl-l ink 990->571 noread=2
+00:44:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:30 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:31 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:31 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:31 PROMPTWAIT=timeout waited=2.59 budget=2500
+00:44:31 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:31 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:32 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:32 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:44:34 PROMPTWAIT=timeout waited=2.69 budget=2500
+00:44:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:44:35 CLEAR-FALLBACK ctrl-l ink 563->571 noread=2
+00:44:35 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:44:35 TERMCLEAR-PRE=12-P13_EDIT_LIVE_C12-P13
+00:44:35 TYPE-MS beat=12-P13_EDIT_LIVE_C12-P13 ms=323
+00:44:35 GUI=wait 600
+00:44:36 KEY=12-P13_EDIT_LIVE_C12-P13 value=^{END}
+00:44:43 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+00:44:44 GUI=key ^{END}
+00:44:44 KEY=12-P13_EDIT_LIVE_C12-P13 value={ENTER}
+00:44:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:44:45 GUI=key {ENTER}
+00:44:45 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:44:48 TYPE-PACE chars=10 steadyMs=3134 perchar=348 typeMs=323
+00:44:49 GUI=typeat len=10
+00:44:49 KEY=12-P13_EDIT_LIVE_C12-P13 value=^g
+00:44:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:44:50 GUI=key ^g
+00:44:50 KEY=12-P13_EDIT_LIVE_C12-P13 value=9
+00:44:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:44:50 GUI=key 9
+00:44:50 KEY=12-P13_EDIT_LIVE_C12-P13 value={ENTER}
+00:44:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:44:51 GUI=key {ENTER}
+00:44:51 KEY=12-P13_EDIT_LIVE_C12-P13 value={HOME}
+00:44:51 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:44:52 GUI=key {HOME}
+00:44:52 KEY=12-P13_EDIT_LIVE_C12-P13 value=+{END}
+00:44:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:44:53 GUI=key +{END}
+00:44:53 GUI=selection len=38 text=dependencies = ["prettytable>=3.0,<4"]
+00:44:53 KEY=12-P13_EDIT_LIVE_C12-P13 value={DELETE}
+00:44:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:44:54 GUI=key {DELETE}
+00:44:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:44:57 TYPE-PACE chars=8 steadyMs=2380 perchar=340 typeMs=323
+00:44:57 GUI=typeat len=8
+00:44:57 KEY=12-P13_EDIT_LIVE_C12-P13 value={ENTER}
+00:44:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:44:58 GUI=key {ENTER}
+00:44:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:45:14 TYPE-PACE chars=46 steadyMs=15524 perchar=345 typeMs=323
+00:45:15 GUI=typeat len=46
+00:45:15 KEY=12-P13_EDIT_LIVE_C12-P13 value={ENTER}
+00:45:15 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:45:16 GUI=key {ENTER}
+00:45:16 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:45:26 TYPE-PACE chars=29 steadyMs=9650 perchar=345 typeMs=323
+00:45:26 GUI=typeat len=29
+00:45:26 KEY=12-P13_EDIT_LIVE_C12-P13 value={ENTER}
+00:45:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:45:27 GUI=key {ENTER}
+00:45:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:45:41 TYPE-PACE chars=41 steadyMs=13730 perchar=343 typeMs=323
+00:45:42 GUI=typeat len=41
+00:45:42 GUI=wait 500
+00:45:42 KEY=12-P13_EDIT_LIVE_C12-P13 value=^s
+00:45:42 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:45:43 GUI=typed len=451 path=C:\course\12\shop-report\pyproject.toml
+00:45:45 GUI=savecheck path=C:\course\12\shop-report\pyproject.toml bytes=-1
+00:45:59 TYPE-PACE chars=39 steadyMs=12964 perchar=341 typeMs=323
+PS>TerminatingError(Get-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find path 'C:\course\12\shop-report\pyproject.toml' because it does not exist."
+00:46:03 GUI=saveas path=C:\course\12\shop-report\pyproject.toml bytes=-1
+00:46:04 GUI=wait 1200
+00:46:05 TERMFOCUS=True fg=328314 term=328314 editor=197256
+00:46:05 GUI=wait 500
+00:46:08 TERMFIT rect=0,0,1920,777 ok=True
+00:46:08 TERMFOCUS=True fg=328314 term=328314 editor=197256
+00:46:08 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:46:08 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:46:08 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:46:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:46:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:46:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:46:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:46:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:46:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:46:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:46:10 PROMPTWAIT=timeout waited=2.64 budget=2500
+00:46:11 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:46:11 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:46:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:46:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:46:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:46:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:46:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:46:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:46:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:46:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:46:13 PROMPTWAIT=timeout waited=2.73 budget=2500
+00:46:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:46:14 CLEAR-FALLBACK ctrl-l ink 563->571 noread=2
+00:46:14 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:46:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:46:15 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:46:15 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:46:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:46:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:46:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:46:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:46:16 PROMPTWAIT=timeout waited=2.03 budget=2000
+00:46:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:46:17 LINE-CLEAR ctrl-u shop-report nothing.csv
+00:46:25 TYPED=shop-report nothing.csv T=697.26
+00:46:26 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:46:27 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+00:46:27 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+00:46:27 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:46:28 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:46:28 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+00:46:28 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+00:46:28 PROMPTWAIT=timeout waited=2.13 budget=2000
+00:46:29 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:46:29 LINE-CLEAR ctrl-u shop-report nothing.csv
+00:46:37 TYPED=shop-report nothing.csv T=709.303
+00:46:40 BEAT_START=12-P14_README_C12-P14 AT=711.724
+00:46:40 FIXTURE-OK 12-P14_README_C12-P14
+00:46:40 GUI=wait 600
+00:46:40 GUIOPEN target=C:/course/12/shop-report/README.md exists=False rel=README.md
+00:46:48 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+00:46:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:46:50 GUI=newfile for missing C:/course/12/shop-report/README.md
+00:46:50 GUIWINDOW=0,0,1920,1080 FULL=True title Untitled-4 - course - Visual Studio Code [Administrator]
+00:46:50 GUI=open C:/course/12/shop-report/README.md route=quickopen-or-newfile
+00:46:51 GUIWINDOW=0,0,1920,1080 HWND=197256
+00:46:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:46:54 GUI=open C:/course/12/shop-report/README.md refullscreen=asserted
+00:46:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:46:55 GUI=overlay-dismiss esc=2
+00:46:57 GUI=wait 1500
+00:46:57 KEY=12-P14_README_C12-P14 value=^{END}
+00:46:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:46:58 GUI=key ^{END}
+00:46:58 KEY=12-P14_README_C12-P14 value={ENTER}
+00:46:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:46:58 GUI=key {ENTER}
+00:46:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:47:03 TYPE-PACE chars=13 steadyMs=4096 perchar=341 typeMs=323
+00:47:03 GUI=typeat len=13
+00:47:03 KEY=12-P14_README_C12-P14 value={ENTER}
+00:47:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:47:04 GUI=key {ENTER}
+00:47:04 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:47:25 TYPE-PACE chars=61 steadyMs=20685 perchar=345 typeMs=323
+00:47:26 GUI=typeat len=61
+00:47:26 KEY=12-P14_README_C12-P14 value={ENTER}
+00:47:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:47:27 GUI=key {ENTER}
+00:47:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:47:29 TYPE-PACE chars=7 steadyMs=1996 perchar=333 typeMs=323
+00:47:30 GUI=typeat len=7
+00:47:30 KEY=12-P14_README_C12-P14 value={ENTER}
+00:47:30 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:47:30 GUI=key {ENTER}
+00:47:30 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:47:37 TYPE-PACE chars=20 steadyMs=6506 perchar=342 typeMs=323
+00:47:38 GUI=typeat len=20
+00:47:38 KEY=12-P14_README_C12-P14 value={ENTER}
+00:47:38 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:47:39 GUI=key {ENTER}
+00:47:39 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:47:49 TYPE-PACE chars=29 steadyMs=9612 perchar=343 typeMs=323
+00:47:49 GUI=typeat len=29
+00:47:49 KEY=12-P14_README_C12-P14 value={ENTER}
+00:47:49 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:47:50 GUI=key {ENTER}
+00:47:50 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:48:06 TYPE-PACE chars=46 steadyMs=15446 perchar=343 typeMs=323
+00:48:06 GUI=typeat len=46
+00:48:06 KEY=12-P14_README_C12-P14 value={ENTER}
+00:48:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:48:07 GUI=key {ENTER}
+00:48:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:48:19 TYPE-PACE chars=35 steadyMs=11566 perchar=340 typeMs=323
+00:48:20 GUI=typeat len=35
+00:48:20 KEY=12-P14_README_C12-P14 value={ENTER}
+00:48:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:48:21 GUI=key {ENTER}
+00:48:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:48:22 TYPE-PACE chars=3 steadyMs=664 perchar=332 typeMs=323
+00:48:22 GUI=typeat len=3
+00:48:22 KEY=12-P14_README_C12-P14 value=^s
+00:48:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:48:23 GUI=typed len=230 path=C:\course\12\shop-report\README.md
+00:48:25 GUI=savecheck path=C:\course\12\shop-report\README.md bytes=-1
+00:48:38 TYPE-PACE chars=34 steadyMs=11370 perchar=345 typeMs=323
+PS>TerminatingError(Get-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find path 'C:\course\12\shop-report\README.md' because it does not exist."
+00:48:41 GUI=saveas path=C:\course\12\shop-report\README.md bytes=-1
+00:48:42 GUI=wait 500
+00:48:42 KEY=12-P14_README_C12-P14 value=^s
+00:48:42 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:48:42 GUI=typed len=266 path=C:\course\12\shop-report\README.md
+00:48:45 GUI=savecheck path=C:\course\12\shop-report\README.md bytes=-1
+00:48:57 TYPE-PACE chars=34 steadyMs=11372 perchar=345 typeMs=323
+PS>TerminatingError(Get-Item): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: Cannot find path 'C:\course\12\shop-report\README.md' because it does not exist."
+00:49:01 GUI=saveas path=C:\course\12\shop-report\README.md bytes=-1
+00:49:02 GUI=wait 1200
+00:49:03 SAVE-EDITOR beat=12-P14_README_C12-P14
+00:49:03 EXPECT-TEXT-DECLARED beat=12-P14_README_C12-P14 text=C:/course/12/lecture-12/README.md
+00:49:04 BEAT_START=12-P15_CLONE_C12-P15 AT=856.637
+00:49:04 FIXTURE-OK 12-P15_CLONE_C12-P15
+00:49:05 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:49:05 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+00:49:05 PROMPTWAIT=skip not-foreground
+00:49:05 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+00:49:05 PROMPTWAIT=skip not-foreground
+00:49:06 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+00:49:06 CLEAR-FALLBACK ctrl-l ink 688->498 noread=2
+00:49:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:49:06 PROMPTWAIT=skip not-foreground
+00:49:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:49:06 PROMPTWAIT=skip not-foreground
+00:49:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:49:07 CLEAR-FALLBACK ctrl-l ink 498->498 noread=2
+00:49:07 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:49:07 TERMCLEAR-PRE=12-P15_CLONE_C12-P15
+00:49:07 TYPE-MS beat=12-P15_CLONE_C12-P15 ms=178
+00:49:08 TERMFOCUS=True fg=328314 term=328314 editor=197256
+00:49:08 GUI=wait 500
+00:49:11 TERMFIT rect=0,0,1920,777 ok=True
+00:49:11 TERMFOCUS=True fg=328314 term=328314 editor=197256
+00:49:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:49:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:49:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:49:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:49:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:49:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:49:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:49:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:49:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:49:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:49:14 PROMPTWAIT=timeout waited=2.69 budget=2500
+00:49:14 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:49:14 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:49:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:49:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:49:15 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:49:15 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:49:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:49:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:49:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:49:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:49:16 PROMPTWAIT=timeout waited=2.61 budget=2500
+00:49:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:49:17 CLEAR-FALLBACK ctrl-l ink 563->571 noread=2
+00:49:17 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:49:18 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:49:18 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:49:18 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:49:18 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:49:19 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:49:19 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:49:19 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:49:20 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:49:20 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:49:20 PROMPTWAIT=timeout waited=2.7 budget=2500
+00:49:20 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:49:21 LINE-CLEAR ctrl-u git init
+00:49:23 TYPED=git init T=874.933
+00:49:24 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:49:24 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:49:25 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+00:49:25 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+00:49:25 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:49:26 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:49:26 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+00:49:26 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+00:49:26 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:49:27 PROMPTWAIT=timeout waited=2.56 budget=2500
+00:49:27 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+00:49:27 LINE-CLEAR ctrl-u git add .
+00:49:29 TYPED=git add . T=881.508
+00:49:31 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:49:31 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:49:31 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:49:31 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:49:32 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:49:32 PROMPTWAIT=settled-ink waited=1.24 green=0 ink=11
+00:49:32 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:49:32 LINE-CLEAR ctrl-u git commit -m "Shop report tool"
+00:49:39 TYPED=git commit -m "Shop report tool" T=891.059
+00:49:42 PROMPTWAIT=timeout waited=2.09 budget=2000
+00:49:43 LINE-CLEAR ctrl-u cd ..
+00:49:44 TYPED=cd .. T=896.391
+00:49:47 PROMPTWAIT=timeout waited=2 budget=2000
+00:49:48 LINE-CLEAR ctrl-u git clone shop-report stranger
+00:49:54 TYPED=git clone shop-report stranger T=906.224
+00:49:57 PROMPTWAIT=timeout waited=2.02 budget=2000
+00:49:58 LINE-CLEAR ctrl-u ls -A stranger
+00:50:01 TYPED=ls -A stranger T=913.104
+00:50:04 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:50:07 TERM-TEXT beat=12-P16_FOLLOW_C12-P16-cd cmd=cd /c/course/12/stranger chars=0
+00:50:07 TERM-TEXT-EMPTY beat=12-P16_FOLLOW_C12-P16-cd cmd=cd /c/course/12/stranger
+00:50:07 BEAT-CWD-TYPED 12-P16_FOLLOW_C12-P16 try=0 ink=6->8 text=False read=0 saw=
+00:50:08 BEAT-CWD 12-P16_FOLLOW_C12-P16 from=/c/course/12/shop-report to=/c/course/12/stranger
+00:50:08 BEAT_START=12-P16_FOLLOW_C12-P16 AT=919.934
+00:50:08 FIXTURE-OK 12-P16_FOLLOW_C12-P16
+00:50:09 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:50:11 PROMPTWAIT=timeout waited=2.61 budget=2500
+00:50:14 PROMPTWAIT=timeout waited=2.67 budget=2500
+00:50:14 CLEAR-FALLBACK ctrl-l ink 1053->582 noread=2
+00:50:15 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:15 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:15 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:16 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:16 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:17 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:17 PROMPTWAIT=timeout waited=2.68 budget=2500
+00:50:17 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:17 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:18 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:18 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:18 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:19 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:19 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:19 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:20 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:20 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:20 PROMPTWAIT=timeout waited=2.79 budget=2500
+00:50:20 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:21 CLEAR-FALLBACK ctrl-l ink 574->582 noread=2
+00:50:21 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:50:21 TERMCLEAR-PRE=12-P16_FOLLOW_C12-P16
+00:50:21 TYPE-MS beat=12-P16_FOLLOW_C12-P16 ms=98
+00:50:22 TERMFOCUS=True fg=328314 term=328314 editor=197256
+00:50:22 GUI=wait 500
+00:50:25 TERMFIT rect=0,0,1920,777 ok=True
+00:50:25 TERMFOCUS=True fg=328314 term=328314 editor=197256
+00:50:25 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:25 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:25 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:26 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:26 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:27 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:27 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:27 PROMPTWAIT=timeout waited=2.69 budget=2500
+00:50:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:28 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:28 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:29 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:29 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:30 PROMPTWAIT=timeout waited=2.54 budget=2500
+00:50:30 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:31 CLEAR-FALLBACK ctrl-l ink 582->582 noread=2
+00:50:31 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:50:31 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:32 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:32 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:33 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:50:34 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:34 PROMPTWAIT=timeout waited=2.64 budget=2500
+00:50:34 PROMPT-ROW-TOP y=41 green=0 cand=0,0,0,0
+00:50:34 LINE-CLEAR ctrl-u cat README.md
+00:50:36 TYPED=cat README.md T=948.512
+00:50:38 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:50:38 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:50:38 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+00:50:39 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:50:39 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:50:39 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+00:50:40 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+00:50:40 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:50:40 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:50:40 PROMPTWAIT=timeout waited=2.77 budget=2500
+00:50:40 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+00:50:41 LINE-CLEAR ctrl-u python -m venv .venv
+00:50:44 TYPED=python -m venv .venv T=955.792
+00:50:45 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:50:45 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:50:45 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:50:46 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:50:46 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:50:46 PROMPTWAIT=settled-ink waited=1.26 green=0 ink=3
+00:50:46 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+00:50:47 LINE-CLEAR ctrl-u source .venv/Scripts/activate
+00:50:50 TYPED=source .venv/Scripts/activate T=962.422
+00:50:52 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:50:52 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:50:52 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+00:50:52 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+00:50:53 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:50:53 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:50:53 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+00:50:53 PROMPTWAIT=timeout waited=2.02 budget=2000
+00:50:54 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:50:54 LINE-CLEAR ctrl-u python -m pip install -r requirements.txt -e /c/course/12/shop-report
+00:51:02 TYPED=python -m pip install -r requirements.txt -e /c/course/12/shop-report T=974.226
+00:51:03 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:51:04 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:51:04 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:51:04 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:51:04 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:51:04 PROMPTWAIT=settled-ink waited=1.22 green=0 ink=37
+00:51:05 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:51:05 LINE-CLEAR ctrl-u shop-report data/orders.csv --top 3
+00:51:09 TYPED=shop-report data/orders.csv --top 3 T=981.545
+00:51:12 OUTPUT-SETTLE 12-P16_FOLLOW_C12-P16 ticks=3 stable=3 changed=True
+00:51:12 PAGECLOSE=log-settle 12-P16_FOLLOW_C12-P16 twoWin=False
+00:51:12 SENTINEL=off 12-P16_FOLLOW_C12-P16 PAGECLOSE=log-settle twoWin=False
+00:51:12 TYPE-FILL beat=12-P16_FOLLOW_C12-P16 perchar=98 typedSec=16.27 narrWindow=15.44 fillGap=-1.33
+00:51:12 TYPE-FILL-FRAC beat=12-P16_FOLLOW_C12-P16 used=1.09 maxLineChars=69
+00:51:15 BEAT_START=12-P17_REPRODUCIBLE_C12-P17 AT=987.11
+00:51:15 FIXTURE-OK 12-P17_REPRODUCIBLE_C12-P17
+00:51:15 GUI=wait 500
+00:51:17 BEAT_START=12-P18_WHEN_IT_STOPS_C12-P18 AT=988.835
+00:51:17 FIXTURE-OK 12-P18_WHEN_IT_STOPS_C12-P18
+00:51:17 GUI=wait 500
+00:51:18 BEAT_START=12-P19_THE_TASK_C12-P19 AT=990.552
+00:51:18 FIXTURE-OK 12-P19_THE_TASK_C12-P19
+00:51:19 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:51:19 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:51:19 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:51:20 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:51:20 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:51:20 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:51:21 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:51:21 PROMPTWAIT=settled-ink waited=1.24 green=0 ink=37
+00:51:21 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:51:21 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:51:21 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:51:21 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:51:22 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:51:22 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:51:22 PROMPTWAIT=settled-ink waited=1.3 green=0 ink=37
+00:51:22 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:51:22 CLEAR-FALLBACK ctrl-l ink 1037->563 noread=2
+00:51:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:24 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:25 PROMPTWAIT=timeout waited=2.68 budget=2500
+00:51:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:28 PROMPTWAIT=timeout waited=2.62 budget=2500
+00:51:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:29 CLEAR-FALLBACK ctrl-l ink 559->563 noread=2
+00:51:29 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:51:29 TERMCLEAR-PRE=12-P19_THE_TASK_C12-P19
+00:51:29 TYPE-MS beat=12-P19_THE_TASK_C12-P19 ms=204
+00:51:30 TERMFOCUS=True fg=328314 term=328314 editor=197256
+00:51:30 GUI=wait 500
+00:51:33 TERMFIT rect=0,0,1920,777 ok=True
+00:51:33 TERMFOCUS=True fg=328314 term=328314 editor=197256
+00:51:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:33 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:34 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:35 PROMPTWAIT=timeout waited=2.7 budget=2500
+00:51:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:37 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:38 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:38 PROMPTWAIT=timeout waited=2.52 budget=2500
+00:51:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:39 CLEAR-FALLBACK ctrl-l ink 563->563 noread=2
+00:51:39 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+00:51:39 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:40 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:51:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:41 PROMPTWAIT=timeout waited=2.04 budget=2000
+00:51:41 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:51:42 LINE-CLEAR ctrl-u tail -n 3 /c/course/12/stock-alert/stock_alert.py
+00:51:53 TYPED=tail -n 3 /c/course/12/stock-alert/stock_alert.py T=1024.815
+00:51:54 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:51:54 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:51:54 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+00:51:55 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+00:51:55 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:51:55 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:51:56 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+00:51:56 PROMPTWAIT=timeout waited=2.02 budget=2000
+00:51:56 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+00:51:57 LINE-CLEAR ctrl-u cat /c/course/12/stock-alert/TASK.md
+00:52:05 TYPED=cat /c/course/12/stock-alert/TASK.md T=1036.812
+00:52:07 BEAT_START=12-P20_BUILD_ORDER_C12-P20 AT=1039.225
+00:52:07 FIXTURE-OK 12-P20_BUILD_ORDER_C12-P20
+00:52:08 GUI=wait 500
+00:52:09 BEAT_START=12-P21_YOUR_TURN_TOOL_C12-P21 AT=1040.949
+00:52:09 FIXTURE-OK 12-P21_YOUR_TURN_TOOL_C12-P21
+00:52:09 GUI=wait 500
+00:52:11 SETUP-OFFCAMERA rc=1 cmd=cd /c/course/12 && python camera_tool.py
+PS>TerminatingError(): "SETUP-FAIL rc=1 cd /c/course/12 && python camera_tool.py :: STOPPED: stock-alert has no pinned requirements.txt. Do part one first. |"
+>> TerminatingError(): "SETUP-FAIL rc=1 cd /c/course/12 && python camera_tool.py :: STOPPED: stock-alert has no pinned requirements.txt. Do part one first. |"
+>> TerminatingError(): "SETUP-FAIL rc=1 cd /c/course/12 && python camera_tool.py :: STOPPED: stock-alert has no pinned requirements.txt. Do part one first. |"
+>> TerminatingError(): "SETUP-FAIL rc=1 cd /c/course/12 && python camera_tool.py :: STOPPED: stock-alert has no pinned requirements.txt. Do part one first. |"
+>> TerminatingError(): "SETUP-FAIL rc=1 cd /c/course/12 && python camera_tool.py :: STOPPED: stock-alert has no pinned requirements.txt. Do part one first. |"
+Exception: D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1:2692
+Line |
+2692 |  … Rc -ne 0) { throw ('SETUP-FAIL rc=' + $scRc + ' ' + $scClean + ' :: ' …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | SETUP-FAIL rc=1 cd /c/course/12 && python camera_tool.py :: STOPPED: stock-alert has no pinned requirements.txt.
+     | Do part one first. |
+
+PS>$global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261230005211
+**********************
