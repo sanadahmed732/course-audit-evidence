@@ -1,3 +1,4 @@
 | beat | starts at (s) | lines |
 |---|---|---|
-| DOCKER_CHECK | 7.793 | wait:500 ; docker --version @1500 ; docker run --rm hello-world @4000 |
+| S1_LIST_OK | 7.717 | termfocus ; wait:500 ; python -c "print('WRONG x'); raise SystemExit(1)" ; echo ok |
+| S2_WRONG_CMD | 58.705 | termfocus ; wait:500 ; python -c "print('WRONG x'); raise SystemExit(1)" ; echo ok |
