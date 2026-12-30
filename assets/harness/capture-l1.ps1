@@ -5720,6 +5720,22 @@ Log 'BASH-CAPTURE-DONE'
 # STAGE-RESIDUE (27 Dec): the harness leaves files it touched unstaged, and the evidence step's
 # `git pull --rebase` refuses to run on a dirty tree, which lost a completed take on run 52115713360.
 # Staging everything here makes the tree clean before the workflow commits, whatever the take wrote.
+# SESSION-LOG-COMMITTED (Main, 30 Dec): the session log is what PAGE-EXPECT compares the film
+# against, and it was written on the runner and thrown away - so a film's text could only be checked
+# by eye, frame by frame, by someone who does not get tired only in theory. It is copied into the
+# take now, next to the verdict, so any film can be grepped end to end by anyone later.
+try {
+  if (Test-Path -LiteralPath $script:sessionLog) {
+    $slDst = Join-Path $OutDir ('SESSION-' + $env:GITHUB_RUN_ID + '.log')
+    Copy-Item -LiteralPath $script:sessionLog -Destination $slDst -Force
+    $slBytes = (Get-Item -LiteralPath $slDst).Length
+    $slHits = @(Select-String -LiteralPath $slDst -Pattern 'FileNotFoundError|No such file|cannot open|cannot access|Traceback \(most recent call last\)|Errno \d|WinError' -AllMatches -ErrorAction SilentlyContinue)
+    Log ('SESSION-LOG out/SESSION-' + $env:GITHUB_RUN_ID + '.log bytes=' + $slBytes + ' env_error_lines=' + $slHits.Count)
+    if ($slHits.Count -gt 0) {
+      foreach ($h in $slHits[0..([math]::Min(4, $slHits.Count - 1))]) { Log ('SESSION-LOG-ERROR ' + ([string]$h.Line).Trim().Substring(0, [math]::Min(120, ([string]$h.Line).Trim().Length))) }
+    }
+  } else { Log 'SESSION-LOG-MISSING nothing to commit' }
+} catch { Log ('SESSION-LOG-FAIL ' + $_.Exception.Message) }
 try { & git add -A 2>$null; Log ('STAGE-RESIDUE rc=' + $LASTEXITCODE) } catch { Log ('STAGE-RESIDUE-FAIL ' + $_.Exception.Message) }
 # SELF-PUSH (27 Dec): three takes died in the workflow's evidence step because it rebases onto a
 # moving main. The take pushes itself to its own branch first, so a good take is never lost to a
