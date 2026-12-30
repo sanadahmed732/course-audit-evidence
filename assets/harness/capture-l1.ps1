@@ -1052,6 +1052,9 @@ $script:beatTypedTexts = @()
 $script:unseenBeats = @{}
 $script:pageTyped = @()
 $script:expectPending = @()
+$script:pushOk = 0
+$script:pushFails = 0
+$script:lastPushAt = $null
 $script:curPage = ''
 $script:beats = 0
 $script:openOk = 0
@@ -1944,15 +1947,30 @@ function Push-Progress([string]$beat, [int]$done, [int]$total) {
     $logRel = [string]$script:runLog
     $here = (Get-Location).Path
     $msg = 'progress ' + $beat + ' (' + $done + '/' + $total + ')'
-    $inner = "Set-Location -LiteralPath '" + $here + "'; " +
-             "$env:GIT_TERMINAL_PROMPT='0'; " +
-             "git add -f -- '" + $logRel + "' 2>&1 | Out-Null; " +
-             "git -c user.email=capture@local -c user.name=capture commit -q -m '" + $msg + "' 2>&1 | Out-Null; " +
-             "git -c credential.helper= push -q origin 'HEAD:" + $br + "' 2>&1 | Out-Null; " +
-             "if ($LASTEXITCODE -ne 0) { Add-Content -Path 'out/push.log' -Value ('PUSH-FAIL " + $beat + " exit=' + $LASTEXITCODE + '') } " +
-             "else { Add-Content -Path 'out/push.log' -Value 'PUSH-OK " + $beat + " " + $done + "/" + $total + "' }"
-    Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-Command', $inner) | Out-Null
-    Log ('PUSH-QUEUED beat=' + $beat + ' done=' + $done + '/' + $total)
+    # PUSH-SYNC (Main, 30 Dec 07:51): this used to launch a hidden powershell that did the push and
+    # wrote its result to out/push.log - which is only committed at the END of the run. So a failing
+    # push was invisible for the whole take, and a run that had pushed nothing looked exactly like a
+    # run that had nothing to say. 12/1 sat 22 minutes with no progress commit and there was no way to
+    # tell a hung take from a dead push. The push now runs here, its exit code is read, and the result
+    # goes into the run log itself.
+    $env:GIT_TERMINAL_PROMPT = '0'
+    $rcAdd = 0; $rcCommit = 0; $rcPush = 0
+    try {
+      & git add -f -- $logRel 2>&1 | Out-Null; $rcAdd = $LASTEXITCODE
+      & git -c user.email=capture@local -c user.name=capture commit -q -m $msg 2>&1 | Out-Null; $rcCommit = $LASTEXITCODE
+      & git -c credential.helper= push -q origin ('HEAD:' + $br) 2>&1 | Out-Null; $rcPush = $LASTEXITCODE
+    } catch { $rcPush = -1 }
+    if ($rcPush -eq 0) {
+      $script:pushOk++
+      $script:lastPushAt = Get-Date
+      Log ('PUSH-OK beat=' + $beat + ' ' + $done + '/' + $total + ' branch=' + $br + ' add=' + $rcAdd + ' commit=' + $rcCommit)
+    } else {
+      $script:pushFails++
+      $stall = ''
+      if ($script:lastPushAt) { $stall = ' since-last-ok-min=' + [math]::Round(((Get-Date) - $script:lastPushAt).TotalMinutes, 1) }
+      Log ('PUSH-FAIL beat=' + $beat + ' ' + $done + '/' + $total + ' branch=' + $br + ' add=' + $rcAdd + ' commit=' + $rcCommit + ' push=' + $rcPush + $stall)
+      Log ('PUSH-STALL the progress log has NOT reached the branch; a run with no commits is not proof the take is dead')
+    }
   } catch { Log ('PUSH-FAIL ' + $beat + ' ' + $_.Exception.Message) }
 }
 
@@ -4986,6 +5004,7 @@ if ($script:fileFail -ne 0) {
 $hl = 'TAKE-HEALTH=' + $health + ' sync_unmeasured=' + $syncUnmeasured.Count + ' beats=' + $beatsOut + ' pages=' + $pageCount + ' opened_ok=' + $script:openOk + ' opened_fail=' + $script:openFail + ' verify_fail=' + $script:verifyFail + ' files_checked=' + $script:fileCheck + ' files_fail=' + $script:fileFail + ' clip=' + $capTake + ' bytes=' + $takeBytes + ' inputs=main@' + $env:GITHUB_SHA + ' run=' + $env:GITHUB_RUN_ID
 Log $hl
 Write-Host $hl
+Log ('PUSH-SUMMARY ok=' + $script:pushOk + ' fails=' + $script:pushFails)
 Log 'BASH-CAPTURE-DONE'
 # STAGE-RESIDUE (27 Dec): the harness leaves files it touched unstaged, and the evidence step's
 # `git pull --rebase` refuses to run on a dirty tree, which lost a completed take on run 52115713360.
