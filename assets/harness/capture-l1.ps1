@@ -2264,11 +2264,26 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
     $procBusySeen = $false
     $procQuietPolls = 0
     $procPollCount = 0
+    # PROC-SUMMARY (Main, 30 Dec 10:09): this detector has never fired once - zero proc-tree lines in
+    # every log from every pin that carries it, while PROMPTWAIT=timeout appears eight to twenty-eight
+    # times per run. A detector that only speaks when it succeeds is the TAKE-HEALTH mistake again.
+    # It now reports what it saw on every wait, so the next run answers from the log whether the
+    # terminal root has no descendants, the query throws, or the count is right and the marker is wrong.
+    $procMaxDesc = 0
+    $procMaxGrand = 0
+    $procErr = ''
+    $procRootName = ''
+    try { if ($procRoot -gt 0) { $procRootName = (Get-Process -Id $procRoot -ErrorAction Stop).ProcessName } } catch { $procRootName = 'unknown' }
     while ((((Get-Date) - $t0).TotalMilliseconds) -lt $timeoutMs) {
       if ($procRoot -gt 0) {
         $procPollCount++
         $busyN = -1
-        try { $busyN = [int](Get-ProcBusy $procRoot) } catch { $busyN = -1 }
+        try { $busyN = [int](Get-ProcBusy $procRoot) } catch { $busyN = -1; if (-not $procErr) { $procErr = $_.Exception.Message } }
+        try {
+          $dN = @(Get-DescendantPids $procRoot)
+          if ($dN.Count -gt $procMaxDesc) { $procMaxDesc = $dN.Count }
+          if ($busyN -gt $procMaxGrand) { $procMaxGrand = $busyN }
+        } catch { if (-not $procErr) { $procErr = $_.Exception.Message } }
         if ($busyN -gt 0) { $procBusySeen = $true; $procQuietPolls = 0 }
         elseif ($procBusySeen) { $procQuietPolls++ }
         if ($procBusySeen -and $procQuietPolls -ge 2) {
@@ -2313,6 +2328,7 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
       }
       Start-Sleep -Milliseconds 180
     }
+    Log ('PROMPTWAIT=proc-summary polls=' + $procPollCount + ' root=' + $procRoot + ' name=' + $procRootName + ' max_desc=' + $procMaxDesc + ' max_grand=' + $procMaxGrand + ' seen=' + $procBusySeen + ' err=' + ($procErr -replace "`r?`n", ' '))
     Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' budget=' + $timeoutMs)
     if ($maxInk -lt 3) {
       # BLANK-SCREEN (Main, 30 Dec): an empty terminal is not proof the command ran - the focus may
