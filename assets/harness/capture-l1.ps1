@@ -2328,12 +2328,14 @@ if ($want -eq 'PROBE') {
         if ($null -ne $rowB) { $inkBefore = [int]$rowB.ink }
         $cdWrote = $false
         $inkAfter = $inkBefore
+        # CWD-TYPE (Main, 30 Dec): the cd was posted char by char at 25 ms, which the terminal
+        # dropped - the log said text=False read=0 and the ink guard let the page through on a
+        # three-character gain, so page 12 filmed the wrong folder. Type it with the page's own
+        # writer at TypeCharMs and prove it by TEXT.
         for ($cdTry = 0; $cdTry -lt 2 -and (-not $cdWrote); $cdTry++) {
-          foreach ($ch in $cdLine.ToCharArray()) {
-            [Keys]::PostChar($termHwnd, [char]$ch)
-            Start-Sleep -Milliseconds 25
-          }
-          Start-Sleep -Milliseconds 400
+          $cdRate = [Math]::Max(45, [int]$script:TypeCharMs)
+          Type-Line $cdLine $cdRate
+          Start-Sleep -Milliseconds 500
           $inkAfter = 0
           $rowA = Get-ScreenRow $termHwnd
           if ($null -ne $rowA) { $inkAfter = [int]$rowA.ink }
@@ -2347,8 +2349,8 @@ if ($want -eq 'PROBE') {
             $flatSeen = ($cdSeen -replace '\s+', ' ')
             if ($flatSeen.Contains($wantCwd)) { $cdTextOk = $true }
           }
-          $inkOk = ($inkAfter -ge ($inkBefore + 2))
-          if ($cdTextOk -or (($cdSeen.Length -eq 0) -and $inkOk)) { $cdWrote = $true }
+          # TEXT ONLY: a growing ink count is not evidence that the folder changed.
+          if ($cdTextOk) { $cdWrote = $true }
           $cdShown = ''
           if ($cdSeen) { $cdShown = ($cdSeen -replace '\s+', ' '); if ($cdShown.Length -gt 90) { $cdShown = $cdShown.Substring($cdShown.Length - 90) } }
           Log ('BEAT-CWD-TYPED ' + $b.id + ' try=' + $cdTry + ' ink=' + $inkBefore + '->' + $inkAfter + ' text=' + [bool]$cdTextOk + ' read=' + $cdSeen.Length + ' saw=' + $cdShown)
@@ -2732,12 +2734,14 @@ if ($want -eq 'GUI') {
         if ($null -ne $rowB) { $inkBefore = [int]$rowB.ink }
         $cdWrote = $false
         $inkAfter = $inkBefore
+        # CWD-TYPE (Main, 30 Dec): the cd was posted char by char at 25 ms, which the terminal
+        # dropped - the log said text=False read=0 and the ink guard let the page through on a
+        # three-character gain, so page 12 filmed the wrong folder. Type it with the page's own
+        # writer at TypeCharMs and prove it by TEXT.
         for ($cdTry = 0; $cdTry -lt 2 -and (-not $cdWrote); $cdTry++) {
-          foreach ($ch in $cdLine.ToCharArray()) {
-            [Keys]::PostChar($termHwnd, [char]$ch)
-            Start-Sleep -Milliseconds 25
-          }
-          Start-Sleep -Milliseconds 400
+          $cdRate = [Math]::Max(45, [int]$script:TypeCharMs)
+          Type-Line $cdLine $cdRate
+          Start-Sleep -Milliseconds 500
           $inkAfter = 0
           $rowA = Get-ScreenRow $termHwnd
           if ($null -ne $rowA) { $inkAfter = [int]$rowA.ink }
@@ -2751,8 +2755,8 @@ if ($want -eq 'GUI') {
             $flatSeen = ($cdSeen -replace '\s+', ' ')
             if ($flatSeen.Contains($wantCwd)) { $cdTextOk = $true }
           }
-          $inkOk = ($inkAfter -ge ($inkBefore + 2))
-          if ($cdTextOk -or (($cdSeen.Length -eq 0) -and $inkOk)) { $cdWrote = $true }
+          # TEXT ONLY: a growing ink count is not evidence that the folder changed.
+          if ($cdTextOk) { $cdWrote = $true }
           $cdShown = ''
           if ($cdSeen) { $cdShown = ($cdSeen -replace '\s+', ' '); if ($cdShown.Length -gt 90) { $cdShown = $cdShown.Substring($cdShown.Length - 90) } }
           Log ('BEAT-CWD-TYPED ' + $b.id + ' try=' + $cdTry + ' ink=' + $inkBefore + '->' + $inkAfter + ' text=' + [bool]$cdTextOk + ' read=' + $cdSeen.Length + ' saw=' + $cdShown)
@@ -3094,6 +3098,22 @@ if ($want -eq 'GUI') {
             Start-Sleep -Milliseconds 200
           }
           Log ('GUI=overlay-dismiss esc=2')
+          # OPEN-FAIL (Main, 30 Dec): a path that does not exist opens an empty editor and every
+          # gate still passes - lectures 45-50 carried 76 open: paths with a stray `c/` segment.
+          # The window title names the file that is really open; compare it with the beatset's.
+          try {
+            $titleNow = ''
+            try { $titleNow = [string]([Win]::TitleOf($script:codeHwnd)) } catch { }
+            $wantLeaf = [System.IO.Path]::GetFileName(([string]$op) -replace '\\', '/')
+            if (-not $titleNow -or $titleNow -match 'Untitled' -or $titleNow -match 'cannot be opened' -or $titleNow -notlike ('*' + $wantLeaf + '*')) {
+              Log ('OPEN-FAIL want=' + $wantLeaf + ' title=[' + $titleNow + ']')
+              throw ('OPEN-FAIL: the editor does not hold ' + $wantLeaf + ' (title [' + $titleNow + '])')
+            }
+            Log ('OPEN-OK file=' + $wantLeaf + ' title=' + $titleNow)
+          } catch {
+            if ($_.Exception.Message -like 'OPEN-FAIL:*') { throw }
+            Log ('OPEN-CHECK-SKIP ' + $_.Exception.Message)
+          }
 
           if (-not $script:visualChecked) {
             $script:visualChecked = $true
@@ -3280,15 +3300,18 @@ if ($want -eq 'GUI') {
           # included. 11/2 filmed 26 s of IndentationError because nothing compared the typed text
           # with the line that ended up in the buffer. Read the current line and compare it.
           try {
-            [System.Windows.Forms.SendKeys]::SendWait('{HOME}')
-            Start-Sleep -Milliseconds 130
-            [System.Windows.Forms.SendKeys]::SendWait('+{END}')
-            Start-Sleep -Milliseconds 160
+            # BUFFER-READ: HOME/+END reads one VISUAL row, and editor.wordWrap splits a long line,
+            # so a correct 90-character line failed the gate on its tail (43/1 re-take 52649751566).
+            # Select the whole buffer, read it, and compare its last line.
             try { Set-Clipboard -Value '' } catch { }
+            [System.Windows.Forms.SendKeys]::SendWait('^a')
+            Start-Sleep -Milliseconds 220
             [System.Windows.Forms.SendKeys]::SendWait('^c')
-            Start-Sleep -Milliseconds 260
-            $gotLine = ([string](Get-Clipboard -Raw)) -replace "`r", '' -replace "`n", ''
+            Start-Sleep -Milliseconds 320
+            $gotAll = ([string](Get-Clipboard -Raw)) -replace "`r", ''
             [System.Windows.Forms.SendKeys]::SendWait('{RIGHT}')
+            $gotArr = $gotAll -split "`n"
+            $gotLine = [string]$gotArr[$gotArr.Count - 1]
             $wantArr = ($tat -split "`n")
             $wantLast = [string]$wantArr[$wantArr.Count - 1]
             if ($gotLine -ne $wantLast) {
