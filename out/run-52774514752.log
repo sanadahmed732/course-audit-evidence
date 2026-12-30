@@ -259,3 +259,307 @@ ok
 14:57:06 TYPE-MS beat=Q04_C1 ms=45
 14:57:07 GUI=wait 500
 14:57:08 BEAT_START=Q04_C2 AT=60.855
+14:57:09 PUSH-OK beat=Q04_C2 10/87 branch=capture/l40p2 add=0 commit=0
+14:57:09 FIXTURE-OK Q04_C2
+14:57:09 TYPE-MS beat=Q04_C2 ms=45
+14:57:10 GUI=wait 500
+14:57:11 BEAT_START=Q04_C3 AT=64.119
+14:57:11 FIXTURE-OK Q04_C3
+14:57:11 TYPE-MS beat=Q04_C3 ms=45
+14:57:12 GUI=wait 500
+14:57:13 BEAT_START=Q05_C1 AT=65.845
+14:57:13 FIXTURE-OK Q05_C1
+14:57:13 TYPE-MS beat=Q05_C1 ms=81
+14:57:13 GUI=wait 600
+14:57:13 GUIOPEN target=C:/de-course/lecture-40/layout.py exists=True rel=layout.py
+14:57:21 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+14:57:22 GUI=cli-open target=C:\de-course\lecture-40\layout.py
+14:57:25 GUI=probe0 opened=True title=layout.py - de-course - Visual Studio Code [Administrator]
+14:57:25 GUI=cli-open layout.py opened=True
+14:57:25 GUIWINDOW=0,0,1920,1080 FULL=True title layout.py - de-course - Visual Studio Code [Administrator]
+14:57:25 GUI=open C:/de-course/lecture-40/layout.py route=quickopen-or-newfile
+14:57:25 EDITOR-ALREADY-FULL
+14:57:25 GUIWINDOW=,,, HWND=197312
+14:57:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:57:26 GUI=open C:/de-course/lecture-40/layout.py refullscreen=asserted
+14:57:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:57:26 GUI=overlay-dismiss esc=2
+14:57:26 OPEN-OK file=layout.py title=layout.py - de-course - Visual Studio Code [Administrator]
+14:57:27 SHOT=out\gui-preflight.png
+14:57:27 PREFLIGHT-VISUAL PASS
+14:57:29 GUI=wait 1500
+14:57:29 KEY=Q05_C1 value=^g
+14:57:29 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:57:30 GUI=key ^g
+14:57:30 KEY=Q05_C1 value=13
+14:57:30 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:57:31 GUI=key 13
+14:57:31 KEY=Q05_C1 value={ENTER}
+14:57:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:57:31 GUI=key {ENTER}
+14:57:31 KEY=Q05_C1 value={END}
+14:57:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:57:32 GUI=key {END}
+14:57:32 KEY=Q05_C1 value={ENTER}
+14:57:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:57:33 GUI=key {ENTER}
+14:57:33 KEY=Q05_C1 value={HOME}
+14:57:33 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:57:34 GUI=key {HOME}
+14:57:34 KEY=Q05_C1 value={HOME}
+14:57:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:57:35 GUI=key {HOME}
+14:57:35 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:57:39 TYPE-PACE chars=40 steadyMs=4211 perchar=108 typeMs=81
+14:57:40 GUI=typeat len=40
+14:57:40 INDENT-GATE-SOURCE file=layout.py
+14:57:40 INDENT-PENDING beat=Q05_C1 chars=40 file=[C:\de-course\lecture-40\layout.py] pending=1
+14:57:40 GUI=wait 500
+14:57:40 KEY=Q05_C1 value=^s
+14:57:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:57:41 GUI=typed len=1346 path=C:\de-course\lecture-40\layout.py
+14:57:44 GUI=savecheck path=C:\de-course\lecture-40\layout.py bytes=1300 buffer=[layout.py - de-course - Visual Studio Code [Administrator]] typed-as=[C:\de-course\lecture-40\layout.py]
+14:57:44 OPEN-OK file=layout.py title=[layout.py - de-course - Visual Studio Code [Administrator]] after=save
+14:57:44 INDENT-PARSE why=save file=layout.py ext=.py result=ok
+14:57:44 INDENT-GATE ok why=save file=layout.py lines=1
+14:57:44 INDENT-GATE-DONE why=save files=1 lines=1
+14:57:44 GUI=file-after path=C:\de-course\lecture-40\layout.py chars=1300 sha=b17b330f0c5cba95319737e7f7d643a3d169664364b42e5681bf184ee01361ea
+14:57:44 GUI=file-text """Part two: six steps that decide how much of a table must be read.""" | import pyarrow as pa | import pyarrow.parquet as pq |  | from columns import ROW_GROUP |  | SMALL = 1_000_000  # bytes. Real tables use a much larger limit |  |  | def value_ranges(meta, column): |     """Return [(smallest, largest)] of one column, for every row group.""" |     ranges = None |     # the footer already knows, no data is read |     at = meta.schema.names.index(column) |     return ranges |  |  | def groups_to_read(ranges, wanted): |     """Return the numbers of the row groups that may hold the value.""" |     keep = None |     # skip a group when the value is outside its range |     return keep |  |  | def write_sorted(table, column, path): |     """Write the table again, ordered by one column.""" |     # equal values become neighbours |  |  | def write_partitions(table, column, root): |     """Write one folder per value. A second run replaces, never doubles.""" |     # the folder name carries the value |  |  | def read_together(files): |     """Read old and new files as one table, even when a column was added.""" |     table = None |     # a column that an old file does not have becomes null there |     return table |  |  | def small_files(files): |     """Return the files that are too small to live alone.""" |     small = None |     # look at the size on disk |     return small |
+14:57:45 GUI=wait 1200
+14:57:46 SAVE-EDITOR beat=Q05_C1
+14:57:46 LINEMISSING=C:/de-course/lecture-40/layout.py missing=at = meta.schema.names.index(column)
+14:57:46 LINEMISSING=C:/de-course/lecture-40/layout.py missing=at = meta.schema.names.index(column)
+14:57:47 BEAT_START=Q05_C2 AT=100.266
+14:57:47 FIXTURE-OK Q05_C2
+14:57:47 TYPE-MS beat=Q05_C2 ms=45
+14:57:48 GUI=wait 600
+14:57:48 GUIOPEN target=C:/de-course/lecture-40/layout.py exists=True rel=layout.py
+14:57:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:57:49 GUI=cli-open target=C:\de-course\lecture-40\layout.py
+14:57:52 GUI=probe0 opened=True title=layout.py - de-course - Visual Studio Code [Administrator]
+14:57:52 GUI=cli-open layout.py opened=True
+14:57:52 GUIWINDOW=0,0,1920,1080 FULL=True title layout.py - de-course - Visual Studio Code [Administrator]
+14:57:52 GUI=open C:/de-course/lecture-40/layout.py route=quickopen-or-newfile
+14:57:52 EDITOR-ALREADY-FULL
+14:57:52 GUIWINDOW=,,, HWND=197312
+14:57:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:57:53 GUI=open C:/de-course/lecture-40/layout.py refullscreen=asserted
+14:57:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:57:53 GUI=overlay-dismiss esc=2
+14:57:53 OPEN-OK file=layout.py title=layout.py - de-course - Visual Studio Code [Administrator]
+14:57:55 GUI=wait 1500
+14:57:55 KEY=Q05_C2 value=^g
+14:57:55 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:57:55 GUI=key ^g
+14:57:55 KEY=Q05_C2 value=14
+14:57:55 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:57:56 GUI=key 14
+14:57:56 KEY=Q05_C2 value={ENTER}
+14:57:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:57:57 GUI=key {ENTER}
+14:57:57 KEY=Q05_C2 value={END}
+14:57:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:57:58 GUI=key {END}
+14:57:58 KEY=Q05_C2 value={ENTER}
+14:57:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:57:59 GUI=key {ENTER}
+14:57:59 KEY=Q05_C2 value={HOME}
+14:57:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:57:59 GUI=key {HOME}
+14:57:59 KEY=Q05_C2 value={HOME}
+14:57:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:58:00 GUI=key {HOME}
+14:58:00 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:58:05 TYPE-PACE chars=89 steadyMs=4682 perchar=53 typeMs=45
+14:58:06 GUI=typeat len=89
+14:58:06 INDENT-GATE-SOURCE file=layout.py
+14:58:06 INDENT-PENDING beat=Q05_C2 chars=89 file=[C:\de-course\lecture-40\layout.py] pending=1
+14:58:06 GUI=wait 500
+14:58:06 KEY=Q05_C2 value=^s
+14:58:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:58:07 GUI=typed len=1437 path=C:\de-course\lecture-40\layout.py
+14:58:09 GUI=savecheck path=C:\de-course\lecture-40\layout.py bytes=1390 buffer=[layout.py - de-course - Visual Studio Code [Administrator]] typed-as=[C:\de-course\lecture-40\layout.py]
+14:58:09 OPEN-OK file=layout.py title=[layout.py - de-course - Visual Studio Code [Administrator]] after=save
+14:58:09 INDENT-PARSE why=save file=layout.py ext=.py result=ok
+14:58:09 INDENT-GATE ok why=save file=layout.py lines=1
+14:58:09 INDENT-GATE-DONE why=save files=1 lines=1
+14:58:09 GUI=file-after path=C:\de-course\lecture-40\layout.py chars=1390 sha=7ff3b0d84c0b070be58b7a3dbc559a1b7b7f637ab80bf611563cb2e59793fa08
+14:58:09 GUI=file-text """Part two: six steps that decide how much of a table must be read.""" | import pyarrow as pa | import pyarrow.parquet as pq |  | from columns import ROW_GROUP |  | SMALL = 1_000_000  # bytes. Real tables use a much larger limit |  |  | def value_ranges(meta, column): |     """Return [(smallest, largest)] of one column, for every row group.""" |     ranges = None |     # the footer already knows, no data is read |     at = meta.schema.names.index(column) |     stats = [meta.row_group(n).column(at).statistics for n in range(meta.num_row_groups)] |     return ranges |  |  | def groups_to_read(ranges, wanted): |     """Return the numbers of the row groups that may hold the value.""" |     keep = None |     # skip a group when the value is outside its range |     return keep |  |  | def write_sorted(table, column, path): |     """Write the table again, ordered by one column.""" |     # equal values become neighbours |  |  | def write_partitions(table, column, root): |     """Write one folder per value. A second run replaces, never doubles.""" |     # the folder name carries the value |  |  | def read_together(files): |     """Read old and new files as one table, even when a column was added.""" |     table = None |     # a column that an old file does not have becomes null there |     return table |  |  | def small_files(files): |     """Return the files that are too small to live alone.""" |     small = None |     # look at the size on disk |     return small |
+14:58:11 GUI=wait 1200
+14:58:12 SAVE-EDITOR beat=Q05_C2
+14:58:12 LINEMISSING=C:/de-course/lecture-40/layout.py missing=stats = [meta.row_group(n).column(at).statistics for n in range(meta.num_row_groups)]
+14:58:12 LINEMISSING=C:/de-course/lecture-40/layout.py missing=stats = [meta.row_group(n).column(at).statistics for n in range(meta.num_row_groups)]
+14:58:13 BEAT_START=Q05_C3 AT=126.095
+14:58:13 FIXTURE-OK Q05_C3
+14:58:13 TYPE-MS beat=Q05_C3 ms=80
+14:58:14 GUI=wait 600
+14:58:14 GUIOPEN target=C:/de-course/lecture-40/layout.py exists=True rel=layout.py
+14:58:14 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:58:15 GUI=cli-open target=C:\de-course\lecture-40\layout.py
+14:58:17 GUI=probe0 opened=True title=layout.py - de-course - Visual Studio Code [Administrator]
+14:58:17 GUI=cli-open layout.py opened=True
+14:58:17 GUIWINDOW=0,0,1920,1080 FULL=True title layout.py - de-course - Visual Studio Code [Administrator]
+14:58:17 GUI=open C:/de-course/lecture-40/layout.py route=quickopen-or-newfile
+14:58:17 EDITOR-ALREADY-FULL
+14:58:17 GUIWINDOW=,,, HWND=197312
+14:58:18 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:58:18 GUI=open C:/de-course/lecture-40/layout.py refullscreen=asserted
+14:58:18 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:58:19 GUI=overlay-dismiss esc=2
+14:58:19 OPEN-OK file=layout.py title=layout.py - de-course - Visual Studio Code [Administrator]
+14:58:20 GUI=wait 1500
+14:58:20 KEY=Q05_C3 value=^g
+14:58:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:58:21 GUI=key ^g
+14:58:21 KEY=Q05_C3 value=15
+14:58:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:58:22 GUI=key 15
+14:58:22 KEY=Q05_C3 value={ENTER}
+14:58:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:58:23 GUI=key {ENTER}
+14:58:23 KEY=Q05_C3 value={END}
+14:58:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:58:24 GUI=key {END}
+14:58:24 KEY=Q05_C3 value={ENTER}
+14:58:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:58:25 GUI=key {ENTER}
+14:58:25 KEY=Q05_C3 value={HOME}
+14:58:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:58:25 GUI=key {HOME}
+14:58:25 KEY=Q05_C3 value={HOME}
+14:58:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:58:26 GUI=key {HOME}
+14:58:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:58:31 TYPE-PACE chars=44 steadyMs=4656 perchar=108 typeMs=80
+14:58:32 GUI=typeat len=44
+14:58:32 INDENT-GATE-SOURCE file=layout.py
+14:58:32 INDENT-PENDING beat=Q05_C3 chars=44 file=[C:\de-course\lecture-40\layout.py] pending=1
+14:58:32 GUI=wait 500
+14:58:32 KEY=Q05_C3 value=^s
+14:58:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+14:58:33 GUI=typed len=1483 path=C:\de-course\lecture-40\layout.py
+14:58:35 GUI=savecheck path=C:\de-course\lecture-40\layout.py bytes=1435 buffer=[layout.py - de-course - Visual Studio Code [Administrator]] typed-as=[C:\de-course\lecture-40\layout.py]
+14:58:35 OPEN-OK file=layout.py title=[layout.py - de-course - Visual Studio Code [Administrator]] after=save
+14:58:35 INDENT-PARSE why=save file=layout.py ext=.py result=ok
+14:58:35 INDENT-GATE ok why=save file=layout.py lines=1
+14:58:35 INDENT-GATE-DONE why=save files=1 lines=1
+14:58:35 GUI=file-after path=C:\de-course\lecture-40\layout.py chars=1435 sha=b9493b6c6528842b4943c9451b55d2ff4fad20809c6b32f4952ffd85eb42f45e
+14:58:35 GUI=file-text """Part two: six steps that decide how much of a table must be read.""" | import pyarrow as pa | import pyarrow.parquet as pq |  | from columns import ROW_GROUP |  | SMALL = 1_000_000  # bytes. Real tables use a much larger limit |  |  | def value_ranges(meta, column): |     """Return [(smallest, largest)] of one column, for every row group.""" |     ranges = None |     # the footer already knows, no data is read |     at = meta.schema.names.index(column) |     stats = [meta.row_group(n).column(at).statistics for n in range(meta.num_row_groups)] |     ranges = [(s.min, s.max) for s in stats] |     return ranges |  |  | def groups_to_read(ranges, wanted): |     """Return the numbers of the row groups that may hold the value.""" |     keep = None |     # skip a group when the value is outside its range |     return keep |  |  | def write_sorted(table, column, path): |     """Write the table again, ordered by one column.""" |     # equal values become neighbours |  |  | def write_partitions(table, column, root): |     """Write one folder per value. A second run replaces, never doubles.""" |     # the folder name carries the value |  |  | def read_together(files): |     """Read old and new files as one table, even when a column was added.""" |     table = None |     # a column that an old file does not have becomes null there |     return table |  |  | def small_files(files): |     """Return the files that are too small to live alone.""" |     small = None |     # look at the size on disk |     return small |
+14:58:37 GUI=wait 1200
+14:58:38 SAVE-EDITOR beat=Q05_C3
+14:58:38 LINEMISSING=C:/de-course/lecture-40/layout.py missing=ranges = [(s.min, s.max) for s in stats]
+14:58:38 LINEMISSING=C:/de-course/lecture-40/layout.py missing=ranges = [(s.min, s.max) for s in stats]
+14:58:39 PAGE-CLOSE-CLEAR-OPEN page=q05 file=C:\de-course\lecture-40\layout.py
+14:58:39 BEAT_START=Q06_C1 AT=152.032
+14:58:41 PUSH-OK beat=Q06_C1 15/87 branch=capture/l40p2 add=0 commit=0
+14:58:41 FIXTURE-OK Q06_C1
+14:58:41 TYPE-MS beat=Q06_C1 ms=45
+14:58:41 GUI=wait 500
+14:58:42 BEAT_START=Q06_C2 AT=155.345
+14:58:42 FIXTURE-OK Q06_C2
+14:58:42 TYPE-MS beat=Q06_C2 ms=45
+14:58:43 GUI=wait 500
+14:58:44 BEAT_START=Q06_C3 AT=157.053
+14:58:44 FIXTURE-OK Q06_C3
+14:58:45 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+14:58:45 PROMPTWAIT=skip not-foreground
+skip
+14:58:45 PROMPTWAIT=skip not-foreground
+skip
+14:58:46 CLEAR-FALLBACK ctrl-l ink 1178->512 noread=2
+14:58:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+14:58:46 PROMPTWAIT=skip not-foreground
+skip
+14:58:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+14:58:46 PROMPTWAIT=skip not-foreground
+skip
+14:58:46 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+14:58:46 CLEAR-FALLBACK ctrl-l ink 512->512 noread=2
+14:58:47 CLEAR-RETRY ctrl-l ink 512->512
+14:58:47 TERMCLEAR-PRE=Q06_C3
+14:58:47 TYPE-MS beat=Q06_C3 ms=45
+14:58:48 TERMFOCUS=True fg=328372 term=328372 editor=197312
+14:58:48 GUI=wait 500
+14:58:51 TERMFIT rect=0,0,1920,777 ok=True
+14:58:51 TERMFOCUS=True fg=328372 term=328372 editor=197312
+14:58:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+14:58:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+14:58:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+14:58:52 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+14:58:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+14:58:52 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+14:58:53 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+14:58:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+14:58:53 PROMPTWAIT=proc-summary polls=7 root=6352 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+14:58:53 PROMPTWAIT=timeout waited=2.51 budget=2500
+14:58:53 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.51 - nothing running, no long wait
+ok
+14:58:54 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+14:58:54 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+14:58:54 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+14:58:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+14:58:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+14:58:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+14:58:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+14:58:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+14:58:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+14:58:56 PROMPTWAIT=proc-summary polls=8 root=6352 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+14:58:56 PROMPTWAIT=timeout waited=2.8 budget=2500
+14:58:56 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.8 - nothing running, no long wait
+ok
+14:58:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+14:58:57 CLEAR-FALLBACK ctrl-l ink 573->581 noread=2
+14:58:57 CLEAR-RETRY ctrl-l ink 581->573
+14:58:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+14:58:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+14:58:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+14:58:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+14:58:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+14:59:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+14:59:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+14:59:00 PROMPTWAIT=proc-summary polls=7 root=6352 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+14:59:00 PROMPTWAIT=timeout waited=2.55 budget=2500
+14:59:00 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.55 - nothing running, no long wait
+ok
+14:59:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+14:59:01 LINE-CLEAR ctrl-u python ../check_lecture_40_part_two.py
+14:59:03 TYPED=python ../check_lecture_40_part_two.py T=176.358
+14:59:03 TYPE-RATE beat=Q06_C3 chars=38 typeMs=beatset perChar=45
+14:59:03 TYPE-END at=14:59:03.858 cmd=python ../check_lecture_40_part_two.py
+14:59:05 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+14:59:05 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+14:59:05 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+14:59:06 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+14:59:06 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+14:59:06 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+14:59:07 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+14:59:07 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+14:59:07 PROMPTWAIT=proc-summary polls=8 root=6352 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+14:59:07 PROMPTWAIT=timeout waited=2.76 budget=2500
+14:59:07 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.76 - nothing running, no long wait
+ok
+14:59:08 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+14:59:08 LINE-CLEAR ctrl-u python one_day.py data/orders.parquet 2026-02-14
+14:59:11 TYPED=python one_day.py data/orders.parquet 2026-02-14 T=183.769
+14:59:11 TYPE-RATE beat=Q06_C3 chars=48 typeMs=beatset perChar=45
+14:59:11 TYPE-END at=14:59:11.269 cmd=python one_day.py data/orders.parquet 2026-02-14
+14:59:15 CMD-END-WAIT beat=Q06_C3 waited=2.56 signal=band-prompt proc_seen=False proc_polls=4 root_pid=6352 band-stable=3 band-ink=3090 row-ink=5 max-ink=21 at=187.575
+14:59:16 OUTPUT-SETTLE Q06_C3 ticks=3 stable=3 changed=False
+14:59:16 PAGECLOSE=log-settle Q06_C3 twoWin=False
+14:59:16 SENTINEL=off Q06_C3 PAGECLOSE=log-settle twoWin=False
+14:59:16 TYPE-FILL beat=Q06_C3 perchar=45 typedSec=3.87 narrWindow=4.4 fillGap=0.03
+14:59:16 TYPE-FILL-FRAC beat=Q06_C3 used=0.99 maxLineChars=48
+14:59:18 PAGE-EXPECT-READ Q06_C3 chars=0 hwnd=328372 title=GITBASH-CAPTURE                                                   text=
+14:59:18 CLIPBOARD-FAIL Q06_C3 the screen read came back empty; comparing the declared text against the session log instead
+14:59:18 PAGE-EXPECT-READ-LOG Q06_C3 chars=1421 declared=1
+14:59:18 PAGE-EXPECT-MISMATCH beat=Q06_C3 missing=FileNotFoundError: [Errno 2] Failed to open local file 'data/orders.parquet'. Detail: [errno 2] No such file or directory source=session-log
+14:59:18 TAKE-VERDICT=FAIL reason=PAGE-EXPECT-MISMATCH Q06_C3: the film does not print FileNotFoundError: [Errno 2] Failed to open local file 'data/orders.parquet'. Detail: [errno 2] No such file or directory
+14:59:44 FAIL-FRAMES out=fail-52774514752.mp4 bytes=4587256 mkv_bytes=5242880
+TAKE-VERDICT-LOADER FAIL PAGE-EXPECT-MISMATCH Q06_C3: the film does not print FileNotFoundError: [Errno 2] Failed to open local file 'data/orders.parquet'. Detail: [errno 2] No such file or directory
+STEP-FAIL the harness did not leave a PASS verdict
+PS>$global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261230145944
+**********************
