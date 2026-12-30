@@ -623,17 +623,35 @@ if ($bsPeek -and $bsPeek.env) {
       if ($vrc -ne 0) { throw ('ENV-VENV-FAIL rc=' + $vrc + ' path=' + $envVenv + ' :: ' + ($vo -replace "`r?`n", ' ').Trim()) }
     } else { Log ('ENV-VENV exists path=' + $envVenv) }
     $envAct = 'source ' + $envVenv + '/Scripts/activate && '
+    $script:envVenvScripts = Join-Path ($envVenv -replace '^/c/','C:/') 'Scripts'
   }
   if ($envNeeds.Trim()) {
     if (-not (Test-Path -LiteralPath ($envNeeds -replace '^/c/','C:/'))) { throw ('ENV-NEEDS-MISSING ' + $envNeeds + ' - the beatset declares requirements that are not in the branch') }
-    $no = (& $envBash -lc ($envAct + 'pip install -q -r ' + $envNeeds) 2>&1 | Out-String)
+    # ENV-PIP-INTERPRETER (Main, 30 Dec): `pip` inside `bash -lc` resolves to the hostedtoolcache
+    # python 3.12, not the pinned Capture python the film's shell calls. The environment smoke proved
+    # it: the login-shell verify passed on C:\hostedtoolcache\windows\Python\3.12.10 while the film's
+    # own shell raised ModuleNotFoundError for the same import. Install with the interpreter the FILM
+    # will call, every time, venv or not.
+    $envPipPy = $pyExe
+    if ($envVenv.Trim()) { $envPipPy = Join-Path ($envVenv -replace '^/c/','C:/') 'Scripts\python.exe' }
+    $no = (& $envBash -lc ('"' + ($envPipPy -replace '\\','/') + '" -m pip install -q -r ' + $envNeeds) 2>&1 | Out-String)
     $nrc = $LASTEXITCODE
     $noTrim = ($no -replace "`r?`n", ' ').Trim()
     if ($noTrim.Length -gt 400) { $noTrim = $noTrim.Substring($noTrim.Length - 400) }
     Log ('ENV-PIP rc=' + $nrc + ' needs=' + $envNeeds + ' out=' + $noTrim)
     if ($nrc -ne 0) { throw ('ENV-PIP-FAIL rc=' + $nrc + ' needs=' + $envNeeds + ' :: ' + $noTrim) }
   } else { Log 'ENV-NEEDS none' }
-  $vo2 = (& $envBash -lc ($envAct + $envVerify) 2>&1 | Out-String)
+  # VERIFY IN THE FILM'S PATH, IN BOTH SHELLS (Main, 30 Dec, second pass). The first pass ran this one
+  # under `bash -lc` with the login shell's PATH, which resolves python to the hostedtoolcache 3.12 -
+  # an interpreter the film never calls. Once ENV-PIP started installing into the pinned Capture python
+  # this verify began failing on a correct environment (run 52767694673): pyarrow was installed where
+  # the film looks, and the login shell could not import it. A verify must check the interpreter the
+  # film uses, so both shells now get the film PATH; the only difference between them is -lc vs -c.
+  $targetBash = $target -replace '\\', '/'
+  $targetBash = $targetBash -replace '^([A-Za-z]):', '/$1'
+  $filmPre = 'export PATH="/c/vscode/bin:' + $targetBash + ':$PATH"; '
+  if ($script:envVenvScripts) { $filmPre = 'export PATH="' + (($script:envVenvScripts -replace '\\','/') -replace '^([A-Za-z]):','/$1') + ':$PATH"; ' + $filmPre }
+  $vo2 = (& $envBash -lc ($filmPre + $envAct + $envVerify) 2>&1 | Out-String)
   $vrc2 = $LASTEXITCODE
   $vo2Trim = ($vo2 -replace "`r?`n", ' ').Trim()
   if ($vo2Trim.Length -gt 300) { $vo2Trim = $vo2Trim.Substring(0, 300) }
@@ -645,9 +663,6 @@ if ($bsPeek -and $bsPeek.env) {
   # exactly where it failed before - a check that passes while the thing it checks is broken. This
   # second verify runs in the shell SHAPE the film types in: non-login, the pinned Capture python
   # first on PATH, the same activate prefix, the same start directory. Both must exit 0.
-  $targetBash = $target -replace '\\', '/'
-  $targetBash = $targetBash -replace '^([A-Za-z]):', '/$1'
-  $filmPre = 'export PATH="/c/vscode/bin:' + $targetBash + ':$PATH"; '
   $vo3 = (& $envBash -c ($filmPre + 'cd ' + $startDir + '; ' + $envAct + $envVerify) 2>&1 | Out-String)
   $vrc3 = $LASTEXITCODE
   $vo3Trim = ($vo3 -replace "`r?`n", ' ').Trim()
@@ -950,6 +965,8 @@ if ($winDup) {
 Add-Type -TypeDefinition $winCs -ErrorAction Stop
 
 $env:PATH = "$target;" + $env:PATH
+# a declared venv is the interpreter the film must call, so its Scripts directory comes first
+if ($script:envVenvScripts) { $env:PATH = $script:envVenvScripts + ';' + $env:PATH }
 $env:TERM = 'xterm-256color'
 
 # ---------------- mintty: its own config, 28 px, no tabs ----------------
