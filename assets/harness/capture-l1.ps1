@@ -206,6 +206,21 @@ Log ('PYYAML=' + $yamlOk)
 
 # ---------------- stage C:\course ----------------
 $proj = 'C:\course'
+# STALE-LECTURE-DIR SNAPSHOT (Main, 30 Dec, ruling on probe runs 52718832962 / 52718874954): the
+# check further down asks whether the lecture's own directory was already on the machine before the
+# take. It used to ask that AFTER this block had created C:\course\01 for the CONTROL step, so for
+# any cue named GUI-L1* it found the harness's own work and called it a leftover - the third gate
+# today pointed at a source the run itself had written. The snapshot is taken here, before anything
+# in this run touches C:\course, and the check compares against it: one rule for every lecture and
+# every cue, no special case for 01.
+$preStageSnapAt = (Get-Date -Format 'HH:mm:ss')
+$preStageCourse = @()
+if (Test-Path -LiteralPath $proj) {
+  $preStageCourse = @(Get-ChildItem -LiteralPath $proj -Directory -Force -ErrorAction SilentlyContinue | ForEach-Object { ([string]$_.Name).ToLower() })
+}
+$snapDirs = 'none'
+if ($preStageCourse.Count -gt 0) { $snapDirs = $preStageCourse -join ',' }
+Log ('PRESTAGE-COURSE-SNAPSHOT at=' + $preStageSnapAt + ' dirs=' + $snapDirs)
 foreach ($d in @('01\data','01\scripts','01\logs')) { New-Item -ItemType Directory -Force (Join-Path $proj $d) | Out-Null }
 $u = New-Object System.Text.UTF8Encoding($false)
 
@@ -385,8 +400,15 @@ Log ('TAKE-MODE=' + $TakeMode)
     foreach ($cand in $cands) {
       $candWin = $cand -replace '^/c/','C:/'
       if (Test-Path -LiteralPath $candWin) {
-        Log ('STALE-LECTURE-DIR path=' + $candWin)
-        throw ('STALE-LECTURE-DIR ' + $candWin + ' already exists before the take started: a page that creates it would film "File exists"')
+        # Present now. Whether that is a leftover is decided by the pre-staging snapshot, not by
+        # this Test-Path: staging creates C:\course\01 in every run, so the directory existing
+        # says nothing about a previous take (Main, 30 Dec).
+        $leaf = ([string](Split-Path $candWin -Leaf)).ToLower()
+        if ($preStageCourse -contains $leaf) {
+          Log ('STALE-LECTURE-DIR path=' + $candWin + ' snapshot=' + $preStageSnapAt + ' ' + $leaf + ' was present before staging')
+          throw ('STALE-LECTURE-DIR ' + $candWin + ' was on the machine before staging (snapshot taken at ' + $preStageSnapAt + '): a page that creates it would film "File exists"')
+        }
+        Log ('LECTURE-DIR-STAGED path=' + $candWin + ' absent from the snapshot at ' + $preStageSnapAt + ' - this run created it, not a previous take')
       }
     }
     Log ('LECTURE-DIR-CLEAN ' + $lecNum)
