@@ -160,7 +160,7 @@ def main():
     else:
         print("REPEATED_PAGES %d (of %d pages)" % (rep["repeats"], rep["pages"]))
         out.update({k: v for k, v in rep.items() if k != "changes"})
-        if gaps and rep.get("changes") is not None:
+        if rep.get("changes") is not None:
             hits = []
             for t_change in rep["changes"]:
                 for gs, glen in gaps:
