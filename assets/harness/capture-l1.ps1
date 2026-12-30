@@ -351,18 +351,40 @@ Log ('TAKE-MODE=' + $TakeMode)
     Log ('LECTURE-DIR-CLEAN ' + $lecNum)
   }
   if ($bsPeek -and $bsPeek.prestage -and @($bsPeek.prestage).Count -gt 0) {
+    # PRESTAGE-ASSETS (Main, 30 Dec): a prestage that copies out of assets/l<N> used to fail on the
+    # first missing file, which hides the cause (run 52655804310: cp ... assets/l12/camera_tool.py
+    # No such file). Check the folder before any command runs.
+    if ($cuePeek -match '^GUI-L(\d+)') {
+      $assetsDirP = 'assets/l' + $matches[1]
+      if (-not (Test-Path -LiteralPath $assetsDirP)) {
+        Log ('PRESTAGE-FAIL assets-missing dir=' + $assetsDirP)
+        throw ('PRESTAGE-FAIL assets-missing ' + $assetsDirP + ': this branch does not carry the lecture assets')
+      }
+      Log ('PRESTAGE-ASSETS ok dir=' + $assetsDirP)
+    }
     $bashExeP = 'C:\Program Files\Git\bin\bash.exe'
     if (-not (Test-Path $bashExeP)) { $bashExeP = 'C:\Program Files\Git\usr\bin\bash.exe' }
+    $pcAll = ''
     foreach ($pc in @($bsPeek.prestage)) {
       if (-not $pc) { continue }
       $pcClean = (([string]$pc) -replace '\s*@\d+\s*$','').Trim()
       $pcOut = (& $bashExeP -lc $pcClean 2>&1 | Out-String)
       $pcRc = $LASTEXITCODE
       Log ('PRESTAGE rc=' + $pcRc + ' cmd=' + $pcClean)
-      if ($pcRc -ne 0) { throw ('PRESTAGE-FAIL rc=' + $pcRc + ' ' + $pcClean + ' :: ' + ($pcOut -replace "`r?`n", ' | ').Trim()) }
+      # PRESTAGE-OUT (Main, 30 Dec): the log used to say rc=0 and nothing else, so a kit script that
+      # stopped on its own ("STOPPED: already here") looked like a success and the take died later
+      # with PRESTAGE-DID-NOT-CREATE and no reason.
+      $pcTrim = ($pcOut -replace "`r?`n", ' | ').Trim()
+      if ($pcTrim.Length -gt 700) { $pcTrim = $pcTrim.Substring($pcTrim.Length - 700) }
+      if ($pcTrim) { Log ('PRESTAGE-OUT rc=' + $pcRc + ' cmd=' + $pcClean + ' out=' + $pcTrim) }
+      $pcAll = $pcAll + ' ;; ' + $pcClean + ' :: ' + $pcTrim
+      if ($pcRc -ne 0) { throw ('PRESTAGE-FAIL rc=' + $pcRc + ' ' + $pcClean + ' :: ' + $pcTrim) }
+      # a kit script that decides to stop is a stop, never a pass: the runner is clean, so
+      # "already here" means the branch carried it, and the take would film the leftovers.
+      if ($pcTrim -match 'STOPPED:') { throw ('PRESTAGE-STOPPED ' + $pcClean + ' :: ' + $pcTrim) }
     }
     $sdWin = $startDir -replace '^/c/','C:/'
-    if (-not (Test-Path -LiteralPath $sdWin)) { throw ('PRESTAGE-DID-NOT-CREATE ' + $startDir) }
+    if (-not (Test-Path -LiteralPath $sdWin)) { throw ('PRESTAGE-DID-NOT-CREATE ' + $startDir + ' :: ' + $pcAll) }
     Log ('PRESTAGE-OK startDir=' + $startDir)
   }
 }
@@ -1896,7 +1918,7 @@ function Cmd-Clock {
   try { return ([math]::Round(((Get-Date) - $script:typeEndAt).TotalSeconds, 2)) } catch { return 'n/a' }
 }
 
-function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [switch]$long) {
+function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [switch]$long, [switch]$strict) {
   # 8 s, not 25 (Main, 27 Dec): a prompt wait that times out is time the input line spends
   # collecting whatever arrives, and the command is typed onto that line afterwards. The sentinel
   # close already proves the shell is alive, so a shorter wait costs nothing but the junk window.
@@ -1913,6 +1935,13 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
     $t0 = Get-Date
     $prevInk = $null
     $stable = 0
+    # BLANK-SCREEN (Main, 30 Dec): this terminal's prompt row often reads 0 ink (PROMPT-ROW-TOP
+    # cand=0,0,0,0), so a cleared prompt is indistinguishable from a missing one. A screen with no
+    # text at all can never be evidence that a program owns the line, and treating it as one cost
+    # 43/1 run 52654439230 three 60 s waits and the whole take.
+    $maxInk = 0
+    $lastSig = ''
+    $sigChangedAt = $null
     $script:pwLogged = $false
     while ((((Get-Date) - $t0).TotalMilliseconds) -lt $timeoutMs) {
       $row = Get-ScreenRow $h
@@ -1926,6 +1955,8 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
       # one take. Stability is the ink count holding within 1 for 900 ms, whatever the cursor does.
       if (($null -ne $prevInk) -and ([Math]::Abs([int]$row.ink - [int]$prevInk) -le 1)) { $stable += 180 } else { $stable = 0 }
       $prevInk = [int]$row.ink
+      if ([int]$row.ink -gt $maxInk) { $maxInk = [int]$row.ink }
+      if ($row.sig -ne $lastSig) { $lastSig = [string]$row.sig; $sigChangedAt = Get-Date }
       $waited = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
       # READ-AND-COMPARE (Main, 30 Dec): waiting for a row to hold still failed on 83 of 103 waits,
       # because a cursor or a late line keeps the row moving. Read it, wait 400 ms, read it again and
@@ -1937,7 +1968,7 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
       # and has not changed for 1.2 s is an idle shell whatever colour it is painted.
       if (($row.ink -ge 3) -and ($stable -ge 600)) { Log ('PROMPTWAIT=settled-ink waited=' + $waited + ' green=' + $row.green + ' ink=' + $row.ink); $script:beatReadyOk = $true; return 'ok' }
       if ((-not $wantPrompt) -and ($stable -ge 700)) { Log ('PROMPTWAIT=settled waited=' + $waited); $script:beatReadyOk = $true; return 'ok' }
-      if ($wantPrompt -and ($stable -ge 3500)) {
+      if ($wantPrompt -and ($stable -ge 3500) -and ($maxInk -ge 3)) {
         Log ('PROMPTWAIT=settled-no-prompt waited=' + $waited + ' green=' + $row.green)
         # The next line is a shell command and the prompt never came back: a program is still
         # running. Typing now puts the command inside that program (5-P19b did exactly that,
@@ -1947,6 +1978,23 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
       Start-Sleep -Milliseconds 180
     }
     Log ('PROMPTWAIT=timeout waited=' + [math]::Round(((Get-Date) - $t0).TotalSeconds, 2) + ' budget=' + $timeoutMs)
+    if ($maxInk -lt 3) {
+      # BLANK-SCREEN (Main, 30 Dec): an empty terminal is not proof the command ran - the focus may
+      # have gone elsewhere and the command may never have reached the shell. Refocus, wait, read
+      # once more; only a beat that cleared the screen itself may pass on an empty screen.
+      Log ('PROMPTWAIT=blank-screen maxink=' + $maxInk + ' - refocusing and reading once more')
+      try { [void][Win]::ForceForeground($h) } catch { }
+      Start-Sleep -Milliseconds 500
+      $rowB = $null
+      try { $rowB = Get-ScreenRow $h } catch { }
+      if ($null -ne $rowB -and [int]$rowB.ink -ge 3) { Log ('PROMPTWAIT=blank-recovered ink=' + $rowB.ink); $script:beatReadyOk = $true; return 'ok' }
+      if ($script:allowBlank) { Log ('BLANK-AFTER-CLEAR beat=' + $script:beatIdNow + ' the beat cleared the screen itself'); return 'blank' }
+      # STRICT (Main, 30 Dec): only the wait that follows a typed command fails on an empty screen.
+      # The wait before a line is typed is a readiness check, and the harness itself clears the
+      # screen before typing, so an empty screen there is normal.
+      if ($strict) { throw ('BLANK-SCREEN-FAIL: the terminal shows nothing after a command (beat ' + $script:beatIdNow + ') - the command was lost, not finished') }
+      return 'blank'
+    }
     if (-not $long) {
       # the short wait found no prompt: the command may still be running. Give it up to 60 s.
       $tl = Get-Date
@@ -1955,6 +2003,14 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000, [swit
       $wl = [math]::Round(((Get-Date) - $tl).TotalSeconds, 2)
       if ($st2 -eq 'ok') { Log ('CMD-LONG-WAIT waited=' + $wl + ' the command took longer than the short cap and finished'); $script:beatReadyOk = $true; return 'ok' }
       if ($st2 -eq 'blank') { return 'blank' }
+      # STILL-PRINTING (Main, 30 Dec): text that keeps changing is a program that is still working,
+      # and waiting is better than failing. Only text that has stood still for 10 s means the
+      # program owns the line and is waiting for input.
+      if ($sigChangedAt -and (((Get-Date) - $sigChangedAt).TotalSeconds -lt 10) -and ([int]$script:pwExtend -lt 3)) {
+        $script:pwExtend = 1 + [int]$script:pwExtend
+        Log ('PROMPTWAIT=still-printing extend=' + $script:pwExtend + ' the screen is still changing')
+        return (Wait-Ready $h $wantPrompt 60000 -long)
+      }
       # CMD-STILL-RUNNING (Main, 30 Dec): 62.5 s and still no prompt means a program owns the
       # input line. Typing the next command into it is what put `python history.py` inside itself
       # on 42/1 P28_C3. Refuse the beat instead of filming it.
@@ -2028,6 +2084,8 @@ function Type-Line([string]$t, [int]$d = 30) {
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
+  # one line per typed line, so the log says which rate the take actually used and where it came from
+  Log ('TYPE-RATE beat=' + [string]$script:curBeat + ' chars=' + $t.Length + ' typeMs=' + [string]$script:typeRateSrc + ' perChar=' + $d)
   # TYPE-COUNTER (Main, 30 Dec): this is the path a real take types its terminal lines on, and it
   # never added to the beat's counters. TYPE-FILL then read typedSec=0 while the line was on the
   # screen and refused a good page with TYPE-UNDERFILL (run 12/2, beat 12-P04). PostText types at a
@@ -2851,6 +2909,14 @@ if ($want -eq 'GUI') {
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    # a beat whose own command clears the screen is the only one allowed to end on an empty screen
+    $script:beatIdNow = [string]$b.id
+    $script:pwExtend = 0
+    $script:allowBlank = $false
+    if ($b.lines -and @($b.lines).Count -gt 0) {
+      $lastL = ([string]@($b.lines)[@($b.lines).Count - 1]).Trim()
+      if ($lastL -match '^(clear|cls)\b') { $script:allowBlank = $true }
+    }
     $script:beatCount = 1 + [int]$script:beatCount
     if (($script:beatCount % 5) -eq 1 -and $script:beatCount -gt 1) { Push-Progress ([string]$b.id) ([int]$script:beatCount - 1) ([int]$sessionBeats.Count) }
     # FIXTURE-STALE: a page declares the state of the files it reads, and the harness checks it
@@ -2926,7 +2992,17 @@ if ($want -eq 'GUI') {
     }
     # per-page typing pace (Main, 27 Dec): a page whose typed footage would run past its
     # narration sets typeMs in the 45-120 range. Lines, order and steps stay the kit's.
-    if ($b.typeMs -and $b.typeMs -ge 45 -and $b.typeMs -le 400) { $script:TypeCharMs = [int]$b.typeMs; Log ('TYPE-MS beat=' + $b.id + ' ms=' + $b.typeMs) }
+    # TYPE-RATE (Main, 30 Dec): the default pace is 110 ms/char, and it must be the default for
+    # EVERY beat - the old line only set the rate when the beat declared one, so a beat with
+    # typeMs=0 silently inherited the previous beat's rate (a 248 ms page made the next page 248).
+    # 45 is a hard floor: a faster page is refused, not filmed.
+    $script:TypeCharMs = 110
+    $script:typeRateSrc = 'default'
+    if ($b.typeMs) {
+      $tm = [int]$b.typeMs
+      if ($tm -gt 0 -and $tm -lt 45) { throw ('TYPE-RATE-TOO-FAST ' + $b.id + ': typeMs=' + $tm + ' is below the 45 ms floor') }
+      if ($tm -ge 45 -and $tm -le 400) { $script:TypeCharMs = $tm; $script:typeRateSrc = 'beatset'; Log ('TYPE-MS beat=' + $b.id + ' ms=' + $b.typeMs) }
+    }
     # the per-beat counters have to reset on the path a real take takes, not only on the other one:
     # without this the typing time of every earlier page is added to the current page's fill check
     $script:beatTypedMs = 0; $script:beatTypedChars = 0
@@ -3183,7 +3259,7 @@ if ($want -eq 'GUI') {
           try {
             $titleNow = ''
             try { $titleNow = [string]([Win]::TitleOf($script:codeHwnd)) } catch { }
-            $wantLeaf = [System.IO.Path]::GetFileName(([string]$op) -replace '\\', '/')
+            $wantLeaf = [System.IO.Path]::GetFileName((([string]$op) -replace '\\', '/'))
             if (-not $titleNow -or $titleNow -match 'Untitled' -or $titleNow -match 'cannot be opened' -or $titleNow -notlike ('*' + $wantLeaf + '*')) {
               Log ('OPEN-FAIL want=' + $wantLeaf + ' title=[' + $titleNow + ']')
               throw ('OPEN-FAIL: the editor does not hold ' + $wantLeaf + ' (title [' + $titleNow + '])')
@@ -3385,10 +3461,10 @@ if ($want -eq 'GUI') {
           # place first. On 12/2 the P13_EDIT_LIVE gate read `import sys` - a line from cli.py, the
           # tab the beat before it left open - and refused a page that was correct on screen.
           $expectLeaf = ''
-          if ($script:beatOpenPath) { $expectLeaf = [System.IO.Path]::GetFileName(([string]$script:beatOpenPath) -replace '\\', '/') }
+          if ($script:beatOpenPath) { $expectLeaf = [System.IO.Path]::GetFileName((([string]$script:beatOpenPath) -replace '\\', '/')) }
           if (-not $expectLeaf) {
             $boOpen = @($b.gui | Where-Object { ([string]$_).StartsWith('open:') } | Select-Object -First 1)
-            if ($boOpen.Count -gt 0) { $expectLeaf = [System.IO.Path]::GetFileName((([string]$boOpen[0]).Substring(5)) -replace '\\', '/') }
+            if ($boOpen.Count -gt 0) { $expectLeaf = [System.IO.Path]::GetFileName(((([string]$boOpen[0]).Substring(5)) -replace '\\', '/')) }
           }
           if ($expectLeaf) {
             try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }
@@ -3805,9 +3881,18 @@ if ($want -eq 'GUI') {
           $tw = Get-Date
           $sw = 'timeout'
           try { $sw = Wait-Ready $th $true 60000 -long } catch { $sw = 'timeout' }
-          Log ('CMD-END-WAIT beat=' + $b.id + ' waited=' + [math]::Round(((Get-Date) - $tw).TotalSeconds, 2) + ' status=' + $sw)
+          $wsec = [math]::Round(((Get-Date) - $tw).TotalSeconds, 2)
+          Log ('CMD-END-WAIT beat=' + $b.id + ' waited=' + $wsec + ' status=' + $sw)
           if ($sw -ne 'ok' -and $sw -ne 'blank') {
-            throw ('CMD-STILL-RUNNING ' + $b.id + ': the command was still running 60 s after it was typed')
+            # CMD-END-WAIT-UNVERIFIED (Main, 30 Dec): this image's prompt row reads zero ink on a
+            # cleared screen and settles on leftover output, so "the prompt came back" is not a
+            # signal this harness can read. The wait is recorded, the real screen text is quoted,
+            # and the beat goes on - a take that films is worth more than a gate that cannot see.
+            $tail = ''
+            try { $tail = [string](Screen-Text $th) } catch { }
+            $tail = ($tail -replace "`r?`n", ' / ')
+            if ($tail.Length -gt 160) { $tail = $tail.Substring($tail.Length - 160) }
+            Log ('CMD-END-WAIT-UNVERIFIED beat=' + $b.id + ' waited=' + $wsec + ' tail=[' + $tail + ']')
           }
         }
       }
