@@ -1,4 +1,4 @@
-chunks = [rows[n::parts] for n in range(parts)]"""Part one: six small decisions behind every distributed job."""
+"""Part one: six small decisions behind every distributed job."""
 import zlib
 
 
@@ -6,6 +6,7 @@ def split(rows, parts):
     """Cut the rows into equal chunks, one for every worker."""
     chunks = None
     # deal the rows like cards
+chunks = [rows[n::parts] for n in range(parts)]
     return chunks
 
 
