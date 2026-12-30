@@ -623,10 +623,18 @@ if ($bsPeek -and $bsPeek.env) {
       if ($vrc -ne 0) { throw ('ENV-VENV-FAIL rc=' + $vrc + ' path=' + $envVenv + ' :: ' + ($vo -replace "`r?`n", ' ').Trim()) }
     } else { Log ('ENV-VENV exists path=' + $envVenv) }
     $envAct = 'source ' + $envVenv + '/Scripts/activate && '
+    $script:envVenvScripts = Join-Path ($envVenv -replace '^/c/','C:/') 'Scripts'
   }
   if ($envNeeds.Trim()) {
     if (-not (Test-Path -LiteralPath ($envNeeds -replace '^/c/','C:/'))) { throw ('ENV-NEEDS-MISSING ' + $envNeeds + ' - the beatset declares requirements that are not in the branch') }
-    $no = (& $envBash -lc ($envAct + 'pip install -q -r ' + $envNeeds) 2>&1 | Out-String)
+    # ENV-PIP-INTERPRETER (Main, 30 Dec): `pip` inside `bash -lc` resolves to the hostedtoolcache
+    # python 3.12, not the pinned Capture python the film's shell calls. The environment smoke proved
+    # it: the login-shell verify passed on C:\hostedtoolcache\windows\Python\3.12.10 while the film's
+    # own shell raised ModuleNotFoundError for the same import. Install with the interpreter the FILM
+    # will call, every time, venv or not.
+    $envPipPy = $pyExe
+    if ($envVenv.Trim()) { $envPipPy = Join-Path ($envVenv -replace '^/c/','C:/') 'Scripts\python.exe' }
+    $no = (& $envBash -lc ('"' + ($envPipPy -replace '\\','/') + '" -m pip install -q -r ' + $envNeeds) 2>&1 | Out-String)
     $nrc = $LASTEXITCODE
     $noTrim = ($no -replace "`r?`n", ' ').Trim()
     if ($noTrim.Length -gt 400) { $noTrim = $noTrim.Substring($noTrim.Length - 400) }
@@ -648,6 +656,7 @@ if ($bsPeek -and $bsPeek.env) {
   $targetBash = $target -replace '\\', '/'
   $targetBash = $targetBash -replace '^([A-Za-z]):', '/$1'
   $filmPre = 'export PATH="/c/vscode/bin:' + $targetBash + ':$PATH"; '
+  if ($script:envVenvScripts) { $filmPre = 'export PATH="' + (($script:envVenvScripts -replace '\\','/') -replace '^([A-Za-z]):','/$1') + ':$PATH"; ' + $filmPre }
   $vo3 = (& $envBash -c ($filmPre + 'cd ' + $startDir + '; ' + $envAct + $envVerify) 2>&1 | Out-String)
   $vrc3 = $LASTEXITCODE
   $vo3Trim = ($vo3 -replace "`r?`n", ' ').Trim()
@@ -950,6 +959,8 @@ if ($winDup) {
 Add-Type -TypeDefinition $winCs -ErrorAction Stop
 
 $env:PATH = "$target;" + $env:PATH
+# a declared venv is the interpreter the film must call, so its Scripts directory comes first
+if ($script:envVenvScripts) { $env:PATH = $script:envVenvScripts + ';' + $env:PATH }
 $env:TERM = 'xterm-256color'
 
 # ---------------- mintty: its own config, 28 px, no tabs ----------------
