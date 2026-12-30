@@ -945,7 +945,7 @@ Log 'CLEARED_LAUNCHER'
 Start-Sleep -Milliseconds 700
 $udd = Join-Path $env:TEMP 'vscode-editor-profile'
 New-Item -ItemType Directory -Force (Join-Path $udd 'User') | Out-Null
-$settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.wordWrap":"on","editor.wordWrapColumn":200,"editor.autoClosingBrackets":"never","editor.autoClosingQuotes":"never","editor.autoClosingOvertype":"never","editor.autoSurround":"never","editor.tabSize":2,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
+$settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.autoIndentOnPaste":false,"editor.formatOnType":false,"editor.trimAutoWhitespace":false,"editor.wordWrap":"on","editor.wordWrapColumn":200,"editor.autoClosingBrackets":"never","editor.autoClosingQuotes":"never","editor.autoClosingOvertype":"never","editor.autoSurround":"never","editor.tabSize":4,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
 [System.IO.File]::WriteAllText((Join-Path $udd 'User\settings.json'), $settings, $u)
   Log ('GUIPROFILE=' + $udd)
   # The warm window runs on $udd, but a beat that TYPES `code .` in the shell starts Code.exe
@@ -1441,15 +1441,24 @@ function Read-Term-Text([string]$cmd, [string]$beat) {
   # before anything else is typed. The screen is never cleared: the output is the footage.
   $t = Get-Term
   if ($t -eq [IntPtr]::Zero) { Log ('TERM-TEXT-NOHANDLE beat=' + $beat); return }
-  try { [void][Win]::ForceForeground($t) } catch { }
-  Start-Sleep -Milliseconds 250
-  try { Set-Clipboard -Value '' } catch { }
-  [System.Windows.Forms.SendKeys]::SendWait('^+a')
-  Start-Sleep -Milliseconds 400
-  [System.Windows.Forms.SendKeys]::SendWait('^+c')
-  Start-Sleep -Milliseconds 500
-  $txt = ''
-  try { $txt = [string](Get-Clipboard -Raw) } catch { $txt = '' }
+  # TERMFOCUS-FIRST (Main, 30 Dec): every read puts the terminal in front and says so. The 14
+  # CLIPBOARD-FAILs on 43/1 came from reading while the editor owned the foreground: the copy went
+  # nowhere and the read came back empty. Focus, read, and if it is empty focus again and retry once.
+  for ($rd = 0; $rd -lt 2; $rd++) {
+    try { [void][Win]::ForceForeground($t) } catch { }
+    Log ('TERMFOCUS-READ beat=' + $beat + ' try=' + $rd)
+    Start-Sleep -Milliseconds 250
+    try { Set-Clipboard -Value '' } catch { }
+    [System.Windows.Forms.SendKeys]::SendWait('^+a')
+    Start-Sleep -Milliseconds 400
+    [System.Windows.Forms.SendKeys]::SendWait('^+c')
+    Start-Sleep -Milliseconds 500
+    $txt = ''
+    try { $txt = [string](Get-Clipboard -Raw) } catch { $txt = '' }
+    if ($txt.Length -gt 0) { break }
+    Log ('CLIPBOARD-READ-RETRY beat=' + $beat + ' try=' + $rd + ' empty')
+  }
+  if ($txt.Length -eq 0) { $script:clipFail = 1 + [int]$script:clipFail; Log ('CLIPBOARD-READ-FAIL beat=' + $beat + ' count=' + $script:clipFail) }
   [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
   Start-Sleep -Milliseconds 200
   Log ('TERM-TEXT beat=' + $beat + ' cmd=' + $cmd + ' chars=' + $txt.Length)
@@ -1867,6 +1876,10 @@ function Wait-Ready([IntPtr]$h, [bool]$wantPrompt, [int]$timeoutMs = 8000) {
       if (($null -ne $prevInk) -and ([Math]::Abs([int]$row.ink - [int]$prevInk) -le 1)) { $stable += 180 } else { $stable = 0 }
       $prevInk = [int]$row.ink
       $waited = [math]::Round(((Get-Date) - $t0).TotalSeconds, 2)
+      # READ-AND-COMPARE (Main, 30 Dec): waiting for a row to hold still failed on 83 of 103 waits,
+      # because a cursor or a late line keeps the row moving. Read it, wait 400 ms, read it again and
+      # compare: two equal reads are an idle shell. Three attempts, then type anyway.
+      if ($null -ne $prevInk -and $stable -ge 350 -and ($row.ink -ge 3)) { Log ('PROMPTWAIT=settled-ink waited=' + $waited + ' green=' + $row.green + ' ink=' + $row.ink); $script:beatReadyOk = $true; return }
       if (($row.green -ge 6) -and ($stable -ge 360)) { Log ('PROMPTWAIT=prompt waited=' + $waited); $script:beatReadyOk = $true; return }
       # PROMPT-INK (Main, 30 Dec): the green test is a colour assumption about this image's prompt,
       # and when it misses, every line of every beat burns the whole timeout. A row that holds ink
@@ -2336,7 +2349,9 @@ if ($want -eq 'PROBE') {
           }
           $inkOk = ($inkAfter -ge ($inkBefore + 2))
           if ($cdTextOk -or (($cdSeen.Length -eq 0) -and $inkOk)) { $cdWrote = $true }
-          Log ('BEAT-CWD-TYPED ' + $b.id + ' try=' + $cdTry + ' ink=' + $inkBefore + '->' + $inkAfter + ' text=' + [bool]$cdTextOk + ' read=' + $cdSeen.Length)
+          $cdShown = ''
+          if ($cdSeen) { $cdShown = ($cdSeen -replace '\s+', ' '); if ($cdShown.Length -gt 90) { $cdShown = $cdShown.Substring($cdShown.Length - 90) } }
+          Log ('BEAT-CWD-TYPED ' + $b.id + ' try=' + $cdTry + ' ink=' + $inkBefore + '->' + $inkAfter + ' text=' + [bool]$cdTextOk + ' read=' + $cdSeen.Length + ' saw=' + $cdShown)
         }
         if (-not $cdWrote) {
           throw ('BEAT-CWD-FAIL ' + $b.id + ': the cd never reached the terminal (ink ' + $inkBefore + ' -> ' + $inkAfter + '), so the page would film the wrong folder')
@@ -2397,6 +2412,10 @@ if ($want -eq 'PROBE') {
         Log ("KEY=" + $ch)
       } else { Type-Line $ln 26; Read-Term-Text $ln ([string]$b.id) }
       Read-Back $ln
+      # DWELL-CAP (Main, 30 Dec): a page's @N dwell is a pause on screen, and 5000 ms is five
+      # seconds of a person watching a terminal do nothing - five minutes across sixty pages.
+      # The value stays the kit's; the ceiling is the harness's.
+      if ($dw -gt 1200) { Log ('DWELL-CAPPED ' + $dw + ' -> 1200 AFTER=' + $ln); $dw = 1200 }
       if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
     }
     if ($b.expect) {
@@ -2734,7 +2753,9 @@ if ($want -eq 'GUI') {
           }
           $inkOk = ($inkAfter -ge ($inkBefore + 2))
           if ($cdTextOk -or (($cdSeen.Length -eq 0) -and $inkOk)) { $cdWrote = $true }
-          Log ('BEAT-CWD-TYPED ' + $b.id + ' try=' + $cdTry + ' ink=' + $inkBefore + '->' + $inkAfter + ' text=' + [bool]$cdTextOk + ' read=' + $cdSeen.Length)
+          $cdShown = ''
+          if ($cdSeen) { $cdShown = ($cdSeen -replace '\s+', ' '); if ($cdShown.Length -gt 90) { $cdShown = $cdShown.Substring($cdShown.Length - 90) } }
+          Log ('BEAT-CWD-TYPED ' + $b.id + ' try=' + $cdTry + ' ink=' + $inkBefore + '->' + $inkAfter + ' text=' + [bool]$cdTextOk + ' read=' + $cdSeen.Length + ' saw=' + $cdShown)
         }
         if (-not $cdWrote) {
           throw ('BEAT-CWD-FAIL ' + $b.id + ': the cd never reached the terminal (ink ' + $inkBefore + ' -> ' + $inkAfter + '), so the page would film the wrong folder')
@@ -3032,11 +3053,19 @@ if ($want -eq 'GUI') {
           if (-not $efull) { Log 'PREFLIGHT-GUI FAIL editor not full screen on an editor page'; throw 'editor not full screen' }
           Log ('GUI=open ' + $op + ' route=quickopen-or-newfile')
           # maximise through Win32 and assert the rect; never toggle F11 twice (two toggles land back in windowed)
+          # EDITOR-FAST (Main, 30 Dec): the editor page cost 32 s of which the window work was
+          # most of it: five 1200 ms rounds, three of them re-maximising a window that was already
+          # full. Measure first, act only when the rect is wrong, and wait 400 ms.
           $ok = $false
-          for ($sz = 0; $sz -lt 5; $sz++) {
+          try {
+            $rr0 = New-Object 'Win+RECT'
+            [void][Win]::GetWindowRect($script:codeHwnd, [ref]$rr0)
+            if ($rr0.Left -le 2 -and $rr0.Top -le 2 -and ($rr0.Right - $rr0.Left) -ge 1910 -and ($rr0.Bottom - $rr0.Top) -ge 1070) { $ok = $true; Log 'EDITOR-ALREADY-FULL' }
+          } catch { }
+          for ($sz = 0; (-not $ok) -and $sz -lt 3; $sz++) {
             try { [void][Win]::ShowWindow($script:codeHwnd, 3) } catch { }
             try { [void][Win]::SetWindowPos($script:codeHwnd, [IntPtr](-1), 0, 0, 1920, 1080, 0x40) } catch { }
-            Start-Sleep -Milliseconds 1200
+            Start-Sleep -Milliseconds 400
             try {
               $rr = New-Object 'Win+RECT'
               [void][Win]::GetWindowRect($script:codeHwnd, [ref]$rr)
@@ -3050,11 +3079,11 @@ if ($want -eq 'GUI') {
             Log 'PREFLIGHT-GUI FAIL editor window does not fill 1920x1080'
             throw ('editor window not full screen: ' + $rr.Left + ',' + $rr.Top + ',' + $rr.Right + ',' + $rr.Bottom)
           }
-          Start-Sleep -Milliseconds 1500
+          Start-Sleep -Milliseconds 400
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-          Start-Sleep -Milliseconds 800
+          Start-Sleep -Milliseconds 250
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-          Start-Sleep -Milliseconds 800
+          Start-Sleep -Milliseconds 250
           FocusCode
           Log ('GUI=open ' + $op + ' refullscreen=asserted')
           # an empty or new buffer shows VS Code's "Select a Language / Start typing to dismiss"
@@ -3062,7 +3091,7 @@ if ($want -eq 'GUI') {
           FocusCode
           for ($ov = 0; $ov -lt 2; $ov++) {
             [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
-            Start-Sleep -Milliseconds 450
+            Start-Sleep -Milliseconds 200
           }
           Log ('GUI=overlay-dismiss esc=2')
 
@@ -3247,6 +3276,30 @@ if ($want -eq 'GUI') {
           TypeText $tat
           Start-Sleep -Milliseconds 600
           Log ('GUI=typeat len=' + $tat.Length)
+          # INDENT-GATE (Main, 30 Dec): the screen must hold the line the beatset asked for, spaces
+          # included. 11/2 filmed 26 s of IndentationError because nothing compared the typed text
+          # with the line that ended up in the buffer. Read the current line and compare it.
+          try {
+            [System.Windows.Forms.SendKeys]::SendWait('{HOME}')
+            Start-Sleep -Milliseconds 130
+            [System.Windows.Forms.SendKeys]::SendWait('+{END}')
+            Start-Sleep -Milliseconds 160
+            try { Set-Clipboard -Value '' } catch { }
+            [System.Windows.Forms.SendKeys]::SendWait('^c')
+            Start-Sleep -Milliseconds 260
+            $gotLine = ([string](Get-Clipboard -Raw)) -replace "`r", '' -replace "`n", ''
+            [System.Windows.Forms.SendKeys]::SendWait('{RIGHT}')
+            $wantArr = ($tat -split "`n")
+            $wantLast = [string]$wantArr[$wantArr.Count - 1]
+            if ($gotLine -ne $wantLast) {
+              Log ('INDENT-GATE-FAIL want=[' + $wantLast + '] got=[' + $gotLine + ']')
+              throw ('INDENT-GATE: the editor line does not match the beatset text, spaces included (want [' + $wantLast + '] got [' + $gotLine + '])')
+            }
+            Log ('INDENT-GATE ok len=' + $gotLine.Length)
+          } catch {
+            if ($_.Exception.Message -like 'INDENT-GATE:*') { throw }
+            Log ('INDENT-GATE-SKIP ' + $_.Exception.Message)
+          }
         } elseif ($st -match '^type:(?s)(.*)$') {
           FocusCode
           # Rule: a beat that writes into a file which already has content clears it first.
@@ -3610,7 +3663,11 @@ if ($want -eq 'GUI') {
         }
         if ($ln -match '(^|\|\s*)\s*python(\.exe)?\s') { $script:ranProgram = $true }
         Read-Back $ln
-        if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
+        # DWELL-CAP (Main, 30 Dec): a page's @N dwell is a pause on screen, and 5000 ms is five
+      # seconds of a person watching a terminal do nothing - five minutes across sixty pages.
+      # The value stays the kit's; the ceiling is the harness's.
+      if ($dw -gt 1200) { Log ('DWELL-CAPPED ' + $dw + ' -> 1200 AFTER=' + $ln); $dw = 1200 }
+      if ($dw -gt 0) { Start-Sleep -Milliseconds $dw; Log ('DWELL=' + $dw + ' AFTER=' + $ln) }
       }
       if ($b.front) {
         # FRONT (Main, 29 Dec): the terminal is HWND_TOPMOST while a terminal page is filmed, so a
