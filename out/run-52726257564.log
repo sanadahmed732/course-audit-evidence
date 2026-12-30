@@ -823,3 +823,405 @@ ok
 10:07:45 TYPED-CHECK beat=Q07_C2 typed=20 declared=20 lines=1 matched=1
 10:07:47 PAGE-CLOSE-CLEAR-OPEN page=q07 file=C:\course\48\bike-warehouse\models\marts\fct_trips.sql
 10:07:47 BEAT_START=Q08_C1 AT=329.963
+10:07:48 PUSH-OK beat=Q08_C1 20/58 branch=capture/l48p2 add=0 commit=0
+10:07:48 FIXTURE-OK Q08_C1
+10:07:48 TYPE-MS beat=Q08_C1 ms=110
+10:07:49 GUI=wait 600
+10:07:49 GUIOPEN target=C:/course/48/bike-warehouse/models/marts/fct_trips.sql exists=True rel=fct_trips.sql
+10:07:56 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+10:07:57 GUI=cli-open target=C:\course\48\bike-warehouse\models\marts\fct_trips.sql
+10:08:00 GUI=probe0 opened=True title=fct_trips.sql - course - Visual Studio Code [Administrator]
+10:08:00 GUI=cli-open fct_trips.sql opened=True
+10:08:00 GUIWINDOW=0,0,1920,1080 FULL=True title fct_trips.sql - course - Visual Studio Code [Administrator]
+10:08:00 GUI=open C:/course/48/bike-warehouse/models/marts/fct_trips.sql route=quickopen-or-newfile
+10:08:00 EDITOR-ALREADY-FULL
+10:08:00 GUIWINDOW=,,, HWND=197266
+10:08:01 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:01 GUI=open C:/course/48/bike-warehouse/models/marts/fct_trips.sql refullscreen=asserted
+10:08:01 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:01 GUI=overlay-dismiss esc=2
+10:08:01 OPEN-OK file=fct_trips.sql title=fct_trips.sql - course - Visual Studio Code [Administrator]
+10:08:03 GUI=wait 1500
+10:08:03 KEY=Q08_C1 value=^g
+10:08:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:04 GUI=key ^g
+10:08:04 KEY=Q08_C1 value=14
+10:08:04 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:05 GUI=key 14
+10:08:05 KEY=Q08_C1 value={ENTER}
+10:08:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:05 GUI=key {ENTER}
+10:08:05 KEY=Q08_C1 value={END}
+10:08:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:06 GUI=key {END}
+10:08:06 KEY=Q08_C1 value={ENTER}
+10:08:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:07 GUI=key {ENTER}
+10:08:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:10 TYPE-PACE chars=25 steadyMs=3073 perchar=128 typeMs=110
+10:08:11 GUI=typeat len=25
+10:08:11 INDENT-GATE-SOURCE file=fct_trips.sql
+10:08:11 INDENT-PENDING beat=Q08_C1 chars=25 file=[C:\course\48\bike-warehouse\models\marts\fct_trips.sql] pending=1
+10:08:12 GUI=wait 500
+10:08:12 KEY=Q08_C1 value=^s
+10:08:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:12 GUI=typed len=579 path=C:\course\48\bike-warehouse\models\marts\fct_trips.sql
+10:08:15 GUI=savecheck path=C:\course\48\bike-warehouse\models\marts\fct_trips.sql bytes=563 buffer=[fct_trips.sql - course - Visual Studio Code [Administrator]] typed-as=[C:\course\48\bike-warehouse\models\marts\fct_trips.sql]
+10:08:15 OPEN-OK file=fct_trips.sql title=[fct_trips.sql - course - Visual Studio Code [Administrator]] after=save
+10:08:15 INDENT-PARSE why=save file=fct_trips.sql ext=.sql result=none
+10:08:15 INDENT-GATE ok why=save file=fct_trips.sql lines=1
+10:08:15 INDENT-GATE-DONE why=save files=1 lines=1
+10:08:15 GUI=file-after path=C:\course\48\bike-warehouse\models\marts\fct_trips.sql chars=563 sha=bf70952e280502c75bc7ebd2bc18ffa499a37efa33190db9221dc50f258c70e5
+10:08:15 GUI=file-text -- One row for each trip that ended. Nothing in this file may change that. | {{ config(materialized='incremental', unique_key='trip_id') }} | select |     trips.trip_id, |     coalesce(members.member_id, -1) as member_id, |     trips.station_id, |     trips.day, |     trips.start_hour, |     trips.minutes, |     paid.amount as money, |     trips.loaded_at | from {{ ref('stg_trips') }} as trips | left join {{ ref('stg_payments') }} as paid on paid.trip_id = trips.trip_id | left join {{ ref('stg_members') }} as members on members.member_id = trips.member_id | {% if is_incremental() %} |  |
+10:08:16 GUI=wait 1200
+10:08:17 TERMFOCUS=True fg=393602 term=393602 editor=197266
+10:08:17 GUI=wait 500
+10:08:18 SAVE-EDITOR beat=Q08_C1
+10:08:18 LINEOK-CONTAINS=C:/course/48/bike-warehouse/models/marts/fct_trips.sql want=1 file=15
+10:08:20 BEAT_START=Q08_C2 AT=362.854
+10:08:20 FIXTURE-OK Q08_C2
+10:08:20 TYPE-MS beat=Q08_C2 ms=110
+10:08:20 GUI=wait 600
+10:08:20 GUIOPEN target=C:/course/48/bike-warehouse/models/marts/fct_trips.sql exists=True rel=fct_trips.sql
+10:08:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:21 GUI=cli-open target=C:\course\48\bike-warehouse\models\marts\fct_trips.sql
+10:08:24 GUI=probe0 opened=True title=fct_trips.sql - course - Visual Studio Code [Administrator]
+10:08:24 GUI=cli-open fct_trips.sql opened=True
+10:08:24 GUIWINDOW=0,0,1920,1080 FULL=True title fct_trips.sql - course - Visual Studio Code [Administrator]
+10:08:24 GUI=open C:/course/48/bike-warehouse/models/marts/fct_trips.sql route=quickopen-or-newfile
+10:08:24 EDITOR-ALREADY-FULL
+10:08:24 GUIWINDOW=,,, HWND=197266
+10:08:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:25 GUI=open C:/course/48/bike-warehouse/models/marts/fct_trips.sql refullscreen=asserted
+10:08:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:25 GUI=overlay-dismiss esc=2
+10:08:25 OPEN-OK file=fct_trips.sql title=fct_trips.sql - course - Visual Studio Code [Administrator]
+10:08:27 GUI=wait 1500
+10:08:27 KEY=Q08_C2 value=^g
+10:08:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:28 GUI=key ^g
+10:08:28 KEY=Q08_C2 value=15
+10:08:28 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:28 GUI=key 15
+10:08:28 KEY=Q08_C2 value={ENTER}
+10:08:28 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:29 GUI=key {ENTER}
+10:08:29 KEY=Q08_C2 value={END}
+10:08:29 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:30 GUI=key {END}
+10:08:30 KEY=Q08_C2 value={ENTER}
+10:08:30 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:31 GUI=key {ENTER}
+10:08:31 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:39 TYPE-PACE chars=63 steadyMs=7961 perchar=128 typeMs=110
+10:08:40 GUI=typeat len=63
+10:08:40 INDENT-GATE-SOURCE file=fct_trips.sql
+10:08:40 INDENT-PENDING beat=Q08_C2 chars=63 file=[C:\course\48\bike-warehouse\models\marts\fct_trips.sql] pending=1
+10:08:40 KEY=Q08_C2 value=^g
+10:08:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:41 GUI=key ^g
+10:08:41 KEY=Q08_C2 value=16
+10:08:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:41 GUI=key 16
+10:08:41 KEY=Q08_C2 value={ENTER}
+10:08:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:42 GUI=key {ENTER}
+10:08:42 KEY=Q08_C2 value={END}
+10:08:42 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:43 GUI=key {END}
+10:08:43 KEY=Q08_C2 value={ENTER}
+10:08:43 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:44 GUI=key {ENTER}
+10:08:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:45 TYPE-PACE chars=11 steadyMs=1265 perchar=126 typeMs=110
+10:08:46 GUI=typeat len=11
+10:08:46 INDENT-GATE-SOURCE file=fct_trips.sql
+10:08:46 INDENT-PENDING beat=Q08_C2 chars=11 file=[C:\course\48\bike-warehouse\models\marts\fct_trips.sql] pending=2
+10:08:47 GUI=wait 500
+10:08:47 KEY=Q08_C2 value=^s
+10:08:47 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:08:47 GUI=typed len=657 path=C:\course\48\bike-warehouse\models\marts\fct_trips.sql
+10:08:50 GUI=savecheck path=C:\course\48\bike-warehouse\models\marts\fct_trips.sql bytes=639 buffer=[fct_trips.sql - course - Visual Studio Code [Administrator]] typed-as=[C:\course\48\bike-warehouse\models\marts\fct_trips.sql]
+10:08:50 OPEN-OK file=fct_trips.sql title=[fct_trips.sql - course - Visual Studio Code [Administrator]] after=save
+10:08:50 INDENT-PARSE why=save file=fct_trips.sql ext=.sql result=none
+10:08:50 INDENT-GATE ok why=save file=fct_trips.sql lines=2
+10:08:50 INDENT-GATE-DONE why=save files=1 lines=2
+10:08:50 GUI=file-after path=C:\course\48\bike-warehouse\models\marts\fct_trips.sql chars=639 sha=8e4d5e7d7dc206bf67dc41e76a54ea43fde5fc3eac1fe2eb6cc7640b69bb7042
+10:08:50 GUI=file-text -- One row for each trip that ended. Nothing in this file may change that. | {{ config(materialized='incremental', unique_key='trip_id') }} | select |     trips.trip_id, |     coalesce(members.member_id, -1) as member_id, |     trips.station_id, |     trips.day, |     trips.start_hour, |     trips.minutes, |     paid.amount as money, |     trips.loaded_at | from {{ ref('stg_trips') }} as trips | left join {{ ref('stg_payments') }} as paid on paid.trip_id = trips.trip_id | left join {{ ref('stg_members') }} as members on members.member_id = trips.member_id | {% if is_incremental() %} | where trips.loaded_at > (select max(loaded_at) from {{ this }}) | {% endif %} |  |
+10:08:51 GUI=wait 1200
+10:08:52 TERMFOCUS=True fg=393602 term=393602 editor=197266
+10:08:52 GUI=wait 500
+10:08:53 SAVE-EDITOR beat=Q08_C2
+10:08:53 LINEOK-CONTAINS=C:/course/48/bike-warehouse/models/marts/fct_trips.sql want=2 file=17
+10:08:55 BEAT_START=Q08_C3 AT=397.847
+10:08:55 FIXTURE-OK Q08_C3
+10:08:55 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+10:08:55 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+10:08:55 PROMPTWAIT=skip not-foreground
+skip
+10:08:56 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+10:08:56 PROMPTWAIT=skip not-foreground
+skip
+10:08:56 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+10:08:56 CLEAR-FALLBACK ctrl-l ink 571->508 noread=2
+10:08:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:08:56 PROMPTWAIT=skip not-foreground
+skip
+10:08:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:08:56 PROMPTWAIT=skip not-foreground
+skip
+10:08:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+10:08:57 CLEAR-FALLBACK ctrl-l ink 508->508 noread=2
+10:08:57 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+10:08:57 TERMCLEAR-PRE=Q08_C3
+10:08:57 TYPE-MS beat=Q08_C3 ms=110
+10:08:58 TERMFOCUS=True fg=393602 term=393602 editor=197266
+10:08:58 GUI=wait 500
+10:09:01 TERMFIT rect=0,0,1920,777 ok=True
+10:09:01 TERMFOCUS=True fg=393602 term=393602 editor=197266
+10:09:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:02 PROMPTWAIT=settled-ink waited=0.8 green=0 ink=4 cmdclock=77.4
+ok
+10:09:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:03 PROMPTWAIT=settled-ink waited=0.78 green=0 ink=4 cmdclock=78.29
+ok
+10:09:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:03 CLEAR-FALLBACK ctrl-l ink 581->581 noread=2
+10:09:03 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+10:09:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:04 PROMPTWAIT=settled-ink waited=0.85 green=0 ink=3 cmdclock=80.14
+ok
+10:09:05 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:05 LINE-CLEAR ctrl-u python load_raw.py 2
+10:09:08 TYPED=python load_raw.py 2 T=411.196
+10:09:08 TYPE-RATE beat=Q08_C3 chars=20 typeMs=beatset perChar=110
+10:09:08 TYPE-END at=10:09:08.402 cmd=python load_raw.py 2
+10:09:09 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+10:09:10 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+10:09:10 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+10:09:10 PROMPTWAIT=settled-ink waited=0.78 green=0 ink=3 cmdclock=1.98
+ok
+10:09:10 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+10:09:11 LINE-CLEAR ctrl-u dbt run -s fct_trips
+10:09:13 TYPED=dbt run -s fct_trips T=416.696
+10:09:13 TYPE-RATE beat=Q08_C3 chars=20 typeMs=beatset perChar=110
+10:09:13 TYPE-END at=10:09:13.898 cmd=dbt run -s fct_trips
+10:09:15 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+10:09:15 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+10:09:15 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+10:09:15 PROMPTWAIT=settled-ink waited=0.78 green=0 ink=3 cmdclock=1.99
+ok
+10:09:16 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+10:09:16 LINE-CLEAR ctrl-u python look.py fct
+10:09:19 TYPED=python look.py fct T=421.927
+10:09:19 TYPE-RATE beat=Q08_C3 chars=18 typeMs=beatset perChar=110
+10:09:19 TYPE-END at=10:09:19.129 cmd=python look.py fct
+10:09:20 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+10:09:21 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+10:09:22 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+10:09:23 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+10:09:24 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+10:09:24 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+10:09:25 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+10:09:26 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+10:09:26 CMD-END-WAIT beat=Q08_C3 waited=6.44 signal=band-prompt proc_seen=False proc_polls=8 root_pid=8528 band-stable=3 band-ink=1849 row-ink=3 max-ink=4 at=429.606
+10:09:28 OUTPUT-SETTLE Q08_C3 ticks=3 stable=3 changed=False
+10:09:28 PAGECLOSE=log-settle Q08_C3 twoWin=False
+10:09:28 SENTINEL=off Q08_C3 PAGECLOSE=log-settle twoWin=False
+10:09:28 TYPE-FILL beat=Q08_C3 perchar=110 typedSec=6.38 narrWindow=7.16 fillGap=0.28
+10:09:28 TYPE-FILL-FRAC beat=Q08_C3 used=0.96 maxLineChars=20
+10:09:29 PAGE-EXPECT-READ Q08_C3 chars=0 hwnd=393602 title=GITBASH-CAPTURE                                                   text=
+10:09:29 CLIPBOARD-FAIL Q08_C3 the screen read came back empty; the page is not refused for it
+10:09:29 PAGE-EXPECT-NOREAD Q08_C3 declared=Load 2: 52 trips, 67 payments | Load 2: 52 trips, 67 payments | 14:13:19  Running with dbt=1.12.8 | 14:13:19  Registered adapter: duckdb=1.12.0 | 14:13:20  Found 9 models, 12 data tests, 4 sources, 530 macros | 14:13:20 | rows   : 1540 | trips  : 1540, and the source has 1540 that ended read=
+10:09:29 TYPED-CHECK beat=Q08_C3 typed=58 declared=58 lines=3 matched=3
+10:09:31 PAGE-CLOSE-CLEAR-OPEN page=q08 file=C:\course\48\bike-warehouse\models\marts\fct_trips.sql
+10:09:31 BEAT_START=Q09_C1 AT=433.994
+10:09:31 BEAT-ANCHOR beat=Q09_C1 source=cmd-end at=429.606 own-start=433.994
+10:09:31 FIXTURE-OK Q09_C1
+10:09:32 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+10:09:32 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+10:09:32 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+10:09:32 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+10:09:32 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+10:09:32 PROMPTWAIT=settled-ink waited=0.87 green=0 ink=4 cmdclock=13.86
+ok
+10:09:33 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+10:09:33 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+10:09:33 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+10:09:33 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+10:09:33 PROMPTWAIT=settled-ink waited=0.82 green=0 ink=3 cmdclock=14.77
+ok
+10:09:34 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+10:09:34 CLEAR-FALLBACK ctrl-l ink 836->581 noread=2
+10:09:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:35 PROMPTWAIT=settled-ink waited=0.72 green=0 ink=4 cmdclock=16.21
+ok
+10:09:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:36 PROMPTWAIT=settled-ink waited=0.83 green=0 ink=4 cmdclock=17.12
+ok
+10:09:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:36 CLEAR-FALLBACK ctrl-l ink 581->581 noread=2
+10:09:36 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+10:09:37 TERMCLEAR-PRE=Q09_C1
+10:09:37 TYPE-MS beat=Q09_C1 ms=110
+10:09:37 TERMFOCUS=True fg=393602 term=393602 editor=197266
+10:09:38 GUI=wait 500
+10:09:40 TERMFIT rect=0,0,1920,777 ok=True
+10:09:40 TERMFOCUS=True fg=393602 term=393602 editor=197266
+10:09:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:41 PROMPTWAIT=settled-ink waited=0.82 green=0 ink=3 cmdclock=22.56
+ok
+10:09:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:42 PROMPTWAIT=settled-ink waited=0.88 green=0 ink=3 cmdclock=23.53
+ok
+10:09:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:43 CLEAR-FALLBACK ctrl-l ink 573->581 noread=2
+10:09:43 CLEAR-FALLBACK-WARN the screen did not get emptier - check this beat for a stray ^L
+10:09:43 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:44 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:44 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:44 PROMPTWAIT=settled-ink waited=0.83 green=0 ink=3 cmdclock=25.4
+ok
+10:09:44 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+10:09:45 LINE-CLEAR ctrl-u cp later/sources.yml models/staging/
+10:09:49 TYPED=cp later/sources.yml models/staging/ T=452.789
+10:09:49 TYPE-RATE beat=Q09_C1 chars=36 typeMs=beatset perChar=110
+10:09:49 TYPE-END at=10:09:49.995 cmd=cp later/sources.yml models/staging/
+10:09:51 PROMPT-ROW-TOP y=81 green=0 cand=0,0,0,0
+10:09:52 PROMPT-ROW-TOP y=81 green=0 cand=0,0,0,0
+10:09:53 PROMPT-ROW-TOP y=81 green=0 cand=0,0,0,0
+10:09:53 PROMPT-ROW-TOP y=81 green=0 cand=0,0,0,0
+10:09:54 PROMPT-ROW-TOP y=81 green=0 cand=0,0,0,0
+10:09:55 PROMPT-ROW-TOP y=81 green=0 cand=0,0,0,0
+10:09:56 PROMPT-ROW-TOP y=81 green=0 cand=0,0,0,0
+10:09:57 PROMPT-ROW-TOP y=81 green=0 cand=0,0,0,0
+10:09:58 PROMPT-ROW-TOP y=81 green=0 cand=0,0,0,0
+10:09:59 PROMPT-ROW-TOP y=81 green=0 cand=0,0,0,0
+10:10:00 PROMPT-ROW-TOP y=81 green=0 cand=0,0,0,0
+10:10:01 PROMPT-ROW-TOP y=81 green=0 cand=0,0,0,0
+10:10:02 PROMPT-ROW-TOP y=81 green=0 cand=0,0,0,0
+10:10:03 PROMPT-ROW-TOP y=81 green=0 cand=0,0,0,0
+10:10:03 CMD-END-WAIT beat=Q09_C1 waited=12.6 signal=band-moving proc_seen=False proc_polls=14 root_pid=8528 band-stable=2 band-ink=1290 row-ink=4 max-ink=4 at=466.633
+10:10:03 CMD-UNVERIFIED beat=Q09_C1 waited=12.6 s band-stable=2 band-ink=1290 - completion could not be proven from the screen; the beat continues and is counted unseen
+10:10:03 TYPED-CHECK beat=Q09_C1 typed=36 declared=36 lines=1 matched=1
+10:10:05 BEAT_START=Q09_C2 AT=467.85
+10:10:05 BEAT-ANCHOR beat=Q09_C2 source=cmd-end at=466.633 own-start=467.85
+10:10:05 FIXTURE-OK Q09_C2
+10:10:05 TYPE-MS beat=Q09_C2 ms=110
+10:10:05 GUI=wait 600
+10:10:05 GUIOPEN target=C:/course/48/bike-warehouse/models/staging/sources.yml exists=True rel=sources.yml
+10:10:13 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+10:10:14 GUI=cli-open target=C:\course\48\bike-warehouse\models\staging\sources.yml
+10:10:16 GUI=probe0 opened=True title=sources.yml - course - Visual Studio Code [Administrator]
+10:10:16 GUI=cli-open sources.yml opened=True
+10:10:16 GUIWINDOW=0,0,1920,1080 FULL=True title sources.yml - course - Visual Studio Code [Administrator]
+10:10:16 GUI=open C:/course/48/bike-warehouse/models/staging/sources.yml route=quickopen-or-newfile
+10:10:16 EDITOR-ALREADY-FULL
+10:10:16 GUIWINDOW=,,, HWND=197266
+10:10:17 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:17 GUI=open C:/course/48/bike-warehouse/models/staging/sources.yml refullscreen=asserted
+10:10:17 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:18 GUI=overlay-dismiss esc=2
+10:10:18 OPEN-OK file=sources.yml title=sources.yml - course - Visual Studio Code [Administrator]
+10:10:19 GUI=wait 1500
+10:10:19 KEY=Q09_C2 value=^g
+10:10:19 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:20 GUI=key ^g
+10:10:20 KEY=Q09_C2 value=6
+10:10:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:21 GUI=key 6
+10:10:21 KEY=Q09_C2 value={ENTER}
+10:10:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:22 GUI=key {ENTER}
+10:10:22 KEY=Q09_C2 value={END}
+10:10:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:22 GUI=key {END}
+10:10:22 KEY=Q09_C2 value={ENTER}
+10:10:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:23 GUI=key {ENTER}
+10:10:23 KEY=Q09_C2 value=+{HOME}
+10:10:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:24 GUI=key +{HOME}
+10:10:24 KEY=Q09_C2 value={DELETE}
+10:10:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:25 GUI=key {DELETE}
+10:10:25 KEY=Q09_C2 value={HOME}
+10:10:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:26 GUI=key {HOME}
+10:10:26 KEY=Q09_C2 value={HOME}
+10:10:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:27 GUI=key {HOME}
+10:10:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:32 TYPE-PACE chars=45 steadyMs=5603 perchar=127 typeMs=110
+10:10:33 GUI=typeat len=45
+10:10:33 INDENT-GATE-SOURCE file=sources.yml
+10:10:33 INDENT-PENDING beat=Q09_C2 chars=45 file=[C:\course\48\bike-warehouse\models\staging\sources.yml] pending=1
+10:10:33 KEY=Q09_C2 value=^g
+10:10:33 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:34 GUI=key ^g
+10:10:34 KEY=Q09_C2 value=7
+10:10:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:35 GUI=key 7
+10:10:35 KEY=Q09_C2 value={ENTER}
+10:10:35 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:36 GUI=key {ENTER}
+10:10:36 KEY=Q09_C2 value={END}
+10:10:36 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:36 GUI=key {END}
+10:10:36 KEY=Q09_C2 value={ENTER}
+10:10:36 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:37 GUI=key {ENTER}
+10:10:37 KEY=Q09_C2 value=+{HOME}
+10:10:37 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:38 GUI=key +{HOME}
+10:10:38 KEY=Q09_C2 value={DELETE}
+10:10:38 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:39 GUI=key {DELETE}
+10:10:39 KEY=Q09_C2 value={HOME}
+10:10:39 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:40 GUI=key {HOME}
+10:10:40 KEY=Q09_C2 value={HOME}
+10:10:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:41 GUI=key {HOME}
+10:10:41 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:46 TYPE-PACE chars=46 steadyMs=5745 perchar=128 typeMs=110
+10:10:47 GUI=typeat len=46
+10:10:47 INDENT-GATE-SOURCE file=sources.yml
+10:10:47 INDENT-PENDING beat=Q09_C2 chars=46 file=[C:\course\48\bike-warehouse\models\staging\sources.yml] pending=2
+10:10:48 GUI=wait 500
+10:10:48 KEY=Q09_C2 value=^s
+10:10:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+10:10:48 GUI=typed len=439 path=C:\course\48\bike-warehouse\models\staging\sources.yml
+10:10:51 GUI=savecheck path=C:\course\48\bike-warehouse\models\staging\sources.yml bytes=424 buffer=[sources.yml - course - Visual Studio Code [Administrator]] typed-as=[C:\course\48\bike-warehouse\models\staging\sources.yml]
+10:10:51 OPEN-OK file=sources.yml title=[sources.yml - course - Visual Studio Code [Administrator]] after=save
+10:10:51 INDENT-PARSE why=save file=sources.yml ext=.yml result=ok
+10:10:51 INDENT-GATE ok why=save file=sources.yml lines=2
+10:10:51 INDENT-GATE-DONE why=save files=1 lines=2
+10:10:51 GUI=file-after path=C:\course\48\bike-warehouse\models\staging\sources.yml chars=424 sha=d8151e797141712adfe82a3527d91fab87d54a9d0808777f5c0cb4d500440d2d
+10:10:51 GUI=file-text # The tables that somebody else fills. dbt reads them, and never builds them. | sources: |   - name: raw |     config: |       loaded_at_field: loaded_at |       freshness: |         warn_after: {count: 24, period: hour} |         error_after: {count: 48, period: hour} |     tables: |       - name: trips |       - name: payments |       - name: stations |         config: {freshness: null} |       - name: members |         config: {freshness: null} |
+10:10:52 GUI=wait 1200
+10:10:53 TERMFOCUS=True fg=393602 term=393602 editor=197266
+10:10:53 GUI=wait 500
+10:10:55 SAVE-EDITOR beat=Q09_C2
+10:10:55 LINEOK-CONTAINS=C:/course/48/bike-warehouse/models/staging/sources.yml want=2 file=15
+10:10:56 BEAT_START=Q09_C3 AT=519.043
