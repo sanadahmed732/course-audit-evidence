@@ -3153,6 +3153,13 @@ if ($want -eq 'PROBE') {
           if ($expectCode -ge 0 -and $expectIdx -ge 1 -and $expectIdx -le $script:lastBeatLines.Count) { $declaredCmd = [string]$script:lastBeatLines[$expectIdx - 1] }
           if ($declaredCmd.Length -gt 90) { $declaredCmd = $declaredCmd.Substring(0, 90) }
           Log ('COMMAND-EXIT codes=' + (($newCodes | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' entries=' + $newCodes.Count + ' typed_lines=' + $script:lastBeatLines.Count + ' allow_fail=' + ($af | ConvertTo-Json -Compress -ErrorAction SilentlyContinue) + ' n=' + $expectIdx + ' code=' + $expectCode + ' cmd="' + $declaredCmd + '" unexpected=' + (($unexpected -join ',')))
+          # THE INDEX MUST BE UNAMBIGUOUS (Main, 30 Dec): one entry per prompt cycle, one prompt per
+          # typed line - but a blank or comment-only line also costs a prompt cycle and adds an entry,
+          # which would shift every index after it. A declared beat whose entry count does not equal its
+          # typed-line count is ambiguous and refuses rather than guessing.
+          if ($expectCode -ge 0 -and $newCodes.Count -ne $script:lastBeatLines.Count) {
+            throw ('COMMAND-EXIT-INDEX-AMBIGUOUS: beat ' + $script:lastBeatId + ' typed ' + $script:lastBeatLines.Count + ' line(s) but produced ' + $newCodes.Count + ' exit entries - the declared index cannot be trusted; remove blank and comment-only lines from this beat')
+          }
           if ($expectCode -ge 0 -and $expectIdx -ge 1 -and $expectIdx -gt $newCodes.Count) {
             throw ('COMMAND-EXIT-DECLARATION-UNUSED: beat ' + $script:lastBeatId + ' declares allow_fail for command ' + $expectIdx + ' but the beat produced only ' + $newCodes.Count + ' exit entries - the declaration cannot be applied')
           }
@@ -3793,6 +3800,13 @@ if ($want -eq 'GUI') {
           if ($expectCode -ge 0 -and $expectIdx -ge 1 -and $expectIdx -le $script:lastBeatLines.Count) { $declaredCmd = [string]$script:lastBeatLines[$expectIdx - 1] }
           if ($declaredCmd.Length -gt 90) { $declaredCmd = $declaredCmd.Substring(0, 90) }
           Log ('COMMAND-EXIT codes=' + (($newCodes | ForEach-Object { ([string]$_).Trim() }) -join ',') + ' beat=' + $script:lastBeatId + ' entries=' + $newCodes.Count + ' typed_lines=' + $script:lastBeatLines.Count + ' allow_fail=' + ($af | ConvertTo-Json -Compress -ErrorAction SilentlyContinue) + ' n=' + $expectIdx + ' code=' + $expectCode + ' cmd="' + $declaredCmd + '" unexpected=' + (($unexpected -join ',')))
+          # THE INDEX MUST BE UNAMBIGUOUS (Main, 30 Dec): one entry per prompt cycle, one prompt per
+          # typed line - but a blank or comment-only line also costs a prompt cycle and adds an entry,
+          # which would shift every index after it. A declared beat whose entry count does not equal its
+          # typed-line count is ambiguous and refuses rather than guessing.
+          if ($expectCode -ge 0 -and $newCodes.Count -ne $script:lastBeatLines.Count) {
+            throw ('COMMAND-EXIT-INDEX-AMBIGUOUS: beat ' + $script:lastBeatId + ' typed ' + $script:lastBeatLines.Count + ' line(s) but produced ' + $newCodes.Count + ' exit entries - the declared index cannot be trusted; remove blank and comment-only lines from this beat')
+          }
           if ($expectCode -ge 0 -and $expectIdx -ge 1 -and $expectIdx -gt $newCodes.Count) {
             throw ('COMMAND-EXIT-DECLARATION-UNUSED: beat ' + $script:lastBeatId + ' declares allow_fail for command ' + $expectIdx + ' but the beat produced only ' + $newCodes.Count + ' exit entries - the declaration cannot be applied')
           }
