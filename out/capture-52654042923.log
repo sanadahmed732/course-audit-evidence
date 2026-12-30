@@ -1,0 +1,52 @@
+01:23:49 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1 sha256=0ac5cc165cd970f78152570fc9dc1ab60fa87a3b5c9f46abf3b605bd8611692f bytes=246635
+01:23:49 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+01:23:49 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+01:23:49 NOTIF-FAIL Attempted to perform an unauthorized operation.
+01:23:49 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+01:23:53 DISPLAY_SET rc=0
+SCREEN=1920x1080
+01:24:22 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+01:24:22 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+01:24:24 DUCKDB-OK 2.0.1
+01:24:24 STAGE=C:\course\01 with data, scripts, logs
+01:24:24 STAGE-CONTROL=C:\course\01-foundations\hello.py
+01:24:24 STAGE=assets/l2 into 02\scripts (early)
+01:24:24 STAGE=C:\course\02 with inbox, data, scripts, logs
+01:24:29 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+01:24:29 STAGE05-SOURCE=out/BEATSET-L43P1.json stage05=False
+01:24:29 STAGEL1=True src=out/BEATSET-L43P1.json
+01:24:29 STAGE=files from assets/l1
+01:24:41 PYMANAGER=msstore 0
+01:24:44 LEGACYLAUNCHER=0
+01:25:27 VSCODE=winget 0
+01:25:42 VSCODE=unpacked
+01:25:42 BASH=C:\Program Files\Git\bin\bash.exe
+01:25:42 TWOWIN-FLAG=False
+01:25:42 TYPE-FLOOR value=45 TYPE-CAP value=400
+01:25:42 TAKE-MODE=crop
+01:25:42 CLIPBOARD-PROBE ok=True len=13
+01:25:42 STARTDIR=/c/de-course/lecture-43 FROM=out/BEATSET-L43P1.json
+01:25:42 LECTURE-DIR-CLEAN 43
+01:25:42 PRESTAGE rc=0 cmd=mkdir -p /c/de-course
+01:25:42 PRESTAGE rc=0 cmd=export PATH="/c/pg18/pgsql/bin:$PATH"
+01:25:43 PRESTAGE rc=0 cmd=export PGDATABASE=postgres
+01:25:43 PRESTAGE rc=0 cmd=mkdir -p /c/vscode/bin && printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version
+01:25:43 PRESTAGE rc=0 cmd=mkdir -p /c/course/17/shop-db
+01:25:43 PRESTAGE rc=0 cmd=[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\nexport PGPORT=5432\nexport PGUSER=postgres\nexport PGPASSWORD=%s\nexport PGDATABASE=postgres\n' "${PGPASSWORD:-not-a-real-password}" > /c/course/17/shop-db/pg.env
+01:25:43 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l43/camera_lecture_43.py /c/de-course/
+01:25:43 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l43/check_lecture_43.py /c/de-course/
+01:25:44 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l43/check_lecture_43_part_two.py /c/de-course/
+01:25:44 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l43/start_lecture_43.py /c/de-course/
+01:25:44 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l43/model_answers_lecture_43.py /c/de-course/ 2>/dev/null || true
+01:25:44 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l43/model_answers_lecture_43_part_two.py /c/de-course/ 2>/dev/null || true
+01:25:44 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l43/pages.json /c/de-course/ 2>/dev/null || true
+01:25:44 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l43/part-two-pages.json /c/de-course/ 2>/dev/null || true
+01:25:45 PRESTAGE rc=0 cmd=cd /c/de-course && python start_lecture_43.py < /dev/null
+01:25:45 PRESTAGE-OK startDir=/c/de-course/lecture-43
+01:25:45 RC=PS1='\w \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/de-course/lecture-43 | 
+01:25:45 HARNESS-SHA256=0ac5cc165cd970f78152570fc9dc1ab60fa87a3b5c9f46abf3b605bd8611692f path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1
+01:25:45 HARNESS-PIN 0ac5cc165cd9 full=0ac5cc165cd970f78152570fc9dc1ab60fa87a3b5c9f46abf3b605bd8611692f path=assets/harness/capture-l1.ps1
+01:25:45 HARNESS-GUARD local=assets match=ok pin=0ac5cc165cd9
+01:25:45 MINTTYRC=C:\Users\runneradmin\.minttyrc FONT=Consolas HEIGHT=28
+01:25:45 RUNNER=C:\Users\RUNNER~1\AppData\Local\Temp\course-run.cmd
+01:25:46 MINTTY_PID=4076
