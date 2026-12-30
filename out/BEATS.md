@@ -1,3 +1,4 @@
 | beat | starts at (s) | lines |
 |---|---|---|
-| DOCKER_CHECK | 7.793 | wait:500 ; docker --version @1500 ; docker run --rm hello-world @4000 |
+| S1_NEWSHAPE | 7.98 | termfocus ; wait:500 ; python -c "print('No delete marker on part-1.jsonl'); raise SystemExit(1)" ; echo ok |
+| S2_PHRASE_NEVER_PRINTED | 57.46 | termfocus ; wait:500 ; echo ok |
