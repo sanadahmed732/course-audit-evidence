@@ -87,6 +87,14 @@ def main():
 
     # PRED-GATE compares the file about to go out with the file last dispatched for this cue. It
     # needs a record directory; an absent one refuses inside predecessor_gate rather than passing.
+    # --skip-pred exists for a runner, which has no record directory: it prints the skip, and a skip
+    # is never counted as a gate that passed.
+    if '--skip-pred' in sys.argv:
+        print('--- PRED-GATE')
+        print('PRED-GATE SKIPPED-BY-FLAG - no dispatch record in this checkout; this gate did NOT run '
+              'and is not counted in gates=N')
+        print('DISPATCH-GATES PASS gates=%d pred=skipped' % ran)
+        return 0
     print('--- PRED-GATE')
     try:
         import predecessor_gate as pg
