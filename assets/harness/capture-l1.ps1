@@ -90,8 +90,7 @@ trap {
     if (Test-Path -LiteralPath $script:sessionLog) {
       $slDst2 = Join-Path $OutDir ('SESSION-' + $env:GITHUB_RUN_ID + '.log')
       Copy-Item -LiteralPath $script:sessionLog -Destination $slDst2 -Force
-      $slH2 = @(Select-String -LiteralPath $slDst2 -Pattern 'FileNotFoundError|No such file|cannot open|cannot access|Traceback \(most recent call last\)|Errno \d|WinError' -AllMatches -ErrorAction SilentlyContinue)
-      Log ('SESSION-LOG-FAILTAKE out/SESSION-' + $env:GITHUB_RUN_ID + '.log bytes=' + (Get-Item -LiteralPath $slDst2).Length + ' env_error_lines=' + $slH2.Count)
+      Log ('SESSION-LOG-FAILTAKE out/SESSION-' + $env:GITHUB_RUN_ID + '.log bytes=' + (Get-Item -LiteralPath $slDst2).Length + ' ' + (Get-EnvErrorReport $slDst2))
     } else { Log 'SESSION-LOG-FAILTAKE missing' }
   } catch { Log ('SESSION-LOG-FAILTAKE-ERR ' + $_.Exception.Message) }
   # FAIL-FRAMES (Main, 30 Dec 08:07): a failed take must leave the footage it failed on. The take
@@ -115,6 +114,10 @@ $script:runLog = Join-Path $OutDir ("run-" + $env:GITHUB_RUN_ID + ".log")
 $script:exitLog = 'C:\course\.exitcode'
 $script:sessionLog = 'C:\course\.session.log'
 $script:sessionSeen = -1
+# ENV-ERROR-DECLARED (Main, 31 Dec 19:45): lines a beat that declares allow_fail printed on
+# purpose. The end-of-take environment counter excludes them; without this it reported beat 01_03's
+# designed `cat out/report.csv` failure as an environment error on run 53004127972.
+$script:declaredErrLines = @()
 $script:exitSeen = -1
 $script:lastBeatId = ''
 $script:lastBeatAllowFail = $false
@@ -137,6 +140,26 @@ function Log([string]$m) {
 # Get-ProbeContainment: '' when a probe touched only its own paths, otherwise the violation text.
 # A file this run created or changed that is not PROBE*, not run-id-named and not under state-probe/
 # is a path a film writes, and the answer is a failed run, not a warning.
+# ENV-ERROR-COUNT (Main, 31 Dec 19:45): one counter, one pattern list. It used to exist twice - in
+# the trap and in the push block - and it counted a beat's DECLARED failure as an environment error:
+# on run 53004127972 the single hit was beat 01_03's `cat: out/report.csv: No such file or directory`,
+# which the page prints on purpose. It also cannot be time-bounded: the session log is a terminal
+# transcript with no timestamps, so a line before the clock and a line during it look identical.
+# So the count says what it measured instead of looking clean: how many lines matched, how many of
+# them a declared allow_fail beat produced, and that the clock is not readable in this source.
+function Get-EnvErrorReport([string]$path) {
+  $pat = 'FileNotFoundError|No such file|cannot open|cannot access|Traceback \(most recent call last\)|Errno \d|WinError'
+  $hits = @(Select-String -LiteralPath $path -Pattern $pat -AllMatches -ErrorAction SilentlyContinue)
+  $declared = 0
+  $unexplained = @()
+  foreach ($h in $hits) {
+    $line = ([string]$h.Line).Trim()
+    $isDeclared = $false
+    foreach ($d in $script:declaredErrLines) { if ($d -and $line.Contains($d)) { $isDeclared = $true; break } }
+    if ($isDeclared) { $declared++ } else { $unexplained += $line }
+  }
+  return ('env_error_lines=' + $hits.Count + ' env_error_declared=' + $declared + ' env_error_unexplained=' + $unexplained.Count + ' env_error_clock=none')
+}
 function Get-ProbeContainment {
   if (-not $script:probeMode) { Log 'PROBE-CONTAINMENT skipped (not a probe run)'; return '' }
   $root = (Resolve-Path -LiteralPath $OutDir).Path.TrimEnd('\')
@@ -271,6 +294,7 @@ try {
       if ($null -eq $afT -or $afT -eq $false) {
         throw ('COMMAND-ERROR-TEXT: beat ' + $script:lastBeatId + ' printed an error in the film: ' + $first)
       }
+      foreach ($dh in $hits) { $script:declaredErrLines += ([string]$dh).Trim() }
     }
   }
 } catch [System.Management.Automation.RuntimeException] { throw } catch { Log ('COMMAND-ERROR-TEXT-UNREADABLE ' + $_.Exception.Message) }
@@ -4833,7 +4857,12 @@ if ($want -eq 'GUI') {
             $script:visualChecked = $true
             Start-Sleep -Milliseconds 1200
             Shot 'preflight'
-            $pf = Join-Path $OutDir 'gui-preflight.png'
+            # PROBE-PATH (Main, 31 Dec 19:54): a probe failed containment on this file - the harness
+            # wrote out/gui-preflight.png, which is a film path, and PROBE-WROTE-FILM-PATH refused the
+            # run for the harness's own screenshot. A probe's evidence carries the PROBE prefix.
+            $pfName = 'gui-preflight.png'
+            if ($script:probeMode) { $pfName = 'PROBE-gui-preflight.png' }
+            $pf = Join-Path $OutDir $pfName
             $bmp2 = [System.Drawing.Bitmap]::FromFile($pf)
             $top = 84; $bot = 761
             $failList = @()
@@ -6036,7 +6065,21 @@ if ($want -eq 'GUI') {
         # ASCII-ONLY (31 Dec): the captured prompt line arrives as `(.venv) /c/course/16/day-report $ ` plus
         # two replacement characters, so it did not match the prompt rule and a silence beat failed on its
         # own prompt. The kit prints ASCII only; anything outside it is a capture artefact, not output.
-        $slLines = @(($slice -replace "`r", '') -split "`n" | ForEach-Object { ([string]$_ -replace '\x1b\[[0-9;?]*[a-zA-Z]', '' -replace '[^\x20-\x7E]', '').Trim() } | Where-Object { $_ })
+        # CR-BREAK (Main, 31 Dec 19:54): the session transcript is a terminal capture and breaks most
+        # lines with a carriage return, not a newline. Replacing `r with nothing glued a whole screen of
+        # prompts into one long line, which then failed the short-prompt rule and made a probe's very
+        # first silence beat report "printed" a screen of prompts. A CR is a line break here, not a
+        # character to delete.
+        $slLines = @((($slice -replace "`r`n", "`n") -split "[`r`n]" | ForEach-Object { ([string]$_ -replace '\x1b\[[0-9;?]*[a-zA-Z]', '' -replace '[^\x20-\x7E]', '').Trim() } | Where-Object { $_ })
+        # PROMPT-GLUE (Main, 31 Dec 20:00): the capture joins several prompts into ONE line with
+        # erase-line sequences, so a whole screen of prompts arrived as a single 188-character line
+        # and the short-prompt rule below rejected it as output - that is what failed the probe's
+        # first silence beat (run 53010890694). A line carrying two or more prompt fragments is
+        # prompt noise, not output. Control, on that run's real session log: old rule = 1 extra line,
+        # this rule = 0. A line with one prompt fragment is untouched, so this cannot hide a single
+        # line of real output, and a line with no prompt fragment is judged exactly as before.
+        $pfx = '(?:\([^)]{0,30}\)\s*)?/[A-Za-z]/[^\r\n$#]{0,80}?[$#]'
+        $slLines = @($slLines | Where-Object { ([regex]::Matches([string]$_, $pfx)).Count -lt 2 })
         $echo = @($declLines | ForEach-Object { ([string]$_).Trim() })
         $extra = @($slLines | Where-Object { $t = [string]$_; ($echo -notcontains $t) -and -not (($t -match '[$#]\s*$') -and ($t.Length -lt 60)) })
         if ($extra.Count -gt 0) {
@@ -6479,8 +6522,8 @@ try {
     $slDst = Join-Path $OutDir ('SESSION-' + $env:GITHUB_RUN_ID + '.log')
     Copy-Item -LiteralPath $script:sessionLog -Destination $slDst -Force
     $slBytes = (Get-Item -LiteralPath $slDst).Length
+    Log ('SESSION-LOG out/SESSION-' + $env:GITHUB_RUN_ID + '.log bytes=' + $slBytes + ' ' + (Get-EnvErrorReport $slDst))
     $slHits = @(Select-String -LiteralPath $slDst -Pattern 'FileNotFoundError|No such file|cannot open|cannot access|Traceback \(most recent call last\)|Errno \d|WinError' -AllMatches -ErrorAction SilentlyContinue)
-    Log ('SESSION-LOG out/SESSION-' + $env:GITHUB_RUN_ID + '.log bytes=' + $slBytes + ' env_error_lines=' + $slHits.Count)
     if ($slHits.Count -gt 0) {
       foreach ($h in $slHits[0..([math]::Min(4, $slHits.Count - 1))]) { Log ('SESSION-LOG-ERROR ' + ([string]$h.Line).Trim().Substring(0, [math]::Min(120, ([string]$h.Line).Trim().Length))) }
     }
