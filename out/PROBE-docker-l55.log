@@ -1,38 +1,38 @@
 === MAP /c/course/55/shop-safe -> /mnt/c/de-course/lec55/shop-safe
 === WROTE /mnt/c/de-course/lec55/shop-safe/compose.yaml 311 bytes
-=== PREPULL docker pull postgres:18.7 rc=127 1s
+=== PREPULL docker pull postgres:18.7 rc=127 0s
 === CWD /mnt/c/de-course/lec55/shop-safe
 === LINE 1: wsl -d Ubuntu -- docker compose up -d --wait
-bash: line 9: wsl: command not found
-=== EXIT 1: 127
+env file /mnt/c/de-course/lec55/shop-safe/db.env not found: stat /mnt/c/de-course/lec55/shop-safe/db.env: no such file or directory
+=== EXIT 1: 1
 === LINE 2: wsl -d Ubuntu -- docker compose exec -T db psql -U shop -c 'SET ROLE support' -c 'SELECT name FROM customers'
-bash: line 12: wsl: command not found
-=== EXIT 2: 127
+env file /mnt/c/de-course/lec55/shop-safe/db.env not found: stat /mnt/c/de-course/lec55/shop-safe/db.env: no such file or directory
+=== EXIT 2: 1
 === LINE 3: wsl -d Ubuntu -- docker compose exec -T db psql -U shop < sql/support.sql
 bash: line 15: sql/support.sql: No such file or directory
 === EXIT 3: 1
 === LINE 4: wsl -d Ubuntu -- docker compose exec -T db psql -U shop -c 'SET ROLE support' -c 'UPDATE customers SET phone = '01000000000' WHERE customer_id = 3'
-bash: line 18: wsl: command not found
-=== EXIT 4: 127
+env file /mnt/c/de-course/lec55/shop-safe/db.env not found: stat /mnt/c/de-course/lec55/shop-safe/db.env: no such file or directory
+=== EXIT 4: 1
 === LINE 5: wsl -d Ubuntu -- docker compose exec -T db psql -U shop -c 'SET ROLE support' -c 'UPDATE customers SET city = 'Cairo' WHERE customer_id = 3'
-bash: line 21: wsl: command not found
-=== EXIT 5: 127
+env file /mnt/c/de-course/lec55/shop-safe/db.env not found: stat /mnt/c/de-course/lec55/shop-safe/db.env: no such file or directory
+=== EXIT 5: 1
 === LINE 6: wsl -d Ubuntu -- docker compose exec -T db psql -U shop -c 'SELECT who, customer_id, what FROM audit'
-bash: line 24: wsl: command not found
-=== EXIT 6: 127
+env file /mnt/c/de-course/lec55/shop-safe/db.env not found: stat /mnt/c/de-course/lec55/shop-safe/db.env: no such file or directory
+=== EXIT 6: 1
 === LINE 7: wsl -d Ubuntu -- docker compose exec -T db psql -U shop -c 'SELECT customer_id, min(day) AS first, max(day) AS last FROM orders GROUP BY 1 ORDER BY 3'
-bash: line 27: wsl: command not found
-=== EXIT 7: 127
+env file /mnt/c/de-course/lec55/shop-safe/db.env not found: stat /mnt/c/de-course/lec55/shop-safe/db.env: no such file or directory
+=== EXIT 7: 1
 === LINE 8: wsl -d Ubuntu -- docker compose exec -T db psql -U shop -c 'SET ROLE analyst' -c 'SELECT phone FROM customers'
-bash: line 30: wsl: command not found
-=== EXIT 8: 127
+env file /mnt/c/de-course/lec55/shop-safe/db.env not found: stat /mnt/c/de-course/lec55/shop-safe/db.env: no such file or directory
+=== EXIT 8: 1
 === LINE 9: wsl -d Ubuntu -- docker compose exec -T db psql -U shop -c 'SET ROLE analyst' -c 'SELECT * FROM customers_safe LIMIT 3'
-bash: line 33: wsl: command not found
-=== EXIT 9: 127
+env file /mnt/c/de-course/lec55/shop-safe/db.env not found: stat /mnt/c/de-course/lec55/shop-safe/db.env: no such file or directory
+=== EXIT 9: 1
 === LINE 10: wsl -d Ubuntu -- docker compose exec -T db psql -U shop -c 'SELECT customer_id, name, phone, city FROM customers ORDER BY 1'
-bash: line 36: wsl: command not found
-=== EXIT 10: 127
+env file /mnt/c/de-course/lec55/shop-safe/db.env not found: stat /mnt/c/de-course/lec55/shop-safe/db.env: no such file or directory
+=== EXIT 10: 1
 === LINE 11: wsl -d Ubuntu -- docker compose exec -T db psql -U shop -c 'SELECT count(*), sum(amount) FROM orders'
-bash: line 39: wsl: command not found
-=== EXIT 11: 127
+env file /mnt/c/de-course/lec55/shop-safe/db.env not found: stat /mnt/c/de-course/lec55/shop-safe/db.env: no such file or directory
+=== EXIT 11: 1
 === DONE
