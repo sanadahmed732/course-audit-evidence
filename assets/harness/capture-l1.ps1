@@ -4025,10 +4025,16 @@ if ($want -eq 'GUI') {
     $bmp = New-Object System.Drawing.Bitmap 1920,1080
     $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.CopyFromScreen(0, 0, 0, 0, $bmp.Size)
-    $pth = Join-Path $OutDir ('gui-' + $name + '.png')
+    # PROBE-PATH (Main, 31 Dec 20:11): a probe's screenshots must not land on a film path -
+    # PROBE-WROTE-FILM-PATH refused a probe for this file at 19:49. The prefix is applied here, once,
+    # and the caller takes the path back from this function instead of rebuilding the name.
+    $shotPre = ''
+    if ($script:probeMode) { $shotPre = 'PROBE-' }
+    $pth = Join-Path $OutDir ($shotPre + 'gui-' + $name + '.png')
     $bmp.Save($pth, [System.Drawing.Imaging.ImageFormat]::Png)
     $g.Dispose(); $bmp.Dispose()
     Log ('SHOT=' + $pth)
+    return $pth
   }
   function Esc([string]$t) {
     $sb = New-Object System.Text.StringBuilder
@@ -4856,13 +4862,11 @@ if ($want -eq 'GUI') {
           if (-not $script:visualChecked) {
             $script:visualChecked = $true
             Start-Sleep -Milliseconds 1200
-            Shot 'preflight'
-            # PROBE-PATH (Main, 31 Dec 19:54): a probe failed containment on this file - the harness
-            # wrote out/gui-preflight.png, which is a film path, and PROBE-WROTE-FILM-PATH refused the
-            # run for the harness's own screenshot. A probe's evidence carries the PROBE prefix.
-            $pfName = 'gui-preflight.png'
-            if ($script:probeMode) { $pfName = 'PROBE-gui-preflight.png' }
-            $pf = Join-Path $OutDir $pfName
+            # PROBE-PATH (Main, 31 Dec 20:11): take the path back from Shot rather than rebuilding
+            # the name here. Rebuilding it is how this broke: Shot wrote gui-preflight.png while this
+            # line read PROBE-gui-preflight.png, and the take died reading a file that was never
+            # written (run 53013873077). One place decides the name.
+            $pf = Shot 'preflight'
             $bmp2 = [System.Drawing.Bitmap]::FromFile($pf)
             $top = 84; $bot = 761
             $failList = @()
