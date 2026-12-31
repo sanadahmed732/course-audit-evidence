@@ -5865,10 +5865,22 @@ if ($want -eq 'GUI') {
       if (Test-Path -LiteralPath $script:sessionLog) { $slAll = @(Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue) }
       $from = [Math]::Min([int]$script:beatAssertFrom, $slAll.Count)
       $slice = (@($slAll | Select-Object -Skip $from) | ForEach-Object { [string]$_ }) -join "`n"
-      $script:beatAssertFrom = $slAll.Count
-      if ($bExp.Count -gt 0) {
+      # BEAT-EXPECT-SETTLE (Main, 31 Dec, from run 52951614687): the terminal writes its output a
+      # moment after the prompt band settles, so a beat read at the instant the wait returns can miss
+      # text that is already on its way. The read is repeated for up to 6 s. The check is not
+      # relaxed, only given the time the film itself gives it - the text still has to be there.
+      $miss = @()
+      for ($sa = 0; $sa -lt 30; $sa++) {
         $miss = @()
         foreach ($one in $bExp) { if ($slice.IndexOf([string]$one, [StringComparison]::OrdinalIgnoreCase) -lt 0) { $miss += [string]$one } }
+        if ($miss.Count -eq 0) { break }
+        Start-Sleep -Milliseconds 200
+        $slAll = @()
+        if (Test-Path -LiteralPath $script:sessionLog) { $slAll = @(Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue) }
+        $slice = (@($slAll | Select-Object -Skip $from) | ForEach-Object { [string]$_ }) -join "`n"
+      }
+      $script:beatAssertFrom = $slAll.Count
+      if ($bExp.Count -gt 0) {
         if ($miss.Count -gt 0) {
           $missText = (@($miss) | ForEach-Object { [string]$_ }) -join ' | '
           Log ('BEAT-EXPECT-MISMATCH beat=' + $b.id + ' missing=' + $missText + ' sliceChars=' + $slice.Length)
