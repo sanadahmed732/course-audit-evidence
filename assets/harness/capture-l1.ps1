@@ -25,6 +25,38 @@ $ErrorActionPreference = 'Stop'
 # now leaves one line - TAKE-VERDICT=PASS|FAIL reason=... - in the log and in out/VERDICT.txt, and
 # the loader turns a non-PASS into a failed step.
 $script:verdictOut = Join-Path 'out' 'VERDICT.txt'
+# PROBE-CONTAINMENT (Main, 31 Dec): a probe proved it cannot write out/GUI.mp4 or out/VERDICT.txt
+# and then wrote five other film records - the raw mkv, CAPTURES.md, BEATS.md, gui-gate.png and
+# PRECHECK.txt - which nobody saw until the commit was read. Naming the paths it may write is a list
+# someone has to keep complete; measuring what it did write is not. So: every file under out/ is
+# hashed before the run does anything, hashed again before the verdict, and any file that changed
+# outside the probe allowlist fails the run by name.
+$script:outSnap = @{}
+$script:probeMode = $false
+try {
+  if (Test-Path -LiteralPath $OutDir) {
+    foreach ($sf in (Get-ChildItem -LiteralPath $OutDir -Recurse -File -ErrorAction SilentlyContinue)) {
+      try { $script:outSnap[$sf.FullName] = (Get-FileHash -Algorithm MD5 -LiteralPath $sf.FullName).Hash } catch { }
+    }
+  }
+} catch { }
+# PROBE-MODE-AT-TOP (Main, 31 Dec): the same shape as the capId bug - a decision made after the paths
+# that depend on it were already computed. out/CUE.txt names the beatset, so the beatset can be read
+# here, before the raw mkv name, the captures file or anything else is decided.
+try {
+  $cueTop = Join-Path $OutDir 'CUE.txt'
+  if (Test-Path -LiteralPath $cueTop) {
+    $cueTopTxt = (Get-Content -LiteralPath $cueTop -Raw).Trim()
+    if ($cueTopTxt -match '^(?:GUI|SESSION)-L(\d+)(p\d+)?$') {
+      $peekTop = Join-Path $OutDir ('BEATSET-L' + $matches[1] + $(if ($matches[2]) { $matches[2].ToUpper() } else { '' }) + '.json')
+      if (Test-Path -LiteralPath $peekTop) {
+        $peekTopObj = Get-Content -LiteralPath $peekTop -Raw | ConvertFrom-Json
+        $script:probeMode = (($peekTopObj.probe -eq $true) -or ([string]$peekTopObj.session -match '^SMOKE'))
+      }
+    }
+  }
+} catch { }
+if ($script:probeMode) { $script:verdictOut = Join-Path $OutDir 'PROBE-VERDICT.txt' }
 # VERDICT-FRESH (Main, 30 Dec): out/ is committed to the branch, so a PASS from an earlier run sits
 # there when the next one starts. A run that dies before writing its verdict must never inherit it.
 # PROBE-SEPARATE (Main, 31 Dec): the delete is DEFERRED, not removed. It used to run here, before the
@@ -45,6 +77,7 @@ trap {
   $msg = ''
   try { $msg = ($_.Exception.Message -replace "`r?`n", ' ') } catch { $msg = 'unknown' }
   try { Log ('TAKE-VERDICT=FAIL reason=' + $msg) } catch { }
+  try { $pcFail = Get-ProbeContainment; if ($pcFail) { $msg = $msg + ' ; ' + $pcFail } } catch { }
   try { Set-Content -LiteralPath $script:verdictOut -Value ('FAIL ' + $msg) -Encoding utf8 } catch { }
   # SESSION-LOG-ON-FAIL (Main, 30 Dec): the copy sits in the push block, which a failed take never
   # reaches - so the one log someone will want to grep was the one that vanished (run 52779946073).
@@ -97,6 +130,32 @@ function Log([string]$m) {
   $line = (Get-Date).ToString('HH:mm:ss') + ' ' + $m
   Write-Host $line
   Add-Content -LiteralPath $script:logFile -Value $line -Encoding UTF8
+}
+# Get-ProbeContainment: '' when a probe touched only its own paths, otherwise the violation text.
+# A file this run created or changed that is not PROBE*, not run-id-named and not under state-probe/
+# is a path a film writes, and the answer is a failed run, not a warning.
+function Get-ProbeContainment {
+  if (-not $script:probeMode) { Log 'PROBE-CONTAINMENT skipped (not a probe run)'; return '' }
+  $root = (Resolve-Path -LiteralPath $OutDir).Path.TrimEnd('\')
+  $viol = @()
+  $scanned = 0
+  foreach ($cf in (Get-ChildItem -LiteralPath $OutDir -Recurse -File -ErrorAction SilentlyContinue)) {
+    $rel = ($cf.FullName.Substring($root.Length).TrimStart('\')) -replace '\\','/'
+    if ($rel -match '^PROBE') { $scanned++; continue }
+    if ($rel -match ('-' + [regex]::Escape([string]$env:GITHUB_RUN_ID) + '\.')) { $scanned++; continue }
+    if ($rel -match '^state-probe/') { $scanned++; continue }
+    $h = (Get-FileHash -Algorithm MD5 -LiteralPath $cf.FullName).Hash
+    if (-not $script:outSnap.ContainsKey($cf.FullName)) { $viol += ($rel + ' (created)') }
+    elseif ($script:outSnap[$cf.FullName] -ne $h) { $viol += ($rel + ' (changed)') }
+    $scanned++
+  }
+  if ($viol.Count -gt 0) {
+    $txt = 'PROBE-WROTE-FILM-PATH ' + ($viol -join ', ') + ' - a probe wrote a path a film writes'
+    Log ('PROBE-CONTAINMENT FAIL ' + $txt)
+    return $txt
+  }
+  Log ('PROBE-CONTAINMENT ok scanned=' + $scanned + ' snapshot=' + @($script:outSnap.Keys).Count + ' - no film path was created or changed by this run')
+  return ''
 }
 # Check-BeatOutcome (Main, 30 Dec): the checks that judge a beat - exit codes, shell error text, and
 # the fails_by_design assertion - in one place, because they are now called TWICE: once at the start of
@@ -1206,7 +1265,7 @@ $session = $null
 
 # ---------------- record ----------------
 Start-Sleep -Seconds 1
-$mkv = Join-Path $OutDir ($Id + '-raw.mkv')
+$mkv = Join-Path $OutDir ($(if ($script:probeMode) { 'PROBE' } else { $Id }) + '-raw.mkv')
 # (recorder start moved below: after the shell is up and cleared)
 
 # TERMREAD-PROBE (Main, 30 Dec 05:02): only in a probe run does the terminal also write its own
@@ -3105,7 +3164,7 @@ $queue = @(
   @{ id='C31'; lines=@('cd /c/course/scripts','python check_orders.py') },
   @{ id='C34'; lines=@('cd /c/course','python scripts/check_environment.py') }
 )
-$capsFile = Join-Path $OutDir 'CAPTURES.md'
+$capsFile = Join-Path $OutDir ($(if ($script:probeMode) { 'PROBE-CAPTURES.md' } else { 'CAPTURES.md' }))
 $done = @()
 if (Test-Path $capsFile) { $done = @(Get-Content $capsFile | Where-Object { $_ -match '^\| C\d' } | ForEach-Object { ($_ -split '\|')[1].Trim() }) }
 $want = ''
@@ -3125,13 +3184,13 @@ else { $cueLec = '' }
 # set and wrote "FAIL REFUSING TO RUN" into out/VERDICT.txt. On a branch that carried a real take's
 # verdict, that is a probe overwriting a film's record again, by a route the probe:true rule cannot see.
 # The cue names the beatset, so the beatset can be peeked here, before anything can throw.
-$script:probeMode = $false
+$script:probeMode = [bool]$script:probeMode
 $peekBs = ''
 if ($l5Cue) { $peekBs = 'out/BEATSET-L' + $cueLec + $cueVariant + '.json' }
 if ($peekBs -and (Test-Path -LiteralPath $peekBs)) {
   try {
     $peek = Get-Content -LiteralPath $peekBs -Raw | ConvertFrom-Json
-    $script:probeMode = (($peek.probe -eq $true) -or ([string]$peek.session -match '^SMOKE'))
+    $script:probeMode = ($script:probeMode -or ($peek.probe -eq $true) -or ([string]$peek.session -match '^SMOKE'))
     if ($script:probeMode) {
       $script:verdictOut = Join-Path 'out' 'PROBE-VERDICT.txt'
       Log ('PROBE-MODE-EARLY beatset=' + $peekBs + ' verdict=' + $script:verdictOut + ' - decided before any refusal can reach the trap')
@@ -3521,7 +3580,7 @@ if ($want -eq 'PROBE') {
   # stronger in-page PREFLIGHT-VISUAL check, which knows the page is an editor.
   $pfScript = Join-Path $env:GITHUB_WORKSPACE 'scripts/preflight.py'
   if (Test-Path $pfScript) {
-    $pfPng = Join-Path $OutDir 'gui-gate.png'
+    $pfPng = Join-Path $OutDir ($(if ($script:probeMode) { 'PROBE-gui-gate.png' } else { 'gui-gate.png' }))
     if (Test-Path $pfPng) { Remove-Item $pfPng -Force }
     try {
       $pfBmp = New-Object System.Drawing.Bitmap 1920,1080
@@ -4090,7 +4149,7 @@ if ($want -eq 'GUI') {
     # every capture. EMPTY is left to the in-page PREFLIGHT-VISUAL check, which knows it is an editor.
     $pfScript = Join-Path $env:GITHUB_WORKSPACE 'scripts/preflight.py'
     if (Test-Path $pfScript) {
-      $pfPng = Join-Path $OutDir 'gui-gate.png'
+      $pfPng = Join-Path $OutDir ($(if ($script:probeMode) { 'PROBE-gui-gate.png' } else { 'gui-gate.png' }))
       if (Test-Path $pfPng) { Remove-Item $pfPng -Force }
       try {
         $pfBmp = New-Object System.Drawing.Bitmap 1920,1080
@@ -5871,7 +5930,7 @@ Copy-Item $take $capTakeEarly -Force
 Log ("CAPTAKE=" + $capTakeEarly + " EXISTS=" + (Test-Path $capTakeEarly) + " BYTES=" + (Get-Item $capTakeEarly).Length)
 
 if ($want -eq 'SESSION' -or $want -eq 'GUI') {
-  $bf = Join-Path $OutDir 'BEATS.md'
+  $bf = Join-Path $OutDir ($(if ($script:probeMode) { 'PROBE-BEATS.md' } else { 'BEATS.md' }))
   $head = "| beat | starts at (s) | lines |`r`n|---|---|---|"
   [IO.File]::WriteAllText($bf, $head + "`r`n" + (($script:beatRows) -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
   Log 'BEATS_WRITTEN'
@@ -5990,7 +6049,7 @@ git config user.name capture-bot
 git config user.email capture-bot@users.noreply.github.com
 foreach ($f in @('t3','t15','t30')) { $src = Join-Path $OutDir ($Id + '-' + $f + '.png'); $dst = Join-Path $OutDir ($capId + '-' + $f + '.png'); if ((Test-Path $src) -and ($src -ne $dst)) { Copy-Item $src $dst -Force } }
 # dump the finished project scripts as evidence, so a later take can start from this exact state
-$stateDir = Join-Path $OutDir 'state'
+$stateDir = Join-Path $OutDir ($(if ($script:probeMode) { 'state-probe' } else { 'state' }))
 New-Item -ItemType Directory -Force -Path $stateDir | Out-Null
 $projScripts = 'C:\course\05\shop-tools\scripts'
 $projRoot = 'C:\course\05\shop-tools'
@@ -5999,7 +6058,8 @@ if (Test-Path $projRoot) {
   Log ('STATE-DUMP=' + $stateDir + ' files=' + (@(Get-ChildItem $stateDir -Recurse -File -ErrorAction SilentlyContinue).Count))
 } else { Log ('STATE-DUMP=none') }
 $stateFiles = @(Get-ChildItem $stateDir -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
-$addList = @($capTake, $capsFile, (Join-Path $OutDir 'BEATS.md'), $script:runLog, $ctrl, $resf) + $stateFiles + @(@('t3','t15','t30') | ForEach-Object { Join-Path $OutDir ($capId + '-' + $_ + '.png') } | Where-Object { Test-Path $_ })
+$beatsMd = Join-Path $OutDir ($(if ($script:probeMode) { 'PROBE-BEATS.md' } else { 'BEATS.md' }))
+$addList = @($capTake, $capsFile, $beatsMd, $script:runLog, $ctrl, $resf) + $stateFiles + @(@('t3','t15','t30') | ForEach-Object { Join-Path $OutDir ($capId + '-' + $_ + '.png') } | Where-Object { Test-Path $_ })
 git add -f @addList
 if ($LASTEXITCODE -eq 0) {
   git commit -m "capture $capId run $env:GITHUB_RUN_ID" | Out-Null
@@ -6089,8 +6149,8 @@ if ($health -ne 'pass') { throw ('TAKE-HEALTH-FAIL ' + $hl) }
 try {
   $anchorOut = @()
   foreach ($an in $script:beatAnchors) { $anchorOut += ('  {"beat":"' + $an[0] + '","anchor":' + $an[1] + ',"own_start":' + $an[2] + '}') }
-  [IO.File]::WriteAllText((Join-Path $OutDir 'BEAT-ANCHORS.json'), ("[`r`n" + ($anchorOut -join ",`r`n") + "`r`n]`r`n"), [Text.UTF8Encoding]::new($false))
-  Log ('BEAT-ANCHORS-WRITTEN n=' + $script:beatAnchors.Count + ' file=' + (Join-Path $OutDir 'BEAT-ANCHORS.json'))
+  [IO.File]::WriteAllText((Join-Path $OutDir ($(if ($script:probeMode) { 'PROBE-BEAT-ANCHORS.json' } else { 'BEAT-ANCHORS.json' }))), ("[`r`n" + ($anchorOut -join ",`r`n") + "`r`n]`r`n"), [Text.UTF8Encoding]::new($false))
+  Log ('BEAT-ANCHORS-WRITTEN n=' + $script:beatAnchors.Count + ' file=' + (Join-Path $OutDir ($(if ($script:probeMode) { 'PROBE-BEAT-ANCHORS.json' } else { 'BEAT-ANCHORS.json' }))))
 } catch { Log ('BEAT-ANCHORS-FAIL ' + $_.Exception.Message) }
 Log ('PUSH-SUMMARY ok=' + $script:pushOk + ' fails=' + $script:pushFails)
 Log 'BASH-CAPTURE-DONE'
@@ -6132,5 +6192,7 @@ try {
 # every beat, OPEN-FAIL, INDENT-GATE, the geometry check and CAPTAKE - has already run.
 $unassertedNames = @($script:pageDeclared.Keys | Where-Object { -not $script:pageDeclared[$_] } | Sort-Object)
 if ($unassertedNames.Count -gt 0) { Log ('PAGE-EXPECT-NONE pages=' + $unassertedNames.Count + ' of ' + $script:pageDeclared.Count + ' names=' + ($unassertedNames -join ',')) }
+$pcPass = Get-ProbeContainment
+if ($pcPass) { throw $pcPass }
 Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count + ' uncleared=' + [int]$script:clearUncleared + ' unmeasured=' + [int]$script:unmeasuredChecks + ' unasserted=' + [int](@($script:pageDeclared.Keys | Where-Object { -not $script:pageDeclared[$_] }).Count) + ' pages=' + [int]$script:pageDeclared.Count + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }) + ' empty_s=' + $(if ($null -ne $script:emptyTotal) { $script:emptyTotal } else { 'none' }) + ' empty_longest_s=' + $(if ($null -ne $script:emptyLongest) { $script:emptyLongest } else { 'none' }))
 try { Set-Content -LiteralPath $script:verdictOut -Value ('PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count) -Encoding utf8 } catch { }
