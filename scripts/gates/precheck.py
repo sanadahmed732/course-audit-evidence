@@ -59,9 +59,20 @@ def main(path, lecture=None):
         types = bool([l for l in (b.get('lines') or []) if isinstance(l, str) and l.strip()])
         # a beat that types but cannot be measured is a failure, not a pass: a check that silently
         # skips is worse than no check, the same way sentinel-screen looked clean while blind.
-        missing = [f for f in ('chars', 'typingSec', 'narrWindow') if not b.get(f)]
+        # ZERO-IS-NOT-MISSING (Main, 31 Dec): `not b.get(f)` treated a measured 0.0 as an absent
+        # field, so the refusal said "missing=typingSec" about a beat that carries typingSec: 0.0.
+        # A wrong reason is its own defect - the next person adds a field that is already there and
+        # the real question (was this beat ever measured?) never gets asked. Absent and zero are
+        # now two different findings, and both still refuse.
+        missing = [f for f in ('chars', 'typingSec', 'narrWindow') if f not in b]
+        zero = [f for f in ('typingSec', 'narrWindow') if f in b and b.get(f) == 0]
         if types and missing:
             hard.append('BEAT-UNMEASURABLE beat=%s missing=%s' % (b['id'], ','.join(missing)))
+            continue
+        if types and zero and chars:
+            hard.append('BEAT-UNMEASURED-ZERO beat=%s %s is 0 while the beat types %d chars - either '
+                        'the beat was never measured or the field is a placeholder'
+                        % (b['id'], ','.join(zero), chars))
             continue
         if chars:
             if not tm:
