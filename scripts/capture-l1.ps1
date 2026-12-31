@@ -116,7 +116,16 @@ $code = $LASTEXITCODE
 # nothing here looked at the outcome. The harness writes out/VERDICT.txt on every exit; a verdict
 # that is missing or not PASS fails the step, so "completed success" means a film that passed.
 $outDir = Join-Path (Split-Path -Parent $PSScriptRoot) 'out'
+# PROBE-PATHS (Main, 31 Dec): a probe run writes PROBE-VERDICT.txt and PROBE.mp4 and must not be read
+# as a film. The beatset says which kind of run this is - never a filename, and never a stale file:
+# the decision is the same `probe:true` / session SMOKE rule the harness uses.
+$isProbe = $false
+if (Test-Path -LiteralPath $bsPre) {
+  try { $bsObj = Get-Content -LiteralPath $bsPre -Raw | ConvertFrom-Json; $isProbe = (($bsObj.probe -eq $true) -or ([string]$bsObj.session -match '^SMOKE')) } catch { $isProbe = $false }
+}
 $verdictPath = Join-Path $outDir 'VERDICT.txt'
+$clipName = 'GUI.mp4'
+if ($isProbe) { $verdictPath = Join-Path $outDir 'PROBE-VERDICT.txt'; $clipName = 'PROBE.mp4'; Write-Host 'PROBE-LOADER probe=true clip=PROBE.mp4 verdict=PROBE-VERDICT.txt' }
 $verdict = ''
 if (Test-Path -LiteralPath $verdictPath) { $verdict = [string](Get-Content -LiteralPath $verdictPath -Raw -ErrorAction SilentlyContinue) }
 $verdict = $verdict.Trim()
@@ -125,13 +134,13 @@ Write-Host ('TAKE-VERDICT-LOADER ' + $verdict)
 # still sitting there when the next one starts. A verdict older than this step is not this run's.
 $fresh = $false
 try { if (Test-Path -LiteralPath $verdictPath) { $fresh = ((Get-Item -LiteralPath $verdictPath).LastWriteTime -ge $started.AddSeconds(-5)) } } catch { $fresh = $false }
-if (-not $fresh) { Write-Host 'STEP-FAIL out/VERDICT.txt is missing or is not from this run'; exit 1 }
+if (-not $fresh) { Write-Host ('STEP-FAIL ' + $verdictPath + ' is missing or is not from this run'); exit 1 }
 if (-not $verdict.StartsWith('PASS')) {
   Write-Host 'STEP-FAIL the harness did not leave a PASS verdict'
   exit 1
 }
-if (-not (Test-Path -LiteralPath (Join-Path $outDir 'GUI.mp4'))) {
-  Write-Host 'STEP-FAIL no out/GUI.mp4 on the branch'
+if (-not (Test-Path -LiteralPath (Join-Path $outDir $clipName))) {
+  Write-Host ('STEP-FAIL no out/' + $clipName + ' on the branch')
   exit 1
 }
 
