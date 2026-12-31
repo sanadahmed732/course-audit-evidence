@@ -4270,8 +4270,10 @@ if ($want -eq 'GUI') {
     try {
       $mine = $script:codeHwnd
       $stray = @(Get-Process -Name Code -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowHandle -ne $mine })
+      $mineTitle = ''
+      try { $mineTitle = [Win]::TitleOf($mine) } catch { }
       foreach ($p in $stray) {
-        Log ('GUI=stray-window pid=' + $p.Id + ' title=' + $p.MainWindowTitle)
+        Log ('GUI=stray-window pid=' + $p.Id + ' title=' + $p.MainWindowTitle + ' kept-hwnd=' + $mine + ' kept-title=' + $mineTitle)
         try { [void][Win]::PostMessage($p.MainWindowHandle, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) } catch { }
       }
       if ($stray.Count -gt 0) { Start-Sleep -Milliseconds 900 }
@@ -5083,7 +5085,19 @@ if ($want -eq 'GUI') {
           $taGot = ''
           if ($taAfter.Count -gt ($taIdx + 1)) { $taGot = ([string]$taAfter[$taIdx + 1]).TrimEnd() }
           if ($taGot -ne $taWant) {
-            Log ('TYPEAFTER-VERIFY-FAIL beat=' + $b.id + ' want=[' + $taWant + '] got=[' + $taGot + ']')
+            # VERIFY-SAYS-WHAT-IT-SAW (Main, 31 Dec): `got=[]` reads as "the file has no lines" when
+            # it means "the line under the anchor is blank" - and a message that reads like the wrong
+            # thing costs a round trip. Run 53014673514 printed got=[] against an 8-line file whose
+            # line 2 is blank. Now the failure says the count, marks a blank, and shows the lines
+            # around the anchor so the reader can see where the typing actually went.
+            $taGotDisp = $taGot
+            if ($taGot -eq '') { $taGotDisp = '<blank line>' }
+            Log ('TYPEAFTER-VERIFY-FAIL beat=' + $b.id + ' want=[' + $taWant + '] got=[' + $taGotDisp + '] file-lines=' + $taAfter.Count + ' anchor-line=' + ($taIdx + 1) + ' file=' + $taFile)
+            $taLo = [Math]::Max(0, $taIdx - 1)
+            $taHi = [Math]::Min($taAfter.Count - 1, $taIdx + 2)
+            for ($tk = $taLo; $tk -le $taHi; $tk++) {
+              Log ('TYPEAFTER-CONTEXT line=' + ($tk + 1) + ' [' + ([string]$taAfter[$tk]) + ']')
+            }
             throw ('TYPEAFTER-VERIFY-FAIL: the line did not land under the anchor in ' + $taFile)
           }
           Log ('TYPEAFTER-VERIFIED beat=' + $b.id + ' line=' + ($taIdx + 2) + ' chars=' + $taWant.Length)
@@ -5516,14 +5530,24 @@ if ($want -eq 'GUI') {
             try {
               $tfg = [Win]::TitleOf($fgc)
               if ($tfg -like '*Visual Studio Code*' -and $fgc -ne $script:codeHwnd) {
+                # REBIND-NAMES-BOTH (Main, 31 Dec): this line used to name only the window that took
+                # focus, so "which window did it leave, and what was in it?" needed a screenshot.
+                # Both titles, one line, no change in what the harness then drives.
+                $wasHwnd = $script:codeHwnd
+                $wasTitle = ''
+                try { $wasTitle = [Win]::TitleOf($wasHwnd) } catch { }
                 $script:codeHwnd = $fgc
-                Log ('CODE-REBIND hwnd=' + $fgc + ' title=' + $tfg + ' runCwd=' + $script:runCwd)
+                Log ('CODE-REBIND hwnd=' + $fgc + ' title=' + $tfg + ' was-hwnd=' + $wasHwnd + ' was-title=' + $wasTitle + ' runCwd=' + $script:runCwd)
                 $rebound = $true
                 break
               }
             } catch { }
           }
-          if (-not $rebound) { Log ('CODE-REBIND-NONE kept=' + $script:codeHwnd + ' runCwd=' + $script:runCwd) }
+          if (-not $rebound) {
+            $fgNone = ''
+            try { $fgNone = [Win]::TitleOf([Win]::GetForegroundWindow()) } catch { }
+            Log ('CODE-REBIND-NONE kept=' + $script:codeHwnd + ' fg-title=' + $fgNone + ' runCwd=' + $script:runCwd)
+          }
         }
         if ($ln -match '(^|\|\s*)\s*python(\.exe)?\s') { $script:ranProgram = $true }
         Read-Back $ln
