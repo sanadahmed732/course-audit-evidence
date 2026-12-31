@@ -1,5 +1,6 @@
 | beat | starts at (s) | lines |
 |---|---|---|
-| D01 | 7.853 | termfocus ; wait:500 ; wsl -d Ubuntu -- docker run --rm hello-world |
-| D02 | 38.329 | termfocus ; wait:500 ; wsl -d Ubuntu ; docker ps ; exit |
-| D03 | 68.495 | termfocus ; wait:500 ; wsl -d Ubuntu -u root -- bash -lc 'cd /root/stack && docker compose up -d && docker compose ps && docker compose down' |
+| D01 | 7.545 | termfocus ; wait:500 ; wsl -d Ubuntu -- docker run --rm hello-world |
+| D02 | 35.731 | termfocus ; wait:500 ; wsl -d Ubuntu -- docker compose up -d |
+| D03 | 68.326 | termfocus ; wait:500 ; wsl -d Ubuntu -- docker compose ps |
+| D04 | 93.794 | termfocus ; wait:500 ; wsl -d Ubuntu -- docker compose down |
