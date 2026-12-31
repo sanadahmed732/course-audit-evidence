@@ -1,3 +1,4 @@
 | capture | cue | run | timing | finished | lines |
 |---|---|---|---|---|---|
 PROBE | cue PROBE | run 52932496502 | command appears at 25.43s | 2026-12-31 08:39:41 |  |
+PROBE | cue PROBE | run 52938302847 | command appears at 26.537s | 2026-12-31 09:22:39 |  |
