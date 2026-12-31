@@ -46,8 +46,8 @@
     "day-report: command not found"
    ],
    "typedOnly": "the console script needs the package installed on Python 3.14; pandas 3.1 does not resolve on this box, so the run was never observed here",
-   "allow_fail": true,
-   "allowFailReason": "the tool does not exist yet on this page: day-report is not on PATH and the shell answers 127. That failure is the teaching.",
+   "allow_fail": 127,
+   "allowFailReason": "the tool does not exist yet on this page: day-report is not on PATH and the shell answers 127. That failure is the teaching. Expected exit code 127, pinned: a bare true would accept a zero exit and check nothing.",
    "fails_by_design": [
     "day-report: command not found"
    ]
@@ -110,8 +110,8 @@
     "cat: out/report.csv: No such file or directory"
    ],
    "assertsAt": "output captured from a real run of the package on this machine",
-   "allow_fail": true,
-   "allowFailReason": "out/report.csv cannot exist before the tool runs: cat answers with the missing-file line, exit 1. That is the teaching.",
+   "allow_fail": 1,
+   "allowFailReason": "out/report.csv cannot exist before the tool runs: cat answers with the missing-file line, exit 1. That is the teaching. Expected exit code 1, pinned: a bare true would accept a zero exit and check nothing.",
    "fails_by_design": [
     "cat: out/report.csv: No such file or directory"
    ]
@@ -178,8 +178,8 @@
     "3997e51 Start with an empty tool"
    ],
    "assertsAt": "output captured from a real run of the package on this machine",
-   "allow_fail": true,
-   "allowFailReason": "the repository does not exist yet: git log answers 128 with its fatal line. That is the teaching.",
+   "allow_fail": 128,
+   "allowFailReason": "the repository does not exist yet: git log answers 128 with its fatal line. That is the teaching. Expected exit code 128, pinned: a bare true would accept a zero exit and check nothing.",
    "fails_by_design": [
     "fatal: not a git repository (or any of the parent directories): .git"
    ]
