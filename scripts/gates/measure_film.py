@@ -231,15 +231,22 @@ def main():
         print("PAD_TOTAL UNMEASURABLE (pass <segdir>/normalize.json as the second argument)")
         unmeasured.append("pad_total")
     # TWO-SPEC VERDICT: the current spec blocks, the target only reports.
-    cur_ok = (pct <= CURRENT_SPEC["silence_pct"]) and (longest[1] <= CURRENT_SPEC["longest_s"])
+    # UNMEASURABLE-IS-NOT-A-PASS (Main, 31 Dec): a film whose duration cannot be read measured 0.0 %
+    # silence and printed "PASS current-spec" - the exact shape of every false green today. A number
+    # that could not be measured says so.
+    cur_ok = (dur > 0) and (pct <= CURRENT_SPEC["silence_pct"]) and (longest[1] <= CURRENT_SPEC["longest_s"])
     if pct > CURRENT_SPEC["silence_pct"]:
         failed.append("current_spec_silence")
     if longest[1] > CURRENT_SPEC["longest_s"]:
         failed.append("current_spec_longest")
-    print("MEASURE-FILM %s current-spec silence=%.1f%% longest=%.2f s (spec %s: <=%.0f%% and <=%.0f s)"
-          % ("PASS" if cur_ok else "FAIL", pct, longest[1], CURRENT_SPEC["set"],
-             CURRENT_SPEC["silence_pct"], CURRENT_SPEC["longest_s"]))
-    tgt_ok = (pct <= TARGET["silence_pct"]) and (longest[1] <= TARGET["longest_s"])
+    if dur <= 0:
+        print("MEASURE-FILM UNMEASURABLE current-spec - the duration could not be read, so silence "
+              "density was never measured and this is not a pass")
+    else:
+        print("MEASURE-FILM %s current-spec silence=%.1f%% longest=%.2f s (spec %s: <=%.0f%% and <=%.0f s)"
+              % ("PASS" if cur_ok else "FAIL", pct, longest[1], CURRENT_SPEC["set"],
+                 CURRENT_SPEC["silence_pct"], CURRENT_SPEC["longest_s"]))
+    tgt_ok = (dur > 0) and (pct <= TARGET["silence_pct"]) and (longest[1] <= TARGET["longest_s"])
     print("MEASURE-FILM GAP-TO-TARGET silence=%.1f%% target<=%.0f%% longest=%.2f s target<=%.0f s%s"
           % (pct, TARGET["silence_pct"], longest[1], TARGET["longest_s"],
              "" if tgt_ok else " - NOT MET"))
