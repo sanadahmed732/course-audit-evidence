@@ -5706,7 +5706,14 @@ try { if ($script:recStart) { $script:recSecs = [math]::Round(((Get-Date) - $scr
 Log ('REC-SECS=' + $script:recSecs)
 if ($mkvLen -lt 10000) { throw 'RECORDER_EMPTY' }
 
-$take = Join-Path $OutDir ($Id + '.mp4')
+# PROBE-CLIP (Main, 31 Dec): the clip's name is decided HERE, from the probe flag, not from $Id.
+          # Setting $Id was not enough - the take still came out as out/GUI.mp4 and a 36-second probe
+          # overwrote a 21-minute film's clip on a public branch a second time. A variable that is
+          # assigned in one place and read in another can be reassigned in a third; the path that is
+          # about to be written is the only place that cannot be wrong.
+          $takeName = $Id
+          if ($script:probeMode) { $takeName = 'PROBE' }
+          $take = Join-Path $OutDir ($takeName + '.mp4')
 $vfArg = $null
 Log ('CROP-GEOM effective=' + $ClientW + 'x' + $ClientH + ' fullscreen=' + ($ClientW -eq 1920 -and $ClientH -eq 1080) + ' take=1680x640')
 if ($TakeMode -eq 'full') {
