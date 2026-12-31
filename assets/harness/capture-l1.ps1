@@ -3621,6 +3621,22 @@ if (Test-Path $bsFile) {
           }
         }
       }
+      # CREATES (Main, 31 Dec): a beat that runs a command names the paths that command produces -
+      # `python start_app.py` makes the whole day-report project, `day-report` makes its log and its
+      # report. The dry run could see only what a beat WRITES, so it refused a film whose own commands
+      # build the tree it was checking: take 52975429288 died on six paths that 03_04 and 08_01 create.
+      # Same mechanism as `declares` above, under the name the beatset uses for it.
+      $crs = $b.creates
+      if ($crs) {
+        foreach ($cp in @($crs)) {
+          $ca = [string]$cp
+          if ($ca -notmatch '^/' -and $ca -notmatch '^[A-Za-z]:') { $ca = "$beatCwd/$ca" }
+          $ca = ($ca -replace '^/c/','C:/') -replace '//','/'
+          try { $ca = ([System.IO.Path]::GetFullPath($ca)) -replace '\\','/' } catch { }
+          $willExist[$ca.ToLower()] = 1
+          $written++
+        }
+      }
       # pass 2: what this beat needs
       $ranPython = $false
       $beatCwd = $dryCwd
@@ -3674,6 +3690,12 @@ if (Test-Path $bsFile) {
           # a folder is not always named on its own line: `save:scripts/read.py` creates scripts/.
           # Without this, `cd scripts` was refused on a folder the run itself had just made.
           if (-not $ok) { foreach ($k in @($willExist.Keys)) { if ($k.StartsWith($key + '/')) { $ok = $true; break } } }
+          if (-not $ok -and ($null -ne $b.allow_fail -or @($b.fails_by_design).Count -gt 0)) {
+            # DESIGNED-ABSENCE (Main, 31 Dec): a beat that declares a failure on this path is telling us
+            # the path is not there - 01_03's `cat out/report.csv` is the whole point of that beat. The
+            # dry run requiring it made the gate contradict the beatset it was checking.
+            $ok = $true
+          }
           if (-not $ok) { $dryFails += ('beat ' + $b.id + ': missing ' + $abs + '  (from: ' + $c + ')') }
         }
       }
