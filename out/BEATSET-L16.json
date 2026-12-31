@@ -1,0 +1,107 @@
+{
+ "lecture": 16,
+ "session": "SMOKE-DOCKER",
+ "probe": true,
+ "cwd": "/c/de-course/lecture-16",
+ "fieldProvenance": {
+  "typingSec": "DERIVED chars x typeMs",
+  "note": "docker path smoke, not a content master"
+ },
+ "docker": {
+  "distro": "Ubuntu",
+  "verify": "docker run --rm hello-world"
+ },
+ "prestage": [
+  "mkdir -p /c/de-course",
+  "rm -rf /c/de-course/lecture-16 && mkdir -p /c/de-course/lecture-16",
+  "wsl -d Ubuntu -u root -- bash -lc 'rm -rf /root/stack && mkdir -p /root/stack && cd /root/stack && printf \"services:\\n  web:\\n    image: nginx:alpine\\n  cache:\\n    image: redis:alpine\\n\" > compose.yaml && cat compose.yaml'"
+ ],
+ "beats": [
+  {
+   "id": "D01",
+   "page": "dock",
+   "cue": 1,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "wsl -d Ubuntu -- docker run --rm hello-world"
+   ],
+   "expect": "",
+   "expectLines": [
+    "Hello from Docker!"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 150,
+   "clipIndex": 1,
+   "narrWindow": 7.05,
+   "typingSec": 7.05,
+   "chars": 47,
+   "computedAtFilming": "docker path smoke"
+  },
+  {
+   "id": "D02",
+   "page": "dock",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "wsl -d Ubuntu",
+    "docker ps",
+    "exit"
+   ],
+   "expect": "",
+   "expectLines": [
+    "CONTAINER ID"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 150,
+   "clipIndex": 2,
+   "narrWindow": 4.5,
+   "typingSec": 4.5,
+   "chars": 30,
+   "computedAtFilming": "docker path smoke"
+  },
+  {
+   "id": "D03",
+   "page": "dock",
+   "cue": 3,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "wsl -d Ubuntu -u root -- bash -lc 'cd /root/stack && docker compose up -d && docker compose ps && docker compose down'"
+   ],
+   "expect": "",
+   "expectLines": [
+    "web",
+    "cache"
+   ],
+   "linesAfter": 0,
+   "pad": 1.5,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 150,
+   "clipIndex": 3,
+   "narrWindow": 18.0,
+   "typingSec": 16.5,
+   "chars": 110,
+   "computedAtFilming": "docker path smoke"
+  }
+ ],
+ "declares": {},
+ "env": {}
+}
