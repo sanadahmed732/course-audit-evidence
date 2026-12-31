@@ -94,7 +94,12 @@ if ((Test-Path -LiteralPath $checker) -and (Test-Path -LiteralPath $bsPre)) {
   $pcVerdict = 'BEATSET-PRECHECK-PASS'
   if ($pcRc -ne 0) { $pcVerdict = 'BEATSET-PRECHECK-FAIL' }
   $pcRec += $pcVerdict
-  try { [IO.File]::WriteAllText((Join-Path (Join-Path $repoRoot 'out') 'PRECHECK.txt'), (($pcRec -join "`r`n") + "`r`n"), [Text.UTF8Encoding]::new($false)) } catch { }
+  # PROBE-PRECHECK (Main, 31 Dec): the precheck record is a film record too - a probe wrote
+  # out/PRECHECK.txt on a scratch branch and only the commit said so. The beatset decides the name here
+  # as well, so the loader and the harness agree on which run this is.
+  $pcName = 'PRECHECK.txt'
+  try { $pcBs = Get-Content -LiteralPath $bsPre -Raw | ConvertFrom-Json; if (($pcBs.probe -eq $true) -or ([string]$pcBs.session -match '^SMOKE')) { $pcName = 'PROBE-PRECHECK.txt' } } catch { }
+  try { [IO.File]::WriteAllText((Join-Path (Join-Path $repoRoot 'out') $pcName), (($pcRec -join "`r`n") + "`r`n"), [Text.UTF8Encoding]::new($false)) } catch { }
   if ($pcRc -ne 0) {
     Write-Host ('BEATSET-PRECHECK-FAIL ' + $bsPre + ' - the beats listed above must be fixed before this beatset can be captured')
     exit 1
