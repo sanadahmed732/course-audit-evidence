@@ -26,6 +26,7 @@ LOADBEARING_PIPELINE = ('setup', 'env', 'prestage', 'warm', 'declares')
 CONTENT = ('expect', 'expectLines', 'gui', 'lines', 'text', 'page', 'cue', 'linesAfter', 'afterSha')
 
 POINTER = '/workspace/probe/dispatched/%s.last.json'
+HISTORY = '/workspace/probe/dispatched/%s.history.json'
 
 
 def _load(p):
@@ -100,12 +101,24 @@ def predecessor_gate(new_path, prev_path, changes_path=None, verbose=True, tag='
     return notes
 
 
-def record(lecture, cue, run_id, beatset_path, verbose=True):
-    """Remember what was actually dispatched, so the next dispatch has a predecessor."""
+def record(lecture, cue, run_id, beatset_path, branch=None, verbose=True):
+    """Remember what was dispatched, so the next dispatch has a predecessor.
+
+    A record is not a predecessor yet: the run may be cancelled before it films anything, and a
+    cancelled run's file is not the state the last film was made from. 31 Dec: a cancelled take
+    (52873208680) became the baseline and the gate then refused the right dispatch for the wrong
+    reason - it wanted a setup back that had been withdrawn. Records are kept as a history and
+    last_for() walks back to the newest one that actually filmed a beat.
+    """
     dst = '/workspace/probe/dispatched/%s-%s-%s.json' % (lecture, cue, run_id)
+    hist = HISTORY % ('%s-%s' % (lecture, cue))
     try:
         open(dst, 'wb').write(open(beatset_path, 'rb').read())
-        json.dump({'path': dst, 'run': run_id, 'beatset': beatset_path},
+        entries = json.load(open(hist)) if os.path.exists(hist) else []
+        entries = [e for e in entries if e.get('run') != str(run_id)]
+        entries.append({'run': str(run_id), 'path': dst, 'beatset': beatset_path, 'branch': branch})
+        json.dump(entries, open(hist, 'w'), indent=1)
+        json.dump({'path': dst, 'run': run_id, 'beatset': beatset_path, 'branch': branch},
                   open(POINTER % ('%s-%s' % (lecture, cue)), 'w'), indent=1)
         if verbose:
             print('  pred   recorded %s' % os.path.basename(dst))
@@ -113,7 +126,28 @@ def record(lecture, cue, run_id, beatset_path, verbose=True):
         print('  pred   record FAILED', e)
 
 
-def last_for(lecture, cue):
+def _filmed(entry):
+    """Did this run start any beat? A cancelled run has no capture log, or a log with no BEAT_START."""
+    run, branch = entry.get('run'), entry.get('branch')
+    if not run or not branch:
+        return True          # nothing to check with: keep the old behaviour rather than block
+    try:
+        import dispatchlib
+        b, _ = dispatchlib.getfile('out/capture-%s.log' % run, branch)
+    except Exception:
+        return True          # cannot read it: do not fail the dispatch on a missing log
+    if not b:
+        return False
+    return b'BEAT_START=' in b
+
+
+def last_for(lecture, cue, verbose=True):
+    hist = HISTORY % ('%s-%s' % (lecture, cue))
+    if os.path.exists(hist):
+        for entry in reversed(json.load(open(hist))):
+            if _filmed(entry):
+                return entry.get('path')
+        return None
     p = POINTER % ('%s-%s' % (lecture, cue))
     if not os.path.exists(p):
         return None
