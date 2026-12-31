@@ -25,9 +25,13 @@ def main():
     src = open(path, encoding='utf-8', errors='replace').read()
     bad = []
 
-    for m in re.finditer(r'\$_\.Join\(', src):
+    # JOIN-ANY (Main, 31 Dec): the check matched `$_.Join(` only, so `$p.Join('-')` - the same
+    # Int32-has-no-Join crash that killed take 52756661400 - came back 0 findings. Any .Join( on a
+    # variable is the same defect; the dispatcher's lint already greps every .Join( and has never
+    # let one through, and this is now the same question.
+    for m in re.finditer(r'\$[\w.\[\]\'"-]+\.Join\(', src):
         line = src[:m.start()].count('\n') + 1
-        bad.append('line %d: $_.Join( - an Int32 has no Join method; build the string with '
+        bad.append('line %d: .Join( on a variable - an Int32 has no Join method; build the string with '
                    '([string]$p[0] + \'-\' + [string]$p[1])' % line)
 
     if baseline:
