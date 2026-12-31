@@ -5378,6 +5378,13 @@ if ($want -eq 'GUI') {
       # its explorer edge and its toasts cannot appear inside the crop
       if ($script:codeHwnd -ne [IntPtr]::Zero) { try { [void][Win]::ShowWindow($script:codeHwnd, 6) } catch { }; Start-Sleep -Milliseconds 600 }
       $th = Get-Term
+      # PROC-BASE-BEFORE-BEAT (31 Dec): the process-tree baseline was captured at the START OF THE WAIT,
+      # by which time the beat's command was already running - so the command's own process sat in the
+      # baseline, `live` was always empty, and proc-tree never fired once: proc_seen=False on every beat
+      # of every take, and a quiet pip closed its beat before printing its last line. The baseline is
+      # what the terminal owned BEFORE this beat typed.
+      $script:procBaseBefore = @()
+      try { if ($th -ne [IntPtr]::Zero) { $script:procBaseBefore = @(Get-DescendantPids ([Win]::PidOf($th))) } } catch { $script:procBaseBefore = @() }
       if ($th -ne [IntPtr]::Zero) { [void][Win]::ForceForeground($th); Start-Sleep -Milliseconds 900 }
       # a windowed mintty puts its own title bar inside the crop (seen on cues 18 and 23 of the first
       # lecture-five take). maximise and assert the rect before typing, and say so in the log.
@@ -5505,7 +5512,11 @@ if ($want -eq 'GUI') {
           $procSeen = $false
           $procQuiet = 0
           $procPolls = 0
-          if ($rootPid -gt 0) { try { $procBase = @(Get-DescendantPids $rootPid) } catch { $procBase = @() } }
+          if ($rootPid -gt 0) {
+            # the baseline taken before this beat typed, when there is one (see PROC-BASE-BEFORE-BEAT)
+            if (@($script:procBaseBefore).Count -gt 0) { $procBase = @($script:procBaseBefore) }
+            else { try { $procBase = @(Get-DescendantPids $rootPid) } catch { $procBase = @() } }
+          }
           $tw = Get-Date
           $signal = ''
           $bandStable = 0
@@ -5515,7 +5526,10 @@ if ($want -eq 'GUI') {
           $maxInkSeen = 0
           $bandSeq = @()
           $budgetSec = 90
-          for ($si = 0; $si -lt 14; $si++) {
+          # 130 polls at 700 ms is the 90 s budget, checked inside the loop; the old bound of 14 was
+          # 10 s, which was enough while the only signal was the band and is not enough for a process
+          # that is genuinely running (PROC-TREE now fires, and a pip install can take 20 s).
+          for ($si = 0; $si -lt 130; $si++) {
             if ((((Get-Date) - $tw).TotalSeconds) -ge $budgetSec) { break }
             if ($rootPid -gt 0) {
               $procPolls++
