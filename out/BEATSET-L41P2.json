@@ -1,6 +1,6 @@
 {
  "lecture": 41,
- "session": "SMOKE-DOCKER3",
+ "session": "SMOKE-DOCKERRUN",
  "probe": true,
  "cwd": "/c/de-course/lecture-41",
  "fieldProvenance": {
@@ -13,12 +13,11 @@
  },
  "prestage": [
   "mkdir -p /c/de-course",
-  "rm -rf /c/de-course/lecture-41 && mkdir -p /c/de-course/lecture-41",
-  "printf 'services:\\n  web:\\n    image: nginx:alpine\\n  cache:\\n    image: redis:alpine\\n' > /c/de-course/lecture-41/compose.yaml"
+  "rm -rf /c/de-course/lecture-41 && mkdir -p /c/de-course/lecture-41"
  ],
  "beats": [
   {
-   "id": "D01",
+   "id": "R01",
    "page": "dock",
    "cue": 1,
    "setup": [],
@@ -43,92 +42,36 @@
    "typingSec": 6.6,
    "chars": 44,
    "computedAtFilming": "docker path smoke"
-  },
-  {
-   "id": "D02",
-   "page": "dock",
-   "cue": 2,
-   "setup": [],
-   "gui": [
-    "termfocus",
-    "wait:500"
-   ],
-   "lines": [
-    "wsl -d Ubuntu -- docker compose up -d"
-   ],
-   "expect": "",
-   "expectLines": [
-    "lecture-41-web-1"
-   ],
-   "linesAfter": 0,
-   "pad": 0.0,
-   "fixtures": {},
-   "afterSha": {},
-   "typeMs": 150,
-   "clipIndex": 2,
-   "narrWindow": 6.5,
-   "typingSec": 5.55,
-   "chars": 37,
-   "computedAtFilming": "docker path smoke"
-  },
-  {
-   "id": "D03",
-   "page": "dock",
-   "cue": 3,
-   "setup": [],
-   "gui": [
-    "termfocus",
-    "wait:500"
-   ],
-   "lines": [
-    "wsl -d Ubuntu -- docker compose ps"
-   ],
-   "expect": "",
-   "expectLines": [
-    "lecture-41-cache-1"
-   ],
-   "linesAfter": 0,
-   "pad": 0.0,
-   "fixtures": {},
-   "afterSha": {},
-   "typeMs": 150,
-   "clipIndex": 3,
-   "narrWindow": 6.1,
-   "typingSec": 5.1,
-   "chars": 34,
-   "computedAtFilming": "docker path smoke"
-  },
-  {
-   "id": "D04",
-   "page": "dock",
-   "cue": 4,
-   "setup": [],
-   "gui": [
-    "termfocus",
-    "wait:500"
-   ],
-   "lines": [
-    "wsl -d Ubuntu -- docker compose down"
-   ],
-   "expect": "",
-   "expectLines": [
-    "Removed"
-   ],
-   "linesAfter": 0,
-   "pad": 0.0,
-   "fixtures": {},
-   "afterSha": {},
-   "typeMs": 150,
-   "clipIndex": 4,
-   "narrWindow": 6.4,
-   "typingSec": 5.4,
-   "chars": 36,
-   "computedAtFilming": "docker path smoke"
   }
  ],
  "declares": {},
  "env": {
   "needs": "assets/l41/needs.txt",
   "verify": "python -c \"import pyarrow\""
- }
+ },
+ "dockerRuns": [
+  {
+   "lecture": "99",
+   "cwd": "C:\\de-course\\selftest",
+   "setup": [
+    "mkdir -p /mnt/c/de-course/selftest",
+    "printf 'services:\\n  web:\\n    image: nginx:alpine\\n  cache:\\n    image: redis:alpine\\n' > /mnt/c/de-course/selftest/compose.yaml",
+    "echo setup-wrote-compose"
+   ],
+   "lines": [
+    "docker run --rm hello-world",
+    "docker compose up -d",
+    "docker compose ps",
+    "docker compose down"
+   ]
+  },
+  {
+   "lecture": "98",
+   "cwd": "C:\\de-course\\lecture-98-does-not-exist",
+   "setup": [],
+   "lines": [
+    "docker run --rm hello-world"
+   ]
+  }
+ ]
 }
