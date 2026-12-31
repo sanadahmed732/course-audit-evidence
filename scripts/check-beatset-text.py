@@ -371,9 +371,49 @@ def main():
     dead = sorted(pg for pg, v in pages.items() if not any(v))
     print('BEATSET-COVERAGE beats_with_command_and_expectation=%d no_command=%d command_without_expectation=%d pages=%d pages_without_any_command=%d dead_pages=%s' % (
         withboth, nocmd, gap, len(pages), len(dead), ','.join(dead[:40]) if dead else 'none'))
-    bad = len(setupbad) + len(welded) + len(goto) + len(onehome) + len(unnorm) + len(ymlunclear) + len(sqldelete) + len(fbdesign) + len(envassert) + len(shapeshape) + len(empty) + len([1 for bid, _ in nocursor if bid not in intentional])
-    print('BEATSET-TEXT %s welded=%d no_cursor=%d goto_no_jump=%d replace_one_home=%d indent_unnormalised=%d yml_indent_not_cleared=%d sql_delete_at_zero=%d fails_by_design=%d unproven_indent=%d intentional=%d failed=%d' % (
-        'PASS' if bad == 0 else 'FAIL', len(welded), len(nocursor), len(goto), len(onehome), len(unnorm), len(ymlunclear), len(sqldelete), len(fbdesign), len(unproven), len(intentional), bad))
+    # CUE-PROMISES-COUNT (Main, 31 Dec): a cue that promises a count or a shape - "two lines",
+    # "three rows", "each one with the time" - is a promise the page makes to the learner, and 13_04
+    # made it with no assertion at all: on an empty log the beat would have passed and the film would
+    # have shown a lie. A promise is covered when this beat, or the beat that produced the screen
+    # just before it, carries an assertion or declares typedOnly with a reason. Otherwise it fails.
+    # The promise is about the SHAPE OF THE SCREEN: a cue that talks about lines, rows or regions is
+    # promising the learner a shape, and that shape must be asserted. A first attempt also matched bare
+    # numerals and number words and fired on "a folder for the lecture: sixteen" and "these two steps" -
+    # three hits, three false positives, which is worse than no rule. Only the unit nouns count now.
+    # Arabic has no \b that Python can use here: the first version matched "صف" inside "ووصف" and fired
+    # on a cue about the project description. The boundary is explicit now - the word must stand alone.
+    _B = r'(?:^|[\s،.:؛!؟\-])'
+    _E = r'(?=$|[\s،.:؛!؟\-])'
+    NUMWORD = re.compile(_B + r'(سطرين|سطر|سطور|صفين|صف|صفوف|سطرين)' + _E + r'|' + _B + r'(lines?|rows?|regions?)' + _E, re.I)
+    def _asserts(bb):
+        # typedOnly does NOT cover a promise: 13_04's cue promised two lines and its typedOnly string was
+        # stale text from a broken tree, which is exactly how a promise went unasserted. A promise needs
+        # a real expectation on this beat or on the one that produced the screen.
+        return bool(bb.get('expectLines') or bb.get('expect') or bb.get('afterSha'))
+    promise = []
+    bl = list(j.get('beats', []))
+    for i, bb in enumerate(bl):
+        cue = str(bb.get('cueText') or bb.get('cue') or '')
+        if not cue or not NUMWORD.search(cue):
+            continue
+        if _asserts(bb):
+            continue
+        prev = bl[i - 1] if i > 0 else {}
+        if _asserts(prev):
+            continue
+        promise.append((bb.get('id', '?'), cue[:70]))
+    for bid, cue in promise:
+        print('CUE-PROMISES-NO-ASSERTION beat=%s cue=%r - the cue promises a count or a shape and neither this beat nor the one before it asserts anything' % (bid, cue))
+    # STALE-TYPEDONLY (Main, 31 Dec): the harness checks expectLines before typedOnly, so a beat that
+    # carries both asserts and its typedOnly string is dead text - and it inflates the typedOnly count
+    # a report is read against. Printed, never fatal: the coverage is real, the declaration is not.
+    stale = [(b.get('id', '?'), str(b.get('typedOnly'))[:60]) for b in bl
+             if b.get('typedOnly') and (b.get('expectLines') or b.get('expect'))]
+    for bid, why in stale:
+        print('STALE-TYPEDONLY beat=%s %r - this beat asserts its output, so the typedOnly declaration is inert and the typedOnly count is one too high' % (bid, why))
+    bad = len(setupbad) + len(welded) + len(goto) + len(onehome) + len(unnorm) + len(ymlunclear) + len(sqldelete) + len(fbdesign) + len(envassert) + len(shapeshape) + len(empty) + len(promise) + len([1 for bid, _ in nocursor if bid not in intentional])
+    print('BEATSET-TEXT %s welded=%d no_cursor=%d goto_no_jump=%d replace_one_home=%d indent_unnormalised=%d yml_indent_not_cleared=%d sql_delete_at_zero=%d fails_by_design=%d unproven_indent=%d intentional=%d cue_promises=%d stale_typedonly=%d failed=%d' % (
+        'PASS' if bad == 0 else 'FAIL', len(welded), len(nocursor), len(goto), len(onehome), len(unnorm), len(ymlunclear), len(sqldelete), len(fbdesign), len(unproven), len(intentional), len(promise), len(stale), bad))
     return 0 if bad == 0 else 1
 
 def self_test():
