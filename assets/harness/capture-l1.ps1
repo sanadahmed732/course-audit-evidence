@@ -3869,6 +3869,12 @@ if ($want -eq 'PROBE') {
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
     # judge the PREVIOUS beat before this one touches the screen (and once more at take end for the last)
     Check-BeatOutcome
+    # SLICE-FROM-BEAT-START (31 Dec): a beat's output is what appears after the beat starts. The slice
+    # used to begin where the PREVIOUS beat's check ended, so anything a previous command printed in the
+    # gap landed in this beat's slice - pip's "Successfully installed ..." arrived after 07_03 closed on
+    # screen stability and failed 07_04's silence, though 07_04 printed nothing. The comparison is
+    # untouched: a command that really prints still prints after its own BEAT_START and still fails.
+    try { if (Test-Path -LiteralPath $script:sessionLog) { $script:beatAssertFrom = @(Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue).Count } } catch { }
     $script:lastBeatId = [string]$b.id
     $script:lastBeatAllowFail = $b.allow_fail
     $script:lastBeatLines = @($b.lines)
@@ -4436,6 +4442,12 @@ if ($want -eq 'GUI') {
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
     # judge the PREVIOUS beat before this one touches the screen (and once more at take end for the last)
     Check-BeatOutcome
+    # SLICE-FROM-BEAT-START (31 Dec): a beat's output is what appears after the beat starts. The slice
+    # used to begin where the PREVIOUS beat's check ended, so anything a previous command printed in the
+    # gap landed in this beat's slice - pip's "Successfully installed ..." arrived after 07_03 closed on
+    # screen stability and failed 07_04's silence, though 07_04 printed nothing. The comparison is
+    # untouched: a command that really prints still prints after its own BEAT_START and still fails.
+    try { if (Test-Path -LiteralPath $script:sessionLog) { $script:beatAssertFrom = @(Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue).Count } } catch { }
     $script:lastBeatId = [string]$b.id
     $script:lastBeatAllowFail = $b.allow_fail
     $script:lastBeatLines = @($b.lines)
