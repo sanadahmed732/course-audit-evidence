@@ -5941,6 +5941,34 @@ if ($want -eq 'GUI') {
         }
         $script:typedAsserted++
         Log ('BEAT-EXPECT-OK beat=' + $b.id + ' lines=' + $bExp.Count + ' sliceChars=' + $slice.Length + ' source=session-log')
+      } elseif ([bool]$b.expectsSilence) {
+        # EXPECTS-SILENCE (Main, 31 Dec): a command that prints nothing at all - mkdir, cd, git restore -
+        # has a stable, checkable result: the screen goes straight to the next prompt. That is a real
+        # assertion and refusing it would push people into inventing text to satisfy a gate. It fails
+        # if the command DID print something, and it names what it printed.
+        $slLines = @(($slice -replace "`r", '') -split "`n" | ForEach-Object { ([string]$_ -replace '\x1b\[[0-9;?]*[a-zA-Z]', '').Trim() } | Where-Object { $_ })
+        $echo = @($declLines | ForEach-Object { ([string]$_).Trim() })
+        $extra = @($slLines | Where-Object { $t = [string]$_; ($echo -notcontains $t) -and -not (($t -match '[$#]\s*$') -and ($t.Length -lt 60)) })
+        if ($extra.Count -gt 0) {
+          $exTxt = (@($extra | Select-Object -First 3) | ForEach-Object { [string]$_ }) -join ' / '
+          Log ('BEAT-SILENCE-MISMATCH beat=' + $b.id + ' printed=' + $exTxt)
+          throw ('BEAT-SILENCE-MISMATCH ' + $b.id + ': the beat declares expectsSilence and the terminal printed: ' + $exTxt)
+        }
+        $script:typedAsserted++
+        Log ('BEAT-SILENCE-OK beat=' + $b.id + ' lines=' + $slLines.Count)
+      } elseif ([bool]$b.expectsEdit) {
+        # EXPECTS-EDIT (Main, 31 Dec): an edit beat prints nothing; the assertion is the line it leaves in
+        # the file. The file gate owns that check, so it counts here only when the beat names the file it
+        # edits (expect: path, or save: in gui, or afterSha). Declared with nothing to check it against,
+        # it is not an assertion and it is counted as bare - a declaration is not a measurement.
+        $editChecked = (([string]$b.expect).Trim().Length -gt 0) -or ($null -ne $b.afterSha) -or (@($b.gui | Where-Object { ([string]$_).StartsWith('save:') }).Count -gt 0)
+        if ($editChecked) {
+          $script:typedAsserted++
+          Log ('BEAT-ASSERT-EDIT beat=' + $b.id + ' checked by the file gate (expect/save/afterSha present)')
+        } else {
+          $script:typedBare += [string]$b.id
+          Log ('BEAT-ASSERT-EDIT-NOFILE beat=' + $b.id + ' declares expectsEdit but names no file to check it against - counted as bare')
+        }
       } elseif ($bHasFile) {
         $script:typedAsserted++
         Log ('BEAT-ASSERT-VIA-FILE beat=' + $b.id + ' expect=' + [string]$b.expect + ' afterSha=' + ([string]$b.afterSha).Length)
