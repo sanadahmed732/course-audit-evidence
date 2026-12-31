@@ -4718,6 +4718,60 @@ if ($want -eq 'GUI') {
           [System.Windows.Forms.SendKeys]::SendWait('^n')
           Start-Sleep -Milliseconds 900
           Log 'GUI=newfile'
+        } elseif ($st -match '^typeafter:(?s)(.*)$') {
+          # TYPEAFTER (Main, 31 Dec): the insert the P24_C1 setup does, as a filmed gui command, with
+          # the position taken from a line's TEXT instead of its number. On 31 Dec Q25_C1 and Q25_C2
+          # typed two lines two lines too high because their ^g targets were 49/50 after an earlier
+          # page had inserted above them, and the stub underneath reset both values - the page looked
+          # typed and the function was still empty. A line number is a position and it drifts; the
+          # anchor is the line itself and it cannot.
+          # An anchor that is not in the file FAILS THE TAKE by name: a command that cannot place its
+          # line has not run, and a silent no-op here would be the same defect one layer down.
+          FocusCode
+          $taRaw = $matches[1]
+          $taSpec = $null
+          try { $taSpec = $taRaw | ConvertFrom-Json } catch {
+            throw ('TYPEAFTER-BAD-JSON: ' + $taRaw.Substring(0, [Math]::Min(90, $taRaw.Length)))
+          }
+          if (-not $taSpec.after -or -not $taSpec.text) { throw 'TYPEAFTER-INCOMPLETE: needs both "after" and "text"' }
+          $taFile = [string]$taSpec.file
+          if (-not $taFile) { if ($script:openPath) { $taFile = [string]$script:openPath } elseif ($script:beatOpenPath) { $taFile = [string]$script:beatOpenPath } }
+          if (-not $taFile -or -not (Test-Path -LiteralPath $taFile)) { throw ('TYPEAFTER-NO-FILE beat=' + $b.id + ' file=[' + $taFile + ']') }
+          $taLines = @((([System.IO.File]::ReadAllText($taFile)) -replace "`r`n", "`n").TrimEnd("`n") -split "`n")
+          $taIdx = -1
+          for ($ti = 0; $ti -lt $taLines.Count; $ti++) {
+            if ([string]$taLines[$ti].Trim() -eq ([string]$taSpec.after).Trim()) { $taIdx = $ti; break }
+          }
+          if ($taIdx -lt 0) {
+            Log ('TYPEAFTER-NOTFOUND beat=' + $b.id + ' anchor=[' + [string]$taSpec.after + '] lines=' + $taLines.Count + ' file=' + $taFile)
+            throw ('TYPEAFTER-NOTFOUND: the anchor line is not in ' + $taFile + ' - the page cannot be typed in the right place, so it must not be typed at all')
+          }
+          $taIndent = [string]$taLines[$taIdx]
+          $taIndent = $taIndent.Substring(0, $taIndent.Length - $taIndent.TrimStart().Length)
+          $taTarget = $taIdx + 1
+          Log ('TYPEAFTER-OK beat=' + $b.id + ' anchor-line=' + ($taIdx + 1) + ' goto=' + $taTarget + ' indent=' + $taIndent.Length + ' text=' + [string]$taSpec.text)
+          [System.Windows.Forms.SendKeys]::SendWait('^g'); Start-Sleep -Milliseconds 450
+          [System.Windows.Forms.SendKeys]::SendWait([string]$taTarget); Start-Sleep -Milliseconds 300
+          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 450
+          [System.Windows.Forms.SendKeys]::SendWait('{END}'); Start-Sleep -Milliseconds 300
+          [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 350
+          [System.Windows.Forms.SendKeys]::SendWait('{HOME}'); Start-Sleep -Milliseconds 200
+          [System.Windows.Forms.SendKeys]::SendWait('{HOME}'); Start-Sleep -Milliseconds 200
+          TypeText ($taIndent + [string]$taSpec.text)
+          $taSettle = 600 + [int]([Math]::Min(2400, ([string]$taSpec.text).Length * 20))
+          Start-Sleep -Milliseconds $taSettle
+          [System.Windows.Forms.SendKeys]::SendWait('^s')
+          Start-Sleep -Milliseconds 1600
+          $taAfter = @((([System.IO.File]::ReadAllText($taFile)) -replace "`r`n", "`n").TrimEnd("`n") -split "`n")
+          $taWant = ($taIndent + [string]$taSpec.text).TrimEnd()
+          $taGot = ''
+          if ($taAfter.Count -gt ($taIdx + 1)) { $taGot = ([string]$taAfter[$taIdx + 1]).TrimEnd() }
+          if ($taGot -ne $taWant) {
+            Log ('TYPEAFTER-VERIFY-FAIL beat=' + $b.id + ' want=[' + $taWant + '] got=[' + $taGot + ']')
+            throw ('TYPEAFTER-VERIFY-FAIL: the line did not land under the anchor in ' + $taFile)
+          }
+          Log ('TYPEAFTER-VERIFIED beat=' + $b.id + ' line=' + ($taIdx + 2) + ' chars=' + $taWant.Length)
+
         } elseif ($st -match '^typeat:(?s)(.*)$') {
           # in-place typing: no select-all, so it replaces exactly what is selected right now.
           # type: clears the whole buffer by design, which is right for a fresh page and fatal
