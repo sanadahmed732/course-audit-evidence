@@ -13,7 +13,8 @@
  },
  "prestage": [
   "mkdir -p /c/de-course",
-  "rm -rf /c/de-course/lecture-41 && mkdir -p /c/de-course/lecture-41"
+  "rm -rf /c/de-course/lecture-41 && mkdir -p /c/de-course/lecture-41",
+  "printf 'services:\\n  web:\\n    image: nginx:alpine\\n  cache:\\n    image: redis:alpine\\n' > /c/de-course/lecture-41/compose.yaml"
  ],
  "beats": [
   {
@@ -53,11 +54,11 @@
     "wait:500"
    ],
    "lines": [
-    "wsl -d Ubuntu -- docker compose -f /srv/stack/compose.yaml -p stack up -d"
+    "wsl -d Ubuntu -- docker compose up -d"
    ],
    "expect": "",
    "expectLines": [
-    "stack-web-1"
+    "lecture-41-web-1"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -65,9 +66,9 @@
    "afterSha": {},
    "typeMs": 150,
    "clipIndex": 2,
-   "narrWindow": 11.9,
-   "typingSec": 10.95,
-   "chars": 73,
+   "narrWindow": 6.5,
+   "typingSec": 5.55,
+   "chars": 37,
    "computedAtFilming": "docker path smoke"
   },
   {
@@ -80,11 +81,11 @@
     "wait:500"
    ],
    "lines": [
-    "wsl -d Ubuntu -- docker compose -f /srv/stack/compose.yaml -p stack ps"
+    "wsl -d Ubuntu -- docker compose ps"
    ],
    "expect": "",
    "expectLines": [
-    "stack-cache-1"
+    "lecture-41-cache-1"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -92,9 +93,9 @@
    "afterSha": {},
    "typeMs": 150,
    "clipIndex": 3,
-   "narrWindow": 11.5,
-   "typingSec": 10.5,
-   "chars": 70,
+   "narrWindow": 6.1,
+   "typingSec": 5.1,
+   "chars": 34,
    "computedAtFilming": "docker path smoke"
   },
   {
@@ -107,7 +108,7 @@
     "wait:500"
    ],
    "lines": [
-    "wsl -d Ubuntu -- docker compose -f /srv/stack/compose.yaml -p stack down"
+    "wsl -d Ubuntu -- docker compose down"
    ],
    "expect": "",
    "expectLines": [
@@ -119,9 +120,9 @@
    "afterSha": {},
    "typeMs": 150,
    "clipIndex": 4,
-   "narrWindow": 11.8,
-   "typingSec": 10.8,
-   "chars": 72,
+   "narrWindow": 6.4,
+   "typingSec": 5.4,
+   "chars": 36,
    "computedAtFilming": "docker path smoke"
   }
  ],
