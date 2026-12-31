@@ -3621,6 +3621,22 @@ if (Test-Path $bsFile) {
           }
         }
       }
+      # CREATES (Main, 31 Dec): a beat that runs a command names the paths that command produces -
+      # `python start_app.py` makes the whole day-report project, `day-report` makes its log and its
+      # report. The dry run could see only what a beat WRITES, so it refused a film whose own commands
+      # build the tree it was checking: take 52975429288 died on six paths that 03_04 and 08_01 create.
+      # Same mechanism as `declares` above, under the name the beatset uses for it.
+      $crs = $b.creates
+      if ($crs) {
+        foreach ($cp in @($crs)) {
+          $ca = [string]$cp
+          if ($ca -notmatch '^/' -and $ca -notmatch '^[A-Za-z]:') { $ca = "$beatCwd/$ca" }
+          $ca = ($ca -replace '^/c/','C:/') -replace '//','/'
+          try { $ca = ([System.IO.Path]::GetFullPath($ca)) -replace '\\','/' } catch { }
+          $willExist[$ca.ToLower()] = 1
+          $written++
+        }
+      }
       # pass 2: what this beat needs
       $ranPython = $false
       $beatCwd = $dryCwd
@@ -3674,6 +3690,12 @@ if (Test-Path $bsFile) {
           # a folder is not always named on its own line: `save:scripts/read.py` creates scripts/.
           # Without this, `cd scripts` was refused on a folder the run itself had just made.
           if (-not $ok) { foreach ($k in @($willExist.Keys)) { if ($k.StartsWith($key + '/')) { $ok = $true; break } } }
+          if (-not $ok -and ($null -ne $b.allow_fail -or @($b.fails_by_design).Count -gt 0)) {
+            # DESIGNED-ABSENCE (Main, 31 Dec): a beat that declares a failure on this path is telling us
+            # the path is not there - 01_03's `cat out/report.csv` is the whole point of that beat. The
+            # dry run requiring it made the gate contradict the beatset it was checking.
+            $ok = $true
+          }
           if (-not $ok) { $dryFails += ('beat ' + $b.id + ': missing ' + $abs + '  (from: ' + $c + ')') }
         }
       }
@@ -3847,6 +3869,12 @@ if ($want -eq 'PROBE') {
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
     # judge the PREVIOUS beat before this one touches the screen (and once more at take end for the last)
     Check-BeatOutcome
+    # SLICE-FROM-BEAT-START (31 Dec): a beat's output is what appears after the beat starts. The slice
+    # used to begin where the PREVIOUS beat's check ended, so anything a previous command printed in the
+    # gap landed in this beat's slice - pip's "Successfully installed ..." arrived after 07_03 closed on
+    # screen stability and failed 07_04's silence, though 07_04 printed nothing. The comparison is
+    # untouched: a command that really prints still prints after its own BEAT_START and still fails.
+    try { if (Test-Path -LiteralPath $script:sessionLog) { $script:beatAssertFrom = @(Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue).Count } } catch { }
     $script:lastBeatId = [string]$b.id
     $script:lastBeatAllowFail = $b.allow_fail
     $script:lastBeatLines = @($b.lines)
@@ -4414,6 +4442,12 @@ if ($want -eq 'GUI') {
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
     # judge the PREVIOUS beat before this one touches the screen (and once more at take end for the last)
     Check-BeatOutcome
+    # SLICE-FROM-BEAT-START (31 Dec): a beat's output is what appears after the beat starts. The slice
+    # used to begin where the PREVIOUS beat's check ended, so anything a previous command printed in the
+    # gap landed in this beat's slice - pip's "Successfully installed ..." arrived after 07_03 closed on
+    # screen stability and failed 07_04's silence, though 07_04 printed nothing. The comparison is
+    # untouched: a command that really prints still prints after its own BEAT_START and still fails.
+    try { if (Test-Path -LiteralPath $script:sessionLog) { $script:beatAssertFrom = @(Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue).Count } } catch { }
     $script:lastBeatId = [string]$b.id
     $script:lastBeatAllowFail = $b.allow_fail
     $script:lastBeatLines = @($b.lines)
@@ -5055,6 +5089,18 @@ if ($want -eq 'GUI') {
             if (-not $beatFile) { $beatFile = [string]([string]$boOpen[0]).Substring(5) }
           }
           if (-not $beatFile -and $script:beatOpenPath) { $beatFile = [string]$script:beatOpenPath }
+          # DECLARED-FILE (Main, 31 Dec 19:29): the beatset names the file a typing beat edits, and
+          # until now nothing read it. On 16-P1 page 12 no beat on the page carried an open:, so the
+          # gate had no file to name, threw INDENT-GATE-NOFILE at page close, and the title check that
+          # proves the editor holds the right file never ran either - all 23 typing beats of that
+          # beatset were typed into whatever tab happened to be in front. The declaration is the
+          # beatset's own statement of the target, so it is a source for the gate; it is never a
+          # substitute for the proof. The title check below still runs, a declared file that is not on
+          # disk still fails at the save, and a beat that declares nothing still throws NOFILE.
+          if (-not $beatFile) {
+            $declFile = [string]$b.file
+            if ($declFile) { $beatFile = Resolve-RunPath $declFile }
+          }
           $expectLeaf = ''
           if ($beatFile) { $expectLeaf = [System.IO.Path]::GetFileName(($beatFile -replace '\\', '/')) }
           if ($expectLeaf) {
@@ -5117,6 +5163,10 @@ if ($want -eq 'GUI') {
           if ($script:beatOpenPath) { $pfileT = [string]$script:beatOpenPath }
           elseif ($script:openPath) { $pfileT = [string]$script:openPath }
           elseif ($script:pendingSavePath) { $pfileT = [string]$script:pendingSavePath }
+          # DECLARED-FILE, the type: route. Same rule as typeat:: the beat's own declaration is a
+          # source for the page-close disk check, so a page with no open: is measured instead of
+          # silently recorded against no file.
+          if (-not $pfileT -and $b.file) { $pfileT = Resolve-RunPath ([string]$b.file) }
           $script:pageTyped += @{ beat = [string]$b.id; text = [string]$typed; file = $pfileT }
           Log ('INDENT-PENDING beat=' + $b.id + ' kind=type chars=' + ([string]$typed).Length + ' file=[' + $pfileT + '] pending=' + $script:pageTyped.Count)
         } elseif ($st -match '^save:(.+)$') {
@@ -5344,6 +5394,13 @@ if ($want -eq 'GUI') {
       # its explorer edge and its toasts cannot appear inside the crop
       if ($script:codeHwnd -ne [IntPtr]::Zero) { try { [void][Win]::ShowWindow($script:codeHwnd, 6) } catch { }; Start-Sleep -Milliseconds 600 }
       $th = Get-Term
+      # PROC-BASE-BEFORE-BEAT (31 Dec): the process-tree baseline was captured at the START OF THE WAIT,
+      # by which time the beat's command was already running - so the command's own process sat in the
+      # baseline, `live` was always empty, and proc-tree never fired once: proc_seen=False on every beat
+      # of every take, and a quiet pip closed its beat before printing its last line. The baseline is
+      # what the terminal owned BEFORE this beat typed.
+      $script:procBaseBefore = @()
+      try { if ($th -ne [IntPtr]::Zero) { $script:procBaseBefore = @(Get-DescendantPids ([Win]::PidOf($th))) } } catch { $script:procBaseBefore = @() }
       if ($th -ne [IntPtr]::Zero) { [void][Win]::ForceForeground($th); Start-Sleep -Milliseconds 900 }
       # a windowed mintty puts its own title bar inside the crop (seen on cues 18 and 23 of the first
       # lecture-five take). maximise and assert the rect before typing, and say so in the log.
@@ -5471,7 +5528,11 @@ if ($want -eq 'GUI') {
           $procSeen = $false
           $procQuiet = 0
           $procPolls = 0
-          if ($rootPid -gt 0) { try { $procBase = @(Get-DescendantPids $rootPid) } catch { $procBase = @() } }
+          if ($rootPid -gt 0) {
+            # the baseline taken before this beat typed, when there is one (see PROC-BASE-BEFORE-BEAT)
+            if (@($script:procBaseBefore).Count -gt 0) { $procBase = @($script:procBaseBefore) }
+            else { try { $procBase = @(Get-DescendantPids $rootPid) } catch { $procBase = @() } }
+          }
           $tw = Get-Date
           $signal = ''
           $bandStable = 0
@@ -5480,8 +5541,12 @@ if ($want -eq 'GUI') {
           $prevInk = -1
           $maxInkSeen = 0
           $bandSeq = @()
+          $liveP = @()
           $budgetSec = 90
-          for ($si = 0; $si -lt 14; $si++) {
+          # 130 polls at 700 ms is the 90 s budget, checked inside the loop; the old bound of 14 was
+          # 10 s, which was enough while the only signal was the band and is not enough for a process
+          # that is genuinely running (PROC-TREE now fires, and a pip install can take 20 s).
+          for ($si = 0; $si -lt 130; $si++) {
             if ((((Get-Date) - $tw).TotalSeconds) -ge $budgetSec) { break }
             if ($rootPid -gt 0) {
               $procPolls++
@@ -5509,10 +5574,28 @@ if ($want -eq 'GUI') {
               $prevBand = $band
               $lastBand = $band
             }
-            if ($bandStable -ge 3) { $signal = 'band-prompt'; break }
+            # PROC-BEATS-BAND (31 Dec): a still screen is not a finished command. With the baseline now
+            # taken before the beat typed, proc_seen is finally true while pip runs - but the band went
+            # stable after 1.5 s of pip's silence and closed the beat anyway, six polls in, and pip's
+            # last line landed in the next beat. While a process we have SEEN is still alive, the band
+            # is not evidence that the command ended.
+            if ($bandStable -ge 3 -and -not ($procSeen -and (@($liveP).Count -gt 0))) { $signal = 'band-prompt'; break }
             Start-Sleep -Milliseconds 700
           }
           if (-not $signal) { if ($maxInkSeen -ge 3) { $signal = 'band-moving' } else { $signal = 'blank' } }
+          # PROC-DIAG (Main, 31 Dec): proc_seen has been False on every beat of every take on this
+          # runner, so the process-tree signal never fires and a quiet pip looks finished. One line per
+          # beat, at the moment the beat closes, saying what each way of looking at the process returns:
+          # the harness's own descendant walk, its busy count, and WMI filtered on the terminal's pid.
+          if (-not $procSeen -and $rootPid -gt 0) {
+            $dgKids = -1; try { $dgKids = @(Get-DescendantPids $rootPid).Count } catch { $dgKids = -2 }
+            $dgBusy = -1; try { $dgBusy = [int](Get-ProcBusy $rootPid) } catch { $dgBusy = -2 }
+            $dgWmi = -1
+            try { $dgWmi = @(Get-CimInstance Win32_Process -Filter ('ParentProcessId=' + $rootPid) -ErrorAction Stop).Count } catch { $dgWmi = -2 }
+            $dgShell = -1
+            try { $dgShell = @(Get-Process -Name bash -ErrorAction SilentlyContinue).Count } catch { $dgShell = -2 }
+            Log ('PROC-DIAG beat=' + $b.id + ' root_pid=' + $rootPid + ' descendants=' + $dgKids + ' busy=' + $dgBusy + ' wmi_children=' + $dgWmi + ' bash_procs=' + $dgShell + ' signal=' + $signal)
+          }
           $wsec = [math]::Round(((Get-Date) - $tw).TotalSeconds, 2)
           # BEAT-ANCHOR source: this is the moment the screen stopped changing for this command,
           # whether the wait settled or fell back to CMD-UNVERIFIED. The beat that follows is anchored
@@ -5950,7 +6033,10 @@ if ($want -eq 'GUI') {
         # has a stable, checkable result: the screen goes straight to the next prompt. That is a real
         # assertion and refusing it would push people into inventing text to satisfy a gate. It fails
         # if the command DID print something, and it names what it printed.
-        $slLines = @(($slice -replace "`r", '') -split "`n" | ForEach-Object { ([string]$_ -replace '\x1b\[[0-9;?]*[a-zA-Z]', '').Trim() } | Where-Object { $_ })
+        # ASCII-ONLY (31 Dec): the captured prompt line arrives as `(.venv) /c/course/16/day-report $ ` plus
+        # two replacement characters, so it did not match the prompt rule and a silence beat failed on its
+        # own prompt. The kit prints ASCII only; anything outside it is a capture artefact, not output.
+        $slLines = @(($slice -replace "`r", '') -split "`n" | ForEach-Object { ([string]$_ -replace '\x1b\[[0-9;?]*[a-zA-Z]', '' -replace '[^\x20-\x7E]', '').Trim() } | Where-Object { $_ })
         $echo = @($declLines | ForEach-Object { ([string]$_).Trim() })
         $extra = @($slLines | Where-Object { $t = [string]$_; ($echo -notcontains $t) -and -not (($t -match '[$#]\s*$') -and ($t.Length -lt 60)) })
         if ($extra.Count -gt 0) {
