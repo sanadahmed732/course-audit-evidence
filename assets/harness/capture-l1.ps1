@@ -5525,6 +5525,7 @@ if ($want -eq 'GUI') {
           $prevInk = -1
           $maxInkSeen = 0
           $bandSeq = @()
+          $liveP = @()
           $budgetSec = 90
           # 130 polls at 700 ms is the 90 s budget, checked inside the loop; the old bound of 14 was
           # 10 s, which was enough while the only signal was the band and is not enough for a process
@@ -5557,7 +5558,12 @@ if ($want -eq 'GUI') {
               $prevBand = $band
               $lastBand = $band
             }
-            if ($bandStable -ge 3) { $signal = 'band-prompt'; break }
+            # PROC-BEATS-BAND (31 Dec): a still screen is not a finished command. With the baseline now
+            # taken before the beat typed, proc_seen is finally true while pip runs - but the band went
+            # stable after 1.5 s of pip's silence and closed the beat anyway, six polls in, and pip's
+            # last line landed in the next beat. While a process we have SEEN is still alive, the band
+            # is not evidence that the command ended.
+            if ($bandStable -ge 3 -and -not ($procSeen -and (@($liveP).Count -gt 0))) { $signal = 'band-prompt'; break }
             Start-Sleep -Milliseconds 700
           }
           if (-not $signal) { if ($maxInkSeen -ge 3) { $signal = 'band-moving' } else { $signal = 'blank' } }
