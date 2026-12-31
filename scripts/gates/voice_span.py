@@ -37,6 +37,45 @@ import sys
 import statistics
 
 
+CPS = 11.34          # characters per second the content line estimates a cue at
+TYPE_S = 0.150       # a learner's typing rate, seconds per character
+
+
+def estimate(beats, bs):
+    """Pre-take: check the beatset's arithmetic, and say plainly what was not measured."""
+    bad = []
+    typed = [b for b in beats if (b.get('chars') or 0) > 0]
+    read = [b for b in beats if not (b.get('chars') or 0)]
+    for b in typed:
+        want_t = round((b['chars'] or 0) * TYPE_S, 2)
+        if b.get('typingSec') is not None and abs(float(b['typingSec']) - want_t) > 0.011:
+            bad.append('%s typingSec=%s but chars x 0.150 = %.2f' % (b['id'], b['typingSec'], want_t))
+        if b.get('typeMs') not in (150, None):
+            bad.append('%s typeMs=%s, not the 150 ms learner rate' % (b['id'], b['typeMs']))
+    for b in beats:
+        if b.get('narrWindow') is not None and b.get('typingSec') is not None and b.get('pad') is not None:
+            want = round(float(b['typingSec']) + float(b['pad']), 2)
+            if abs(float(b['narrWindow']) - want) > 0.021:
+                bad.append('%s narrWindow=%s but typingSec+pad = %.2f' % (b['id'], b['narrWindow'], want))
+        if b.get('cueChars') and b.get('narrWindow'):
+            est = float(b['cueChars']) / CPS
+            if abs(est - float(b['narrWindow'])) > 0.60:
+                bad.append('%s cueChars=%s estimates %.2f s of speech but narrWindow is %s'
+                           % (b['id'], b['cueChars'], est, b['narrWindow']))
+    short_pad = [b['id'] for b in typed if (b.get('pad') or 0) < 1.0]
+    speech = sum(float(b.get('narrWindow') or 0) for b in beats)
+    print('VOICE-SPAN arithmetic: typing beats=%d read beats=%d, %d finding(s)'
+          % (len(typed), len(read), len(bad)))
+    print('VOICE-SPAN planned speech %.1f s over %d beats; typing beats with under 1.0 s of read '
+          'time: %d%s' % (speech, len(beats), len(short_pad),
+                          (' (' + ', '.join(short_pad[:6]) + ')') if short_pad else ''))
+    for b in bad[:40]:
+        print('VOICE-SPAN ARITHMETIC %s' % b)
+    print('VOICE-SPAN NOT-MEASURED coverage (needs clips and a take), output readability (needs a '
+          'take), overlap (needs the held timeline)')
+    return 1 if bad else 0
+
+
 def clip_seconds(path):
     r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path],
                        capture_output=True, text=True)
@@ -82,6 +121,15 @@ def main():
     bs = json.load(open(a.beatset, encoding='utf-8'))
     beats = bs.get('beats') or []
     clips = clips_from(a.narr)
+    if not clips and not a.log:
+        # ESTIMATE MODE (Main, 31 Dec): before any voice exists there is nothing to measure, and a
+        # check that prints a pass on nothing is the failure this whole day has been about. What can
+        # be checked before the take is the beatset's own arithmetic: the cue-length estimate, the
+        # typing time, and the read time that is supposed to hold the output. It says what it did NOT
+        # measure, every time.
+        print('VOICE-SPAN ESTIMATE - no clips and no take: coverage itself cannot be measured yet; '
+              'this checks the beatset\'s own numbers')
+        return estimate(beats, bs)
     if not clips:
         print('VOICE-SPAN CANNOT-READ no narration clips from %r - the coverage of a beat cannot be '
               'measured without its voice' % (a.narr,))
