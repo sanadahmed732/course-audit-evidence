@@ -5089,6 +5089,18 @@ if ($want -eq 'GUI') {
             if (-not $beatFile) { $beatFile = [string]([string]$boOpen[0]).Substring(5) }
           }
           if (-not $beatFile -and $script:beatOpenPath) { $beatFile = [string]$script:beatOpenPath }
+          # DECLARED-FILE (Main, 31 Dec 19:29): the beatset names the file a typing beat edits, and
+          # until now nothing read it. On 16-P1 page 12 no beat on the page carried an open:, so the
+          # gate had no file to name, threw INDENT-GATE-NOFILE at page close, and the title check that
+          # proves the editor holds the right file never ran either - all 23 typing beats of that
+          # beatset were typed into whatever tab happened to be in front. The declaration is the
+          # beatset's own statement of the target, so it is a source for the gate; it is never a
+          # substitute for the proof. The title check below still runs, a declared file that is not on
+          # disk still fails at the save, and a beat that declares nothing still throws NOFILE.
+          if (-not $beatFile) {
+            $declFile = [string]$b.file
+            if ($declFile) { $beatFile = Resolve-RunPath $declFile }
+          }
           $expectLeaf = ''
           if ($beatFile) { $expectLeaf = [System.IO.Path]::GetFileName(($beatFile -replace '\\', '/')) }
           if ($expectLeaf) {
@@ -5151,6 +5163,10 @@ if ($want -eq 'GUI') {
           if ($script:beatOpenPath) { $pfileT = [string]$script:beatOpenPath }
           elseif ($script:openPath) { $pfileT = [string]$script:openPath }
           elseif ($script:pendingSavePath) { $pfileT = [string]$script:pendingSavePath }
+          # DECLARED-FILE, the type: route. Same rule as typeat:: the beat's own declaration is a
+          # source for the page-close disk check, so a page with no open: is measured instead of
+          # silently recorded against no file.
+          if (-not $pfileT -and $b.file) { $pfileT = Resolve-RunPath ([string]$b.file) }
           $script:pageTyped += @{ beat = [string]$b.id; text = [string]$typed; file = $pfileT }
           Log ('INDENT-PENDING beat=' + $b.id + ' kind=type chars=' + ([string]$typed).Length + ' file=[' + $pfileT + '] pending=' + $script:pageTyped.Count)
         } elseif ($st -match '^save:(.+)$') {
