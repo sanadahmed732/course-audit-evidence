@@ -1,6 +1,6 @@
 {
  "lecture": 41,
- "session": "SMOKE-DOCKER2",
+ "session": "SMOKE-DOCKER3",
  "probe": true,
  "cwd": "/c/de-course/lecture-41",
  "fieldProvenance": {
@@ -53,11 +53,11 @@
     "wait:500"
    ],
    "lines": [
-    "wsl -d Ubuntu -- bash"
+    "wsl -d Ubuntu -- docker compose -f /srv/stack/compose.yaml -p stack up -d"
    ],
    "expect": "",
    "expectLines": [
-    "capuser@"
+    "stack-web-1"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -65,9 +65,9 @@
    "afterSha": {},
    "typeMs": 150,
    "clipIndex": 2,
-   "narrWindow": 4.2,
-   "typingSec": 3.15,
-   "chars": 21,
+   "narrWindow": 11.9,
+   "typingSec": 10.95,
+   "chars": 73,
    "computedAtFilming": "docker path smoke"
   },
   {
@@ -80,12 +80,11 @@
     "wait:500"
    ],
    "lines": [
-    "docker ps",
-    "exit"
+    "wsl -d Ubuntu -- docker compose -f /srv/stack/compose.yaml -p stack ps"
    ],
    "expect": "",
    "expectLines": [
-    "CONTAINER ID"
+    "stack-cache-1"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -93,9 +92,9 @@
    "afterSha": {},
    "typeMs": 150,
    "clipIndex": 3,
-   "narrWindow": 3.0,
-   "typingSec": 1.95,
-   "chars": 13,
+   "narrWindow": 11.5,
+   "typingSec": 10.5,
+   "chars": 70,
    "computedAtFilming": "docker path smoke"
   },
   {
@@ -108,12 +107,11 @@
     "wait:500"
    ],
    "lines": [
-    "wsl -d Ubuntu -u root -- bash -lc 'cd /root/stack && docker compose up -d && docker compose ps && docker compose down'"
+    "wsl -d Ubuntu -- docker compose -f /srv/stack/compose.yaml -p stack down"
    ],
    "expect": "",
    "expectLines": [
-    "stack-web",
-    "stack-cache"
+    "Removed"
    ],
    "linesAfter": 0,
    "pad": 0.0,
@@ -121,9 +119,9 @@
    "afterSha": {},
    "typeMs": 150,
    "clipIndex": 4,
-   "narrWindow": 18.7,
-   "typingSec": 17.7,
-   "chars": 118,
+   "narrWindow": 11.8,
+   "typingSec": 10.8,
+   "chars": 72,
    "computedAtFilming": "docker path smoke"
   }
  ],
