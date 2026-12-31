@@ -6070,7 +6070,7 @@ if ($want -eq 'GUI') {
         # prompts into one long line, which then failed the short-prompt rule and made a probe's very
         # first silence beat report "printed" a screen of prompts. A CR is a line break here, not a
         # character to delete.
-        $slLines = @((($slice -replace "`r`n", "`n") -split "[`r`n]" | ForEach-Object { ([string]$_ -replace '\x1b\[[0-9;?]*[a-zA-Z]', '' -replace '[^\x20-\x7E]', '').Trim() } | Where-Object { $_ })
+        $slLines = @(($slice -replace "`r`n", "`n") -split "[`r`n]" | ForEach-Object { ([string]$_ -replace '\x1b\[[0-9;?]*[a-zA-Z]', '' -replace '[^\x20-\x7E]', '').Trim() } | Where-Object { $_ })
         # PROMPT-GLUE (Main, 31 Dec 20:00): the capture joins several prompts into ONE line with
         # erase-line sequences, so a whole screen of prompts arrived as a single 188-character line
         # and the short-prompt rule below rejected it as output - that is what failed the probe's
