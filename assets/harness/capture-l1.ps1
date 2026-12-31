@@ -823,21 +823,96 @@ if ($bsPeek -and $bsPeek.docker) {
     Start-Sleep -Seconds 3
   }
   if (-not $dkReady) { throw ('DOCKER-WSL-NOT-READY distro=' + $dkDistro + ' did not answer in 90 s') }
-  # docker inside the distro, then the daemon, which WSL does not start for you without systemd
-  $dkSetup = 'apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker.io docker-compose-v2 >/dev/null 2>&1; (service docker start >/dev/null 2>&1 || (nohup dockerd >/var/log/dockerd.log 2>&1 &)); for i in $(seq 1 30); do docker info >/dev/null 2>&1 && break; sleep 1; done; docker info >/dev/null 2>&1 && echo DOCKERD-OK || echo DOCKERD-FAIL'
-  $dkOut = (& wsl -d $dkDistro -u root -- bash -lc $dkSetup 2>&1 | Out-String)
+  # SETUP-VIA-BASE64 (Main, 31 Dec, run 52946553086): passing a shell script as an argument through
+  # PowerShell to wsl.exe mangled its redirections - bash received a fragment and died on
+  # "syntax error near unexpected token `2'". The script is base64-encoded and decoded inside the
+  # distro, so no quoting layer can touch it.
+  $dkScript = "apt-get update -qq`nDEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker.io docker-compose-v2`nmkdir -p /srv/stack`nchmod 755 /srv/stack`nprintf 'services:\n  web:\n    image: nginx:alpine\n  cache:\n    image: redis:alpine\n' > /srv/stack/compose.yaml`nid -u capuser >/dev/null 2>&1 || useradd -m -s /bin/bash capuser`nusermod -aG docker capuser`nprintf '[user]\ndefault=capuser\n' > /etc/wsl.conf`nnohup dockerd >/var/log/dockerd.log 2>&1 &`nfor i in `$(seq 1 40); do docker info >/dev/null 2>&1 && break; sleep 1; done`ndocker info >/dev/null 2>&1 && echo DOCKERD-OK || echo DOCKERD-FAIL`ndocker pull -q nginx:alpine >/dev/null 2>&1`ndocker pull -q redis:alpine >/dev/null 2>&1`necho DOCKER-PULLED`n"
+  $dkB64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($dkScript))
+  $dkOut = (& wsl -d $dkDistro -u root -- bash -c ('echo ' + $dkB64 + ' | base64 -d | bash') 2>&1 | Out-String)
   Log ('DOCKER-SETUP-OUT ' + (($dkOut -replace "`r?`n", ' | ').Trim()))
-  if ($dkOut -notmatch 'DOCKERD-OK') { throw ('DOCKER-DAEMON-FAIL the daemon did not answer inside ' + $dkDistro) }
+  if ($dkOut -notmatch 'DOCKERD-OK') { throw ('DOCKER-DAEMON-FAIL the daemon did not answer inside ' + $dkDistro + ' :: ' + (($dkOut -replace "`r?`n", ' | ').Trim())) }
+  # DOCKER-WSL-DEFAULT (Main, 31 Dec, run 52948952567): setup ran entirely as root, so the distro had
+  # no default user. The first INTERACTIVE `wsl -d Ubuntu` then went into first-run provisioning on
+  # camera - "Create a default Unix user account: New password:" - and the beat after it typed a
+  # 118-character command into a password box while the take reported PASS. The user and the
+  # wsl.conf default are created above; terminating the distro makes them take effect, and the
+  # daemon is restarted here because a terminate kills it.
+  & wsl --terminate $dkDistro 2>&1 | Out-Null
+  $dkBoot = (& wsl -d $dkDistro -u root -- bash -c 'nohup dockerd >/var/log/dockerd.log 2>&1 & sleep 4; docker info >/dev/null 2>&1 && echo DOCKERD-OK || echo DOCKERD-FAIL' 2>&1 | Out-String)
+  if ($dkBoot -notmatch 'DOCKERD-OK') { throw ('DOCKER-DAEMON-FAIL after the default-user restart: ' + (($dkBoot -replace "`r?`n", ' | ').Trim())) }
+  $dkUser = (& wsl -d $dkDistro -- whoami 2>&1 | Out-String).Trim()
+  Log ('DOCKER-WSL-DEFAULT user=' + $dkUser)
+  if ($dkUser -ne 'capuser') { throw ('DOCKER-WSL-NO-DEFAULT an interactive launch would land on "' + $dkUser + '" or prompt for a user; the [user] default in /etc/wsl.conf did not take') }
   $dkVer = (& wsl -d $dkDistro -u root -- bash -lc 'docker version --format "{{.Server.Version}}"; docker compose version --short' 2>&1 | Out-String)
   Log ('DOCKER-VERSIONS ' + (($dkVer -replace "`r?`n", ' ').Trim()))
   $dkV = (& wsl -d $dkDistro -- bash -lc $dkVerify 2>&1 | Out-String)
   $dkRc = $LASTEXITCODE
-  Log ('DOCKER-VERIFY rc=' + $dkRc + ' cmd=' + $dkVerify + ' out=' + (($dkV -replace "`r?`n", ' ').Trim().Substring(0, [Math]::Min(200, (($dkV -replace "`r?`n", ' ').Trim().Length))))
+  $dkVTxt = ($dkV -replace "`r?`n", ' ').Trim()
+  if ($dkVTxt.Length -gt 200) { $dkVTxt = $dkVTxt.Substring(0, 200) }
+  Log ('DOCKER-VERIFY rc=' + $dkRc + ' cmd=' + $dkVerify + ' out=' + $dkVTxt)
   if ($dkRc -ne 0) { throw ('DOCKER-VERIFY-FAIL rc=' + $dkRc + ' cmd=' + $dkVerify + ' :: ' + (($dkV -replace "`r?`n", ' ').Trim())) }
   $script:dockerSecs = [math]::Round(((Get-Date) - $dkT0).TotalSeconds, 1)
   Log ('DOCKER-SETUP-SECS=' + $script:dockerSecs)
   Log 'DOCKER-OK'
 } else { Log 'DOCKER-NONE the beatset declares no docker' }
+
+# ---------------- DOCKER-RUN (Main, 31 Dec) ----------------
+# Lectures 51, 52, 55 and 60 are built where there is no Docker, so every docker line the content line
+# writes would be unasserted - a line nobody ever ran. This runs a lecture's own lines HERE, with the
+# same `wsl -d <distro> -- ` prefix the film uses, off camera, and writes their real stdout and stderr
+# to out/docker-l<lecture>.log so the content line can assert against output that exists. A line that
+# cannot run as written is recorded with its exit code and its error, never worked around: the content
+# line rewrites the line, this does not invent a stack.
+if ($bsPeek -and $bsPeek.dockerRuns) {
+  if (-not $dkDistro) { $dkDistro = 'Ubuntu' }
+  foreach ($dr in @($bsPeek.dockerRuns)) {
+    $drLec = [string]$dr.lecture
+    $drSh = New-Object System.Collections.Generic.List[string]
+    $drSh.Add('set +e')
+    # SETUP-THEN-CD (Main, 31 Dec, run 52959577885): setup ran after the cd, so every lecture stopped at
+    # === CWD-MISSING before the folder it was told to create existed. The setup builds the folder and
+    # its files; the cd comes after it, and still refuses loudly if the folder is not there afterwards.
+    # WSL-DOUBLE-PREFIX (Main, 31 Dec, run 52960536912): the whole script already runs INSIDE the distro,
+    # so a line that starts with `wsl -d Ubuntu -- ` was asking for wsl from inside Ubuntu, which has no
+    # wsl on PATH: every line died `wsl: command not found`, exit 127, and the logs looked like four
+    # broken lectures. The prefix is what the FILM types; here it is stripped and the rest runs in the
+    # shell the film would land in. The log still shows the line as the film will type it.
+    $drStrip = { param($t) $x = [string]$t; if ($x -match '^\s*wsl(\.exe)?\s') { $x = ($x -replace '^\s*wsl(\.exe)?\s+(-d\s+\S+\s+)?(-u\s+\S+\s+)?(--\s+)?', '') }; return $x }
+    foreach ($drS in @($dr.setup)) { if ($drS) { $drSh.Add((& $drStrip $drS)) } }
+    if ($dr.cwd) {
+      $drCw = ([string]$dr.cwd) -replace '\\', '/'
+      if ($drCw -match '^[A-Za-z]:') { $drCw = '/mnt/' + $drCw.Substring(0, 1).ToLower() + $drCw.Substring(2) }
+      $drSh.Add('cd ' + $drCw + ' || { echo "=== CWD-MISSING ' + $drCw + '"; exit 2; }')
+      $drSh.Add('echo "=== CWD $(pwd)"')
+    }
+    $drI = 0
+    foreach ($drL in @($dr.lines)) {
+      if (-not $drL) { continue }
+      $drI++
+      $drCmd = [string]$drL
+      if ($drCmd -notmatch '^wsl\s') { $drCmd = 'wsl -d ' + $dkDistro + ' -- ' + $drCmd }
+      $drSh.Add('echo "=== LINE ' + $drI + ': ' + ($drCmd -replace '"', "'") + '"')
+      $drSh.Add((& $drStrip $drCmd) + ' 2>&1')
+      $drSh.Add('echo "=== EXIT ' + $drI + ': $?"')
+    }
+    $drSh.Add('echo "=== DONE"')
+    $drBody = ($drSh -join "`n")
+    $drB64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($drBody))
+    # SCRIPT-ON-STDIN-EATEN (Main, 31 Dec, run 52961930065): the script arrived on stdin, and the first
+    # `docker compose exec -T` read stdin and ate the rest of it - lecture 51 stopped dead after line 2
+    # with no error, because there was nothing left to run. The script goes to a file now and runs from
+    # there, with stdin closed, so a command that reads stdin gets EOF instead of the rest of the script.
+    $drOut = (& wsl -d $dkDistro -- bash -c ('echo ' + $drB64 + ' | base64 -d > /tmp/dockerrun-' + $drLec + '.sh; bash /tmp/dockerrun-' + $drLec + '.sh < /dev/null') 2>&1 | Out-String)
+    # PROBE- prefix: the containment gate refuses any out/ file a probe creates that a film could write,
+    # and it was right to refuse these - they are probe artifacts and are now named as such.
+    $drFile = Join-Path $OutDir ('PROBE-docker-l' + $drLec + '.log')
+    [System.IO.File]::WriteAllText($drFile, $drOut)
+    $drOk = ([regex]::Matches($drOut, '=== EXIT \d+: 0')).Count
+    Log ('DOCKER-RUN lecture=' + $drLec + ' lines=' + $drI + ' ok=' + $drOk + ' fail=' + ($drI - $drOk) + ' bytes=' + $drOut.Length + ' log=out/PROBE-docker-l' + $drLec + '.log')
+    if ($drI -gt 0 -and $drOk -eq 0) { Log ('DOCKER-RUN-ALLFAIL lecture=' + $drLec + ' - not one line exited 0; read the log before treating any of it as a finding about the lecture') }
+  }
+} else { Log 'DOCKER-RUN none the beatset declares no dockerRuns' }
   # ---- PRESTAGE (off camera, before the shell opens) ----
   # Everything the take needs to exist before the first page - the project tree, the fixtures,
   # the settings - is built here, in the harness's own console, so the filmed terminal starts in
@@ -1678,6 +1753,12 @@ $script:pushFails = 0
 $script:lastPushAt = $null
 $script:curPage = ''
 $script:beats = 0
+# TYPED-ASSERT counters (Main, 31 Dec). See the BEAT-ASSERT block below.
+$script:typedBeats = 0
+$script:typedAsserted = 0
+$script:typedDeclared = @()
+$script:typedBare = @()
+$script:beatAssertFrom = 0
 $script:openOk = 0
 $script:openFail = 0
 $script:verifyFail = 0
@@ -2620,7 +2701,23 @@ $script:lastTerm = [IntPtr]::Zero
 # again, and before a program's input line we wait until the screen has stopped changing.
 # Both waits are real conditions with a timeout, and every one of them is logged.
 Add-Type -AssemblyName System.Drawing -ErrorAction SilentlyContinue
-$script:shellCmds = @('cd','ls','pwd','cat','python','python3','bash','sh','mkdir','touch','cp','mv','rm','rmdir','echo','wc','grep','sort','cut','head','tail','printf','clear','sleep','git','chmod','find','uniq','tr','diff','which','source','export','env','less','more','file','du','df','type','history','test','date','whoami','dirname','basename','xargs','sed','awk','tar','zip','unzip','nano','vim')
+# SHELL-CMDS (Main, 31 Dec, run 52947436187): this list decides whether a beat's last line is a
+# command, and only a line that is a command gets a CMD-END-WAIT. Run 52947436187 filmed three
+# `wsl ... docker ...` beats and produced NO CMD-END-WAIT at all - so the container's run time was
+# charged to the NEXT beat, which is the exact defect the wait exists to prevent, and the four Docker
+# lectures would have been measured as if their commands were free. The list was a hand-written set of
+# coreutils and it had never been asked about a tool the course teaches.
+# A beatset may also declare its own command words ("cmdWords": ["day-report"]) for a CLI the lecture
+# builds; nothing here can know those in advance.
+$script:shellCmds = @('cd','ls','pwd','cat','python','python3','bash','sh','mkdir','touch','cp','mv','rm','rmdir','echo','wc','grep','sort','cut','head','tail','printf','clear','sleep','git','chmod','find','uniq','tr','diff','which','source','export','env','less','more','file','du','df','type','history','test','date','whoami','dirname','basename','xargs','sed','awk','tar','zip','unzip','nano','vim',
+  'wsl','docker','docker-compose','podman','kubectl','helm','minikube',
+  'psql','sqlite3','pip','pip3','pipx','uv','poetry','npm','npx','node','yarn','pnpm','dbt','duckdb','jupyter',
+  'curl','wget','make','cmake','go','cargo','rustc','java','javac','mvn','dotnet','az','gh','terraform','ansible',
+  'jq','yq','code','open','explorer','start','winget','choco','scoop','7z','gzip','gunzip','tree','watch','time','nohup')
+if ($bsPeek -and $bsPeek.cmdWords) {
+  foreach ($cw in @($bsPeek.cmdWords)) { $w = ([string]$cw).Trim().ToLower(); if ($w -and ($script:shellCmds -notcontains $w)) { $script:shellCmds += $w } }
+  Log ('SHELL-CMDS-DECLARED n=' + @($bsPeek.cmdWords).Count)
+}
 
 function Push-Progress([string]$beat, [int]$done, [int]$total) {
   # PROGRESS-PUSH (Main, 30 Dec): the run log is only committed when the take ends, so a bad take
@@ -3524,6 +3621,22 @@ if (Test-Path $bsFile) {
           }
         }
       }
+      # CREATES (Main, 31 Dec): a beat that runs a command names the paths that command produces -
+      # `python start_app.py` makes the whole day-report project, `day-report` makes its log and its
+      # report. The dry run could see only what a beat WRITES, so it refused a film whose own commands
+      # build the tree it was checking: take 52975429288 died on six paths that 03_04 and 08_01 create.
+      # Same mechanism as `declares` above, under the name the beatset uses for it.
+      $crs = $b.creates
+      if ($crs) {
+        foreach ($cp in @($crs)) {
+          $ca = [string]$cp
+          if ($ca -notmatch '^/' -and $ca -notmatch '^[A-Za-z]:') { $ca = "$beatCwd/$ca" }
+          $ca = ($ca -replace '^/c/','C:/') -replace '//','/'
+          try { $ca = ([System.IO.Path]::GetFullPath($ca)) -replace '\\','/' } catch { }
+          $willExist[$ca.ToLower()] = 1
+          $written++
+        }
+      }
       # pass 2: what this beat needs
       $ranPython = $false
       $beatCwd = $dryCwd
@@ -3577,6 +3690,12 @@ if (Test-Path $bsFile) {
           # a folder is not always named on its own line: `save:scripts/read.py` creates scripts/.
           # Without this, `cd scripts` was refused on a folder the run itself had just made.
           if (-not $ok) { foreach ($k in @($willExist.Keys)) { if ($k.StartsWith($key + '/')) { $ok = $true; break } } }
+          if (-not $ok -and ($null -ne $b.allow_fail -or @($b.fails_by_design).Count -gt 0)) {
+            # DESIGNED-ABSENCE (Main, 31 Dec): a beat that declares a failure on this path is telling us
+            # the path is not there - 01_03's `cat out/report.csv` is the whole point of that beat. The
+            # dry run requiring it made the gate contradict the beatset it was checking.
+            $ok = $true
+          }
           if (-not $ok) { $dryFails += ('beat ' + $b.id + ': missing ' + $abs + '  (from: ' + $c + ')') }
         }
       }
@@ -3750,6 +3869,12 @@ if ($want -eq 'PROBE') {
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
     # judge the PREVIOUS beat before this one touches the screen (and once more at take end for the last)
     Check-BeatOutcome
+    # SLICE-FROM-BEAT-START (31 Dec): a beat's output is what appears after the beat starts. The slice
+    # used to begin where the PREVIOUS beat's check ended, so anything a previous command printed in the
+    # gap landed in this beat's slice - pip's "Successfully installed ..." arrived after 07_03 closed on
+    # screen stability and failed 07_04's silence, though 07_04 printed nothing. The comparison is
+    # untouched: a command that really prints still prints after its own BEAT_START and still fails.
+    try { if (Test-Path -LiteralPath $script:sessionLog) { $script:beatAssertFrom = @(Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue).Count } } catch { }
     $script:lastBeatId = [string]$b.id
     $script:lastBeatAllowFail = $b.allow_fail
     $script:lastBeatLines = @($b.lines)
@@ -4317,6 +4442,12 @@ if ($want -eq 'GUI') {
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
     # judge the PREVIOUS beat before this one touches the screen (and once more at take end for the last)
     Check-BeatOutcome
+    # SLICE-FROM-BEAT-START (31 Dec): a beat's output is what appears after the beat starts. The slice
+    # used to begin where the PREVIOUS beat's check ended, so anything a previous command printed in the
+    # gap landed in this beat's slice - pip's "Successfully installed ..." arrived after 07_03 closed on
+    # screen stability and failed 07_04's silence, though 07_04 printed nothing. The comparison is
+    # untouched: a command that really prints still prints after its own BEAT_START and still fails.
+    try { if (Test-Path -LiteralPath $script:sessionLog) { $script:beatAssertFrom = @(Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue).Count } } catch { }
     $script:lastBeatId = [string]$b.id
     $script:lastBeatAllowFail = $b.allow_fail
     $script:lastBeatLines = @($b.lines)
@@ -4958,6 +5089,18 @@ if ($want -eq 'GUI') {
             if (-not $beatFile) { $beatFile = [string]([string]$boOpen[0]).Substring(5) }
           }
           if (-not $beatFile -and $script:beatOpenPath) { $beatFile = [string]$script:beatOpenPath }
+          # DECLARED-FILE (Main, 31 Dec 19:29): the beatset names the file a typing beat edits, and
+          # until now nothing read it. On 16-P1 page 12 no beat on the page carried an open:, so the
+          # gate had no file to name, threw INDENT-GATE-NOFILE at page close, and the title check that
+          # proves the editor holds the right file never ran either - all 23 typing beats of that
+          # beatset were typed into whatever tab happened to be in front. The declaration is the
+          # beatset's own statement of the target, so it is a source for the gate; it is never a
+          # substitute for the proof. The title check below still runs, a declared file that is not on
+          # disk still fails at the save, and a beat that declares nothing still throws NOFILE.
+          if (-not $beatFile) {
+            $declFile = [string]$b.file
+            if ($declFile) { $beatFile = Resolve-RunPath $declFile }
+          }
           $expectLeaf = ''
           if ($beatFile) { $expectLeaf = [System.IO.Path]::GetFileName(($beatFile -replace '\\', '/')) }
           if ($expectLeaf) {
@@ -5020,6 +5163,10 @@ if ($want -eq 'GUI') {
           if ($script:beatOpenPath) { $pfileT = [string]$script:beatOpenPath }
           elseif ($script:openPath) { $pfileT = [string]$script:openPath }
           elseif ($script:pendingSavePath) { $pfileT = [string]$script:pendingSavePath }
+          # DECLARED-FILE, the type: route. Same rule as typeat:: the beat's own declaration is a
+          # source for the page-close disk check, so a page with no open: is measured instead of
+          # silently recorded against no file.
+          if (-not $pfileT -and $b.file) { $pfileT = Resolve-RunPath ([string]$b.file) }
           $script:pageTyped += @{ beat = [string]$b.id; text = [string]$typed; file = $pfileT }
           Log ('INDENT-PENDING beat=' + $b.id + ' kind=type chars=' + ([string]$typed).Length + ' file=[' + $pfileT + '] pending=' + $script:pageTyped.Count)
         } elseif ($st -match '^save:(.+)$') {
@@ -5247,6 +5394,13 @@ if ($want -eq 'GUI') {
       # its explorer edge and its toasts cannot appear inside the crop
       if ($script:codeHwnd -ne [IntPtr]::Zero) { try { [void][Win]::ShowWindow($script:codeHwnd, 6) } catch { }; Start-Sleep -Milliseconds 600 }
       $th = Get-Term
+      # PROC-BASE-BEFORE-BEAT (31 Dec): the process-tree baseline was captured at the START OF THE WAIT,
+      # by which time the beat's command was already running - so the command's own process sat in the
+      # baseline, `live` was always empty, and proc-tree never fired once: proc_seen=False on every beat
+      # of every take, and a quiet pip closed its beat before printing its last line. The baseline is
+      # what the terminal owned BEFORE this beat typed.
+      $script:procBaseBefore = @()
+      try { if ($th -ne [IntPtr]::Zero) { $script:procBaseBefore = @(Get-DescendantPids ([Win]::PidOf($th))) } } catch { $script:procBaseBefore = @() }
       if ($th -ne [IntPtr]::Zero) { [void][Win]::ForceForeground($th); Start-Sleep -Milliseconds 900 }
       # a windowed mintty puts its own title bar inside the crop (seen on cues 18 and 23 of the first
       # lecture-five take). maximise and assert the rect before typing, and say so in the log.
@@ -5374,7 +5528,11 @@ if ($want -eq 'GUI') {
           $procSeen = $false
           $procQuiet = 0
           $procPolls = 0
-          if ($rootPid -gt 0) { try { $procBase = @(Get-DescendantPids $rootPid) } catch { $procBase = @() } }
+          if ($rootPid -gt 0) {
+            # the baseline taken before this beat typed, when there is one (see PROC-BASE-BEFORE-BEAT)
+            if (@($script:procBaseBefore).Count -gt 0) { $procBase = @($script:procBaseBefore) }
+            else { try { $procBase = @(Get-DescendantPids $rootPid) } catch { $procBase = @() } }
+          }
           $tw = Get-Date
           $signal = ''
           $bandStable = 0
@@ -5383,8 +5541,12 @@ if ($want -eq 'GUI') {
           $prevInk = -1
           $maxInkSeen = 0
           $bandSeq = @()
+          $liveP = @()
           $budgetSec = 90
-          for ($si = 0; $si -lt 14; $si++) {
+          # 130 polls at 700 ms is the 90 s budget, checked inside the loop; the old bound of 14 was
+          # 10 s, which was enough while the only signal was the band and is not enough for a process
+          # that is genuinely running (PROC-TREE now fires, and a pip install can take 20 s).
+          for ($si = 0; $si -lt 130; $si++) {
             if ((((Get-Date) - $tw).TotalSeconds) -ge $budgetSec) { break }
             if ($rootPid -gt 0) {
               $procPolls++
@@ -5412,10 +5574,28 @@ if ($want -eq 'GUI') {
               $prevBand = $band
               $lastBand = $band
             }
-            if ($bandStable -ge 3) { $signal = 'band-prompt'; break }
+            # PROC-BEATS-BAND (31 Dec): a still screen is not a finished command. With the baseline now
+            # taken before the beat typed, proc_seen is finally true while pip runs - but the band went
+            # stable after 1.5 s of pip's silence and closed the beat anyway, six polls in, and pip's
+            # last line landed in the next beat. While a process we have SEEN is still alive, the band
+            # is not evidence that the command ended.
+            if ($bandStable -ge 3 -and -not ($procSeen -and (@($liveP).Count -gt 0))) { $signal = 'band-prompt'; break }
             Start-Sleep -Milliseconds 700
           }
           if (-not $signal) { if ($maxInkSeen -ge 3) { $signal = 'band-moving' } else { $signal = 'blank' } }
+          # PROC-DIAG (Main, 31 Dec): proc_seen has been False on every beat of every take on this
+          # runner, so the process-tree signal never fires and a quiet pip looks finished. One line per
+          # beat, at the moment the beat closes, saying what each way of looking at the process returns:
+          # the harness's own descendant walk, its busy count, and WMI filtered on the terminal's pid.
+          if (-not $procSeen -and $rootPid -gt 0) {
+            $dgKids = -1; try { $dgKids = @(Get-DescendantPids $rootPid).Count } catch { $dgKids = -2 }
+            $dgBusy = -1; try { $dgBusy = [int](Get-ProcBusy $rootPid) } catch { $dgBusy = -2 }
+            $dgWmi = -1
+            try { $dgWmi = @(Get-CimInstance Win32_Process -Filter ('ParentProcessId=' + $rootPid) -ErrorAction Stop).Count } catch { $dgWmi = -2 }
+            $dgShell = -1
+            try { $dgShell = @(Get-Process -Name bash -ErrorAction SilentlyContinue).Count } catch { $dgShell = -2 }
+            Log ('PROC-DIAG beat=' + $b.id + ' root_pid=' + $rootPid + ' descendants=' + $dgKids + ' busy=' + $dgBusy + ' wmi_children=' + $dgWmi + ' bash_procs=' + $dgShell + ' signal=' + $signal)
+          }
           $wsec = [math]::Round(((Get-Date) - $tw).TotalSeconds, 2)
           # BEAT-ANCHOR source: this is the moment the screen stopped changing for this command,
           # whether the wait settled or fell back to CMD-UNVERIFIED. The beat that follows is anchored
@@ -5803,6 +5983,91 @@ if ($want -eq 'GUI') {
       if ([int]$script:beatTypedChars -lt [int]$wantChars) {
         Log ('TYPED-SHORT beat=' + $b.id + ' typed=' + [int]$script:beatTypedChars + ' declared=' + $wantChars)
         throw ('TYPED-SHORT ' + $b.id + ': typed ' + [int]$script:beatTypedChars + ' characters against ' + $wantChars + ' declared')
+      }
+    }
+    # ---------------- BEAT-ASSERT (Main, 31 Dec, from run 52948952567) ----------------
+    # TYPED-CHECK above proves the keys reached the terminal. It does not prove anything RAN, and on
+    # that run it reported matched=1 for a beat whose command was typed into a WSL password prompt
+    # while the take reported PASS. The only output comparison in the harness was the per-page
+    # expect, which never runs on a beatset that declares no pages - so the take was green on typing.
+    # A beat that types a command must now declare something that exists only if the command ran:
+    # expectLines (compared against what the filmed terminal actually printed, exact characters from
+    # the tee'd session log - no OCR), or expect/afterSha (a file the beat writes, checked by the
+    # file gates). A beat whose output genuinely cannot be predicted is allowed to exist, but it must
+    # say so with typedOnly:true, it is printed by name, and it is never counted as evidence that
+    # anything ran.
+    if ($declLines.Count -gt 0) {
+      $script:typedBeats++
+      $bExp = @()
+      foreach ($one in @($b.expectLines)) { if ([string]$one -and ([string]$one).Trim()) { $bExp += [string]$one } }
+      $bHasFile = (([string]$b.expect).Trim().Length -gt 0) -or ($null -ne $b.afterSha)
+      $slAll = @()
+      if (Test-Path -LiteralPath $script:sessionLog) { $slAll = @(Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue) }
+      $from = [Math]::Min([int]$script:beatAssertFrom, $slAll.Count)
+      $slice = (@($slAll | Select-Object -Skip $from) | ForEach-Object { [string]$_ }) -join "`n"
+      # BEAT-EXPECT-SETTLE (Main, 31 Dec, from run 52951614687): the terminal writes its output a
+      # moment after the prompt band settles, so a beat read at the instant the wait returns can miss
+      # text that is already on its way. The read is repeated for up to 6 s. The check is not
+      # relaxed, only given the time the film itself gives it - the text still has to be there.
+      $miss = @()
+      for ($sa = 0; $sa -lt 30; $sa++) {
+        $miss = @()
+        foreach ($one in $bExp) { if ($slice.IndexOf([string]$one, [StringComparison]::OrdinalIgnoreCase) -lt 0) { $miss += [string]$one } }
+        if ($miss.Count -eq 0) { break }
+        Start-Sleep -Milliseconds 200
+        $slAll = @()
+        if (Test-Path -LiteralPath $script:sessionLog) { $slAll = @(Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue) }
+        $slice = (@($slAll | Select-Object -Skip $from) | ForEach-Object { [string]$_ }) -join "`n"
+      }
+      $script:beatAssertFrom = $slAll.Count
+      if ($bExp.Count -gt 0) {
+        if ($miss.Count -gt 0) {
+          $missText = (@($miss) | ForEach-Object { [string]$_ }) -join ' | '
+          Log ('BEAT-EXPECT-MISMATCH beat=' + $b.id + ' missing=' + $missText + ' sliceChars=' + $slice.Length)
+          throw ('BEAT-EXPECT-MISMATCH ' + $b.id + ': the beat typed a command and the terminal does not print ' + $missText + ' - a typed command is not evidence that it ran')
+        }
+        $script:typedAsserted++
+        Log ('BEAT-EXPECT-OK beat=' + $b.id + ' lines=' + $bExp.Count + ' sliceChars=' + $slice.Length + ' source=session-log')
+      } elseif ([bool]$b.expectsSilence) {
+        # EXPECTS-SILENCE (Main, 31 Dec): a command that prints nothing at all - mkdir, cd, git restore -
+        # has a stable, checkable result: the screen goes straight to the next prompt. That is a real
+        # assertion and refusing it would push people into inventing text to satisfy a gate. It fails
+        # if the command DID print something, and it names what it printed.
+        # ASCII-ONLY (31 Dec): the captured prompt line arrives as `(.venv) /c/course/16/day-report $ ` plus
+        # two replacement characters, so it did not match the prompt rule and a silence beat failed on its
+        # own prompt. The kit prints ASCII only; anything outside it is a capture artefact, not output.
+        $slLines = @(($slice -replace "`r", '') -split "`n" | ForEach-Object { ([string]$_ -replace '\x1b\[[0-9;?]*[a-zA-Z]', '' -replace '[^\x20-\x7E]', '').Trim() } | Where-Object { $_ })
+        $echo = @($declLines | ForEach-Object { ([string]$_).Trim() })
+        $extra = @($slLines | Where-Object { $t = [string]$_; ($echo -notcontains $t) -and -not (($t -match '[$#]\s*$') -and ($t.Length -lt 60)) })
+        if ($extra.Count -gt 0) {
+          $exTxt = (@($extra | Select-Object -First 3) | ForEach-Object { [string]$_ }) -join ' / '
+          Log ('BEAT-SILENCE-MISMATCH beat=' + $b.id + ' printed=' + $exTxt)
+          throw ('BEAT-SILENCE-MISMATCH ' + $b.id + ': the beat declares expectsSilence and the terminal printed: ' + $exTxt)
+        }
+        $script:typedAsserted++
+        Log ('BEAT-SILENCE-OK beat=' + $b.id + ' lines=' + $slLines.Count)
+      } elseif ([bool]$b.expectsEdit) {
+        # EXPECTS-EDIT (Main, 31 Dec): an edit beat prints nothing; the assertion is the line it leaves in
+        # the file. The file gate owns that check, so it counts here only when the beat names the file it
+        # edits (expect: path, or save: in gui, or afterSha). Declared with nothing to check it against,
+        # it is not an assertion and it is counted as bare - a declaration is not a measurement.
+        $editChecked = (([string]$b.expect).Trim().Length -gt 0) -or ($null -ne $b.afterSha) -or (@($b.gui | Where-Object { ([string]$_).StartsWith('save:') }).Count -gt 0)
+        if ($editChecked) {
+          $script:typedAsserted++
+          Log ('BEAT-ASSERT-EDIT beat=' + $b.id + ' checked by the file gate (expect/save/afterSha present)')
+        } else {
+          $script:typedBare += [string]$b.id
+          Log ('BEAT-ASSERT-EDIT-NOFILE beat=' + $b.id + ' declares expectsEdit but names no file to check it against - counted as bare')
+        }
+      } elseif ($bHasFile) {
+        $script:typedAsserted++
+        Log ('BEAT-ASSERT-VIA-FILE beat=' + $b.id + ' expect=' + [string]$b.expect + ' afterSha=' + ([string]$b.afterSha).Length)
+      } elseif ([bool]$b.typedOnly) {
+        $script:typedDeclared += [string]$b.id
+        Log ('BEAT-EXPECT-DECLARED-NONE beat=' + $b.id + ' typedOnly=true - this beat is not evidence that anything ran')
+      } else {
+        $script:typedBare += [string]$b.id
+        Log ('BEAT-EXPECT-NONE beat=' + $b.id + ' typed a command and declares no output - not a pass unless the beat declares typedOnly:true')
       }
     }
     $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, ((($b.gui + $b.lines) | Where-Object { $_ }) -join ' ; '))
@@ -6240,9 +6505,15 @@ try {
 # every beat, OPEN-FAIL, INDENT-GATE, the geometry check and CAPTAKE - has already run.
 $unassertedNames = @($script:pageDeclared.Keys | Where-Object { -not $script:pageDeclared[$_] } | Sort-Object)
 if ($unassertedNames.Count -gt 0) { Log ('PAGE-EXPECT-NONE pages=' + $unassertedNames.Count + ' of ' + $script:pageDeclared.Count + ' names=' + ($unassertedNames -join ',')) }
+# TYPED-ASSERT (Main, 31 Dec): the counts go on the verdict in its own words, and a take with a
+# typed command that asserts nothing cannot report PASS. unasserted= counts PAGES; a beatset with
+# no pages read unasserted=0 while asserting nothing at all, which is the same empty green.
+if ($script:pageDeclared.Count -eq 0) { Log 'PAGE-EXPECT-NONE-TOTAL pages=0 - no page declares an expectation; unasserted=0 above counts pages and is empty here' }
+Log ('TYPED-ASSERT typed=' + [int]$script:typedBeats + ' asserted=' + [int]$script:typedAsserted + ' declared=' + $script:typedDeclared.Count + ' bare=' + $script:typedBare.Count)
+if ($script:typedBare.Count -gt 0) { throw ('TYPED-UNASSERTED ' + $script:typedBare.Count + ' beat(s) type a command and assert nothing that proves it ran: ' + (@($script:typedBare) -join ',') + ' - declare expectLines, expect or afterSha on them, or declare typedOnly:true if the output cannot be predicted') }
 $pcPass = Get-ProbeContainment
 if ($pcPass) { throw $pcPass }
-Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count + ' uncleared=' + [int]$script:clearUncleared + ' unmeasured=' + [int]$script:unmeasuredChecks + ' unasserted=' + [int](@($script:pageDeclared.Keys | Where-Object { -not $script:pageDeclared[$_] }).Count) + ' pages=' + [int]$script:pageDeclared.Count + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }) + ' empty_s=' + $(if ($null -ne $script:emptyTotal) { $script:emptyTotal } else { 'none' }) + ' empty_longest_s=' + $(if ($null -ne $script:emptyLongest) { $script:emptyLongest } else { 'none' }))
+Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count + ' uncleared=' + [int]$script:clearUncleared + ' unmeasured=' + [int]$script:unmeasuredChecks + ' unasserted=' + [int](@($script:pageDeclared.Keys | Where-Object { -not $script:pageDeclared[$_] }).Count) + ' typed=' + [int]$script:typedBeats + ' typed_asserted=' + [int]$script:typedAsserted + ' typed_declared=' + $script:typedDeclared.Count + ' pages=' + [int]$script:pageDeclared.Count + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }) + ' empty_s=' + $(if ($null -ne $script:emptyTotal) { $script:emptyTotal } else { 'none' }) + ' empty_longest_s=' + $(if ($null -ne $script:emptyLongest) { $script:emptyLongest } else { 'none' }))
 # VERDICT-SELF-DESCRIBING (Main, 31 Dec): the log line already carried the clip's md5 and length; the
 # verdict file did not, so a reader holding only the verdict could not tell which clip it describes or
 # check the bytes. The file that says PASS now names the run AND the clip it is about.
