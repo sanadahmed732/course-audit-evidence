@@ -870,13 +870,16 @@ if ($bsPeek -and $bsPeek.dockerRuns) {
     $drLec = [string]$dr.lecture
     $drSh = New-Object System.Collections.Generic.List[string]
     $drSh.Add('set +e')
+    # SETUP-THEN-CD (Main, 31 Dec, run 52959577885): setup ran after the cd, so every lecture stopped at
+    # === CWD-MISSING before the folder it was told to create existed. The setup builds the folder and
+    # its files; the cd comes after it, and still refuses loudly if the folder is not there afterwards.
+    foreach ($drS in @($dr.setup)) { if ($drS) { $drSh.Add([string]$drS) } }
     if ($dr.cwd) {
       $drCw = ([string]$dr.cwd) -replace '\\', '/'
       if ($drCw -match '^[A-Za-z]:') { $drCw = '/mnt/' + $drCw.Substring(0, 1).ToLower() + $drCw.Substring(2) }
       $drSh.Add('cd ' + $drCw + ' || { echo "=== CWD-MISSING ' + $drCw + '"; exit 2; }')
       $drSh.Add('echo "=== CWD $(pwd)"')
     }
-    foreach ($drS in @($dr.setup)) { if ($drS) { $drSh.Add([string]$drS) } }
     $drI = 0
     foreach ($drL in @($dr.lines)) {
       if (-not $drL) { continue }
@@ -891,10 +894,12 @@ if ($bsPeek -and $bsPeek.dockerRuns) {
     $drBody = ($drSh -join "`n")
     $drB64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($drBody))
     $drOut = (& wsl -d $dkDistro -- bash -c ('echo ' + $drB64 + ' | base64 -d | bash') 2>&1 | Out-String)
-    $drFile = Join-Path $OutDir ('docker-l' + $drLec + '.log')
+    # PROBE- prefix: the containment gate refuses any out/ file a probe creates that a film could write,
+    # and it was right to refuse these - they are probe artifacts and are now named as such.
+    $drFile = Join-Path $OutDir ('PROBE-docker-l' + $drLec + '.log')
     [System.IO.File]::WriteAllText($drFile, $drOut)
     $drOk = ([regex]::Matches($drOut, '=== EXIT \d+: 0')).Count
-    Log ('DOCKER-RUN lecture=' + $drLec + ' lines=' + $drI + ' ok=' + $drOk + ' fail=' + ($drI - $drOk) + ' bytes=' + $drOut.Length + ' log=out/docker-l' + $drLec + '.log')
+    Log ('DOCKER-RUN lecture=' + $drLec + ' lines=' + $drI + ' ok=' + $drOk + ' fail=' + ($drI - $drOk) + ' bytes=' + $drOut.Length + ' log=out/PROBE-docker-l' + $drLec + '.log')
   }
 } else { Log 'DOCKER-RUN none the beatset declares no dockerRuns' }
   # ---- PRESTAGE (off camera, before the shell opens) ----
