@@ -168,6 +168,7 @@ echo "=== LINE 17_06 [pwd=$(pwd)]"
 git commit -m "Report by region and save it"
 echo "=== EXIT 17_06: $?"
 python ../camera_app.py 1; echo "CAMERA 1 rc=$?"
+echo "=== CLI-BEFORE-21_01 (lines 15-26)"; sed -n "15,26p" src/day_report/cli.py; echo "=== CLI-END"; md5sum src/day_report/cli.py ../camera_app.py
 echo "=== LINE 21_01 [pwd=$(pwd)]"
 python ../check_app.py --part 1
 echo "=== EXIT 21_01: $?"
