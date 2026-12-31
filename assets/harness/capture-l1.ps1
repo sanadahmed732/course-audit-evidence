@@ -5731,7 +5731,12 @@ if ($mkvLen -lt 10000) { throw 'RECORDER_EMPTY' }
           # assigned in one place and read in another can be reassigned in a third; the path that is
           # about to be written is the only place that cannot be wrong.
           $takeName = $Id
-          if ($script:probeMode) { $takeName = 'PROBE' }
+          # PROBE-TAKE-NAME (Main, 31 Dec, run 52930273884): naming the take PROBE.mp4 made the
+          # copy that produces the clip a copy of a file onto itself - "Cannot overwrite the item
+          # out\PROBE.mp4 with itself" - so the probe died in the copy it was built to exercise.
+          # The take keeps a raw name and the copy still runs: a probe that skips the copy proves
+          # nothing about the copy, which is the step that wrote a film's filename twice.
+          if ($script:probeMode) { $takeName = 'PROBE-take' }
           $take = Join-Path $OutDir ($takeName + '.mp4')
 $vfArg = $null
 Log ('CROP-GEOM effective=' + $ClientW + 'x' + $ClientH + ' fullscreen=' + ($ClientW -eq 1920 -and $ClientH -eq 1080) + ' take=1680x640')
@@ -5983,7 +5988,7 @@ Log ('CAPTURE_COMMITTED=' + $line)
 try { Stop-Transcript | Out-Null } catch { }
 git config user.name capture-bot
 git config user.email capture-bot@users.noreply.github.com
-foreach ($f in @('t3','t15','t30')) { $src = Join-Path $OutDir ($Id + '-' + $f + '.png'); if (Test-Path $src) { Copy-Item $src (Join-Path $OutDir ($capId + '-' + $f + '.png')) -Force } }
+foreach ($f in @('t3','t15','t30')) { $src = Join-Path $OutDir ($Id + '-' + $f + '.png'); $dst = Join-Path $OutDir ($capId + '-' + $f + '.png'); if ((Test-Path $src) -and ($src -ne $dst)) { Copy-Item $src $dst -Force } }
 # dump the finished project scripts as evidence, so a later take can start from this exact state
 $stateDir = Join-Path $OutDir 'state'
 New-Item -ItemType Directory -Force -Path $stateDir | Out-Null
