@@ -1485,7 +1485,12 @@ Log 'CLEARED_LAUNCHER'
 Start-Sleep -Milliseconds 700
 $udd = Join-Path $env:TEMP 'vscode-editor-profile'
 New-Item -ItemType Directory -Force (Join-Path $udd 'User') | Out-Null
-$settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.autoIndentOnPaste":false,"editor.formatOnType":false,"editor.trimAutoWhitespace":false,"editor.wordWrap":"on","editor.wordWrapColumn":400,"editor.autoClosingBrackets":"never","editor.autoClosingQuotes":"never","editor.autoClosingOvertype":"never","editor.autoSurround":"never","editor.tabSize":4,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
+# WRAP-MODE (Main, 30 Dec, second pass): "on" wraps at the VIEWPORT, so wordWrapColumn is
+# ignored and a 90-character line still wraps at the window width - {END} then goes to the end
+# of the visual line and the next {ENTER} splits the line in two. Run 52841093649 logged
+# WRAP-READBACK wordWrap=on wordWrapColumn=400 and died the same way as the take before it.
+# "wordWrapColumn" is the mode that honours the column; at 400 nothing a lecture types wraps.
+$settings = '{"files.eol":"\r\n","editor.autoIndent":"none","editor.autoIndentOnPaste":false,"editor.formatOnType":false,"editor.trimAutoWhitespace":false,"editor.wordWrap":"wordWrapColumn","editor.wordWrapColumn":400,"editor.autoClosingBrackets":"never","editor.autoClosingQuotes":"never","editor.autoClosingOvertype":"never","editor.autoSurround":"never","editor.tabSize":4,"editor.insertSpaces":true,"editor.fontSize":24,"editor.fontFamily":"Consolas","workbench.startupEditor":"none","extensions.ignoreRecommendations":true,"extensions.showRecommendationsOnlyOnDemand":false,"workbench.tips.enabled":false,"update.showReleaseNotes":false,"window.zoomLevel":1,"git.enabled":false,"telemetry.telemetryLevel":"off","editor.minimap.enabled":false,"editor.renderWhitespace":"none","workbench.tips.enabled":false,"security.workspace.trust.enabled":false,"editor.quickSuggestions":false,"editor.acceptSuggestionOnEnter":"off","editor.inlineSuggest.enabled":false,"editor.wordBasedSuggestions":"off","editor.suggestOnTriggerCharacters":false,"editor.parameterHints.enabled":false,"chat.disableAIFeatures":true,"chat.commandCenter.enabled":false,"workbench.secondarySideBar.defaultVisibility":"hidden","workbench.activityBar.location":"top","workbench.editor.showTabs":"single","window.commandCenter":false,"workbench.layoutControl.enabled":false,"breadcrumbs.enabled":true}'
 [System.IO.File]::WriteAllText((Join-Path $udd 'User\settings.json'), $settings, $u)
 # WRAP-READBACK (Main, 30 Dec): {END} goes to the end of the VISUAL line while word wrap is on, so the
 # next {ENTER} cuts a long typed line in two - l41p2 Q06_C2 split a 90-character answer at column 76
@@ -1500,7 +1505,7 @@ $wCol = ''
 if ($wtxt -match '"editor\.wordWrap"\s*:\s*"([^"]*)"') { $wWrap = $matches[1] }
 if ($wtxt -match '"editor\.wordWrapColumn"\s*:\s*(\d+)') { $wCol = $matches[1] }
 Log ('WRAP-READBACK file=' + $wsj + ' wordWrap=' + $wWrap + ' wordWrapColumn=' + $wCol)
-if ($wWrap -ne 'on' -or $wCol -ne '400') {
+if ($wWrap -ne 'wordWrapColumn' -or $wCol -ne '400') {
   throw ('WRAP-READBACK-FAIL wordWrap=' + $wWrap + ' wordWrapColumn=' + $wCol + ' - a long typed line would be split at the wrap column and the next {ENTER} would cut it in two')
 }
 
@@ -1978,6 +1983,61 @@ function Check-Or-Repair([string]$path, $want, [string]$beat) {
     }
   }
   Check-Lines $path $want
+}
+
+function Repair-TypedTail([string]$path, [string]$beat) {
+  # TYPE-TAIL (Main, 31 Dec): run 52841093649 typed a 90-character line and the file kept 78 - the
+  # last twelve, `["prefix"])]`, never landed, and the save went ahead. The settle made that rarer,
+  # not impossible. This reads the FILE after the save: if the line the page typed is present as a
+  # strict prefix, it puts the caret at the end of that line, types only the missing tail, saves,
+  # and reads the file again. It trusts no buffer, no clipboard and no byte count - the file decides.
+  # A line it cannot find at all is reported and left alone, so INDENT-GATE still fails honestly.
+  if (-not $path -or -not (Test-Path -LiteralPath $path)) { return }
+  if (-not $script:pageTyped -or $script:pageTyped.Count -eq 0) { return }
+  $entry = $null
+  for ($i = $script:pageTyped.Count - 1; $i -ge 0; $i--) {
+    $cand = $script:pageTyped[$i]
+    if ([string]$cand.file -eq [string]$path) { $entry = $cand; break }
+  }
+  if (-not $entry) { $entry = $script:pageTyped[$script:pageTyped.Count - 1] }
+  $txt = [string]$entry.text
+  if (-not $txt) { return }
+  $want = ''
+  foreach ($ln in ($txt -split "`n")) { if ($ln.Trim().Length -gt 0) { $want = $ln } }
+  if (-not $want) { return }
+  $want = $want.TrimEnd()
+  $gl = @((([System.IO.File]::ReadAllText($path)) -replace "`r`n", "`n").TrimEnd("`n") -split "`n")
+  for ($i = 0; $i -lt $gl.Count; $i++) {
+    if ([string]$gl[$i].TrimEnd() -eq $want) { Log ('TYPE-TAIL-OK beat=' + $beat + ' line=' + ($i + 1) + ' len=' + $want.Length); return }
+  }
+  $idx = -1
+  for ($i = 0; $i -lt $gl.Count; $i++) {
+    $ln = [string]$gl[$i].TrimEnd()
+    if ($ln.Length -ge 20 -and $want.StartsWith($ln)) { $idx = $i }
+  }
+  if ($idx -lt 0) {
+    Log ('TYPE-TAIL-NOTFOUND beat=' + $beat + ' want_len=' + $want.Length + ' lines=' + $gl.Count)
+    return
+  }
+  $got = [string]$gl[$idx].TrimEnd()
+  $tail = $want.Substring($got.Length)
+  Log ('TYPE-TAIL-SHORT beat=' + $beat + ' line=' + ($idx + 1) + ' want=' + $want.Length + ' got=' + $got.Length + ' retype=' + $tail.Length)
+  for ($attempt = 1; $attempt -le 2; $attempt++) {
+    if ($script:codeHwnd -ne [IntPtr]::Zero) { try { [void][Win]::ForceForeground($script:codeHwnd) } catch { }; Start-Sleep -Milliseconds 300 }
+    [System.Windows.Forms.SendKeys]::SendWait('^g'); Start-Sleep -Milliseconds 450
+    [System.Windows.Forms.SendKeys]::SendWait([string]($idx + 1)); Start-Sleep -Milliseconds 300
+    [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 450
+    [System.Windows.Forms.SendKeys]::SendWait('{END}'); Start-Sleep -Milliseconds 300
+    TypeText $tail 60
+    Start-Sleep -Milliseconds (600 + [int]([Math]::Min(2400, $tail.Length * 20)))
+    Save-Editor $beat
+    $g2 = @((([System.IO.File]::ReadAllText($path)) -replace "`r`n", "`n").TrimEnd("`n") -split "`n")
+    $ok = $false
+    for ($i = 0; $i -lt $g2.Count; $i++) { if ([string]$g2[$i].TrimEnd() -eq $want) { $ok = $true; break } }
+    if ($ok) { Log ('TYPE-TAIL-OK beat=' + $beat + ' attempt=' + $attempt + ' line=' + ($idx + 1)); return }
+    Log ('TYPE-TAIL-RETRY beat=' + $beat + ' attempt=' + $attempt)
+  }
+  throw ('TYPE-TAIL-FAIL ' + $beat + ': line ' + ($idx + 1) + ' of ' + $path + ' is still shorter than what the page typed')
 }
 
 function Save-Editor([string]$beat) {
@@ -4665,8 +4725,13 @@ if ($want -eq 'GUI') {
           FocusCode
           $tat = $matches[1]
           TypeText $tat
-          Start-Sleep -Milliseconds 600
-          Log ('GUI=typeat len=' + $tat.Length)
+          # TYPE-SETTLE (Main, 30 Dec): a 90-character payload lost its last 12 characters in run
+          # 52841093649 - the file kept `...key.startswith(r` and the save went ahead. The typing had
+          # not finished landing when the save fired. The settle scales with the payload: a long line
+          # needs longer than a short one, and a fixed 600 ms was chosen for short ones.
+          $settleMs = 600 + [int]([Math]::Min(2400, $tat.Length * 20))
+          Start-Sleep -Milliseconds $settleMs
+          Log ('GUI=typeat len=' + $tat.Length + ' settleMs=' + $settleMs)
           # INDENT-GATE (Main, 30 Dec): the screen must hold the line the beatset asked for, spaces
           # included. 11/2 filmed 26 s of IndentationError because nothing compared the typed text
           # with the line that ended up in the buffer. Read the current line and compare it.
@@ -4907,6 +4972,11 @@ if ($want -eq 'GUI') {
               $script:pendingOpenLeaf = $null
               # the file exists now: the page's typed lines are compared against it from disk
               $script:beatOpenPath = [string]$fp
+              # TYPE-TAIL before the gate: the gate keeps its exact behaviour and fails a line
+              # that is still short; this only stops a page failing for characters the editor
+              # dropped after they were typed.
+              Repair-TypedTail $fp $b.id
+
               Check-PageIndent 'save'
               Check-PendingExpects 'save'
               $raw = ''
