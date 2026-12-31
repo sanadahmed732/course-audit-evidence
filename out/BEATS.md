@@ -1,3 +1,3 @@
 | beat | starts at (s) | lines |
 |---|---|---|
-| DOCKER_CHECK | 7.793 | wait:500 ; docker --version @1500 ; docker run --rm hello-world @4000 |
+| Q26_C3 | 7.541 | termfocus ; wait:500 ; echo band-one ; echo band-two |
