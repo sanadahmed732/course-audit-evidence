@@ -832,7 +832,9 @@ if ($bsPeek -and $bsPeek.docker) {
   Log ('DOCKER-VERSIONS ' + (($dkVer -replace "`r?`n", ' ').Trim()))
   $dkV = (& wsl -d $dkDistro -- bash -lc $dkVerify 2>&1 | Out-String)
   $dkRc = $LASTEXITCODE
-  Log ('DOCKER-VERIFY rc=' + $dkRc + ' cmd=' + $dkVerify + ' out=' + (($dkV -replace "`r?`n", ' ').Trim().Substring(0, [Math]::Min(200, (($dkV -replace "`r?`n", ' ').Trim().Length))))
+  $dkVTxt = ($dkV -replace "`r?`n", ' ').Trim()
+  if ($dkVTxt.Length -gt 200) { $dkVTxt = $dkVTxt.Substring(0, 200) }
+  Log ('DOCKER-VERIFY rc=' + $dkRc + ' cmd=' + $dkVerify + ' out=' + $dkVTxt)
   if ($dkRc -ne 0) { throw ('DOCKER-VERIFY-FAIL rc=' + $dkRc + ' cmd=' + $dkVerify + ' :: ' + (($dkV -replace "`r?`n", ' ').Trim())) }
   $script:dockerSecs = [math]::Round(((Get-Date) - $dkT0).TotalSeconds, 1)
   Log ('DOCKER-SETUP-SECS=' + $script:dockerSecs)
