@@ -109,7 +109,7 @@ def cli(**pieces):
 
 
 files = {
-    "1": {"src/day_report/cli.py": cli(NAMES="by_region", LATE="    " + LAST)},
+    "1": {"src/day_report/cli.py": cli(NAMES="by_region", EARLY="        " + LAST)},
     "2": {
         "src/day_report/cli.py": cli(
             NAMES="by_region, pick_region", LATE="    " + LAST,
