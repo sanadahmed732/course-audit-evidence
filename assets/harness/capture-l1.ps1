@@ -2626,7 +2626,23 @@ $script:lastTerm = [IntPtr]::Zero
 # again, and before a program's input line we wait until the screen has stopped changing.
 # Both waits are real conditions with a timeout, and every one of them is logged.
 Add-Type -AssemblyName System.Drawing -ErrorAction SilentlyContinue
-$script:shellCmds = @('cd','ls','pwd','cat','python','python3','bash','sh','mkdir','touch','cp','mv','rm','rmdir','echo','wc','grep','sort','cut','head','tail','printf','clear','sleep','git','chmod','find','uniq','tr','diff','which','source','export','env','less','more','file','du','df','type','history','test','date','whoami','dirname','basename','xargs','sed','awk','tar','zip','unzip','nano','vim')
+# SHELL-CMDS (Main, 31 Dec, run 52947436187): this list decides whether a beat's last line is a
+# command, and only a line that is a command gets a CMD-END-WAIT. Run 52947436187 filmed three
+# `wsl ... docker ...` beats and produced NO CMD-END-WAIT at all - so the container's run time was
+# charged to the NEXT beat, which is the exact defect the wait exists to prevent, and the four Docker
+# lectures would have been measured as if their commands were free. The list was a hand-written set of
+# coreutils and it had never been asked about a tool the course teaches.
+# A beatset may also declare its own command words ("cmdWords": ["day-report"]) for a CLI the lecture
+# builds; nothing here can know those in advance.
+$script:shellCmds = @('cd','ls','pwd','cat','python','python3','bash','sh','mkdir','touch','cp','mv','rm','rmdir','echo','wc','grep','sort','cut','head','tail','printf','clear','sleep','git','chmod','find','uniq','tr','diff','which','source','export','env','less','more','file','du','df','type','history','test','date','whoami','dirname','basename','xargs','sed','awk','tar','zip','unzip','nano','vim',
+  'wsl','docker','docker-compose','podman','kubectl','helm','minikube',
+  'psql','sqlite3','pip','pip3','pipx','uv','poetry','npm','npx','node','yarn','pnpm','dbt','duckdb','jupyter',
+  'curl','wget','make','cmake','go','cargo','rustc','java','javac','mvn','dotnet','az','gh','terraform','ansible',
+  'jq','yq','code','open','explorer','start','winget','choco','scoop','7z','gzip','gunzip','tree','watch','time','nohup')
+if ($bsPeek -and $bsPeek.cmdWords) {
+  foreach ($cw in @($bsPeek.cmdWords)) { $w = ([string]$cw).Trim().ToLower(); if ($w -and ($script:shellCmds -notcontains $w)) { $script:shellCmds += $w } }
+  Log ('SHELL-CMDS-DECLARED n=' + @($bsPeek.cmdWords).Count)
+}
 
 function Push-Progress([string]$beat, [int]$done, [int]$total) {
   # PROGRESS-PUSH (Main, 30 Dec): the run log is only committed when the take ends, so a bad take
