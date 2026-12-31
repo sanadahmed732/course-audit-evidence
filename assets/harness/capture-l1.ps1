@@ -6017,7 +6017,10 @@ if ($want -eq 'GUI') {
         # has a stable, checkable result: the screen goes straight to the next prompt. That is a real
         # assertion and refusing it would push people into inventing text to satisfy a gate. It fails
         # if the command DID print something, and it names what it printed.
-        $slLines = @(($slice -replace "`r", '') -split "`n" | ForEach-Object { ([string]$_ -replace '\x1b\[[0-9;?]*[a-zA-Z]', '').Trim() } | Where-Object { $_ })
+        # ASCII-ONLY (31 Dec): the captured prompt line arrives as `(.venv) /c/course/16/day-report $ ` plus
+        # two replacement characters, so it did not match the prompt rule and a silence beat failed on its
+        # own prompt. The kit prints ASCII only; anything outside it is a capture artefact, not output.
+        $slLines = @(($slice -replace "`r", '') -split "`n" | ForEach-Object { ([string]$_ -replace '\x1b\[[0-9;?]*[a-zA-Z]', '' -replace '[^\x20-\x7E]', '').Trim() } | Where-Object { $_ })
         $echo = @($declLines | ForEach-Object { ([string]$_).Trim() })
         $extra = @($slLines | Where-Object { $t = [string]$_; ($echo -notcontains $t) -and -not (($t -match '[$#]\s*$') -and ($t.Length -lt 60)) })
         if ($extra.Count -gt 0) {
