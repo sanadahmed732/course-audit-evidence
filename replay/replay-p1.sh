@@ -1,6 +1,6 @@
 set +e
 export PATH="/c/vscode/bin:$PATH"
-echo "=== P1 START $(date -u +%H:%M:%S) pwd=$(pwd) python=$(command -v python)"
+echo "=== P1 START $(date -u +%H:%M:%S) pwd=$(pwd)"
 echo "=== PRESTAGE 0 begin"
 export PATH="/c/pg18/pgsql/bin:$PATH"
 echo "=== PRESTAGE 0 rc=$?"
@@ -44,7 +44,7 @@ echo "=== LINE 03_01 [pwd=$(pwd)]"
 cd /c/course
 echo "=== EXIT 03_01: $?"
 echo "=== LINE 03_02 [pwd=$(pwd)]"
-mkdir 16
+mkdir -p 16
 echo "=== EXIT 03_02: $?"
 echo "=== LINE 03_03 [pwd=$(pwd)]"
 cd 16
