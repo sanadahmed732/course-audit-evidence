@@ -827,11 +827,23 @@ if ($bsPeek -and $bsPeek.docker) {
   # PowerShell to wsl.exe mangled its redirections - bash received a fragment and died on
   # "syntax error near unexpected token `2'". The script is base64-encoded and decoded inside the
   # distro, so no quoting layer can touch it.
-  $dkScript = "apt-get update -qq`nDEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker.io docker-compose-v2`nmkdir -p /root/stack`nprintf 'services:\n  web:\n    image: nginx:alpine\n  cache:\n    image: redis:alpine\n' > /root/stack/compose.yaml`nnohup dockerd >/var/log/dockerd.log 2>&1 &`nfor i in `$(seq 1 40); do docker info >/dev/null 2>&1 && break; sleep 1; done`ndocker info >/dev/null 2>&1 && echo DOCKERD-OK || echo DOCKERD-FAIL`n"
+  $dkScript = "apt-get update -qq`nDEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker.io docker-compose-v2`nmkdir -p /root/stack`nprintf 'services:\n  web:\n    image: nginx:alpine\n  cache:\n    image: redis:alpine\n' > /root/stack/compose.yaml`nid -u capuser >/dev/null 2>&1 || useradd -m -s /bin/bash capuser`nusermod -aG docker capuser`nprintf '[user]\ndefault=capuser\n' > /etc/wsl.conf`nnohup dockerd >/var/log/dockerd.log 2>&1 &`nfor i in `$(seq 1 40); do docker info >/dev/null 2>&1 && break; sleep 1; done`ndocker info >/dev/null 2>&1 && echo DOCKERD-OK || echo DOCKERD-FAIL`n"
   $dkB64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($dkScript))
   $dkOut = (& wsl -d $dkDistro -u root -- bash -c ('echo ' + $dkB64 + ' | base64 -d | bash') 2>&1 | Out-String)
   Log ('DOCKER-SETUP-OUT ' + (($dkOut -replace "`r?`n", ' | ').Trim()))
   if ($dkOut -notmatch 'DOCKERD-OK') { throw ('DOCKER-DAEMON-FAIL the daemon did not answer inside ' + $dkDistro + ' :: ' + (($dkOut -replace "`r?`n", ' | ').Trim())) }
+  # DOCKER-WSL-DEFAULT (Main, 31 Dec, run 52948952567): setup ran entirely as root, so the distro had
+  # no default user. The first INTERACTIVE `wsl -d Ubuntu` then went into first-run provisioning on
+  # camera - "Create a default Unix user account: New password:" - and the beat after it typed a
+  # 118-character command into a password box while the take reported PASS. The user and the
+  # wsl.conf default are created above; terminating the distro makes them take effect, and the
+  # daemon is restarted here because a terminate kills it.
+  & wsl --terminate $dkDistro 2>&1 | Out-Null
+  $dkBoot = (& wsl -d $dkDistro -u root -- bash -c 'nohup dockerd >/var/log/dockerd.log 2>&1 & sleep 4; docker info >/dev/null 2>&1 && echo DOCKERD-OK || echo DOCKERD-FAIL' 2>&1 | Out-String)
+  if ($dkBoot -notmatch 'DOCKERD-OK') { throw ('DOCKER-DAEMON-FAIL after the default-user restart: ' + (($dkBoot -replace "`r?`n", ' | ').Trim())) }
+  $dkUser = (& wsl -d $dkDistro -- whoami 2>&1 | Out-String).Trim()
+  Log ('DOCKER-WSL-DEFAULT user=' + $dkUser)
+  if ($dkUser -ne 'capuser') { throw ('DOCKER-WSL-NO-DEFAULT an interactive launch would land on "' + $dkUser + '" or prompt for a user; the [user] default in /etc/wsl.conf did not take') }
   $dkVer = (& wsl -d $dkDistro -u root -- bash -lc 'docker version --format "{{.Server.Version}}"; docker compose version --short' 2>&1 | Out-String)
   Log ('DOCKER-VERSIONS ' + (($dkVer -replace "`r?`n", ' ').Trim()))
   $dkV = (& wsl -d $dkDistro -- bash -lc $dkVerify 2>&1 | Out-String)
@@ -1684,6 +1696,12 @@ $script:pushFails = 0
 $script:lastPushAt = $null
 $script:curPage = ''
 $script:beats = 0
+# TYPED-ASSERT counters (Main, 31 Dec). See the BEAT-ASSERT block below.
+$script:typedBeats = 0
+$script:typedAsserted = 0
+$script:typedDeclared = @()
+$script:typedBare = @()
+$script:beatAssertFrom = 0
 $script:openOk = 0
 $script:openFail = 0
 $script:verifyFail = 0
@@ -5827,6 +5845,48 @@ if ($want -eq 'GUI') {
         throw ('TYPED-SHORT ' + $b.id + ': typed ' + [int]$script:beatTypedChars + ' characters against ' + $wantChars + ' declared')
       }
     }
+    # ---------------- BEAT-ASSERT (Main, 31 Dec, from run 52948952567) ----------------
+    # TYPED-CHECK above proves the keys reached the terminal. It does not prove anything RAN, and on
+    # that run it reported matched=1 for a beat whose command was typed into a WSL password prompt
+    # while the take reported PASS. The only output comparison in the harness was the per-page
+    # expect, which never runs on a beatset that declares no pages - so the take was green on typing.
+    # A beat that types a command must now declare something that exists only if the command ran:
+    # expectLines (compared against what the filmed terminal actually printed, exact characters from
+    # the tee'd session log - no OCR), or expect/afterSha (a file the beat writes, checked by the
+    # file gates). A beat whose output genuinely cannot be predicted is allowed to exist, but it must
+    # say so with typedOnly:true, it is printed by name, and it is never counted as evidence that
+    # anything ran.
+    if ($declLines.Count -gt 0) {
+      $script:typedBeats++
+      $bExp = @()
+      foreach ($one in @($b.expectLines)) { if ([string]$one -and ([string]$one).Trim()) { $bExp += [string]$one } }
+      $bHasFile = (([string]$b.expect).Trim().Length -gt 0) -or ($null -ne $b.afterSha)
+      $slAll = @()
+      if (Test-Path -LiteralPath $script:sessionLog) { $slAll = @(Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue) }
+      $from = [Math]::Min([int]$script:beatAssertFrom, $slAll.Count)
+      $slice = (@($slAll | Select-Object -Skip $from) | ForEach-Object { [string]$_ }) -join "`n"
+      $script:beatAssertFrom = $slAll.Count
+      if ($bExp.Count -gt 0) {
+        $miss = @()
+        foreach ($one in $bExp) { if ($slice.IndexOf([string]$one, [StringComparison]::OrdinalIgnoreCase) -lt 0) { $miss += [string]$one } }
+        if ($miss.Count -gt 0) {
+          $missText = (@($miss) | ForEach-Object { [string]$_ }) -join ' | '
+          Log ('BEAT-EXPECT-MISMATCH beat=' + $b.id + ' missing=' + $missText + ' sliceChars=' + $slice.Length)
+          throw ('BEAT-EXPECT-MISMATCH ' + $b.id + ': the beat typed a command and the terminal does not print ' + $missText + ' - a typed command is not evidence that it ran')
+        }
+        $script:typedAsserted++
+        Log ('BEAT-EXPECT-OK beat=' + $b.id + ' lines=' + $bExp.Count + ' sliceChars=' + $slice.Length + ' source=session-log')
+      } elseif ($bHasFile) {
+        $script:typedAsserted++
+        Log ('BEAT-ASSERT-VIA-FILE beat=' + $b.id + ' expect=' + [string]$b.expect + ' afterSha=' + ([string]$b.afterSha).Length)
+      } elseif ([bool]$b.typedOnly) {
+        $script:typedDeclared += [string]$b.id
+        Log ('BEAT-EXPECT-DECLARED-NONE beat=' + $b.id + ' typedOnly=true - this beat is not evidence that anything ran')
+      } else {
+        $script:typedBare += [string]$b.id
+        Log ('BEAT-EXPECT-NONE beat=' + $b.id + ' typed a command and declares no output - not a pass unless the beat declares typedOnly:true')
+      }
+    }
     $script:beatRows += ("| {0} | {1} | {2} |" -f $b.id, $startAt, ((($b.gui + $b.lines) | Where-Object { $_ }) -join ' ; '))
     Start-Sleep -Milliseconds 1200
   }
@@ -6262,9 +6322,15 @@ try {
 # every beat, OPEN-FAIL, INDENT-GATE, the geometry check and CAPTAKE - has already run.
 $unassertedNames = @($script:pageDeclared.Keys | Where-Object { -not $script:pageDeclared[$_] } | Sort-Object)
 if ($unassertedNames.Count -gt 0) { Log ('PAGE-EXPECT-NONE pages=' + $unassertedNames.Count + ' of ' + $script:pageDeclared.Count + ' names=' + ($unassertedNames -join ',')) }
+# TYPED-ASSERT (Main, 31 Dec): the counts go on the verdict in its own words, and a take with a
+# typed command that asserts nothing cannot report PASS. unasserted= counts PAGES; a beatset with
+# no pages read unasserted=0 while asserting nothing at all, which is the same empty green.
+if ($script:pageDeclared.Count -eq 0) { Log 'PAGE-EXPECT-NONE-TOTAL pages=0 - no page declares an expectation; unasserted=0 above counts pages and is empty here' }
+Log ('TYPED-ASSERT typed=' + [int]$script:typedBeats + ' asserted=' + [int]$script:typedAsserted + ' declared=' + $script:typedDeclared.Count + ' bare=' + $script:typedBare.Count)
+if ($script:typedBare.Count -gt 0) { throw ('TYPED-UNASSERTED ' + $script:typedBare.Count + ' beat(s) type a command and assert nothing that proves it ran: ' + (@($script:typedBare) -join ',') + ' - declare expectLines, expect or afterSha on them, or declare typedOnly:true if the output cannot be predicted') }
 $pcPass = Get-ProbeContainment
 if ($pcPass) { throw $pcPass }
-Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count + ' uncleared=' + [int]$script:clearUncleared + ' unmeasured=' + [int]$script:unmeasuredChecks + ' unasserted=' + [int](@($script:pageDeclared.Keys | Where-Object { -not $script:pageDeclared[$_] }).Count) + ' pages=' + [int]$script:pageDeclared.Count + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }) + ' empty_s=' + $(if ($null -ne $script:emptyTotal) { $script:emptyTotal } else { 'none' }) + ' empty_longest_s=' + $(if ($null -ne $script:emptyLongest) { $script:emptyLongest } else { 'none' }))
+Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count + ' uncleared=' + [int]$script:clearUncleared + ' unmeasured=' + [int]$script:unmeasuredChecks + ' unasserted=' + [int](@($script:pageDeclared.Keys | Where-Object { -not $script:pageDeclared[$_] }).Count) + ' typed=' + [int]$script:typedBeats + ' typed_asserted=' + [int]$script:typedAsserted + ' typed_declared=' + $script:typedDeclared.Count + ' pages=' + [int]$script:pageDeclared.Count + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }) + ' empty_s=' + $(if ($null -ne $script:emptyTotal) { $script:emptyTotal } else { 'none' }) + ' empty_longest_s=' + $(if ($null -ne $script:emptyLongest) { $script:emptyLongest } else { 'none' }))
 # VERDICT-SELF-DESCRIBING (Main, 31 Dec): the log line already carried the clip's md5 and length; the
 # verdict file did not, so a reader holding only the verdict could not tell which clip it describes or
 # check the bytes. The file that says PASS now names the run AND the clip it is about.
