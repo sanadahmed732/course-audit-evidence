@@ -1444,7 +1444,8 @@
    "setup": [],
    "gui": [
     "termfocus",
-    "wait:500"
+    "wait:500",
+    "wait:2000"
    ],
    "lines": [
     "code ."
@@ -1474,13 +1475,12 @@
    "kind": "type",
    "setup": [],
    "gui": [
+    "open:C:/course/16/day-report/src/day_report/cli.py",
+    "wait:1500",
     "wait:400",
-    "key:^g",
-    "key:2",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:{HOME}",
-    "typeat:from day_report.orders import Orders",
+    "wait:300",
+    "wait:800",
+    "typeafter:{\"after\": \"import argparse\", \"text\": \"from day_report.orders import Orders\", \"file\": \"C:/course/16/day-report/src/day_report/cli.py\"}",
     "wait:300",
     "key:^s",
     "wait:800"
@@ -1514,12 +1514,9 @@
    "setup": [],
    "gui": [
     "wait:400",
-    "key:^g",
-    "key:3",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:{HOME}",
-    "typeat:from day_report.settings import read_settings",
+    "wait:300",
+    "wait:800",
+    "typeafter:{\"after\": \"from day_report.orders import Orders\", \"text\": \"from day_report.settings import read_settings\", \"file\": \"C:/course/16/day-report/src/day_report/cli.py\"}",
     "wait:300",
     "key:^s",
     "wait:800"
@@ -1593,12 +1590,9 @@
    "setup": [],
    "gui": [
     "wait:400",
-    "key:^g",
-    "key:11",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:{HOME}",
-    "typeat:    orders = Orders(args.path, settings.max_quantity)",
+    "wait:300",
+    "wait:800",
+    "typeafter:{\"after\": \"    settings = read_settings(\\\"config.toml\\\")\", \"text\": \"orders = Orders(args.path, settings.max_quantity)\", \"file\": \"C:/course/16/day-report/src/day_report/cli.py\"}",
     "wait:300",
     "key:^s",
     "wait:800"
@@ -1632,12 +1626,9 @@
    "setup": [],
    "gui": [
     "wait:400",
-    "key:^g",
-    "key:12",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:{HOME}",
-    "typeat:    rows = list(orders.read())",
+    "wait:300",
+    "wait:800",
+    "typeafter:{\"after\": \"    orders = Orders(args.path, settings.max_quantity)\", \"text\": \"rows = list(orders.read())\", \"file\": \"C:/course/16/day-report/src/day_report/cli.py\"}",
     "wait:300",
     "key:^s",
     "wait:800"
@@ -1671,12 +1662,9 @@
    "setup": [],
    "gui": [
     "wait:400",
-    "key:^g",
-    "key:13",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:{HOME}",
-    "typeat:    print(\"Kept     :\", orders.kept)",
+    "wait:300",
+    "wait:800",
+    "typeafter:{\"after\": \"    rows = list(orders.read())\", \"text\": \"print(\\\"Kept     :\\\", orders.kept)\", \"file\": \"C:/course/16/day-report/src/day_report/cli.py\"}",
     "wait:300",
     "key:^s",
     "wait:800"
@@ -1710,12 +1698,9 @@
    "setup": [],
    "gui": [
     "wait:400",
-    "key:^g",
-    "key:14",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:{HOME}",
-    "typeat:    print(\"Rejected :\", orders.rejected)",
+    "wait:300",
+    "wait:800",
+    "typeafter:{\"after\": \"    print(\\\"Kept     :\\\", orders.kept)\", \"text\": \"print(\\\"Rejected :\\\", orders.rejected)\", \"file\": \"C:/course/16/day-report/src/day_report/cli.py\"}",
     "wait:300",
     "key:^s",
     "wait:800"
@@ -1748,13 +1733,11 @@
    "kind": "type",
    "setup": [],
    "gui": [
+    "open:C:/course/16/day-report/src/day_report/cli.py",
     "wait:400",
-    "key:^g",
-    "key:2",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:{HOME}",
-    "typeat:import logging",
+    "wait:300",
+    "wait:800",
+    "typeafter:{\"after\": \"import argparse\", \"text\": \"import logging\", \"file\": \"C:/course/16/day-report/src/day_report/cli.py\"}",
     "wait:300",
     "key:^s",
     "wait:800"
@@ -1788,12 +1771,9 @@
    "setup": [],
    "gui": [
     "wait:400",
-    "key:^g",
-    "key:12",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:{HOME}",
-    "typeat:    logging.basicConfig(filename=settings.log_file, encoding=\"utf-8\", level=logging.INFO, format=\"%(asctime)s %(levelname)s %(message)s\")",
+    "wait:300",
+    "wait:800",
+    "typeafter:{\"after\": \"    settings = read_settings(\\\"config.toml\\\")\", \"text\": \"logging.basicConfig(filename=settings.log_file, encoding=\\\"utf-8\\\", level=logging.INFO, format=\\\"%(asctime)s %(levelname)s %(message)s\\\")\", \"file\": \"C:/course/16/day-report/src/day_report/cli.py\"}",
     "wait:300",
     "key:^s",
     "wait:800"
@@ -1947,6 +1927,7 @@
    "kind": "type",
    "setup": [],
    "gui": [
+    "open:C:/course/16/day-report/src/day_report/report.py",
     "wait:400",
     "key:^g",
     "key:1",
@@ -1987,12 +1968,9 @@
    "setup": [],
    "gui": [
     "wait:400",
-    "key:^g",
-    "key:2",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:{HOME}",
-    "typeat:def by_region(rows, cities):",
+    "wait:300",
+    "wait:800",
+    "typeafter:{\"after\": \"import pandas as pd\", \"text\": \"def by_region(rows, cities):\", \"file\": \"C:/course/16/day-report/src/day_report/report.py\"}",
     "wait:300",
     "key:^s",
     "wait:800"
@@ -2026,12 +2004,9 @@
    "setup": [],
    "gui": [
     "wait:400",
-    "key:^g",
-    "key:3",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:{HOME}",
-    "typeat:    table = pd.DataFrame(rows, columns=[\"order\", \"city\", \"amount\"])",
+    "wait:300",
+    "wait:800",
+    "typeafter:{\"after\": \"def by_region(rows, cities):\", \"text\": \"    table = pd.DataFrame(rows, columns=[\\\"order\\\", \\\"city\\\", \\\"amount\\\"])\", \"file\": \"C:/course/16/day-report/src/day_report/report.py\"}",
     "wait:300",
     "key:^s",
     "wait:800"
@@ -2065,12 +2040,9 @@
    "setup": [],
    "gui": [
     "wait:400",
-    "key:^g",
-    "key:4",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:{HOME}",
-    "typeat:    table = table.merge(cities, on=\"city\", how=\"left\", validate=\"many_to_one\")",
+    "wait:300",
+    "wait:800",
+    "typeafter:{\"after\": \"    table = pd.DataFrame(rows, columns=[\\\"order\\\", \\\"city\\\", \\\"amount\\\"])\", \"text\": \"table = table.merge(cities, on=\\\"city\\\", how=\\\"left\\\")\", \"file\": \"C:/course/16/day-report/src/day_report/report.py\"}",
     "wait:300",
     "key:^s",
     "wait:800"
@@ -2104,12 +2076,9 @@
    "setup": [],
    "gui": [
     "wait:400",
-    "key:^g",
-    "key:5",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:{HOME}",
-    "typeat:    table[\"region\"] = table[\"region\"].fillna(\"No region\")",
+    "wait:300",
+    "wait:800",
+    "typeafter:{\"after\": \"    table = table.merge(cities, on=\\\"city\\\", how=\\\"left\\\")\", \"text\": \"table[\\\"region\\\"] = table[\\\"region\\\"].fillna(\\\"No region\\\")\", \"file\": \"C:/course/16/day-report/src/day_report/report.py\"}",
     "wait:300",
     "key:^s",
     "wait:800"
@@ -2143,12 +2112,9 @@
    "setup": [],
    "gui": [
     "wait:400",
-    "key:^g",
-    "key:6",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:{HOME}",
-    "typeat:    groups = table.groupby(\"region\", as_index=False)",
+    "wait:300",
+    "wait:800",
+    "typeafter:{\"after\": \"    table[\\\"region\\\"] = table[\\\"region\\\"].fillna(\\\"No region\\\")\", \"text\": \"groups = table.groupby(\\\"region\\\", as_index=False)\", \"file\": \"C:/course/16/day-report/src/day_report/report.py\"}",
     "wait:300",
     "key:^s",
     "wait:800"
@@ -2182,12 +2148,9 @@
    "setup": [],
    "gui": [
     "wait:400",
-    "key:^g",
-    "key:7",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:{HOME}",
-    "typeat:    return groups.agg(orders=(\"order\", \"count\"), total=(\"amount\", \"sum\"))",
+    "wait:300",
+    "wait:800",
+    "typeafter:{\"after\": \"    groups = table.groupby(\\\"region\\\", as_index=False)\", \"text\": \"return groups.agg(orders=(\\\"order\\\", \\\"count\\\"), total=(\\\"amount\\\", \\\"sum\\\"))\", \"file\": \"C:/course/16/day-report/src/day_report/report.py\"}",
     "wait:300",
     "key:^s",
     "wait:800"
@@ -2220,13 +2183,11 @@
    "kind": "type",
    "setup": [],
    "gui": [
+    "open:C:/course/16/day-report/src/day_report/cli.py",
     "wait:400",
-    "key:^g",
-    "key:3",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:{HOME}",
-    "typeat:import pandas as pd",
+    "wait:300",
+    "wait:800",
+    "typeafter:{\"after\": \"import logging\", \"text\": \"import pandas as pd\", \"file\": \"C:/course/16/day-report/src/day_report/cli.py\"}",
     "wait:300",
     "key:^s",
     "wait:800"
@@ -2260,12 +2221,9 @@
    "setup": [],
    "gui": [
     "wait:400",
-    "key:^g",
-    "key:5",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:{HOME}",
-    "typeat:from day_report.report import by_region",
+    "wait:300",
+    "wait:800",
+    "typeafter:{\"after\": \"from day_report.orders import Orders\", \"text\": \"from day_report.report import by_region\", \"file\": \"C:/course/16/day-report/src/day_report/cli.py\"}",
     "wait:300",
     "key:^s",
     "wait:800"
@@ -2299,13 +2257,9 @@
    "setup": [],
    "gui": [
     "wait:400",
-    "key:^g",
-    "key:16",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:{HOME}",
-    "key:+{END}",
-    "typeat:    report = by_region(rows, pd.read_csv(settings.cities_file))",
+    "wait:300",
+    "wait:800",
+    "typeafter:{\"after\": \"    rows = list(orders.read())\", \"text\": \"report = by_region(rows, pd.read_csv(settings.cities_file))\", \"file\": \"C:/course/16/day-report/src/day_report/cli.py\"}",
     "wait:300",
     "key:^s",
     "wait:800"
@@ -2340,12 +2294,9 @@
    "setup": [],
    "gui": [
     "wait:400",
-    "key:^g",
-    "key:17",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:{HOME}",
-    "typeat:    print(report)",
+    "wait:300",
+    "wait:800",
+    "typeafter:{\"after\": \"    report = by_region(rows, pd.read_csv(settings.cities_file))\", \"text\": \"print(report)\", \"file\": \"C:/course/16/day-report/src/day_report/cli.py\"}",
     "wait:300",
     "key:^s",
     "wait:800"
@@ -2441,13 +2392,11 @@
    "kind": "type",
    "setup": [],
    "gui": [
+    "open:C:/course/16/day-report/src/day_report/cli.py",
     "wait:400",
-    "key:^g",
-    "key:6",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:{HOME}",
-    "typeat:from day_report.save import save_report",
+    "wait:300",
+    "wait:800",
+    "typeafter:{\"after\": \"from day_report.report import by_region\", \"text\": \"from day_report.save import save_report\", \"file\": \"C:/course/16/day-report/src/day_report/cli.py\"}",
     "wait:300",
     "key:^s",
     "wait:800"
@@ -2481,12 +2430,9 @@
    "setup": [],
    "gui": [
     "wait:400",
-    "key:^g",
-    "key:18",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:{HOME}",
-    "typeat:    save_report(report, settings.report_file)",
+    "wait:300",
+    "wait:800",
+    "typeafter:{\"after\": \"    print(report)\", \"text\": \"save_report(report, settings.report_file)\", \"file\": \"C:/course/16/day-report/src/day_report/cli.py\"}",
     "wait:300",
     "key:^s",
     "wait:800"
@@ -2641,6 +2587,7 @@
    "kind": "type",
    "setup": [],
    "gui": [
+    "open:C:/course/16/day-report/src/day_report/cli.py",
     "termfocus",
     "wait:500"
    ],
@@ -2706,12 +2653,9 @@
    "setup": [],
    "gui": [
     "wait:400",
-    "key:^g",
-    "key:27",
-    "key:{ENTER}",
-    "key:{HOME}",
-    "key:{HOME}",
-    "typeat:    logging.info(f\"Kept {orders.kept}, rejected {orders.rejected}\")",
+    "wait:300",
+    "wait:800",
+    "typeafter:{\"after\": \"    print(\\\"Rejected :\\\", orders.rejected)\", \"text\": \"logging.info(f\\\"Kept {orders.kept}, rejected {orders.rejected}\\\")\", \"file\": \"C:/course/16/day-report/src/day_report/cli.py\"}",
     "wait:300",
     "key:^s",
     "wait:800"
