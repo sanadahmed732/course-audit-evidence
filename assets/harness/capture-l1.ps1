@@ -873,7 +873,13 @@ if ($bsPeek -and $bsPeek.dockerRuns) {
     # SETUP-THEN-CD (Main, 31 Dec, run 52959577885): setup ran after the cd, so every lecture stopped at
     # === CWD-MISSING before the folder it was told to create existed. The setup builds the folder and
     # its files; the cd comes after it, and still refuses loudly if the folder is not there afterwards.
-    foreach ($drS in @($dr.setup)) { if ($drS) { $drSh.Add([string]$drS) } }
+    # WSL-DOUBLE-PREFIX (Main, 31 Dec, run 52960536912): the whole script already runs INSIDE the distro,
+    # so a line that starts with `wsl -d Ubuntu -- ` was asking for wsl from inside Ubuntu, which has no
+    # wsl on PATH: every line died `wsl: command not found`, exit 127, and the logs looked like four
+    # broken lectures. The prefix is what the FILM types; here it is stripped and the rest runs in the
+    # shell the film would land in. The log still shows the line as the film will type it.
+    $drStrip = { param($t) $x = [string]$t; if ($x -match '^\s*wsl(\.exe)?\s') { $x = ($x -replace '^\s*wsl(\.exe)?\s+(-d\s+\S+\s+)?(-u\s+\S+\s+)?(--\s+)?', '') }; return $x }
+    foreach ($drS in @($dr.setup)) { if ($drS) { $drSh.Add((& $drStrip $drS)) } }
     if ($dr.cwd) {
       $drCw = ([string]$dr.cwd) -replace '\\', '/'
       if ($drCw -match '^[A-Za-z]:') { $drCw = '/mnt/' + $drCw.Substring(0, 1).ToLower() + $drCw.Substring(2) }
@@ -887,7 +893,7 @@ if ($bsPeek -and $bsPeek.dockerRuns) {
       $drCmd = [string]$drL
       if ($drCmd -notmatch '^wsl\s') { $drCmd = 'wsl -d ' + $dkDistro + ' -- ' + $drCmd }
       $drSh.Add('echo "=== LINE ' + $drI + ': ' + ($drCmd -replace '"', "'") + '"')
-      $drSh.Add($drCmd + ' 2>&1')
+      $drSh.Add((& $drStrip $drCmd) + ' 2>&1')
       $drSh.Add('echo "=== EXIT ' + $drI + ': $?"')
     }
     $drSh.Add('echo "=== DONE"')
@@ -900,6 +906,7 @@ if ($bsPeek -and $bsPeek.dockerRuns) {
     [System.IO.File]::WriteAllText($drFile, $drOut)
     $drOk = ([regex]::Matches($drOut, '=== EXIT \d+: 0')).Count
     Log ('DOCKER-RUN lecture=' + $drLec + ' lines=' + $drI + ' ok=' + $drOk + ' fail=' + ($drI - $drOk) + ' bytes=' + $drOut.Length + ' log=out/PROBE-docker-l' + $drLec + '.log')
+    if ($drI -gt 0 -and $drOk -eq 0) { Log ('DOCKER-RUN-ALLFAIL lecture=' + $drLec + ' - not one line exited 0; read the log before treating any of it as a finding about the lecture') }
   }
 } else { Log 'DOCKER-RUN none the beatset declares no dockerRuns' }
   # ---- PRESTAGE (off camera, before the shell opens) ----
