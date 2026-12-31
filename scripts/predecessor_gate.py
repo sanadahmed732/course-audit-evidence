@@ -118,16 +118,27 @@ def record(lecture, cue, run_id, beatset_path, branch=None, verbose=True):
     """
     dst = '/workspace/probe/dispatched/%s-%s-%s.json' % (lecture, cue, run_id)
     hist = HISTORY % ('%s-%s' % (lecture, cue))
+    # A PROBE IS NOT A PREDECESSOR (31 Dec): a replay beatset dispatched on the film's own cue became
+    # the baseline and the gate then refused the real take for missing the probe's beats and fields.
+    # A run whose beatset declares probe:true (or a SMOKE session) is recorded and never becomes the
+    # file the film is compared against.
+    try:
+        _bs = json.load(open(beatset_path, encoding='utf-8'))
+        is_probe = (_bs.get('probe') is True) or str(_bs.get('session') or '').startswith('SMOKE')
+    except Exception:
+        is_probe = False
     try:
         open(dst, 'wb').write(open(beatset_path, 'rb').read())
         entries = json.load(open(hist)) if os.path.exists(hist) else []
         entries = [e for e in entries if e.get('run') != str(run_id)]
-        entries.append({'run': str(run_id), 'path': dst, 'beatset': beatset_path, 'branch': branch})
+        entries.append({'run': str(run_id), 'path': dst, 'beatset': beatset_path, 'branch': branch,
+                        'probe': is_probe})
         json.dump(entries, open(hist, 'w'), indent=1)
-        json.dump({'path': dst, 'run': run_id, 'beatset': beatset_path, 'branch': branch},
-                  open(POINTER % ('%s-%s' % (lecture, cue)), 'w'), indent=1)
+        if not is_probe:
+            json.dump({'path': dst, 'run': run_id, 'beatset': beatset_path, 'branch': branch},
+                      open(POINTER % ('%s-%s' % (lecture, cue)), 'w'), indent=1)
         if verbose:
-            print('  pred   recorded %s' % os.path.basename(dst))
+            print('  pred   recorded %s%s' % (os.path.basename(dst), ' (probe - not a predecessor)' if is_probe else ''))
     except Exception as e:
         print('  pred   record FAILED', e)
 
@@ -155,6 +166,8 @@ def last_for(lecture, cue, verbose=True):
     hist = HISTORY % ('%s-%s' % (lecture, cue))
     if os.path.exists(hist):
         for entry in reversed(json.load(open(hist))):
+            if entry.get('probe'):
+                continue          # a replay is not the file a film was made from
             if _filmed(entry):
                 return entry.get('path')
         return None
