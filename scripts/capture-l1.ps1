@@ -140,7 +140,18 @@ Write-Host ('TAKE-VERDICT-LOADER ' + $verdict)
 $fresh = $false
 try { if (Test-Path -LiteralPath $verdictPath) { $fresh = ((Get-Item -LiteralPath $verdictPath).LastWriteTime -ge $started.AddSeconds(-5)) } } catch { $fresh = $false }
 if (-not $fresh) { Write-Host ('STEP-FAIL ' + $verdictPath + ' is missing or is not from this run'); exit 1 }
-if (-not $verdict.StartsWith('PASS')) {
+# PROBE-NAMED-VERDICT (Main, 31 Dec, run 52938302847): the harness now writes "PROBE PASS run=..." for
+# a probe, and this test required the line to BEGIN with PASS - so a probe that passed its own verdict
+# failed the step, and the log said PASS while GitHub said failure. The kind is stripped and checked in
+# both directions: a probe verdict must say PROBE, a film verdict must not.
+$vCore = $verdict
+if ($isProbe) {
+  if (-not $verdict.StartsWith('PROBE ')) { Write-Host ('STEP-FAIL a probe run wrote a verdict that does not say PROBE: ' + $verdict); exit 1 }
+  $vCore = $verdict.Substring(6).Trim()
+} elseif ($verdict.StartsWith('PROBE ')) {
+  Write-Host ('STEP-FAIL a film run wrote a probe verdict: ' + $verdict); exit 1
+}
+if (-not $vCore.StartsWith('PASS')) {
   Write-Host 'STEP-FAIL the harness did not leave a PASS verdict'
   exit 1
 }
