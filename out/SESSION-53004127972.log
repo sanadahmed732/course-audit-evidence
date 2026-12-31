@@ -1,4 +1,4 @@
-[?2004h/c/course $ [K/c/course $ [K/c/course $ [K/c/course $ [K/c/course $ [K/c/course $ [K/c/course $ [H[2J/c/course $ [?5h[?5l[?5h[?5l[K/c/course $ [H[2J/c/course $ [K/c/course $ [H[2J/c/course $ [H[2J/c/course $ [H[2J/c/course $ [H[2J/c/course $ [?5h[?5l[?5h[?5l[H[2J/c/course $ [H[2J/c/course $ [?5h[?5lday-report data/orders.csv
+[?2004h/c/course $ [K/c/course $ [K/c/course $ [K/c/course $ [K/c/course $ [K/c/course $ [K/c/course $ [H[2J/c/course $ [?5h[?5l[K/c/course $ [?5h[?5l[H[2J/c/course $ [K/c/course $ [H[2J/c/course $ [H[2J/c/course $ [H[2J/c/course $ [H[2J/c/course $ [?5h[?5l[?5h[?5l[H[2J/c/course $ [H[2J/c/course $ [?5h[?5lday-report data/orders.csv
 [?2004lbash: day-report: command not found
 [?2004h/c/course $ [H[2J/c/course $ [H[2J/c/course $ [H[2J/c/course $ [H[2J/c/course $ [H[2J/c/course $ [?5h[?5lcat out/report.csv
 [?2004lcat: out/report.csv: No such file or directory
@@ -105,8 +105,8 @@ Requirement already satisfied: tzdata in .\.venv\Lib\site-packages (from pandas<
 Building wheels for collected packages: day-report
   Building editable for day-report (pyproject.toml): started
   Building editable for day-report (pyproject.toml): finished with status 'done'
-  Created wheel for day-report: filename=day_report-0.1.0-0.editable-py3-none-any.whl size=1494 sha256=61d330366b51b4490a8f09f34c8a60bc9f6140d03e0c6a580976c6140bc02331
-  Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-ij2u0dbg\wheels\19\1f\4f\d759513c5c118a00dc0850934777ba80824d31a8e94d10f228
+  Created wheel for day-report: filename=day_report-0.1.0-0.editable-py3-none-any.whl size=1494 sha256=9fc8ba34559bae77fe2bf40c0ef2739f0f6587849402ccc0b36494e985ed71c5
+  Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-5hcbnd_c\wheels\19\1f\4f\d759513c5c118a00dc0850934777ba80824d31a8e94d10f228
 Successfully built day-report
 Installing collected packages: day-report
 Successfully installed day-report-0.1.0
@@ -154,7 +154,7 @@ Changes to be committed:
 	new file:   src/day_report/settings.py
 
 [?2004h(.venv) /c/course/16/day-report $ [H[2J(.venv) /c/course/16/day-report $ [H[2J(.venv) /c/course/16/day-report $ [H[2J(.venv) /c/course/16/day-report $ [H[2J(.venv) /c/course/16/day-report $ [H[2J(.venv) /c/course/16/day-report $ [?5h[?5lgit commit -m "Start with an empty tool"
-[?2004l[main (root-commit) 5ad5031] Start with an empty tool
+[?2004l[main (root-commit) 16da7db] Start with an empty tool
  15 files changed, 183 insertions(+)
  create mode 100644 .gitignore
  create mode 100644 TASK.md
@@ -171,4 +171,30 @@ Changes to be committed:
  create mode 100644 src/day_report/orders.py
  create mode 100644 src/day_report/save.py
  create mode 100644 src/day_report/settings.py
-[?2004h(.venv) /c/course/16/day-report $ 
+[?2004h(.venv) /c/course/16/day-report $ [H[2J(.venv) /c/course/16/day-report $ [H[2J(.venv) /c/course/16/day-report $ [H[2J(.venv) /c/course/16/day-report $ [H[2J(.venv) /c/course/16/day-report $ [H[2J(.venv) /c/course/16/day-report $ [?5h[?5ltail -n 24 src/day_report/orders.py
+[?2004l        raise ValueError(f"price must be more than 0, not {price}")
+    return price
+
+
+class Orders:
+    """One orders file. It gives the good orders, and counts the bad ones."""
+
+    def __init__(self, path, max_quantity):
+        self.path = path
+        self.max_quantity = max_quantity
+        self.kept = 0
+        self.rejected = 0
+
+    def read(self):
+        with Path(self.path).open(encoding="utf-8", newline="") as file:
+            for row in csv.DictReader(file):
+                try:
+                    amount = read_quantity(row["quantity"], self.max_quantity) * read_price(row["price"])
+                except ValueError as error:
+                    self.rejected += 1
+                    logging.warning(f"Order {row['order']} rejected: {error}")
+                else:
+                    self.kept += 1
+                    yield {"order": row["order"], "city": row["city"], "amount": amount}
+[?2004h(.venv) /c/course/16/day-report $ [H[2J(.venv) /c/course/16/day-report $ [H[2J(.venv) /c/course/16/day-report $ [H[2J(.venv) /c/course/16/day-report $ [H[2J(.venv) /c/course/16/day-report $ [H[2J(.venv) /c/course/16/day-report $ [?5h[?5lcode .
+[?2004l[?2004h(.venv) /c/course/16/day-report $ 
