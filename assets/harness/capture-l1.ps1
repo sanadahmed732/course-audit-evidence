@@ -5837,7 +5837,11 @@ try {
   if ($_.Exception.Message -like 'EMPTY-FRAMES-FAIL*') { throw }
   Log ('EMPTY-FRAMES-UNMEASURED ' + $_.Exception.Message)
 }
+# PROBE-CAPID (Main, 31 Dec): THIS is the copy that becomes out/GUI.mp4 - not the take. Renaming the
+# take left a probe writing a film's filename through this copy, twice. A probe's capture id is
+# PROBE, so its artifact is out/PROBE.mp4 and there is no path it shares with a film.
 $capIdEarly = $next.id
+if ($script:probeMode) { $capIdEarly = 'PROBE' }
 $capTakeEarly = Join-Path $OutDir ($capIdEarly + '.mp4')
 Copy-Item $take $capTakeEarly -Force
 Log ("CAPTAKE=" + $capTakeEarly + " EXISTS=" + (Test-Path $capTakeEarly) + " BYTES=" + (Get-Item $capTakeEarly).Length)
@@ -5946,6 +5950,7 @@ $resLines = @(("RESOLUTION-STATUS: pass " + $probe), ("duration=" + $dur))
 Log ("EVIDENCE=" + $ctrl + " " + $resf)
 
 $capId = $next.id
+if ($script:probeMode) { $capId = 'PROBE' }
 $capTake = Join-Path $OutDir ($capId + '.mp4')
 Copy-Item $take $capTake -Force
 $stamp = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
