@@ -823,11 +823,15 @@ if ($bsPeek -and $bsPeek.docker) {
     Start-Sleep -Seconds 3
   }
   if (-not $dkReady) { throw ('DOCKER-WSL-NOT-READY distro=' + $dkDistro + ' did not answer in 90 s') }
-  # docker inside the distro, then the daemon, which WSL does not start for you without systemd
-  $dkSetup = 'apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker.io docker-compose-v2 >/dev/null 2>&1; (service docker start >/dev/null 2>&1 || (nohup dockerd >/var/log/dockerd.log 2>&1 &)); for i in $(seq 1 30); do docker info >/dev/null 2>&1 && break; sleep 1; done; docker info >/dev/null 2>&1 && echo DOCKERD-OK || echo DOCKERD-FAIL'
-  $dkOut = (& wsl -d $dkDistro -u root -- bash -lc $dkSetup 2>&1 | Out-String)
+  # SETUP-VIA-BASE64 (Main, 31 Dec, run 52946553086): passing a shell script as an argument through
+  # PowerShell to wsl.exe mangled its redirections - bash received a fragment and died on
+  # "syntax error near unexpected token `2'". The script is base64-encoded and decoded inside the
+  # distro, so no quoting layer can touch it.
+  $dkScript = "apt-get update -qq`nDEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker.io docker-compose-v2`nmkdir -p /root/stack`nprintf 'services:\n  web:\n    image: nginx:alpine\n  cache:\n    image: redis:alpine\n' > /root/stack/compose.yaml`nnohup dockerd >/var/log/dockerd.log 2>&1 &`nfor i in `$(seq 1 40); do docker info >/dev/null 2>&1 && break; sleep 1; done`ndocker info >/dev/null 2>&1 && echo DOCKERD-OK || echo DOCKERD-FAIL`n"
+  $dkB64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($dkScript))
+  $dkOut = (& wsl -d $dkDistro -u root -- bash -c ('echo ' + $dkB64 + ' | base64 -d | bash') 2>&1 | Out-String)
   Log ('DOCKER-SETUP-OUT ' + (($dkOut -replace "`r?`n", ' | ').Trim()))
-  if ($dkOut -notmatch 'DOCKERD-OK') { throw ('DOCKER-DAEMON-FAIL the daemon did not answer inside ' + $dkDistro) }
+  if ($dkOut -notmatch 'DOCKERD-OK') { throw ('DOCKER-DAEMON-FAIL the daemon did not answer inside ' + $dkDistro + ' :: ' + (($dkOut -replace "`r?`n", ' | ').Trim())) }
   $dkVer = (& wsl -d $dkDistro -u root -- bash -lc 'docker version --format "{{.Server.Version}}"; docker compose version --short' 2>&1 | Out-String)
   Log ('DOCKER-VERSIONS ' + (($dkVer -replace "`r?`n", ' ').Trim()))
   $dkV = (& wsl -d $dkDistro -- bash -lc $dkVerify 2>&1 | Out-String)
