@@ -2480,3 +2480,249 @@ ok
 00:33:34 TYPE-MS beat=Q24_C1 ms=45
 00:33:34 GUI=wait 500
 00:33:35 BEAT_START=Q24_C2 AT=1009.716
+00:33:37 PUSH-OK beat=Q24_C2 70/93 branch=capture/l41p2 add=0 commit=0
+00:33:37 FIXTURE-OK Q24_C2
+00:33:37 TYPE-MS beat=Q24_C2 ms=45
+00:33:37 GUI=wait 500
+00:33:39 BEAT_START=Q24_C3 AT=1012.915
+00:33:39 FIXTURE-OK Q24_C3
+00:33:39 TYPE-MS beat=Q24_C3 ms=45
+00:33:39 GUI=wait 500
+00:33:40 BEAT_START=Q25_C1 AT=1014.641
+00:33:40 FIXTURE-OK Q25_C1
+00:33:40 TYPE-MS beat=Q25_C1 ms=85
+00:33:41 GUI=wait 600
+00:33:41 GUIOPEN target=C:/de-course/lecture-41/zones.py exists=True rel=zones.py
+00:33:48 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+00:33:49 GUI=cli-open target=C:\de-course\lecture-41\zones.py
+00:33:52 GUI=probe0 opened=True title=zones.py - de-course - Visual Studio Code [Administrator]
+00:33:52 GUI=cli-open zones.py opened=True
+00:33:52 GUIWINDOW=0,0,1920,1080 FULL=True title zones.py - de-course - Visual Studio Code [Administrator]
+00:33:52 GUI=open C:/de-course/lecture-41/zones.py route=quickopen-or-newfile
+00:33:52 EDITOR-ALREADY-FULL
+00:33:52 GUIWINDOW=,,, HWND=197206
+00:33:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:33:53 GUI=open C:/de-course/lecture-41/zones.py refullscreen=asserted
+00:33:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:33:53 GUI=overlay-dismiss esc=2
+00:33:53 OPEN-OK file=zones.py title=zones.py - de-course - Visual Studio Code [Administrator]
+00:33:55 GUI=wait 1500
+00:33:55 KEY=Q25_C1 value=^g
+00:33:55 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:33:56 GUI=key ^g
+00:33:56 KEY=Q25_C1 value=49
+00:33:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:33:57 GUI=key 49
+00:33:57 KEY=Q25_C1 value={ENTER}
+00:33:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:33:57 GUI=key {ENTER}
+00:33:57 KEY=Q25_C1 value={END}
+00:33:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:33:58 GUI=key {END}
+00:33:58 KEY=Q25_C1 value={ENTER}
+00:33:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:33:59 GUI=key {ENTER}
+00:33:59 KEY=Q25_C1 value={HOME}
+00:33:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:34:00 GUI=key {HOME}
+00:34:00 KEY=Q25_C1 value={HOME}
+00:34:00 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:34:01 GUI=key {HOME}
+00:34:01 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:34:06 TYPE-PACE chars=43 steadyMs=4724 perchar=112 typeMs=85
+00:34:07 GUI=typeat len=43 settleMs=1460
+00:34:07 INDENT-GATE-SOURCE file=zones.py
+00:34:07 INDENT-PENDING beat=Q25_C1 chars=43 file=[C:\de-course\lecture-41\zones.py] pending=1
+00:34:08 GUI=wait 500
+00:34:08 KEY=Q25_C1 value=^s
+00:34:08 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:34:08 GUI=typed len=2032 path=C:\de-course\lecture-41\zones.py
+00:34:11 GUI=savecheck path=C:\de-course\lecture-41\zones.py bytes=1978 buffer=[zones.py - de-course - Visual Studio Code [Administrator]] typed-as=[C:\de-course\lecture-41\zones.py]
+00:34:11 OPEN-OK file=zones.py title=[zones.py - de-course - Visual Studio Code [Administrator]] after=save
+00:34:11 TYPE-TAIL-OK beat=Q25_C1 line=50 len=43
+00:34:11 INDENT-PARSE why=save file=zones.py ext=.py result=ok
+00:34:11 INDENT-GATE ok why=save file=zones.py lines=1
+00:34:11 INDENT-GATE-DONE why=save files=1 lines=1
+00:34:11 GUI=file-after path=C:\de-course\lecture-41\zones.py chars=1978 sha=1817367cfb6c325c088fafceaaf60be2a1b177a0d88dbc421c665cb2414ab827
+00:34:11 GUI=file-text """Part two: six rules that turn a bucket into a data lake.""" | import json |  |  | def is_allowed(rules, action, key): |     """Everything is refused, unless one rule allows it.""" |     allowed = None |     # one rule must match both the action and the start of the key |     matches = [r for r in rules if action in r["actions"] and key.startswith(r["prefix"])] |     allowed = len(matches) > 0 |     return allowed |  |  | def ready_days(keys, prefix): |     """Return the days whose last object, _SUCCESS, has arrived.""" |     start, end = prefix + "ingest_date=", "/_SUCCESS" |     ready = None |     # the marker is the last thing a day sends |     done = [key for key in keys if key.startswith(start) and key.endswith(end)] |     ready = sorted(key[len(start):-len(end)] for key in done) |     return ready |  |  | def publish(store, bucket, pointer_key, files): |     """Point every reader to the new files, in one single put.""" |     # one small object decides what readers see |     body = json.dumps({"files": files}).encode("utf-8") |     store.put(bucket, pointer_key, body) |  |  | def undescribed(tables, catalog): |     """Return the tables that exist in the lake and nobody described.""" |     unknown = None |     # a table without an owner is the start of a swamp |     unknown = sorted(set(tables) - catalog.keys()) |     return unknown |  |  | def expired_keys(items, rule, in_use): |     """Return the old keys under the rule, but never one that is in use.""" |     expired = None |     # right place, old enough, and nobody reads it now |     mine = [item for item in items if item["key"].startswith(rule["prefix"])] |     old = [item["key"] for item in mine if item["age_days"] > rule["days"]] |     expired = [key for key in old if key not in in_use] |     return expired |  |  | def monthly_cost(gigabytes, reads, price): |     storage = gigabytes * price["gb_month"] |     """Return (storage cost, request cost) for one month.""" |     storage = requests = None |     # the space you keep, and the number of times you ask |     return storage, requests |
+00:34:12 GUI=wait 1200
+00:34:13 BEAT_START=Q25_C2 AT=1047.722
+00:34:13 FIXTURE-OK Q25_C2
+00:34:13 TYPE-MS beat=Q25_C2 ms=79
+00:34:14 GUI=wait 600
+00:34:14 GUIOPEN target=C:/de-course/lecture-41/zones.py exists=True rel=zones.py
+00:34:14 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:34:15 GUI=cli-open target=C:\de-course\lecture-41\zones.py
+00:34:18 GUI=probe0 opened=True title=zones.py - de-course - Visual Studio Code [Administrator]
+00:34:18 GUI=cli-open zones.py opened=True
+00:34:18 GUIWINDOW=0,0,1920,1080 FULL=True title zones.py - de-course - Visual Studio Code [Administrator]
+00:34:18 GUI=open C:/de-course/lecture-41/zones.py route=quickopen-or-newfile
+00:34:18 EDITOR-ALREADY-FULL
+00:34:18 GUIWINDOW=,,, HWND=197206
+00:34:19 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:34:19 GUI=open C:/de-course/lecture-41/zones.py refullscreen=asserted
+00:34:19 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:34:19 GUI=overlay-dismiss esc=2
+00:34:19 OPEN-OK file=zones.py title=zones.py - de-course - Visual Studio Code [Administrator]
+00:34:21 GUI=wait 1500
+00:34:21 KEY=Q25_C2 value=^g
+00:34:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:34:21 GUI=key ^g
+00:34:21 KEY=Q25_C2 value=50
+00:34:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:34:22 GUI=key 50
+00:34:22 KEY=Q25_C2 value={ENTER}
+00:34:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:34:23 GUI=key {ENTER}
+00:34:23 KEY=Q25_C2 value={END}
+00:34:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:34:24 GUI=key {END}
+00:34:24 KEY=Q25_C2 value={ENTER}
+00:34:24 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:34:25 GUI=key {ENTER}
+00:34:25 KEY=Q25_C2 value={HOME}
+00:34:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:34:26 GUI=key {HOME}
+00:34:26 KEY=Q25_C2 value={HOME}
+00:34:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:34:26 GUI=key {HOME}
+00:34:26 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:34:32 TYPE-PACE chars=53 steadyMs=5668 perchar=109 typeMs=79
+00:34:34 GUI=typeat len=53 settleMs=1660
+00:34:34 INDENT-GATE-SOURCE file=zones.py
+00:34:34 INDENT-PENDING beat=Q25_C2 chars=53 file=[C:\de-course\lecture-41\zones.py] pending=1
+00:34:35 GUI=wait 500
+00:34:35 KEY=Q25_C2 value=^s
+00:34:35 FOCUSFIT fast=1 rect 0,0,1920,1080
+00:34:35 GUI=typed len=2087 path=C:\de-course\lecture-41\zones.py
+00:34:38 GUI=savecheck path=C:\de-course\lecture-41\zones.py bytes=2032 buffer=[zones.py - de-course - Visual Studio Code [Administrator]] typed-as=[C:\de-course\lecture-41\zones.py]
+00:34:38 OPEN-OK file=zones.py title=[zones.py - de-course - Visual Studio Code [Administrator]] after=save
+00:34:38 TYPE-TAIL-OK beat=Q25_C2 line=51 len=53
+00:34:38 INDENT-PARSE why=save file=zones.py ext=.py result=ok
+00:34:38 INDENT-GATE ok why=save file=zones.py lines=1
+00:34:38 INDENT-GATE-DONE why=save files=1 lines=1
+00:34:38 GUI=file-after path=C:\de-course\lecture-41\zones.py chars=2032 sha=1d3c3c2f0029aa32049c5a147a51d73e4173e9200f15d3bccfaee8510443f9ac
+00:34:38 GUI=file-text """Part two: six rules that turn a bucket into a data lake.""" | import json |  |  | def is_allowed(rules, action, key): |     """Everything is refused, unless one rule allows it.""" |     allowed = None |     # one rule must match both the action and the start of the key |     matches = [r for r in rules if action in r["actions"] and key.startswith(r["prefix"])] |     allowed = len(matches) > 0 |     return allowed |  |  | def ready_days(keys, prefix): |     """Return the days whose last object, _SUCCESS, has arrived.""" |     start, end = prefix + "ingest_date=", "/_SUCCESS" |     ready = None |     # the marker is the last thing a day sends |     done = [key for key in keys if key.startswith(start) and key.endswith(end)] |     ready = sorted(key[len(start):-len(end)] for key in done) |     return ready |  |  | def publish(store, bucket, pointer_key, files): |     """Point every reader to the new files, in one single put.""" |     # one small object decides what readers see |     body = json.dumps({"files": files}).encode("utf-8") |     store.put(bucket, pointer_key, body) |  |  | def undescribed(tables, catalog): |     """Return the tables that exist in the lake and nobody described.""" |     unknown = None |     # a table without an owner is the start of a swamp |     unknown = sorted(set(tables) - catalog.keys()) |     return unknown |  |  | def expired_keys(items, rule, in_use): |     """Return the old keys under the rule, but never one that is in use.""" |     expired = None |     # right place, old enough, and nobody reads it now |     mine = [item for item in items if item["key"].startswith(rule["prefix"])] |     old = [item["key"] for item in mine if item["age_days"] > rule["days"]] |     expired = [key for key in old if key not in in_use] |     return expired |  |  | def monthly_cost(gigabytes, reads, price): |     storage = gigabytes * price["gb_month"] |     requests = reads / 1000 * price["per_1000_reads"] |     """Return (storage cost, request cost) for one month.""" |     storage = requests = None |     # the space you keep, and the number of times you ask |     return storage, requests |
+00:34:39 GUI=wait 1200
+00:34:40 BEAT_START=Q25_C3 AT=1074.519
+00:34:40 FIXTURE-OK Q25_C3
+00:34:40 TYPE-MS beat=Q25_C3 ms=45
+00:34:41 GUI=wait 500
+00:34:42 PAGE-CLOSE-CLEAR-OPEN page=q25 file=C:\de-course\lecture-41\zones.py
+00:34:42 BEAT_START=Q26_C1 AT=1076.251
+00:34:43 PUSH-OK beat=Q26_C1 75/93 branch=capture/l41p2 add=0 commit=0
+00:34:43 FIXTURE-OK Q26_C1
+00:34:43 TYPE-MS beat=Q26_C1 ms=45
+00:34:44 GUI=wait 500
+00:34:45 BEAT_START=Q26_C2 AT=1079.371
+00:34:45 FIXTURE-OK Q26_C2
+00:34:45 TYPE-MS beat=Q26_C2 ms=45
+00:34:46 GUI=wait 500
+00:34:47 BEAT_START=Q26_C3 AT=1081.084
+00:34:47 FIXTURE-OK Q26_C3
+00:34:48 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+00:34:48 PROMPTWAIT=skip not-foreground
+skip
+00:34:48 PROMPTWAIT=skip not-foreground
+skip
+00:34:48 CLEAR-FALLBACK ctrl-l ink 920->512 noread=2
+00:34:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:48 PROMPTWAIT=skip not-foreground
+skip
+00:34:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:48 PROMPTWAIT=skip not-foreground
+skip
+00:34:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:49 CLEAR-FALLBACK ctrl-l ink 512->512 noread=2
+00:34:50 CLEAR-RETRY ctrl-l ink 512->512
+00:34:50 TERMCLEAR-PRE=Q26_C3
+00:34:50 TYPE-MS beat=Q26_C3 ms=65
+00:34:51 TERMFOCUS=True fg=262726 term=262726 editor=197206
+00:34:51 GUI=wait 500
+00:34:54 TERMFIT rect=0,0,1920,777 ok=True
+00:34:54 TERMFOCUS=True fg=262726 term=262726 editor=197206
+00:34:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:54 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:54 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:55 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:56 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:57 PROMPTWAIT=proc-summary polls=7 root=2888 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+00:34:57 PROMPTWAIT=timeout waited=2.86 budget=2500
+00:34:57 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.86 - nothing running, no long wait
+ok
+00:34:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:57 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:34:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:34:59 PROMPTWAIT=proc-summary polls=7 root=2888 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+00:34:59 PROMPTWAIT=timeout waited=2.8 budget=2500
+00:34:59 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.8 - nothing running, no long wait
+ok
+00:35:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:35:00 CLEAR-FALLBACK ctrl-l ink 581->581 noread=2
+00:35:01 CLEAR-RETRY ctrl-l ink 581->581
+00:35:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:35:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:35:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:35:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:35:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:35:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:35:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+00:35:04 PROMPTWAIT=proc-summary polls=7 root=2888 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+00:35:04 PROMPTWAIT=timeout waited=2.81 budget=2500
+00:35:04 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.81 - nothing running, no long wait
+ok
+00:35:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+00:35:05 LINE-CLEAR ctrl-u python ../check_lecture_41_part_two.py
+00:35:08 TYPED=python ../check_lecture_41_part_two.py T=1102.341
+00:35:08 TYPE-RATE beat=Q26_C3 chars=38 typeMs=beatset perChar=65
+00:35:08 TYPE-END at=00:35:08.480 cmd=python ../check_lecture_41_part_two.py
+00:35:09 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+00:35:10 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+00:35:10 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:35:10 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+00:35:11 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+00:35:11 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:35:12 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+00:35:12 PROMPTWAIT=proc-summary polls=7 root=2888 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+00:35:12 PROMPTWAIT=timeout waited=2.67 budget=2500
+00:35:12 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.67 - nothing running, no long wait
+ok
+00:35:12 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+00:35:13 LINE-CLEAR ctrl-u python cost.py
+00:35:14 TYPED=python cost.py T=1108.453
+00:35:14 TYPE-RATE beat=Q26_C3 chars=14 typeMs=beatset perChar=65
+00:35:14 TYPE-END at=00:35:14.592 cmd=python cost.py
+00:35:15 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:35:16 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:35:17 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:35:18 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:35:19 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+00:35:19 CMD-END-WAIT beat=Q26_C3 waited=3.79 signal=band-prompt proc_seen=False proc_polls=5 root_pid=2888 band-stable=3 band-ink=1832 row-ink=17 max-ink=17 at=1113.502
+00:35:21 OUTPUT-SETTLE Q26_C3 ticks=3 stable=3 changed=False
+00:35:21 PAGECLOSE=log-settle Q26_C3 twoWin=False
+00:35:21 SENTINEL=off Q26_C3 PAGECLOSE=log-settle twoWin=False
+00:35:21 TYPE-FILL beat=Q26_C3 perchar=65 typedSec=3.38 narrWindow=3.88 fillGap=0
+00:35:21 TYPE-FILL-FRAC beat=Q26_C3 used=1 maxLineChars=38
+00:35:22 PAGE-EXPECT-READ Q26_C3 chars=0 hwnd=262726 title=GITBASH-CAPTURE                                                   text=
+00:35:22 CLIPBOARD-FAIL Q26_C3 the screen read came back empty; comparing the declared text against the session log instead
+00:35:22 PAGE-EXPECT-READ-LOG Q26_C3 chars=310 declared=4
+00:35:22 PAGE-EXPECT-MISMATCH beat=Q26_C3 kind=text-differs missing=1,000,000 small files : storage   2.00, requests  500.00 | 400 large files       : storage   2.00, requests    0.20 source=session-log
+00:35:22 TAKE-VERDICT=FAIL reason=PAGE-EXPECT-MISMATCH Q26_C3 (text-differs): the film does not print 1,000,000 small files : storage   2.00, requests  500.00 | 400 large files       : storage   2.00, requests    0.20
+00:35:22 SESSION-LOG-FAILTAKE out/SESSION-52868391380.log bytes=10098 env_error_lines=0
+00:40:33 FAIL-FRAMES out=fail-52868391380.mp4 bytes=26110092 mkv_bytes=28835840
+TAKE-VERDICT-LOADER FAIL PAGE-EXPECT-MISMATCH Q26_C3 (text-differs): the film does not print 1,000,000 small files : storage   2.00, requests  500.00 | 400 large files       : storage   2.00, requests    0.20
+STEP-FAIL the harness did not leave a PASS verdict
+PS>$global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261231004033
+**********************
