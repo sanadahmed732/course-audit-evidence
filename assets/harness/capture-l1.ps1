@@ -1178,12 +1178,19 @@ Columns=112
 Rows=18
 Scrollbar=none
 CursorType=block
+CursorBlinks=no
 BoldAsFont=no
 Locale=C
 Term=xterm-256color
 "@
 [System.IO.File]::WriteAllText($minttyrc, $rcText, (New-Object System.Text.UTF8Encoding($false)))
-Log ('MINTTYRC=' + $minttyrc + ' FONT=Consolas HEIGHT=' + $FontPx)
+# CURSOR-BLINK (Main, 31 Dec): the band that decides whether a command finished was oscillating
+# every poll, and the cursor was doing the oscillating - this harness already knew it ('the mintty
+# cursor blinks inside the sampled grid', READBACK above). Twelve beats a take could not prove
+# completion because a blinking block cursor moved the ink by more than the tolerance between two
+# samples 700 ms apart: a 500 ms blink against a 700 ms poll is aliasing and the pair never matches.
+# Turning the blink off removes the cause instead of widening the tolerance that measures it.
+Log ('MINTTYRC=' + $minttyrc + ' FONT=Consolas HEIGHT=' + $FontPx + ' CURSORBLINK=off')
 
 $runnerCmd = Join-Path $env:TEMP 'course-run.cmd'
 $runnerBody = '@echo off' + "`r`n" + '"C:\Program Files\Git\bin\bash.exe" --rcfile /c/course/.rc -i' + "`r`n"
@@ -5230,6 +5237,7 @@ if ($want -eq 'GUI') {
           $lastBand = -1
           $prevInk = -1
           $maxInkSeen = 0
+          $bandSeq = @()
           $budgetSec = 90
           for ($si = 0; $si -lt 14; $si++) {
             if ((((Get-Date) - $tw).TotalSeconds) -ge $budgetSec) { break }
@@ -5251,6 +5259,10 @@ if ($want -eq 'GUI') {
             $band = -1
             try { $band = [int](Get-BandInk $th) } catch { $band = -1 }
             if ($band -ge 0) {
+              # BAND-SEQ (Main, 31 Dec): the last value alone cannot say whether the band moved or the
+              # sampling did. The series is logged on every CMD-END-WAIT so the next take carries the
+              # evidence this one did not.
+              if ($bandSeq.Count -lt 14) { $bandSeq += [int]$band }
               if (($prevBand -ge 0) -and ([Math]::Abs($band - $prevBand) -le 3)) { $bandStable++ } else { $bandStable = 0 }
               $prevBand = $band
               $lastBand = $band
@@ -5264,7 +5276,7 @@ if ($want -eq 'GUI') {
           # whether the wait settled or fell back to CMD-UNVERIFIED. The beat that follows is anchored
           # here, so the cut jumps from the command to its output instead of sitting on the wait.
           $script:cmdEndAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
-          Log ('CMD-END-WAIT beat=' + $b.id + ' waited=' + $wsec + ' signal=' + $signal + ' proc_seen=' + $procSeen + ' proc_polls=' + $procPolls + ' root_pid=' + $rootPid + ' band-stable=' + $bandStable + ' band-ink=' + $lastBand + ' row-ink=' + $prevInk + ' max-ink=' + $maxInkSeen + ' at=' + $script:cmdEndAt)
+          Log ('CMD-END-WAIT beat=' + $b.id + ' waited=' + $wsec + ' signal=' + $signal + ' proc_seen=' + $procSeen + ' proc_polls=' + $procPolls + ' root_pid=' + $rootPid + ' band-stable=' + $bandStable + ' band-seq=' + ($bandSeq -join ',') + ' band-ink=' + $lastBand + ' row-ink=' + $prevInk + ' max-ink=' + $maxInkSeen + ' at=' + $script:cmdEndAt)
           if ($signal -eq 'blank') {
             # TOOL-FAILURE-IS-NOT-EVIDENCE (Main, 30 Dec 05:11): an empty READ says the copy failed,
             # not that the command was lost. The screen is the evidence: a terminal with ink on it
