@@ -13,6 +13,7 @@ usage:
 
 Runs, in this order, and stops at the first failure:
   HARNESS-LINT  scripts/harness_lint.py       (when --harness is given)
+  PRECHECK      scripts/gates/precheck.py
   ENV-GATE      scripts/gates/env_gate.py
   NEEDS-GATE    scripts/gates/needs_gate.py
   PRED-GATE     scripts/predecessor_gate.py   (when the dispatch record directory exists)
@@ -78,6 +79,12 @@ def main():
             return 1
         ran += 1
 
+    # PRECHECK judges the beatset itself: duplicated footage and a typing speed the harness cannot
+    # honour. It runs before the env gate because a beatset defect wastes a take whatever the runner
+    # has installed.
+    if not run_gate('PRECHECK', [sys.executable, os.path.join(HERE, 'precheck.py'), beatset, '--lecture', str(lecture)]):
+        return 1
+    ran += 1
     if not run_gate('ENV-GATE', [sys.executable, os.path.join(HERE, 'env_gate.py'), beatset, assets]):
         return 1
     ran += 1
