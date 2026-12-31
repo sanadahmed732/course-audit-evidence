@@ -123,7 +123,20 @@ def main(path, lecture=None):
     prestage = d.get('prestage') or []
     declared = set()
     for v in (d.get('declares') or {}).values():
-        declared.update(v)
+        # DECLARES-STRUCTURED (Main, 31 Dec): a declares value may be documentation rather than a list
+        # of paths. The L16 pair carries idChanges, a list of {page, old, new} objects, and
+        # set.update() on it died with "unhashable type: 'dict'" - the precheck crashed before a take
+        # that was otherwise ready. Anything that is not a string is documentation and is skipped,
+        # not coerced; the directory check below still runs on every path the file does declare.
+        if isinstance(v, str):
+            items = [v]
+        elif isinstance(v, (list, tuple, set)):
+            items = v
+        else:
+            items = []
+        for x in items:
+            if isinstance(x, str):
+                declared.add(x)
     known = {norm(x) for x in declared}
     for c in prestage:
         for m in re.finditer(r'/c/([A-Za-z0-9_./-]+)', c):
