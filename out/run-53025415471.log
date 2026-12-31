@@ -3073,3 +3073,298 @@ ok
 19:54:53 EXPECT-TEXT-DECLARED beat=15_07 text=report.py
 19:54:55 PAGE-CLOSE-CLEAR-OPEN page=15_report_step file=C:/course/16/day-report/src/day_report/report.py
 19:54:55 BEAT_START=16_01 AT=1391.095
+19:54:56 PUSH-OK beat=16_01 65/83 branch=capture/l16 add=0 commit=0
+19:54:56 FIXTURE-OK 16_01
+19:54:56 TYPE-MS beat=16_01 ms=150
+19:54:56 GUIOPEN target=C:/course/16/day-report/src/day_report/cli.py exists=True rel=cli.py
+19:54:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:54:57 GUI=cli-open target=C:\course\16\day-report\src\day_report\cli.py
+19:55:02 GUI=probe0 opened=False title=report.py - day-report - Visual Studio Code [Administrator]
+19:55:02 GUI=cli-open cli.py opened=False
+19:55:02 GUI=stray-window pid=2528 title=cli.py - Visual Studio Code [Administrator] kept-hwnd=131636 kept-title=report.py - day-report - Visual Studio Code [Administrator]
+19:55:03 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:55:05 TYPE-PACE chars=6 steadyMs=825 perchar=165 typeMs=150
+19:55:08 GUI=quickopen cli.py opened=True tries=0
+19:55:08 GUIWINDOW=0,0,1920,1080 FULL=True title cli.py - day-report - Visual Studio Code [Administrator]
+19:55:08 GUI=open C:/course/16/day-report/src/day_report/cli.py route=quickopen-or-newfile
+19:55:08 EDITOR-ALREADY-FULL
+19:55:08 GUIWINDOW=,,, HWND=131636
+19:55:09 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:55:09 GUI=open C:/course/16/day-report/src/day_report/cli.py refullscreen=asserted
+19:55:09 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:55:10 GUI=overlay-dismiss esc=2
+19:55:10 OPEN-OK file=cli.py title=cli.py - day-report - Visual Studio Code [Administrator]
+19:55:10 GUI=wait 400
+19:55:11 GUI=wait 300
+19:55:11 GUI=wait 800
+19:55:11 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:55:11 TYPEAFTER-OK beat=16_01 anchor-line=2 goto=2 indent=0 text=import pandas as pd
+19:55:17 TYPE-PACE chars=19 steadyMs=2993 perchar=166 typeMs=150
+19:55:19 TYPEAFTER-VERIFIED beat=16_01 line=3 chars=19
+19:55:20 GUI=wait 300
+19:55:20 KEY=16_01 value=^s
+19:55:20 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:55:20 GUI=typed len=712 path=C:\course\16\day-report\src\day_report\cli.py
+19:55:23 GUI=savecheck path=C:\course\16\day-report\src\day_report\cli.py bytes=695 buffer=[cli.py - day-report - Visual Studio Code [Administrator]] typed-as=[C:\course\16\day-report\src\day_report\cli.py]
+19:55:23 OPEN-OK file=cli.py title=[cli.py - day-report - Visual Studio Code [Administrator]] after=save
+19:55:23 GUI=file-after path=C:\course\16\day-report\src\day_report\cli.py chars=695 sha=9dad7113d8a978fdc0a4ccbc79fd250799d23693aaea639b1a80ed8f219a2efd
+19:55:23 GUI=file-text import argparse | import logging | import pandas as pd | from day_report.orders import Orders | from day_report.settings import read_settings |  |  | def main(): |     parser = argparse.ArgumentParser(prog="day-report", description="Report the orders of one day by region") |     parser.add_argument("path", help="the orders file, CSV") |     args = parser.parse_args() |     settings = read_settings("config.toml") |     logging.basicConfig(filename=settings.log_file, encoding="utf-8", level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s") |     orders = Orders(args.path, settings.max_quantity) |     rows = list(orders.read()) |     print("Kept     :", orders.kept) |     print("Rejected :", orders.rejected) |
+19:55:24 GUI=wait 800
+19:55:25 SAVE-EDITOR beat=16_01
+19:55:25 EXPECT-PATH-DERIVED beat=16_01 declared=cli.py used=C:/course/16/day-report/src/day_report/cli.py
+19:55:26 BEAT_START=16_02 AT=1422.609
+19:55:26 FIXTURE-OK 16_02
+19:55:26 TYPE-MS beat=16_02 ms=150
+19:55:27 GUI=wait 400
+19:55:27 GUI=wait 300
+19:55:28 GUI=wait 800
+19:55:28 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:55:28 TYPEAFTER-OK beat=16_02 anchor-line=4 goto=4 indent=0 text=from day_report.report import by_region
+19:55:37 TYPE-PACE chars=39 steadyMs=6544 perchar=172 typeMs=150
+19:55:40 TYPEAFTER-VERIFIED beat=16_02 line=5 chars=39
+19:55:40 GUI=wait 300
+19:55:40 KEY=16_02 value=^s
+19:55:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:55:41 GUI=typed len=753 path=C:\course\16\day-report\src\day_report\cli.py
+19:55:43 GUI=savecheck path=C:\course\16\day-report\src\day_report\cli.py bytes=735 buffer=[cli.py - day-report - Visual Studio Code [Administrator]] typed-as=[C:\course\16\day-report\src\day_report\cli.py]
+19:55:43 OPEN-OK file=cli.py title=[cli.py - day-report - Visual Studio Code [Administrator]] after=save
+19:55:43 GUI=file-after path=C:\course\16\day-report\src\day_report\cli.py chars=735 sha=e77cd474057c27327cb0a4ce01660854a55a64a0a4e9d5a668a47a942fbf58bb
+19:55:43 GUI=file-text import argparse | import logging | import pandas as pd | from day_report.orders import Orders | from day_report.report import by_region | from day_report.settings import read_settings |  |  | def main(): |     parser = argparse.ArgumentParser(prog="day-report", description="Report the orders of one day by region") |     parser.add_argument("path", help="the orders file, CSV") |     args = parser.parse_args() |     settings = read_settings("config.toml") |     logging.basicConfig(filename=settings.log_file, encoding="utf-8", level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s") |     orders = Orders(args.path, settings.max_quantity) |     rows = list(orders.read()) |     print("Kept     :", orders.kept) |     print("Rejected :", orders.rejected) |
+19:55:44 GUI=wait 800
+19:55:45 SAVE-EDITOR beat=16_02
+19:55:45 EXPECT-TEXT-DECLARED beat=16_02 text=cli.py
+19:55:46 BEAT_START=16_03 AT=1442.968
+19:55:47 FIXTURE-OK 16_03
+19:55:47 TYPE-MS beat=16_03 ms=150
+19:55:47 GUI=wait 400
+19:55:47 GUI=wait 300
+19:55:48 GUI=wait 800
+19:55:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:55:48 TYPEAFTER-OK beat=16_03 anchor-line=16 goto=16 indent=4 text=report = by_region(rows, pd.read_csv(settings.cities_file))
+19:56:01 TYPE-PACE chars=63 steadyMs=10627 perchar=171 typeMs=150
+19:56:05 TYPEAFTER-VERIFIED beat=16_03 line=17 chars=63
+19:56:05 GUI=wait 300
+19:56:05 KEY=16_03 value=^s
+19:56:05 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:56:06 GUI=typed len=818 path=C:\course\16\day-report\src\day_report\cli.py
+19:56:08 GUI=savecheck path=C:\course\16\day-report\src\day_report\cli.py bytes=799 buffer=[cli.py - day-report - Visual Studio Code [Administrator]] typed-as=[C:\course\16\day-report\src\day_report\cli.py]
+19:56:08 OPEN-OK file=cli.py title=[cli.py - day-report - Visual Studio Code [Administrator]] after=save
+19:56:08 GUI=file-after path=C:\course\16\day-report\src\day_report\cli.py chars=799 sha=16d69c297e697d7bcc3af9ae9ed6503a3eb2ba7b003ab6bcebb518d84db2effd
+19:56:08 GUI=file-text import argparse | import logging | import pandas as pd | from day_report.orders import Orders | from day_report.report import by_region | from day_report.settings import read_settings |  |  | def main(): |     parser = argparse.ArgumentParser(prog="day-report", description="Report the orders of one day by region") |     parser.add_argument("path", help="the orders file, CSV") |     args = parser.parse_args() |     settings = read_settings("config.toml") |     logging.basicConfig(filename=settings.log_file, encoding="utf-8", level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s") |     orders = Orders(args.path, settings.max_quantity) |     rows = list(orders.read()) |     report = by_region(rows, pd.read_csv(settings.cities_file)) |     print("Kept     :", orders.kept) |     print("Rejected :", orders.rejected) |
+19:56:09 GUI=wait 800
+19:56:10 SAVE-EDITOR beat=16_03
+19:56:10 EXPECT-TEXT-DECLARED beat=16_03 text=cli.py
+19:56:11 BEAT_START=16_04 AT=1467.812
+19:56:11 FIXTURE-OK 16_04
+19:56:11 TYPE-MS beat=16_04 ms=150
+19:56:12 GUI=wait 400
+19:56:12 GUI=wait 300
+19:56:13 GUI=wait 800
+19:56:13 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:56:13 TYPEAFTER-OK beat=16_04 anchor-line=17 goto=17 indent=4 text=print(report)
+19:56:18 TYPE-PACE chars=17 steadyMs=2754 perchar=172 typeMs=150
+19:56:21 TYPEAFTER-VERIFIED beat=16_04 line=18 chars=17
+19:56:21 GUI=wait 300
+19:56:21 KEY=16_04 value=^s
+19:56:21 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:56:22 GUI=typed len=837 path=C:\course\16\day-report\src\day_report\cli.py
+19:56:24 GUI=savecheck path=C:\course\16\day-report\src\day_report\cli.py bytes=817 buffer=[cli.py - day-report - Visual Studio Code [Administrator]] typed-as=[C:\course\16\day-report\src\day_report\cli.py]
+19:56:24 OPEN-OK file=cli.py title=[cli.py - day-report - Visual Studio Code [Administrator]] after=save
+19:56:24 GUI=file-after path=C:\course\16\day-report\src\day_report\cli.py chars=817 sha=80940c5f9c8abe2edc4f66c13b18d6e384da9ed49cc4d0b81f749c0e4bf70bec
+19:56:24 GUI=file-text import argparse | import logging | import pandas as pd | from day_report.orders import Orders | from day_report.report import by_region | from day_report.settings import read_settings |  |  | def main(): |     parser = argparse.ArgumentParser(prog="day-report", description="Report the orders of one day by region") |     parser.add_argument("path", help="the orders file, CSV") |     args = parser.parse_args() |     settings = read_settings("config.toml") |     logging.basicConfig(filename=settings.log_file, encoding="utf-8", level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s") |     orders = Orders(args.path, settings.max_quantity) |     rows = list(orders.read()) |     report = by_region(rows, pd.read_csv(settings.cities_file)) |     print(report) |     print("Kept     :", orders.kept) |     print("Rejected :", orders.rejected) |
+19:56:25 GUI=wait 800
+19:56:26 SAVE-EDITOR beat=16_04
+19:56:26 EXPECT-TEXT-DECLARED beat=16_04 text=cli.py
+19:56:27 BEAT_START=16_05 AT=1483.847
+19:56:27 FIXTURE-OK 16_05
+19:56:28 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+19:56:28 PROMPT-ROW-TOP y=163 green=0 cand=0,0,0,0
+19:56:28 PROMPTWAIT=skip not-foreground
+skip
+19:56:28 PROMPT-ROW-TOP y=163 green=0 cand=0,0,0,0
+19:56:28 PROMPTWAIT=skip not-foreground
+skip
+19:56:29 PROMPT-ROW-TOP y=163 green=0 cand=0,0,0,0
+19:56:29 CLEAR-FALLBACK ctrl-l ink 667->511 noread=2
+19:56:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+19:56:29 PROMPTWAIT=skip not-foreground
+skip
+19:56:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+19:56:29 PROMPTWAIT=skip not-foreground
+skip
+19:56:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+19:56:30 CLEAR-FALLBACK ctrl-l ink 511->511 noread=2
+19:56:31 CLEAR-RETRY ctrl-l ink 511->511
+19:56:31 TERMCLEAR-PRE=16_05
+19:56:31 TYPE-MS beat=16_05 ms=150
+19:56:32 TERMFOCUS=True fg=524942 term=524942 editor=131636
+19:56:32 GUI=wait 500
+19:56:35 TERMFIT rect=0,0,1920,777 ok=True
+19:56:35 TERMFOCUS=True fg=524942 term=524942 editor=131636
+19:56:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:56:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:56:35 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:56:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:56:36 PROMPTWAIT=settled-ink waited=0.93 green=0 ink=4 cmdclock=288.5
+ok
+19:56:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:56:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:56:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:56:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:56:37 PROMPTWAIT=settled-ink waited=1 green=0 ink=4 cmdclock=289.61
+ok
+19:56:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:56:37 CLEAR-FALLBACK ctrl-l ink 580->580 noread=2
+19:56:38 CLEAR-RETRY ctrl-l ink 580->580
+19:56:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:56:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:56:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:56:39 PROMPTWAIT=settled-ink waited=0.93 green=0 ink=4 cmdclock=292.16
+ok
+19:56:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:56:40 LINE-CLEAR ctrl-u day-report data/orders.csv
+19:56:45 TYPED=day-report data/orders.csv T=1501.087
+19:56:45 TYPE-RATE beat=16_05 chars=26 typeMs=beatset perChar=150
+19:56:45 TYPE-END at=19:56:45.117 cmd=day-report data/orders.csv
+19:56:46 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+19:56:47 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+19:56:48 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+19:56:49 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+19:56:49 PROC-DIAG beat=16_05 root_pid=1432 descendants=5 busy=2 wmi_children=1 bash_procs=2 signal=band-prompt
+19:56:49 CMD-END-WAIT beat=16_05 waited=3.1 signal=band-prompt proc_seen=False proc_polls=4 root_pid=1432 band-stable=3 band-seq=1528,1528,1528,1528 band-ink=1528 row-ink=4 max-ink=4 at=1505.398
+19:56:49 TYPED-CHECK beat=16_05 typed=26 declared=26 lines=1 matched=1
+19:56:49 BEAT-ASSERT-VIA-FILE beat=16_05 expect= afterSha=0
+19:56:50 BEAT_START=16_06 AT=1506.605
+19:56:50 BEAT-ANCHOR beat=16_06 source=cmd-end at=1505.398 own-start=1506.605
+19:56:52 PUSH-OK beat=16_06 70/83 branch=capture/l16 add=0 commit=0
+19:56:52 FIXTURE-OK 16_06
+19:56:52 GUI=wait 600
+19:56:54 PAGE-CLOSE-CLEAR-OPEN page=16_wire_step file=C:\course\16\day-report\src\day_report\cli.py
+19:56:54 BEAT_START=17_01 AT=1510.126
+19:56:54 FIXTURE-OK 17_01
+19:56:54 TYPE-MS beat=17_01 ms=150
+19:56:54 GUIOPEN target=C:/course/16/day-report/src/day_report/cli.py exists=True rel=cli.py
+19:57:01 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+19:57:02 GUI=cli-open target=C:\course\16\day-report\src\day_report\cli.py
+19:57:05 GUI=probe0 opened=True title=cli.py - day-report - Visual Studio Code [Administrator]
+19:57:05 GUI=cli-open cli.py opened=True
+19:57:05 GUIWINDOW=0,0,1920,1079 FULL=True title cli.py - day-report - Visual Studio Code [Administrator]
+19:57:05 GUI=open C:/course/16/day-report/src/day_report/cli.py route=quickopen-or-newfile
+19:57:05 EDITOR-ALREADY-FULL
+19:57:05 GUIWINDOW=,,, HWND=131636
+19:57:06 GUI=stray-window pid=4244 title=cli.py - Visual Studio Code kept-hwnd=131636 kept-title=cli.py - day-report - Visual Studio Code [Administrator]
+19:57:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:57:07 GUI=open C:/course/16/day-report/src/day_report/cli.py refullscreen=asserted
+19:57:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:57:08 GUI=overlay-dismiss esc=2
+19:57:08 OPEN-OK file=cli.py title=cli.py - day-report - Visual Studio Code [Administrator]
+19:57:08 GUI=wait 400
+19:57:09 GUI=wait 300
+19:57:09 GUI=wait 800
+19:57:09 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:57:09 TYPEAFTER-OK beat=17_01 anchor-line=5 goto=5 indent=0 text=from day_report.save import save_report
+19:57:18 TYPE-PACE chars=39 steadyMs=6432 perchar=169 typeMs=150
+19:57:21 TYPEAFTER-VERIFIED beat=17_01 line=6 chars=39
+19:57:22 GUI=wait 300
+19:57:22 KEY=17_01 value=^s
+19:57:22 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:57:22 GUI=typed len=878 path=C:\course\16\day-report\src\day_report\cli.py
+19:57:25 GUI=savecheck path=C:\course\16\day-report\src\day_report\cli.py bytes=857 buffer=[cli.py - day-report - Visual Studio Code [Administrator]] typed-as=[C:\course\16\day-report\src\day_report\cli.py]
+19:57:25 OPEN-OK file=cli.py title=[cli.py - day-report - Visual Studio Code [Administrator]] after=save
+19:57:25 GUI=file-after path=C:\course\16\day-report\src\day_report\cli.py chars=857 sha=0309d5612b49656e665efd1341880b004cad5d06980be860fc356c66efb29c4a
+19:57:25 GUI=file-text import argparse | import logging | import pandas as pd | from day_report.orders import Orders | from day_report.report import by_region | from day_report.save import save_report | from day_report.settings import read_settings |  |  | def main(): |     parser = argparse.ArgumentParser(prog="day-report", description="Report the orders of one day by region") |     parser.add_argument("path", help="the orders file, CSV") |     args = parser.parse_args() |     settings = read_settings("config.toml") |     logging.basicConfig(filename=settings.log_file, encoding="utf-8", level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s") |     orders = Orders(args.path, settings.max_quantity) |     rows = list(orders.read()) |     report = by_region(rows, pd.read_csv(settings.cities_file)) |     print(report) |     print("Kept     :", orders.kept) |     print("Rejected :", orders.rejected) |
+19:57:26 GUI=wait 800
+19:57:27 SAVE-EDITOR beat=17_01
+19:57:27 EXPECT-PATH-DERIVED beat=17_01 declared=cli.py used=C:/course/16/day-report/src/day_report/cli.py
+19:57:28 BEAT_START=17_02 AT=1544.646
+19:57:28 FIXTURE-OK 17_02
+19:57:28 TYPE-MS beat=17_02 ms=150
+19:57:29 GUI=wait 400
+19:57:29 GUI=wait 300
+19:57:30 GUI=wait 800
+19:57:30 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:57:30 TYPEAFTER-OK beat=17_02 anchor-line=19 goto=19 indent=4 text=save_report(report, settings.report_file)
+19:57:40 TYPE-PACE chars=45 steadyMs=7454 perchar=169 typeMs=150
+19:57:43 TYPEAFTER-VERIFIED beat=17_02 line=20 chars=45
+19:57:43 GUI=wait 300
+19:57:43 KEY=17_02 value=^s
+19:57:43 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:57:44 GUI=typed len=925 path=C:\course\16\day-report\src\day_report\cli.py
+19:57:46 GUI=savecheck path=C:\course\16\day-report\src\day_report\cli.py bytes=903 buffer=[cli.py - day-report - Visual Studio Code [Administrator]] typed-as=[C:\course\16\day-report\src\day_report\cli.py]
+19:57:46 OPEN-OK file=cli.py title=[cli.py - day-report - Visual Studio Code [Administrator]] after=save
+19:57:46 GUI=file-after path=C:\course\16\day-report\src\day_report\cli.py chars=903 sha=1d527d6790410ec5ae0cd978663fa55fef47515790a79ceabdfc79186e7d2916
+19:57:46 GUI=file-text import argparse | import logging | import pandas as pd | from day_report.orders import Orders | from day_report.report import by_region | from day_report.save import save_report | from day_report.settings import read_settings |  |  | def main(): |     parser = argparse.ArgumentParser(prog="day-report", description="Report the orders of one day by region") |     parser.add_argument("path", help="the orders file, CSV") |     args = parser.parse_args() |     settings = read_settings("config.toml") |     logging.basicConfig(filename=settings.log_file, encoding="utf-8", level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s") |     orders = Orders(args.path, settings.max_quantity) |     rows = list(orders.read()) |     report = by_region(rows, pd.read_csv(settings.cities_file)) |     print(report) |     save_report(report, settings.report_file) |     print("Kept     :", orders.kept) |     print("Rejected :", orders.rejected) |
+19:57:47 GUI=wait 800
+19:57:48 SAVE-EDITOR beat=17_02
+19:57:48 EXPECT-TEXT-DECLARED beat=17_02 text=cli.py
+19:57:50 BEAT_START=17_03 AT=1565.985
+19:57:50 FIXTURE-OK 17_03
+19:57:50 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+19:57:51 PROMPT-ROW-TOP y=335 green=0 cand=0,0,0,0
+19:57:51 PROMPTWAIT=skip not-foreground
+skip
+19:57:51 PROMPT-ROW-TOP y=335 green=0 cand=0,0,0,0
+19:57:51 PROMPTWAIT=skip not-foreground
+skip
+19:57:51 PROMPT-ROW-TOP y=335 green=0 cand=0,0,0,0
+19:57:51 CLEAR-FALLBACK ctrl-l ink 654->511 noread=2
+19:57:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+19:57:51 PROMPTWAIT=skip not-foreground
+skip
+19:57:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+19:57:52 PROMPTWAIT=skip not-foreground
+skip
+19:57:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+19:57:52 CLEAR-FALLBACK ctrl-l ink 511->511 noread=2
+19:57:53 CLEAR-RETRY ctrl-l ink 511->511
+19:57:53 TERMCLEAR-PRE=17_03
+19:57:53 TYPE-MS beat=17_03 ms=150
+19:57:54 TERMFOCUS=True fg=524942 term=524942 editor=131636
+19:57:54 GUI=wait 500
+19:57:57 TERMFIT rect=0,0,1920,777 ok=True
+19:57:57 TERMFOCUS=True fg=524942 term=524942 editor=131636
+19:57:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:57:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:57:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:57:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:57:58 PROMPTWAIT=settled-ink waited=0.92 green=0 ink=4 cmdclock=73.2
+ok
+19:57:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:57:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:57:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:57:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:57:59 PROMPTWAIT=settled-ink waited=0.93 green=0 ink=4 cmdclock=74.23
+ok
+19:57:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:57:59 CLEAR-FALLBACK ctrl-l ink 580->580 noread=2
+19:58:00 CLEAR-RETRY ctrl-l ink 580->580
+19:58:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:58:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:58:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:58:01 PROMPTWAIT=settled-ink waited=0.92 green=0 ink=4 cmdclock=76.71
+ok
+19:58:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+19:58:02 LINE-CLEAR ctrl-u cat out/report.csv
+19:58:05 TYPED=cat out/report.csv T=1581.859
+19:58:05 TYPE-RATE beat=17_03 chars=18 typeMs=beatset perChar=150
+19:58:05 TYPE-END at=19:58:05.888 cmd=cat out/report.csv
+19:58:07 PROMPT-ROW-TOP y=85 green=0 cand=0,0,0,0
+19:58:08 PROMPT-ROW-TOP y=85 green=0 cand=0,0,0,0
+19:58:09 PROMPT-ROW-TOP y=85 green=0 cand=0,0,0,0
+19:58:09 PROMPT-ROW-TOP y=85 green=0 cand=0,0,0,0
+19:58:10 PROC-DIAG beat=17_03 root_pid=1432 descendants=5 busy=2 wmi_children=1 bash_procs=2 signal=band-prompt
+19:58:10 CMD-END-WAIT beat=17_03 waited=3.06 signal=band-prompt proc_seen=False proc_polls=4 root_pid=1432 band-stable=3 band-seq=1247,1247,1247,1247 band-ink=1247 row-ink=3 max-ink=3 at=1586.128
+19:58:10 TYPED-CHECK beat=17_03 typed=18 declared=18 lines=1 matched=1
+19:58:16 BEAT-EXPECT-MISMATCH beat=17_03 missing=region,orders,total | Capital,2,500.0 | Delta,4,13382.5 | No region,1,273.0 sliceChars=98
+19:58:16 TAKE-VERDICT=FAIL reason=BEAT-EXPECT-MISMATCH 17_03: the beat typed a command and the terminal does not print region,orders,total | Capital,2,500.0 | Delta,4,13382.5 | No region,1,273.0 - a typed command is not evidence that it ran
+19:58:16 PROBE-CONTAINMENT skipped (not a probe run)
+19:58:16 SESSION-LOG-FAILTAKE out/SESSION-53025415471.log bytes=18529 env_error_lines=2 env_error_declared=2 env_error_unexplained=0 env_error_clock=none
+20:06:58 FAIL-FRAMES out=fail-53025415471.mp4 bytes=28977655 mkv_bytes=31981568
+TAKE-VERDICT-LOADER FAIL run=53025415471 BEAT-EXPECT-MISMATCH 17_03: the beat typed a command and the terminal does not print region,orders,total | Capital,2,500.0 | Delta,4,13382.5 | No region,1,273.0 - a typed command is not evidence that it ran
+STEP-FAIL the harness did not leave a PASS verdict
+PS>$global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261231200658
+**********************
