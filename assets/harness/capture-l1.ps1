@@ -78,7 +78,10 @@ trap {
   try { $msg = ($_.Exception.Message -replace "`r?`n", ' ') } catch { $msg = 'unknown' }
   try { Log ('TAKE-VERDICT=FAIL reason=' + $msg) } catch { }
   try { $pcFail = Get-ProbeContainment; if ($pcFail) { $msg = $msg + ' ; ' + $pcFail } } catch { }
-  try { Set-Content -LiteralPath $script:verdictOut -Value ('FAIL ' + $msg) -Encoding utf8 } catch { }
+  # PROBE-NAMED (Main, 31 Dec, condition on the pin exception): a probe's verdict must say it is a
+  # probe, in the file, not only in its name and not only in the branch - six weeks from now the record
+  # should answer "what was this" without anyone reading a beatset.
+  try { Set-Content -LiteralPath $script:verdictOut -Value (($(if ($script:probeMode) { 'PROBE ' } else { '' })) + 'FAIL run=' + $env:GITHUB_RUN_ID + ' ' + $msg) -Encoding utf8 } catch { }
   # SESSION-LOG-ON-FAIL (Main, 30 Dec): the copy sits in the push block, which a failed take never
   # reaches - so the one log someone will want to grep was the one that vanished (run 52779946073).
   # A failed take now leaves its session log beside its verdict, with the environment-error count,
@@ -6195,4 +6198,4 @@ if ($unassertedNames.Count -gt 0) { Log ('PAGE-EXPECT-NONE pages=' + $unasserted
 $pcPass = Get-ProbeContainment
 if ($pcPass) { throw $pcPass }
 Log ('TAKE-VERDICT=PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count + ' uncleared=' + [int]$script:clearUncleared + ' unmeasured=' + [int]$script:unmeasuredChecks + ' unasserted=' + [int](@($script:pageDeclared.Keys | Where-Object { -not $script:pageDeclared[$_] }).Count) + ' pages=' + [int]$script:pageDeclared.Count + ' clip_md5=' + $(if ($script:clipMd5) { $script:clipMd5 } else { 'none' }) + ' clip_secs=' + $(if ($null -ne $script:clipSecs) { $script:clipSecs } else { 'none' }) + ' rec_secs=' + $(if ($null -ne $script:recSecs) { $script:recSecs } else { 'none' }) + ' empty_s=' + $(if ($null -ne $script:emptyTotal) { $script:emptyTotal } else { 'none' }) + ' empty_longest_s=' + $(if ($null -ne $script:emptyLongest) { $script:emptyLongest } else { 'none' }))
-try { Set-Content -LiteralPath $script:verdictOut -Value ('PASS unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count) -Encoding utf8 } catch { }
+try { Set-Content -LiteralPath $script:verdictOut -Value (($(if ($script:probeMode) { 'PROBE ' } else { '' })) + 'PASS run=' + $env:GITHUB_RUN_ID + ' unseen=' + $unseenTotal + ' blank_unverified=' + $unseenBlank.Count + ' sync_unmeasured=' + $syncUnmeasured.Count) -Encoding utf8 } catch { }
