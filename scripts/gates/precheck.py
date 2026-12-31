@@ -49,6 +49,19 @@ def main(path, lecture=None):
     else:
         print('HARNESS-PIN none - assets/harness/capture-l1.ps1 not found from ' + os.getcwd())
 
+    # DERIVED-FIELDS (Main, 31 Dec, the content line's rule): typingSec is not a measurement. It is
+    # chars x typeMs / 1000, and pad is narrWindow - typingSec. Four beats in L41P2-master5 carried
+    # values that disagreed with their own arithmetic because a later pass restored a measured typeMs
+    # and recomputed neither - and one of those beats is in a delivered film. A beatset must say which
+    # of its numbers are derived, and a derived number that does not equal its own arithmetic is a
+    # defect, refused here instead of discovered after a take.
+    prov = d.get('fieldProvenance') or {}
+    if isinstance(prov, dict) and not prov.get('typingSec'):
+        hard.append('NO-PROVENANCE fieldProvenance has no typingSec entry - a derived field must say '
+                    'it is derived, or the next pass recomputes half of it')
+    elif not isinstance(prov, dict) or not prov:
+        hard.append('NO-PROVENANCE the beatset carries no fieldProvenance block; typingSec is derived '
+                    'from chars x typeMs and has to say so')
     measurable = any((b.get('chars') or b.get('typingSec') or b.get('narrWindow')) for b in beats)
     if not measurable:
         print('PRECHECK: speed/length checks SKIPPED - beatset has no chars/typingSec/narrWindow')
@@ -77,6 +90,13 @@ def main(path, lecture=None):
         if chars:
             if not tm:
                 hard.append('%s types %d chars but typeMs is 0' % (b['id'], chars))
+            elif b.get('typingSec') is not None:
+                want_ts = round(chars * tm / 1000.0, 2)
+                got_ts = b.get('typingSec')
+                if abs(float(got_ts) - want_ts) > 0.011:
+                    hard.append('DERIVED-MISMATCH beat=%s typingSec=%s but chars x typeMs = %d x %d = %.3f '
+                                '(rounds to %.2f) - one of the two was changed and the other not'
+                                % (b['id'], got_ts, chars, tm, chars * tm / 1000.0, want_ts))
             elif not (FLOOR <= tm <= CAP):
                 hard.append('%s typeMs %s outside %d..%d' % (b['id'], tm, FLOOR, CAP))
             pad, win = b.get('pad'), b.get('narrWindow')
