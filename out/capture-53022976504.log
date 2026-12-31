@@ -1,0 +1,140 @@
+19:11:19 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1 sha256=4bbb1d0579c0886e4eb5c2a9b4b9936ac3c5da38417886ced9c07c4cd0c60dbc bytes=417442
+19:11:19 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+19:11:19 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+19:11:19 NOTIF-FAIL Attempted to perform an unauthorized operation.
+19:11:19 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+19:11:24 DISPLAY_SET rc=0
+SCREEN=1920x1080
+19:13:17 ENV-GUARD-REPAIR Microsoft.VisualStudioCode attempt=1 rc=0 out=/  | Successfully installed
+19:13:17 ENV-GUARD-REPAIR-RECHECK vscode rc=0 found=C:\Users\runneradmin\AppData\Local\Programs\Microsoft VS Code\Code.exe
+19:13:17 ENV-GUARD-OK python=3.14.11 code=C:\Users\runneradmin\AppData\Local\Programs\Microsoft VS Code\Code.exe
+19:13:17 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+19:13:17 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+19:13:30 DUCKDB-OK 2.0.1
+19:13:30 PYYAML-INSTALL
+19:13:31 PYYAML=True
+19:13:31 PRESTAGE-COURSE-SNAPSHOT at=19:13:31 dirs=none
+19:13:31 STAGE=C:\course\01 with data, scripts, logs
+19:13:31 STAGE-CONTROL=C:\course\01-foundations\hello.py
+19:13:31 STAGE=assets/l2 into 02\scripts (early)
+19:13:31 STAGE=C:\course\02 with inbox, data, scripts, logs
+19:13:33 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+19:13:33 STAGE05-SOURCE=out/BEATSET-L16P1.json stage05=False
+19:13:33 STAGEL1=True src=out/BEATSET-L16P1.json
+19:13:33 STAGE=files from assets/l1
+19:13:42 PYMANAGER=msstore 0
+19:13:45 LEGACYLAUNCHER=0
+19:13:48 VSCODE=winget -1978335189
+19:13:59 VSCODE=unpacked
+19:13:59 BASH=C:\Program Files\Git\bin\bash.exe
+19:13:59 TWOWIN-FLAG=False
+19:13:59 TYPE-FLOOR value=45 TYPE-CAP value=400
+19:13:59 TAKE-MODE=crop
+19:14:00 CLIPBOARD-PROBE ok=True len=13
+19:14:00 STARTDIR=/c/course/16/day-report FROM=out/BEATSET-L16P1.json
+19:14:00 ENV-NONE the beatset declares no environment
+19:14:00 DOCKER-NONE the beatset declares no docker
+19:14:00 DOCKER-RUN none the beatset declares no dockerRuns
+19:14:00 LECTURE-DIR-CLEAN 16
+19:14:00 PRESTAGE-ASSETS ok dir=assets/l16
+19:14:00 PRESTAGE-PYTHON=/c/hostedtoolcache/windows/Python/3.12.10/x64/python
+19:14:00 PRESTAGE rc=0 cmd=mkdir -p /c/course/16
+19:14:00 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l16/start_app.py /c/course/16/ || echo PROBE-PRESTAGE-FAIL cp-start_app
+19:14:01 PRESTAGE rc=0 cmd=cd /c/course/16 && python start_app.py || echo PROBE-PRESTAGE-FAIL start_app
+19:14:01 PRESTAGE-OUT rc=0 cmd=cd /c/course/16 && python start_app.py || echo PROBE-PRESTAGE-FAIL start_app out=Made : day-report | Data : made up |
+19:14:01 PRESTAGE rc=0 cmd=cd /c/course/16/day-report && mkdir -p src/day_report && mv parts/*.py src/day_report/ && mv parts/pyproject.toml . && rmdir parts || echo PROBE-PRESTAGE-FAIL move-parts
+19:14:01 PRESTAGE rc=0 cmd=cd /c/course/16/day-report && cat -n src/day_report/cli.py
+19:14:01 PRESTAGE-OUT rc=0 cmd=cd /c/course/16/day-report && cat -n src/day_report/cli.py out=1	import argparse |      2	 |      3	 |      4	def main(): |      5	    parser = argparse.ArgumentParser(prog="day-report", description="Report the orders of one day by region") |      6	    parser.add_argument("path", help="the orders file, CSV") |      7	    args = parser.parse_args() |      8	    print("Orders file :", args.path) |
+19:14:01 PRESTAGE-OK startDir=/c/course/16/day-report
+19:14:01 WARM-SKIP not a part-two take
+19:14:01 RC=PS1='\w \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/course/16/day-report | PROMPT_COMMAND='printf "%s\n" $? >> /c/course/.exitcode' | exec > >(tee -a /c/course/.session.log) 2>&1 | 
+19:14:01 HARNESS-SHA256=4bbb1d0579c0886e4eb5c2a9b4b9936ac3c5da38417886ced9c07c4cd0c60dbc path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1
+19:14:01 HARNESS-PIN 4bbb1d0579c0 full=4bbb1d0579c0886e4eb5c2a9b4b9936ac3c5da38417886ced9c07c4cd0c60dbc path=assets/harness/capture-l1.ps1
+19:14:01 HARNESS-GUARD local=assets match=ok pin=4bbb1d0579c0
+19:14:01 MINTTYRC=C:\Users\runneradmin\.minttyrc FONT=Consolas HEIGHT=28 CURSORBLINK=off
+19:14:01 RUNNER=C:\Users\RUNNER~1\AppData\Local\Temp\course-run.cmd
+19:14:02 MINTTY_PID=6888 LOG=
+19:14:05 TERM_HWND=262846 TITLE=GITBASH-CAPTURE                                                  
+19:14:05 MINTTY_CLIENT=1924x776 CELL=17.18x43.11
+19:14:09 TERM_RECT=-8,-8,1928,1040
+19:14:09 MINTTY_CLIENT_MAX=1920x1009
+19:14:09 TERMCLIENT_ORIGIN=0,23 size=1920x1009 take=1920x1009
+19:14:09 CLEARED_LAUNCHER
+19:14:10 WRAP-READBACK file=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json wordWrap=wordWrapColumn wordWrapColumn=400
+19:14:10 GUIPROFILE=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile
+19:14:10 EDITOR-PROFILE-SEED path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=e988e9a4490c351c bytes=1356
+19:14:10 EDITOR-PROFILE path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=e988e9a4490c351c bytes=1356 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+19:14:10 EDITOR-PROFILE path=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json sha256=e988e9a4490c351c bytes=1356 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+19:14:12 WARM-FROM-BEATSET=C:/course/16/day-report
+19:14:12 VSCODE-EXE=C:\vscode\Code.exe
+19:14:24 GUIWARM=hwnd 197300 rect 0,0,1920,1080 FULL=True title day-report - Visual Studio Code [Administrator]
+19:14:26 SHELL=hidden taskbar+icons
+19:14:26 TASKBAR auto-hide=on hidden-before-recording=true
+19:14:26 WINDOW-SPAN 1908 px of 1920
+19:14:26 CLEAR-AFTER-FIT ctrl-l
+19:14:30 REC=started
+19:14:31 SHELL-CMDS-DECLARED n=1
+19:14:31 LECTURE-FROM-BRANCH=capture/l16probe
+19:14:31 PROBE-MODE-EARLY beatset=out/BEATSET-L16P1.json verdict=out\PROBE-VERDICT.txt - decided before any refusal can reach the trap
+19:14:31 CUE=GUI LECTURE=16 beatsetCue=True
+19:14:31 PROBE-MODE session=l16-probe-page13 verdict=out\PROBE-VERDICT.txt clip=out/PROBE.mp4 - this run cannot write a film path
+19:14:31 BEATSET-PROOF file=out/BEATSET-L16P1.json lecture=16 session=l16-probe-page13 beats=7 first_page=13_01
+19:14:31 TYPE-MS-DECLARED beats=7 typing=4 every typing beat names its rate
+19:14:31 GUARD=pass file=out/BEATSET-L16P1.json lecture=16 cwd=/c/course/16/day-report
+19:14:31 DRYRUN-PRESTAGE paths=2
+19:14:31 DRYRUN-OPENLEAF ok beats_with_open=1
+19:14:31 DRYRUN file=out/BEATSET-L16P1.json cwd=/c/course/16/day-report paths_checked=2 created_by_beats=3 failures=0
+19:14:31 BEATSET=l16-probe-page13 BEATS=7
+19:14:31 NEXT_CAPTURE=GUI LINES=0
+19:14:34 PREFLIGHT-GATE-FRAME out\PROBE-gui-gate.png
+19:14:35 PREFLIGHT-GATE raw={"frame": "out\\PROBE-gui-gate.png", "ok": true, "reasons": [], "editor_inked": 0.085, "tab_inked": 0.62} | 
+19:14:35 PREFLIGHT-GATE pass reasons=0
+19:14:35 BEAT_START=13_01 AT=8.035
+19:14:35 FIXTURE-OK 13_01
+19:14:35 TYPE-MS beat=13_01 ms=150
+19:14:35 GUIOPEN target=C:/course/16/day-report/src/day_report/cli.py exists=True rel=cli.py
+19:14:35 FOCUSFIT fg=True refit=0 rect 0,0,1920,1080
+19:14:36 GUI=cli-open target=C:\course\16\day-report\src\day_report\cli.py
+19:14:39 GUI=probe0 opened=True title=cli.py - day-report - Visual Studio Code [Administrator]
+19:14:39 GUI=cli-open cli.py opened=True
+19:14:39 GUIWINDOW=0,0,1920,1080 FULL=True title cli.py - day-report - Visual Studio Code [Administrator]
+19:14:39 GUI=open C:/course/16/day-report/src/day_report/cli.py route=quickopen-or-newfile
+19:14:39 EDITOR-ALREADY-FULL
+19:14:39 GUIWINDOW=,,, HWND=197300
+19:14:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:14:40 GUI=open C:/course/16/day-report/src/day_report/cli.py refullscreen=asserted
+19:14:40 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:14:40 GUI=overlay-dismiss esc=2
+19:14:40 OPEN-OK file=cli.py title=cli.py - day-report - Visual Studio Code [Administrator]
+19:14:41 SHOT=out\PROBE-gui-preflight.png
+19:14:42 PREFLIGHT-VISUAL PASS
+19:14:42 GUI=wait 400
+19:14:43 GUI=wait 300
+19:14:43 GUI=wait 800
+19:14:43 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:14:43 TYPEAFTER-OK beat=13_01 anchor-line=1 goto=1 indent=0 text=import logging
+19:14:48 TYPE-PACE chars=14 steadyMs=2181 perchar=168 typeMs=150
+19:14:51 TYPEAFTER-VERIFIED beat=13_01 line=2 chars=14
+19:14:51 GUI=wait 300
+19:14:51 KEY=13_01 value=^s
+19:14:51 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:14:52 GUI=typed len=294 path=C:\course\16\day-report\src\day_report\cli.py
+19:14:54 GUI=savecheck path=C:\course\16\day-report\src\day_report\cli.py bytes=285 buffer=[cli.py - day-report - Visual Studio Code [Administrator]] typed-as=[C:\course\16\day-report\src\day_report\cli.py]
+19:14:54 OPEN-OK file=cli.py title=[cli.py - day-report - Visual Studio Code [Administrator]] after=save
+19:14:54 GUI=file-after path=C:\course\16\day-report\src\day_report\cli.py chars=285 sha=10ca2f5cac39c34d4d733e76fbaef486b1bdbfa5e3a40e812873f78b9e7a6a27
+19:14:54 GUI=file-text import argparse | import logging |  |  | def main(): |     parser = argparse.ArgumentParser(prog="day-report", description="Report the orders of one day by region") |     parser.add_argument("path", help="the orders file, CSV") |     args = parser.parse_args() |     print("Orders file :", args.path) | 
+19:14:55 GUI=wait 800
+19:14:56 SAVE-EDITOR beat=13_01
+19:14:56 EXPECT-PATH-DERIVED beat=13_01 declared=cli.py used=C:/course/16/day-report/src/day_report/cli.py
+19:14:57 BEAT_START=13_02 AT=31.01
+19:14:57 FIXTURE-OK 13_02
+19:14:57 TYPE-MS beat=13_02 ms=150
+19:14:58 GUI=wait 400
+19:14:58 GUI=wait 300
+19:14:59 GUI=wait 800
+19:14:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+19:14:59 TYPEAFTER-NOTFOUND beat=13_02 anchor=[    settings = read_settings("config.toml")] lines=9 file=C:/course/16/day-report/src/day_report/cli.py
+19:14:59 TAKE-VERDICT=FAIL reason=TYPEAFTER-NOTFOUND: the anchor line is not in C:/course/16/day-report/src/day_report/cli.py - the page cannot be typed in the right place, so it must not be typed at all
+19:14:59 PROBE-CONTAINMENT ok scanned=1266 snapshot=1266 - no film path was created or changed by this run
+19:14:59 SESSION-LOG-FAILTAKE out/SESSION-53022976504.log bytes=192 env_error_lines=0 env_error_declared=0 env_error_unexplained=0 env_error_clock=none
+19:15:05 FAIL-FRAMES out=fail-53022976504.mp4 bytes=234507 mkv_bytes=262144
