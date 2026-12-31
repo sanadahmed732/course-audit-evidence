@@ -116,10 +116,13 @@ def main():
         print('DISPATCH-GATE-FAIL PRED-GATE')
         return 1
     if refusals:
+        # predecessor_gate() RETURNS THE NOTES and raises SystemExit on a refusal (31 Dec): a gate that
+        # treated a returned note as a refusal refused every dispatch whose beatset had changed a
+        # content field - the 23 expectLines this lecture deliberately moved made the take undispatched.
+        # A note is a change somebody made on purpose; a refusal is one nobody declared.
         for r in refusals:
-            print('  PRED-REFUSAL %s' % (r,))
-        print('DISPATCH-GATE-FAIL PRED-GATE refusals=%d' % len(refusals))
-        return 1
+            print('  PRED-NOTE %s' % (r,))
+        print('PRED-GATE PASS notes=%d' % len(refusals))
     ran += 1
 
     print('DISPATCH-GATES PASS gates=%d' % ran)
