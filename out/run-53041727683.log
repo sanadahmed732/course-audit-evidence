@@ -3233,3 +3233,698 @@ ok
 22:00:34 BEAT-ASSERT-VIA-FILE beat=16_05 expect= afterSha=0
 22:00:35 BEAT_START=16_06 AT=1450.661
 22:00:35 BEAT-ANCHOR beat=16_06 source=cmd-end at=1449.454 own-start=1450.661
+22:00:37 PUSH-OK beat=16_06 70/84 branch=capture/l16 add=0 commit=0
+22:00:37 FIXTURE-OK 16_06
+22:00:37 GUI=wait 600
+22:00:38 PAGE-CLOSE-CLEAR-OPEN page=16_wire_step file=C:\course\16\day-report\src\day_report\cli.py
+22:00:38 BEAT_START=17_01 AT=1453.872
+22:00:38 FIXTURE-OK 17_01
+22:00:38 TYPE-MS beat=17_01 ms=150
+22:00:38 GUIOPEN target=C:/course/16/day-report/src/day_report/cli.py exists=True rel=cli.py
+22:00:46 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+22:00:47 GUI=cli-open target=C:\course\16\day-report\src\day_report\cli.py
+22:00:50 GUI=probe0 opened=True title=cli.py - day-report - Visual Studio Code [Administrator]
+22:00:50 GUI=cli-open cli.py opened=True
+22:00:50 GUIWINDOW=0,0,1920,1079 FULL=True title cli.py - day-report - Visual Studio Code [Administrator]
+22:00:50 GUI=open C:/course/16/day-report/src/day_report/cli.py route=quickopen-or-newfile
+22:00:50 EDITOR-ALREADY-FULL
+22:00:50 GUIWINDOW=,,, HWND=131658
+22:00:51 GUI=stray-window pid=6640 title=cli.py - Visual Studio Code kept-hwnd=131658 kept-title=cli.py - day-report - Visual Studio Code [Administrator]
+22:00:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+22:00:52 GUI=open C:/course/16/day-report/src/day_report/cli.py refullscreen=asserted
+22:00:52 FOCUSFIT fast=1 rect 0,0,1920,1080
+22:00:52 GUI=overlay-dismiss esc=2
+22:00:52 OPEN-OK file=cli.py title=cli.py - day-report - Visual Studio Code [Administrator]
+22:00:53 GUI=wait 400
+22:00:53 GUI=wait 300
+22:00:54 GUI=wait 800
+22:00:54 FOCUSFIT fast=1 rect 0,0,1920,1080
+22:00:54 TYPEAFTER-OK beat=17_01 anchor-line=5 goto=5 indent=0 text=from day_report.save import save_report
+22:01:03 TYPE-PACE chars=39 steadyMs=6401 perchar=168 typeMs=150
+22:01:06 TYPEAFTER-VERIFIED beat=17_01 line=6 chars=39
+22:01:06 GUI=wait 300
+22:01:06 KEY=17_01 value=^s
+22:01:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+22:01:07 GUI=typed len=878 path=C:\course\16\day-report\src\day_report\cli.py
+22:01:09 GUI=savecheck path=C:\course\16\day-report\src\day_report\cli.py bytes=857 buffer=[cli.py - day-report - Visual Studio Code [Administrator]] typed-as=[C:\course\16\day-report\src\day_report\cli.py]
+22:01:09 OPEN-OK file=cli.py title=[cli.py - day-report - Visual Studio Code [Administrator]] after=save
+22:01:09 GUI=file-after path=C:\course\16\day-report\src\day_report\cli.py chars=857 sha=0309d5612b49656e665efd1341880b004cad5d06980be860fc356c66efb29c4a
+22:01:09 GUI=file-text import argparse | import logging | import pandas as pd | from day_report.orders import Orders | from day_report.report import by_region | from day_report.save import save_report | from day_report.settings import read_settings |  |  | def main(): |     parser = argparse.ArgumentParser(prog="day-report", description="Report the orders of one day by region") |     parser.add_argument("path", help="the orders file, CSV") |     args = parser.parse_args() |     settings = read_settings("config.toml") |     logging.basicConfig(filename=settings.log_file, encoding="utf-8", level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s") |     orders = Orders(args.path, settings.max_quantity) |     rows = list(orders.read()) |     report = by_region(rows, pd.read_csv(settings.cities_file)) |     print(report) |     print("Kept     :", orders.kept) |     print("Rejected :", orders.rejected) |
+22:01:10 GUI=wait 800
+22:01:11 SAVE-EDITOR beat=17_01
+22:01:11 EXPECT-PATH-DERIVED beat=17_01 declared=cli.py used=C:/course/16/day-report/src/day_report/cli.py
+22:01:12 BEAT_START=17_02 AT=1487.768
+22:01:12 FIXTURE-OK 17_02
+22:01:12 TYPE-MS beat=17_02 ms=150
+22:01:13 GUI=wait 400
+22:01:13 GUI=wait 300
+22:01:14 GUI=wait 800
+22:01:14 FOCUSFIT fast=1 rect 0,0,1920,1080
+22:01:14 TYPEAFTER-OK beat=17_02 anchor-line=19 goto=19 indent=4 text=save_report(report, settings.report_file)
+22:01:24 TYPE-PACE chars=45 steadyMs=7505 perchar=171 typeMs=150
+22:01:27 TYPEAFTER-VERIFIED beat=17_02 line=20 chars=45
+22:01:27 GUI=wait 300
+22:01:27 KEY=17_02 value=^s
+22:01:27 FOCUSFIT fast=1 rect 0,0,1920,1080
+22:01:28 GUI=typed len=925 path=C:\course\16\day-report\src\day_report\cli.py
+22:01:31 GUI=savecheck path=C:\course\16\day-report\src\day_report\cli.py bytes=903 buffer=[cli.py - day-report - Visual Studio Code [Administrator]] typed-as=[C:\course\16\day-report\src\day_report\cli.py]
+22:01:31 OPEN-OK file=cli.py title=[cli.py - day-report - Visual Studio Code [Administrator]] after=save
+22:01:31 GUI=file-after path=C:\course\16\day-report\src\day_report\cli.py chars=903 sha=1d527d6790410ec5ae0cd978663fa55fef47515790a79ceabdfc79186e7d2916
+22:01:31 GUI=file-text import argparse | import logging | import pandas as pd | from day_report.orders import Orders | from day_report.report import by_region | from day_report.save import save_report | from day_report.settings import read_settings |  |  | def main(): |     parser = argparse.ArgumentParser(prog="day-report", description="Report the orders of one day by region") |     parser.add_argument("path", help="the orders file, CSV") |     args = parser.parse_args() |     settings = read_settings("config.toml") |     logging.basicConfig(filename=settings.log_file, encoding="utf-8", level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s") |     orders = Orders(args.path, settings.max_quantity) |     rows = list(orders.read()) |     report = by_region(rows, pd.read_csv(settings.cities_file)) |     print(report) |     save_report(report, settings.report_file) |     print("Kept     :", orders.kept) |     print("Rejected :", orders.rejected) |
+22:01:31 GUI=wait 800
+22:01:33 SAVE-EDITOR beat=17_02
+22:01:33 EXPECT-TEXT-DECLARED beat=17_02 text=cli.py
+22:01:34 BEAT_START=17_03 AT=1509.141
+22:01:34 FIXTURE-OK 17_03
+22:01:35 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+22:01:35 PROMPT-ROW-TOP y=335 green=0 cand=0,0,0,0
+22:01:35 PROMPTWAIT=skip not-foreground
+skip
+22:01:35 PROMPT-ROW-TOP y=335 green=0 cand=0,0,0,0
+22:01:35 PROMPTWAIT=skip not-foreground
+skip
+22:01:35 PROMPT-ROW-TOP y=335 green=0 cand=0,0,0,0
+22:01:35 CLEAR-FALLBACK ctrl-l ink 654->511 noread=2
+22:01:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+22:01:35 PROMPTWAIT=skip not-foreground
+skip
+22:01:35 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+22:01:35 PROMPTWAIT=skip not-foreground
+skip
+22:01:36 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+22:01:36 CLEAR-FALLBACK ctrl-l ink 511->511 noread=2
+22:01:37 CLEAR-RETRY ctrl-l ink 511->511
+22:01:37 TERMCLEAR-PRE=17_03
+22:01:37 TYPE-MS beat=17_03 ms=150
+22:01:38 TERMFOCUS=True fg=459444 term=459444 editor=131658
+22:01:38 GUI=wait 500
+22:01:40 TERMFIT rect=0,0,1920,777 ok=True
+22:01:40 TERMFOCUS=True fg=459444 term=459444 editor=131658
+22:01:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:01:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:01:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:01:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:01:42 PROMPTWAIT=settled-ink waited=0.9 green=0 ink=4 cmdclock=71.5
+ok
+22:01:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:01:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:01:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:01:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:01:42 PROMPTWAIT=settled-ink waited=0.79 green=0 ink=4 cmdclock=72.38
+ok
+22:01:42 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:01:43 CLEAR-FALLBACK ctrl-l ink 580->580 noread=2
+22:01:44 CLEAR-RETRY ctrl-l ink 580->580
+22:01:44 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:01:44 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:01:45 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:01:45 PROMPTWAIT=settled-ink waited=0.81 green=0 ink=4 cmdclock=74.72
+ok
+22:01:45 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:01:45 LINE-CLEAR ctrl-u day-report data/orders.csv
+22:01:50 TYPED=day-report data/orders.csv T=1525.366
+22:01:50 TYPE-RATE beat=17_03 chars=26 typeMs=beatset perChar=150
+22:01:50 TYPE-END at=22:01:50.466 cmd=day-report data/orders.csv
+22:01:51 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+22:01:52 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+22:01:53 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+22:01:54 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+22:01:54 PROC-DIAG beat=17_03 root_pid=7740 descendants=5 busy=2 wmi_children=1 bash_procs=2 signal=band-prompt
+22:01:54 CMD-END-WAIT beat=17_03 waited=2.86 signal=band-prompt proc_seen=False proc_polls=4 root_pid=7740 band-stable=3 band-seq=1528,1528,1528,1528 band-ink=1528 row-ink=4 max-ink=4 at=1529.445
+22:01:54 TYPED-CHECK beat=17_03 typed=26 declared=26 lines=1 matched=1
+22:01:54 BEAT-EXPECT-OK beat=17_03 lines=2 sliceChars=197 source=session-log
+22:01:55 BEAT_START=17_04 AT=1530.663
+22:01:55 BEAT-ANCHOR beat=17_04 source=cmd-end at=1529.445 own-start=1530.663
+22:01:55 FIXTURE-OK 17_04
+22:01:56 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+22:01:56 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+22:01:56 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+22:01:57 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+22:01:57 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+22:01:57 PROMPTWAIT=settled-ink waited=0.84 green=0 ink=4 cmdclock=7.03
+ok
+22:01:57 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+22:01:57 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+22:01:58 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+22:01:58 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+22:01:58 PROMPTWAIT=settled-ink waited=0.78 green=0 ink=4 cmdclock=7.89
+ok
+22:01:58 PROMPT-ROW-TOP y=339 green=0 cand=0,0,0,0
+22:01:58 CLEAR-FALLBACK ctrl-l ink 723->580 noread=2
+22:01:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:01:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:01:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:01:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:01:59 PROMPTWAIT=settled-ink waited=0.79 green=0 ink=4 cmdclock=9.35
+ok
+22:01:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:00 PROMPTWAIT=settled-ink waited=0.86 green=0 ink=4 cmdclock=10.29
+ok
+22:02:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:01 CLEAR-FALLBACK ctrl-l ink 580->580 noread=2
+22:02:01 CLEAR-RETRY ctrl-l ink 580->580
+22:02:02 TERMCLEAR-PRE=17_04
+22:02:02 TYPE-MS beat=17_04 ms=150
+22:02:02 TERMFOCUS=True fg=459444 term=459444 editor=131658
+22:02:03 GUI=wait 500
+22:02:05 TERMFIT rect=0,0,1920,777 ok=True
+22:02:05 TERMFOCUS=True fg=459444 term=459444 editor=131658
+22:02:05 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:06 PROMPTWAIT=settled-ink waited=0.87 green=0 ink=4 cmdclock=16.3
+ok
+22:02:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:07 PROMPTWAIT=settled-ink waited=0.86 green=0 ink=4 cmdclock=17.29
+ok
+22:02:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:08 CLEAR-FALLBACK ctrl-l ink 580->580 noread=2
+22:02:08 CLEAR-RETRY ctrl-l ink 580->580
+22:02:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:10 PROMPTWAIT=settled-ink waited=0.84 green=0 ink=4 cmdclock=19.69
+ok
+22:02:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:10 LINE-CLEAR ctrl-u cat out/report.csv
+22:02:14 TYPED=cat out/report.csv T=1549.017
+22:02:14 TYPE-RATE beat=17_04 chars=18 typeMs=beatset perChar=150
+22:02:14 TYPE-END at=22:02:14.117 cmd=cat out/report.csv
+22:02:15 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+22:02:16 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+22:02:17 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+22:02:18 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+22:02:18 PROC-DIAG beat=17_04 root_pid=7740 descendants=5 busy=2 wmi_children=1 bash_procs=2 signal=band-prompt
+22:02:18 CMD-END-WAIT beat=17_04 waited=2.92 signal=band-prompt proc_seen=False proc_polls=4 root_pid=7740 band-stable=3 band-seq=1460,1460,1460,1460 band-ink=1460 row-ink=4 max-ink=4 at=1553.158
+22:02:18 TYPED-CHECK beat=17_04 typed=18 declared=18 lines=1 matched=1
+22:02:18 BEAT-EXPECT-OK beat=17_04 lines=4 sliceChars=121 source=session-log
+22:02:19 BEAT_START=17_05 AT=1554.366
+22:02:19 BEAT-ANCHOR beat=17_05 source=cmd-end at=1553.158 own-start=1554.366
+22:02:20 PUSH-OK beat=17_05 75/84 branch=capture/l16 add=0 commit=0
+22:02:20 FIXTURE-OK 17_05
+22:02:21 GUI=wait 600
+22:02:22 BEAT_START=17_06 AT=1557.468
+22:02:22 FIXTURE-OK 17_06
+22:02:23 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+22:02:23 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+22:02:23 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+22:02:23 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+22:02:24 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+22:02:24 PROMPTWAIT=settled-ink waited=0.79 green=0 ink=4 cmdclock=10.17
+ok
+22:02:24 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+22:02:24 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+22:02:24 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+22:02:25 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+22:02:25 PROMPTWAIT=settled-ink waited=0.83 green=0 ink=4 cmdclock=11.09
+ok
+22:02:25 PROMPT-ROW-TOP y=253 green=0 cand=0,0,0,0
+22:02:25 CLEAR-FALLBACK ctrl-l ink 708->580 noread=2
+22:02:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:26 PROMPTWAIT=settled-ink waited=0.84 green=0 ink=4 cmdclock=12.62
+ok
+22:02:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:27 PROMPTWAIT=settled-ink waited=0.82 green=0 ink=4 cmdclock=13.54
+ok
+22:02:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:28 CLEAR-FALLBACK ctrl-l ink 580->580 noread=2
+22:02:28 CLEAR-RETRY ctrl-l ink 580->580
+22:02:29 TERMCLEAR-PRE=17_06
+22:02:29 TYPE-MS beat=17_06 ms=150
+22:02:29 TERMFOCUS=True fg=459444 term=459444 editor=131658
+22:02:30 GUI=wait 500
+22:02:32 TERMFIT rect=0,0,1920,777 ok=True
+22:02:32 TERMFOCUS=True fg=459444 term=459444 editor=131658
+22:02:32 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:32 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:33 PROMPTWAIT=settled-ink waited=0.83 green=0 ink=4 cmdclock=19.52
+ok
+22:02:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:33 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:34 PROMPTWAIT=settled-ink waited=0.84 green=0 ink=4 cmdclock=20.45
+ok
+22:02:34 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:35 CLEAR-FALLBACK ctrl-l ink 580->580 noread=2
+22:02:35 CLEAR-RETRY ctrl-l ink 580->580
+22:02:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:37 PROMPTWAIT=settled-ink waited=0.86 green=0 ink=4 cmdclock=22.92
+ok
+22:02:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:37 LINE-CLEAR ctrl-u git add .
+22:02:39 TYPED=git add . T=1574.495
+22:02:39 TYPE-RATE beat=17_06 chars=9 typeMs=beatset perChar=150
+22:02:39 TYPE-END at=22:02:39.595 cmd=git add .
+22:02:40 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:02:41 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:02:42 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:02:43 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:02:43 PROC-DIAG beat=17_06 root_pid=7740 descendants=5 busy=2 wmi_children=1 bash_procs=2 signal=band-prompt
+22:02:43 CMD-END-WAIT beat=17_06 waited=2.91 signal=band-prompt proc_seen=False proc_polls=4 root_pid=7740 band-stable=3 band-seq=1528,1528,1528,1528 band-ink=1528 row-ink=4 max-ink=4 at=1578.622
+22:02:43 TYPED-CHECK beat=17_06 typed=9 declared=9 lines=1 matched=1
+22:02:43 BEAT-ASSERT-VIA-FILE beat=17_06 expect= afterSha=0
+22:02:44 BEAT_START=17_07 AT=1579.839
+22:02:44 BEAT-ANCHOR beat=17_07 source=cmd-end at=1578.622 own-start=1579.839
+22:02:44 FIXTURE-OK 17_07
+22:02:45 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+22:02:45 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:02:46 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:02:46 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:02:46 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:02:46 PROMPTWAIT=settled-ink waited=0.85 green=0 ink=4 cmdclock=7.13
+ok
+22:02:46 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:02:46 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:02:47 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:02:47 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:02:47 PROMPTWAIT=settled-ink waited=0.79 green=0 ink=4 cmdclock=8.01
+ok
+22:02:47 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:02:48 CLEAR-FALLBACK ctrl-l ink 757->580 noread=2
+22:02:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:49 PROMPTWAIT=settled-ink waited=0.79 green=0 ink=4 cmdclock=9.5
+ok
+22:02:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:49 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:50 PROMPTWAIT=settled-ink waited=0.84 green=0 ink=4 cmdclock=10.43
+ok
+22:02:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:50 CLEAR-FALLBACK ctrl-l ink 580->580 noread=2
+22:02:51 CLEAR-RETRY ctrl-l ink 580->580
+22:02:51 TERMCLEAR-PRE=17_07
+22:02:51 TYPE-MS beat=17_07 ms=150
+22:02:52 TERMFOCUS=True fg=459444 term=459444 editor=131658
+22:02:52 GUI=wait 500
+22:02:55 TERMFIT rect=0,0,1920,777 ok=True
+22:02:55 TERMFOCUS=True fg=459444 term=459444 editor=131658
+22:02:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:55 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:55 PROMPTWAIT=settled-ink waited=0.82 green=0 ink=4 cmdclock=16.38
+ok
+22:02:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:56 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:56 PROMPTWAIT=settled-ink waited=0.82 green=0 ink=4 cmdclock=17.3
+ok
+22:02:57 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:57 CLEAR-FALLBACK ctrl-l ink 580->580 noread=2
+22:02:58 CLEAR-RETRY ctrl-l ink 580->580
+22:02:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:59 PROMPTWAIT=settled-ink waited=0.83 green=0 ink=4 cmdclock=19.69
+ok
+22:02:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:02:59 LINE-CLEAR ctrl-u git commit -m "Report by region and save it"
+22:03:07 TYPED=git commit -m "Report by region and save it" T=1602.262
+22:03:07 TYPE-RATE beat=17_07 chars=44 typeMs=beatset perChar=150
+22:03:07 TYPE-END at=22:03:07.362 cmd=git commit -m "Report by region and save it"
+22:03:08 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+22:03:09 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+22:03:10 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+22:03:11 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+22:03:11 PROC-DIAG beat=17_07 root_pid=7740 descendants=5 busy=2 wmi_children=1 bash_procs=2 signal=band-prompt
+22:03:11 CMD-END-WAIT beat=17_07 waited=2.93 signal=band-prompt proc_seen=False proc_polls=4 root_pid=7740 band-stable=3 band-seq=1690,1690,1690,1690 band-ink=1690 row-ink=4 max-ink=4 at=1606.399
+22:03:11 TYPED-CHECK beat=17_07 typed=44 declared=44 lines=1 matched=1
+22:03:11 BEAT-EXPECT-OK beat=17_07 lines=2 sliceChars=175 source=session-log
+22:03:12 PAGE-CLOSE-CLEAR-OPEN page=17_save_step file=C:\course\16\day-report\src\day_report\cli.py
+22:03:12 SETUP-OFFCAMERA rc=0 cwd=D:\a\course-audit-evidence\course-audit-evidence cmd=python /c/course/16/camera_app.py 1
+22:03:12 BEAT_START=21_01 AT=1607.803
+22:03:12 BEAT-ANCHOR beat=21_01 source=cmd-end at=1606.399 own-start=1607.803
+22:03:12 FIXTURE-OK 21_01
+22:03:13 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+22:03:13 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+22:03:13 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+22:03:14 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+22:03:14 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+22:03:14 PROMPTWAIT=settled-ink waited=0.81 green=0 ink=4 cmdclock=7.25
+ok
+22:03:14 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+22:03:14 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+22:03:15 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+22:03:15 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+22:03:15 PROMPTWAIT=settled-ink waited=0.79 green=0 ink=4 cmdclock=8.11
+ok
+22:03:15 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+22:03:16 CLEAR-FALLBACK ctrl-l ink 788->580 noread=2
+22:03:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:03:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:03:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:03:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:03:16 PROMPTWAIT=settled-ink waited=0.81 green=0 ink=4 cmdclock=9.6
+ok
+22:03:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:03:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:03:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:03:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:03:17 PROMPTWAIT=settled-ink waited=0.81 green=0 ink=4 cmdclock=10.53
+ok
+22:03:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:03:18 CLEAR-FALLBACK ctrl-l ink 580->580 noread=2
+22:03:19 CLEAR-RETRY ctrl-l ink 580->580
+22:03:19 TERMCLEAR-PRE=21_01
+22:03:19 TYPE-MS beat=21_01 ms=150
+22:03:19 GUIOPEN target=C:/course/16/day-report/src/day_report/cli.py exists=True rel=cli.py
+22:03:26 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+22:03:27 GUI=cli-open target=C:\course\16\day-report\src\day_report\cli.py
+22:03:30 GUI=probe0 opened=True title=cli.py - day-report - Visual Studio Code [Administrator]
+22:03:30 GUI=cli-open cli.py opened=True
+22:03:30 GUIWINDOW=0,0,1920,1079 FULL=True title cli.py - day-report - Visual Studio Code [Administrator]
+22:03:30 GUI=open C:/course/16/day-report/src/day_report/cli.py route=quickopen-or-newfile
+22:03:30 EDITOR-ALREADY-FULL
+22:03:30 GUIWINDOW=,,, HWND=131658
+22:03:31 GUI=stray-window pid=2000 title=cli.py - Visual Studio Code kept-hwnd=131658 kept-title=cli.py - day-report - Visual Studio Code [Administrator]
+22:03:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+22:03:32 GUI=open C:/course/16/day-report/src/day_report/cli.py refullscreen=asserted
+22:03:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+22:03:32 GUI=overlay-dismiss esc=2
+22:03:32 OPEN-OK file=cli.py title=cli.py - day-report - Visual Studio Code [Administrator]
+22:03:33 TERMFOCUS=True fg=459444 term=459444 editor=131658
+22:03:34 GUI=wait 500
+22:03:36 TERMFIT rect=0,0,1920,777 ok=True
+22:03:36 TERMFOCUS=True fg=459444 term=459444 editor=131658
+22:03:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:03:36 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:03:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:03:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:03:37 PROMPTWAIT=settled-ink waited=0.82 green=0 ink=4 cmdclock=30.14
+ok
+22:03:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:03:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:03:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:03:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:03:38 PROMPTWAIT=settled-ink waited=0.86 green=0 ink=4 cmdclock=31.13
+ok
+22:03:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:03:39 CLEAR-FALLBACK ctrl-l ink 580->580 noread=2
+22:03:39 CLEAR-RETRY ctrl-l ink 580->580
+22:03:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:03:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:03:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:03:40 PROMPTWAIT=settled-ink waited=0.86 green=0 ink=4 cmdclock=33.52
+ok
+22:03:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:03:41 LINE-CLEAR ctrl-u python ../check_app.py --part 1
+22:03:46 TYPED=python ../check_app.py --part 1 T=1641.801
+22:03:46 TYPE-RATE beat=21_01 chars=31 typeMs=beatset perChar=150
+22:03:46 TYPE-END at=22:03:46.901 cmd=python ../check_app.py --part 1
+22:03:48 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+22:03:49 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+22:03:50 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+22:03:50 CMD-END-WAIT beat=21_01 waited=2.7 signal=proc-tree proc_seen=True proc_polls=4 root_pid=7740 band-stable=0 band-seq=1655,1731,1960 band-ink=1960 row-ink=10 max-ink=10 at=1645.707
+22:03:52 OUTPUT-SETTLE 21_01 ticks=3 stable=3 changed=False
+22:03:52 PAGECLOSE=log-settle 21_01 twoWin=False
+22:03:52 SENTINEL=off 21_01 PAGECLOSE=log-settle twoWin=False
+22:03:52 TYPE-FILL beat=21_01 perchar=150 typedSec=4.65 narrWindow=5.56 fillGap=0.41
+22:03:52 TYPE-FILL-FRAC beat=21_01 used=0.92 maxLineChars=31
+22:03:53 PAGE-EXPECT-READ 21_01 chars=0 hwnd=459444 title=GITBASH-CAPTURE                                                   text=
+22:03:53 PAGE-EXPECT-EDITOR 21_01 checked by the file gate, lines=2
+22:03:53 TYPED-CHECK beat=21_01 typed=31 declared=31 lines=1 matched=1
+22:03:53 BEAT-EXPECT-OK beat=21_01 lines=2 sliceChars=384 source=session-log
+22:03:55 BEAT_START=21_02 AT=1650.09
+22:03:55 COMMAND-EXIT codes=1 beat=21_01 entries=1 typed_lines=1 allow_fail=1 allow= cmd="python ../check_app.py --part 1" unexpected=
+22:03:55 COMMAND-VOCAB hits=1 beat=21_01 (checker words, not a failure - the page may be teaching them)
+22:03:55 FAILS-BY-DESIGN-OK beat=21_01 phrases=1
+22:03:55 BEAT-ANCHOR beat=21_02 source=cmd-end at=1645.707 own-start=1650.09
+22:03:55 FIXTURE-OK 21_02
+22:03:55 GUI=wait 600
+22:03:57 BEAT_START=21_03 AT=1651.91
+22:03:57 FIXTURE-OK 21_03
+22:03:57 TYPE-MS beat=21_03 ms=150
+22:03:57 GUI=wait 400
+22:03:57 GUI=wait 300
+22:03:58 GUI=wait 800
+22:04:05 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+22:04:05 TYPEAFTER-OK beat=21_03 anchor-line=27 goto=27 indent=4 text=logging.info(f"Kept {orders.kept}, rejected {orders.rejected}")
+22:04:19 TYPE-PACE chars=67 steadyMs=11389 perchar=173 typeMs=150
+22:04:23 TYPEAFTER-VERIFIED beat=21_03 line=28 chars=67
+22:04:23 GUI=wait 300
+22:04:23 KEY=21_03 value=^s
+22:04:23 FOCUSFIT fast=1 rect 0,0,1920,1080
+22:04:24 GUI=typed len=1254 path=C:\course\16\day-report\src\day_report\cli.py
+22:04:26 GUI=savecheck path=C:\course\16\day-report\src\day_report\cli.py bytes=1226 buffer=[cli.py - day-report - Visual Studio Code [Administrator]] typed-as=[C:\course\16\day-report\src\day_report\cli.py]
+22:04:26 OPEN-OK file=cli.py title=[cli.py - day-report - Visual Studio Code [Administrator]] after=save
+22:04:26 GUI=file-after path=C:\course\16\day-report\src\day_report\cli.py chars=1226 sha=532c8ad51d907775aabd1ef61b0d0f2b1123cceb4276ff3a56d9e6bd15b2d2d1
+22:04:26 GUI=file-text import argparse | import logging | import sys | import pandas as pd | from day_report.orders import Orders | from day_report.report import by_region | from day_report.save import save_report | from day_report.settings import read_settings |  |  | def main(): |     parser = argparse.ArgumentParser(prog="day-report", description="Report the orders of one day by region") |     parser.add_argument("path", help="the orders file, CSV") |     parser.add_argument("--config", default="config.toml", help="the settings file") |     args = parser.parse_args() |     try: |         settings = read_settings(args.config) |         logging.basicConfig(filename=settings.log_file, encoding="utf-8", level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s") |         orders = Orders(args.path, settings.max_quantity) |         logging.info(f"Kept {orders.kept}, rejected {orders.rejected}") |         report = by_region(orders.read(), pd.read_csv(settings.cities_file)) |     except FileNotFoundError as error: |         sys.exit(f"No file: {error.filename}") |     save_report(report, settings.report_file) |     print(report) |     print("Kept     :", orders.kept) |     print("Rejected :", orders.rejected) |     logging.info(f"Kept {orders.kept}, rejected {orders.rejected}") |
+22:04:27 GUI=wait 800
+22:04:28 SAVE-EDITOR beat=21_03
+22:04:28 EXPECT-TEXT-DECLARED beat=21_03 text=cli.py
+22:04:30 BEAT_START=21_04 AT=1685.019
+22:04:30 FIXTURE-OK 21_04
+22:04:30 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+22:04:31 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+22:04:31 PROMPTWAIT=skip not-foreground
+skip
+22:04:31 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+22:04:31 PROMPTWAIT=skip not-foreground
+skip
+22:04:31 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+22:04:31 CLEAR-FALLBACK ctrl-l ink 791->510 noread=2
+22:04:31 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+22:04:31 PROMPTWAIT=skip not-foreground
+skip
+22:04:31 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+22:04:31 PROMPTWAIT=skip not-foreground
+skip
+22:04:32 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+22:04:32 CLEAR-FALLBACK ctrl-l ink 510->510 noread=2
+22:04:33 CLEAR-RETRY ctrl-l ink 510->510
+22:04:33 TERMCLEAR-PRE=21_04
+22:04:33 TYPE-MS beat=21_04 ms=150
+22:04:34 TERMFOCUS=True fg=459444 term=459444 editor=131658
+22:04:34 GUI=wait 500
+22:04:37 TERMFIT rect=0,0,1920,777 ok=True
+22:04:37 TERMFOCUS=True fg=459444 term=459444 editor=131658
+22:04:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:04:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:04:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:04:37 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:04:37 PROMPTWAIT=settled-ink waited=0.81 green=0 ink=4 cmdclock=51.07
+ok
+22:04:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:04:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:04:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:04:38 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:04:38 PROMPTWAIT=settled-ink waited=0.87 green=0 ink=4 cmdclock=52.04
+ok
+22:04:39 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:04:39 CLEAR-FALLBACK ctrl-l ink 583->583 noread=2
+22:04:40 CLEAR-RETRY ctrl-l ink 583->583
+22:04:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:04:40 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:04:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:04:41 PROMPTWAIT=settled-ink waited=0.81 green=0 ink=4 cmdclock=54.4
+ok
+22:04:41 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:04:41 LINE-CLEAR ctrl-u python ../check_app.py --part 1
+22:04:47 TYPED=python ../check_app.py --part 1 T=1702.191
+22:04:47 TYPE-RATE beat=21_04 chars=31 typeMs=beatset perChar=150
+22:04:47 TYPE-END at=22:04:47.290 cmd=python ../check_app.py --part 1
+22:04:48 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+22:04:49 PROMPT-ROW-TOP y=335 green=0 cand=0,0,0,0
+22:04:50 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+22:04:51 CMD-END-WAIT beat=21_04 waited=2.66 signal=proc-tree proc_seen=True proc_polls=4 root_pid=7740 band-stable=0 band-seq=1383,1456,1635 band-ink=1635 row-ink=4 max-ink=12 at=1706.053
+22:04:52 OUTPUT-SETTLE 21_04 ticks=3 stable=3 changed=False
+22:04:52 PAGECLOSE=log-settle 21_04 twoWin=False
+22:04:52 SENTINEL=off 21_04 PAGECLOSE=log-settle twoWin=False
+22:04:52 TYPE-FILL beat=21_04 perchar=150 typedSec=4.65 narrWindow=4.76 fillGap=-0.39
+22:04:52 TYPE-FILL-FRAC beat=21_04 used=1.09 maxLineChars=31
+22:04:54 PAGE-EXPECT-READ 21_04 chars=0 hwnd=459444 title=GITBASH-CAPTURE                                                   text=
+22:04:54 CLIPBOARD-FAIL 21_04 the screen read came back empty; comparing the declared text against the session log instead
+22:04:54 PAGE-EXPECT-READ-LOG 21_04 chars=246 declared=9
+22:04:54 PAGE-EXPECT-OK 21_04 lines=9 source=session-log
+22:04:54 TYPED-CHECK beat=21_04 typed=31 declared=31 lines=1 matched=1
+22:04:54 BEAT-EXPECT-OK beat=21_04 lines=9 sliceChars=246 source=session-log
+22:04:55 BEAT_START=21_05 AT=1710.456
+22:04:55 BEAT-ANCHOR beat=21_05 source=cmd-end at=1706.053 own-start=1710.456
+22:04:55 FIXTURE-OK 21_05
+22:04:56 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+22:04:56 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+22:04:56 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+22:04:56 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+22:04:57 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+22:04:57 PROMPTWAIT=settled-ink waited=0.79 green=0 ink=4 cmdclock=9.98
+ok
+22:04:57 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+22:04:57 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+22:04:57 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+22:04:58 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+22:04:58 PROMPTWAIT=settled-ink waited=0.76 green=0 ink=4 cmdclock=10.82
+ok
+22:04:58 PROMPT-ROW-TOP y=419 green=0 cand=0,0,0,0
+22:04:58 CLEAR-FALLBACK ctrl-l ink 784->580 noread=2
+22:04:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:04:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:04:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:04:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:04:59 PROMPTWAIT=settled-ink waited=0.81 green=0 ink=4 cmdclock=12.32
+ok
+22:04:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:04:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:00 PROMPTWAIT=settled-ink waited=0.82 green=0 ink=4 cmdclock=13.24
+ok
+22:05:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:01 CLEAR-FALLBACK ctrl-l ink 580->580 noread=2
+22:05:01 CLEAR-RETRY ctrl-l ink 580->580
+22:05:01 TERMCLEAR-PRE=21_05
+22:05:01 TYPE-MS beat=21_05 ms=150
+22:05:02 TERMFOCUS=True fg=459444 term=459444 editor=131658
+22:05:03 GUI=wait 500
+22:05:05 TERMFIT rect=0,0,1920,777 ok=True
+22:05:05 TERMFOCUS=True fg=459444 term=459444 editor=131658
+22:05:05 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:05 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:06 PROMPTWAIT=settled-ink waited=0.82 green=0 ink=4 cmdclock=19.19
+ok
+22:05:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:07 PROMPTWAIT=settled-ink waited=0.79 green=0 ink=4 cmdclock=20.05
+ok
+22:05:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:07 CLEAR-FALLBACK ctrl-l ink 580->580 noread=2
+22:05:08 CLEAR-RETRY ctrl-l ink 580->580
+22:05:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:09 PROMPTWAIT=settled-ink waited=0.83 green=0 ink=4 cmdclock=22.47
+ok
+22:05:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:10 LINE-CLEAR ctrl-u git add .
+22:05:12 TYPED=git add . T=1727.201
+22:05:12 TYPE-RATE beat=21_05 chars=9 typeMs=beatset perChar=150
+22:05:12 TYPE-END at=22:05:12.300 cmd=git add .
+22:05:13 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:05:14 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:05:15 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:05:16 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:05:16 PROC-DIAG beat=21_05 root_pid=7740 descendants=5 busy=2 wmi_children=1 bash_procs=2 signal=band-prompt
+22:05:16 CMD-END-WAIT beat=21_05 waited=2.94 signal=band-prompt proc_seen=False proc_polls=4 root_pid=7740 band-stable=3 band-seq=1522,1522,1522,1522 band-ink=1522 row-ink=4 max-ink=4 at=1731.347
+22:05:16 TYPED-CHECK beat=21_05 typed=9 declared=9 lines=1 matched=1
+22:05:16 BEAT-ASSERT-VIA-FILE beat=21_05 expect= afterSha=0
+22:05:17 BEAT_START=21_06 AT=1732.554
+22:05:17 BEAT-ANCHOR beat=21_06 source=cmd-end at=1731.347 own-start=1732.554
+22:05:17 FIXTURE-OK 21_06
+22:05:18 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+22:05:18 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:05:18 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:05:18 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:05:19 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:05:19 PROMPTWAIT=settled-ink waited=0.81 green=0 ink=4 cmdclock=7.06
+ok
+22:05:19 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:05:19 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:05:19 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:05:20 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:05:20 PROMPTWAIT=settled-ink waited=0.81 green=0 ink=4 cmdclock=7.98
+ok
+22:05:20 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:05:20 CLEAR-FALLBACK ctrl-l ink 754->580 noread=2
+22:05:20 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:21 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:21 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:21 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:21 PROMPTWAIT=settled-ink waited=0.83 green=0 ink=4 cmdclock=9.5
+ok
+22:05:21 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:22 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:22 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:22 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:22 PROMPTWAIT=settled-ink waited=0.79 green=0 ink=4 cmdclock=10.42
+ok
+22:05:22 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:23 CLEAR-FALLBACK ctrl-l ink 580->580 noread=2
+22:05:23 CLEAR-RETRY ctrl-l ink 580->580
+22:05:24 TERMCLEAR-PRE=21_06
+22:05:24 TYPE-MS beat=21_06 ms=150
+22:05:24 TERMFOCUS=True fg=459444 term=459444 editor=131658
+22:05:25 GUI=wait 500
+22:05:27 TERMFIT rect=0,0,1920,777 ok=True
+22:05:27 TERMFOCUS=True fg=459444 term=459444 editor=131658
+22:05:27 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:28 PROMPTWAIT=settled-ink waited=0.79 green=0 ink=4 cmdclock=16.39
+ok
+22:05:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:28 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:29 PROMPTWAIT=settled-ink waited=0.78 green=0 ink=4 cmdclock=17.25
+ok
+22:05:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:30 CLEAR-FALLBACK ctrl-l ink 580->580 noread=2
+22:05:30 CLEAR-RETRY ctrl-l ink 580->580
+22:05:31 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:31 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:31 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:31 PROMPTWAIT=settled-ink waited=0.83 green=0 ink=4 cmdclock=19.57
+ok
+22:05:32 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+22:05:32 LINE-CLEAR ctrl-u git commit -m "Finish the command"
+22:05:38 TYPED=git commit -m "Finish the command" T=1753.285
+22:05:38 TYPE-RATE beat=21_06 chars=34 typeMs=beatset perChar=150
+22:05:38 TYPE-END at=22:05:38.384 cmd=git commit -m "Finish the command"
+22:05:39 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:05:40 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:05:41 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:05:42 PROMPT-ROW-TOP y=167 green=0 cand=0,0,0,0
+22:05:42 PROC-DIAG beat=21_06 root_pid=7740 descendants=5 busy=2 wmi_children=1 bash_procs=2 signal=band-prompt
+22:05:42 CMD-END-WAIT beat=21_06 waited=2.99 signal=band-prompt proc_seen=False proc_polls=4 root_pid=7740 band-stable=3 band-seq=1607,1607,1607,1607 band-ink=1607 row-ink=4 max-ink=4 at=1757.499
+22:05:42 TYPED-CHECK beat=21_06 typed=34 declared=34 lines=1 matched=1
+22:05:42 BEAT-EXPECT-OK beat=21_06 lines=1 sliceChars=135 source=session-log
+22:05:43 VERIFY-COUNT expected=0 got=0
+22:05:44 REC_EXITED=True MKV_BYTES=29717565
+22:05:44 REC-SECS=1759.2
+22:05:44 CROP-GEOM effective=1920x1009 fullscreen=False take=1680x640
+22:05:44 CROP-CLIENT-ASSERT crop=0,23 client=0,23
+22:05:44 CROP=crop=1908:726:0:23,scale=1680:640
+22:08:20 TAKE-GEOM=1680,640
+22:08:20 TAKE=out\L1-REHEARSAL.mp4 BYTES=25061341
+22:08:20 CLIP-IDENTITY md5=5285d6d1ecf42d6a0adfb926a0034d65 secs=1758.966667 rec_secs=1759.2 take=out\L1-REHEARSAL.mp4
+22:08:42 EMPTY-FRAMES total=0s longest=0s sampled=1759s at=[]
+22:08:43 CAPTAKE=out\GUI.mp4 EXISTS=True BYTES=25061341
+22:08:43 FRAME=t3 AT=3 FILE=out\L1-REHEARSAL-t3.png
+22:08:43 FRAME=t15 AT=8 FILE=out\L1-REHEARSAL-t15.png
+22:08:43 FRAME=t30 AT=1757.5 FILE=out\L1-REHEARSAL-t30.png
+22:08:43 FRAME-GATE edge_wallpaper_frac=0 bottom3=checked right3=checked
+22:08:43 FRAME-BOTTOM-EDGE none in the last 60 rows; FRAME-BRIGHT-BAND none in the bottom third
+22:08:43 BASH-CAPTURE: harness ran | screen=1920x1080 | terminal=mintty Consolas 28px from .minttyrc | take=1680,640 duration=1758.966667 | python=Python 3.14.11
+22:08:43 EVIDENCE=out\direct-python-53041727683.txt out\resolution-53041727683.txt
+22:08:43 CAPTURE_COMMITTED=GUI | cue GUI | run 53041727683 | command appears at 28.987s | 2026-12-31 22:08:43 |  |
+**********************
+PowerShell transcript end
+End time: 20261231220843
+**********************
