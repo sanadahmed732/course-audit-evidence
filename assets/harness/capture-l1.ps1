@@ -856,6 +856,47 @@ if ($bsPeek -and $bsPeek.docker) {
   Log ('DOCKER-SETUP-SECS=' + $script:dockerSecs)
   Log 'DOCKER-OK'
 } else { Log 'DOCKER-NONE the beatset declares no docker' }
+
+# ---------------- DOCKER-RUN (Main, 31 Dec) ----------------
+# Lectures 51, 52, 55 and 60 are built where there is no Docker, so every docker line the content line
+# writes would be unasserted - a line nobody ever ran. This runs a lecture's own lines HERE, with the
+# same `wsl -d <distro> -- ` prefix the film uses, off camera, and writes their real stdout and stderr
+# to out/docker-l<lecture>.log so the content line can assert against output that exists. A line that
+# cannot run as written is recorded with its exit code and its error, never worked around: the content
+# line rewrites the line, this does not invent a stack.
+if ($bsPeek -and $bsPeek.dockerRuns) {
+  if (-not $dkDistro) { $dkDistro = 'Ubuntu' }
+  foreach ($dr in @($bsPeek.dockerRuns)) {
+    $drLec = [string]$dr.lecture
+    $drSh = New-Object System.Collections.Generic.List[string]
+    $drSh.Add('set +e')
+    if ($dr.cwd) {
+      $drCw = ([string]$dr.cwd) -replace '\\', '/'
+      if ($drCw -match '^[A-Za-z]:') { $drCw = '/mnt/' + $drCw.Substring(0, 1).ToLower() + $drCw.Substring(2) }
+      $drSh.Add('cd ' + $drCw + ' || { echo "=== CWD-MISSING ' + $drCw + '"; exit 2; }')
+      $drSh.Add('echo "=== CWD $(pwd)"')
+    }
+    foreach ($drS in @($dr.setup)) { if ($drS) { $drSh.Add([string]$drS) } }
+    $drI = 0
+    foreach ($drL in @($dr.lines)) {
+      if (-not $drL) { continue }
+      $drI++
+      $drCmd = [string]$drL
+      if ($drCmd -notmatch '^wsl\s') { $drCmd = 'wsl -d ' + $dkDistro + ' -- ' + $drCmd }
+      $drSh.Add('echo "=== LINE ' + $drI + ': ' + ($drCmd -replace '"', "'") + '"')
+      $drSh.Add($drCmd + ' 2>&1')
+      $drSh.Add('echo "=== EXIT ' + $drI + ': $?"')
+    }
+    $drSh.Add('echo "=== DONE"')
+    $drBody = ($drSh -join "`n")
+    $drB64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($drBody))
+    $drOut = (& wsl -d $dkDistro -- bash -c ('echo ' + $drB64 + ' | base64 -d | bash') 2>&1 | Out-String)
+    $drFile = Join-Path $OutDir ('docker-l' + $drLec + '.log')
+    [System.IO.File]::WriteAllText($drFile, $drOut)
+    $drOk = ([regex]::Matches($drOut, '=== EXIT \d+: 0')).Count
+    Log ('DOCKER-RUN lecture=' + $drLec + ' lines=' + $drI + ' ok=' + $drOk + ' fail=' + ($drI - $drOk) + ' bytes=' + $drOut.Length + ' log=out/docker-l' + $drLec + '.log')
+  }
+} else { Log 'DOCKER-RUN none the beatset declares no dockerRuns' }
   # ---- PRESTAGE (off camera, before the shell opens) ----
   # Everything the take needs to exist before the first page - the project tree, the fixtures,
   # the settings - is built here, in the harness's own console, so the filmed terminal starts in
