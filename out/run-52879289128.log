@@ -610,3 +610,458 @@ ok
 01:38:44 GUI=file-text """Part two: six rules that turn a bucket into a data lake.""" | import json |  |  | def is_allowed(rules, action, key): |     """Everything is refused, unless one rule allows it.""" |     allowed = None |     # one rule must match both the action and the start of the key |     matches = [r for r in rules if action in r["actions"] and key.startswith(r["prefix"])] |     allowed = len(matches) > 0 |     return allowed |  |  | def ready_days(keys, prefix): |     """Return the days whose last object, _SUCCESS, has arrived.""" |     start, end = prefix + "ingest_date=", "/_SUCCESS" |     ready = None |     # the marker is the last thing a day sends |     done = [key for key in keys if key.startswith(start) and key.endswith(end)] |     return ready |  |  | def publish(store, bucket, pointer_key, files): |     """Point every reader to the new files, in one single put.""" |     # one small object decides what readers see |  |  | def undescribed(tables, catalog): |     """Return the tables that exist in the lake and nobody described.""" |     unknown = None |     # a table without an owner is the start of a swamp |     return unknown |  |  | def expired_keys(items, rule, in_use): |     """Return the old keys under the rule, but never one that is in use.""" |     expired = None |     # right place, old enough, and nobody reads it now |     return expired |  |  | def monthly_cost(gigabytes, reads, price): |     """Return (storage cost, request cost) for one month.""" |     storage = requests = None |     # the space you keep, and the number of times you ask |     return storage, requests |
 01:38:45 GUI=wait 1200
 01:38:46 BEAT_START=Q09_C2 AT=227.266
+01:38:48 PUSH-OK beat=Q09_C2 25/93 branch=capture/l41p2 add=0 commit=0
+01:38:48 FIXTURE-OK Q09_C2
+01:38:48 TYPE-MS beat=Q09_C2 ms=55
+01:38:48 GUI=wait 600
+01:38:48 GUIOPEN target=C:/de-course/lecture-41/zones.py exists=True rel=zones.py
+01:38:48 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:38:49 GUI=cli-open target=C:\de-course\lecture-41\zones.py
+01:38:52 GUI=probe0 opened=True title=zones.py - de-course - Visual Studio Code [Administrator]
+01:38:52 GUI=cli-open zones.py opened=True
+01:38:52 GUIWINDOW=0,0,1920,1080 FULL=True title zones.py - de-course - Visual Studio Code [Administrator]
+01:38:52 GUI=open C:/de-course/lecture-41/zones.py route=quickopen-or-newfile
+01:38:52 EDITOR-ALREADY-FULL
+01:38:52 GUIWINDOW=,,, HWND=197328
+01:38:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:38:53 GUI=open C:/de-course/lecture-41/zones.py refullscreen=asserted
+01:38:53 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:38:53 GUI=overlay-dismiss esc=2
+01:38:53 OPEN-OK file=zones.py title=zones.py - de-course - Visual Studio Code [Administrator]
+01:38:55 GUI=wait 1500
+01:38:55 KEY=Q09_C2 value=^g
+01:38:55 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:38:56 GUI=key ^g
+01:38:56 KEY=Q09_C2 value=19
+01:38:56 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:38:57 GUI=key 19
+01:38:57 KEY=Q09_C2 value={ENTER}
+01:38:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:38:57 GUI=key {ENTER}
+01:38:57 KEY=Q09_C2 value={END}
+01:38:57 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:38:58 GUI=key {END}
+01:38:58 KEY=Q09_C2 value={ENTER}
+01:38:58 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:38:59 GUI=key {ENTER}
+01:38:59 KEY=Q09_C2 value={HOME}
+01:38:59 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:39:00 GUI=key {HOME}
+01:39:00 KEY=Q09_C2 value={HOME}
+01:39:00 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:39:01 GUI=key {HOME}
+01:39:01 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:39:05 TYPE-PACE chars=61 steadyMs=3907 perchar=65 typeMs=55
+01:39:07 GUI=typeat len=61 settleMs=1820
+01:39:07 INDENT-GATE-SOURCE file=zones.py
+01:39:07 INDENT-PENDING beat=Q09_C2 chars=61 file=[C:\de-course\lecture-41\zones.py] pending=1
+01:39:07 GUI=wait 500
+01:39:07 KEY=Q09_C2 value=^s
+01:39:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:39:08 GUI=typed len=1623 path=C:\de-course\lecture-41\zones.py
+01:39:10 GUI=savecheck path=C:\de-course\lecture-41\zones.py bytes=1576 buffer=[zones.py - de-course - Visual Studio Code [Administrator]] typed-as=[C:\de-course\lecture-41\zones.py]
+01:39:10 OPEN-OK file=zones.py title=[zones.py - de-course - Visual Studio Code [Administrator]] after=save
+01:39:10 TYPE-TAIL-OK beat=Q09_C2 line=20 len=61
+01:39:10 INDENT-PARSE why=save file=zones.py ext=.py result=ok
+01:39:10 INDENT-GATE ok why=save file=zones.py lines=1
+01:39:10 INDENT-GATE-DONE why=save files=1 lines=1
+01:39:10 GUI=file-after path=C:\de-course\lecture-41\zones.py chars=1576 sha=3283d9ce4636f060a27f3774106789c06c1132012460685567804e2b5baeb7ca
+01:39:10 GUI=file-text """Part two: six rules that turn a bucket into a data lake.""" | import json |  |  | def is_allowed(rules, action, key): |     """Everything is refused, unless one rule allows it.""" |     allowed = None |     # one rule must match both the action and the start of the key |     matches = [r for r in rules if action in r["actions"] and key.startswith(r["prefix"])] |     allowed = len(matches) > 0 |     return allowed |  |  | def ready_days(keys, prefix): |     """Return the days whose last object, _SUCCESS, has arrived.""" |     start, end = prefix + "ingest_date=", "/_SUCCESS" |     ready = None |     # the marker is the last thing a day sends |     done = [key for key in keys if key.startswith(start) and key.endswith(end)] |     ready = sorted(key[len(start):-len(end)] for key in done) |     return ready |  |  | def publish(store, bucket, pointer_key, files): |     """Point every reader to the new files, in one single put.""" |     # one small object decides what readers see |  |  | def undescribed(tables, catalog): |     """Return the tables that exist in the lake and nobody described.""" |     unknown = None |     # a table without an owner is the start of a swamp |     return unknown |  |  | def expired_keys(items, rule, in_use): |     """Return the old keys under the rule, but never one that is in use.""" |     expired = None |     # right place, old enough, and nobody reads it now |     return expired |  |  | def monthly_cost(gigabytes, reads, price): |     """Return (storage cost, request cost) for one month.""" |     storage = requests = None |     # the space you keep, and the number of times you ask |     return storage, requests |
+01:39:11 GUI=wait 1200
+01:39:13 BEAT_START=Q09_C3 AT=253.861
+01:39:13 FIXTURE-OK Q09_C3
+01:39:13 TYPE-MS beat=Q09_C3 ms=45
+01:39:13 GUI=wait 500
+01:39:14 PAGE-CLOSE-CLEAR-OPEN page=q09 file=C:\de-course\lecture-41\zones.py
+01:39:14 BEAT_START=Q10_C1 AT=255.577
+01:39:14 FIXTURE-OK Q10_C1
+01:39:15 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+01:39:15 PROMPTWAIT=skip not-foreground
+skip
+01:39:15 PROMPTWAIT=skip not-foreground
+skip
+01:39:16 CLEAR-FALLBACK ctrl-l ink 1229->512 noread=2
+01:39:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:39:16 PROMPTWAIT=skip not-foreground
+skip
+01:39:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:39:16 PROMPTWAIT=skip not-foreground
+skip
+01:39:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:39:17 CLEAR-FALLBACK ctrl-l ink 512->512 noread=2
+01:39:17 CLEAR-RETRY ctrl-l ink 512->512
+01:39:17 TERMCLEAR-PRE=Q10_C1
+01:39:17 TYPE-MS beat=Q10_C1 ms=46
+01:39:18 TERMFOCUS=True fg=458932 term=458932 editor=197328
+01:39:19 GUI=wait 500
+01:39:21 TERMFIT rect=0,0,1920,777 ok=True
+01:39:21 TERMFOCUS=True fg=458932 term=458932 editor=197328
+01:39:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:39:21 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:39:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:39:22 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:39:22 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:39:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:39:23 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:39:23 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:39:24 PROMPTWAIT=proc-summary polls=7 root=5144 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+01:39:24 PROMPTWAIT=timeout waited=2.55 budget=2500
+01:39:24 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.55 - nothing running, no long wait
+ok
+01:39:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:39:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:39:24 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:39:25 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:39:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:39:25 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:39:26 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:39:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:39:26 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:39:27 PROMPTWAIT=proc-summary polls=8 root=5144 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+01:39:27 PROMPTWAIT=timeout waited=2.77 budget=2500
+01:39:27 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.77 - nothing running, no long wait
+ok
+01:39:27 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:39:27 CLEAR-FALLBACK ctrl-l ink 573->581 noread=2
+01:39:28 CLEAR-RETRY ctrl-l ink 581->581
+01:39:28 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:39:29 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:39:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:39:29 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:39:30 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:39:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:39:30 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:39:31 PROMPTWAIT=proc-summary polls=7 root=5144 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+01:39:31 PROMPTWAIT=timeout waited=2.56 budget=2500
+01:39:31 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.57 - nothing running, no long wait
+ok
+01:39:31 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:39:31 LINE-CLEAR ctrl-u python ../check_lecture_41_part_two.py
+01:39:34 TYPED=python ../check_lecture_41_part_two.py T=274.776
+01:39:34 TYPE-RATE beat=Q10_C1 chars=38 typeMs=beatset perChar=46
+01:39:34 TYPE-END at=01:39:34.114 cmd=python ../check_lecture_41_part_two.py
+01:39:35 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+01:39:36 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+01:39:37 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+01:39:38 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+01:39:38 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+01:39:39 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+01:39:40 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+01:39:41 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+01:39:42 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+01:39:43 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+01:39:44 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+01:39:44 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+01:39:45 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+01:39:46 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+01:39:47 CMD-END-WAIT beat=Q10_C1 waited=12.06 signal=band-moving proc_seen=False proc_polls=14 root_pid=5144 band-stable=1 band-ink=1806 row-ink=13 max-ink=13 at=288.07
+01:39:47 CMD-UNVERIFIED beat=Q10_C1 waited=12.06 s band-stable=1 band-ink=1806 - completion could not be proven from the screen; the beat continues and is counted unseen
+01:39:49 OUTPUT-SETTLE Q10_C1 ticks=3 stable=3 changed=False
+01:39:49 PAGECLOSE=log-settle Q10_C1 twoWin=False
+01:39:49 SENTINEL=off Q10_C1 PAGECLOSE=log-settle twoWin=False
+01:39:49 TYPE-FILL beat=Q10_C1 perchar=46 typedSec=1.75 narrWindow=4.52 fillGap=2.27
+01:39:49 TYPE-FILL-FRAC beat=Q10_C1 used=0.44 maxLineChars=38
+01:39:50 PAGE-EXPECT-READ Q10_C1 chars=0 hwnd=458932 title=GITBASH-CAPTURE                                                   text=
+01:39:50 CLIPBOARD-FAIL Q10_C1 the screen read came back empty; comparing the declared text against the session log instead
+01:39:50 PAGE-EXPECT-READ-LOG Q10_C1 chars=286 declared=5
+01:39:50 PAGE-EXPECT-OK Q10_C1 lines=5 source=session-log
+01:39:50 TYPED-CHECK beat=Q10_C1 typed=38 declared=38 lines=1 matched=1
+01:39:51 BEAT_START=Q10_C2 AT=292.394
+01:39:51 COMMAND-EXIT codes=1 beat=Q10_C1 entries=1 typed_lines=1 allow_fail={"n":1,"code":1} allow=1-1 cmd="python ../check_lecture_41_part_two.py" unexpected=
+01:39:51 COMMAND-VOCAB hits=4 beat=Q10_C1 (checker words, not a failure - the page may be teaching them)
+01:39:51 FAILS-BY-DESIGN-OK beat=Q10_C1 phrases=1
+01:39:51 BEAT-ANCHOR beat=Q10_C2 source=cmd-end at=288.07 own-start=292.394
+01:39:51 FIXTURE-OK Q10_C2
+01:39:52 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+01:39:52 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+01:39:52 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+01:39:53 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+01:39:53 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+01:39:53 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+01:39:54 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+01:39:54 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+01:39:54 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+01:39:55 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+01:39:55 PROMPTWAIT=proc-summary polls=8 root=5144 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+01:39:55 PROMPTWAIT=timeout waited=2.68 budget=2500
+01:39:55 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.68 - nothing running, no long wait
+ok
+01:39:55 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+01:39:55 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+01:39:55 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+01:39:56 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+01:39:56 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+01:39:56 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+01:39:57 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+01:39:57 PROMPT-ROW-TOP y=379 green=0 cand=0,0,0,0
+01:39:57 PROMPTWAIT=proc-summary polls=7 root=5144 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+01:39:57 PROMPTWAIT=timeout waited=2.5 budget=2500
+01:39:57 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.5 - nothing running, no long wait
+ok
+01:39:57 PROMPT-ROW-TOP y=383 green=0 cand=0,0,0,0
+01:39:58 CLEAR-FALLBACK ctrl-l ink 871->572 noread=2
+01:39:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:39:58 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:39:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:39:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:39:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:01 PROMPTWAIT=proc-summary polls=8 root=5144 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+01:40:01 PROMPTWAIT=timeout waited=2.73 budget=2500
+01:40:01 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.73 - nothing running, no long wait
+ok
+01:40:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:04 PROMPTWAIT=proc-summary polls=8 root=5144 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+01:40:04 PROMPTWAIT=timeout waited=2.78 budget=2500
+01:40:04 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.78 - nothing running, no long wait
+ok
+01:40:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:04 CLEAR-FALLBACK ctrl-l ink 568->572 noread=2
+01:40:05 CLEAR-RETRY ctrl-l ink 572->572
+01:40:05 TERMCLEAR-PRE=Q10_C2
+01:40:05 TYPE-MS beat=Q10_C2 ms=55
+01:40:06 TERMFOCUS=True fg=458932 term=458932 editor=197328
+01:40:06 GUI=wait 500
+01:40:09 TERMFIT rect=0,0,1920,777 ok=True
+01:40:09 TERMFOCUS=True fg=458932 term=458932 editor=197328
+01:40:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:09 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:10 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:10 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:11 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:11 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:12 PROMPTWAIT=proc-summary polls=8 root=5144 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+01:40:12 PROMPTWAIT=timeout waited=2.77 budget=2500
+01:40:12 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.77 - nothing running, no long wait
+ok
+01:40:12 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:12 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:13 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:13 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:14 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:14 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:14 PROMPTWAIT=proc-summary polls=7 root=5144 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+01:40:14 PROMPTWAIT=timeout waited=2.57 budget=2500
+01:40:14 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.57 - nothing running, no long wait
+ok
+01:40:14 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:15 CLEAR-FALLBACK ctrl-l ink 572->572 noread=2
+01:40:15 CLEAR-RETRY ctrl-l ink 572->572
+01:40:16 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:16 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:17 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:17 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:18 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:18 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:18 PROMPTWAIT=proc-summary polls=7 root=5144 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+01:40:18 PROMPTWAIT=timeout waited=2.51 budget=2500
+01:40:18 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.51 - nothing running, no long wait
+ok
+01:40:19 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:19 LINE-CLEAR ctrl-u python arrive.py 2026-05-01 2026-05-02 2026-05-03
+01:40:23 TYPED=python arrive.py 2026-05-01 2026-05-02 2026-05-03 T=323.731
+01:40:23 TYPE-RATE beat=Q10_C2 chars=49 typeMs=beatset perChar=55
+01:40:23 TYPE-END at=01:40:23.070 cmd=python arrive.py 2026-05-01 2026-05-02 2026-05-03
+01:40:24 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+01:40:25 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+01:40:26 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+01:40:27 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+01:40:27 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+01:40:28 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+01:40:29 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+01:40:30 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+01:40:31 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+01:40:32 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+01:40:33 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+01:40:34 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+01:40:35 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+01:40:35 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+01:40:36 CMD-END-WAIT beat=Q10_C2 waited=12.38 signal=band-moving proc_seen=False proc_polls=14 root_pid=5144 band-stable=1 band-ink=1482 row-ink=13 max-ink=13 at=337.346
+01:40:36 CMD-UNVERIFIED beat=Q10_C2 waited=12.38 s band-stable=1 band-ink=1482 - completion could not be proven from the screen; the beat continues and is counted unseen
+01:40:38 OUTPUT-SETTLE Q10_C2 ticks=3 stable=3 changed=False
+01:40:38 PAGECLOSE=log-settle Q10_C2 twoWin=False
+01:40:38 SENTINEL=off Q10_C2 PAGECLOSE=log-settle twoWin=False
+01:40:38 TYPE-FILL beat=Q10_C2 perchar=55 typedSec=2.7 narrWindow=3.2 fillGap=0
+01:40:38 TYPE-FILL-FRAC beat=Q10_C2 used=1 maxLineChars=49
+01:40:39 PAGE-EXPECT-READ Q10_C2 chars=0 hwnd=458932 title=GITBASH-CAPTURE                                                   text=
+01:40:39 CLIPBOARD-FAIL Q10_C2 the screen read came back empty; comparing the declared text against the session log instead
+01:40:39 PAGE-EXPECT-READ-LOG Q10_C2 chars=108 declared=3
+01:40:39 PAGE-EXPECT-OK Q10_C2 lines=3 source=session-log
+01:40:39 TYPED-CHECK beat=Q10_C2 typed=49 declared=49 lines=1 matched=1
+01:40:40 BEAT_START=Q10_C3 AT=341.635
+01:40:40 BEAT-ANCHOR beat=Q10_C3 source=cmd-end at=337.346 own-start=341.635
+01:40:40 FIXTURE-OK Q10_C3
+01:40:41 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+01:40:41 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+01:40:41 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+01:40:42 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+01:40:42 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+01:40:43 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+01:40:43 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+01:40:43 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+01:40:44 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+01:40:44 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+01:40:44 PROMPTWAIT=proc-summary polls=8 root=5144 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+01:40:44 PROMPTWAIT=timeout waited=2.8 budget=2500
+01:40:44 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.8 - nothing running, no long wait
+ok
+01:40:44 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+01:40:44 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+01:40:45 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+01:40:45 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+01:40:45 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+01:40:46 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+01:40:46 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+01:40:46 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+01:40:47 PROMPT-ROW-TOP y=211 green=0 cand=0,0,0,0
+01:40:47 PROMPTWAIT=proc-summary polls=8 root=5144 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+01:40:47 PROMPTWAIT=timeout waited=2.75 budget=2500
+01:40:47 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.75 - nothing running, no long wait
+ok
+01:40:47 PROMPT-ROW-TOP y=207 green=0 cand=0,0,0,0
+01:40:48 CLEAR-FALLBACK ctrl-l ink 713->572 noread=2
+01:40:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:48 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:48 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:49 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:50 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:50 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:50 PROMPTWAIT=proc-summary polls=8 root=5144 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+01:40:50 PROMPTWAIT=timeout waited=2.72 budget=2500
+01:40:50 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.72 - nothing running, no long wait
+ok
+01:40:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:51 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:51 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:52 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:52 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:53 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:53 PROMPTWAIT=proc-summary polls=8 root=5144 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+01:40:53 PROMPTWAIT=timeout waited=2.78 budget=2500
+01:40:53 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.78 - nothing running, no long wait
+ok
+01:40:53 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:54 CLEAR-FALLBACK ctrl-l ink 568->572 noread=2
+01:40:54 CLEAR-RETRY ctrl-l ink 572->568
+01:40:55 TERMCLEAR-PRE=Q10_C3
+01:40:55 TYPE-MS beat=Q10_C3 ms=45
+01:40:55 TERMFOCUS=True fg=458932 term=458932 editor=197328
+01:40:56 GUI=wait 500
+01:40:58 TERMFIT rect=0,0,1920,777 ok=True
+01:40:58 TERMFOCUS=True fg=458932 term=458932 editor=197328
+01:40:58 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:59 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:40:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:40:59 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:41:00 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:41:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:41:00 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:41:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:41:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:41:01 PROMPTWAIT=proc-summary polls=8 root=5144 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+01:41:01 PROMPTWAIT=timeout waited=2.76 budget=2500
+01:41:01 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.76 - nothing running, no long wait
+ok
+01:41:01 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:41:01 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:41:02 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:41:02 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:41:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:41:03 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:41:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:41:03 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:41:04 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:41:04 PROMPTWAIT=proc-summary polls=8 root=5144 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+01:41:04 PROMPTWAIT=timeout waited=2.79 budget=2500
+01:41:04 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.79 - nothing running, no long wait
+ok
+01:41:04 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:41:05 CLEAR-FALLBACK ctrl-l ink 568->572 noread=2
+01:41:05 CLEAR-RETRY ctrl-l ink 572->568
+01:41:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:41:06 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:41:06 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:41:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:41:07 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:41:08 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:41:08 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:41:08 PROMPT-ROW-TOP y=39 green=0 cand=0,0,0,0
+01:41:08 PROMPTWAIT=proc-summary polls=8 root=5144 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+01:41:08 PROMPTWAIT=timeout waited=2.78 budget=2500
+01:41:08 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.78 - nothing running, no long wait
+ok
+01:41:09 PROMPT-ROW-TOP y=35 green=0 cand=0,0,0,0
+01:41:09 LINE-CLEAR ctrl-u python arrive.py 2026-05-04 --half
+01:41:11 TYPED=python arrive.py 2026-05-04 --half T=372.334
+01:41:11 TYPE-RATE beat=Q10_C3 chars=34 typeMs=beatset perChar=45
+01:41:11 TYPE-END at=01:41:11.671 cmd=python arrive.py 2026-05-04 --half
+01:41:13 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+01:41:13 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+01:41:13 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+01:41:14 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+01:41:14 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+01:41:14 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+01:41:15 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+01:41:15 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+01:41:15 PROMPTWAIT=proc-summary polls=8 root=5144 name=mintty max_desc=5 max_grand=2 peak=2 base=2 seen=True err=
+01:41:15 PROMPTWAIT=timeout waited=2.8 budget=2500
+01:41:15 PROMPTWAIT=proc-idle peak=2 base=2 waited=2.8 - nothing running, no long wait
+ok
+01:41:15 PROMPT-ROW-TOP y=121 green=0 cand=0,0,0,0
+01:41:16 LINE-CLEAR ctrl-u python clean.py
+01:41:17 TYPED=python clean.py T=378.196
+01:41:17 TYPE-RATE beat=Q10_C3 chars=15 typeMs=beatset perChar=45
+01:41:17 TYPE-END at=01:41:17.534 cmd=python clean.py
+01:41:18 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+01:41:19 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+01:41:20 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+01:41:21 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+01:41:22 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+01:41:23 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+01:41:24 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+01:41:25 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+01:41:26 PROMPT-ROW-TOP y=125 green=0 cand=0,0,0,0
+01:41:26 PROMPT-ROW-TOP y=297 green=0 cand=0,0,0,0
+01:41:27 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+01:41:28 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+01:41:29 PROMPT-ROW-TOP y=293 green=0 cand=0,0,0,0
+01:41:30 PROMPT-ROW-TOP y=297 green=0 cand=0,0,0,0
+01:41:31 CMD-END-WAIT beat=Q10_C3 waited=12.49 signal=band-moving proc_seen=False proc_polls=14 root_pid=5144 band-stable=0 band-ink=1778 row-ink=3 max-ink=13 at=391.923
+01:41:31 CMD-UNVERIFIED beat=Q10_C3 waited=12.49 s band-stable=0 band-ink=1778 - completion could not be proven from the screen; the beat continues and is counted unseen
+01:41:32 OUTPUT-SETTLE Q10_C3 ticks=3 stable=3 changed=False
+01:41:32 PAGECLOSE=log-settle Q10_C3 twoWin=False
+01:41:32 SENTINEL=off Q10_C3 PAGECLOSE=log-settle twoWin=False
+01:41:32 TYPE-FILL beat=Q10_C3 perchar=45 typedSec=2.2 narrWindow=5.12 fillGap=2.42
+01:41:32 TYPE-FILL-FRAC beat=Q10_C3 used=0.48 maxLineChars=34
+01:41:34 PAGE-EXPECT-READ Q10_C3 chars=0 hwnd=458932 title=GITBASH-CAPTURE                                                   text=
+01:41:34 CLIPBOARD-FAIL Q10_C3 the screen read came back empty; comparing the declared text against the session log instead
+01:41:34 PAGE-EXPECT-READ-LOG Q10_C3 chars=276 declared=4
+01:41:34 PAGE-EXPECT-OK Q10_C3 lines=4 source=session-log
+01:41:34 TYPED-CHECK beat=Q10_C3 typed=49 declared=49 lines=2 matched=2
+01:41:35 BEAT_START=Q11_C1 AT=396.244
+01:41:35 COMMAND-EXIT codes=0,1 beat=Q10_C3 entries=2 typed_lines=2 allow_fail={"n":2,"code":1} allow=2-1 cmd="python clean.py" unexpected=
+01:41:35 FAILS-BY-DESIGN-OK beat=Q10_C3 phrases=1
+01:41:35 BEAT-ANCHOR beat=Q11_C1 source=cmd-end at=391.923 own-start=396.244
