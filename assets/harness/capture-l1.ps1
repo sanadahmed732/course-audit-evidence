@@ -793,6 +793,51 @@ if ($bsPeek -and $bsPeek.env) {
   if ($vrc3 -ne 0) { throw ('ENV-VERIFY-FILM-FAIL rc=' + $vrc3 + ' cmd=' + $envVerify + ' - the environment passes in a login shell but not in the shell the film types in :: ' + $vo3Trim) }
   Log 'ENV-OK'
 } else { Log 'ENV-NONE the beatset declares no environment' }
+
+# ---------------- DOCKER (Main, 31 Dec) ----------------
+# Four lectures need Docker. The capture runs on windows-2025, where the shipped Docker is configured
+# for Windows containers and Docker Desktop does not support Windows Server, so Linux containers are
+# reached through a WSL distro with docker installed inside it. The beatset declares what it needs:
+#   "docker": { "distro": "Ubuntu", "verify": "docker run --rm hello-world" }
+# The setup is timed and logged in seconds, because the cost of this path is a number and not an
+# estimate. Nothing here is hard-coded to a lecture or to an image.
+$script:dockerSecs = $null
+if ($bsPeek -and $bsPeek.docker) {
+  $dkDistro = [string]$bsPeek.docker.distro
+  if (-not $dkDistro.Trim()) { $dkDistro = 'Ubuntu' }
+  $dkVerify = [string]$bsPeek.docker.verify
+  if (-not $dkVerify.Trim()) { throw 'DOCKER-NO-VERIFY: the beatset declares docker with no verify; a container runtime nobody checked films beautifully and teaches nothing' }
+  $dkT0 = Get-Date
+  Log ('DOCKER-DECLARED distro=' + $dkDistro + ' verify=' + $dkVerify)
+  $dkList = (& wsl -l -q 2>&1 | Out-String)
+  Log ('DOCKER-WSL-LIST ' + (($dkList -replace "`r?`n", ' ').Trim()))
+  if ($dkList -notmatch [regex]::Escape($dkDistro)) {
+    Log ('DOCKER-WSL-INSTALL distro=' + $dkDistro)
+    & wsl --install -d $dkDistro --no-launch 2>&1 | ForEach-Object { Log ('DOCKER-WSL-INSTALL-OUT ' + ([string]$_).Trim()) }
+  }
+  # wait for the distro to answer at all - a fresh install is not ready the moment the command returns
+  $dkReady = $false
+  for ($dkI = 1; $dkI -le 30; $dkI++) {
+    $r = (& wsl -d $dkDistro -- true 2>&1 | Out-String)
+    if ($LASTEXITCODE -eq 0) { $dkReady = $true; Log ('DOCKER-WSL-READY attempt=' + $dkI); break }
+    Start-Sleep -Seconds 3
+  }
+  if (-not $dkReady) { throw ('DOCKER-WSL-NOT-READY distro=' + $dkDistro + ' did not answer in 90 s') }
+  # docker inside the distro, then the daemon, which WSL does not start for you without systemd
+  $dkSetup = 'apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker.io docker-compose-v2 >/dev/null 2>&1; (service docker start >/dev/null 2>&1 || (nohup dockerd >/var/log/dockerd.log 2>&1 &)); for i in $(seq 1 30); do docker info >/dev/null 2>&1 && break; sleep 1; done; docker info >/dev/null 2>&1 && echo DOCKERD-OK || echo DOCKERD-FAIL'
+  $dkOut = (& wsl -d $dkDistro -u root -- bash -lc $dkSetup 2>&1 | Out-String)
+  Log ('DOCKER-SETUP-OUT ' + (($dkOut -replace "`r?`n", ' | ').Trim()))
+  if ($dkOut -notmatch 'DOCKERD-OK') { throw ('DOCKER-DAEMON-FAIL the daemon did not answer inside ' + $dkDistro) }
+  $dkVer = (& wsl -d $dkDistro -u root -- bash -lc 'docker version --format "{{.Server.Version}}"; docker compose version --short' 2>&1 | Out-String)
+  Log ('DOCKER-VERSIONS ' + (($dkVer -replace "`r?`n", ' ').Trim()))
+  $dkV = (& wsl -d $dkDistro -- bash -lc $dkVerify 2>&1 | Out-String)
+  $dkRc = $LASTEXITCODE
+  Log ('DOCKER-VERIFY rc=' + $dkRc + ' cmd=' + $dkVerify + ' out=' + (($dkV -replace "`r?`n", ' ').Trim().Substring(0, [Math]::Min(200, (($dkV -replace "`r?`n", ' ').Trim().Length))))
+  if ($dkRc -ne 0) { throw ('DOCKER-VERIFY-FAIL rc=' + $dkRc + ' cmd=' + $dkVerify + ' :: ' + (($dkV -replace "`r?`n", ' ').Trim())) }
+  $script:dockerSecs = [math]::Round(((Get-Date) - $dkT0).TotalSeconds, 1)
+  Log ('DOCKER-SETUP-SECS=' + $script:dockerSecs)
+  Log 'DOCKER-OK'
+} else { Log 'DOCKER-NONE the beatset declares no docker' }
   # ---- PRESTAGE (off camera, before the shell opens) ----
   # Everything the take needs to exist before the first page - the project tree, the fixtures,
   # the settings - is built here, in the harness's own console, so the filmed terminal starts in
