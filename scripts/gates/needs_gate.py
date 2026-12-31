@@ -133,10 +133,24 @@ def main(argv):
     roots = argv[1:] or ['assets']
     lectures = []
     for root in roots:
-        if os.path.isdir(os.path.join(root, 'l42')):
-            lectures += [os.path.join(root, d) for d in sorted(os.listdir(root)) if d.startswith('l')]
-        elif os.path.isdir(root):
+        if not os.path.isdir(root):
+            print('NEEDS-GATE-NO-SUCH-DIR %s' % root)
+            return 1
+        # LECTURE-DISCOVERY (Main, 31 Dec): this used to enumerate assets/lNN only when assets/l42
+        # happened to exist, and otherwise treat the root itself as one lecture. On a tree without
+        # l42 that meant no lecture folders were scanned at all and the gate printed PASS - a gate
+        # that checked nothing and said so in the affirmative. The root is enumerated by shape, and
+        # a root that holds neither lecture folders nor anything lecture-shaped FAILS.
+        subs = [os.path.join(root, d) for d in sorted(os.listdir(root))
+                if d.startswith('l') and os.path.isdir(os.path.join(root, d))]
+        if subs:
+            lectures += subs
+        elif os.path.exists(os.path.join(root, 'needs.txt')) or any(f.endswith('.py') for f in os.listdir(root)):
             lectures.append(root)
+        else:
+            print('NEEDS-GATE-NO-LECTURES %s - no lNN folders and nothing lecture-shaped in it; '
+                  'a gate that checked nothing must not report a pass' % root)
+            return 1
     fails = 0
     for path in lectures:
         name, third, req, gaps = check_lecture(path)
