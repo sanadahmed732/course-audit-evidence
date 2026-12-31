@@ -1025,3 +1025,132 @@ ok
 01:02:45 COMMAND-EXIT codes=0,1 beat=Q10_C3 entries=2 typed_lines=2 allow_fail={"n":2,"code":1} allow=2-1 cmd="python clean.py" unexpected=
 01:02:45 FAILS-BY-DESIGN-OK beat=Q10_C3 phrases=1
 01:02:45 BEAT-ANCHOR beat=Q11_C1 source=cmd-end at=379.659 own-start=384.005
+01:02:47 PUSH-OK beat=Q11_C1 30/93 branch=capture/l41p2 add=0 commit=0
+01:02:47 FIXTURE-OK Q11_C1
+01:02:47 TYPE-MS beat=Q11_C1 ms=45
+01:02:47 GUI=wait 500
+01:02:48 BEAT_START=Q11_C2 AT=387.06
+01:02:48 FIXTURE-OK Q11_C2
+01:02:48 TYPE-MS beat=Q11_C2 ms=45
+01:02:49 GUI=wait 500
+01:02:50 BEAT_START=Q11_C3 AT=388.768
+01:02:50 FIXTURE-OK Q11_C3
+01:02:50 TYPE-MS beat=Q11_C3 ms=45
+01:02:51 GUI=wait 500
+01:02:52 BEAT_START=Q12_C1 AT=390.48
+01:02:52 FIXTURE-OK Q12_C1
+01:02:52 TYPE-MS beat=Q12_C1 ms=59
+01:02:52 GUI=wait 600
+01:02:52 GUIOPEN target=C:/de-course/lecture-41/zones.py exists=True rel=zones.py
+01:03:00 FOCUSFIT fg=True refit=2 rect 0,0,1920,1080
+01:03:01 GUI=cli-open target=C:\de-course\lecture-41\zones.py
+01:03:03 GUI=probe0 opened=True title=zones.py - de-course - Visual Studio Code [Administrator]
+01:03:03 GUI=cli-open zones.py opened=True
+01:03:03 GUIWINDOW=0,0,1920,1080 FULL=True title zones.py - de-course - Visual Studio Code [Administrator]
+01:03:03 GUI=open C:/de-course/lecture-41/zones.py route=quickopen-or-newfile
+01:03:03 EDITOR-ALREADY-FULL
+01:03:03 GUIWINDOW=,,, HWND=197244
+01:03:04 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:04 GUI=open C:/de-course/lecture-41/zones.py refullscreen=asserted
+01:03:04 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:05 GUI=overlay-dismiss esc=2
+01:03:05 OPEN-OK file=zones.py title=zones.py - de-course - Visual Studio Code [Administrator]
+01:03:06 GUI=wait 1500
+01:03:06 KEY=Q12_C1 value=^g
+01:03:06 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:07 GUI=key ^g
+01:03:07 KEY=Q12_C1 value=26
+01:03:07 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:08 GUI=key 26
+01:03:08 KEY=Q12_C1 value={ENTER}
+01:03:08 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:09 GUI=key {ENTER}
+01:03:09 KEY=Q12_C1 value={END}
+01:03:09 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:10 GUI=key {END}
+01:03:10 KEY=Q12_C1 value={ENTER}
+01:03:10 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:11 GUI=key {ENTER}
+01:03:11 KEY=Q12_C1 value={HOME}
+01:03:11 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:11 GUI=key {HOME}
+01:03:11 KEY=Q12_C1 value={HOME}
+01:03:11 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:12 GUI=key {HOME}
+01:03:12 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:16 TYPE-PACE chars=55 steadyMs=4162 perchar=77 typeMs=59
+01:03:18 GUI=typeat len=55 settleMs=1700
+01:03:18 INDENT-GATE-SOURCE file=zones.py
+01:03:18 INDENT-PENDING beat=Q12_C1 chars=55 file=[C:\de-course\lecture-41\zones.py] pending=1
+01:03:19 GUI=wait 500
+01:03:19 KEY=Q12_C1 value=^s
+01:03:19 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:19 GUI=typed len=1680 path=C:\de-course\lecture-41\zones.py
+01:03:22 GUI=savecheck path=C:\de-course\lecture-41\zones.py bytes=1632 buffer=[zones.py - de-course - Visual Studio Code [Administrator]] typed-as=[C:\de-course\lecture-41\zones.py]
+01:03:22 OPEN-OK file=zones.py title=[zones.py - de-course - Visual Studio Code [Administrator]] after=save
+01:03:22 TYPE-TAIL-OK beat=Q12_C1 line=27 len=55
+01:03:22 INDENT-PARSE why=save file=zones.py ext=.py result=ok
+01:03:22 INDENT-GATE ok why=save file=zones.py lines=1
+01:03:22 INDENT-GATE-DONE why=save files=1 lines=1
+01:03:22 GUI=file-after path=C:\de-course\lecture-41\zones.py chars=1632 sha=7533c2c33b3a27df5bbb6bdc55dc0a5437474af3f1f055eb62b0423c0a56f252
+01:03:22 GUI=file-text """Part two: six rules that turn a bucket into a data lake.""" | import json |  |  | def is_allowed(rules, action, key): |     """Everything is refused, unless one rule allows it.""" |     allowed = None |     # one rule must match both the action and the start of the key |     matches = [r for r in rules if action in r["actions"] and key.startswith(r["prefix"])] |     allowed = len(matches) > 0 |     return allowed |  |  | def ready_days(keys, prefix): |     """Return the days whose last object, _SUCCESS, has arrived.""" |     start, end = prefix + "ingest_date=", "/_SUCCESS" |     ready = None |     # the marker is the last thing a day sends |     done = [key for key in keys if key.startswith(start) and key.endswith(end)] |     ready = sorted(key[len(start):-len(end)] for key in done) |     return ready |  |  | def publish(store, bucket, pointer_key, files): |     """Point every reader to the new files, in one single put.""" |     # one small object decides what readers see |     body = json.dumps({"files": files}).encode("utf-8") |  |  | def undescribed(tables, catalog): |     """Return the tables that exist in the lake and nobody described.""" |     unknown = None |     # a table without an owner is the start of a swamp |     return unknown |  |  | def expired_keys(items, rule, in_use): |     """Return the old keys under the rule, but never one that is in use.""" |     expired = None |     # right place, old enough, and nobody reads it now |     return expired |  |  | def monthly_cost(gigabytes, reads, price): |     """Return (storage cost, request cost) for one month.""" |     storage = requests = None |     # the space you keep, and the number of times you ask |     return storage, requests |
+01:03:23 GUI=wait 1200
+01:03:24 BEAT_START=Q12_C2 AT=423.13
+01:03:24 FIXTURE-OK Q12_C2
+01:03:24 TYPE-MS beat=Q12_C2 ms=98
+01:03:25 GUI=wait 600
+01:03:25 GUIOPEN target=C:/de-course/lecture-41/zones.py exists=True rel=zones.py
+01:03:25 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:26 GUI=cli-open target=C:\de-course\lecture-41\zones.py
+01:03:29 GUI=probe0 opened=True title=zones.py - de-course - Visual Studio Code [Administrator]
+01:03:29 GUI=cli-open zones.py opened=True
+01:03:29 GUIWINDOW=0,0,1920,1080 FULL=True title zones.py - de-course - Visual Studio Code [Administrator]
+01:03:29 GUI=open C:/de-course/lecture-41/zones.py route=quickopen-or-newfile
+01:03:29 EDITOR-ALREADY-FULL
+01:03:29 GUIWINDOW=,,, HWND=197244
+01:03:30 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:30 GUI=open C:/de-course/lecture-41/zones.py refullscreen=asserted
+01:03:30 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:30 GUI=overlay-dismiss esc=2
+01:03:30 OPEN-OK file=zones.py title=zones.py - de-course - Visual Studio Code [Administrator]
+01:03:32 GUI=wait 1500
+01:03:32 KEY=Q12_C2 value=^g
+01:03:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:32 GUI=key ^g
+01:03:32 KEY=Q12_C2 value=27
+01:03:32 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:33 GUI=key 27
+01:03:33 KEY=Q12_C2 value={ENTER}
+01:03:33 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:34 GUI=key {ENTER}
+01:03:34 KEY=Q12_C2 value={END}
+01:03:34 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:35 GUI=key {END}
+01:03:35 KEY=Q12_C2 value={ENTER}
+01:03:35 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:36 GUI=key {ENTER}
+01:03:36 KEY=Q12_C2 value={HOME}
+01:03:36 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:37 GUI=key {HOME}
+01:03:37 KEY=Q12_C2 value={HOME}
+01:03:37 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:37 GUI=key {HOME}
+01:03:37 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:42 TYPE-PACE chars=40 steadyMs=4913 perchar=126 typeMs=98
+01:03:44 GUI=typeat len=40 settleMs=1400
+01:03:44 INDENT-GATE-SOURCE file=zones.py
+01:03:44 INDENT-PENDING beat=Q12_C2 chars=40 file=[C:\de-course\lecture-41\zones.py] pending=1
+01:03:44 GUI=wait 500
+01:03:44 KEY=Q12_C2 value=^s
+01:03:44 FOCUSFIT fast=1 rect 0,0,1920,1080
+01:03:45 GUI=typed len=1722 path=C:\de-course\lecture-41\zones.py
+01:03:48 GUI=savecheck path=C:\de-course\lecture-41\zones.py bytes=1673 buffer=[zones.py - de-course - Visual Studio Code [Administrator]] typed-as=[C:\de-course\lecture-41\zones.py]
+01:03:48 OPEN-OK file=zones.py title=[zones.py - de-course - Visual Studio Code [Administrator]] after=save
+01:03:48 TYPE-TAIL-OK beat=Q12_C2 line=28 len=40
+01:03:48 INDENT-PARSE why=save file=zones.py ext=.py result=ok
+01:03:48 INDENT-GATE ok why=save file=zones.py lines=1
+01:03:48 INDENT-GATE-DONE why=save files=1 lines=1
+01:03:48 GUI=file-after path=C:\de-course\lecture-41\zones.py chars=1673 sha=85a315511e09996bd1fd6025679cf994e114ae6b8878fc288be9f8960a866c5b
+01:03:48 GUI=file-text """Part two: six rules that turn a bucket into a data lake.""" | import json |  |  | def is_allowed(rules, action, key): |     """Everything is refused, unless one rule allows it.""" |     allowed = None |     # one rule must match both the action and the start of the key |     matches = [r for r in rules if action in r["actions"] and key.startswith(r["prefix"])] |     allowed = len(matches) > 0 |     return allowed |  |  | def ready_days(keys, prefix): |     """Return the days whose last object, _SUCCESS, has arrived.""" |     start, end = prefix + "ingest_date=", "/_SUCCESS" |     ready = None |     # the marker is the last thing a day sends |     done = [key for key in keys if key.startswith(start) and key.endswith(end)] |     ready = sorted(key[len(start):-len(end)] for key in done) |     return ready |  |  | def publish(store, bucket, pointer_key, files): |     """Point every reader to the new files, in one single put.""" |     # one small object decides what readers see |     body = json.dumps({"files": files}).encode("utf-8") |     store.put(bucket, pointer_key, body) |  |  | def undescribed(tables, catalog): |     """Return the tables that exist in the lake and nobody described.""" |     unknown = None |     # a table without an owner is the start of a swamp |     return unknown |  |  | def expired_keys(items, rule, in_use): |     """Return the old keys under the rule, but never one that is in use.""" |     expired = None |     # right place, old enough, and nobody reads it now |     return expired |  |  | def monthly_cost(gigabytes, reads, price): |     """Return (storage cost, request cost) for one month.""" |     storage = requests = None |     # the space you keep, and the number of times you ask |     return storage, requests |
+01:03:49 GUI=wait 1200
+01:03:50 BEAT_START=Q12_C3 AT=448.86
