@@ -25,8 +25,14 @@ import json, os, glob
 LOADBEARING_PIPELINE = ('setup', 'env', 'prestage', 'warm', 'declares')
 CONTENT = ('expect', 'expectLines', 'gui', 'lines', 'text', 'page', 'cue', 'linesAfter', 'afterSha')
 
-POINTER = '/workspace/probe/dispatched/%s.last.json'
-HISTORY = '/workspace/probe/dispatched/%s.history.json'
+# RECORD-DIR (Main, 31 Dec): these were absolute paths on one machine, and last_for() answered
+# "no record" for a directory that does not exist - which is the same answer it gives a genuine first
+# dispatch, so on any other checkout this gate passed every time without comparing anything. The
+# directory is configurable now, and an absent directory REFUSES: a gate that cannot see the record
+# cannot tell a first dispatch from a lost one.
+RECORD_DIR = os.environ.get('DISPATCH_RECORD_DIR') or '/workspace/probe/dispatched'
+POINTER = os.path.join(RECORD_DIR, '%s.last.json')
+HISTORY = os.path.join(RECORD_DIR, '%s.history.json')
 
 
 def _load(p):
@@ -142,6 +148,10 @@ def _filmed(entry):
 
 
 def last_for(lecture, cue, verbose=True):
+    if not os.path.isdir(RECORD_DIR):
+        raise SystemExit('PRED-NO-RECORD-DIR %s - the record of previous dispatches is not here, so '
+                         'this gate cannot tell a first dispatch from a lost record; refusing rather '
+                         'than passing on an unread history (set DISPATCH_RECORD_DIR)' % RECORD_DIR)
     hist = HISTORY % ('%s-%s' % (lecture, cue))
     if os.path.exists(hist):
         for entry in reversed(json.load(open(hist))):
