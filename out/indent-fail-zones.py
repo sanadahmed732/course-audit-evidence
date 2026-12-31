@@ -6,8 +6,9 @@ def is_allowed(rules, action, key):
     """Everything is refused, unless one rule allows it."""
     allowed = None
     # one rule must match both the action and the start of the key
-    matches = [r for r in rules if action in r["actions"] and key.startswith(r
-    allowed = len(matches) > 0["prefix"])]
+    matches = [r for r in rules if action in r["actions"] and key.startswith(r["prefix"])]
+    allowed = len(matches) > 0
+    smoke =
     return allowed
 
 
