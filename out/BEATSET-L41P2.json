@@ -1,6 +1,6 @@
 {
  "lecture": 41,
- "session": "SMOKE-DOCKERRUN",
+ "session": "SMOKE-DOCKERLINES",
  "probe": true,
  "cwd": "/c/de-course/lecture-41",
  "fieldProvenance": {
@@ -51,26 +51,456 @@
  },
  "dockerRuns": [
   {
-   "lecture": "99",
-   "cwd": "C:\\de-course\\selftest",
+   "lecture": "51",
+   "cwd": "C:\\de-course\\lec51\\shop-airflow",
    "setup": [
-    "mkdir -p /mnt/c/de-course/selftest",
-    "printf 'services:\\n  web:\\n    image: nginx:alpine\\n  cache:\\n    image: redis:alpine\\n' > /mnt/c/de-course/selftest/compose.yaml",
-    "echo setup-wrote-compose"
+    "echo \"=== MAP /c/course/51/shop-airflow -> /mnt/c/de-course/lec51/shop-airflow\"",
+    "rm -rf /mnt/c/de-course/lec51/shop-airflow && mkdir -p /mnt/c/de-course/lec51/shop-airflow",
+    "echo IyBBaXJmbG93IG9uIG9uZSBtYWNoaW5lLCBmb3IgbGVhcm5pbmcuIGRvY2tlciBjb21wb3NlIHJlYWRzIHRoaXMgZmlsZS4Kc2VydmljZXM6CiAgYWlyZmxvdzoKICAgIGJ1aWxkOiAuCiAgICBjb21tYW5kOiBzdGFuZGFsb25lCiAgICBwb3J0czoKICAgICAgLSAiMTI3LjAuMC4xOjgwODA6ODA4MCIKICAgIGVudmlyb25tZW50OgogICAgICBBSVJGTE9XX19DT1JFX19MT0FEX0VYQU1QTEVTOiAiZmFsc2UiCiAgICAgIEFJUkZMT1dfX0NPUkVfX1NJTVBMRV9BVVRIX01BTkFHRVJfQUxMX0FETUlOUzogInRydWUiCiAgICAgIEFJUkZMT1dfX0RBVEFCQVNFX19TUUxfQUxDSEVNWV9DT05OOiBzcWxpdGU6Ly8vL29wdC9haXJmbG93L3N0YXRlL2FpcmZsb3cuZGIKICAgICAgVE9PTFM6IC9vcHQvYWlyZmxvdy90b29scy9iaW4KICAgICAgU0hPUF9EQjogL29wdC9haXJmbG93L3N0YXRlL3Nob3AuZHVja2RiCiAgICAgIERCVF9UQVJHRVRfUEFUSDogL29wdC9haXJmbG93L3N0YXRlL3RhcmdldAogICAgICBEQlRfTE9HX1BBVEg6IC9vcHQvYWlyZmxvdy9zdGF0ZS9sb2dzCiAgICB2b2x1bWVzOgogICAgICAtIC4vZGFnczovb3B0L2FpcmZsb3cvZGFncwogICAgICAtIC4vc2hvcDovb3B0L2FpcmZsb3cvc2hvcAogICAgICAtIHN0YXRlOi9vcHQvYWlyZmxvdy9zdGF0ZQogICAgaGVhbHRoY2hlY2s6CiAgICAgIHRlc3Q6IFsiQ01EIiwgImN1cmwiLCAiLS1mYWlsIiwgImh0dHA6Ly9sb2NhbGhvc3Q6ODA4MC9hcGkvdjIvbW9uaXRvci9oZWFsdGgiXQogICAgICBpbnRlcnZhbDogMTBzCiAgICAgIHRpbWVvdXQ6IDEwcwogICAgICByZXRyaWVzOiAzMAoKdm9sdW1lczoKICBzdGF0ZToK | base64 -d > /mnt/c/de-course/lec51/shop-airflow/compose.yaml && echo \"=== WROTE /mnt/c/de-course/lec51/shop-airflow/compose.yaml $(wc -c < /mnt/c/de-course/lec51/shop-airflow/compose.yaml) bytes\"",
+    "echo IyBBaXJmbG93LCB3aXRoIGEgc2Vjb25kIFB5dGhvbiBuZXh0IHRvIGl0IGZvciB0aGUgdG9vbHMgb2YgdGhlIHNob3AuIGRidCBhbmQgQWlyZmxvdyBkbyBub3Qgc2hhcmUgbGlicmFyaWVzLgpGUk9NIGFwYWNoZS9haXJmbG93OjMuNC4xClJVTiBweXRob24gLW0gdmVudiAvb3B0L2FpcmZsb3cvdG9vbHMgJiYgL29wdC9haXJmbG93L3Rvb2xzL2Jpbi9waXAgaW5zdGFsbCAtLW5vLWNhY2hlLWRpciBkYnQtY29yZT09MS4xMi44IGRidC1kdWNrZGI9PTEuMTIuMCBkdWNrZGI9PTIuMC4xClJVTiBta2RpciAtcCAvb3B0L2FpcmZsb3cvc3RhdGUK | base64 -d > /mnt/c/de-course/lec51/shop-airflow/Dockerfile && echo \"=== WROTE /mnt/c/de-course/lec51/shop-airflow/Dockerfile $(wc -c < /mnt/c/de-course/lec51/shop-airflow/Dockerfile) bytes\"",
+    "S=$(date +%s); wsl -d Ubuntu -- docker pull apache/airflow:3.4.1 >/dev/null 2>&1; echo \"=== PREPULL docker pull apache/airflow:3.4.1 rc=$? $(( $(date +%s) - S ))s\""
    ],
    "lines": [
-    "docker run --rm hello-world",
-    "docker compose up -d",
-    "docker compose ps",
-    "docker compose down"
+    "wsl -d Ubuntu -- docker compose up -d --wait",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow version",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags list",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags list-import-errors",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags test shop_daily 2026-12-02",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags test shop_daily 2026-12-09",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags test shop_count 2026-12-02",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow tasks test shop_daily load 2026-12-03",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags unpause shop_daily",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags list-runs shop_daily",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags pause shop_daily",
+    "wsl -d Ubuntu -- docker compose logs --tail 5 airflow",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags test shop_prices 2026-12-02",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags test shop_daily 2026-12-02",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags test shop_count 2026-12-03"
+   ],
+   "_map": {
+    "from": "/c/course/51/shop-airflow",
+    "to": "/mnt/c/de-course/lec51/shop-airflow"
+   },
+   "_pages": [
+    [
+     1,
+     "p06",
+     1,
+     "docker compose up -d --wait"
+    ],
+    [
+     2,
+     "p06",
+     1,
+     "docker compose exec -T airflow airflow version"
+    ],
+    [
+     3,
+     "p06",
+     1,
+     "docker compose exec -T airflow airflow dags list"
+    ],
+    [
+     4,
+     "p08",
+     1,
+     "docker compose exec -T airflow airflow dags list-import-errors"
+    ],
+    [
+     5,
+     "p10",
+     1,
+     "docker compose exec -T airflow airflow dags test shop_daily 2026-12-02"
+    ],
+    [
+     6,
+     "p11",
+     1,
+     "docker compose exec -T airflow airflow dags test shop_daily 2026-12-09"
+    ],
+    [
+     7,
+     "q03",
+     2,
+     "docker compose exec -T airflow airflow dags test shop_count 2026-12-02"
+    ],
+    [
+     8,
+     "q05",
+     2,
+     "docker compose exec -T airflow airflow tasks test shop_daily load 2026-12-03"
+    ],
+    [
+     9,
+     "q07",
+     2,
+     "docker compose exec -T airflow airflow dags unpause shop_daily"
+    ],
+    [
+     10,
+     "q07",
+     2,
+     "docker compose exec -T airflow airflow dags list-runs shop_daily"
+    ],
+    [
+     11,
+     "q08",
+     2,
+     "docker compose exec -T airflow airflow dags pause shop_daily"
+    ],
+    [
+     12,
+     "q08",
+     2,
+     "docker compose logs --tail 5 airflow"
+    ],
+    [
+     13,
+     "q12",
+     2,
+     "docker compose exec -T airflow airflow dags test shop_prices 2026-12-02"
+    ],
+    [
+     14,
+     "p01",
+     1,
+     "docker compose exec -T airflow airflow dags test shop_daily 2026-12-02"
+    ],
+    [
+     15,
+     "q01",
+     2,
+     "docker compose exec -T airflow airflow dags test shop_count 2026-12-03"
+    ]
    ]
   },
   {
-   "lecture": "98",
-   "cwd": "C:\\de-course\\lecture-98-does-not-exist",
-   "setup": [],
+   "lecture": "52",
+   "cwd": "C:\\de-course\\lec52\\shop-reliable",
+   "setup": [
+    "echo \"=== MAP /c/course/52/shop-reliable -> /mnt/c/de-course/lec52/shop-reliable\"",
+    "rm -rf /mnt/c/de-course/lec52/shop-reliable && mkdir -p /mnt/c/de-course/lec52/shop-reliable",
+    "echo IyBBaXJmbG93IG9uIG9uZSBtYWNoaW5lLCBmb3IgbGVhcm5pbmcuIGRvY2tlciBjb21wb3NlIHJlYWRzIHRoaXMgZmlsZS4Kc2VydmljZXM6CiAgYWlyZmxvdzoKICAgIGJ1aWxkOiAuCiAgICBjb21tYW5kOiBzdGFuZGFsb25lCiAgICBwb3J0czoKICAgICAgLSAiMTI3LjAuMC4xOjgwODA6ODA4MCIKICAgIGVudmlyb25tZW50OgogICAgICBBSVJGTE9XX19DT1JFX19MT0FEX0VYQU1QTEVTOiAiZmFsc2UiCiAgICAgIEFJUkZMT1dfX0NPUkVfX1NJTVBMRV9BVVRIX01BTkFHRVJfQUxMX0FETUlOUzogInRydWUiCiAgICAgIEFJUkZMT1dfX0RBVEFCQVNFX19TUUxfQUxDSEVNWV9DT05OOiBzcWxpdGU6Ly8vL29wdC9haXJmbG93L3N0YXRlL2FpcmZsb3cuZGIKICAgICAgVE9PTFM6IC9vcHQvYWlyZmxvdy90b29scy9iaW4KICAgICAgU0hPUF9EQjogL29wdC9haXJmbG93L3N0YXRlL3Nob3AuZHVja2RiCiAgICAgIERCVF9UQVJHRVRfUEFUSDogL29wdC9haXJmbG93L3N0YXRlL3RhcmdldAogICAgICBEQlRfTE9HX1BBVEg6IC9vcHQvYWlyZmxvdy9zdGF0ZS9sb2dzCiAgICAgIEFJUkZMT1dfQ09OTl9GU19ERUZBVUxUOiAneyJjb25uX3R5cGUiOiAiZnMiLCAiZXh0cmEiOiB7InBhdGgiOiAiLyJ9fScKICAgIGVudl9maWxlOiBhaXJmbG93LmVudgogICAgdm9sdW1lczoKICAgICAgLSAuL3Rlc3RzOi9vcHQvYWlyZmxvdy90ZXN0cwogICAgICAtIC4vZGFnczovb3B0L2FpcmZsb3cvZGFncwogICAgICAtIC4vc2hvcDovb3B0L2FpcmZsb3cvc2hvcAogICAgICAtIHN0YXRlOi9vcHQvYWlyZmxvdy9zdGF0ZQogICAgaGVhbHRoY2hlY2s6CiAgICAgIHRlc3Q6IFsiQ01EIiwgImN1cmwiLCAiLS1mYWlsIiwgImh0dHA6Ly9sb2NhbGhvc3Q6ODA4MC9hcGkvdjIvbW9uaXRvci9oZWFsdGgiXQogICAgICBpbnRlcnZhbDogMTBzCiAgICAgIHRpbWVvdXQ6IDEwcwogICAgICByZXRyaWVzOiAzMAoKdm9sdW1lczoKICBzdGF0ZToK | base64 -d > /mnt/c/de-course/lec52/shop-reliable/compose.yaml && echo \"=== WROTE /mnt/c/de-course/lec52/shop-reliable/compose.yaml $(wc -c < /mnt/c/de-course/lec52/shop-reliable/compose.yaml) bytes\"",
+    "echo IyBBaXJmbG93LCB3aXRoIGEgc2Vjb25kIFB5dGhvbiBuZXh0IHRvIGl0IGZvciB0aGUgdG9vbHMgb2YgdGhlIHNob3AuIGRidCBhbmQgQWlyZmxvdyBkbyBub3Qgc2hhcmUgbGlicmFyaWVzLgpGUk9NIGFwYWNoZS9haXJmbG93OjMuNC4xClJVTiBweXRob24gLW0gdmVudiAvb3B0L2FpcmZsb3cvdG9vbHMgJiYgL29wdC9haXJmbG93L3Rvb2xzL2Jpbi9waXAgaW5zdGFsbCAtLW5vLWNhY2hlLWRpciBkYnQtY29yZT09MS4xMi44IGRidC1kdWNrZGI9PTEuMTIuMCBkdWNrZGI9PTIuMC4xClJVTiBta2RpciAtcCAvb3B0L2FpcmZsb3cvc3RhdGUK | base64 -d > /mnt/c/de-course/lec52/shop-reliable/Dockerfile && echo \"=== WROTE /mnt/c/de-course/lec52/shop-reliable/Dockerfile $(wc -c < /mnt/c/de-course/lec52/shop-reliable/Dockerfile) bytes\"",
+    "S=$(date +%s); wsl -d Ubuntu -- docker pull apache/airflow:3.4.1 >/dev/null 2>&1; echo \"=== PREPULL docker pull apache/airflow:3.4.1 rc=$? $(( $(date +%s) - S ))s\""
+   ],
    "lines": [
-    "docker run --rm hello-world"
+    "wsl -d Ubuntu -- docker compose up -d --wait",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow tasks test shop_daily ask 2026-12-02",
+    "wsl -d Ubuntu -- docker compose exec -T airflow python tests/check_dags.py",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags unpause shop_daily",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags trigger shop_daily -l 2026-12-03",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags list-runs shop_daily",
+    "wsl -d Ubuntu -- docker compose exec -T airflow grep -rl \"supplier is busy\" logs",
+    "wsl -d Ubuntu -- docker compose exec -T airflow grep -rl \"2026-12-03 are complete\" logs",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags trigger shop_daily -l 2026-12-05",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags list-runs shop_daily",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags list-runs shop_daily",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow backfill create --dag-id shop_daily --from-date 2026-12-01 --to-date 2026-12-04 --dry-run",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow backfill create --dag-id shop_daily --from-date 2026-12-01 --to-date 2026-12-04",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags list-runs shop_daily",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow tasks clear shop_daily -t build -d -s 2026-12-04 -e 2026-12-04 -y",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags list-runs shop_daily",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow backfill create --dag-id shop_daily --from-date 2026-12-01 --to-date 2026-12-02 --reprocess-behavior completed",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags list-runs shop_daily",
+    "wsl -d Ubuntu -- docker compose exec -T airflow grep -rl \"supplier is busy\" logs",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags list-runs shop_daily",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags list-runs shop_daily"
+   ],
+   "_map": {
+    "from": "/c/course/52/shop-reliable",
+    "to": "/mnt/c/de-course/lec52/shop-reliable"
+   },
+   "_pages": [
+    [
+     1,
+     "p06",
+     1,
+     "docker compose up -d --wait"
+    ],
+    [
+     2,
+     "p06",
+     1,
+     "docker compose exec -T airflow airflow tasks test shop_daily ask 2026-12-02"
+    ],
+    [
+     3,
+     "p07",
+     1,
+     "docker compose exec -T airflow python tests/check_dags.py"
+    ],
+    [
+     4,
+     "p09",
+     1,
+     "docker compose exec -T airflow airflow dags unpause shop_daily"
+    ],
+    [
+     5,
+     "p09",
+     1,
+     "docker compose exec -T airflow airflow dags trigger shop_daily -l 2026-12-03"
+    ],
+    [
+     6,
+     "p09",
+     1,
+     "docker compose exec -T airflow airflow dags list-runs shop_daily"
+    ],
+    [
+     7,
+     "p10",
+     1,
+     "docker compose exec -T airflow grep -rl \"supplier is busy\" logs"
+    ],
+    [
+     8,
+     "p10",
+     1,
+     "docker compose exec -T airflow grep -rl \"2026-12-03 are complete\" logs"
+    ],
+    [
+     9,
+     "p11",
+     1,
+     "docker compose exec -T airflow airflow dags trigger shop_daily -l 2026-12-05"
+    ],
+    [
+     10,
+     "p11",
+     1,
+     "docker compose exec -T airflow airflow dags list-runs shop_daily"
+    ],
+    [
+     11,
+     "p11",
+     1,
+     "docker compose exec -T airflow airflow dags list-runs shop_daily"
+    ],
+    [
+     12,
+     "q03",
+     2,
+     "docker compose exec -T airflow airflow backfill create --dag-id shop_daily --from-date 2026-12-01 --to-date 2026-12-04 --dry-run"
+    ],
+    [
+     13,
+     "q03",
+     2,
+     "docker compose exec -T airflow airflow backfill create --dag-id shop_daily --from-date 2026-12-01 --to-date 2026-12-04"
+    ],
+    [
+     14,
+     "q03",
+     2,
+     "docker compose exec -T airflow airflow dags list-runs shop_daily"
+    ],
+    [
+     15,
+     "q05",
+     2,
+     "docker compose exec -T airflow airflow tasks clear shop_daily -t build -d -s 2026-12-04 -e 2026-12-04 -y"
+    ],
+    [
+     16,
+     "q05",
+     2,
+     "docker compose exec -T airflow airflow dags list-runs shop_daily"
+    ],
+    [
+     17,
+     "q07",
+     2,
+     "docker compose exec -T airflow airflow backfill create --dag-id shop_daily --from-date 2026-12-01 --to-date 2026-12-02 --reprocess-behavior completed"
+    ],
+    [
+     18,
+     "q07",
+     2,
+     "docker compose exec -T airflow airflow dags list-runs shop_daily"
+    ],
+    [
+     19,
+     "p01",
+     1,
+     "docker compose exec -T airflow grep -rl \"supplier is busy\" logs"
+    ],
+    [
+     20,
+     "p01",
+     1,
+     "docker compose exec -T airflow airflow dags list-runs shop_daily"
+    ],
+    [
+     21,
+     "q01",
+     2,
+     "docker compose exec -T airflow airflow dags list-runs shop_daily"
+    ]
+   ]
+  },
+  {
+   "lecture": "55",
+   "cwd": "C:\\de-course\\lec55\\shop-safe",
+   "setup": [
+    "echo \"=== MAP /c/course/55/shop-safe -> /mnt/c/de-course/lec55/shop-safe\"",
+    "rm -rf /mnt/c/de-course/lec55/shop-safe && mkdir -p /mnt/c/de-course/lec55/shop-safe",
+    "echo IyBUaGUgZGF0YWJhc2Ugb2YgdGhlIHNob3AsIG9uIHRoaXMgbWFjaGluZSBvbmx5LgpzZXJ2aWNlczoKICBkYjoKICAgIGltYWdlOiBwb3N0Z3JlczoxOC43CiAgICBlbnZfZmlsZTogZGIuZW52CiAgICB2b2x1bWVzOgogICAgICAtIC4vc2V0dXA6L2RvY2tlci1lbnRyeXBvaW50LWluaXRkYi5kOnJvCiAgICBoZWFsdGhjaGVjazoKICAgICAgdGVzdDogWyJDTUQiLCAicGdfaXNyZWFkeSIsICItaCIsICIxMjcuMC4wLjEiLCAiLVUiLCAic2hvcCJdCiAgICAgIGludGVydmFsOiAycwogICAgICB0aW1lb3V0OiAzcwogICAgICByZXRyaWVzOiAzMAo= | base64 -d > /mnt/c/de-course/lec55/shop-safe/compose.yaml && echo \"=== WROTE /mnt/c/de-course/lec55/shop-safe/compose.yaml $(wc -c < /mnt/c/de-course/lec55/shop-safe/compose.yaml) bytes\"",
+    "S=$(date +%s); wsl -d Ubuntu -- docker pull postgres:18.7 >/dev/null 2>&1; echo \"=== PREPULL docker pull postgres:18.7 rc=$? $(( $(date +%s) - S ))s\""
+   ],
+   "lines": [
+    "wsl -d Ubuntu -- docker compose up -d --wait",
+    "wsl -d Ubuntu -- docker compose exec -T db psql -U shop -c \"SET ROLE support\" -c \"SELECT name FROM customers\"",
+    "wsl -d Ubuntu -- docker compose exec -T db psql -U shop < sql/support.sql",
+    "wsl -d Ubuntu -- docker compose exec -T db psql -U shop -c \"SET ROLE support\" -c \"UPDATE customers SET phone = '01000000000' WHERE customer_id = 3\"",
+    "wsl -d Ubuntu -- docker compose exec -T db psql -U shop -c \"SET ROLE support\" -c \"UPDATE customers SET city = 'Cairo' WHERE customer_id = 3\"",
+    "wsl -d Ubuntu -- docker compose exec -T db psql -U shop -c \"SELECT who, customer_id, what FROM audit\"",
+    "wsl -d Ubuntu -- docker compose exec -T db psql -U shop -c \"SELECT customer_id, min(day) AS first, max(day) AS last FROM orders GROUP BY 1 ORDER BY 3\"",
+    "wsl -d Ubuntu -- docker compose exec -T db psql -U shop -c \"SET ROLE analyst\" -c \"SELECT phone FROM customers\"",
+    "wsl -d Ubuntu -- docker compose exec -T db psql -U shop -c \"SET ROLE analyst\" -c \"SELECT * FROM customers_safe LIMIT 3\"",
+    "wsl -d Ubuntu -- docker compose exec -T db psql -U shop -c \"SELECT customer_id, name, phone, city FROM customers ORDER BY 1\"",
+    "wsl -d Ubuntu -- docker compose exec -T db psql -U shop -c \"SELECT count(*), sum(amount) FROM orders\""
+   ],
+   "_map": {
+    "from": "/c/course/55/shop-safe",
+    "to": "/mnt/c/de-course/lec55/shop-safe"
+   },
+   "_pages": [
+    [
+     1,
+     "p06",
+     1,
+     "docker compose up -d --wait"
+    ],
+    [
+     2,
+     "p06",
+     1,
+     "docker compose exec -T db psql -U shop -c \"SET ROLE support\" -c \"SELECT name FROM customers\""
+    ],
+    [
+     3,
+     "p06",
+     1,
+     "docker compose exec -T db psql -U shop < sql/support.sql"
+    ],
+    [
+     4,
+     "p07",
+     1,
+     "docker compose exec -T db psql -U shop -c \"SET ROLE support\" -c \"UPDATE customers SET phone = '01000000000' WHERE customer_id = 3\""
+    ],
+    [
+     5,
+     "p07",
+     1,
+     "docker compose exec -T db psql -U shop -c \"SET ROLE support\" -c \"UPDATE customers SET city = 'Cairo' WHERE customer_id = 3\""
+    ],
+    [
+     6,
+     "p07",
+     1,
+     "docker compose exec -T db psql -U shop -c \"SELECT who, customer_id, what FROM audit\""
+    ],
+    [
+     7,
+     "q03",
+     2,
+     "docker compose exec -T db psql -U shop -c \"SELECT customer_id, min(day) AS first, max(day) AS last FROM orders GROUP BY 1 ORDER BY 3\""
+    ],
+    [
+     8,
+     "p01",
+     1,
+     "docker compose exec -T db psql -U shop -c \"SET ROLE analyst\" -c \"SELECT phone FROM customers\""
+    ],
+    [
+     9,
+     "p01",
+     1,
+     "docker compose exec -T db psql -U shop -c \"SET ROLE analyst\" -c \"SELECT * FROM customers_safe LIMIT 3\""
+    ],
+    [
+     10,
+     "q01",
+     2,
+     "docker compose exec -T db psql -U shop -c \"SELECT customer_id, name, phone, city FROM customers ORDER BY 1\""
+    ],
+    [
+     11,
+     "q01",
+     2,
+     "docker compose exec -T db psql -U shop -c \"SELECT count(*), sum(amount) FROM orders\""
+    ]
+   ]
+  },
+  {
+   "lecture": "60",
+   "cwd": "C:\\de-course\\lec60\\bike-product",
+   "setup": [
+    "echo \"=== MAP /c/course/60/bike-product -> /mnt/c/de-course/lec60/bike-product\"",
+    "rm -rf /mnt/c/de-course/lec60/bike-product && mkdir -p /mnt/c/de-course/lec60/bike-product",
+    "echo IyBBaXJmbG93IGFuZCB0aGUgcHJvZHVjdCBvbiBvbmUgbWFjaGluZSwgZm9yIGxlYXJuaW5nLgpzZXJ2aWNlczoKICBhaXJmbG93OgogICAgYnVpbGQ6IC4KICAgIGNvbW1hbmQ6IHN0YW5kYWxvbmUKICAgIGVudl9maWxlOiBwcm9kdWN0LmVudgogICAgcG9ydHM6CiAgICAgIC0gIjEyNy4wLjAuMTo4MDgwOjgwODAiCiAgICBlbnZpcm9ubWVudDoKICAgICAgQUlSRkxPV19fQ09SRV9fTE9BRF9FWEFNUExFUzogImZhbHNlIgogICAgICBBSVJGTE9XX19DT1JFX19TSU1QTEVfQVVUSF9NQU5BR0VSX0FMTF9BRE1JTlM6ICJ0cnVlIgogICAgICBBSVJGTE9XX19EQVRBQkFTRV9fU1FMX0FMQ0hFTVlfQ09OTjogc3FsaXRlOi8vLy9vcHQvYWlyZmxvdy9zdGF0ZS9haXJmbG93LmRiCiAgICAgIFRPT0xTOiAvb3B0L2FpcmZsb3cvdG9vbHMvYmluCiAgICAgIFNPVVJDRTogL29wdC9haXJmbG93L3Byb2R1Y3Qvc291cmNlCiAgICAgIExBS0U6IC9vcHQvYWlyZmxvdy9zdGF0ZS9sYWtlCiAgICAgIFBST0RVQ1RfREI6IC9vcHQvYWlyZmxvdy9zdGF0ZS9wcm9kdWN0LmR1Y2tkYgogICAgICBEQlRfVEFSR0VUX1BBVEg6IC9vcHQvYWlyZmxvdy9zdGF0ZS90YXJnZXQKICAgICAgREJUX0xPR19QQVRIOiAvb3B0L2FpcmZsb3cvc3RhdGUvbG9ncwogICAgdm9sdW1lczoKICAgICAgLSAuL2RhZ3M6L29wdC9haXJmbG93L2RhZ3MKICAgICAgLSAuL3NvdXJjZTovb3B0L2FpcmZsb3cvcHJvZHVjdC9zb3VyY2UKICAgICAgLSAuL3BpcGVsaW5lOi9vcHQvYWlyZmxvdy9wcm9kdWN0L3BpcGVsaW5lCiAgICAgIC0gLi9kYnQ6L29wdC9haXJmbG93L3Byb2R1Y3QvZGJ0CiAgICAgIC0gc3RhdGU6L29wdC9haXJmbG93L3N0YXRlCiAgICBoZWFsdGhjaGVjazoKICAgICAgdGVzdDogWyJDTUQiLCAiY3VybCIsICItLWZhaWwiLCAiaHR0cDovL2xvY2FsaG9zdDo4MDgwL2FwaS92Mi9tb25pdG9yL2hlYWx0aCJdCiAgICAgIGludGVydmFsOiAxMHMKICAgICAgdGltZW91dDogMTBzCiAgICAgIHJldHJpZXM6IDMwCgp2b2x1bWVzOgogIHN0YXRlOgo= | base64 -d > /mnt/c/de-course/lec60/bike-product/compose.yaml && echo \"=== WROTE /mnt/c/de-course/lec60/bike-product/compose.yaml $(wc -c < /mnt/c/de-course/lec60/bike-product/compose.yaml) bytes\"",
+    "echo IyBBaXJmbG93LCB3aXRoIGEgc2Vjb25kIFB5dGhvbiBuZXh0IHRvIGl0IGZvciB0aGUgdG9vbHMgb2YgdGhlIHByb2R1Y3QuIGRidCBhbmQgQWlyZmxvdyBkbyBub3Qgc2hhcmUgbGlicmFyaWVzLgpGUk9NIGFwYWNoZS9haXJmbG93OjMuNC4xClJVTiBweXRob24gLW0gdmVudiAvb3B0L2FpcmZsb3cvdG9vbHMgJiYgL29wdC9haXJmbG93L3Rvb2xzL2Jpbi9waXAgaW5zdGFsbCAtLW5vLWNhY2hlLWRpciBkYnQtY29yZT09MS4xMi44IGRidC1kdWNrZGI9PTEuMTIuMCBkdWNrZGI9PTIuMC4xClJVTiBta2RpciAtcCAvb3B0L2FpcmZsb3cvc3RhdGUK | base64 -d > /mnt/c/de-course/lec60/bike-product/Dockerfile && echo \"=== WROTE /mnt/c/de-course/lec60/bike-product/Dockerfile $(wc -c < /mnt/c/de-course/lec60/bike-product/Dockerfile) bytes\"",
+    "S=$(date +%s); wsl -d Ubuntu -- docker pull apache/airflow:3.4.1 >/dev/null 2>&1; echo \"=== PREPULL docker pull apache/airflow:3.4.1 rc=$? $(( $(date +%s) - S ))s\""
+   ],
+   "lines": [
+    "wsl -d Ubuntu -- docker compose up -d --wait",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags list-import-errors",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags unpause bike_product",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow backfill create --dag-id bike_product --from-date 2026-12-01 --to-date 2026-12-05T12:00 --dry-run",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow backfill create --dag-id bike_product --from-date 2026-12-01 --to-date 2026-12-05T12:00",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags list-runs bike_product",
+    "wsl -d Ubuntu -- docker compose exec -T airflow airflow dags list-runs bike_product"
+   ],
+   "_map": {
+    "from": "/c/course/60/bike-product",
+    "to": "/mnt/c/de-course/lec60/bike-product"
+   },
+   "_pages": [
+    [
+     1,
+     "q04",
+     2,
+     "docker compose up -d --wait"
+    ],
+    [
+     2,
+     "q04",
+     2,
+     "docker compose exec -T airflow airflow dags list-import-errors"
+    ],
+    [
+     3,
+     "q04",
+     2,
+     "docker compose exec -T airflow airflow dags unpause bike_product"
+    ],
+    [
+     4,
+     "q05",
+     2,
+     "docker compose exec -T airflow airflow backfill create --dag-id bike_product --from-date 2026-12-01 --to-date 2026-12-05T12:00 --dry-run"
+    ],
+    [
+     5,
+     "q05",
+     2,
+     "docker compose exec -T airflow airflow backfill create --dag-id bike_product --from-date 2026-12-01 --to-date 2026-12-05T12:00"
+    ],
+    [
+     6,
+     "q05",
+     2,
+     "docker compose exec -T airflow airflow dags list-runs bike_product"
+    ],
+    [
+     7,
+     "q01",
+     2,
+     "docker compose exec -T airflow airflow dags list-runs bike_product"
+    ]
    ]
   }
  ]
