@@ -27,7 +27,11 @@ $ErrorActionPreference = 'Stop'
 $script:verdictOut = Join-Path 'out' 'VERDICT.txt'
 # VERDICT-FRESH (Main, 30 Dec): out/ is committed to the branch, so a PASS from an earlier run sits
 # there when the next one starts. A run that dies before writing its verdict must never inherit it.
-try { if (Test-Path -LiteralPath $script:verdictOut) { Remove-Item -LiteralPath $script:verdictOut -Force } } catch { }
+# PROBE-SEPARATE (Main, 31 Dec): the delete is DEFERRED, not removed. It used to run here, before the
+# beatset is read, so a probe run deleted the FILM's verdict and then wrote its own in the film's
+# place - on a public branch, a 37-second probe left "PASS unseen=0" where a 21-minute take had left
+# "PASS unseen=12". Which file to clear is not known until the beatset says whether this is a probe,
+# so it is cleared where the path is chosen (PROBE-MODE below).
 # SESSION-LOG-FRESH (Main, 30 Dec): a stale session log would be worse than none - it would grep clean
 # for a film it did not come from. Every SESSION-*.log in out/ is removed at the start of a take, so a
 # branch carries at most the log of the run that just happened.
@@ -3140,8 +3144,23 @@ if ($l5Cue) {
   $bsFile = 'out/BEATSET-L' + $lec + $cueVariant + '.json'
   if (-not (Test-Path $bsFile)) { throw ('cue set but ' + $bsFile + ' is missing') }
 }
+# a run with no beatset has no way to declare itself a probe: it clears the default verdict path
+# exactly as before, so the FRESH rule still holds for the rehearsal cues.
+if (-not (Test-Path $bsFile)) { try { if (Test-Path -LiteralPath $script:verdictOut) { Remove-Item -LiteralPath $script:verdictOut -Force } } catch { } }
 if (Test-Path $bsFile) {
   $bs = Get-Content $bsFile -Raw | ConvertFrom-Json
+  # PROBE-MODE (Main, 31 Dec): a run that declares itself a probe - beatset field probe:true, or a
+  # session name beginning SMOKE - writes to paths a film cannot write to. A test and a film sharing
+  # one filename is how a probe's PASS replaced a real take's PASS on a public branch, and the probe's
+  # numbers were BETTER, so it read as an improvement. Nothing here infers "this is the film" from a
+  # name: the beatset says what the run is, and the names follow from that.
+  $script:probeMode = (($bs.probe -eq $true) -or ([string]$bs.session -match '^SMOKE'))
+  if ($script:probeMode) {
+    $Id = 'PROBE'
+    $script:verdictOut = Join-Path 'out' 'PROBE-VERDICT.txt'
+    Log ('PROBE-MODE session=' + [string]$bs.session + ' verdict=' + $script:verdictOut + ' clip=out/PROBE.mp4 - this run cannot write a film path')
+  }
+  try { if (Test-Path -LiteralPath $script:verdictOut) { Remove-Item -LiteralPath $script:verdictOut -Force } } catch { }
   $sessionBeats = @()
   # fixtures and afterSha used to be dropped here, so no beat in a GUI run was ever checked
   # against its declared hashes: the check ran, found nothing to compare, and stayed silent.
