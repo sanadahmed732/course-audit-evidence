@@ -3113,12 +3113,31 @@ if (Test-Path 'out/CUE.txt') { $want = (Get-Content 'out/CUE.txt' -Raw).Trim() }
 $lec = '5'
 $lecVariant = ''
 if ($env:LECTURE) { $lec = [string]$env:LECTURE }
-elseif ($env:GITHUB_REF_NAME -match '^capture/l(\d+)(p\d+)?$') { $lec = $matches[1]; if ($matches[2]) { $lecVariant = $matches[2].ToUpper() }; Log ('LECTURE-FROM-BRANCH=' + $env:GITHUB_REF_NAME) }
+elseif ($env:GITHUB_REF_NAME -match '^capture/l(\d+)(p\d+)?(probe)?$') { $lec = $matches[1]; if ($matches[2]) { $lecVariant = $matches[2].ToUpper() }; Log ('LECTURE-FROM-BRANCH=' + $env:GITHUB_REF_NAME) }
 $l5Cue = $false
 $cueVariant = ''
 if ($want -match '^GUI-L(\d+)(p\d+)?$') { $want = 'GUI'; $l5Cue = $true; $cueLec = $matches[1]; if ($matches[2]) { $cueVariant = $matches[2].ToUpper() } }
 elseif ($want -match '^SESSION-L(\d+)(p\d+)?$') { $want = 'SESSION'; $l5Cue = $true; $cueLec = $matches[1]; if ($matches[2]) { $cueVariant = $matches[2].ToUpper() } }
 else { $cueLec = '' }
+# PROBE-MODE-EARLY (Main, 31 Dec, ruling on run 52929232191): the probe decision has to come
+# BEFORE the first throw. It used to be made when the beatset was read, forty lines after the cue and
+# LECTURE checks - so a probe that refused early fell into the trap with the FILM's verdict path still
+# set and wrote "FAIL REFUSING TO RUN" into out/VERDICT.txt. On a branch that carried a real take's
+# verdict, that is a probe overwriting a film's record again, by a route the probe:true rule cannot see.
+# The cue names the beatset, so the beatset can be peeked here, before anything can throw.
+$script:probeMode = $false
+$peekBs = ''
+if ($l5Cue) { $peekBs = 'out/BEATSET-L' + $cueLec + $cueVariant + '.json' }
+if ($peekBs -and (Test-Path -LiteralPath $peekBs)) {
+  try {
+    $peek = Get-Content -LiteralPath $peekBs -Raw | ConvertFrom-Json
+    $script:probeMode = (($peek.probe -eq $true) -or ([string]$peek.session -match '^SMOKE'))
+    if ($script:probeMode) {
+      $script:verdictOut = Join-Path 'out' 'PROBE-VERDICT.txt'
+      Log ('PROBE-MODE-EARLY beatset=' + $peekBs + ' verdict=' + $script:verdictOut + ' - decided before any refusal can reach the trap')
+    }
+  } catch { Log ('PROBE-MODE-EARLY-UNREADABLE ' + $peekBs + ' ' + $_.Exception.Message) }
+}
 if ($l5Cue -and $cueLec -ne $lec) { throw ('REFUSING TO RUN: cue names lecture ' + $cueLec + ' but LECTURE=' + $lec) }
 if ($cueVariant -and $lecVariant -and $cueVariant -ne $lecVariant) { throw ('REFUSING TO RUN: cue names part ' + $cueVariant + ' but branch names part ' + $lecVariant) }
 Log ('CUE=' + $want + ' LECTURE=' + $lec + ' beatsetCue=' + $l5Cue)
