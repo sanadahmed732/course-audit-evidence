@@ -5547,6 +5547,19 @@ if ($want -eq 'GUI') {
             Start-Sleep -Milliseconds 700
           }
           if (-not $signal) { if ($maxInkSeen -ge 3) { $signal = 'band-moving' } else { $signal = 'blank' } }
+          # PROC-DIAG (Main, 31 Dec): proc_seen has been False on every beat of every take on this
+          # runner, so the process-tree signal never fires and a quiet pip looks finished. One line per
+          # beat, at the moment the beat closes, saying what each way of looking at the process returns:
+          # the harness's own descendant walk, its busy count, and WMI filtered on the terminal's pid.
+          if (-not $procSeen -and $rootPid -gt 0) {
+            $dgKids = -1; try { $dgKids = @(Get-DescendantPids $rootPid).Count } catch { $dgKids = -2 }
+            $dgBusy = -1; try { $dgBusy = [int](Get-ProcBusy $rootPid) } catch { $dgBusy = -2 }
+            $dgWmi = -1
+            try { $dgWmi = @(Get-CimInstance Win32_Process -Filter ('ParentProcessId=' + $rootPid) -ErrorAction Stop).Count } catch { $dgWmi = -2 }
+            $dgShell = -1
+            try { $dgShell = @(Get-Process -Name bash -ErrorAction SilentlyContinue).Count } catch { $dgShell = -2 }
+            Log ('PROC-DIAG beat=' + $b.id + ' root_pid=' + $rootPid + ' descendants=' + $dgKids + ' busy=' + $dgBusy + ' wmi_children=' + $dgWmi + ' bash_procs=' + $dgShell + ' signal=' + $signal)
+          }
           $wsec = [math]::Round(((Get-Date) - $tw).TotalSeconds, 2)
           # BEAT-ANCHOR source: this is the moment the screen stopped changing for this command,
           # whether the wait settled or fell back to CMD-UNVERIFIED. The beat that follows is anchored
