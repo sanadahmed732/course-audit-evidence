@@ -1,0 +1,69 @@
+=== MAP /c/course/52/shop-reliable -> /mnt/c/de-course/lec52/shop-reliable
+=== WROTE /mnt/c/de-course/lec52/shop-reliable/compose.yaml 978 bytes
+=== WROTE /mnt/c/de-course/lec52/shop-reliable/Dockerfile 309 bytes
+=== PREPULL docker pull apache/airflow:3.4.1 rc=127 1s
+=== CWD /mnt/c/de-course/lec52/shop-reliable
+=== LINE 1: wsl -d Ubuntu -- docker compose up -d --wait
+bash: line 10: wsl: command not found
+=== EXIT 1: 127
+=== LINE 2: wsl -d Ubuntu -- docker compose exec -T airflow airflow tasks test shop_daily ask 2026-12-02
+bash: line 13: wsl: command not found
+=== EXIT 2: 127
+=== LINE 3: wsl -d Ubuntu -- docker compose exec -T airflow python tests/check_dags.py
+bash: line 16: wsl: command not found
+=== EXIT 3: 127
+=== LINE 4: wsl -d Ubuntu -- docker compose exec -T airflow airflow dags unpause shop_daily
+bash: line 19: wsl: command not found
+=== EXIT 4: 127
+=== LINE 5: wsl -d Ubuntu -- docker compose exec -T airflow airflow dags trigger shop_daily -l 2026-12-03
+bash: line 22: wsl: command not found
+=== EXIT 5: 127
+=== LINE 6: wsl -d Ubuntu -- docker compose exec -T airflow airflow dags list-runs shop_daily
+bash: line 25: wsl: command not found
+=== EXIT 6: 127
+=== LINE 7: wsl -d Ubuntu -- docker compose exec -T airflow grep -rl 'supplier is busy' logs
+bash: line 28: wsl: command not found
+=== EXIT 7: 127
+=== LINE 8: wsl -d Ubuntu -- docker compose exec -T airflow grep -rl '2026-12-03 are complete' logs
+bash: line 31: wsl: command not found
+=== EXIT 8: 127
+=== LINE 9: wsl -d Ubuntu -- docker compose exec -T airflow airflow dags trigger shop_daily -l 2026-12-05
+bash: line 34: wsl: command not found
+=== EXIT 9: 127
+=== LINE 10: wsl -d Ubuntu -- docker compose exec -T airflow airflow dags list-runs shop_daily
+bash: line 37: wsl: command not found
+=== EXIT 10: 127
+=== LINE 11: wsl -d Ubuntu -- docker compose exec -T airflow airflow dags list-runs shop_daily
+bash: line 40: wsl: command not found
+=== EXIT 11: 127
+=== LINE 12: wsl -d Ubuntu -- docker compose exec -T airflow airflow backfill create --dag-id shop_daily --from-date 2026-12-01 --to-date 2026-12-04 --dry-run
+bash: line 43: wsl: command not found
+=== EXIT 12: 127
+=== LINE 13: wsl -d Ubuntu -- docker compose exec -T airflow airflow backfill create --dag-id shop_daily --from-date 2026-12-01 --to-date 2026-12-04
+bash: line 46: wsl: command not found
+=== EXIT 13: 127
+=== LINE 14: wsl -d Ubuntu -- docker compose exec -T airflow airflow dags list-runs shop_daily
+bash: line 49: wsl: command not found
+=== EXIT 14: 127
+=== LINE 15: wsl -d Ubuntu -- docker compose exec -T airflow airflow tasks clear shop_daily -t build -d -s 2026-12-04 -e 2026-12-04 -y
+bash: line 52: wsl: command not found
+=== EXIT 15: 127
+=== LINE 16: wsl -d Ubuntu -- docker compose exec -T airflow airflow dags list-runs shop_daily
+bash: line 55: wsl: command not found
+=== EXIT 16: 127
+=== LINE 17: wsl -d Ubuntu -- docker compose exec -T airflow airflow backfill create --dag-id shop_daily --from-date 2026-12-01 --to-date 2026-12-02 --reprocess-behavior completed
+bash: line 58: wsl: command not found
+=== EXIT 17: 127
+=== LINE 18: wsl -d Ubuntu -- docker compose exec -T airflow airflow dags list-runs shop_daily
+bash: line 61: wsl: command not found
+=== EXIT 18: 127
+=== LINE 19: wsl -d Ubuntu -- docker compose exec -T airflow grep -rl 'supplier is busy' logs
+bash: line 64: wsl: command not found
+=== EXIT 19: 127
+=== LINE 20: wsl -d Ubuntu -- docker compose exec -T airflow airflow dags list-runs shop_daily
+bash: line 67: wsl: command not found
+=== EXIT 20: 127
+=== LINE 21: wsl -d Ubuntu -- docker compose exec -T airflow airflow dags list-runs shop_daily
+bash: line 70: wsl: command not found
+=== EXIT 21: 127
+=== DONE
