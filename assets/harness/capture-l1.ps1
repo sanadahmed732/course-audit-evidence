@@ -6071,6 +6071,15 @@ if ($want -eq 'GUI') {
         # first silence beat report "printed" a screen of prompts. A CR is a line break here, not a
         # character to delete.
         $slLines = @((($slice -replace "`r`n", "`n") -split "[`r`n]" | ForEach-Object { ([string]$_ -replace '\x1b\[[0-9;?]*[a-zA-Z]', '' -replace '[^\x20-\x7E]', '').Trim() } | Where-Object { $_ })
+        # PROMPT-GLUE (Main, 31 Dec 20:00): the capture joins several prompts into ONE line with
+        # erase-line sequences, so a whole screen of prompts arrived as a single 188-character line
+        # and the short-prompt rule below rejected it as output - that is what failed the probe's
+        # first silence beat (run 53010890694). A line carrying two or more prompt fragments is
+        # prompt noise, not output. Control, on that run's real session log: old rule = 1 extra line,
+        # this rule = 0. A line with one prompt fragment is untouched, so this cannot hide a single
+        # line of real output, and a line with no prompt fragment is judged exactly as before.
+        $pfx = '(?:\([^)]{0,30}\)\s*)?/[A-Za-z]/[^\r\n$#]{0,80}?[$#]'
+        $slLines = @($slLines | Where-Object { ([regex]::Matches([string]$_, $pfx)).Count -lt 2 })
         $echo = @($declLines | ForEach-Object { ([string]$_).Trim() })
         $extra = @($slLines | Where-Object { $t = [string]$_; ($echo -notcontains $t) -and -not (($t -match '[$#]\s*$') -and ($t.Length -lt 60)) })
         if ($extra.Count -gt 0) {
