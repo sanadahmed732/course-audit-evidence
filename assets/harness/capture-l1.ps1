@@ -899,7 +899,11 @@ if ($bsPeek -and $bsPeek.dockerRuns) {
     $drSh.Add('echo "=== DONE"')
     $drBody = ($drSh -join "`n")
     $drB64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($drBody))
-    $drOut = (& wsl -d $dkDistro -- bash -c ('echo ' + $drB64 + ' | base64 -d | bash') 2>&1 | Out-String)
+    # SCRIPT-ON-STDIN-EATEN (Main, 31 Dec, run 52961930065): the script arrived on stdin, and the first
+    # `docker compose exec -T` read stdin and ate the rest of it - lecture 51 stopped dead after line 2
+    # with no error, because there was nothing left to run. The script goes to a file now and runs from
+    # there, with stdin closed, so a command that reads stdin gets EOF instead of the rest of the script.
+    $drOut = (& wsl -d $dkDistro -- bash -c ('echo ' + $drB64 + ' | base64 -d > /tmp/dockerrun-' + $drLec + '.sh; bash /tmp/dockerrun-' + $drLec + '.sh < /dev/null') 2>&1 | Out-String)
     # PROBE- prefix: the containment gate refuses any out/ file a probe creates that a film could write,
     # and it was right to refuse these - they are probe artifacts and are now named as such.
     $drFile = Join-Path $OutDir ('PROBE-docker-l' + $drLec + '.log')
