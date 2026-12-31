@@ -101,7 +101,15 @@ FAILSHAPE = re.compile(
     r'|\brefused\b|\bdenied\b|\binvalid\b|\bmissing\b|\bcannot\b|\bcan\'t\b'
     r'|\bunknown\b|\bnone\b|\b0 object', re.I)
 def is_failure_shape(phrase):
-    t = str(phrase)
+    t = str(phrase).strip()
+    # FATAL (31 Dec, Main's decision): git is not our program and does not print WRONG or FAILED, so
+    # a real exit-128 failure - "fatal: not a git repository (or any of the parent directories): .git"
+    # - was refused as "not a failure shape", which calls a failing command a pass. Anchored at the
+    # start, in git's own dialect, and nothing else about the rule touched. The negative fixtures
+    # (Runs : 8 / Verified : 3 of 3 / Kept : 7 / 3 passed in 1.20s / READY) must still be refused;
+    # `--self-test` proves it.
+    if re.match(r'fatal:', t, re.I):
+        return True
     if FAILSHAPE.search(t):
         return True
     # "N of M passed" is a failure only when N is below M - "6 of 6 passed" proves nothing.
