@@ -1,29 +1,81 @@
 {
  "lecture": 41,
- "session": "SMOKE-BAND",
+ "session": "SMOKE-DOCKER",
+ "probe": true,
  "cwd": "/c/de-course/lecture-41",
- "warm": "C:/de-course",
+ "fieldProvenance": {
+  "typingSec": "DERIVED chars x typeMs",
+  "note": "docker path smoke, not a content master"
+ },
+ "docker": {
+  "distro": "Ubuntu",
+  "verify": "docker run --rm hello-world"
+ },
  "prestage": [
   "mkdir -p /c/de-course",
-  "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
-  "export PGDATABASE=postgres",
-  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
-  "mkdir -p /c/course/17/shop-db",
-  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=postgres\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l41/camera_lecture_41.py /c/de-course/",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l41/check_lecture_41.py /c/de-course/",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l41/check_lecture_41_part_two.py /c/de-course/",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l41/start_lecture_41.py /c/de-course/",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l41/model_answers_lecture_41.py /c/de-course/ 2>/dev/null || true",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l41/model_answers_lecture_41_part_two.py /c/de-course/ 2>/dev/null || true",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l41/pages.json /c/de-course/ 2>/dev/null || true",
-  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l41/part-two-pages.json /c/de-course/ 2>/dev/null || true",
-  "cd /c/de-course && python start_lecture_41.py < /dev/null"
+  "rm -rf /c/de-course/lecture-41 && mkdir -p /c/de-course/lecture-41",
+  "wsl -d Ubuntu -u root -- bash -lc 'rm -rf /root/stack && mkdir -p /root/stack && cd /root/stack && printf \"services:\\n  web:\\n    image: nginx:alpine\\n  cache:\\n    image: redis:alpine\\n\" > compose.yaml && cat compose.yaml'"
  ],
  "beats": [
   {
-   "id": "Q26_C3",
-   "page": "q26",
+   "id": "D01",
+   "page": "dock",
+   "cue": 1,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "wsl -d Ubuntu -- docker run --rm hello-world"
+   ],
+   "expect": "",
+   "expectLines": [
+    "Hello from Docker!"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 150,
+   "clipIndex": 1,
+   "narrWindow": 7.05,
+   "typingSec": 7.05,
+   "chars": 47,
+   "computedAtFilming": "docker path smoke"
+  },
+  {
+   "id": "D02",
+   "page": "dock",
+   "cue": 2,
+   "setup": [],
+   "gui": [
+    "termfocus",
+    "wait:500"
+   ],
+   "lines": [
+    "wsl -d Ubuntu",
+    "docker ps",
+    "exit"
+   ],
+   "expect": "",
+   "expectLines": [
+    "CONTAINER ID"
+   ],
+   "linesAfter": 0,
+   "pad": 0.0,
+   "fixtures": {},
+   "afterSha": {},
+   "typeMs": 150,
+   "clipIndex": 2,
+   "narrWindow": 4.5,
+   "typingSec": 4.5,
+   "chars": 30,
+   "computedAtFilming": "docker path smoke"
+  },
+  {
+   "id": "D03",
+   "page": "dock",
    "cue": 3,
    "setup": [],
    "gui": [
@@ -31,33 +83,25 @@
     "wait:500"
    ],
    "lines": [
-    "echo band-one",
-    "echo band-two"
+    "wsl -d Ubuntu -u root -- bash -lc 'cd /root/stack && docker compose up -d && docker compose ps && docker compose down'"
    ],
    "expect": "",
    "expectLines": [
-    "band-one",
-    "band-two"
+    "web",
+    "cache"
    ],
    "linesAfter": 0,
-   "pad": 0.5,
+   "pad": 1.5,
    "fixtures": {},
    "afterSha": {},
-   "typeMs": 65,
-   "clipIndex": 78,
-   "narrWindow": 3.88,
-   "typingSec": 3.38,
-   "chars": 52,
-   "computedAtFilming": "narrWindow and typeMs are measured from clip 78 at filming"
+   "typeMs": 150,
+   "clipIndex": 3,
+   "narrWindow": 18.0,
+   "typingSec": 16.5,
+   "chars": 110,
+   "computedAtFilming": "docker path smoke"
   }
  ],
  "declares": {},
- "env": {
-  "needs": "assets/l41/needs.txt",
-  "verify": "python -c \"import pyarrow\""
- },
- "fieldProvenance": {
-  "typingSec": "DERIVED chars x typeMs",
-  "note": "test fixture, not a content master"
- }
+ "env": {}
 }
