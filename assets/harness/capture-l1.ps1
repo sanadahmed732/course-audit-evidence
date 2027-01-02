@@ -2662,6 +2662,19 @@ function Clear-Term([IntPtr]$h) {
 }
 function Fit-Term([IntPtr]$h) {
   if ($h -eq [IntPtr]::Zero) { return $false }
+  # FIT-IS-IDEMPOTENT (Main, 2 Jan, run 53277159509): a fit that is already true still cost ~3 s - three
+  # SetWindowPos calls with 500 ms sleeps - and a beat that fits twice pays twice, inside the beat. The
+  # rect is measured first and the fit is skipped when the window is already where it belongs.
+  $rr0 = New-Object 'Win+RECT'
+  $ok0 = $false
+  try { $ok0 = [Win]::GetWindowRect($h, [ref]$rr0) } catch { $ok0 = $false }
+  if ($ok0) {
+    if ($TakeMode -eq 'full') {
+      if ($rr0.Left -le 2 -and $rr0.Top -le 2 -and $rr0.Right -ge 1918 -and $rr0.Bottom -ge 1076) { Log ('FIT-SKIP already=' + $rr0.Left + ',' + $rr0.Top + ',' + $rr0.Right + ',' + $rr0.Bottom); return $true }
+    } else {
+      if ($rr0.Left -le 8 -and $rr0.Top -le 8 -and $rr0.Right -ge 1912 -and $rr0.Bottom -ge 760 -and $rr0.Bottom -le 800) { Log ('FIT-SKIP already=' + $rr0.Left + ',' + $rr0.Top + ',' + $rr0.Right + ',' + $rr0.Bottom); return $true }
+    }
+  }
   if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
     # two-window mode: the frame is the union of two half-width windows, so there is no single
     # fitted rect to maximise into. Put both halves back and leave them alone - maximising the
@@ -3453,6 +3466,11 @@ function Type-Line([string]$t, [int]$d = 30) {
       Log ('TERMCLEAR-AT-TYPE beat=' + [string]$script:curBeat + ' at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3))
     } catch { Log ('TERMCLEAR-AT-TYPE-FAIL ' + $_.Exception.Message) }
   }
+  # FIRST-CHARACTER (Main, 2 Jan, run 53277159509): the gap was measured AFTER PostText returned, so it
+  # included the whole line's typing time - 25 characters at 150 ms is 3.75 s, which alone breaks a 2 s
+  # limit and made the gate report harness waiting that was not there. The stamp is taken as the typing
+  # begins; TYPED keeps the end for the timings.
+  $elFirst = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   [Keys]::PostText($target, $t, $d)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
@@ -3463,11 +3481,11 @@ function Type-Line([string]$t, [int]$d = 30) {
   # harness failure at the moment it happens, naming the beat, not a count for a gate afterwards.
   # a line typed BEFORE this beat's BEAT_START (the off-camera cd) is not the beat's first character:
   # it must not consume the flag, or the real first line would never be measured
-  if ($script:beatFirstType -and ($null -ne $script:beatStartAt) -and ([double]$el -ge [double]$script:beatStartAt)) {
+  if ($script:beatFirstType -and ($null -ne $script:beatStartAt) -and ([double]$elFirst -ge [double]$script:beatStartAt)) {
     $script:beatFirstType = $false
     if ($true) {
-      $ptGap = [math]::Round(([double]$el - [double]$script:beatStartAt), 2)
-      Log ('PRETYPE-GAP beat=' + [string]$script:curBeat + ' gap=' + $ptGap + 's at=' + $el)
+      $ptGap = [math]::Round(([double]$elFirst - [double]$script:beatStartAt), 2)
+      Log ('PRETYPE-GAP beat=' + [string]$script:curBeat + ' gap=' + $ptGap + 's at=' + $elFirst)
       if ($ptGap -gt 2.0) {
         throw ('PRETYPE-GAP ' + [string]$script:curBeat + ': ' + $ptGap + 's between BEAT_START and the first typed character (limit 2.0). The wait belongs before BEAT_START, not inside the beat.')
       }
