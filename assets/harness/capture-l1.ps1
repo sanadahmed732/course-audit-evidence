@@ -1531,6 +1531,7 @@ $cw0 = $crr.Right - $crr.Left
 $ch0 = $crr.Bottom - $crr.Top
 $cellW = [math]::Round($cw0 / 112.0, 2)
 $cellH = [math]::Round($ch0 / 18.0, 2)
+$script:cellW = $cellW; $script:cellH = $cellH
 Log ("MINTTY_CLIENT=" + $cw0 + "x" + $ch0 + " CELL=" + $cellW + "x" + $cellH)
 [void][Win]::ShowWindow($termHwnd, 3)
 Start-Sleep -Milliseconds 900
@@ -2572,9 +2573,25 @@ function Get-ScreenInk([IntPtr]$h) {
   if ((-not $ok) -or (($r.Right - $r.Left) -lt 400)) { return -1 }
   $w = $r.Right - $r.Left; $ht = $r.Bottom - $r.Top
   if ($ht -lt 100) { return -1 }
+  # INK-IS-CLIENT (Main, 2 Jan, run 53273170895): this captured the whole WINDOW rect, and mintty's
+  # title bar is ~30 rows of white - about 480 of the 559 cells the log reported. The chrome never
+  # changes, so a clear could never show a drop: every clear logged "ink 559->559" and was retried
+  # and counted as uncleared. The measurement is now the CLIENT area the harness already measures,
+  # with the window rect minus its title bar as the fallback.
+  $sx = $r.Left; $sy = $r.Top; $sw = $w; $sh = $ht; $src = 'window'
+  if ($null -ne $script:clientOriginX -and $null -ne $script:clientW -and [int]$script:clientW -gt 400 -and [int]$script:clientH -gt 100) {
+    $sx = [int]$script:clientOriginX; $sy = [int]$script:clientOriginY; $sw = [int]$script:clientW; $sh = [int]$script:clientH; $src = 'client'
+  } else {
+    $sy = $r.Top + 40; $sh = [math]::Max(100, $ht - 40)
+  }
+  if ($null -eq $script:inkLogged -or $script:inkLogged -ne $src) {
+    $script:inkLogged = $src
+    Log ('INK-CLIENT x=' + $sx + ' y=' + $sy + ' w=' + $sw + ' h=' + $sh + ' source=' + $src)
+  }
+  $w = $sw; $ht = $sh
   $bmp = New-Object System.Drawing.Bitmap($w, $ht)
   $gfx = [System.Drawing.Graphics]::FromImage($bmp)
-  try { $gfx.CopyFromScreen($r.Left, $r.Top, 0, 0, (New-Object System.Drawing.Size($w, $ht))) }
+  try { $gfx.CopyFromScreen($sx, $sy, 0, 0, (New-Object System.Drawing.Size($w, $ht))) }
   catch { $gfx.Dispose(); $bmp.Dispose(); return -1 }
   $gfx.Dispose()
   $ink = 0
@@ -2603,7 +2620,7 @@ function Clear-Term([IntPtr]$h) {
     # A program that is still running owns the input line. Sending Ctrl+L now prints a literal
     # ^L into it (that is how 5-P19a and 5-P26 were lost). Wait for the prompt; if it never
     # comes, the beat fails here instead of filming the damage.
-    try { Wait-Ready $h $true 8000 } catch { }
+    try { Wait-Ready $h $true 2000 } catch { }
     $row2 = Get-ScreenRow $h
     if ($null -eq $row2 -or $row2.green -lt 6) {
       # CLEAR-FALLBACK (Main, 28 Dec). On this runner image the prompt is often not rendered the
@@ -2612,7 +2629,7 @@ function Clear-Term([IntPtr]$h) {
       # page-close sentinel typed for it - stayed inside the next page's footage. That is lecture
       # 8 page 03_first_read, where `echo READY9-3973` is on screen while the page types.
       # Retry the wait once, longer, then clear anyway and say so in the log.
-      try { Wait-Ready $h $true 12000 } catch { }
+      try { Wait-Ready $h $true 3000 } catch { }
       $row3 = Get-ScreenRow $h
       if ($null -ne $row3 -and $row3.green -ge 6) {
         Log 'CLEAR-FALLBACK prompt-seen-on-retry'
@@ -2865,6 +2882,56 @@ function Line-Is-Command([string]$t) {
   return ($script:shellCmds -contains $first)
 }
 
+# PROMPT-BY-CURSOR (Main, 2 Jan, run 53273170895): this terminal's prompt is WHITE. Every take we still
+# have shows "/c/course $" in 243,243,243 - lecture 1's take, the old part-one take and the probe - so the
+# green test has never matched and every wait fell back to settled-ink. The block cursor is the prompt's
+# own mark and it does not depend on colour: one cell of solid light pixels at the end of the last line.
+# A prompt row is a SHORT row (a command's output is long) carrying a solid run about one cell wide; the
+# mintty config turns the blink off, so the mark is stable. One function decides, so it can be tested on
+# a saved frame without a screen.
+function Get-RowMetrics($bmp, $w, $y) {
+  $ink = 0
+  for ($x = 0; $x -lt $w; $x += 16) {
+    $p = $bmp.GetPixel($x, $y)
+    if ((([int](($p.R + $p.G + $p.B) / 3)) -gt 60)) { $ink++ }
+  }
+  $green = 0
+  for ($x = 0; $x -lt [Math]::Min($w, 900); $x += 6) {
+    $p = $bmp.GetPixel($x, $y)
+    if (($p.G -gt 70) -and (($p.G - $p.R) -gt 25) -and (($p.G - $p.B) -gt 15)) { $green++ }
+  }
+  $run = 0; $cur = 0; $runX = -1
+  for ($x = 0; $x -lt [Math]::Min($w, 900); $x += 1) {
+    $p = $bmp.GetPixel($x, $y)
+    if ((([int](($p.R + $p.G + $p.B) / 3)) -gt 60)) { $cur++; if ($cur -gt $run) { $run = $cur; $runX = $x - $cur + 1 } } else { $cur = 0 }
+  }
+  # a solid BLOCK, not a thin line: the cursor is the only thing on this screen about one cell tall
+  # and one cell wide. A rule or a table border is one or two pixels tall and fails this.
+  $block = 0
+  if (($run -gt 0) -and ($runX -ge 0)) {
+    $probe = $runX + [int]($run / 2)
+    $up = 0; $dn = 0
+    try {
+      for ($d = 1; $d -le 3; $d++) {
+        if ($y - $d -ge 0) { $p = $bmp.GetPixel($probe, $y - $d); if ((([int](($p.R + $p.G + $p.B) / 3)) -gt 60)) { $up++ } }
+        if ($y + $d -lt $bmp.Height) { $p = $bmp.GetPixel($probe, $y + $d); if ((([int](($p.R + $p.G + $p.B) / 3)) -gt 60)) { $dn++ } }
+      }
+    } catch { }
+    if ($up -ge 2 -and $dn -ge 2) { $block = 1 }
+  }
+  return @{ ink = $ink; green = $green; run = $run; block = $block }
+}
+
+# PROMPT-DECISION: the rule alone, on numbers, so it can be proved on a saved frame from any machine -
+# the pixels need GDI+ and the decision does not.
+function Test-PromptRow($ink, $green, $run, $cellW, $block) {
+  $cursor = 0
+  if (($cellW -gt 0) -and ($block -eq 1) -and ($run -ge [math]::Floor([double]$cellW * 0.6)) -and ($run -le [math]::Ceiling([double]$cellW * 2.2)) -and ($ink -le 60)) { $cursor = 1 }
+  $g = $green
+  if (($cursor -eq 1) -and ($g -lt 6)) { $g = 20 }
+  return @{ ink = $ink; green = $g; run = $run; cursor = $cursor }
+}
+
 function Get-ScreenRow([IntPtr]$h) {
   # the bottom-most text row of the terminal, sampled: @{ ink; green; sig } or $null
   $r = New-Object 'Win+RECT'
@@ -2928,13 +2995,10 @@ function Get-ScreenRow([IntPtr]$h) {
         $p2 = $bmp2.GetPixel($x, $y)
         if ((([int](($p2.R + $p2.G + $p2.B) / 3)) -gt 60)) { $ink++ }
       }
-      if ($ink -gt 2) {
-        $green = 0
-        for ($x = 0; $x -lt [Math]::Min($w, 900); $x += 6) {
-          $p2 = $bmp2.GetPixel($x, $y)
-          if (($p2.G -gt 70) -and (($p2.G - $p2.R) -gt 25) -and (($p2.G - $p2.B) -gt 15)) { $green++ }
-        }
-        $cand += @{ ink = $ink; green = $green; y = $y }
+      $rm = Get-RowMetrics $bmp2 $w $y
+      $pr = Test-PromptRow $rm.ink $rm.green $rm.run $script:cellW $rm.block
+      if ($pr.ink -gt 2) {
+        $cand += @{ ink = $pr.ink; green = $pr.green; y = $y; run = $pr.run; cursor = $pr.cursor }
         if ($cand.Count -ge 4) { break }
       }
     }
@@ -2942,7 +3006,7 @@ function Get-ScreenRow([IntPtr]$h) {
     if ($cand.Count -gt 0) {
       $pick = $cand[0]
       foreach ($c in $cand) { if ($c.green -gt $pick.green) { $pick = $c } }
-      Log ('PROMPT-ROW-TOP y=' + $pick.y + ' green=' + $pick.green + ' cand=' + (($cand | ForEach-Object { $_.green }) -join ','))
+      Log ('PROMPT-ROW-TOP y=' + $pick.y + ' green=' + $pick.green + ' cursor=' + $pick.cursor + ' run=' + $pick.run + ' cand=' + (($cand | ForEach-Object { $_.green }) -join ','))
       return @{ ink = $pick.ink; green = $pick.green; sig = ('top' + $pick.y + '-' + $pick.green) }
     }
     $bmp2.Dispose()
