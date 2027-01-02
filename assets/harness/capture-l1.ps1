@@ -4741,7 +4741,7 @@ if ($want -eq 'GUI') {
     # now finish before the clock starts, the beat opens on a clean screen with the prompt showing, and
     # the first character follows inside the 2 s rule. Each part is timed, the total is logged against
     # the previous beat's hold, and preparation that eats another beat's hold says so.
-    $prepFit = 0.0; $prepFocus = 0.0; $prepWait = 0.0; $prepClear = 0.0
+    $prepFit = 0.0; $prepFocus = 0.0; $prepWait = 0.0; $prepClear = 0.0; $prepBase = 0.0
     $prepT0 = Get-Date
     if ($b.lines -and @($b.lines).Count -gt 0) {
       $thp = Get-Term
@@ -4765,12 +4765,20 @@ if ($want -eq 'GUI') {
         # PREP-PROMPT-OK: the wait after the clear has just proved the prompt is up, so the typing path
         # does not wait a second time for the same thing inside the beat.
         $script:prepPromptOk = $true
+        # BASELINE-BEFORE-CLOCK (Main, 2 Jan): the process baseline - which processes the terminal owns
+        # BEFORE this beat types - is bookkeeping, and walking it took about 1.5 s inside the beat, after
+        # BEAT_START. It is measured here instead: the screen is ready, the previous command has ended,
+        # and the beat's own command has not started yet, which is exactly what the baseline means.
+        $t0 = Get-Date
+        $script:procBaseBefore = @()
+        try { $script:procBaseBefore = @(Get-DescendantPids ([Win]::PidOf($thp))) } catch { $script:procBaseBefore = @() }
+        $prepBase = ((Get-Date) - $t0).TotalSeconds
         Log ('PREP-CLEARED beat=' + $b.id + ' at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3))
       }
     }
     $prepTotal = [math]::Round(((Get-Date) - $prepT0).TotalSeconds, 2)
     $prepHold = [double]$script:prepPrevPad
-    Log ('PREP beat=' + $b.id + ' fit=' + [math]::Round($prepFit, 2) + ' focus=' + [math]::Round($prepFocus, 2) + ' wait=' + [math]::Round($prepWait, 2) + ' clear=' + [math]::Round($prepClear, 2) + ' total=' + $prepTotal + ' hold=' + $prepHold)
+    Log ('PREP beat=' + $b.id + ' fit=' + [math]::Round($prepFit, 2) + ' focus=' + [math]::Round($prepFocus, 2) + ' wait=' + [math]::Round($prepWait, 2) + ' clear=' + [math]::Round($prepClear, 2) + ' baseline=' + [math]::Round($prepBase, 2) + ' total=' + $prepTotal + ' hold=' + $prepHold)
     if (($prepHold -gt 0) -and ($prepTotal -gt $prepHold)) {
       Log ('PREP-OVERHOLD beat=' + $b.id + ' over=' + [math]::Round($prepTotal - $prepHold, 2))
     }
@@ -5826,8 +5834,8 @@ if ($want -eq 'GUI') {
       # baseline, `live` was always empty, and proc-tree never fired once: proc_seen=False on every beat
       # of every take, and a quiet pip closed its beat before printing its last line. The baseline is
       # what the terminal owned BEFORE this beat typed.
-      $script:procBaseBefore = @()
-      try { if ($th -ne [IntPtr]::Zero) { $script:procBaseBefore = @(Get-DescendantPids ([Win]::PidOf($th))) } } catch { $script:procBaseBefore = @() }
+      # BASELINE-BEFORE-CLOCK: the baseline is measured in the PREP block, before BEAT_START. Nothing to
+      # walk here; the value is the one prep recorded for this beat.
       if ($th -ne [IntPtr]::Zero) {
         # FOCUS-ALREADY (Main, 2 Jan): a 900 ms sleep was paid to bring forward a window that was
         # already in front - prep had just focused it. Sleep only when the focus actually changes.
