@@ -3446,16 +3446,18 @@ function Type-Line([string]$t, [int]$d = 30) {
     # ^C ever reaches the frame. Ctrl+L is NOT used after it: landing after a command printed its
     # output would wipe the very thing the page exists to show. The prompt row is read by
     # Get-ScreenRow (top-band pass), so a clean prompt is recognised and the line is left alone.
+    $cachedPrompt = $false
     if ($script:prepPromptFresh) {
-      # LINE-CLEAR-CACHED (Main, 2 Jan): the prep block read the prompt after the clear; reading the
-      # screen again here cost 0.6 s inside the beat for the same answer.
+      # LINE-CLEAR-CACHED (Main, 2 Jan, run 53282138505): the prep block read the prompt after the clear.
+      # The first version of this cache set $rowNow = $null and fell into the else, so the ctrl-u fired
+      # anyway - the cache has to skip the clear, not just the read.
       $script:prepPromptFresh = $false
+      $cachedPrompt = $true
       Log ('LINE-CLEAR skip clean prompt cached=prep')
-      $rowNow = $null
-    } else {
-    $rowNow = Get-ScreenRow $target
     }
-    if ($null -ne $rowNow -and $rowNow.green -ge 6) {
+    $rowNow = $null
+    if (-not $cachedPrompt) { $rowNow = Get-ScreenRow $target }
+    if ($cachedPrompt -or ($null -ne $rowNow -and $rowNow.green -ge 6)) {
       Log 'LINE-CLEAR skip clean prompt'
     } else {
       try {
@@ -5886,6 +5888,7 @@ if ($want -eq 'GUI') {
       # beat reuses it; a stale handle still fails loudly at the rect check, which refuses a zero rect.
       $th = $script:prepTerm
       if (($null -eq $th) -or ($th -eq [IntPtr]::Zero)) { $th = Get-Term }
+      Log ('BEAT-T beat=' + $b.id + ' mark=term at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3))
       Log ('BEAT-T beat=' + $b.id + ' mark=aftergui at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3))
       # BEAT-CLOCK (Main, 2 Jan): the pre-type counter starts when the beat's OWN declared actions are
       # done. The beat is not charged for the wait it declares - but BEAT-WAIT-BUDGET caps that wait so
