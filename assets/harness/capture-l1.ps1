@@ -4534,6 +4534,7 @@ if ($want -eq 'GUI') {
 
   $script:gateChecked = $false
   $script:curPage = ''
+  $script:prepPrevPad = 0
   foreach ($b in $sessionBeats) {
     Set-ActiveWin $b.win $b.id
     if ($script:curPage -and ([string]$b.page) -and ([string]$b.page -ne $script:curPage)) {
@@ -4709,6 +4710,43 @@ if ($want -eq 'GUI') {
     # file on screen now opens it BEFORE the clock starts, and the open lands in the previous beat's
     # tail (same principle as PRE-BEAT-WAIT). A beat whose point IS the opening declares opensFile:true
     # and keeps the old order.
+    # PREP-BEFORE-CLOCK (Main, 2 Jan, run 53275616145): fitting the window, focusing it, waiting for the
+    # prompt and clearing all ran AFTER BEAT_START, so the beat's clock covered 13.94 s of harness work
+    # and the film sat on a still screen while the voice talked. They are preparation, not the beat: they
+    # now finish before the clock starts, the beat opens on a clean screen with the prompt showing, and
+    # the first character follows inside the 2 s rule. Each part is timed, the total is logged against
+    # the previous beat's hold, and preparation that eats another beat's hold says so.
+    $prepFit = 0.0; $prepFocus = 0.0; $prepWait = 0.0; $prepClear = 0.0
+    $prepT0 = Get-Date
+    if ($b.lines -and @($b.lines).Count -gt 0) {
+      $thp = Get-Term
+      if ($thp -ne [IntPtr]::Zero) {
+        $t0 = Get-Date; [void](Fit-Term $thp); $prepFit = ((Get-Date) - $t0).TotalSeconds
+        $t0 = Get-Date
+        try { [void][Win]::FocusOnly($thp) } catch { }
+        $prepFocus = ((Get-Date) - $t0).TotalSeconds
+        $t0 = Get-Date
+        try { [void](Wait-Ready $thp $true 8000) } catch { }
+        $prepWait = ((Get-Date) - $t0).TotalSeconds
+        $t0 = Get-Date
+        try { Clear-Term $thp } catch { Log ('PREP-CLEAR-FAIL beat=' + $b.id + ' ' + $_.Exception.Message) }
+        try { [void](Wait-Ready $thp $true 8000) } catch { }
+        $prepClear = ((Get-Date) - $t0).TotalSeconds
+        $script:clearBeforeType = $false
+        if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
+          $script:clearBeforeTypeB = $false
+          try { Clear-Term $script:winB } catch { }
+        }
+        Log ('PREP-CLEARED beat=' + $b.id + ' at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3))
+      }
+    }
+    $prepTotal = [math]::Round(((Get-Date) - $prepT0).TotalSeconds, 2)
+    $prepHold = [double]$script:prepPrevPad
+    Log ('PREP beat=' + $b.id + ' fit=' + [math]::Round($prepFit, 2) + ' focus=' + [math]::Round($prepFocus, 2) + ' wait=' + [math]::Round($prepWait, 2) + ' clear=' + [math]::Round($prepClear, 2) + ' total=' + $prepTotal + ' hold=' + $prepHold)
+    if (($prepHold -gt 0) -and ($prepTotal -gt $prepHold)) {
+      Log ('PREP-OVERHOLD beat=' + $b.id + ' over=' + [math]::Round($prepTotal - $prepHold, 2))
+    }
+    $script:prepPrevPad = [double]$b.pad
     $script:beatStartPending = $false
     $preOpenGui = $false
     if ($b.gui -and @($b.gui).Count -gt 0) {
@@ -4813,40 +4851,22 @@ if ($want -eq 'GUI') {
       $script:expectAfter = @{}
       foreach ($fx in $b.afterSha.PSObject.Properties) { $script:expectAfter[$fx.Name] = ([string]$fx.Value).ToLower() }
     }
-    # a page must open on a maximised, cleared terminal: do it before the page's first frame, not after
+    # PREP-MOVED (Main, 2 Jan): the fit, the focus, the prompt wait and the clear now run BEFORE
+    # BEAT_START (see PREP below), so the beat's clock no longer covers 14 s of harness work. What stays
+    # here is the two-window measurement, which is a check and not preparation.
     if ($b.lines -and $b.lines.Count -gt 0) {
       $thp = Get-Term
-      if ($thp -ne [IntPtr]::Zero) {
-        [void](Fit-Term $thp)
-        # CLEAR-AT-TYPE (Main, 1 Jan): this used to clear the terminal here - before the prompt wait
-        # and before the typing - so the learner watched a cleared screen with a cursor for the whole
-        # wait: 12 to 29 s on 44 of 44 commands in take 53041727683, 39% of the take, in the lecture
-        # whose point is that nobody is left watching a dead screen. The clear is deferred to the
-        # instant the first character of this beat is typed (Type-Line), so the previous command's
-        # output stays on screen through the wait and the voice explains the thing that is showing.
-        $script:clearBeforeType = $true
-        # two-window mode: the frame shows BOTH terminals, so a page must open with both cleared.
-        # Clearing one left the other showing the previous page's sentinel echo, and once a mangled
-        # echo with "command not found", in shot.
-        if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
-          $script:clearBeforeTypeB = $true
-          Log ('TERMCLEAR-DEFERRED-B=' + $b.id)
+      if (($thp -ne [IntPtr]::Zero) -and $twoWin -and ($script:winB -ne [IntPtr]::Zero)) {
+        $twa = New-Object 'Win+RECT'; $twb = New-Object 'Win+RECT'
+        [void][Win]::GetClientRect($termHwnd, [ref]$twa)
+        [void][Win]::GetClientRect($script:winB, [ref]$twb)
+        $wa = $twa.Right - $twa.Left; $wb = $twb.Right - $twb.Left
+        Log ('TWOWIN-WIDTHS beat=' + $b.id + ' A=' + $wa + ' B=' + $wb + ' classA=' + (Win-Role $termHwnd) + ' classB=' + (Win-Role $script:winB))
+        if ($script:winB -eq $termHwnd) {
+          throw ('TWOWIN-SAME ' + $b.id + ': window B is window A, so every measurement and every keystroke named term2 is really the left window')
         }
-        Log ('TERMCLEAR-DEFERRED=' + $b.id)
-        # TWOWIN-THIN (Main, 29 Dec): a two-window take once recorded a right-hand window one
-        # character wide and nothing in the log complained. Measure both halves on every beat.
-        if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
-          $twa = New-Object 'Win+RECT'; $twb = New-Object 'Win+RECT'
-          [void][Win]::GetClientRect($termHwnd, [ref]$twa)
-          [void][Win]::GetClientRect($script:winB, [ref]$twb)
-          $wa = $twa.Right - $twa.Left; $wb = $twb.Right - $twb.Left
-          Log ('TWOWIN-WIDTHS beat=' + $b.id + ' A=' + $wa + ' B=' + $wb + ' classA=' + (Win-Role $termHwnd) + ' classB=' + (Win-Role $script:winB))
-          if ($script:winB -eq $termHwnd) {
-            throw ('TWOWIN-SAME ' + $b.id + ': window B is window A, so every measurement and every keystroke named term2 is really the left window')
-          }
-          if ($wa -lt 400 -or $wb -lt 400) {
-            throw ('TWOWIN-THIN ' + $b.id + ': a two-window take needs both halves at least 400 px wide (A=' + $wa + ' B=' + $wb + ')')
-          }
+        if ($wa -lt 400 -or $wb -lt 400) {
+          throw ('TWOWIN-THIN ' + $b.id + ': a two-window take needs both halves at least 400 px wide (A=' + $wa + ' B=' + $wb + ')')
         }
       }
     }
