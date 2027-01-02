@@ -6592,6 +6592,27 @@ foreach ($mk in $marks) {
 
 # the artefact, not the intent: read the edge pixels of the encoded take. A blue wallpaper band or
 # a bright taskbar strip at the bottom or right edge means the frame is not the Git Bash window alone.
+# BOTTOM-EDGE-IS-CHROME (Main, 2 Jan): one function decides whether a hard horizontal edge near the
+# bottom of the take is a taskbar or the recorded window's own chrome. In take=crop the take stops at
+# the window, so an edge there is a failure, exactly as before. In take=full the frame IS the desktop
+# and the window draws its status bar into it, so an edge counts only when the band below it is lit -
+# which is what a taskbar is. Probe 53269124208 died on VS Code's status bar border (row 1041 of 1080,
+# 35.9 -> 17.4) with no taskbar in the frame. Both luminances are logged so the decision is inspectable.
+function Test-BottomEdge($rows, $bh, $takeMode) {
+  $edgeRow = -1; $m1s = 0.0; $m2s = 0.0
+  foreach ($y in ($rows.Keys | Sort-Object)) {
+    if ($rows.ContainsKey($y + 1)) {
+      $d = [math]::Abs($rows[$y + 1] - $rows[$y])
+      if ($d -gt 12) { $edgeRow = $y; $m1s = $rows[$y]; $m2s = $rows[$y + 1] }
+    }
+  }
+  $res = @{ row = $edgeRow; above = $m1s; below = $m2s; verdict = 'none' }
+  if ($edgeRow -lt 0) { return $res }
+  if ($takeMode -eq 'full' -and $m2s -le 60) { $res.verdict = 'chrome-dark'; return $res }
+  $res.verdict = 'fail'
+  return $res
+}
+
 $gateFrame = Join-Path $OutDir ("{0}-t3.png" -f $Id)
 if (Test-Path $gateFrame) {
   Add-Type -AssemblyName System.Drawing
@@ -6611,12 +6632,6 @@ if (Test-Path $gateFrame) {
   try {
     $bmpE = [System.Drawing.Bitmap]::FromFile($gateFrame)
     $bw = $bmpE.Width; $bh = $bmpE.Height
-    $edgeRow = -1; $m1s = 0.0; $m2s = 0.0
-    # WHOLE-FRAME (Main, 30 Dec): this used to read the last 60 rows only and log "none in the last
-    # 60 rows" when it found no edge there - a strip check reporting clean because it looked at a
-    # strip. The desktop wallpaper and the "Windows Server 2025 / Test Mode" watermark sit above that
-    # strip. Every row is measured now, and a bright band anywhere in the bottom third is a frame that
-    # still shows the desktop.
     $rows = @{}
     for ($y = [math]::Max(0, $bh - 62); $y -lt $bh; $y++) {
       $sum = 0.0; $n = 0
@@ -6625,16 +6640,14 @@ if (Test-Path $gateFrame) {
       }
       $rows[$y] = $sum / [math]::Max(1, $n)
     }
-    foreach ($y in ($rows.Keys | Sort-Object)) {
-      if ($rows.ContainsKey($y + 1)) {
-        $d = [math]::Abs($rows[$y + 1] - $rows[$y])
-        if ($d -gt 12) { $edgeRow = $y; $m1s = $rows[$y]; $m2s = $rows[$y + 1] }
-      }
-    }
-    if ($edgeRow -ge 0) {
-      Log ('FRAME-BOTTOM-EDGE row=' + $edgeRow + ' above=' + [math]::Round($m1s, 1) + ' below=' + [math]::Round($m2s, 1) + ' of ' + $bh)
-      if ($twoWin) { Log ('TWOWIN-BOTTOM-EDGE-ALLOWED row=' + $edgeRow + ' of ' + $bh) } else {
-        throw ('SCREEN-NOT-FULL: a hard horizontal edge sits ' + ($bh - $edgeRow) + ' px above the bottom of the frame (' + [math]::Round($m1s,1) + ' -> ' + [math]::Round($m2s,1) + '). A capture take ends at the window, so this is a taskbar or a second window in the frame.')
+    $be = Test-BottomEdge $rows $bh $TakeMode
+    if ($be.row -ge 0) {
+      Log ('FRAME-BOTTOM-EDGE row=' + $be.row + ' above=' + [math]::Round($be.above, 1) + ' below=' + [math]::Round($be.below, 1) + ' of ' + $bh + ' mode=' + $TakeMode + ' verdict=' + $be.verdict)
+      if ($twoWin) { Log ('TWOWIN-BOTTOM-EDGE-ALLOWED row=' + $be.row + ' of ' + $bh) }
+      elseif ($be.verdict -eq 'fail') {
+        throw ('SCREEN-NOT-FULL: a hard horizontal edge sits ' + ($bh - $be.row) + ' px above the bottom of the frame (' + [math]::Round($be.above, 1) + ' -> ' + [math]::Round($be.below, 1) + ', mode=' + $TakeMode + '). A capture take ends at the window, so this is a taskbar or a second window in the frame.')
+      } else {
+        Log ('FRAME-BOTTOM-EDGE-ALLOWED row=' + $be.row + ' reason=window-chrome-dark below=' + [math]::Round($be.below, 1) + ' - in take=full the frame is the desktop and a dark band below the edge is the window own chrome')
       }
     }
     # the bottom third, row by row: a wallpaper band is bright and flat, the recorded window is dark
