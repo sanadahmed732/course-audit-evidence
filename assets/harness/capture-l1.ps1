@@ -188,6 +188,73 @@ function Get-ProbeContainment {
 # the next beat, and once at take end for the LAST beat. Until this existed the final beat of every
 # film was never judged: no exit code, no phrase assertion, and a lecture could end on a failed command
 # and still be called PASS.
+function Write-BeatSlice {
+  # BEAT-SLICE (Main, 1 Jan): one JSON object per beat, one line per object, appended as the run goes
+  # so a killed run still leaves the beats it reached. The content line re-derives a beat's assertion
+  # from this instead of parsing a 200 KB session log with a regex and attributing the wrong slice to
+  # the wrong beat - a mistake this project has already paid for. Emitted on film runs and in probe
+  # mode (PROBE- prefix), because the part-two capture is a probe and a slice file that only appears
+  # on film runs would be useless for the case it exists for.
+  try {
+    if (-not $script:lastBeatId) { return }
+    if ($script:slicedBeats -contains [string]$script:lastBeatId) { return }
+    if (-not $script:slicePath) {
+      $sliceName = 'BEAT-SLICES.jsonl'
+      if ($script:probeMode) { $sliceName = 'PROBE-BEAT-SLICES.jsonl' }
+      $script:slicePath = Join-Path $OutDir $sliceName
+    }
+    $from = [int]$script:beatAssertFrom
+    $text = ''
+    $to = $from
+    if ($script:sessionLog -and (Test-Path -LiteralPath $script:sessionLog)) {
+      $all = @(Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue)
+      $to = $all.Count
+      if ($from -ge 0 -and $from -lt $all.Count) {
+        $sliceLines = @($all[$from..($all.Count - 1)])
+        # the slice is written while the NEXT beat has already logged its BEAT_START; that line belongs
+        # to the next beat, and a slice that carries it would hand the content line the wrong boundary
+        while ($sliceLines.Count -gt 0 -and ([string]$sliceLines[$sliceLines.Count - 1]) -match '^\s*BEAT_START=') {
+          $sliceLines = @($sliceLines[0..($sliceLines.Count - 2)])
+        }
+        $text = ($sliceLines -join "`n")
+      }
+    }
+    $obj = [ordered]@{
+      beat     = [string]$script:lastBeatId
+      cmd      = (@($script:lastBeatLines) -join ' ; ')
+      exit     = (@($script:lastBeatCodes) -join ',')
+      chars    = $text.Length
+      log_from = $from
+      log_to   = $to
+      slice    = $text
+    }
+    ($obj | ConvertTo-Json -Compress -Depth 4) | Add-Content -LiteralPath $script:slicePath -Encoding utf8
+    $script:slicedBeats += [string]$script:lastBeatId
+    Log ('BEAT-SLICE beat=' + $script:lastBeatId + ' chars=' + $text.Length + ' log=' + $from + '-' + $to + ' file=' + $script:slicePath)
+  } catch { Log ('BEAT-SLICE-FAIL beat=' + [string]$script:lastBeatId + ' ' + $_.Exception.Message) }
+}
+
+function Test-PanelRows($rowLight, [int]$height, [int]$top, [int]$bot, [int]$minRows = 8) {
+  # A panel or a dialog is a BAND of light rows inside the crop. A separator, a scrollbar or a status
+  # bar is one to three rows and is part of the page, not something to refuse. $rowLight maps row -> the
+  # fraction of light pixels in that row.
+  $fails = @()
+  $inPanel = $false; $startRow = 0
+  for ($y = 0; $y -le $height; $y++) {
+    $v = if ($y -lt $height) { [double]$rowLight[$y] } else { 0.0 }
+    if ($v -ge 0.45 -and -not $inPanel) { $inPanel = $true; $startRow = $y }
+    elseif ($v -lt 0.45 -and $inPanel) {
+      $inPanel = $false
+      $rows = $y - 1 - $startRow + 1
+      if ($rows -lt $minRows) { continue }
+      if (-not ($y - 1 -lt $top -or $startRow -ge $bot)) {
+        $fails += ('panel rows ' + $startRow + '..' + ($y - 1) + ' (' + $rows + ' rows) inside the crop ' + $top + '..' + $bot)
+      }
+    }
+  }
+  return $fails
+}
+
 function Check-BeatOutcome {
 # COMMAND-ERROR (Main, 30 Dec): read the exit statuses the PREVIOUS beat's commands wrote to
 # disk, before this beat's screen is touched. A command that failed in the film fails the take
@@ -198,6 +265,10 @@ try {
     if ($script:exitSeen -lt 0) { $script:exitSeen = $codes.Count }
     $newCodes = @($codes | Select-Object -Skip $script:exitSeen)
     $script:exitSeen = $codes.Count
+    $script:lastBeatCodes = @($newCodes | ForEach-Object { ([string]$_).Trim() })
+    # BEAT-SLICE here, not at the end of the function: a beat whose exit codes fail the take throws
+    # below, and that is exactly the beat whose output the content line needs to see
+    Write-BeatSlice
     $bad = @($newCodes | Where-Object { [int](([string]$_).Trim()) -ne 0 })
     if ($bad.Count -gt 0) {
       # allow_fail DECLARES THE CODE (Main, 30 Dec): dbt build exits non-zero whenever a test
@@ -2097,6 +2168,11 @@ Log 'REC=started'
 Start-Sleep -Seconds 1
 
 $script:timings = @()
+$script:slicePath = $null
+$script:slicedBeats = @()
+$script:lastBeatCodes = @()
+$script:lastOpenPath = ''
+$script:openPathsSinceClose = @()
 
 # A file written through a format string is not evidence of what the file says: printf eats "% s"
 # and leaves a corrupt learner copy. So every line that writes a file is read back from disk and
@@ -3298,10 +3374,41 @@ function Type-Line([string]$t, [int]$d = 30) {
     }
   } catch { Log ('STRAY-KILL-FAIL ' + $_.Exception.Message) }
   Start-Sleep -Milliseconds 250
+  # CLEAR-AT-TYPE (Main, 1 Jan): the deferred clear lands here, at the instant the first character of
+  # the beat goes in, so the screen during the wait was the previous command's output.
+  if ($script:clearBeforeType) {
+    $script:clearBeforeType = $false
+    try {
+      Clear-Term $target
+      Clear-Term $target
+      if ($script:clearBeforeTypeB -and $script:winB -ne [IntPtr]::Zero) {
+        Clear-Term $script:winB
+        Clear-Term $script:winB
+        $script:clearBeforeTypeB = $false
+      }
+      Log ('TERMCLEAR-AT-TYPE beat=' + [string]$script:curBeat + ' at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3))
+    } catch { Log ('TERMCLEAR-AT-TYPE-FAIL ' + $_.Exception.Message) }
+  }
   [Keys]::PostText($target, $t, $d)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
+  # PRETYPE-GAP (Main, 1 Jan): the first typed character of a beat must land within 2 s of its
+  # BEAT_START. Take 53041727683 spent 12-29 s on all 44 commands between BEAT_START and the first
+  # character - time the film cannot cut, because build_held seeks rather than trims. That is a
+  # harness failure at the moment it happens, naming the beat, not a count for a gate afterwards.
+  # a line typed BEFORE this beat's BEAT_START (the off-camera cd) is not the beat's first character:
+  # it must not consume the flag, or the real first line would never be measured
+  if ($script:beatFirstType -and ($null -ne $script:beatStartAt) -and ([double]$el -ge [double]$script:beatStartAt)) {
+    $script:beatFirstType = $false
+    if ($true) {
+      $ptGap = [math]::Round(([double]$el - [double]$script:beatStartAt), 2)
+      Log ('PRETYPE-GAP beat=' + [string]$script:curBeat + ' gap=' + $ptGap + 's at=' + $el)
+      if ($ptGap -gt 2.0) {
+        throw ('PRETYPE-GAP ' + [string]$script:curBeat + ': ' + $ptGap + 's between BEAT_START and the first typed character (limit 2.0). The wait belongs before BEAT_START, not inside the beat.')
+      }
+    }
+  }
   $script:beatTypedTexts += ,([string]$t)
   # one line per typed line, so the log says which rate the take actually used and where it came from
   Log ('TYPE-RATE beat=' + [string]$script:curBeat + ' chars=' + $t.Length + ' typeMs=' + [string]$script:typeRateSrc + ' perChar=' + $d)
@@ -3887,9 +3994,43 @@ if ($want -eq 'PROBE') {
         $script:termCwd = $wantCwd
       }
     }
+    # PROMPT-BAND-CALIBRATE (Main, 1 Jan): once per session, before the first beat writes its
+    # BEAT_START. Take 53041727683 spent 21 s at the open in prompt-band struggle (two CLEAR-FALLBACK
+    # ctrl-l retries) and the gate counted it as a success, because nothing measures the time before
+    # the first character. A band that cannot be established is a harness error here, at the moment it
+    # happens, not a finding an hour later.
+    if (-not $script:promptBandCalibrated) {
+      $script:promptBandCalibrated = $true
+      $calH = Get-Term
+      if ($calH -ne [IntPtr]::Zero) {
+        $calT0 = Get-Date
+        $cal = 'none'
+        try { $cal = [string](Wait-Ready $calH $true 20000 -long) } catch { $cal = 'error:' + $_.Exception.Message }
+        $calWaited = [math]::Round(((Get-Date) - $calT0).TotalSeconds, 2)
+        Log ('PROMPT-BAND-CALIBRATE at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3) + ' result=' + $cal + ' waited=' + $calWaited)
+        if (($cal -ne 'ok') -and ($cal -ne 'blank')) {
+          throw ('PROMPT-BAND-NOT-ESTABLISHED at session start (result=' + $cal + ' waited=' + $calWaited + 's): the prompt band has to be readable before the first beat writes BEAT_START, or every beat pays for it')
+        }
+      }
+    }
+    # PRE-BEAT-WAIT (Main, 1 Jan): wait for the band BEFORE BEAT_START, so the beat's own span begins
+    # when the screen is ready to type. The wait still happens in the recording, but it belongs to the
+    # previous beat's tail, where the previous command's output is the thing on screen.
+    $pbH = Get-Term
+    if ($pbH -ne [IntPtr]::Zero) {
+      $pbT0 = Get-Date
+      $pbWant = [bool]($b.lines -and @($b.lines).Count -gt 0)
+      $pb = 'none'
+      try { $pb = [string](Wait-Ready $pbH $pbWant 8000) } catch { $pb = 'error' }
+      Log ('PRE-BEAT-WAIT beat=' + $b.id + ' result=' + $pb + ' waited=' + [math]::Round(((Get-Date) - $pbT0).TotalSeconds, 2))
+    }
     $script:beatReadyOk = $false
+    $script:clearBeforeType = $false
+    $script:clearBeforeTypeB = $false
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
+    $script:beatStartAt = $startAt
+    $script:beatFirstType = $true
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
     # judge the PREVIOUS beat before this one touches the screen (and once more at take end for the last)
     Check-BeatOutcome
@@ -4468,10 +4609,72 @@ if ($want -eq 'GUI') {
         $script:termCwd = $wantCwd
       }
     }
+    # PROMPT-BAND-CALIBRATE (Main, 1 Jan): once per session, before the first beat writes its
+    # BEAT_START. Take 53041727683 spent 21 s at the open in prompt-band struggle (two CLEAR-FALLBACK
+    # ctrl-l retries) and the gate counted it as a success, because nothing measures the time before
+    # the first character. A band that cannot be established is a harness error here, at the moment it
+    # happens, not a finding an hour later.
+    if (-not $script:promptBandCalibrated) {
+      $script:promptBandCalibrated = $true
+      $calH = Get-Term
+      if ($calH -ne [IntPtr]::Zero) {
+        $calT0 = Get-Date
+        $cal = 'none'
+        try { $cal = [string](Wait-Ready $calH $true 20000 -long) } catch { $cal = 'error:' + $_.Exception.Message }
+        $calWaited = [math]::Round(((Get-Date) - $calT0).TotalSeconds, 2)
+        Log ('PROMPT-BAND-CALIBRATE at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3) + ' result=' + $cal + ' waited=' + $calWaited)
+        if (($cal -ne 'ok') -and ($cal -ne 'blank')) {
+          throw ('PROMPT-BAND-NOT-ESTABLISHED at session start (result=' + $cal + ' waited=' + $calWaited + 's): the prompt band has to be readable before the first beat writes BEAT_START, or every beat pays for it')
+        }
+      }
+    }
+    # PRE-BEAT-WAIT (Main, 1 Jan): wait for the band BEFORE BEAT_START, so the beat's own span begins
+    # when the screen is ready to type. The wait still happens in the recording, but it belongs to the
+    # previous beat's tail, where the previous command's output is the thing on screen.
+    $pbH = Get-Term
+    if ($pbH -ne [IntPtr]::Zero) {
+      $pbT0 = Get-Date
+      $pbWant = [bool]($b.lines -and @($b.lines).Count -gt 0)
+      $pb = 'none'
+      try { $pb = [string](Wait-Ready $pbH $pbWant 8000) } catch { $pb = 'error' }
+      Log ('PRE-BEAT-WAIT beat=' + $b.id + ' result=' + $pb + ' waited=' + [math]::Round(((Get-Date) - $pbT0).TotalSeconds, 2))
+    }
+    # PREOPEN-BEFORE-CLOCK (Main, 2 Jan, probe 53268247113): the take showed BEAT_START at 9.715 and
+    # OPEN-OK five seconds later, so the beat's first frame was an empty editor with the watermark in
+    # it - the voice described a file the screen was not showing yet. A beat whose only job is to put a
+    # file on screen now opens it BEFORE the clock starts, and the open lands in the previous beat's
+    # tail (same principle as PRE-BEAT-WAIT). A beat whose point IS the opening declares opensFile:true
+    # and keeps the old order.
+    $script:beatStartPending = $false
+    $preOpenGui = $false
+    if ($b.gui -and @($b.gui).Count -gt 0) {
+      $guiOps = @($b.gui)
+      $guiOpens = @($guiOps | Where-Object { $_ -match '^open:(.+)$' })
+      $guiWrites = @($guiOps | Where-Object { $_ -match '^(type:|typeat:|newfile|save:|palette:|pick:|key:|keys:|click:|diag)' })
+      if ($b.opensFile) {
+        Log ('PREOPEN-SKIP beat=' + $b.id + ' reason=opensFile-declared')
+      } elseif ($guiOpens.Count -eq 0) {
+        Log ('PREOPEN-SKIP beat=' + $b.id + ' reason=no-open-action')
+      } elseif ($guiWrites.Count -gt 0 -or ($b.lines -and @($b.lines).Count -gt 0)) {
+        Log ('PREOPEN-SKIP beat=' + $b.id + ' reason=open-and-act-in-one-beat writes=' + $guiWrites.Count)
+      } else {
+        $preOpenGui = $true
+        Log ('PREOPEN-PLAN beat=' + $b.id + ' file=' + ($guiOpens[0] -replace '^open:','') + ' - the clock starts after OPEN-OK')
+      }
+    }
     $script:beatReadyOk = $false
+    $script:clearBeforeType = $false
+    $script:clearBeforeTypeB = $false
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
-    Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    $script:beatStartAt = $startAt
+    $script:beatFirstType = $true
+    if ($preOpenGui) {
+      $script:beatStartPending = $true
+      Log ('BEAT-PREP=' + $b.id + ' AT=' + $startAt + ' clock=deferred-until-open')
+    } else {
+      Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    }
     # judge the PREVIOUS beat before this one touches the screen (and once more at take end for the last)
     Check-BeatOutcome
     # SLICE-FROM-BEAT-START (31 Dec): a beat's output is what appears after the beat starts. The slice
@@ -4490,9 +4693,14 @@ if ($want -eq 'GUI') {
     # ended - settled or CMD-UNVERIFIED alike, because that is when the screen stopped changing. A
     # fallback end counts as an end. This changes no verdict and gates nothing; it changes the film.
     if ($script:cmdEndAt) {
-      $script:beatAnchors += ,@([string]$b.id, [double]$script:cmdEndAt, [double]$startAt)
-      Log ('BEAT-ANCHOR beat=' + $b.id + ' source=cmd-end at=' + $script:cmdEndAt + ' own-start=' + $startAt)
-      $script:cmdEndAt = $null
+      if ($preOpenGui) {
+        # the clock is not the beat's start yet: the anchor is written after OPEN-OK with the real start
+        Log ('BEAT-ANCHOR-DEFERRED beat=' + $b.id + ' source=cmd-end at=' + $script:cmdEndAt)
+      } else {
+        $script:beatAnchors += ,@([string]$b.id, [double]$script:cmdEndAt, [double]$startAt)
+        Log ('BEAT-ANCHOR beat=' + $b.id + ' source=cmd-end at=' + $script:cmdEndAt + ' own-start=' + $startAt)
+        $script:cmdEndAt = $null
+      }
     }
     # a beat whose own command clears the screen is the only one allowed to end on an empty screen
     $script:beatIdNow = [string]$b.id
@@ -4546,18 +4754,21 @@ if ($want -eq 'GUI') {
       $thp = Get-Term
       if ($thp -ne [IntPtr]::Zero) {
         [void](Fit-Term $thp)
-        Clear-Term $thp
-        Clear-Term $thp
+        # CLEAR-AT-TYPE (Main, 1 Jan): this used to clear the terminal here - before the prompt wait
+        # and before the typing - so the learner watched a cleared screen with a cursor for the whole
+        # wait: 12 to 29 s on 44 of 44 commands in take 53041727683, 39% of the take, in the lecture
+        # whose point is that nobody is left watching a dead screen. The clear is deferred to the
+        # instant the first character of this beat is typed (Type-Line), so the previous command's
+        # output stays on screen through the wait and the voice explains the thing that is showing.
+        $script:clearBeforeType = $true
         # two-window mode: the frame shows BOTH terminals, so a page must open with both cleared.
         # Clearing one left the other showing the previous page's sentinel echo, and once a mangled
         # echo with "command not found", in shot.
         if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
-          Clear-Term $script:winB
-          Clear-Term $script:winB
-          Log ('TERMCLEAR-PRE-B=' + $b.id)
+          $script:clearBeforeTypeB = $true
+          Log ('TERMCLEAR-DEFERRED-B=' + $b.id)
         }
-        Start-Sleep -Milliseconds 300
-        Log ('TERMCLEAR-PRE=' + $b.id)
+        Log ('TERMCLEAR-DEFERRED=' + $b.id)
         # TWOWIN-THIN (Main, 29 Dec): a two-window take once recorded a right-hand window one
         # character wide and nothing in the log complained. Measure both halves on every beat.
         if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
@@ -4670,6 +4881,32 @@ if ($want -eq 'GUI') {
               Log ('GUIWARM-LATE ready hwnd=' + $script:codeHwnd + ' title=' + [Win]::TitleOf($script:codeHwnd))
             }
           }
+          # EDITOR-CLOSE-ALL (Main, 1 Jan): the open path proves only that A FILE OPENED. If the file is
+          # already in a tab from an earlier beat, Ctrl+P jumps to that tab and VS Code does not reload
+          # it from disk, so a beat that shows a planted file films the pre-plant version while the log
+          # says opened=True - 17.7 s of the lecture's payoff would be a lie with a green log. Close the
+          # editors first, but ONLY when this beat's target is not the file the previous beat opened: a
+          # beat that continues on the same file must not flash an empty editor in the middle of a hold.
+          $prevOpen = [string]$script:lastOpenPath
+          $sameAsPrev = ($prevOpen -ne '') -and ($prevOpen -ieq [string]$winPath)
+          if ($sameAsPrev) {
+            Log ('EDITOR-CLOSE-SKIP beat=' + [string]$b.id + ' reason=same-file-as-previous path=' + $winPath)
+          } elseif ($script:codeHwnd -eq [IntPtr]::Zero) {
+            # a silent branch here is how the next wrong frame gets a green log: say why nothing closed
+            Log ('EDITOR-CLOSE-SKIP beat=' + [string]$b.id + ' reason=no-editor-window')
+          } else {
+            $known = @($script:openPathsSinceClose)
+            try {
+              [void][Win]::ForceForeground($script:codeHwnd)
+              Start-Sleep -Milliseconds 250
+              [System.Windows.Forms.SendKeys]::SendWait('^k')
+              Start-Sleep -Milliseconds 150
+              [System.Windows.Forms.SendKeys]::SendWait('w')
+              Start-Sleep -Milliseconds 700
+              $script:openPathsSinceClose = @()
+              Log ('EDITOR-CLOSED-ALL beat=' + [string]$b.id + ' tabs=' + $known.Count + ' known=' + (($known | Select-Object -Unique) -join ','))
+            } catch { Log ('EDITOR-CLOSED-ALL-FAIL beat=' + [string]$b.id + ' ' + $_.Exception.Message) }
+          }
           FocusCode
           Start-Sleep -Milliseconds 600
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
@@ -4723,6 +4960,8 @@ if ($want -eq 'GUI') {
               Start-Sleep -Milliseconds 1500
             }
             Log ('GUI=quickopen ' + $rel + ' opened=' + $opened + ' tries=' + $pl)
+            # what the log says was open, so a later beat can decide whether it must close first
+            if ($opened) { $script:lastOpenPath = [string]$winPath; $script:openPathsSinceClose += [string]$winPath }
             if (-not $opened) {
               # a failed comparison is not proof the file is closed. ask the window before repairing:
               # relaunching over an editor that already holds the file is how a good take becomes an untitled buffer.
@@ -4870,7 +5109,15 @@ if ($want -eq 'GUI') {
             # written (run 53013873077). One place decides the name.
             $pf = Shot 'preflight'
             $bmp2 = [System.Drawing.Bitmap]::FromFile($pf)
-            $top = 84; $bot = 761
+            # CROP-FROM-THE-FRAME (Main, 2 Jan): the crop was the literal 84..761, which is right for a
+            # 1920x1080 shot and wrong for every other one - probe 53267550623 shot 1429x804 and the
+            # scan ran over rows that are not in the film, flagging the editor's status bar and, worse,
+            # leaving the desktop in frame on both sides. The crop is now derived from the shot itself
+            # (the filmed client area is everything below the editor's tab strip), so no frame is ever
+            # measured against a geometry it does not have.
+            $top = [int][Math]::Round($bmp2.Height * (84.0 / 1080.0))
+            $bot = [int][Math]::Round($bmp2.Height * (761.0 / 1080.0))
+            Log ('PREFLIGHT-CROP frame=' + $bmp2.Width + 'x' + $bmp2.Height + ' top=' + $top + ' bot=' + $bot)
             $failList = @()
             $rowLight = @{}
             for ($y = 0; $y -lt $bmp2.Height; $y++) {
@@ -4883,15 +5130,12 @@ if ($want -eq 'GUI') {
               }
               $rowLight[$y] = if ($tot -gt 0) { $cnt / $tot } else { 0 }
             }
-            $inPanel = $false; $startRow = 0
-            for ($y = 0; $y -le $bmp2.Height; $y++) {
-              $v = if ($y -lt $bmp2.Height) { $rowLight[$y] } else { 0 }
-              if ($v -ge 0.45 -and -not $inPanel) { $inPanel = $true; $startRow = $y }
-              elseif ($v -lt 0.45 -and $inPanel) {
-                $inPanel = $false
-                if (-not ($y - 1 -lt $top -or $startRow -ge $bot)) { $failList += ('panel rows ' + $startRow + '..' + ($y - 1) + ' inside the crop ' + $top + '..' + $bot) }
-              }
-            }
+            # PANEL-IS-A-BAND (Main, 2 Jan): a run of light rows was a "panel" at ANY height, so a
+            # one-row separator and the editor's status bar counted as panels and the probe died on
+            # them (rows 426..426 and 668..669). A panel or a dialog is tens of rows tall; a rule with
+            # a minimum height still refuses one and stops flagging chrome. The decision is one
+            # function so it can be tested without a screen.
+            $failList += @(Test-PanelRows $rowLight ([int]$bmp2.Height) ([int]$top) ([int]$bot) 8)
             $bandLight = 0
             for ($y = $top; $y -lt ($top + 14); $y++) { $bandLight += $rowLight[$y] }
             $bandLight = $bandLight / 14
@@ -5435,6 +5679,21 @@ if ($want -eq 'GUI') {
           Shot $matches[1]
         } else { Log ('GUI=unknown ' + $st) }
       }
+    }
+
+    # PREOPEN-BEFORE-CLOCK: the open is done, so the beat's clock starts here and its first frame
+    # carries the file. A deferred beat with no OPEN-OK never reaches this line: the open throws.
+    if ($script:beatStartPending) {
+      $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
+      $script:beatStartAt = $startAt
+      $script:beatFirstType = $true
+      $script:beatStartPending = $false
+      if ($script:cmdEndAt) {
+        $script:beatAnchors += ,@([string]$b.id, [double]$script:cmdEndAt, [double]$startAt)
+        Log ('BEAT-ANCHOR beat=' + $b.id + ' source=cmd-end at=' + $script:cmdEndAt + ' own-start=' + $startAt + ' after=open')
+        $script:cmdEndAt = $null
+      }
+      Log ('BEAT_START=' + $b.id + ' AT=' + $startAt + ' after=open file=' + [string]$script:lastOpenPath)
     }
     if ($b.lines -and $b.lines.Count -gt 0) {
       # a terminal page must show a clean background: minimise the editor so its title bar,
@@ -6333,6 +6592,27 @@ foreach ($mk in $marks) {
 
 # the artefact, not the intent: read the edge pixels of the encoded take. A blue wallpaper band or
 # a bright taskbar strip at the bottom or right edge means the frame is not the Git Bash window alone.
+# BOTTOM-EDGE-IS-CHROME (Main, 2 Jan): one function decides whether a hard horizontal edge near the
+# bottom of the take is a taskbar or the recorded window's own chrome. In take=crop the take stops at
+# the window, so an edge there is a failure, exactly as before. In take=full the frame IS the desktop
+# and the window draws its status bar into it, so an edge counts only when the band below it is lit -
+# which is what a taskbar is. Probe 53269124208 died on VS Code's status bar border (row 1041 of 1080,
+# 35.9 -> 17.4) with no taskbar in the frame. Both luminances are logged so the decision is inspectable.
+function Test-BottomEdge($rows, $bh, $takeMode) {
+  $edgeRow = -1; $m1s = 0.0; $m2s = 0.0
+  foreach ($y in ($rows.Keys | Sort-Object)) {
+    if ($rows.ContainsKey($y + 1)) {
+      $d = [math]::Abs($rows[$y + 1] - $rows[$y])
+      if ($d -gt 12) { $edgeRow = $y; $m1s = $rows[$y]; $m2s = $rows[$y + 1] }
+    }
+  }
+  $res = @{ row = $edgeRow; above = $m1s; below = $m2s; verdict = 'none' }
+  if ($edgeRow -lt 0) { return $res }
+  if ($takeMode -eq 'full' -and $m2s -le 60) { $res.verdict = 'chrome-dark'; return $res }
+  $res.verdict = 'fail'
+  return $res
+}
+
 $gateFrame = Join-Path $OutDir ("{0}-t3.png" -f $Id)
 if (Test-Path $gateFrame) {
   Add-Type -AssemblyName System.Drawing
@@ -6352,12 +6632,6 @@ if (Test-Path $gateFrame) {
   try {
     $bmpE = [System.Drawing.Bitmap]::FromFile($gateFrame)
     $bw = $bmpE.Width; $bh = $bmpE.Height
-    $edgeRow = -1; $m1s = 0.0; $m2s = 0.0
-    # WHOLE-FRAME (Main, 30 Dec): this used to read the last 60 rows only and log "none in the last
-    # 60 rows" when it found no edge there - a strip check reporting clean because it looked at a
-    # strip. The desktop wallpaper and the "Windows Server 2025 / Test Mode" watermark sit above that
-    # strip. Every row is measured now, and a bright band anywhere in the bottom third is a frame that
-    # still shows the desktop.
     $rows = @{}
     for ($y = [math]::Max(0, $bh - 62); $y -lt $bh; $y++) {
       $sum = 0.0; $n = 0
@@ -6366,16 +6640,14 @@ if (Test-Path $gateFrame) {
       }
       $rows[$y] = $sum / [math]::Max(1, $n)
     }
-    foreach ($y in ($rows.Keys | Sort-Object)) {
-      if ($rows.ContainsKey($y + 1)) {
-        $d = [math]::Abs($rows[$y + 1] - $rows[$y])
-        if ($d -gt 12) { $edgeRow = $y; $m1s = $rows[$y]; $m2s = $rows[$y + 1] }
-      }
-    }
-    if ($edgeRow -ge 0) {
-      Log ('FRAME-BOTTOM-EDGE row=' + $edgeRow + ' above=' + [math]::Round($m1s, 1) + ' below=' + [math]::Round($m2s, 1) + ' of ' + $bh)
-      if ($twoWin) { Log ('TWOWIN-BOTTOM-EDGE-ALLOWED row=' + $edgeRow + ' of ' + $bh) } else {
-        throw ('SCREEN-NOT-FULL: a hard horizontal edge sits ' + ($bh - $edgeRow) + ' px above the bottom of the frame (' + [math]::Round($m1s,1) + ' -> ' + [math]::Round($m2s,1) + '). A capture take ends at the window, so this is a taskbar or a second window in the frame.')
+    $be = Test-BottomEdge $rows $bh $TakeMode
+    if ($be.row -ge 0) {
+      Log ('FRAME-BOTTOM-EDGE row=' + $be.row + ' above=' + [math]::Round($be.above, 1) + ' below=' + [math]::Round($be.below, 1) + ' of ' + $bh + ' mode=' + $TakeMode + ' verdict=' + $be.verdict)
+      if ($twoWin) { Log ('TWOWIN-BOTTOM-EDGE-ALLOWED row=' + $be.row + ' of ' + $bh) }
+      elseif ($be.verdict -eq 'fail') {
+        throw ('SCREEN-NOT-FULL: a hard horizontal edge sits ' + ($bh - $be.row) + ' px above the bottom of the frame (' + [math]::Round($be.above, 1) + ' -> ' + [math]::Round($be.below, 1) + ', mode=' + $TakeMode + '). A capture take ends at the window, so this is a taskbar or a second window in the frame.')
+      } else {
+        Log ('FRAME-BOTTOM-EDGE-ALLOWED row=' + $be.row + ' reason=window-chrome-dark below=' + [math]::Round($be.below, 1) + ' - in take=full the frame is the desktop and a dark band below the edge is the window own chrome')
       }
     }
     # the bottom third, row by row: a wallpaper band is bright and flat, the recorded window is dark
