@@ -31,6 +31,19 @@ $started = Get-Date
 # captured now. This lives in the loader rather than the workflow because the loader is the first
 # thing that runs and because l1-timed.yml cannot be pushed with this token.
 $repoRoot = Split-Path -Parent $PSScriptRoot
+# VERDICT-NOT-INHERITED (Main, 2 Jan, run 53270828294): a branch cut from another branch inherits its
+# out/, and with it a verdict from a different run - capture/l16p1 began life carrying
+# "PASS run=53041727683" from 31 December. The precheck below exits before the verdict check further
+# down, so a refused run left that PASS sitting on the branch for anything that reads the file without
+# matching the run id. Both verdict files are removed here, before anything can fail: a run that never
+# reaches its own verdict now leaves no verdict at all instead of someone else's.
+foreach ($vName in @('VERDICT.txt', 'PROBE-VERDICT.txt')) {
+  $vPath = Join-Path (Join-Path $repoRoot 'out') $vName
+  if (Test-Path -LiteralPath $vPath) {
+    Remove-Item -LiteralPath $vPath -Force -ErrorAction SilentlyContinue
+    Write-Host ('VERDICT-CLEARED ' + $vName + ' - inherited from an earlier run, not this one')
+  }
+}
 $checker = Join-Path $PSScriptRoot 'check-beatset-text.py'
 $cuePath = Join-Path (Join-Path $repoRoot 'out') 'CUE.txt'
 $cueName = ''
