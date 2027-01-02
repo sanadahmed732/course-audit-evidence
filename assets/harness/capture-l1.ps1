@@ -74,6 +74,7 @@ try {
   }
 } catch { }
 trap {
+  Flush-Log
   $msg = ''
   try { $msg = ($_.Exception.Message -replace "`r?`n", ' ') } catch { $msg = 'unknown' }
   try { Log ('TAKE-VERDICT=FAIL reason=' + $msg) } catch { }
@@ -132,10 +133,24 @@ $script:clearUncleared = 0
 $script:unmeasuredChecks = 0
 $script:pageDeclared = @{}
 if (Test-Path $script:logFile) { Remove-Item $script:logFile -Force }
+# LOG-BUFFER (Main, 2 Jan, run 53283103335): Add-Content re-opens the log file on every line, and on this
+# runner that costs about a third of a second. Seven log lines inside beat 01_01 were 2.34 s of the beat's
+# own clock - the diagnosis was being charged to the film. Lines are buffered and written in one pass; the
+# lines that must survive a crash (verdicts, failures, beat starts, page closes) still flush immediately.
+$script:logBuf = New-Object System.Collections.Generic.List[string]
+function Flush-Log() {
+  try {
+    if ($null -eq $script:logBuf -or $script:logBuf.Count -eq 0) { return }
+    Add-Content -LiteralPath $script:logFile -Value ($script:logBuf -join "`r`n") -Encoding UTF8
+    $script:logBuf.Clear()
+  } catch { }
+}
 function Log([string]$m) {
   $line = (Get-Date).ToString('HH:mm:ss') + ' ' + $m
   Write-Host $line
-  Add-Content -LiteralPath $script:logFile -Value $line -Encoding UTF8
+  if ($null -eq $script:logBuf) { $script:logBuf = New-Object System.Collections.Generic.List[string] }
+  [void]$script:logBuf.Add($line)
+  if (($m -match 'BEAT_START|TAKE-VERDICT|CAPTAKE|PAGECLOSE|FAIL|THROW|REFUSING|PROBE-VERDICT|BEAT-WAIT-BUDGET|TERMFIT-ZERO') -or ($script:logBuf.Count -ge 12)) { Flush-Log }
 }
 # Get-ProbeContainment: '' when a probe touched only its own paths, otherwise the violation text.
 # A file this run created or changed that is not PROBE*, not run-id-named and not under state-probe/
