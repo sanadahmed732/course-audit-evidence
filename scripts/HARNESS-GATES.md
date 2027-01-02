@@ -108,6 +108,74 @@ smoke, t=130 s). `fitcode` now moves the window until the editor's client area s
 crop origin and throws `FITCODE-LIFT-FAIL` if it does not land within 2 px. Logged as
 `FITCODE-LIFT dx= dy= rect= client= crop=`.
 
+## Changing the harness
+
+Any change to `assets/harness/capture-l1.ps1` reaches a take only after every capture line is pinged
+and its branch is re-synced, because each line runs the harness from its own branch. After a push to
+main, tell every line to pull `assets/harness/capture-l1.ps1` before dispatching.
+
+The guard is branch-local: the file that executes must be that branch's `assets/harness/capture-l1.ps1`,
+and the run logs `HARNESS-PIN <hash>` for it. The guard never compares with main, so a line is never
+refused just because main moved.
+
+## 12. PREFLIGHT-CROP (the crop is measured from the frame, not assumed)
+The pre-flight visual scan measured a fixed band of rows, 84..761, which is right for a 1920x1080 shot
+and wrong for every other one. Probe run 53267550623 shot 1429x804 and the scan read rows that are not
+in the film at all, while the desktop sat inside the crop on both sides. The crop is now derived from
+the shot's own height (`top = H*84/1080`, `bot = H*761/1080`) and logged as
+`PREFLIGHT-CROP frame=WxH top= bot=`. A rule fix, not a page exception: no page changed, and a
+1920x1080 frame still produces the same 84..761 rows. Proof it still refuses: see 13.
+
+## 13. PANEL-IS-A-BAND (a panel or a dialog has a minimum height)
+A run of light rows counted as a "panel" at any height, so the editor's one-row separator and its
+two-row status bar were flagged and the take died on them: `panel rows 426..426 inside the crop` and
+`panel rows 668..669 inside the crop` (run 53267550623, on a 1429x804 frame). A panel or a dialog is
+tens of rows tall. The decision is now one function, `Test-PanelRows($rowLight,$height,$top,$bot,$minRows=8)`,
+so it can be tested without a screen, and it still refuses a real panel: rows 300..360 (61 rows) and
+rows 100..700 (601 rows) both fail with the rows named, while the same separator under `minRows 1`
+reproduces the old false positive. The light-band detector itself is unchanged; only the minimum height
+is new. Rule fix, not a softening: nothing that is actually a panel passes. Run 53268247113 then logged
+`PREFLIGHT-VISUAL PASS` on the same frame that killed its predecessor.
+
+## 14. PREOPEN-BEFORE-CLOCK (a beat that reads a file opens it before its clock starts)
+Probe run 53268247113 filmed 20b_01 with `BEAT_START=20b_01 AT=9.715` and `OPEN-OK file=cli.py` at
+~11.2 s. The frame at t_start+0.5 s showed an empty editor with the VS Code watermark: the beat's first
+second and a half described a file the screen was not showing yet. A beat whose GUI actions are one
+`open:` and nothing else now runs that open BEFORE `BEAT_START`; the open lands in the previous beat's
+tail, the same principle as PRE-BEAT-WAIT. The clock then starts after OPEN-OK and logs
+`BEAT_START=<id> AT=<t> after=open file=<path>`. Decisions are logged, not silent: `PREOPEN-PLAN` (this
+beat opens first), `PREOPEN-SKIP reason=opensFile-declared` (the beat's point IS the opening, declared
+`opensFile: true`), `PREOPEN-SKIP reason=open-and-act-in-one-beat` (a beat that opens and types cannot be
+split by the harness; its page needs two beats), `PREOPEN-SKIP reason=no-open-action`. The anchor is not
+consumed early: a deferred beat logs `BEAT-ANCHOR-DEFERRED` and writes the anchor with the real start
+once the open has landed.
+
+Status: implemented and parse-clean (harness sha256 12bcf0660716…). The first placement of the
+detection block went into the other beat loop, which does not own the GUI block, so probe 53269124208
+logged no PREOPEN line and kept the old order - a fix that never ran. It is now in the loop that owns
+the GUI block; a green probe is still owed before this section is called proven.
+
+## 15. BOTTOM-EDGE-IS-CHROME (in a full take, a bottom edge counts only when the band below it is lit)
+The bottom-edge test read the last 62 rows for any luminance jump over 12 and called it a taskbar. Its
+premise, "a capture take ends at the window", holds in `take=crop` and not in `take=full`, where the
+take IS the desktop and the recorded window draws its own chrome into the bottom rows. Probe run
+53269124208 died on exactly that: `SCREEN-NOT-FULL: a hard horizontal edge sits 39 px above the bottom
+of the frame (35.1 -> 17.4)`. The pixels say row 1041 of 1080 is the top border of VS Code's status bar
+(`Ln 1, Col 1 · Spaces: 4 · UTF-8 · LF · Python`) and the band below it sits at luminance ~24. There
+was no taskbar in the frame.
+
+The decision is now one function, `Test-BottomEdge($rows,$bh,$takeMode)`: in `full` mode an edge is
+`chrome-dark` (allowed, logged) when the band below it is at or under 60, and `fail` otherwise. In
+`crop` mode nothing changed - an edge near the bottom is still a failure, because the take stops at the
+window. Both luminances are logged either way: `FRAME-BOTTOM-EDGE row= above= below= mode= verdict=`,
+and an allowed edge adds `FRAME-BOTTOM-EDGE-ALLOWED row= reason=window-chrome-dark below=`.
+
+Positive proof, on the same function the harness calls (the planted frame is attached to the run report
+and kept as `L16P0-planted-taskbar.png`): the real frame's status bar gives `row=1041 above=36
+below=23.6 verdict=chrome-dark` in full mode and `verdict=fail` in crop; a copy of that frame with 40
+lit rows (luminance 235) planted at the bottom gives `row=1039 above=18.9 below=235 verdict=fail` in
+both modes. The rule does not pass a taskbar; it stops calling a dark status bar one.
+
 ## 16. PRECHECK-NAMES-THE-BEATS (a refusal has to say which beats and why)
 Run 53270828294 was refused by the beatset precheck and `out/PRECHECK.txt` recorded only
 `BEATSET-PRECHECK FAIL` with no beats and no reason. The checker's messages carry the cue text, which
