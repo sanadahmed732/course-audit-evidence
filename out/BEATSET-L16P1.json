@@ -1641,8 +1641,7 @@
    "setup": [],
    "gui": [
     "termfocus",
-    "wait:500",
-    "wait:2000"
+    "wait:500"
    ],
    "lines": [
     "code ."
@@ -1662,7 +1661,7 @@
    "over": false,
    "overSeconds": 0,
    "expectLines": [],
-   "assertsAt": "code . opens the editor and prints nothing in the terminal",
+   "assertsAt": "code . opens the editor and prints nothing in the terminal ; the 2000 ms rhythm pause is gone: nothing was pending during it",
    "expectsSilence": true
   },
   {
@@ -1701,7 +1700,12 @@
    "expectLines": [],
    "assertsAt": "expectsEdit on cli.py, checked against the file on disk where it can fail; the read beat still shows the line but no longer claims a check it cannot perform",
    "file": "src/day_report/cli.py",
-   "expectsEdit": "cli.py"
+   "expectsEdit": "cli.py",
+   "waitAllowance": 3.0,
+   "waitReason": "editor loads cli.py and draws it before the insert (TYPEAFTER-OK anchor-line=1, TYPEAFTER-VERIFIED line=2 chars=36); 300 ms for the line to draw before ^s; 800 ms for the save to land (SAVE-EDITOR after it)",
+   "fieldProvenance": {
+    "waitAllowance": "ceiling, transitions proven, durations not measured"
+   }
   },
   {
    "id": "12_03",
@@ -3389,7 +3393,8 @@
   "assertions": "output captured from the real run this morning, attached per command where the log has it; the rest say why",
   "cmdWords": "day-report is the console script this lecture builds and installs (pip install -e .); it is not a shell command, so the harness would not wait for it without this list. No other program of the lecture's own is invoked by name: python is standard, code . is covered by the harness, and nothing is run with ./ or from parts/.",
   "cue_budget": "about 811 s agreed with main 1 Jan; narration audited against the captures and two claims corrected; measured 817.3 s",
-  "assertions4": "2 Jan: BEATSET-TEXT rejected four beats whose cues promised a count or shape with nothing to prove it. 16_05 carries the table tokens and the two counts, 16_06 asserts nothing and is covered by the beat before it, 20b_01 asserts the editor shows cli.py, and 17_06 and 21_05 lost the count from their cues. pad, over and overSeconds untouched. No do step, no typed line and no other expected output changed."
+  "assertions4": "2 Jan: BEATSET-TEXT rejected four beats whose cues promised a count or shape with nothing to prove it. 16_05 carries the table tokens and the two counts, 16_06 asserts nothing and is covered by the beat before it, 20b_01 asserts the editor shows cli.py, and 17_06 and 21_05 lost the count from their cues. pad, over and overSeconds untouched. No do step, no typed line and no other expected output changed.",
+  "waits": "2 Jan: 12_01 lost its wait:2000 - it ran before the command with nothing pending, and the take proves the terminal was silent (BEAT-SILENCE-OK). 12_01 now waits 1.2 s in total. 12_02 keeps its four waits with waitAllowance 3.0 and the reason, because each covers a transition the take proves."
  },
  "cmdWords": [
   "day-report"
@@ -3398,7 +3403,8 @@
   "typingSec": "DERIVED chars x typeMs: typingSec = round(chars * typeMs / 1000, 2). It is arithmetic, not a measurement of the take; no file records when a character landed on screen. pad = narrWindow - typingSec follows the same rule.",
   "narrWindow": "estimated from the cue at 11.34 characters of Arabic a second (measured on L40 and L41); the real window comes from the recorded audio at the take",
   "chars": "counted from the typed line or the typeat payload of the beat",
-  "typeMs": "150 ms per character, the learner's pace fixed by the user on 31 Dec"
+  "typeMs": "150 ms per character, the learner's pace fixed by the user on 31 Dec",
+  "waitAllowance": "the declared gui waits after open: on 12_02 are a ceiling, not a measurement: the transitions they cover are proven by the take (TYPEAFTER-OK anchor-line=1, TYPEAFTER-VERIFIED line=2 chars=36, SAVE-EDITOR after the ^s), but no record says how long the editor actually needed. Only 12_02 declares an allowance."
  },
  "audio": {
   "measured": 12,
