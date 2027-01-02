@@ -147,6 +147,15 @@ if ($isProbe) { $verdictPath = Join-Path $outDir 'PROBE-VERDICT.txt'; $clipName 
 $verdict = ''
 if (Test-Path -LiteralPath $verdictPath) { $verdict = [string](Get-Content -LiteralPath $verdictPath -Raw -ErrorAction SilentlyContinue) }
 $verdict = $verdict.Trim()
+# VERDICT-RUN-ID (Main, 2 Jan, run 53270828294): freshness by file timestamp is not identity - two runs
+# a minute apart both look fresh. The verdict line carries run=<id>; a reader that ignores it will take
+# another run's PASS, which is how a branch inherited "PASS run=53041727683" and looked green. The id is
+# checked here, in the one place that decides the step, and a verdict for another run is read as no
+# verdict at all.
+if ($runId -ne 'local' -and $verdict -ne '' -and ($verdict -notmatch ('run=' + [regex]::Escape([string]$runId) + '(\s|$)'))) {
+  Write-Host ('VERDICT-WRONG-RUN ' + $verdict + ' - this run is ' + $runId + ', so that verdict is not this run''s')
+  $verdict = ''
+}
 Write-Host ('TAKE-VERDICT-LOADER ' + $verdict)
 # VERDICT-FRESH (Main, 30 Dec): out/ is committed to the branch, so a PASS from an earlier run is
 # still sitting there when the next one starts. A verdict older than this step is not this run's.
