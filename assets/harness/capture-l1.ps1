@@ -141,13 +141,14 @@ $script:logBuf = New-Object System.Collections.Generic.List[string]
 function Flush-Log() {
   try {
     if ($null -eq $script:logBuf -or $script:logBuf.Count -eq 0) { return }
-    Add-Content -LiteralPath $script:logFile -Value ($script:logBuf -join "`r`n") -Encoding UTF8
+    $block = ($script:logBuf -join "`r`n")
+    Add-Content -LiteralPath $script:logFile -Value $block -Encoding UTF8
+    Write-Host $block
     $script:logBuf.Clear()
   } catch { }
 }
 function Log([string]$m) {
   $line = (Get-Date).ToString('HH:mm:ss') + ' ' + $m
-  Write-Host $line
   if ($null -eq $script:logBuf) { $script:logBuf = New-Object System.Collections.Generic.List[string] }
   [void]$script:logBuf.Add($line)
   if (($m -match 'BEAT_START|TAKE-VERDICT|CAPTAKE|PAGECLOSE|FAIL|THROW|REFUSING|PROBE-VERDICT|BEAT-WAIT-BUDGET|TERMFIT-ZERO') -or ($script:logBuf.Count -ge 12)) { Flush-Log }
