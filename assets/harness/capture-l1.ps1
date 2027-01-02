@@ -4024,29 +4024,6 @@ if ($want -eq 'PROBE') {
       try { $pb = [string](Wait-Ready $pbH $pbWant 8000) } catch { $pb = 'error' }
       Log ('PRE-BEAT-WAIT beat=' + $b.id + ' result=' + $pb + ' waited=' + [math]::Round(((Get-Date) - $pbT0).TotalSeconds, 2))
     }
-    # PREOPEN-BEFORE-CLOCK (Main, 2 Jan, probe 53268247113): the take showed BEAT_START at 9.715 and
-    # OPEN-OK five seconds later, so the beat's first frame was an empty editor with the watermark in
-    # it - the voice described a file the screen was not showing yet. A beat whose only job is to put a
-    # file on screen now opens it BEFORE the clock starts, and the open lands in the previous beat's
-    # tail (same principle as PRE-BEAT-WAIT). A beat whose point IS the opening declares opensFile:true
-    # and keeps the old order.
-    $script:beatStartPending = $false
-    $preOpenGui = $false
-    if ($b.gui -and @($b.gui).Count -gt 0) {
-      $guiOps = @($b.gui)
-      $guiOpens = @($guiOps | Where-Object { $_ -match '^open:(.+)$' })
-      $guiWrites = @($guiOps | Where-Object { $_ -match '^(type:|typeat:|newfile|save:|palette:|pick:|key:|keys:|click:|diag)' })
-      if ($b.opensFile) {
-        Log ('PREOPEN-SKIP beat=' + $b.id + ' reason=opensFile-declared')
-      } elseif ($guiOpens.Count -eq 0) {
-        Log ('PREOPEN-SKIP beat=' + $b.id + ' reason=no-open-action')
-      } elseif ($guiWrites.Count -gt 0 -or ($b.lines -and @($b.lines).Count -gt 0)) {
-        Log ('PREOPEN-SKIP beat=' + $b.id + ' reason=open-and-act-in-one-beat writes=' + $guiWrites.Count)
-      } else {
-        $preOpenGui = $true
-        Log ('PREOPEN-PLAN beat=' + $b.id + ' file=' + ($guiOpens[0] -replace '^open:','') + ' - the clock starts after OPEN-OK')
-      }
-    }
     $script:beatReadyOk = $false
     $script:clearBeforeType = $false
     $script:clearBeforeTypeB = $false
@@ -4054,12 +4031,7 @@ if ($want -eq 'PROBE') {
     $script:beats++
     $script:beatStartAt = $startAt
     $script:beatFirstType = $true
-    if ($preOpenGui) {
-      $script:beatStartPending = $true
-      Log ('BEAT-PREP=' + $b.id + ' AT=' + $startAt + ' clock=deferred-until-open')
-    } else {
-      Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
-    }
+    Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
     # judge the PREVIOUS beat before this one touches the screen (and once more at take end for the last)
     Check-BeatOutcome
     # SLICE-FROM-BEAT-START (31 Dec): a beat's output is what appears after the beat starts. The slice
@@ -4666,6 +4638,29 @@ if ($want -eq 'GUI') {
       $pb = 'none'
       try { $pb = [string](Wait-Ready $pbH $pbWant 8000) } catch { $pb = 'error' }
       Log ('PRE-BEAT-WAIT beat=' + $b.id + ' result=' + $pb + ' waited=' + [math]::Round(((Get-Date) - $pbT0).TotalSeconds, 2))
+    }
+    # PREOPEN-BEFORE-CLOCK (Main, 2 Jan, probe 53268247113): the take showed BEAT_START at 9.715 and
+    # OPEN-OK five seconds later, so the beat's first frame was an empty editor with the watermark in
+    # it - the voice described a file the screen was not showing yet. A beat whose only job is to put a
+    # file on screen now opens it BEFORE the clock starts, and the open lands in the previous beat's
+    # tail (same principle as PRE-BEAT-WAIT). A beat whose point IS the opening declares opensFile:true
+    # and keeps the old order.
+    $script:beatStartPending = $false
+    $preOpenGui = $false
+    if ($b.gui -and @($b.gui).Count -gt 0) {
+      $guiOps = @($b.gui)
+      $guiOpens = @($guiOps | Where-Object { $_ -match '^open:(.+)$' })
+      $guiWrites = @($guiOps | Where-Object { $_ -match '^(type:|typeat:|newfile|save:|palette:|pick:|key:|keys:|click:|diag)' })
+      if ($b.opensFile) {
+        Log ('PREOPEN-SKIP beat=' + $b.id + ' reason=opensFile-declared')
+      } elseif ($guiOpens.Count -eq 0) {
+        Log ('PREOPEN-SKIP beat=' + $b.id + ' reason=no-open-action')
+      } elseif ($guiWrites.Count -gt 0 -or ($b.lines -and @($b.lines).Count -gt 0)) {
+        Log ('PREOPEN-SKIP beat=' + $b.id + ' reason=open-and-act-in-one-beat writes=' + $guiWrites.Count)
+      } else {
+        $preOpenGui = $true
+        Log ('PREOPEN-PLAN beat=' + $b.id + ' file=' + ($guiOpens[0] -replace '^open:','') + ' - the clock starts after OPEN-OK')
+      }
     }
     $script:beatReadyOk = $false
     $script:clearBeforeType = $false
