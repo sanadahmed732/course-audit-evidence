@@ -1,0 +1,60 @@
+{
+ "lecture": 16,
+ "session": "SMOKE-L16P1-20B01",
+ "cwd": "/c/course",
+ "warm": "C:/course",
+ "prestage": [
+  "export PATH=\"/c/pg18/pgsql/bin:$PATH\"",
+  "export PGDATABASE=postgres",
+  "mkdir -p /c/vscode/bin && printf '#!/bin/bash\\nexec \"/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe\" \"$@\"\\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version",
+  "mkdir -p /c/course/17/shop-db",
+  "[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\\nexport PGPORT=5432\\nexport PGUSER=postgres\\nexport PGPASSWORD=%s\\nexport PGDATABASE=postgres\\n' \"${PGPASSWORD:-not-a-real-password}\" > /c/course/17/shop-db/pg.env",
+  "mkdir -p /c/course/16/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l16/camera_app.py /c/course/16/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l16/check_app.py /c/course/16/",
+  "cp /d/a/course-audit-evidence/course-audit-evidence/assets/l16/start_app.py /c/course/16/",
+  "rm -rf /c/course/16/day-report && cp -r /d/a/course-audit-evidence/course-audit-evidence/assets/l16/day-report-pre /c/course/16/day-report"
+ ],
+ "cmdWords": [
+  "day-report"
+ ],
+ "probe": true,
+ "beats": [
+  {
+   "id": "20b_01",
+   "page": "20b_the_answer",
+   "cue": 1,
+   "kind": "read",
+   "setup": [
+    "python /c/course/16/camera_app.py 1"
+   ],
+   "gui": [
+    "open:C:/course/16/day-report/src/day_report/cli.py",
+    "wait:600"
+   ],
+   "lines": [],
+   "expect": "",
+   "expectLines": [],
+   "linesAfter": 0,
+   "narrWindow": 5.29,
+   "typingSec": 0.0,
+   "pad": 5.29,
+   "typeMs": 0,
+   "chars": 0,
+   "cueText": "بروب — تشغيل بيت واحد للتحقق من إعادة تحميل المحرر قبل التيك",
+   "cueChars": 60,
+   "clipIndex": 87,
+   "fixtures": {},
+   "afterSha": {},
+   "computedAtFilming": "narrWindow estimated from the cue at 11.34 chars/s",
+   "over": false,
+   "overSeconds": 0,
+   "unasserted": "read beat added 1 Jan: the cli.py the setup writes, shown in the editor. Nothing is typed and no command runs"
+  }
+ ],
+ "declares": {
+  "probe": "PROBE, NOT A TAKE. One beat (20b_01) to check that the editor reloads a planted file. It films no narration, so its cue is a LABEL and not a line to be spoken: it promises no count and no shape, because the probe makes no promise to a learner. The real 20b_01 cue in BEATSET-L16P1-41cbea18 is untouched by this file.",
+  "never": "THIS BEATSET MUST NEVER BE DISPATCHED AS A TAKE. If it appears in a film build, that is a defect.",
+  "why_project": "The project is built by pages 03-17 of part one and camera_app.py refuses without it, so this probe prestages the PRE-PLANT tree and lets the beat plant over it."
+ }
+}
