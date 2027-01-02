@@ -234,6 +234,27 @@ function Write-BeatSlice {
   } catch { Log ('BEAT-SLICE-FAIL beat=' + [string]$script:lastBeatId + ' ' + $_.Exception.Message) }
 }
 
+function Test-PanelRows($rowLight, [int]$height, [int]$top, [int]$bot, [int]$minRows = 8) {
+  # A panel or a dialog is a BAND of light rows inside the crop. A separator, a scrollbar or a status
+  # bar is one to three rows and is part of the page, not something to refuse. $rowLight maps row -> the
+  # fraction of light pixels in that row.
+  $fails = @()
+  $inPanel = $false; $startRow = 0
+  for ($y = 0; $y -le $height; $y++) {
+    $v = if ($y -lt $height) { [double]$rowLight[$y] } else { 0.0 }
+    if ($v -ge 0.45 -and -not $inPanel) { $inPanel = $true; $startRow = $y }
+    elseif ($v -lt 0.45 -and $inPanel) {
+      $inPanel = $false
+      $rows = $y - 1 - $startRow + 1
+      if ($rows -lt $minRows) { continue }
+      if (-not ($y - 1 -lt $top -or $startRow -ge $bot)) {
+        $fails += ('panel rows ' + $startRow + '..' + ($y - 1) + ' (' + $rows + ' rows) inside the crop ' + $top + '..' + $bot)
+      }
+    }
+  }
+  return $fails
+}
+
 function Check-BeatOutcome {
 # COMMAND-ERROR (Main, 30 Dec): read the exit statuses the PREVIOUS beat's commands wrote to
 # disk, before this beat's screen is touched. A command that failed in the film fails the take
@@ -5055,7 +5076,15 @@ if ($want -eq 'GUI') {
             # written (run 53013873077). One place decides the name.
             $pf = Shot 'preflight'
             $bmp2 = [System.Drawing.Bitmap]::FromFile($pf)
-            $top = 84; $bot = 761
+            # CROP-FROM-THE-FRAME (Main, 2 Jan): the crop was the literal 84..761, which is right for a
+            # 1920x1080 shot and wrong for every other one - probe 53267550623 shot 1429x804 and the
+            # scan ran over rows that are not in the film, flagging the editor's status bar and, worse,
+            # leaving the desktop in frame on both sides. The crop is now derived from the shot itself
+            # (the filmed client area is everything below the editor's tab strip), so no frame is ever
+            # measured against a geometry it does not have.
+            $top = [int][Math]::Round($bmp2.Height * (84.0 / 1080.0))
+            $bot = [int][Math]::Round($bmp2.Height * (761.0 / 1080.0))
+            Log ('PREFLIGHT-CROP frame=' + $bmp2.Width + 'x' + $bmp2.Height + ' top=' + $top + ' bot=' + $bot)
             $failList = @()
             $rowLight = @{}
             for ($y = 0; $y -lt $bmp2.Height; $y++) {
@@ -5068,15 +5097,12 @@ if ($want -eq 'GUI') {
               }
               $rowLight[$y] = if ($tot -gt 0) { $cnt / $tot } else { 0 }
             }
-            $inPanel = $false; $startRow = 0
-            for ($y = 0; $y -le $bmp2.Height; $y++) {
-              $v = if ($y -lt $bmp2.Height) { $rowLight[$y] } else { 0 }
-              if ($v -ge 0.45 -and -not $inPanel) { $inPanel = $true; $startRow = $y }
-              elseif ($v -lt 0.45 -and $inPanel) {
-                $inPanel = $false
-                if (-not ($y - 1 -lt $top -or $startRow -ge $bot)) { $failList += ('panel rows ' + $startRow + '..' + ($y - 1) + ' inside the crop ' + $top + '..' + $bot) }
-              }
-            }
+            # PANEL-IS-A-BAND (Main, 2 Jan): a run of light rows was a "panel" at ANY height, so a
+            # one-row separator and the editor's status bar counted as panels and the probe died on
+            # them (rows 426..426 and 668..669). A panel or a dialog is tens of rows tall; a rule with
+            # a minimum height still refuses one and stops flagging chrome. The decision is one
+            # function so it can be tested without a screen.
+            $failList += @(Test-PanelRows $rowLight ([int]$bmp2.Height) ([int]$top) ([int]$bot) 8)
             $bandLight = 0
             for ($y = $top; $y -lt ($top + 14); $y++) { $bandLight += $rowLight[$y] }
             $bandLight = $bandLight / 14
