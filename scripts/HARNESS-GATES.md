@@ -154,3 +154,24 @@ Status: implemented and parse-clean (harness sha256 12bcf0660716…). The first 
 detection block went into the other beat loop, which does not own the GUI block, so probe 53269124208
 logged no PREOPEN line and kept the old order - a fix that never ran. It is now in the loop that owns
 the GUI block; a green probe is still owed before this section is called proven.
+
+## 15. BOTTOM-EDGE-IS-CHROME (in a full take, a bottom edge counts only when the band below it is lit)
+The bottom-edge test read the last 62 rows for any luminance jump over 12 and called it a taskbar. Its
+premise, "a capture take ends at the window", holds in `take=crop` and not in `take=full`, where the
+take IS the desktop and the recorded window draws its own chrome into the bottom rows. Probe run
+53269124208 died on exactly that: `SCREEN-NOT-FULL: a hard horizontal edge sits 39 px above the bottom
+of the frame (35.1 -> 17.4)`. The pixels say row 1041 of 1080 is the top border of VS Code's status bar
+(`Ln 1, Col 1 · Spaces: 4 · UTF-8 · LF · Python`) and the band below it sits at luminance ~24. There
+was no taskbar in the frame.
+
+The decision is now one function, `Test-BottomEdge($rows,$bh,$takeMode)`: in `full` mode an edge is
+`chrome-dark` (allowed, logged) when the band below it is at or under 60, and `fail` otherwise. In
+`crop` mode nothing changed - an edge near the bottom is still a failure, because the take stops at the
+window. Both luminances are logged either way: `FRAME-BOTTOM-EDGE row= above= below= mode= verdict=`,
+and an allowed edge adds `FRAME-BOTTOM-EDGE-ALLOWED row= reason=window-chrome-dark below=`.
+
+Positive proof, on the same function the harness calls (the planted frame is attached to the run report
+and kept as `L16P0-planted-taskbar.png`): the real frame's status bar gives `row=1041 above=36
+below=23.6 verdict=chrome-dark` in full mode and `verdict=fail` in crop; a copy of that frame with 40
+lit rows (luminance 235) planted at the bottom gives `row=1039 above=18.9 below=235 verdict=fail` in
+both modes. The rule does not pass a taskbar; it stops calling a dark status bar one.
