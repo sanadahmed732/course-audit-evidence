@@ -70,6 +70,14 @@ Usage: check-beatset-text.py BEATSET.json [--intentional a,b,c]
 Exit 1 if any unwelded rule is violated, 0 otherwise. Named-intentional beats are listed, not failed.
 """
 import json, sys, re
+# STDOUT-UTF8 (Main, 2 Jan, run 53270828294): the cue text in these messages is Arabic, and on the
+# runner's non-UTF-8 console the print of the first CUE-PROMISES-NO-ASSERTION line killed the process
+# before it reached the summary. The loader then recorded "BEATSET-PRECHECK-FAIL" and nothing else -
+# a refusal with no names in it. The gate lines are the point of the checker; they must survive.
+try:
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+except Exception:
+    pass
 
 CURSOR = re.compile(r'^(key:(\^\{?(HOME|END)\}?|\^g)|key:\{(HOME|END)\})', re.I)
 
