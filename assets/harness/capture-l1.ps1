@@ -3487,11 +3487,11 @@ function Type-Line([string]$t, [int]$d = 30) {
   # included the whole line's typing time - 25 characters at 150 ms is 3.75 s, which alone breaks a 2 s
   # limit and made the gate report harness waiting that was not there. The stamp is taken as the typing
   # begins; TYPED keeps the end for the timings.
-  Log ('BEAT-T beat=' + [string]$script:curBeat + ' mark=pretype at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3))
+  if ($script:beatTrace) { Log ('BEAT-T beat=' + [string]$script:curBeat + ' mark=pretype at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)) }
   $elFirst = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   [Keys]::PostText($target, $t, $d)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
-  Log ('BEAT-T beat=' + [string]$script:curBeat + ' mark=sent at=' + $el)
+  if ($script:beatTrace) { Log ('BEAT-T beat=' + [string]$script:curBeat + ' mark=sent at=' + $el) }
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
   # PRETYPE-GAP (Main, 1 Jan): the first typed character of a beat must land within 2 s of its
@@ -4574,6 +4574,10 @@ if ($want -eq 'GUI') {
   $script:gateChecked = $false
   $script:curPage = ''
   $script:prepPrevPad = 0
+  # BEAT-TRACE (Main, 2 Jan): the millisecond marks cost the seconds they measure - each Log write is
+  # file I/O inside the beat. They are off unless BEAT_TRACE is set, so the diagnosis can be switched on
+  # for one run without charging every take for it.
+  $script:beatTrace = [bool]$env:BEAT_TRACE
   foreach ($b in $sessionBeats) {
     Set-ActiveWin $b.win $b.id
     if ($script:curPage -and ([string]$b.page) -and ([string]$b.page -ne $script:curPage)) {
@@ -5888,8 +5892,8 @@ if ($want -eq 'GUI') {
       # beat reuses it; a stale handle still fails loudly at the rect check, which refuses a zero rect.
       $th = $script:prepTerm
       if (($null -eq $th) -or ($th -eq [IntPtr]::Zero)) { $th = Get-Term }
-      Log ('BEAT-T beat=' + $b.id + ' mark=term at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3))
-      Log ('BEAT-T beat=' + $b.id + ' mark=aftergui at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3))
+      if ($script:beatTrace) { Log ('BEAT-T beat=' + $b.id + ' mark=term at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)) }
+      if ($script:beatTrace) { Log ('BEAT-T beat=' + $b.id + ' mark=aftergui at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)) }
       # BEAT-CLOCK (Main, 2 Jan): the pre-type counter starts when the beat's OWN declared actions are
       # done. The beat is not charged for the wait it declares - but BEAT-WAIT-BUDGET caps that wait so
       # the beat cannot hide a still screen inside its own action list.
@@ -5910,7 +5914,7 @@ if ($want -eq 'GUI') {
         if ($fgNow -ne $th) { [void][Win]::ForceForeground($th); Start-Sleep -Milliseconds 900 }
         else { Log ('FOCUS-SKIP already=front beat=' + $b.id) }
       }
-      Log ('BEAT-T beat=' + $b.id + ' mark=afterfocus at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3))
+      if ($script:beatTrace) { Log ('BEAT-T beat=' + $b.id + ' mark=afterfocus at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)) }
       # a windowed mintty puts its own title bar inside the crop (seen on cues 18 and 23 of the first
       # lecture-five take). maximise and assert the rect before typing, and say so in the log.
       if ($th -ne [IntPtr]::Zero) {
