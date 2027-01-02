@@ -4773,10 +4773,25 @@ if ($want -eq 'GUI') {
       }
     }
     $declaredSec = [math]::Round($declaredMs / 1000.0, 2)
-    Log ('BEAT-WAIT beat=' + $b.id + ' declared=' + $declaredSec + 's actions=[' + $declaredList + ']')
+    # WAIT-ALLOWANCE (Main, 2 Jan): a wait is not always a still screen - waiting for a command's output to
+    # land is content. A beat that needs a longer declared wait says so and says why: `waitAllowance`
+    # (seconds) and `waitReason`. The allowance raises that beat's limit, never above the absolute ceiling
+    # of 4.0 s, and both numbers and the reason are printed whether the beat passes or fails. A beat that
+    # uses the exception is flagged for the eye read at t_start+2.0 and goes in the gates table.
+    $allowMs = 0
+    if ($b.waitAllowance) { $allowMs = [int]([double]$b.waitAllowance * 1000) }
+    if ($allowMs -gt 4000) { $allowMs = 4000 }
+    $allowSec = [math]::Round($allowMs / 1000.0, 2)
+    $waitReason = [string]$b.waitReason
+    $limitMs = 1500
+    if ($allowMs -gt $limitMs) { $limitMs = $allowMs }
+    Log ('BEAT-WAIT beat=' + $b.id + ' declared=' + $declaredSec + 's allowance=' + $allowSec + 's reason=[' + $waitReason + '] actions=[' + $declaredList + ']')
     $beatTypes = [bool](($b.lines -and @($b.lines).Count -gt 0) -or (@($b.gui | Where-Object { ([string]$_).StartsWith('typeat:') }).Count -gt 0))
-    if ($beatTypes -and ($declaredMs -gt 1500)) {
-      throw ('BEAT-WAIT-BUDGET ' + $b.id + ': the beat declares ' + $declaredSec + ' s of pre-typing actions (limit 1.5 s, actions=[' + $declaredList + ']) - a still screen hidden inside the beat''s own action list')
+    if ($beatTypes -and ($allowMs -gt 1500)) {
+      Log ('WAIT-EXCEPTION beat=' + $b.id + ' declared=' + $declaredSec + 's allowance=' + $allowSec + 's reason=[' + $waitReason + '] - read the frame at t_start+2.0 by eye and put it in the gates table')
+    }
+    if ($beatTypes -and ($declaredMs -gt $limitMs)) {
+      throw ('BEAT-WAIT-BUDGET ' + $b.id + ': the beat declares ' + $declaredSec + ' s of pre-typing actions (limit ' + [math]::Round($limitMs / 1000.0, 2) + ' s, allowance=' + $allowSec + ' s reason=[' + $waitReason + '], actions=[' + $declaredList + ']) - a still screen hidden inside the beat''s own action list')
     }
     $prepT0 = Get-Date
     if ($b.lines -and @($b.lines).Count -gt 0) {
