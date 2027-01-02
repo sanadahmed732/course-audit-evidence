@@ -5849,6 +5849,21 @@ if ($want -eq 'GUI') {
         $trPre = New-Object 'Win+RECT'
         $preOk = $false
         try { $preOk = [Win]::GetWindowRect($th, [ref]$trPre) } catch { $preOk = $false }
+        # ZERO-RECT (Main, 2 Jan, run 53279098278): a zero rect is not a small window, it is a
+        # measurement that did not happen - and this branch logged "rect=0,0,0,0 ok=True" because the
+        # skip had decided from an earlier read while the log printed a fresh, empty one. One re-read is
+        # allowed; a second zero fails loudly, naming the handle and the window, so the reader knows
+        # which window could not be measured. ok now means measured-and-compared, never "no exception".
+        if ($preOk -and ($trPre.Right -le 0) -and ($trPre.Bottom -le 0)) {
+          Start-Sleep -Milliseconds 250
+          try { $preOk = [Win]::GetWindowRect($th, [ref]$trPre) } catch { $preOk = $false }
+          Log ('TERMFIT-REREAD beat=' + $b.id + ' hwnd=' + $th + ' rect=' + $trPre.Left + ',' + $trPre.Top + ',' + $trPre.Right + ',' + $trPre.Bottom + ' ok=' + $preOk)
+        }
+        if ((-not $preOk) -or (($trPre.Right -le 0) -and ($trPre.Bottom -le 0))) {
+          $ttlZ = ''
+          try { $ttlZ = [string][Win]::TitleOf($th) } catch { }
+          throw ('TERMFIT-ZERO ' + $b.id + ': the terminal window rect could not be measured (hwnd=' + $th + ' title=[' + $ttlZ + ']) - a zero rect is not a fitted window')
+        }
         if ($preOk) {
           if ($TakeMode -eq 'full') {
             if ($trPre.Left -le 2 -and $trPre.Top -le 2 -and $trPre.Right -ge 1918 -and $trPre.Bottom -ge 1076) { $tfOk = $true }
@@ -5857,6 +5872,8 @@ if ($want -eq 'GUI') {
           }
         }
         if ($tfOk) {
+          # the log must print the rect the verdict was made from, not a fresh empty one
+          $tr.Left = $trPre.Left; $tr.Top = $trPre.Top; $tr.Right = $trPre.Right; $tr.Bottom = $trPre.Bottom
           Log ('TERMFIT-SKIP rect=' + $trPre.Left + ',' + $trPre.Top + ',' + $trPre.Right + ',' + $trPre.Bottom + ' already fitted')
         }
         for ($tf = 0; $tf -lt 4; $tf++) {
@@ -5880,6 +5897,12 @@ if ($want -eq 'GUI') {
           Start-Sleep -Milliseconds 500
           try {
             [void][Win]::GetWindowRect($th, [ref]$tr)
+            if (($tr.Right -le 0) -and ($tr.Bottom -le 0)) {
+              $ttlI = ''
+              try { $ttlI = [string][Win]::TitleOf($th) } catch { }
+              Log ('TERMFIT-ZERO-INLOOP beat=' + $b.id + ' hwnd=' + $th + ' title=[' + $ttlI + '] - a zero rect cannot pass')
+              continue
+            }
             # lecture 44: the window is fitted to the page's footage rectangle (1680x640, aspect
             # 2.625), so it covers the width and the top of the screen and stops at 777 - it does
             # not reach the bottom edge on purpose. The take is cropped to this window, so the
