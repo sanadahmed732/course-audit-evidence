@@ -188,6 +188,52 @@ function Get-ProbeContainment {
 # the next beat, and once at take end for the LAST beat. Until this existed the final beat of every
 # film was never judged: no exit code, no phrase assertion, and a lecture could end on a failed command
 # and still be called PASS.
+function Write-BeatSlice {
+  # BEAT-SLICE (Main, 1 Jan): one JSON object per beat, one line per object, appended as the run goes
+  # so a killed run still leaves the beats it reached. The content line re-derives a beat's assertion
+  # from this instead of parsing a 200 KB session log with a regex and attributing the wrong slice to
+  # the wrong beat - a mistake this project has already paid for. Emitted on film runs and in probe
+  # mode (PROBE- prefix), because the part-two capture is a probe and a slice file that only appears
+  # on film runs would be useless for the case it exists for.
+  try {
+    if (-not $script:lastBeatId) { return }
+    if ($script:slicedBeats -contains [string]$script:lastBeatId) { return }
+    if (-not $script:slicePath) {
+      $sliceName = 'BEAT-SLICES.jsonl'
+      if ($script:probeMode) { $sliceName = 'PROBE-BEAT-SLICES.jsonl' }
+      $script:slicePath = Join-Path $OutDir $sliceName
+    }
+    $from = [int]$script:beatAssertFrom
+    $text = ''
+    $to = $from
+    if ($script:sessionLog -and (Test-Path -LiteralPath $script:sessionLog)) {
+      $all = @(Get-Content -LiteralPath $script:sessionLog -ErrorAction SilentlyContinue)
+      $to = $all.Count
+      if ($from -ge 0 -and $from -lt $all.Count) {
+        $sliceLines = @($all[$from..($all.Count - 1)])
+        # the slice is written while the NEXT beat has already logged its BEAT_START; that line belongs
+        # to the next beat, and a slice that carries it would hand the content line the wrong boundary
+        while ($sliceLines.Count -gt 0 -and ([string]$sliceLines[$sliceLines.Count - 1]) -match '^\s*BEAT_START=') {
+          $sliceLines = @($sliceLines[0..($sliceLines.Count - 2)])
+        }
+        $text = ($sliceLines -join "`n")
+      }
+    }
+    $obj = [ordered]@{
+      beat     = [string]$script:lastBeatId
+      cmd      = (@($script:lastBeatLines) -join ' ; ')
+      exit     = (@($script:lastBeatCodes) -join ',')
+      chars    = $text.Length
+      log_from = $from
+      log_to   = $to
+      slice    = $text
+    }
+    ($obj | ConvertTo-Json -Compress -Depth 4) | Add-Content -LiteralPath $script:slicePath -Encoding utf8
+    $script:slicedBeats += [string]$script:lastBeatId
+    Log ('BEAT-SLICE beat=' + $script:lastBeatId + ' chars=' + $text.Length + ' log=' + $from + '-' + $to + ' file=' + $script:slicePath)
+  } catch { Log ('BEAT-SLICE-FAIL beat=' + [string]$script:lastBeatId + ' ' + $_.Exception.Message) }
+}
+
 function Check-BeatOutcome {
 # COMMAND-ERROR (Main, 30 Dec): read the exit statuses the PREVIOUS beat's commands wrote to
 # disk, before this beat's screen is touched. A command that failed in the film fails the take
@@ -198,6 +244,10 @@ try {
     if ($script:exitSeen -lt 0) { $script:exitSeen = $codes.Count }
     $newCodes = @($codes | Select-Object -Skip $script:exitSeen)
     $script:exitSeen = $codes.Count
+    $script:lastBeatCodes = @($newCodes | ForEach-Object { ([string]$_).Trim() })
+    # BEAT-SLICE here, not at the end of the function: a beat whose exit codes fail the take throws
+    # below, and that is exactly the beat whose output the content line needs to see
+    Write-BeatSlice
     $bad = @($newCodes | Where-Object { [int](([string]$_).Trim()) -ne 0 })
     if ($bad.Count -gt 0) {
       # allow_fail DECLARES THE CODE (Main, 30 Dec): dbt build exits non-zero whenever a test
@@ -2097,6 +2147,11 @@ Log 'REC=started'
 Start-Sleep -Seconds 1
 
 $script:timings = @()
+$script:slicePath = $null
+$script:slicedBeats = @()
+$script:lastBeatCodes = @()
+$script:lastOpenPath = ''
+$script:openPathsSinceClose = @()
 
 # A file written through a format string is not evidence of what the file says: printf eats "% s"
 # and leaves a corrupt learner copy. So every line that writes a file is read back from disk and
@@ -3298,10 +3353,41 @@ function Type-Line([string]$t, [int]$d = 30) {
     }
   } catch { Log ('STRAY-KILL-FAIL ' + $_.Exception.Message) }
   Start-Sleep -Milliseconds 250
+  # CLEAR-AT-TYPE (Main, 1 Jan): the deferred clear lands here, at the instant the first character of
+  # the beat goes in, so the screen during the wait was the previous command's output.
+  if ($script:clearBeforeType) {
+    $script:clearBeforeType = $false
+    try {
+      Clear-Term $target
+      Clear-Term $target
+      if ($script:clearBeforeTypeB -and $script:winB -ne [IntPtr]::Zero) {
+        Clear-Term $script:winB
+        Clear-Term $script:winB
+        $script:clearBeforeTypeB = $false
+      }
+      Log ('TERMCLEAR-AT-TYPE beat=' + [string]$script:curBeat + ' at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3))
+    } catch { Log ('TERMCLEAR-AT-TYPE-FAIL ' + $_.Exception.Message) }
+  }
   [Keys]::PostText($target, $t, $d)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
+  # PRETYPE-GAP (Main, 1 Jan): the first typed character of a beat must land within 2 s of its
+  # BEAT_START. Take 53041727683 spent 12-29 s on all 44 commands between BEAT_START and the first
+  # character - time the film cannot cut, because build_held seeks rather than trims. That is a
+  # harness failure at the moment it happens, naming the beat, not a count for a gate afterwards.
+  # a line typed BEFORE this beat's BEAT_START (the off-camera cd) is not the beat's first character:
+  # it must not consume the flag, or the real first line would never be measured
+  if ($script:beatFirstType -and ($null -ne $script:beatStartAt) -and ([double]$el -ge [double]$script:beatStartAt)) {
+    $script:beatFirstType = $false
+    if ($true) {
+      $ptGap = [math]::Round(([double]$el - [double]$script:beatStartAt), 2)
+      Log ('PRETYPE-GAP beat=' + [string]$script:curBeat + ' gap=' + $ptGap + 's at=' + $el)
+      if ($ptGap -gt 2.0) {
+        throw ('PRETYPE-GAP ' + [string]$script:curBeat + ': ' + $ptGap + 's between BEAT_START and the first typed character (limit 2.0). The wait belongs before BEAT_START, not inside the beat.')
+      }
+    }
+  }
   $script:beatTypedTexts += ,([string]$t)
   # one line per typed line, so the log says which rate the take actually used and where it came from
   Log ('TYPE-RATE beat=' + [string]$script:curBeat + ' chars=' + $t.Length + ' typeMs=' + [string]$script:typeRateSrc + ' perChar=' + $d)
@@ -3887,9 +3973,43 @@ if ($want -eq 'PROBE') {
         $script:termCwd = $wantCwd
       }
     }
+    # PROMPT-BAND-CALIBRATE (Main, 1 Jan): once per session, before the first beat writes its
+    # BEAT_START. Take 53041727683 spent 21 s at the open in prompt-band struggle (two CLEAR-FALLBACK
+    # ctrl-l retries) and the gate counted it as a success, because nothing measures the time before
+    # the first character. A band that cannot be established is a harness error here, at the moment it
+    # happens, not a finding an hour later.
+    if (-not $script:promptBandCalibrated) {
+      $script:promptBandCalibrated = $true
+      $calH = Get-Term
+      if ($calH -ne [IntPtr]::Zero) {
+        $calT0 = Get-Date
+        $cal = 'none'
+        try { $cal = [string](Wait-Ready $calH $true 20000 -long) } catch { $cal = 'error:' + $_.Exception.Message }
+        $calWaited = [math]::Round(((Get-Date) - $calT0).TotalSeconds, 2)
+        Log ('PROMPT-BAND-CALIBRATE at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3) + ' result=' + $cal + ' waited=' + $calWaited)
+        if (($cal -ne 'ok') -and ($cal -ne 'blank')) {
+          throw ('PROMPT-BAND-NOT-ESTABLISHED at session start (result=' + $cal + ' waited=' + $calWaited + 's): the prompt band has to be readable before the first beat writes BEAT_START, or every beat pays for it')
+        }
+      }
+    }
+    # PRE-BEAT-WAIT (Main, 1 Jan): wait for the band BEFORE BEAT_START, so the beat's own span begins
+    # when the screen is ready to type. The wait still happens in the recording, but it belongs to the
+    # previous beat's tail, where the previous command's output is the thing on screen.
+    $pbH = Get-Term
+    if ($pbH -ne [IntPtr]::Zero) {
+      $pbT0 = Get-Date
+      $pbWant = [bool]($b.lines -and @($b.lines).Count -gt 0)
+      $pb = 'none'
+      try { $pb = [string](Wait-Ready $pbH $pbWant 8000) } catch { $pb = 'error' }
+      Log ('PRE-BEAT-WAIT beat=' + $b.id + ' result=' + $pb + ' waited=' + [math]::Round(((Get-Date) - $pbT0).TotalSeconds, 2))
+    }
     $script:beatReadyOk = $false
+    $script:clearBeforeType = $false
+    $script:clearBeforeTypeB = $false
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
+    $script:beatStartAt = $startAt
+    $script:beatFirstType = $true
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
     # judge the PREVIOUS beat before this one touches the screen (and once more at take end for the last)
     Check-BeatOutcome
@@ -4468,9 +4588,43 @@ if ($want -eq 'GUI') {
         $script:termCwd = $wantCwd
       }
     }
+    # PROMPT-BAND-CALIBRATE (Main, 1 Jan): once per session, before the first beat writes its
+    # BEAT_START. Take 53041727683 spent 21 s at the open in prompt-band struggle (two CLEAR-FALLBACK
+    # ctrl-l retries) and the gate counted it as a success, because nothing measures the time before
+    # the first character. A band that cannot be established is a harness error here, at the moment it
+    # happens, not a finding an hour later.
+    if (-not $script:promptBandCalibrated) {
+      $script:promptBandCalibrated = $true
+      $calH = Get-Term
+      if ($calH -ne [IntPtr]::Zero) {
+        $calT0 = Get-Date
+        $cal = 'none'
+        try { $cal = [string](Wait-Ready $calH $true 20000 -long) } catch { $cal = 'error:' + $_.Exception.Message }
+        $calWaited = [math]::Round(((Get-Date) - $calT0).TotalSeconds, 2)
+        Log ('PROMPT-BAND-CALIBRATE at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3) + ' result=' + $cal + ' waited=' + $calWaited)
+        if (($cal -ne 'ok') -and ($cal -ne 'blank')) {
+          throw ('PROMPT-BAND-NOT-ESTABLISHED at session start (result=' + $cal + ' waited=' + $calWaited + 's): the prompt band has to be readable before the first beat writes BEAT_START, or every beat pays for it')
+        }
+      }
+    }
+    # PRE-BEAT-WAIT (Main, 1 Jan): wait for the band BEFORE BEAT_START, so the beat's own span begins
+    # when the screen is ready to type. The wait still happens in the recording, but it belongs to the
+    # previous beat's tail, where the previous command's output is the thing on screen.
+    $pbH = Get-Term
+    if ($pbH -ne [IntPtr]::Zero) {
+      $pbT0 = Get-Date
+      $pbWant = [bool]($b.lines -and @($b.lines).Count -gt 0)
+      $pb = 'none'
+      try { $pb = [string](Wait-Ready $pbH $pbWant 8000) } catch { $pb = 'error' }
+      Log ('PRE-BEAT-WAIT beat=' + $b.id + ' result=' + $pb + ' waited=' + [math]::Round(((Get-Date) - $pbT0).TotalSeconds, 2))
+    }
     $script:beatReadyOk = $false
+    $script:clearBeforeType = $false
+    $script:clearBeforeTypeB = $false
     $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
     $script:beats++
+    $script:beatStartAt = $startAt
+    $script:beatFirstType = $true
     Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
     # judge the PREVIOUS beat before this one touches the screen (and once more at take end for the last)
     Check-BeatOutcome
@@ -4546,18 +4700,21 @@ if ($want -eq 'GUI') {
       $thp = Get-Term
       if ($thp -ne [IntPtr]::Zero) {
         [void](Fit-Term $thp)
-        Clear-Term $thp
-        Clear-Term $thp
+        # CLEAR-AT-TYPE (Main, 1 Jan): this used to clear the terminal here - before the prompt wait
+        # and before the typing - so the learner watched a cleared screen with a cursor for the whole
+        # wait: 12 to 29 s on 44 of 44 commands in take 53041727683, 39% of the take, in the lecture
+        # whose point is that nobody is left watching a dead screen. The clear is deferred to the
+        # instant the first character of this beat is typed (Type-Line), so the previous command's
+        # output stays on screen through the wait and the voice explains the thing that is showing.
+        $script:clearBeforeType = $true
         # two-window mode: the frame shows BOTH terminals, so a page must open with both cleared.
         # Clearing one left the other showing the previous page's sentinel echo, and once a mangled
         # echo with "command not found", in shot.
         if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
-          Clear-Term $script:winB
-          Clear-Term $script:winB
-          Log ('TERMCLEAR-PRE-B=' + $b.id)
+          $script:clearBeforeTypeB = $true
+          Log ('TERMCLEAR-DEFERRED-B=' + $b.id)
         }
-        Start-Sleep -Milliseconds 300
-        Log ('TERMCLEAR-PRE=' + $b.id)
+        Log ('TERMCLEAR-DEFERRED=' + $b.id)
         # TWOWIN-THIN (Main, 29 Dec): a two-window take once recorded a right-hand window one
         # character wide and nothing in the log complained. Measure both halves on every beat.
         if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
@@ -4670,6 +4827,32 @@ if ($want -eq 'GUI') {
               Log ('GUIWARM-LATE ready hwnd=' + $script:codeHwnd + ' title=' + [Win]::TitleOf($script:codeHwnd))
             }
           }
+          # EDITOR-CLOSE-ALL (Main, 1 Jan): the open path proves only that A FILE OPENED. If the file is
+          # already in a tab from an earlier beat, Ctrl+P jumps to that tab and VS Code does not reload
+          # it from disk, so a beat that shows a planted file films the pre-plant version while the log
+          # says opened=True - 17.7 s of the lecture's payoff would be a lie with a green log. Close the
+          # editors first, but ONLY when this beat's target is not the file the previous beat opened: a
+          # beat that continues on the same file must not flash an empty editor in the middle of a hold.
+          $prevOpen = [string]$script:lastOpenPath
+          $sameAsPrev = ($prevOpen -ne '') -and ($prevOpen -ieq [string]$winPath)
+          if ($sameAsPrev) {
+            Log ('EDITOR-CLOSE-SKIP beat=' + [string]$b.id + ' reason=same-file-as-previous path=' + $winPath)
+          } elseif ($script:codeHwnd -eq [IntPtr]::Zero) {
+            # a silent branch here is how the next wrong frame gets a green log: say why nothing closed
+            Log ('EDITOR-CLOSE-SKIP beat=' + [string]$b.id + ' reason=no-editor-window')
+          } else {
+            $known = @($script:openPathsSinceClose)
+            try {
+              [void][Win]::ForceForeground($script:codeHwnd)
+              Start-Sleep -Milliseconds 250
+              [System.Windows.Forms.SendKeys]::SendWait('^k')
+              Start-Sleep -Milliseconds 150
+              [System.Windows.Forms.SendKeys]::SendWait('w')
+              Start-Sleep -Milliseconds 700
+              $script:openPathsSinceClose = @()
+              Log ('EDITOR-CLOSED-ALL beat=' + [string]$b.id + ' tabs=' + $known.Count + ' known=' + (($known | Select-Object -Unique) -join ','))
+            } catch { Log ('EDITOR-CLOSED-ALL-FAIL beat=' + [string]$b.id + ' ' + $_.Exception.Message) }
+          }
           FocusCode
           Start-Sleep -Milliseconds 600
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
@@ -4723,6 +4906,8 @@ if ($want -eq 'GUI') {
               Start-Sleep -Milliseconds 1500
             }
             Log ('GUI=quickopen ' + $rel + ' opened=' + $opened + ' tries=' + $pl)
+            # what the log says was open, so a later beat can decide whether it must close first
+            if ($opened) { $script:lastOpenPath = [string]$winPath; $script:openPathsSinceClose += [string]$winPath }
             if (-not $opened) {
               # a failed comparison is not proof the file is closed. ask the window before repairing:
               # relaunching over an editor that already holds the file is how a good take becomes an untitled buffer.
