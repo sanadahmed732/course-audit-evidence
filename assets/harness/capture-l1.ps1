@@ -3421,11 +3421,18 @@ function Type-Line([string]$t, [int]$d = 30) {
   # short wait - the 8 s is for the first read on an unknown screen, not for every command.
   $wd = 8000
   if ($script:beatReadyOk) { $wd = 2000 }
+  if ($script:prepPromptOk) {
+    # PREP-PROMPT-OK: the prep block waited for this prompt after clearing the screen, a moment ago and
+    # before the beat's clock started. Waiting again here put 1.6-2 s of dead screen inside the beat.
+    $script:prepPromptOk = $false
+    Log ('PROMPTWAIT-SKIP beat=' + [string]$script:curBeat + ' reason=prep-already-waited')
+  } else {
   try { Wait-Ready $target (Line-Is-Command $t) $wd } catch {
     # a program that owns the input line is a FAIL, not a warning: this catch used to swallow
     # every guard and the next command was typed into the running program anyway.
     if ($_.Exception.Message -like 'CMD-STILL-RUNNING*') { throw }
     Log ('PROMPTWAIT-NONFATAL: ' + $_.Exception.Message)
+  }
   }
   # STRAY-KILL (Main, 27 Dec): whatever arrived while the prompt wait timed out is still sitting on
   # the input line, and the command is then typed after it, so bash reads one line of stray bytes
@@ -4755,6 +4762,9 @@ if ($want -eq 'GUI') {
           $script:clearBeforeTypeB = $false
           try { Clear-Term $script:winB } catch { }
         }
+        # PREP-PROMPT-OK: the wait after the clear has just proved the prompt is up, so the typing path
+        # does not wait a second time for the same thing inside the beat.
+        $script:prepPromptOk = $true
         Log ('PREP-CLEARED beat=' + $b.id + ' at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3))
       }
     }
@@ -5809,13 +5819,39 @@ if ($want -eq 'GUI') {
       # what the terminal owned BEFORE this beat typed.
       $script:procBaseBefore = @()
       try { if ($th -ne [IntPtr]::Zero) { $script:procBaseBefore = @(Get-DescendantPids ([Win]::PidOf($th))) } } catch { $script:procBaseBefore = @() }
-      if ($th -ne [IntPtr]::Zero) { [void][Win]::ForceForeground($th); Start-Sleep -Milliseconds 900 }
+      if ($th -ne [IntPtr]::Zero) {
+        # FOCUS-ALREADY (Main, 2 Jan): a 900 ms sleep was paid to bring forward a window that was
+        # already in front - prep had just focused it. Sleep only when the focus actually changes.
+        $fgNow = [IntPtr]::Zero
+        try { $fgNow = [Win]::GetForegroundWindow() } catch { }
+        if ($fgNow -ne $th) { [void][Win]::ForceForeground($th); Start-Sleep -Milliseconds 900 }
+        else { Log ('FOCUS-SKIP already=front beat=' + $b.id) }
+      }
       # a windowed mintty puts its own title bar inside the crop (seen on cues 18 and 23 of the first
       # lecture-five take). maximise and assert the rect before typing, and say so in the log.
       if ($th -ne [IntPtr]::Zero) {
         $tfOk = $false
         $tr = New-Object 'Win+RECT'
+        # TERMFIT-SKIP (Main, 2 Jan, run 53278470949): this per-beat fit ran four ShowWindow/SetWindowPos
+        # passes with 300-500 ms sleeps on every terminal beat - about 3 s - even when the window was
+        # already exactly where the prep had just put it. That 3 s landed inside the beat, after
+        # BEAT_START, and the first character paid for it. The rect is measured first: a window that is
+        # already fitted keeps its fit and the check still runs below.
+        $trPre = New-Object 'Win+RECT'
+        $preOk = $false
+        try { $preOk = [Win]::GetWindowRect($th, [ref]$trPre) } catch { $preOk = $false }
+        if ($preOk) {
+          if ($TakeMode -eq 'full') {
+            if ($trPre.Left -le 2 -and $trPre.Top -le 2 -and $trPre.Right -ge 1918 -and $trPre.Bottom -ge 1076) { $tfOk = $true }
+          } else {
+            if ($trPre.Left -le 8 -and $trPre.Top -le 8 -and $trPre.Right -ge 1912 -and $trPre.Bottom -ge 760 -and $trPre.Bottom -le 800) { $tfOk = $true }
+          }
+        }
+        if ($tfOk) {
+          Log ('TERMFIT-SKIP rect=' + $trPre.Left + ',' + $trPre.Top + ',' + $trPre.Right + ',' + $trPre.Bottom + ' already fitted')
+        }
         for ($tf = 0; $tf -lt 4; $tf++) {
+          if ($tfOk) { break }
           try { [void][Win]::ShowWindow($th, 9) } catch { }
           Start-Sleep -Milliseconds 300
           if ($twoWin -and $script:winB -ne [IntPtr]::Zero) {
