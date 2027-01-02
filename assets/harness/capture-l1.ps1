@@ -5309,8 +5309,17 @@ if ($want -eq 'GUI') {
             }
           } else { throw 'FITCODE-NO-WINDOW' }
         } elseif ($st -eq 'termfocus') {
+      # TERMFOCUS-SKIP (Main, 2 Jan, run 53279098278): the prep already brought the terminal forward, and
+      # this action then paid ForceForeground plus a 700 ms sleep to do it again - 1 s of the beat's clock
+      # spent on a window that was already in front.
+      $fgPre = [IntPtr]::Zero
+      try { $fgPre = [Win]::GetForegroundWindow() } catch { }
+      if ($fgPre -eq $termHwnd) {
+        Log ('TERMFOCUS-SKIP already=front beat=' + [string]$b.id)
+      } else {
       try { [void][Win]::ForceForeground($termHwnd) } catch { }
       Start-Sleep -Milliseconds 700
+      }
       $fgw = [Win]::GetForegroundWindow()
       $fgOk = ($fgw -eq $termHwnd)
       Log ('TERMFOCUS=' + $fgOk + ' fg=' + $fgw + ' term=' + $termHwnd + ' editor=' + $script:codeHwnd)
