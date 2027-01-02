@@ -175,3 +175,27 @@ and kept as `L16P0-planted-taskbar.png`): the real frame's status bar gives `row
 below=23.6 verdict=chrome-dark` in full mode and `verdict=fail` in crop; a copy of that frame with 40
 lit rows (luminance 235) planted at the bottom gives `row=1039 above=18.9 below=235 verdict=fail` in
 both modes. The rule does not pass a taskbar; it stops calling a dark status bar one.
+
+## 16. PRECHECK-NAMES-THE-BEATS (a refusal has to say which beats and why)
+Run 53270828294 was refused by the beatset precheck and `out/PRECHECK.txt` recorded only
+`BEATSET-PRECHECK FAIL` with no beats and no reason. The checker's messages carry the cue text, which
+is Arabic, and on the runner's non-UTF-8 console the print of the first failing line killed the process
+before the summary: the loader's recorder then had nothing to record. A refusal nobody can act on is the
+same defect as a gate that passes without measuring. `scripts/check-beatset-text.py` now reconfigures
+stdout to UTF-8 (`STDOUT-UTF8`), so the four `CUE-PROMISES-NO-ASSERTION` lines reach the file.
+Evidence: the same beatset through the same checker now prints
+`CUE-PROMISES-NO-ASSERTION beat=16_06`, `17_06`, `20b_01`, `21_05` and `BEATSET-TEXT … cue_promises=4 failed=4`.
+
+## 17. VERDICT-NOT-INHERITED and VERDICT-RUN-ID (a verdict belongs to the run that wrote it)
+`capture/l16p1` was cut from `capture/l16` and began life carrying `out/VERDICT.txt` reading
+`PASS run=53041727683 …` from 31 December. The precheck exits before the loader's freshness test, so a
+refused run left that PASS on the branch, and any reader that took the file at face value would have
+called the branch green. Two changes, both in `scripts/capture-l1.ps1`:
+- `VERDICT-NOT-INHERITED`: both `VERDICT.txt` and `PROBE-VERDICT.txt` are removed at the top of the
+  loader, before anything can fail, so a run that never writes its own verdict leaves none at all.
+  Logged as `VERDICT-CLEARED <name> - inherited from an earlier run, not this one`.
+- `VERDICT-RUN-ID`: freshness by timestamp is not identity. A verdict must name this run
+  (`run=<GITHUB_RUN_ID>`); anything else is logged as `VERDICT-WRONG-RUN` and read as no verdict.
+Evidence: a verdict naming run 53041727683 is ignored under run 53270828294, the matching one is read,
+`run=532708282941` does not match 53270828294, and an empty file stays empty. In a stand-in tree the
+loader clears an inherited PASS before the precheck runs and leaves no verdict behind when it refuses.
