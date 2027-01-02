@@ -177,8 +177,22 @@ if (-not $vCore.StartsWith('PASS')) {
   Write-Host 'STEP-FAIL the harness did not leave a PASS verdict'
   exit 1
 }
-if (-not (Test-Path -LiteralPath (Join-Path $outDir $clipName))) {
-  Write-Host ('STEP-FAIL no out/' + $clipName + ' on the branch')
+# NO-VIDEO-IN-A-PUBLIC-REPO (Main, 2 Jan): this repository is public, and a committed take is a whole
+# lecture that anyone can download without registering. The recording is moved out of out/ into the
+# runner's own temp directory as soon as the verdict has been read, so the commit step only ever sees
+# text evidence - verdict, session log, gate tables, hashes. VERDICT.txt still names the take and its
+# md5, so a verdict stays tied to the exact recording it describes; the file itself stays in the runner.
+$clipDir = $outDir
+if ($env:RUNNER_TEMP) { $clipDir = $env:RUNNER_TEMP }
+if ($clipDir -ne $outDir) {
+  $clipSrc = Join-Path $outDir $clipName
+  if (Test-Path -LiteralPath $clipSrc) {
+    Move-Item -LiteralPath $clipSrc -Destination (Join-Path $clipDir $clipName) -Force
+    Write-Host ('CLIP-MOVED ' + $clipName + ' -> ' + $clipDir + ' (runner only, never committed)')
+  }
+}
+if (-not (Test-Path -LiteralPath (Join-Path $clipDir $clipName))) {
+  Write-Host ('STEP-FAIL no ' + $clipName + ' in ' + $clipDir)
   exit 1
 }
 
