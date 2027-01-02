@@ -5829,6 +5829,7 @@ if ($want -eq 'GUI') {
       # its explorer edge and its toasts cannot appear inside the crop
       if ($script:codeHwnd -ne [IntPtr]::Zero) { try { [void][Win]::ShowWindow($script:codeHwnd, 6) } catch { }; Start-Sleep -Milliseconds 600 }
       $th = Get-Term
+      Log ('BEAT-T beat=' + $b.id + ' mark=aftergui at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3))
       # PROC-BASE-BEFORE-BEAT (31 Dec): the process-tree baseline was captured at the START OF THE WAIT,
       # by which time the beat's command was already running - so the command's own process sat in the
       # baseline, `live` was always empty, and proc-tree never fired once: proc_seen=False on every beat
@@ -5844,6 +5845,7 @@ if ($want -eq 'GUI') {
         if ($fgNow -ne $th) { [void][Win]::ForceForeground($th); Start-Sleep -Milliseconds 900 }
         else { Log ('FOCUS-SKIP already=front beat=' + $b.id) }
       }
+      Log ('BEAT-T beat=' + $b.id + ' mark=afterfocus at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3))
       # a windowed mintty puts its own title bar inside the crop (seen on cues 18 and 23 of the first
       # lecture-five take). maximise and assert the rect before typing, and say so in the log.
       if ($th -ne [IntPtr]::Zero) {
