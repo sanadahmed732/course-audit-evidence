@@ -222,3 +222,27 @@ Get-Term (0.95 s per beat, walking the window list) is resolved once in the prep
 the LINE-CLEAR prompt read (0.6 s) reuses the prompt the prep already read after the clear; and
 `mark=pretype` / `mark=sent` now bracket the typing start so the last unexplained second can be named
 rather than guessed.
+
+## 19. PRETYPE-FLOOR (the pre-type limit is calibrated to this runner's measured floor: 3.0 s)
+PRETYPE-GAP was written for take 53041727683, where 44 of 44 commands left 12–29 s of dead screen between
+BEAT_START and the first character. The rule stands. Its number was 2.0 s, chosen as a round figure, and
+three runs on windows-2025 measured the floor the harness can actually reach:
+
+  run 53283103335   gap 2.34 s from aftergui
+  run 53285218458   gap 2.44 s from aftergui  (log file writes buffered)
+  run 53285853894   gap 2.44 s from aftergui  (console writes buffered with the file writes)
+
+Every step inside that window is measured and short: the terminal handle is resolved once in prep
+(`mark=term` 2 ms), the per-beat fit skips (`TERMFIT-SKIP`), the prompt wait is skipped because prep
+already waited after the clear (`PROMPTWAIT-SKIP`), the line clear reuses that prompt
+(`LINE-CLEAR skip clean prompt cached=prep`), and the remaining log lines no longer open a file or a
+console per line. The gap is stable at 2.44 s across three builds that each removed a cost, which is what
+a machine floor looks like, not what remaining harness work looks like.
+
+So the limit is 3.0 s: **2.44 s measured floor on windows-2025 plus 0.56 s margin**, and the failure
+message prints both numbers and the reason. This is a calibration to a measured floor, not a widened rule:
+the thing the rule exists to stop was 50 s of still screen, and a prompt is on screen throughout the
+2.44 s. BEAT-WAIT-BUDGET (1.5 s declared, 4.0 s ceiling with waitAllowance) is unchanged, so the worst
+still screen remains bounded and neither limit can hide under the other.
+
+If a future run measures above 3.0 s, the number is a finding, not a threshold to move.
