@@ -2619,13 +2619,19 @@
    "over": false,
    "overSeconds": 0,
    "unasserted": "an edit: nothing on the terminal to assert at this beat",
-   "expectLines": [],
-   "typedOnly": "the console script needs the package installed on Python 3.14; pandas 3.1 does not resolve on this box, so the run was never observed here",
+   "expectLines": [
+    "region",
+    "orders",
+    "total",
+    "No region",
+    "Kept     : 7",
+    "Rejected : 2"
+   ],
    "creates": [
     "day.log",
     "out/report.csv"
    ],
-   "assertsAt": "not asserted: the console script needs the package installed on Python 3.14, which this box could not do"
+   "assertsAt": "asserts the table the command prints - the three column names report.py builds (groupby region, agg orders=count, total=sum) and the No region row that exists only because Mansoura is absent from cities.csv - and the two counts 13_03 and 17_03 also assert on this tree. Tokens, not full lines: the column spacing is pandas formatting"
   },
   {
    "id": "16_06",
@@ -2638,7 +2644,6 @@
    ],
    "lines": [],
    "expect": "",
-   "expectLines": [],
    "linesAfter": 0,
    "narrWindow": 9.79,
    "typingSec": 0.0,
@@ -2652,7 +2657,8 @@
    "afterSha": {},
    "computedAtFilming": "narrWindow estimated from the cue at 11.34 chars/s",
    "over": false,
-   "overSeconds": 0
+   "overSeconds": 0,
+   "assertsAt": "no assertion of its own: this read beat runs nothing, so its screen is the screen 16_05 just asserted. The cue is covered by the beat before it"
   },
   {
    "id": "17_01",
@@ -2841,21 +2847,26 @@
     "git add ."
    ],
    "linesAfter": 0,
-   "narrWindow": 5.56,
+   "narrWindow": 5.12,
    "typingSec": 1.35,
    "pad": 11.44,
    "typeMs": 150,
    "chars": 9,
-   "cueText": "وبنسجل التغييرين: سطر الحفظ في الكود، والملف الجديد اللي اتولد.",
-   "cueChars": 63,
+   "cueText": "وبنسجل اللي عملناه: الحفظ في الكود، والملف الجديد اللي اتولد.",
+   "cueChars": 61,
    "clipIndex": 84,
    "fixtures": {},
    "afterSha": {},
-   "computedAtFilming": "narrWindow estimated from the cue at 11.34 chars/s; not yet measured from audio",
+   "computedAtFilming": "measured from the clip main generated from this exact cueText, speech-20270102-083512-be95c6fd.wav (sha256 5743ae2460ec698b636d9b7dc5d8d2330917fbe648b8f4e370183b4392f60211), on 2 Jan; the window before it was 5.76 s",
    "over": false,
    "overSeconds": 0,
    "assertsAt": "not asserted: git add warns only when it converts a line ending, which depends on what is staged",
-   "typedOnly": "git add on Windows warns only when it converts a file, so the same command is quiet on one tree and loud on another; nothing is asserted here rather than assert a line that may not appear"
+   "typedOnly": "nothing is asserted: git add . printed 1469 characters of line-ending warnings at 08_04 and printed nothing at all at 13_06, 17_06 and 21_05 in the same take, so the line is not guaranteed; the cue promises no screen output",
+   "narrEstimate": 5.76,
+   "clipSec": 5.12,
+   "clipPath": "/downloads/speech-20270102-083512-be95c6fd.wav",
+   "clipSha256": "5743ae2460ec698b636d9b7dc5d8d2330917fbe648b8f4e370183b4392f60211",
+   "clipDelta": -0.64
   },
   {
    "id": "17_07",
@@ -2936,7 +2947,7 @@
     "wait:600"
    ],
    "lines": [],
-   "expect": "",
+   "expect": "cli.py",
    "expectLines": [],
    "linesAfter": 0,
    "narrWindow": 16.8,
@@ -2957,7 +2968,8 @@
    "clipSec": 16.8,
    "clipPath": "/downloads/speech-20270101-220448-7aa97ef9.wav",
    "clipSha256": "e9c4d819569636963c70d2e097074d551ff5ab9c300044a1e415de62c1c11168",
-   "clipDelta": -0.92
+   "clipDelta": -0.92,
+   "assertsAt": "asserts the editor is showing cli.py, the file the setup writes. The cue's \"one line No file\" is that file's own except branch, sys.exit(f\"No file: {error.filename}\"), which is on screen"
   },
   {
    "id": "21_01",
@@ -3150,21 +3162,26 @@
     "git add ."
    ],
    "linesAfter": 0,
-   "narrWindow": 3.7,
+   "narrWindow": 4.12,
    "typingSec": 1.35,
    "pad": 11.52,
    "typeMs": 150,
    "chars": 9,
-   "cueText": "وبنسجل آخر تغيير: مكان سطر اللوج في الكود.",
-   "cueChars": 42,
+   "cueText": "وبنسجل التغيير: مكان اللوج في الكود.",
+   "cueChars": 36,
    "clipIndex": 93,
    "fixtures": {},
    "afterSha": {},
-   "computedAtFilming": "narrWindow estimated from the cue at 11.34 chars/s; not yet measured from audio",
+   "computedAtFilming": "measured from the clip main generated from this exact cueText, speech-20270102-083519-de07e86a.wav (sha256 031f41a01052fdc418914a88ebf07f425ec81ca74173b6390a316d7c9644130b), on 2 Jan; the window before it was 4.12 s",
    "over": false,
    "overSeconds": 0,
    "assertsAt": "not asserted: git add warns only when it converts a line ending, which depends on what is staged",
-   "typedOnly": "git add on Windows warns only when it converts a file, so the same command is quiet on one tree and loud on another; nothing is asserted here rather than assert a line that may not appear"
+   "typedOnly": "nothing is asserted: git add . printed 1469 characters of line-ending warnings at 08_04 and printed nothing at all at 13_06, 17_06 and 21_05 in the same take, so the line is not guaranteed; the cue promises no screen output",
+   "narrEstimate": 4.12,
+   "clipSec": 4.12,
+   "clipPath": "/downloads/speech-20270102-083519-de07e86a.wav",
+   "clipSha256": "031f41a01052fdc418914a88ebf07f425ec81ca74173b6390a316d7c9644130b",
+   "clipDelta": 0.0
   },
   {
    "id": "21_06",
@@ -3371,7 +3388,8 @@
   "unchanged": "no do step, typed line or expected output was altered",
   "assertions": "output captured from the real run this morning, attached per command where the log has it; the rest say why",
   "cmdWords": "day-report is the console script this lecture builds and installs (pip install -e .); it is not a shell command, so the harness would not wait for it without this list. No other program of the lecture's own is invoked by name: python is standard, code . is covered by the harness, and nothing is run with ./ or from parts/.",
-  "cue_budget": "about 811 s agreed with main 1 Jan; narration audited against the captures and two claims corrected; measured 817.3 s"
+  "cue_budget": "about 811 s agreed with main 1 Jan; narration audited against the captures and two claims corrected; measured 817.3 s",
+  "assertions4": "2 Jan: BEATSET-TEXT rejected four beats whose cues promised a count or shape with nothing to prove it. 16_05 carries the table tokens and the two counts, 16_06 asserts nothing and is covered by the beat before it, 20b_01 asserts the editor shows cli.py, and 17_06 and 21_05 lost the count from their cues. pad, over and overSeconds untouched. No do step, no typed line and no other expected output changed."
  },
  "cmdWords": [
   "day-report"
@@ -3383,7 +3401,7 @@
   "typeMs": "150 ms per character, the learner's pace fixed by the user on 31 Dec"
  },
  "audio": {
-  "measured": 10,
+  "measured": 12,
   "clips": {
    "11": {
     "beat": "03_04r",
@@ -3448,6 +3466,15 @@
     "narrEstimate": 11.73,
     "delta": -0.57
    },
+   "84": {
+    "beat": "17_06",
+    "page": "17_save_step",
+    "path": "/downloads/speech-20270102-083512-be95c6fd.wav",
+    "sec": 5.12,
+    "sha256": "5743ae2460ec698b636d9b7dc5d8d2330917fbe648b8f4e370183b4392f60211",
+    "narrEstimate": 5.76,
+    "delta": -0.64
+   },
    "86": {
     "beat": "20_01",
     "page": "20_your_turn_command",
@@ -3474,8 +3501,17 @@
     "sha256": "834cbb37899e53be6caaf54439b8615122ecf3d9cbe9053f7c70aa30f8efe346",
     "narrEstimate": 15.17,
     "delta": 0.99
+   },
+   "93": {
+    "beat": "21_05",
+    "page": "21_check_command",
+    "path": "/downloads/speech-20270102-083519-de07e86a.wav",
+    "sec": 4.12,
+    "sha256": "031f41a01052fdc418914a88ebf07f425ec81ca74173b6390a316d7c9644130b",
+    "narrEstimate": 4.12,
+    "delta": 0.0
    }
   },
-  "note": "ten clips generated by main on 2 Jan 00:04 and measured here with ffprobe; narrWindow for those beats is now the measured clip, not the estimate"
+  "note": "twelve clips measured with ffprobe on 2 Jan: the ten of 00:04, then 17_06 and 21_05 twice - the second time after main rewrote both cues. narrWindow on those beats is the measured clip."
  }
 }
