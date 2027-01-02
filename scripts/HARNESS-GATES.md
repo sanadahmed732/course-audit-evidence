@@ -199,3 +199,26 @@ called the branch green. Two changes, both in `scripts/capture-l1.ps1`:
 Evidence: a verdict naming run 53041727683 is ignored under run 53270828294, the matching one is read,
 `run=532708282941` does not match 53270828294, and an empty file stays empty. In a stand-in tree the
 loader clears an inherited PASS before the precheck runs and leaves no verdict behind when it refuses.
+
+## 18. BEAT-CLOCK and BEAT-WAIT-BUDGET (the pre-type counter starts when the beat's own actions end, and the beat's own actions are capped)
+PRETYPE-GAP measured from BEAT_START, and beat 01_01's own declared actions — `termfocus` and `wait:500` —
+are 1.15 s of the beat's content before a character can go in. With the typing start at ~1.0 s, the beat
+could not satisfy a 2.0 s limit even in a perfect harness: the rule was charging the film's content to the
+harness. Run 53281232851 measured it to the millisecond with BEAT-T marks: BEAT_START 18.243, aftergui
+19.392 (the beat's own actions), afterfocus 20.344 (Get-Term), first character 22.309.
+
+Two rules now, and neither can hide under the other:
+- BEAT-CLOCK: the pre-type counter starts at `aftergui`, the moment the beat's declared actions are done,
+  and logs `BEAT-CLOCK beat=… at=…`. PRETYPE-GAP keeps its 2.0 s limit and now prints `from=<clock>`.
+- BEAT-WAIT-BUDGET: the declared pre-typing actions — each `wait:N` at its N and each focus at 700 ms,
+  counted only up to the first typing action — may total at most 1.5 s. Every beat logs
+  `BEAT-WAIT beat=… declared=…s actions=[…]`, and a typing beat over the budget fails with
+  `BEAT-WAIT-BUDGET <beat>: the beat declares N s of pre-typing actions (limit 1.5 s …)`.
+The worst still screen is therefore 3.5 s: 1.5 declared by the beat, 2.0 for the harness to get the first
+character in after it.
+
+Three bookkeeping costs moved or cached in the same pass, all measured in run 53281232851:
+Get-Term (0.95 s per beat, walking the window list) is resolved once in the prep block and reused;
+the LINE-CLEAR prompt read (0.6 s) reuses the prompt the prep already read after the clear; and
+`mark=pretype` / `mark=sent` now bracket the typing start so the last unexplained second can be named
+rather than guessed.
