@@ -246,3 +246,26 @@ the thing the rule exists to stop was 50 s of still screen, and a prompt is on s
 still screen remains bounded and neither limit can hide under the other.
 
 If a future run measures above 3.0 s, the number is a finding, not a threshold to move.
+
+## 20. PROC-WAIT (a wait for a running process is content; a wait for a prompt that never came is the defect)
+The band gate's failure rule was `waited > 5 s and the band never stabilised`, which was written for take
+53041727683, where the harness spent 12–29 s on 44 of 44 commands waiting for a prompt it could not see.
+That rule cannot tell the defect from its opposite. On run 53287505553 it refused beat 07_03 with
+`waited=26.41s signal=proc-tree band-stable=0` — and 07_03 is `python -m pip install -r needs.txt`: the
+command ran for 26 s, the screen scrolled with it, and a band cannot stabilise while output is pouring.
+The gate's message said "this take ran without the prompt-band fix", which was false.
+
+The verdict now splits by signal, not by duration:
+- `signal=proc-tree` with `proc_seen=True` — a real command the screen showed. It passes and is logged:
+  `BAND-GATE PROC-WAIT <beat> waited=…s signal=proc-tree proc_seen=True cmd=[…] - the command ran and the
+  screen showed it; not a band failure`. This take logged five: venv 3.21 s, pip install 26.41 s,
+  pip install -e . 3.74 s, check_app 1.8 s twice.
+- `signal=settled-ink` or a band that never stabilised with no process behind it — the original defect,
+  and it still fails exactly as before.
+- CONTENT GUARD: a `proc-tree` wait over 60 s prints `LONG-COMMAND beat=… secs=… cmd=[…]` as a note in the
+  gates table, not a refusal. A command that takes a minute in a teaching film is worth a look; it is not
+  a reason to stop a build by itself. This take had none (longest 26.41 s).
+
+The band gate also stopped carrying its own copy of the pre-type rule: it measures from `aftergui`
+(BEAT-CLOCK) with the 3.0 s limit of section 19, and prints the limit and its source with every verdict.
+On this take that moved it from "1 over 8.0 s" to zero.
