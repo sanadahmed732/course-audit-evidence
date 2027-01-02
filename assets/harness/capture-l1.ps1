@@ -3473,7 +3473,18 @@ function Type-Line([string]$t, [int]$d = 30) {
     }
     $rowNow = $null
     if (-not $cachedPrompt) { $rowNow = Get-ScreenRow $target }
-    if ($cachedPrompt -or ($null -ne $rowNow -and $rowNow.green -ge 6)) {
+    if ($cachedPrompt) {
+      # LINE-CLEAR-CACHED-CLEANS-THE-LINE (Main, 2 Jan, run 53286313021): the cache skipped the whole
+      # block, and the ctrl-u with it. A visible prompt does not mean a CLEAN input line - stray bytes
+      # sitting on it survive and weld onto the next command: beat 03_05 printed
+      # `bash: $'\201\203cd': command not found`, the same 0x81 0x83 that lost part of lecture 5. The
+      # screen READ is cached (that is the 0.6 s); the ctrl-u always runs, and it echoes nothing.
+      try {
+        [System.Windows.Forms.SendKeys]::SendWait('^u')
+        Start-Sleep -Milliseconds 120
+        Log 'LINE-CLEAR ctrl-u cached=prep'
+      } catch { Log ('LINE-CLEAR-FAIL ' + $_.Exception.Message) }
+    } elseif ($null -ne $rowNow -and $rowNow.green -ge 6) {
       Log 'LINE-CLEAR skip clean prompt'
     } else {
       try {
