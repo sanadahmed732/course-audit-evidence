@@ -3446,7 +3446,15 @@ function Type-Line([string]$t, [int]$d = 30) {
     # ^C ever reaches the frame. Ctrl+L is NOT used after it: landing after a command printed its
     # output would wipe the very thing the page exists to show. The prompt row is read by
     # Get-ScreenRow (top-band pass), so a clean prompt is recognised and the line is left alone.
+    if ($script:prepPromptFresh) {
+      # LINE-CLEAR-CACHED (Main, 2 Jan): the prep block read the prompt after the clear; reading the
+      # screen again here cost 0.6 s inside the beat for the same answer.
+      $script:prepPromptFresh = $false
+      Log ('LINE-CLEAR skip clean prompt cached=prep')
+      $rowNow = $null
+    } else {
     $rowNow = Get-ScreenRow $target
+    }
     if ($null -ne $rowNow -and $rowNow.green -ge 6) {
       Log 'LINE-CLEAR skip clean prompt'
     } else {
@@ -3477,9 +3485,11 @@ function Type-Line([string]$t, [int]$d = 30) {
   # included the whole line's typing time - 25 characters at 150 ms is 3.75 s, which alone breaks a 2 s
   # limit and made the gate report harness waiting that was not there. The stamp is taken as the typing
   # begins; TYPED keeps the end for the timings.
+  Log ('BEAT-T beat=' + [string]$script:curBeat + ' mark=pretype at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3))
   $elFirst = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
   [Keys]::PostText($target, $t, $d)
   $el = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
+  Log ('BEAT-T beat=' + [string]$script:curBeat + ' mark=sent at=' + $el)
   $script:timings += [pscustomobject]@{ at = $el; cmd = $t }
   Log ("TYPED=" + $t + " T=" + $el)
   # PRETYPE-GAP (Main, 1 Jan): the first typed character of a beat must land within 2 s of its
@@ -3488,11 +3498,13 @@ function Type-Line([string]$t, [int]$d = 30) {
   # harness failure at the moment it happens, naming the beat, not a count for a gate afterwards.
   # a line typed BEFORE this beat's BEAT_START (the off-camera cd) is not the beat's first character:
   # it must not consume the flag, or the real first line would never be measured
-  if ($script:beatFirstType -and ($null -ne $script:beatStartAt) -and ([double]$elFirst -ge [double]$script:beatStartAt)) {
+  $gapFrom = $script:beatStartAt
+  if ($null -ne $script:beatClockAt) { $gapFrom = $script:beatClockAt }
+  if ($script:beatFirstType -and ($null -ne $gapFrom) -and ([double]$elFirst -ge [double]$gapFrom)) {
     $script:beatFirstType = $false
     if ($true) {
-      $ptGap = [math]::Round(([double]$elFirst - [double]$script:beatStartAt), 2)
-      Log ('PRETYPE-GAP beat=' + [string]$script:curBeat + ' gap=' + $ptGap + 's at=' + $elFirst)
+      $ptGap = [math]::Round(([double]$elFirst - [double]$gapFrom), 2)
+      Log ('PRETYPE-GAP beat=' + [string]$script:curBeat + ' gap=' + $ptGap + 's at=' + $elFirst + ' from=' + $gapFrom)
       if ($ptGap -gt 2.0) {
         throw ('PRETYPE-GAP ' + [string]$script:curBeat + ': ' + $ptGap + 's between BEAT_START and the first typed character (limit 2.0). The wait belongs before BEAT_START, not inside the beat.')
       }
@@ -4742,10 +4754,35 @@ if ($want -eq 'GUI') {
     # the first character follows inside the 2 s rule. Each part is timed, the total is logged against
     # the previous beat's hold, and preparation that eats another beat's hold says so.
     $prepFit = 0.0; $prepFocus = 0.0; $prepWait = 0.0; $prepClear = 0.0; $prepBase = 0.0
+    # BEAT-WAIT-BUDGET (Main, 2 Jan): the pre-type counter now starts when the beat's own declared actions
+    # are done, so a beat could hide a still screen inside its action list. The declared pre-typing actions
+    # - a wait:N and a focus, each at the cost it declares - may total at most 1.5 s, and every beat logs
+    # the total whether it types or not. Together with the 2.0 s PRETYPE-GAP the worst still screen is
+    # 3.5 s, and neither limit can be hidden under the other.
+    $declaredMs = 0
+    $declaredList = ''
+    if ($b.gui -and @($b.gui).Count -gt 0) {
+      $declaredList = (@($b.gui) -join ',')
+      foreach ($g in @($b.gui)) {
+        $gt = [string]$g
+        # only what happens BEFORE the first typing action counts: a wait after the typing is the beat
+        # showing its own result, not a still screen before the first character
+        if ($gt -match '^(typeat:|typeafter:|type:|newfile|save:|palette:|pick:)') { break }
+        if ($gt -match '^wait:(\d+)$') { $declaredMs += [int]$matches[1] }
+        elseif ($gt -match '^(termfocus|fitcode|focus)$') { $declaredMs += 700 }
+      }
+    }
+    $declaredSec = [math]::Round($declaredMs / 1000.0, 2)
+    Log ('BEAT-WAIT beat=' + $b.id + ' declared=' + $declaredSec + 's actions=[' + $declaredList + ']')
+    $beatTypes = [bool](($b.lines -and @($b.lines).Count -gt 0) -or (@($b.gui | Where-Object { ([string]$_).StartsWith('typeat:') }).Count -gt 0))
+    if ($beatTypes -and ($declaredMs -gt 1500)) {
+      throw ('BEAT-WAIT-BUDGET ' + $b.id + ': the beat declares ' + $declaredSec + ' s of pre-typing actions (limit 1.5 s, actions=[' + $declaredList + ']) - a still screen hidden inside the beat''s own action list')
+    }
     $prepT0 = Get-Date
     if ($b.lines -and @($b.lines).Count -gt 0) {
       $thp = Get-Term
       if ($thp -ne [IntPtr]::Zero) {
+        $script:prepTerm = $thp
         $t0 = Get-Date; [void](Fit-Term $thp); $prepFit = ((Get-Date) - $t0).TotalSeconds
         $t0 = Get-Date
         try { [void][Win]::FocusOnly($thp) } catch { }
@@ -4765,6 +4802,7 @@ if ($want -eq 'GUI') {
         # PREP-PROMPT-OK: the wait after the clear has just proved the prompt is up, so the typing path
         # does not wait a second time for the same thing inside the beat.
         $script:prepPromptOk = $true
+        $script:prepPromptFresh = $true
         # BASELINE-BEFORE-CLOCK (Main, 2 Jan): the process baseline - which processes the terminal owns
         # BEFORE this beat types - is bookkeeping, and walking it took about 1.5 s inside the beat, after
         # BEAT_START. It is measured here instead: the screen is ready, the previous command has ended,
@@ -5828,8 +5866,17 @@ if ($want -eq 'GUI') {
       # a terminal page must show a clean background: minimise the editor so its title bar,
       # its explorer edge and its toasts cannot appear inside the crop
       if ($script:codeHwnd -ne [IntPtr]::Zero) { try { [void][Win]::ShowWindow($script:codeHwnd, 6) } catch { }; Start-Sleep -Milliseconds 600 }
-      $th = Get-Term
+      # TERM-HANDLE-CACHED (Main, 2 Jan, run 53281232851): Get-Term walks the window list and cost 0.95 s
+      # inside the beat, on every beat. The prep block resolves the same handle a moment earlier, so the
+      # beat reuses it; a stale handle still fails loudly at the rect check, which refuses a zero rect.
+      $th = $script:prepTerm
+      if (($null -eq $th) -or ($th -eq [IntPtr]::Zero)) { $th = Get-Term }
       Log ('BEAT-T beat=' + $b.id + ' mark=aftergui at=' + [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3))
+      # BEAT-CLOCK (Main, 2 Jan): the pre-type counter starts when the beat's OWN declared actions are
+      # done. The beat is not charged for the wait it declares - but BEAT-WAIT-BUDGET caps that wait so
+      # the beat cannot hide a still screen inside its own action list.
+      $script:beatClockAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
+      Log ('BEAT-CLOCK beat=' + $b.id + ' at=' + $script:beatClockAt)
       # PROC-BASE-BEFORE-BEAT (31 Dec): the process-tree baseline was captured at the START OF THE WAIT,
       # by which time the beat's command was already running - so the command's own process sat in the
       # baseline, `live` was always empty, and proc-tree never fired once: proc_seen=False on every beat
