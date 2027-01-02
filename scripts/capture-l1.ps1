@@ -127,6 +127,24 @@ if ((Test-Path -LiteralPath $checker) -and (Test-Path -LiteralPath $bsPre)) {
   exit 1
 }
 
+# DISPATCH-GATES (Main, 2 Jan): PRECHECK, ENV-GATE, NEEDS-GATE, PRED-GATE and the bundle's own
+# summary were NOT TESTED on lecture 16 part one - this branch carried no gate scripts, and the
+# beatset was pushed straight at the workflow. They run here now, on the one path every capture goes
+# through, and a refusal stops the take before the runner records a single frame.
+$dg = Join-Path $PSScriptRoot 'gates/dispatch_gates.py'
+if (Test-Path -LiteralPath $dg) {
+  $bsLecture = 0
+  try { $bsLecture = [int]((Get-Content -LiteralPath $bsPre -Raw | ConvertFrom-Json).lecture) } catch { }
+  & $pyExePre $dg --beatset $bsPre --lecture $bsLecture --cue $Clips --assets (Join-Path $repoRoot 'assets')
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host 'DISPATCH-GATES-FAIL refusing to capture'
+    exit 1
+  }
+} else {
+  Write-Host ('DISPATCH-GATES-NO-CHECKER gates=' + $dg + ' - refusing to capture unchecked')
+  exit 1
+}
+
 & $harness @args
 $code = $LASTEXITCODE
 
