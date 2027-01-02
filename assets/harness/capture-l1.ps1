@@ -4024,6 +4024,29 @@ if ($want -eq 'PROBE') {
       try { $pb = [string](Wait-Ready $pbH $pbWant 8000) } catch { $pb = 'error' }
       Log ('PRE-BEAT-WAIT beat=' + $b.id + ' result=' + $pb + ' waited=' + [math]::Round(((Get-Date) - $pbT0).TotalSeconds, 2))
     }
+    # PREOPEN-BEFORE-CLOCK (Main, 2 Jan, probe 53268247113): the take showed BEAT_START at 9.715 and
+    # OPEN-OK five seconds later, so the beat's first frame was an empty editor with the watermark in
+    # it - the voice described a file the screen was not showing yet. A beat whose only job is to put a
+    # file on screen now opens it BEFORE the clock starts, and the open lands in the previous beat's
+    # tail (same principle as PRE-BEAT-WAIT). A beat whose point IS the opening declares opensFile:true
+    # and keeps the old order.
+    $script:beatStartPending = $false
+    $preOpenGui = $false
+    if ($b.gui -and @($b.gui).Count -gt 0) {
+      $guiOps = @($b.gui)
+      $guiOpens = @($guiOps | Where-Object { $_ -match '^open:(.+)$' })
+      $guiWrites = @($guiOps | Where-Object { $_ -match '^(type:|typeat:|newfile|save:|palette:|pick:|key:|keys:|click:|diag)' })
+      if ($b.opensFile) {
+        Log ('PREOPEN-SKIP beat=' + $b.id + ' reason=opensFile-declared')
+      } elseif ($guiOpens.Count -eq 0) {
+        Log ('PREOPEN-SKIP beat=' + $b.id + ' reason=no-open-action')
+      } elseif ($guiWrites.Count -gt 0 -or ($b.lines -and @($b.lines).Count -gt 0)) {
+        Log ('PREOPEN-SKIP beat=' + $b.id + ' reason=open-and-act-in-one-beat writes=' + $guiWrites.Count)
+      } else {
+        $preOpenGui = $true
+        Log ('PREOPEN-PLAN beat=' + $b.id + ' file=' + ($guiOpens[0] -replace '^open:','') + ' - the clock starts after OPEN-OK')
+      }
+    }
     $script:beatReadyOk = $false
     $script:clearBeforeType = $false
     $script:clearBeforeTypeB = $false
@@ -4031,7 +4054,12 @@ if ($want -eq 'PROBE') {
     $script:beats++
     $script:beatStartAt = $startAt
     $script:beatFirstType = $true
-    Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    if ($preOpenGui) {
+      $script:beatStartPending = $true
+      Log ('BEAT-PREP=' + $b.id + ' AT=' + $startAt + ' clock=deferred-until-open')
+    } else {
+      Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    }
     # judge the PREVIOUS beat before this one touches the screen (and once more at take end for the last)
     Check-BeatOutcome
     # SLICE-FROM-BEAT-START (31 Dec): a beat's output is what appears after the beat starts. The slice
@@ -4646,7 +4674,12 @@ if ($want -eq 'GUI') {
     $script:beats++
     $script:beatStartAt = $startAt
     $script:beatFirstType = $true
-    Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    if ($preOpenGui) {
+      $script:beatStartPending = $true
+      Log ('BEAT-PREP=' + $b.id + ' AT=' + $startAt + ' clock=deferred-until-open')
+    } else {
+      Log ("BEAT_START=" + $b.id + " AT=" + $startAt)
+    }
     # judge the PREVIOUS beat before this one touches the screen (and once more at take end for the last)
     Check-BeatOutcome
     # SLICE-FROM-BEAT-START (31 Dec): a beat's output is what appears after the beat starts. The slice
@@ -4665,9 +4698,14 @@ if ($want -eq 'GUI') {
     # ended - settled or CMD-UNVERIFIED alike, because that is when the screen stopped changing. A
     # fallback end counts as an end. This changes no verdict and gates nothing; it changes the film.
     if ($script:cmdEndAt) {
-      $script:beatAnchors += ,@([string]$b.id, [double]$script:cmdEndAt, [double]$startAt)
-      Log ('BEAT-ANCHOR beat=' + $b.id + ' source=cmd-end at=' + $script:cmdEndAt + ' own-start=' + $startAt)
-      $script:cmdEndAt = $null
+      if ($preOpenGui) {
+        # the clock is not the beat's start yet: the anchor is written after OPEN-OK with the real start
+        Log ('BEAT-ANCHOR-DEFERRED beat=' + $b.id + ' source=cmd-end at=' + $script:cmdEndAt)
+      } else {
+        $script:beatAnchors += ,@([string]$b.id, [double]$script:cmdEndAt, [double]$startAt)
+        Log ('BEAT-ANCHOR beat=' + $b.id + ' source=cmd-end at=' + $script:cmdEndAt + ' own-start=' + $startAt)
+        $script:cmdEndAt = $null
+      }
     }
     # a beat whose own command clears the screen is the only one allowed to end on an empty screen
     $script:beatIdNow = [string]$b.id
@@ -5646,6 +5684,21 @@ if ($want -eq 'GUI') {
           Shot $matches[1]
         } else { Log ('GUI=unknown ' + $st) }
       }
+    }
+
+    # PREOPEN-BEFORE-CLOCK: the open is done, so the beat's clock starts here and its first frame
+    # carries the file. A deferred beat with no OPEN-OK never reaches this line: the open throws.
+    if ($script:beatStartPending) {
+      $startAt = [math]::Round(((Get-Date) - $script:recStart).TotalSeconds, 3)
+      $script:beatStartAt = $startAt
+      $script:beatFirstType = $true
+      $script:beatStartPending = $false
+      if ($script:cmdEndAt) {
+        $script:beatAnchors += ,@([string]$b.id, [double]$script:cmdEndAt, [double]$startAt)
+        Log ('BEAT-ANCHOR beat=' + $b.id + ' source=cmd-end at=' + $script:cmdEndAt + ' own-start=' + $startAt + ' after=open')
+        $script:cmdEndAt = $null
+      }
+      Log ('BEAT_START=' + $b.id + ' AT=' + $startAt + ' after=open file=' + [string]$script:lastOpenPath)
     }
     if ($b.lines -and $b.lines.Count -gt 0) {
       # a terminal page must show a clean background: minimise the editor so its title bar,
