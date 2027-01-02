@@ -1,0 +1,137 @@
+10:40:14 HARNESS path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1 sha256=28eb5fe996ddab0f169cf0feb32df8b4f4c03836b71ab8e1bcb53006fde65811 bytes=452311
+10:40:14 HARNESS-FILE-UNIQUE count=1 names=capture-l1.ps1
+10:40:14 HARNESS-GATES CLIENT-ORIGIN-BAD,TERMCLIENT_ORIGIN,CODE-REBIND,GUI=save-path,EDITOR-PROFILE,DRYRUN,SEED,TERMFIT,PRESTAGE,SAVE-FAILED,TAKE-HEALTH,type-verify
+10:40:14 NOTIF-FAIL Attempted to perform an unauthorized operation.
+SCREEN=1920x1080
+10:40:14 FFMPEG=C:\ProgramData\Chocolatey\bin\ffmpeg.exe
+10:40:18 DISPLAY_SET rc=0
+10:41:50 ENV-GUARD-REPAIR Microsoft.VisualStudioCode attempt=1 rc=0 out=/  | Successfully installed
+10:41:50 ENV-GUARD-REPAIR-RECHECK vscode rc=0 found=C:\Users\runneradmin\AppData\Local\Programs\Microsoft VS Code\Code.exe
+10:41:50 ENV-GUARD-OK python=3.14.11 code=C:\Users\runneradmin\AppData\Local\Programs\Microsoft VS Code\Code.exe
+10:41:50 PIN=Python 3.14.11 DIR=C:\Users\runneradmin\AppData\Local\Programs\Python\Python31411-Capture
+10:41:50 DUCKDB-INSTALL need=2.0.1 found=Traceback (most recent call last): /   File "<string>", line 1, in <module> /     import duckdb; print(duckdb.__version__) /     ^^^^^^^^^^^^^ / ModuleNotFoundError: No module named 'duckdb'
+10:41:53 DUCKDB-OK 2.0.1
+10:41:53 PYYAML-INSTALL
+10:41:55 PYYAML=True
+10:41:55 PRESTAGE-COURSE-SNAPSHOT at=10:41:55 dirs=none
+10:41:55 STAGE=C:\course\01 with data, scripts, logs
+10:41:55 STAGE-CONTROL=C:\course\01-foundations\hello.py
+10:41:55 STAGE=assets/l2 into 02\scripts (early)
+10:41:55 STAGE=C:\course\02 with inbox, data, scripts, logs
+10:41:56 PREP=python scripts/make_orders.py ; mv inbox/*.csv data/ ; echo 'grep -h Cancelled data/*.csv | cut -d , -f 2 | sort | uniq -c | sort -rn | head -n 3 > logs/answers.txt' > /tmp/mk.sh ; bash /tmp/mk.sh ; echo '#!/usr/bin/env bash' > scripts/count_cancelled.sh ; echo 'grep Cancelled "$1" | wc -l' >> scripts/count_cancelled.sh ; chmod +x scripts/count_cancelled.sh
+10:41:56 STAGE05-SOURCE=out/BEATSET-L16P1.json stage05=False
+10:41:56 STAGEL1=True src=out/BEATSET-L16P1.json
+10:41:56 STAGE=files from assets/l1
+10:42:06 PYMANAGER=msstore 0
+10:42:08 LEGACYLAUNCHER=0
+10:42:11 VSCODE=winget -1978335189
+10:42:22 VSCODE=unpacked
+10:42:22 BASH=C:\Program Files\Git\bin\bash.exe
+10:42:22 TWOWIN-FLAG=False
+10:42:22 TYPE-FLOOR value=45 TYPE-CAP value=400
+10:42:22 TAKE-MODE=crop
+10:42:22 CLIPBOARD-PROBE ok=True len=13
+10:42:22 STARTDIR=/c/course FROM=out/BEATSET-L16P1.json
+10:42:22 ENV-NONE the beatset declares no environment
+10:42:22 DOCKER-NONE the beatset declares no docker
+10:42:22 DOCKER-RUN none the beatset declares no dockerRuns
+10:42:22 LECTURE-DIR-CLEAN 16
+10:42:22 PRESTAGE-ASSETS ok dir=assets/l16
+10:42:22 PRESTAGE-PYTHON=/c/hostedtoolcache/windows/Python/3.12.10/x64/python
+10:42:22 PRESTAGE rc=0 cmd=export PATH="/c/pg18/pgsql/bin:$PATH"
+10:42:23 PRESTAGE rc=0 cmd=export PGDATABASE=postgres
+10:42:23 PRESTAGE rc=0 cmd=mkdir -p /c/vscode/bin && printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version
+10:42:23 PRESTAGE-OUT rc=0 cmd=mkdir -p /c/vscode/bin && printf '#!/bin/bash\nexec "/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/python.exe" "$@"\n' > /c/vscode/bin/python && chmod +x /c/vscode/bin/python && /c/vscode/bin/python --version out=Python 3.14.11 |
+10:42:23 PRESTAGE rc=0 cmd=mkdir -p /c/course/17/shop-db
+10:42:23 PRESTAGE rc=0 cmd=[ -f /c/course/17/shop-db/pg.env ] || printf 'export PGHOST=localhost\nexport PGPORT=5432\nexport PGUSER=postgres\nexport PGPASSWORD=%s\nexport PGDATABASE=postgres\n' "${PGPASSWORD:-not-a-real-password}" > /c/course/17/shop-db/pg.env
+10:42:23 PRESTAGE rc=0 cmd=mkdir -p /c/course/16/
+10:42:24 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l16/camera_app.py /c/course/16/
+10:42:24 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l16/check_app.py /c/course/16/
+10:42:24 PRESTAGE rc=0 cmd=cp /d/a/course-audit-evidence/course-audit-evidence/assets/l16/start_app.py /c/course/16/
+10:42:24 PRESTAGE-OK startDir=/c/course
+10:42:24 WARM-SKIP not a part-two take
+10:42:24 RC-EXTRA lines=5
+10:42:24 RC=PS1='\w \$ ' | export PATH=/c/vscode/bin:$PATH | cd /c/course | PROMPT_COMMAND='printf "%s\n" $? >> /c/course/.exitcode' | exec > >(tee -a /c/course/.session.log) 2>&1 | # Lecture 16: the film's python is the capture interpreter (3.14), and pip stays quiet on camera. | export PATH="/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture:/c/Users/runneradmin/AppData/Local/Programs/Python/Python31411-Capture/Scripts:$PATH" | export PIP_PROGRESS_BAR=off | export PIP_DISABLE_PIP_VERSION_CHECK=1 | export PIP_NO_INPUT=1 | 
+10:42:24 HARNESS-SHA256=28eb5fe996ddab0f169cf0feb32df8b4f4c03836b71ab8e1bcb53006fde65811 path=D:\a\course-audit-evidence\course-audit-evidence\assets\harness\capture-l1.ps1
+10:42:24 HARNESS-PIN 28eb5fe996dd full=28eb5fe996ddab0f169cf0feb32df8b4f4c03836b71ab8e1bcb53006fde65811 path=assets/harness/capture-l1.ps1
+10:42:24 HARNESS-GUARD local=assets match=ok pin=28eb5fe996dd
+10:42:24 MINTTYRC=C:\Users\runneradmin\.minttyrc FONT=Consolas HEIGHT=28 CURSORBLINK=off
+10:42:24 RUNNER=C:\Users\RUNNER~1\AppData\Local\Temp\course-run.cmd
+10:42:25 MINTTY_PID=2016 LOG=
+10:42:28 TERM_HWND=262862 TITLE=GITBASH-CAPTURE                                                  
+10:42:28 MINTTY_CLIENT=1924x776 CELL=17.18x43.11
+10:42:31 TERM_RECT=-8,-8,1928,1040
+10:42:31 MINTTY_CLIENT_MAX=1920x1009
+10:42:31 TERMCLIENT_ORIGIN=0,23 size=1920x1009 take=1920x1009
+10:42:32 CLEARED_LAUNCHER
+10:42:32 WRAP-READBACK file=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json wordWrap=wordWrapColumn wordWrapColumn=400
+10:42:32 GUIPROFILE=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile
+10:42:32 EDITOR-PROFILE-SEED path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=e988e9a4490c351c bytes=1356
+10:42:32 EDITOR-PROFILE path=C:\Users\runneradmin\AppData\Roaming\Code\User\settings.json sha256=e988e9a4490c351c bytes=1356 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+10:42:32 EDITOR-PROFILE path=C:\Users\RUNNER~1\AppData\Local\Temp\vscode-editor-profile\User\settings.json sha256=e988e9a4490c351c bytes=1356 trust=False acceptSuggestionOnEnter=off quickSuggestions=False autoIndent=none
+10:42:34 WARM-FROM-BEATSET=C:/course
+10:42:34 VSCODE-EXE=C:\vscode\Code.exe
+10:42:46 GUIWARM=hwnd 197284 rect 0,0,1920,1080 FULL=True title course - Visual Studio Code [Administrator]
+10:42:48 SHELL=hidden taskbar+icons
+10:42:48 TASKBAR auto-hide=on hidden-before-recording=true
+10:42:48 WINDOW-SPAN 1908 px of 1920
+10:42:48 CLEAR-AFTER-FIT ctrl-l
+10:42:51 REC=started
+10:42:52 SHELL-CMDS-DECLARED n=1
+10:42:52 LECTURE-FROM-BRANCH=capture/l16p1
+10:42:52 CUE=GUI LECTURE=16 beatsetCue=True
+10:42:52 BEATSET-PROOF file=out/BEATSET-L16P1.json lecture=16 session=l16p1-rewrite beats=94 first_page=01_01
+10:42:52 TYPE-MS-DECLARED beats=94 typing=46 every typing beat names its rate
+10:42:52 GUARD=pass file=out/BEATSET-L16P1.json lecture=16 cwd=/c/course
+10:42:52 DRYRUN-PRESTAGE paths=14
+10:42:52 DRYRUN-OPENLEAF ok beats_with_open=7
+10:42:52 DRYRUN file=out/BEATSET-L16P1.json cwd=/c/course paths_checked=19 created_by_beats=41 failures=0
+10:42:52 BEATSET=l16p1-rewrite BEATS=94
+10:42:52 NEXT_CAPTURE=GUI LINES=0
+10:42:56 PREFLIGHT-GATE-FRAME out\gui-gate.png
+10:42:56 PREFLIGHT-GATE raw={"frame": "out\\gui-gate.png", "ok": true, "reasons": [], "editor_inked": 0.092, "tab_inked": 0.3} | 
+10:42:56 PREFLIGHT-GATE pass reasons=0
+10:42:57 PROMPT-ROW-TOP y=35 green=20 cursor=1 run=20 cand=20,20,20,20
+10:42:58 PROMPT-ROW-TOP y=35 green=20 cursor=1 run=20 cand=20,20,20,20
+10:42:58 PROMPT-ROW-TOP y=35 green=20 cursor=1 run=20 cand=20,20,20,20
+10:42:58 PROMPTWAIT=settled-ink waited=2.29 green=20 ink=5 cmdclock=n/a
+10:42:58 PROMPT-BAND-CALIBRATE at=10.259 result=ok waited=2.31
+10:42:59 PROMPT-ROW-TOP y=35 green=20 cursor=1 run=20 cand=20,20,20,20
+10:43:00 PROMPT-ROW-TOP y=35 green=20 cursor=1 run=20 cand=20,20,20,20
+10:43:00 PROMPT-ROW-TOP y=35 green=20 cursor=1 run=20 cand=20,20,20,20
+10:43:00 PROMPTWAIT=settled-ink waited=1.81 green=20 ink=5 cmdclock=n/a
+10:43:00 PRE-BEAT-WAIT beat=01_01 result=ok waited=1.81
+10:43:00 BEAT-WAIT beat=01_01 declared=1.2s allowance=0s reason=[] actions=[termfocus,wait:500]
+10:43:01 TERMFIT rect=0,0,1920,777 ok=True aspect=2.625
+10:43:02 PROMPT-ROW-TOP y=35 green=20 cursor=1 run=20 cand=20,20,20,20
+10:43:02 PROMPT-ROW-TOP y=35 green=20 cursor=1 run=20 cand=20,20,20,20
+10:43:03 PROMPT-ROW-TOP y=35 green=20 cursor=1 run=20 cand=20,20,20,20
+10:43:03 PROMPTWAIT=settled-ink waited=1.7 green=20 ink=5 cmdclock=n/a
+10:43:03 PROMPT-ROW-TOP y=35 green=20 cursor=1 run=20 cand=20,20,20,20
+10:43:04 PROMPT-ROW-TOP y=35 green=20 cursor=1 run=20 cand=20,20,20,20
+10:43:04 PROMPT-ROW-TOP y=35 green=20 cursor=1 run=20 cand=20,20,20,20
+10:43:05 PROMPT-ROW-TOP y=35 green=20 cursor=1 run=20 cand=20,20,20,20
+10:43:05 PROMPTWAIT=settled-ink waited=1.67 green=20 ink=5 cmdclock=n/a
+10:43:05 PREP-CLEARED beat=01_01 at=16.955
+10:43:05 PREP beat=01_01 fit=0.82 focus=0 wait=1.7 clear=2.33 baseline=0.03 total=4.88 hold=0
+10:43:05 PREOPEN-SKIP beat=01_01 reason=no-open-action
+10:43:05 BEAT_START=01_01 AT=16.958
+10:43:05 FIXTURE-OK 01_01
+10:43:05 TYPE-MS beat=01_01 ms=150
+10:43:05 TERMFOCUS-SKIP already=front beat=01_01
+10:43:05 TERMFOCUS=True fg=262862 term=262862 editor=197284
+10:43:06 GUI=wait 500
+10:43:06 BEAT-CLOCK beat=01_01 at=18.102
+10:43:07 TERMFIT-SKIP rect=0,0,1920,777 already fitted
+10:43:07 TERMFIT rect=0,0,1920,777 ok=True
+10:43:07 TERMFOCUS=True fg=262862 term=262862 editor=197284
+10:43:08 PROMPT-ROW-TOP y=35 green=20 cursor=1 run=20 cand=20,20,20,20
+10:43:08 PROMPTWAIT-SKIP beat=01_01 reason=prep-already-waited
+10:43:09 LINE-CLEAR skip clean prompt cached=prep
+10:43:09 LINE-CLEAR skip clean prompt
+10:43:13 TYPED=day-report data/orders.csv T=24.831
+10:43:13 PRETYPE-GAP beat=01_01 gap=2.44s at=20.542 from=18.102
+10:43:13 TAKE-VERDICT=FAIL reason=PRETYPE-GAP 01_01: 2.44s between BEAT_START and the first typed character (limit 2.0). The wait belongs before BEAT_START, not inside the beat.
+10:43:13 PROBE-CONTAINMENT skipped (not a probe run)
+10:43:13 SESSION-LOG-FAILTAKE out/SESSION-53285853894.log bytes=298 env_error_lines=0 env_error_declared=0 env_error_unexplained=0 env_error_clock=none
+10:43:13 FAIL-FRAMES=none no recording on disk
